@@ -328,3 +328,48 @@ export function cutoutTexture(canvas, threshold = 0.5, srgb = true, hazeRects) {
   texture.needsUpdate = true;
   return texture;
 }
+
+export function makeCrackTexture() {
+  const size = 512;
+  const random = makeRandom(77);
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, size, size);
+  ctx.strokeStyle = '#fff';
+  ctx.lineCap = 'round';
+  const run = (x, y, heading, length, width) => {
+    const steps = Math.ceil(length / 13);
+    for (let i = 0; i < steps; i++) {
+      const nx = x + Math.cos(heading) * 13;
+      const ny = y + Math.sin(heading) * 13;
+      if (Math.hypot(nx - size / 2, ny - size / 2) > size * 0.47) return;
+      ctx.lineWidth = Math.max(0.8, width * (1 - i / steps));
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(nx, ny);
+      ctx.stroke();
+      if (width > 1.6 && random() < 0.28) run(nx, ny, heading + (random() < 0.5 ? -1 : 1) * random.range(0.5, 1.1), length * random.range(0.25, 0.5), width * 0.6);
+      heading += random.range(-0.34, 0.34);
+      x = nx;
+      y = ny;
+    }
+  };
+  const spokes = 8;
+  for (let i = 0; i < spokes; i++) run(size / 2, size / 2, ((i + random.range(-0.3, 0.3)) / spokes) * Math.PI * 2, size * random.range(0.24, 0.46), 3.4);
+  for (const radius of [0.11, 0.21]) {
+    const start = random() * 6;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    for (let i = 0; i <= 15; i++) {
+      const turn = start + i * 0.27;
+      const reach = size * radius * random.range(0.9, 1.12);
+      ctx[i ? 'lineTo' : 'moveTo'](size / 2 + Math.cos(turn) * reach, size / 2 + Math.sin(turn) * reach);
+    }
+    ctx.stroke();
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.anisotropy = 8;
+  return texture;
+}

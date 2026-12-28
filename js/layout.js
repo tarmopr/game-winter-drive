@@ -11,6 +11,8 @@ export const RINK = { x: 149, z: 50, rx: 14, rz: 8.5, yaw: 0.5 };
 const MAIN_HALF_WIDTH = 2.9;
 const LANE_HALF_WIDTH = 2.1;
 const DRIVE_HALF_WIDTH = 1.45;
+export const ICE_ROAD_HALF_WIDTH = 3.4;
+const JOINS_SHORE_OVER = 14;
 
 const mainPoints = [
   [70, 205], [20, 178], [-18, 130], [-30, 70], [-14, 10], [-26, -50], [-8, -105], [38, -150],
@@ -135,6 +137,12 @@ for (const house of houses) {
   }
 }
 
+const [, , westShoreLane, eastShoreLane] = roads;
+const shoreEnd = (lane) => lane.samples.at(-1);
+const asPoint = ({ x, z }) => [x, z];
+export const iceRoad = makeRoad('ice', [asPoint(shoreEnd(westShoreLane)), [73, 32], [98, 26], [124, 24], [150, 29], [169, 39], asPoint(shoreEnd(eastShoreLane))], ICE_ROAD_HALF_WIDTH);
+roads.push(iceRoad);
+
 export const deliveries = houses.filter((house) => house.deliver);
 export const sauna = houses.find((house) => house.type === 'sauna');
 
@@ -246,6 +254,8 @@ for (const road of roads.filter((r) => r.kind === 'lane')) {
   const last = road.samples[road.samples.length - 1];
   if (nearestOnRoad(mainRoad, last.x, last.z).distance < 1.5) pinEnd(road, false, heightOnMain(last), 26);
 }
+pinEnd(iceRoad, true, shoreEnd(westShoreLane).y, JOINS_SHORE_OVER);
+pinEnd(iceRoad, false, shoreEnd(eastShoreLane).y, JOINS_SHORE_OVER);
 for (const house of houses) {
   const drive = roads.find((r) => r.kind === 'drive' && Math.hypot(r.samples[0].x - house.gate.x, r.samples[0].z - house.gate.z) < 0.01);
   if (!drive) continue;
@@ -354,6 +364,7 @@ export function groundHeight(x, z) {
   let y = groundWithPads(x, z);
   const lake = lakeDistance(x, z);
   const openGround = smoothstep(0.3, 2.2, e);
+  let bankOnIce = 0;
   if (lake > 0) y += openGround * (0.16 + 0.12 * valueNoise(x / 3.1, z / 3.1) + 0.05 * valueNoise(x / 0.9, z / 0.9)) * smoothstep(0, 3, lake);
   if (e < FIELD_REACH - 1) {
     const profile = bilinear(roadHeight, x, z);
@@ -366,12 +377,13 @@ export function groundHeight(x, z) {
       const inner = smoothstep(-0.25, 0.55, e);
       const outer = 1 - smoothstep(0.8, 3.0, e);
       y += height * inner * outer;
+      if (halfWidth > ICE_ROAD_HALF_WIDTH - 0.3) bankOnIce = height * inner * outer;
       const strength = bilinear(ruts, x, z) * (1 - smoothstep(-0.5, 0.1, e));
       y -= 0.035 * strength * rutDepth(bilinear(lateralField, x, z), halfWidth);
       y += 0.016 * valueNoise(x / 0.45, z / 0.45) * (1 - openGround);
     }
   }
-  if (lake < 1.5 && e > 0) y = lerp(LAKE.level + 0.05 * valueNoise(x / 4, z / 4) - 0.28 * (1 - smoothstep(0.1, 0.9, rinkDistance(x, z))), y, smoothstep(-0.6, 1.5, lake));
+  if (lake < 1.5 && e > 0) y = lerp(LAKE.level + 0.05 * valueNoise(x / 4, z / 4) - 0.28 * (1 - smoothstep(0.1, 0.9, rinkDistance(x, z))) + bankOnIce, y, smoothstep(-0.6, 1.5, lake));
   if (lake < 1.5) y += 0.3 * Math.exp(-(((rinkDistance(x, z) - 0.9) / 0.55) ** 2)) * (0.7 + 0.4 * valueNoise(x / 0.8, z / 0.8));
   if (lake < 1.5) y -= 0.9 * (1 - smoothstep(0.12, 0.38, iceHoleDistance(x, z)));
   return y - 0.13 * (1 - smoothstep(0.22, 0.62, saunaPathDistance(x, z)));

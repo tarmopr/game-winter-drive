@@ -1,0 +1,31 @@
+# Release log
+
+What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
+
+## 1.3.0 (2026-12-29)
+
+- An ice road across the lake, marked with spruce tops, joins the village with the sauna shore. The real rules apply: seat belts off, and never drive between 25 and 40 km/h.
+- At the wrong speed the ice groans and cracks, until the pike comes up to complain.
+- The start screen and the pause menu show the game's version, and this release log keeps track of what changed.
+
+## 1.2.0 (2026-12-29)
+
+- The start screen tours the village by itself after half a minute.
+- On phones: steer with buttons, a slide bar or by tilting, with the pedals under either thumb. The pedals sit nearer the thumb and the buttons lost their captions.
+- An unfinished round is remembered and can be continued.
+- Doughnuts on the lake ice are counted and judged.
+- Muri fetches a thrown boot, and returning it earns forgiveness.
+
+## 1.1.0 (2026-12-28)
+
+- Roe deer, foxes and hares cross the road.
+- Muri the hound rides along in the passenger seat.
+- A horn, and a village that answers it. The sauna answers best.
+- Surprises to find by stopping in yards, flashing the lights and honking.
+- Northern lights and falling stars.
+- Pause, a rear view, a stronger handbrake and a camera that turns when you reverse.
+- The game can be installed on a phone and works offline.
+
+## 1.0.0 (2026-12-28)
+
+- The first version: a snowy Estonian village at night, a small red car and eight neighbours waiting for gingerbread.

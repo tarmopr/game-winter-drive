@@ -28,10 +28,13 @@ import { NightSky, SKY_SURPRISES } from './nightSky.js';
 import { Tour } from './tour.js';
 import { TouchControls } from './controls.js';
 import { Doughnuts, ICE_SURPRISES } from './doughnuts.js';
+import { IceRoad, ICE_ROAD_SURPRISES } from './iceRoad.js';
 import { recall, remember, forget } from './storage.js';
 import { makeRandom } from './util.js';
+import { VERSION } from './version.js';
 
 const STEP = 1 / 120;
+const VILLAGE_SURPRISES = [SURPRISES, HORN_SURPRISES, SAUNA_SURPRISES, SKY_SURPRISES, ICE_SURPRISES, ICE_ROAD_SURPRISES].reduce((sum, count) => sum + count);
 const TITLE_TEXT_WIDTH = 500;
 const CAR_VIEW_WIDTH = 4.6;
 const SAVES_EVERY = 10;
@@ -143,7 +146,7 @@ class Application {
         if (isLast) forget('round');
         else this.saveRound();
       },
-      countSurprises: () => (this.surprises.found.size ? `You also found ${this.surprises.found.size} of ${SURPRISES + HORN_SURPRISES + SAUNA_SURPRISES + SKY_SURPRISES + ICE_SURPRISES} village surprises.` : 'The village still keeps a few surprises. Try stopping in a driveway.'),
+      countSurprises: () => (this.surprises.found.size ? `You also found ${this.surprises.found.size} of ${VILLAGE_SURPRISES} village surprises.` : 'The village still keeps a few surprises. Try stopping in a driveway.'),
     });
     this.surprises = new Surprises(this.game, this.sound, this.puffs);
     this.sauna = new Sauna(scene, this);
@@ -151,6 +154,7 @@ class Application {
     this.nightSky = new NightSky(this);
     this.doughnuts = new Doughnuts(this);
     this.chase = new ChaseCamera(this.camera);
+    this.iceRoad = new IceRoad(scene, this);
     this.tour = new Tour(this);
     this.toStart();
     this.resize();
@@ -159,7 +163,7 @@ class Application {
     this.offerSavedRound();
     await progress(0.93, 'Almost there');
     this.advance(1 / 60);
-    this.compileHidden([...this.wildlife.herd.map((animal) => animal.root), this.horn.boots[0].mesh, this.sauna.guest.root]);
+    this.compileHidden([...this.wildlife.herd.map((animal) => animal.root), this.horn.boots[0].mesh, this.sauna.guest.root, this.iceRoad.pike.root]);
     await progress(1, 'Ready');
   }
 
@@ -340,6 +344,7 @@ class Application {
     this.horn.reset();
     this.sauna.reset();
     this.doughnuts.reset();
+    this.iceRoad.reset();
     this.toStart();
   }
 
@@ -448,7 +453,7 @@ class Application {
       this.accumulator -= STEP;
     }
     this.pose = blendStates(physics.previous, physics.snapshot(), this.accumulator / STEP);
-    this.car.pose(this.pose, this.passenger.update(dt, physics, [...this.wildlife.active, ...this.sauna.spectacle]));
+    this.car.pose(this.pose, this.passenger.update(dt, physics, [...this.wildlife.active, ...this.sauna.spectacle, ...this.iceRoad.spectacle]));
     this.car.setLamps({ low: this.headlights, high: this.highBeam, brake: input.brake > 0 && !physics.reversing, reversing: physics.reversing });
     if (physics.impact > 1.2) {
       this.sound.thump(physics.impact);
@@ -471,6 +476,7 @@ class Application {
       this.horn.update(dt);
       this.sauna.update(dt, physics);
       this.doughnuts.update(dt, physics);
+      this.iceRoad.update(dt, physics);
       if (this.time > (this.savesAt ?? 0)) this.saveRound();
     }
     if (!idle || this.tour.view) this.nightSky.update(dt, this.camera);
@@ -486,7 +492,7 @@ class Application {
       return;
     }
     this.chase.update(dt, this.physics, this.pose, input);
-    this.chase.watch(dt, this.physics, this.pose, this.sauna.attraction, input);
+    this.chase.watch(dt, this.physics, this.pose, this.sauna.attraction ?? this.iceRoad.attraction, input);
     const blend = this.game.state === 'title' ? 1 : (this.titleBlend = Math.max(0, (this.titleBlend ?? 0) - dt / 2.4));
     if (blend <= 0) return;
     const k = blend * blend * (3 - 2 * blend);
@@ -601,6 +607,7 @@ class Application {
 
 offerInstall();
 keepOfflineCopy();
+for (const label of document.querySelectorAll('.version')) label.textContent = `Version ${VERSION}`;
 const application = new Application();
 globalThis.harmakyla = application;
 try {

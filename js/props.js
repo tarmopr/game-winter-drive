@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { makeRandom, clamp, valueNoise } from './util.js';
-import { roads, houses, deliveries, groundHeight, roadEdge, nearestRoad, obstacles, isClearOfHouses, lakeDistance, LAKE, RINK } from './layout.js';
+import { roads, houses, deliveries, groundHeight, roadEdge, nearestRoad, obstacles, isClearOfHouses, lakeDistance, iceRoad, LAKE, RINK, ICE_ROAD_HALF_WIDTH } from './layout.js';
 import { solidBox, solidPost, distanceToObstacle } from './colliders.js';
 import { shared, MAX_GROUPS } from './lighting.js';
 import { addWindow, signTexture, SNOW, color, v3 } from './buildings.js';
@@ -507,6 +507,88 @@ function buildLakeside(scene, kit, lights, resolution) {
   scene.add(cable.build(resolution));
 }
 
+function iceRoadCanvas() {
+  const canvas = signTexture([''], { w: 512, h: 640, background: '#f4f4f0', border: false });
+  const ctx = canvas.getContext('2d');
+  ctx.lineWidth = 9;
+  ctx.strokeStyle = '#111';
+  ctx.strokeRect(12, 12, 488, 616);
+  const write = (text, y, size, weight = 800) => {
+    ctx.font = `${weight} ${size}px "Overpass", Arial, sans-serif`;
+    ctx.fillText(text, 256, y);
+  };
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#1c4f9c';
+  ctx.fillRect(22, 22, 468, 112);
+  ctx.fillStyle = '#fff';
+  write('JÄÄTEE', 88, 78);
+  for (const x of [148, 364]) {
+    ctx.lineWidth = 20;
+    ctx.strokeStyle = '#c4161c';
+    ctx.beginPath();
+    ctx.arc(x, 232, 74, 0, 7);
+    ctx.stroke();
+  }
+  ctx.fillStyle = '#111';
+  ctx.font = '800 50px "Overpass", Arial, sans-serif';
+  ctx.fillText('2,5 t', 148, 236);
+  ctx.beginPath();
+  ctx.arc(364, 196, 17, 0, 7);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.roundRect(334, 220, 60, 62, 16);
+  ctx.fill();
+  ctx.lineWidth = 9;
+  ctx.strokeStyle = '#f4f4f0';
+  ctx.beginPath();
+  ctx.moveTo(338, 222);
+  ctx.lineTo(392, 280);
+  ctx.stroke();
+  ctx.strokeStyle = '#c4161c';
+  ctx.lineWidth = 15;
+  ctx.beginPath();
+  ctx.moveTo(414, 182);
+  ctx.lineTo(314, 282);
+  ctx.stroke();
+  ctx.fillStyle = '#111';
+  write('10–25 või 40–70', 366, 54);
+  write('km/h', 420, 38, 700);
+  ctx.fillRect(40, 456, 432, 5);
+  ctx.beginPath();
+  ctx.ellipse(206, 518, 116, 25, 0, 0, 7);
+  ctx.moveTo(300, 518);
+  ctx.lineTo(358, 486);
+  ctx.lineTo(358, 550);
+  ctx.fill();
+  ctx.fillStyle = '#f4f4f0';
+  ctx.fillRect(112, 511, 22, 5);
+  ctx.fillStyle = '#111';
+  ctx.font = '800 44px "Overpass", Arial, sans-serif';
+  ctx.fillText('zzz', 418, 522);
+  write('Haug magab', 586, 42, 700);
+  return canvas;
+}
+
+// Spruce tops mark the lane, so nobody loses it in a snowstorm.
+function buildIceRoad(kit, addSign, vegetation) {
+  const last = iceRoad.samples.length - 1;
+  for (let i = 9, order = 0; i < last - 6; i += 11, order++) {
+    const { x, z, tx, tz } = roadPoint(iceRoad, i);
+    for (const side of [-1, 1]) {
+      const out = side * (ICE_ROAD_HALF_WIDTH + 1.0 + 0.15 * Math.sin(i * 3 + side));
+      const at = { x: x - tz * out, z: z + tx * out };
+      vegetation.place('spruce', (order + (side > 0 ? 1 : 0)) % 3, at.x, at.z, 0.125 + 0.022 * Math.sin(i * 5.3 + side * 2));
+      obstacles.push({ ...at, r: 0.28, kind: 'brush' });
+    }
+  }
+  const board = iceRoadCanvas();
+  for (const [index, onwards] of [[5, 1], [last - 5, -1]]) {
+    const { x, z, tx, tz } = roadPoint(iceRoad, index);
+    const out = onwards * (ICE_ROAD_HALF_WIDTH + 1.5);
+    roadSign(kit, addSign, x - tz * out, z + tx * out, -tx * onwards, -tz * onwards, board, 1.28, 1.6, 1.75);
+  }
+}
+
 function deliveryTreeSpot(house) {
   const { gate } = house;
   const side = Math.sign((house.x - gate.x) * -gate.tz + (house.z - gate.z) * gate.tx) || 1;
@@ -660,6 +742,7 @@ export function buildProps(scene, kit, lights, vegetation, addSign, resolution) 
   buildKicksled(kit, -27.6, 11.5, 1.5);
   buildLakeside(scene, kit, lights, resolution);
   buildIceHole(scene, kit, lights, vegetation, addSign);
+  buildIceRoad(kit, addSign, vegetation);
   buildDeliveryTrees(scene, lights, vegetation, resolution);
   return { lampHeads };
 }

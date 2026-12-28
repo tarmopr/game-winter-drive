@@ -336,6 +336,30 @@ export class SoundScape {
     this.burst(onPlanks ? { from: 520, to: 260, q: 1.6, seconds: 0.09, gain: 0.35 } : { from: 1500, to: 900, seconds: 0.10, gain: 0.10 });
   }
 
+  beltClick() {
+    for (const [delay, from] of [[0, 3600], [0.07, 2400]]) this.burst({ from, q: 4, seconds: 0.03, gain: 0.5, delay });
+    this.burst({ filter: 'highpass', from: 3000, to: 5200, seconds: 0.35, attack: 0.05, gain: 0.06, delay: 0.16 });
+  }
+
+  // High notes travel through ice faster than low ones, so every crack arrives as a falling chirp.
+  iceGroan() {
+    const pitch = 0.8 + this.random() * 0.5;
+    this.voice([[0, 2600 * pitch, 1], [0.05, 900 * pitch, 0.9], [0.16, 340 * pitch, 0.6], [0.6, 120 * pitch, 0.0001]], { type: 'sine', filter: ['lowpass', 5200, 0.5], gain: 0.30, wet: true });
+    this.voice([[0, 58, 0.1], [0.5, 74, 1], [1.1, 49, 0.8], [1.7, 40, 0.0001]], { filter: ['lowpass', 260, 5], gain: 0.55, vibrato: 5, delay: 0.1 });
+  }
+
+  iceCrack() {
+    for (let i = 0; i < 5; i++) this.burst({ from: 2600 + this.random() * 2600, to: 900, q: 1.6, seconds: 0.05, gain: 0.55 - i * 0.07, delay: i * 0.035 + this.random() * 0.03 });
+    this.voice([[0, 3400, 1], [0.03, 1100, 0.8], [0.28, 170, 0.0001]], { type: 'sine', filter: ['lowpass', 6000, 0.5], gain: 0.30, wet: true });
+  }
+
+  pikeSurfaces() {
+    this.iceCrack();
+    this.burst({ filter: 'lowpass', from: 1700, to: 220, seconds: 0.6, gain: 0.6, delay: 0.05 });
+    for (let i = 0; i < 4; i++) this.voice([[0, 210 + i * 30, 0.8], [0.10, 430 + i * 60, 0.0001]], { type: 'sine', gain: 0.22, delay: 0.25 + i * 0.12 });
+    for (const [i, pitch] of [150, 128, 142, 116].entries()) this.voice([[0, pitch, 0.6], [0.07, pitch * 1.35, 1], [0.2, pitch * 0.8, 0.0001]], { filter: ['bandpass', 420, 2.2], gain: 0.55, delay: 0.75 + i * 0.24 });
+  }
+
   update(car) {
     if (!this.context) return;
     const now = this.context.currentTime;

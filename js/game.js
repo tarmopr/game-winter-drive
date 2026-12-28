@@ -231,6 +231,7 @@ export class Game {
       if (road.kind === 'drive') continue;
       ctx.strokeStyle = road.kind === 'main' ? '#f2f7fc' : '#b3c4d6';
       ctx.lineWidth = road.kind === 'main' ? 7 : 5;
+      ctx.setLineDash(road.kind === 'ice' ? [3, 9] : []);
       ctx.beginPath();
       road.samples.forEach((s, i) => (i ? ctx.lineTo(at(s.x), at(s.z)) : ctx.moveTo(at(s.x), at(s.z))));
       if (road.closed) ctx.closePath();

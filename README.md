@@ -33,6 +33,8 @@ The buttons are see-through icons, so the road stays visible. On the start scree
 
 The village reacts to where you stop, what you light up and when you honk, and the sky has its moments too. The end card counts how many surprises you found.
 
+An ice road crosses the lake in winter. Read the sign before you drive onto it.
+
 Leave the start screen alone for half a minute and it tours the village by itself.
 
 ## Unfinished rounds
@@ -56,6 +58,10 @@ Then open http://localhost:8000. The offline copy only exists on the deployed si
 ```bash
 python3 -m http.server 8001 --directory /tmp/harmakyla
 ```
+
+## Release
+
+Raise the version in `js/version.js`, describe the release at the top of [RELEASELOG.md](RELEASELOG.md) and push to `main`. The deployment stops if the log has no entry for the version.
 
 ## Deploy
 

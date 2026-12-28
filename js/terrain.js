@@ -1,14 +1,16 @@
 import * as THREE from 'three';
-import { WORLD_HALF, FIELD_SIZE, ICE_LEVEL, RINK, groundHeight, roadEdge, packRoadField } from './layout.js';
+import { WORLD_HALF, FIELD_SIZE, ICE_LEVEL, ICE_ROAD_HALF_WIDTH, RINK, groundHeight, roadEdge, packRoadField } from './layout.js';
 import { villageMaterial } from './lighting.js';
 import { smoothstep, valueNoise } from './util.js';
-import { makeSnowDetailTexture } from './textures.js';
+import { makeSnowDetailTexture, makeCrackTexture } from './textures.js';
 
 export const TRACK_WINDOW = 64;
 const NORMAL_STEP = 0.16;
 const LOD_STRIDES = [1, 2, 4];
 const LOD_DISTANCES = [65, 130];
 const LOD_HYSTERESIS = 5;
+export const MAX_CRACKS = 6;
+export const CRACK_RADIUS = 3.4;
 
 function roadFieldTexture() {
   const packed = packRoadField();
@@ -25,11 +27,16 @@ export const terrainUniforms = {
   uTracks: { value: null },
   uSnowDetail: { value: null },
   uTrackCentre: { value: new THREE.Vector2() },
+  uCrackMap: { value: null },
+  // Where the ice has cracked: x, z, how far the crack has run, how visible it still is.
+  uCracks: { value: Array.from({ length: MAX_CRACKS }, () => new THREE.Vector4()) },
 };
 
 const snowPars = /* glsl */ `
 uniform sampler2D uRoadField, uTracks, uSnowDetail;
 uniform vec2 uTrackCentre;
+uniform sampler2D uCrackMap;
+uniform vec4 uCracks[${MAX_CRACKS}];
 float snowSwell(vec2 p) {
   return texture2D(uNoise, p * 0.11).g;
 }
@@ -49,6 +56,17 @@ vec3 hash32(vec2 p) {
   return fract((q.xxy + q.yzz) * q.zyx);
 }
 float snowPacked = 0.0;
+float bareIce = 0.0;
+float cracksAt(vec2 p) {
+  float crack = 0.0;
+  for (int i = 0; i < ${MAX_CRACKS}; i++) {
+    vec2 q = (p - uCracks[i].xy) / ${CRACK_RADIUS.toFixed(1)};
+    float turn = uCracks[i].x * 7.0;
+    vec2 at = mat2(cos(turn), -sin(turn), sin(turn), cos(turn)) * q * 0.5 + 0.5;
+    crack = max(crack, texture2D(uCrackMap, at).r * uCracks[i].w * step(length(q), uCracks[i].z));
+  }
+  return crack;
+}
 `;
 
 const snowColor = /* glsl */ `
@@ -67,15 +85,27 @@ float marks = max(tyreMark(road.g, 0.68, wanderA, ribs), tyreMark(road.g, 0.84, 
 marks = max(marks, max(tyreMark(road.g, 2.08, wanderB, ribs) * 0.9, tyreMark(road.g, 2.30, wanderA, ribs) * 0.7) * major);
 marks *= (0.45 + 0.55 * smoothstep(0.30, 0.62, patchy)) * (0.62 + 0.38 * smoothstep(0.34, 0.56, texture2D(uNoise, ground * 0.55).g));
 float rut = clamp(broad * 0.52 + marks * 0.55, 0.0, 1.0) * road.b * snowPacked;
-float dirt = snowPacked * smoothstep(0.30, 0.78, patchFine * 0.55 + patchy * 0.65) * mix(0.35, 1.0, major);
+float iceRoad = smoothstep(${(ICE_ROAD_HALF_WIDTH - 0.3).toFixed(1)}, ${(ICE_ROAD_HALF_WIDTH - 0.1).toFixed(1)}, road.a);
+float dirt = snowPacked * smoothstep(0.30, 0.78, patchFine * 0.55 + patchy * 0.65) * mix(0.35, 1.0, major) * (1.0 - iceRoad);
 float drift = snowPacked * smoothstep(0.50, 0.70, texture2D(uNoise, ground * vec2(0.093, 0.071)).r);
 vec3 fresh = vec3(0.80, 0.835, 0.89);
 vec3 packedTone = mix(vec3(0.55, 0.565, 0.60), vec3(0.38, 0.36, 0.34), dirt * 0.70);
 vec3 polished = mix(vec3(0.27, 0.285, 0.315), vec3(0.155, 0.155, 0.165), patchFine);
 vec3 roadTone = mix(packedTone, polished, clamp(rut * (0.95 - drift * 0.7), 0.0, 1.0));
 roadTone = mix(roadTone, fresh * 0.93, drift * (1.0 - rut) * 0.55);
-float bankSoil = smoothstep(0.62, 0.80, patchFine) * smoothstep(-0.1, 0.4, road.r) * (1.0 - smoothstep(0.5, 1.6, road.r));
+if (iceRoad > 0.0) {
+  float swept = texture2D(uNoise, ground * 0.052 + 0.7).r * 0.62 + patchFine * 0.38 + rut * 0.10;
+  bareIce = iceRoad * snowPacked * smoothstep(0.47, 0.58, swept) * (1.0 - drift * 0.6);
+  float veins = smoothstep(0.012, 0.0, abs(texture2D(uNoise, ground * 0.055).r + 0.5 * texture2D(uNoise, ground * 0.15 + 0.3).g - 0.75));
+  float bubbles = smoothstep(0.62, 0.72, texture2D(uNoise, ground * 0.9).a) * 0.25;
+  vec3 lakeIce = mix(vec3(0.045, 0.080, 0.100), vec3(0.34, 0.41, 0.46), clamp(veins * 0.7 + bubbles, 0.0, 1.0));
+  roadTone = mix(mix(roadTone, vec3(0.56, 0.61, 0.67), iceRoad * 0.45), lakeIce, bareIce * 0.88);
+}
+float bankSoil = (1.0 - iceRoad) * smoothstep(0.62, 0.80, patchFine) * smoothstep(-0.1, 0.4, road.r) * (1.0 - smoothstep(0.5, 1.6, road.r));
 diffuseColor.rgb = mix(mix(fresh, vec3(0.55, 0.54, 0.53), bankSoil * 0.45), roadTone, snowPacked);
+if (uCracks[0].w > 0.0) {
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.70, 0.79, 0.85), smoothstep(0.12, 0.60, cracksAt(ground)) * mix(0.45, 0.9, bareIce));
+}
 vec2 trackOffset = abs(ground - uTrackCentre);
 float trackFade = 1.0 - smoothstep(25.0, 30.0, max(trackOffset.x, trackOffset.y));
 float track = trackDepth(ground) * trackFade;
@@ -90,6 +120,7 @@ const snowSurface = /* glsl */ `
 {
   float rough = mix(0.80, 0.62, snowPacked);
   rough = mix(rough, 0.30 + 0.2 * patchFine, clamp(rut * (1.0 - drift), 0.0, 1.0));
+  rough = mix(rough, 0.13 + 0.12 * patchFine, bareIce);
   roughnessFactor = mix(rough, rough * 0.86, track);
   float middle = 1.0 - smoothstep(18.0, 75.0, viewDistance);
   float near = 1.0 - smoothstep(9.0, 34.0, viewDistance);
@@ -109,7 +140,7 @@ const snowSurface = /* glsl */ `
     slope += (close.zw * 0.9 + wide.zw) * loose * near;
     slope += (close.xy * 0.30 * veryNear + wide.xy * 0.26) * near * mix(0.62, 0.20, snowPacked);
   }
-  slope *= mix(1.0, 0.3, clamp(rut, 0.0, 1.0));
+  slope *= mix(1.0, 0.3, clamp(rut, 0.0, 1.0)) * (1.0 - 0.82 * bareIce);
   float step3 = 0.045;
   float t0 = trackDepth(ground);
   slope -= vec2(trackDepth(ground + vec2(step3, 0.0)) - t0, trackDepth(ground + vec2(0.0, step3)) - t0) / step3 * 0.040 * trackFade;
@@ -226,6 +257,7 @@ export function updateTerrainDetail(x, z) {
 export async function buildTerrain(scene, onProgress) {
   terrainUniforms.uRoadField.value = roadFieldTexture();
   terrainUniforms.uSnowDetail.value = makeSnowDetailTexture();
+  terrainUniforms.uCrackMap.value = makeCrackTexture();
   const material = villageMaterial({ color: 0xffffff }, {
     wrap: 0.22, headWrap: 0.05, uniforms: terrainUniforms, fragmentPars: snowPars, fragmentColor: snowColor, fragmentSurface: snowSurface, fragmentFinish: snowFinish,
   });
