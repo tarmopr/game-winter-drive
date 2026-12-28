@@ -15,6 +15,9 @@ const ARCH_Y = 0.30;
 const SILL = 0.215;
 const NOSE = 1.83;
 const TAIL = -1.80;
+const REAR_BUMPER = 0.445;
+const PLATE_HEIGHT = 0.565;
+const REVERSING_LIGHT = new THREE.Color(7, 6.2, 4.8);
 
 function planWidth(z) {
   const t = z > 0 ? z / NOSE : z / TAIL;
@@ -106,8 +109,8 @@ class PartMesh {
     this.index = [];
   }
 
-  patch(nu, nv, point, { mirror = true, offset = 0, flip = false, minUp = -1 } = {}) {
-    for (const s of mirror ? [1, -1] : [1]) {
+  patch(nu, nv, point, { mirror = true, sides = mirror ? [1, -1] : [1], offset = 0, flip = false, minUp = -1 } = {}) {
+    for (const s of sides) {
       const base = this.position.length / 3;
       const e = 1e-3;
       for (let j = 0; j <= nv; j++) {
@@ -210,7 +213,7 @@ function roundedBox(w, h, d, r) {
 }
 
 function valanceEdge(z) {
-  return SILL + 0.105 * smoothstep(-1.50, -1.74, z) + 0.035 * smoothstep(1.56, 1.78, z);
+  return SILL + 0.155 * smoothstep(-1.40, -1.60, z) + 0.035 * smoothstep(1.56, 1.78, z);
 }
 
 function archLow(z) {
@@ -394,6 +397,7 @@ function carMaterials() {
     seat: lit({ color: 0x5a4030, roughness: 0.9, emissive: 0x0a0503 }, { salt: 0, ambient: 1.0 }),
     figure: lit({ vertexColors: true, roughness: 0.92, emissive: 0x040302 }, { salt: 0, wrap: 0.25, ambient: 1.3 }),
     snow: lit({ color: new THREE.Color(0.80, 0.84, 0.90), roughness: 0.86 }, { salt: 0, wrap: 0.3 }),
+    slush: lit({ color: new THREE.Color(0.30, 0.33, 0.38), roughness: 0.9 }, { salt: 0, wrap: 0.3 }),
     rim: lit({ color: 0xa9acae, roughness: 0.45, metalness: 0.1, envMapIntensity: 1.2 }, { salt: 0.35 }),
     wood: lit({ color: 0x99764a, roughness: 0.8 }, { salt: 0 }),
     paper: lit({ color: 0xa57c4c, roughness: 0.85 }, { salt: 0 }),
@@ -472,6 +476,7 @@ function buildBody(materials, root) {
 
   const rubber = new PartMesh();
   const glass = new PartMesh();
+  const passengerGlass = new PartMesh();
   const chrome = new PartMesh();
   const dark = new PartMesh();
   const arches = new PartMesh();
@@ -498,7 +503,9 @@ function buildBody(materials, root) {
     };
     chrome.ring(8, pane(0.025), pane(0.014), { offset: 0.005, flip: false });
     rubber.ring(8, pane(0.014), pane(0), { offset: 0.004, flip: false });
-    glass.patch(10, 10, pane(0), { offset: -0.004, flip: true });
+    const windsDown = part === 'front';
+    glass.patch(10, 10, pane(0), { sides: windsDown ? [1] : [1, -1], offset: -0.004, flip: true });
+    if (windsDown) passengerGlass.patch(10, 10, pane(0), { sides: [-1], offset: -0.004, flip: true });
   }
 
   chrome.patch(60, 2, (a, b) => {
@@ -529,13 +536,13 @@ function buildBody(materials, root) {
   }
   arches.box(0, 0.27, 0.08, 1.30, 0.10, 3.06, 0.02);
 
-  const bumper = (z, sign) => {
-    const points = [[0.735, -0.30], [0.752, -0.10], [0.70, 0.045], [0.45, 0.075], [0, 0.085], [-0.45, 0.075], [-0.70, 0.045], [-0.752, -0.10], [-0.735, -0.30]].map(([x, d]) => v3(x, 0.395, z + sign * d));
+  const bumper = (z, sign, height) => {
+    const points = [[0.735, -0.30], [0.752, -0.10], [0.70, 0.045], [0.45, 0.075], [0, 0.085], [-0.45, 0.075], [-0.70, 0.045], [-0.752, -0.10], [-0.735, -0.30]].map(([x, d]) => v3(x, height, z + sign * d));
     chrome.tube(points, 0.047, 10, 1.25);
-    for (const s of [-1, 1]) rubber.box(s * 0.36, 0.395, z + sign * 0.128, 0.055, 0.155, 0.045, 0.015);
+    for (const s of [-1, 1]) rubber.box(s * 0.36, height, z + sign * 0.128, 0.055, 0.125, 0.045, 0.015);
   };
-  bumper(NOSE + 0.02, 1);
-  bumper(TAIL - 0.02, -1);
+  bumper(NOSE + 0.02, 1, 0.395);
+  bumper(TAIL - 0.02, -1, REAR_BUMPER);
 
   dark.box(0, 0.618, NOSE + 0.020, 0.80, 0.190, 0.05, 0.012);
   for (let i = 0; i < 7; i++) chrome.box(0, 0.546 + i * 0.024, NOSE + 0.046, 0.80, 0.0065, 0.012, 0.003);
@@ -562,10 +569,10 @@ function buildBody(materials, root) {
     chrome.box(s * 0.865, 0.955, 0.605, 0.135, 0.082, 0.045, 0.022);
     mirror.box(s * 0.865, 0.955, 0.580, 0.115, 0.064, 0.006, 0.002);
     dark.tube([v3(s * 0.10 + 0.14, 0.892, 0.735), v3(s * 0.18 + 0.12, 0.985, 0.638), v3(s * 0.27 + 0.10, 1.065, 0.560)], 0.0045, 5);
-    rubber.box(s * 0.655, 0.300, WHEELS[2].z - 0.372, 0.18, 0.08, 0.010, 0.004);
+    rubber.box(s * 0.655, 0.385, WHEELS[2].z - 0.372, 0.18, 0.06, 0.010, 0.004);
   }
-  dark.box(0, 0.475, TAIL - 0.026, 0.60, 0.135, 0.014, 0.004);
-  chrome.box(0, 0.568, TAIL - 0.040, 0.16, 0.022, 0.034, 0.008);
+  dark.box(0, PLATE_HEIGHT, TAIL - 0.026, 0.60, 0.135, 0.014, 0.004);
+  chrome.box(0, PLATE_HEIGHT + 0.093, TAIL - 0.040, 0.16, 0.022, 0.034, 0.008);
   chrome.tube([v3(-0.42, 0.245, -1.45), v3(-0.42, 0.235, -1.70), v3(-0.42, 0.230, -1.86)], 0.021, 9);
   chrome.tube([v3(0.60, 0.88, 0.80), v3(0.61, 1.20, 0.66), v3(0.62, 1.62, 0.48)], 0.0035, 5);
 
@@ -575,6 +582,9 @@ function buildBody(materials, root) {
     m.layers.set(1);
     root.add(m);
   }
+  const passengerWindow = passengerGlass.build(materials.glass);
+  root.add(passengerWindow);
+  return passengerWindow;
 }
 
 function buildSnowAndRack(materials, root) {
@@ -644,7 +654,9 @@ function buildWheel(materials) {
     const a = (i / 40) * Math.PI * 2;
     for (const s of [-1, 1]) tyre.add(new THREE.BoxGeometry(0.055, 0.010, 0.026), new THREE.Matrix4().makeRotationX(a + s * 0.04).multiply(new THREE.Matrix4().makeTranslation(s * 0.042, 0.293, 0)).multiply(new THREE.Matrix4().makeRotationY(s * 0.4)));
   }
-  group.add(tyre.build(materials.rubber));
+  const packedTread = [[0.284, -0.058], [0.2945, -0.050], [0.2945, 0.050], [0.284, 0.058]].map(([r, w]) => new THREE.Vector2(r, w));
+  const slush = new PartMesh().add(new THREE.LatheGeometry(packedTread, 44).rotateZ(-Math.PI / 2));
+  group.add(tyre.build(materials.rubber), slush.build(materials.slush));
   const rimProfile = [[0.0, 0.040], [0.075, 0.040], [0.085, 0.022], [0.120, 0.018], [0.148, 0.045], [0.168, 0.062], [0.183, 0.066], [0.183, -0.05]].reverse().map(([r, w]) => new THREE.Vector2(r, w));
   const rim = new PartMesh().add(new THREE.LatheGeometry(rimProfile, 40).rotateZ(-Math.PI / 2));
   group.add(rim.build(materials.rim));
@@ -681,7 +693,7 @@ export class CarModel {
     this.root = new THREE.Group();
     this.body = new THREE.Group();
     this.root.add(this.body);
-    buildBody(this.materials, this.body);
+    this.passengerWindow = buildBody(this.materials, this.body);
     buildInterior(this.materials, this.body);
     this.occupants = new Occupants(this.materials.figure, this.body);
     this.parcels = buildSnowAndRack(this.materials, this.body);
@@ -700,7 +712,7 @@ export class CarModel {
     const plateMaterial = villageMaterial({ map: texture, roughness: 0.5, emissive: 0xffe2b0, emissiveMap: texture, emissiveIntensity: 0.05 }, { isCar: true });
     this.plateMaterial = plateMaterial;
     const rearPlate = new THREE.Mesh(new THREE.PlaneGeometry(0.50, 0.108), plateMaterial);
-    rearPlate.position.set(0, 0.475, TAIL - 0.0345);
+    rearPlate.position.set(0, PLATE_HEIGHT, TAIL - 0.0345);
     rearPlate.rotation.y = Math.PI;
     const frontPlate = new THREE.Mesh(rearPlate.geometry, plateMaterial);
     frontPlate.position.set(0, 0.405, NOSE + 0.165);
@@ -732,14 +744,15 @@ export class CarModel {
     this.materials.reverse.color.setScalar(reversing ? 6 : 0.10);
     this.plateMaterial.emissiveIntensity = low ? 0.30 : 0.01;
     shared.uHeadLevel.value.set(low ? 1 : 0, low && high ? 1 : 0);
-    shared.uTailLevel.value = (brake ? 2.8 : low ? 0.42 : 0) + (reversing ? 0.5 : 0);
+    shared.uTailLight.value.setRGB(1, 0.028, 0.012).multiplyScalar(brake ? 2.8 : low ? 0.42 : 0);
+    if (reversing) shared.uTailLight.value.add(REVERSING_LIGHT);
   }
 
   showParcels(count) {
     this.parcels.forEach((parcel, i) => { parcel.visible = i < count; });
   }
 
-  pose(state) {
+  pose(state, passenger) {
     const { root, body } = this;
     root.position.set(state.x, state.y, state.z);
     root.rotation.set(0, 0, 0);
@@ -751,7 +764,8 @@ export class CarModel {
       wheel.steer.rotation.y = WHEELS[i].front ? state.steer : 0;
       wheel.spin.rotation.x = state.spin[i] * wheel.side;
     });
-    this.occupants.pose(state, shared.uTime.value);
+    this.passengerWindow.position.set(passenger.window * 0.045, -passenger.window * 0.39, 0);
+    this.occupants.pose(state, passenger);
     root.updateMatrixWorld(true);
     shared.uCarInverse.value.copy(body.matrixWorld).invert();
     const m = body.matrixWorld;

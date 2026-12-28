@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1a30"/><stop offset=".62" stop-color="#27466f"/><stop offset="1" stop-color="#3b5d88"/></linearGradient>
+    <linearGradient id="paint" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9302c"/><stop offset="1" stop-color="#8f1b1d"/></linearGradient>
+    <radialGradient id="glow"><stop offset="0" stop-color="#ffe9b8" stop-opacity=".95"/><stop offset=".35" stop-color="#ffd27a" stop-opacity=".45"/><stop offset="1" stop-color="#ffc36b" stop-opacity="0"/></radialGradient>
+    <g id="spruce"><path d="M0-150 34-88H18L54-34H28L72 34H-72L-28-34H-54L-18-88H-34Z" fill="#10243c"/><path d="M0-150 34-88Q12-100 0-88T-34-88ZM-54-34-28-70Q-6-44 8-56T54-34Q20-50 0-34T-54-34ZM-72 34-40-14Q-14 10 6-2T72 34Q30 12 4 30T-72 34Z" fill="#e8f0f8"/></g>
+  </defs>
+  <rect width="512" height="512" fill="url(#night)"/>
+  <circle cx="352" cy="112" r="30" fill="#f6efd9"/>
+  <g fill="#fff"><circle cx="122" cy="112" r="4"/><circle cx="206" cy="84" r="3"/><circle cx="262" cy="132" r="3.5"/><circle cx="418" cy="172" r="3.5"/><circle cx="96" cy="190" r="3"/></g>
+  <use href="#spruce" x="112" y="276"/><use href="#spruce" x="404" y="282"/>
+  <path d="M0 316Q140 286 256 304T512 304V512H0Z" fill="#dfe9f4"/>
+  <path d="M190 306H322L452 512H60Z" fill="#aebfd3"/>
+  <g>
+    <path d="M176 214h160v14H176z" fill="#6b4a2c"/><rect x="190" y="182" width="58" height="36" rx="4" fill="#a8743f"/><rect x="254" y="190" width="68" height="28" rx="4" fill="#93602f"/><path d="M214 182h9v36h-9zM283 190h9v28h-9z" fill="#d8403a"/>
+    <path d="M184 226h144q10 0 14 10l22 62H148l22-62q4-10 14-10Z" fill="url(#paint)"/>
+    <path d="M180 224h152q8 0 8 8t-10 7-18 4-22-3-26 4-24-4-24 3-20-3-16-1-8-7 8-8Z" fill="#f4f8fc"/>
+    <path d="M190 250h132l16 46H174Z" fill="#1a2c44"/><path d="M204 250h38l-22 46h-32Z" fill="#3d5878"/>
+    <path d="M134 296h244q14 0 16 14l6 62q1 12-12 12H124q-13 0-12-12l6-62q2-14 16-14Z" fill="url(#paint)"/>
+    <rect x="182" y="322" width="148" height="34" rx="5" fill="#141a22"/><path d="M188 331h136M188 339h136M188 347h136" stroke="#4a5563" stroke-width="3"/>
+    <rect x="104" y="372" width="304" height="18" rx="8" fill="#b9c4cf"/><rect x="214" y="378" width="84" height="22" rx="3" fill="#f3f5f7"/>
+    <path d="M124 390h48v30h-48zM340 390h48v30h-48z" fill="#0c1118"/>
+  </g>
+  <circle cx="150" cy="340" r="92" fill="url(#glow)"/><circle cx="362" cy="340" r="92" fill="url(#glow)"/>
+  <circle cx="150" cy="340" r="23" fill="#fff6dc"/><circle cx="362" cy="340" r="23" fill="#fff6dc"/>
+</svg>

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { groundHeight, roads, deliveries } from './layout.js';
 import { shared, prepareShadows, LightRegistry, bakeMoonShadow, bakeLampShadows, HeadlightShadow } from './lighting.js';
-import { makeNoiseTexture } from './textures.js';
+import { makeNoiseTexture, makeBlueNoiseTexture } from './textures.js';
 import { buildTerrain, updateTerrainDetail, TrackPainter, iceMaterial } from './terrain.js';
 import { Vegetation, plantVegetation } from './trees.js';
 import { Kit, makeMaterials, applyEnvironment } from './kit.js';
@@ -16,15 +16,24 @@ import { CarModel, WHEELS } from './carModel.js';
 import { CarPhysics, blendStates } from './carPhysics.js';
 import { SoundScape } from './audio.js';
 import { Game, ChaseCamera } from './game.js';
+import { Wildlife } from './wildlife.js';
+import { Passenger } from './passenger.js';
+import { Surprises, SURPRISES } from './surprises.js';
+import { offerInstall, keepOfflineCopy } from './install.js';
+import { isTouchScreen, uprightScreen, fillScreen, keepScreenAwake, buzz } from './phone.js';
+import { Horn, HORN_SURPRISES } from './horn.js';
+import { Sauna, SAUNA_SURPRISES } from './sauna.js';
+import { waterMaterial } from './iceHole.js';
+import { NightSky, SKY_SURPRISES } from './nightSky.js';
 import { makeRandom } from './util.js';
 
 const STEP = 1 / 120;
 const TITLE_TEXT_WIDTH = 500;
 const CAR_VIEW_WIDTH = 4.6;
 const QUALITY = {
-  high: { pixelRatio: 2, samples: 4, moon: 8192, lamp: 1024, head: 2048, flakes: 9000, pixels: 4.6e6 },
+  high: { pixelRatio: 2, samples: 4, moon: 8192, lamp: 1024, head: 2048, flakes: 9000, pixels: 4.2e6 },
   medium: { pixelRatio: 1.25, samples: 4, moon: 4096, lamp: 640, head: 1280, flakes: 6000, pixels: 2.4e6 },
-  low: { pixelRatio: 1, samples: 2, moon: 4096, lamp: 512, head: 1024, flakes: 3500, pixels: 1.3e6 },
+  low: { pixelRatio: 1.5, samples: 4, moon: 4096, lamp: 512, head: 1024, flakes: 3500, pixels: 1.3e6 },
 };
 
 const $ = (id) => document.getElementById(id);
@@ -60,8 +69,7 @@ class Application {
     this.renderer.toneMapping = THREE.NoToneMapping;
     this.renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
     this.renderer.info.autoReset = false;
-    const touch = matchMedia('(pointer: coarse)').matches;
-    this.qualityName = readQuality() ?? (touch ? 'low' : 'high');
+    this.qualityName = readQuality() ?? (isTouchScreen ? 'low' : 'high');
     this.quality = QUALITY[this.qualityName];
     this.scale = 1;
     this.scene = new THREE.Scene();
@@ -69,10 +77,13 @@ class Application {
     this.camera.layers.enable(1);
     this.viewport = new THREE.Vector2(1, 1);
     this.keys = new Set();
-    this.touch = { steer: 0, throttle: 0, brake: 0, handbrake: false };
+    this.touch = { left: 0, right: 0, throttle: 0, brake: 0, handbrake: false, lookBack: false };
     this.headlights = true;
     this.highBeam = false;
     this.accumulator = 0;
+    this.halted = false;
+    this.haltedToTurn = false;
+    this.playsUpright = false;
     this.time = 0;
     this.random = makeRandom(3);
     this.frameTimes = [];
@@ -84,6 +95,7 @@ class Application {
     await signFontReady();
     prepareShadows(renderer);
     shared.uNoise.value = makeNoiseTexture();
+    shared.uBlueNoise.value = makeBlueNoiseTexture();
     shared.uCarVolume.value = buildCarVolume();
     await buildTerrain(scene, (f) => progress(0.05 + f * 0.35, 'Ploughing the road'));
     await progress(0.42, 'Growing spruces');
@@ -110,7 +122,7 @@ class Application {
     bakeLampShadows(renderer, scene, lights, quality.lamp);
     const environment = buildEnvironment(renderer);
     applyEnvironment(materials, environment);
-    iceMaterial.envMap = environment;
+    iceMaterial.envMap = waterMaterial.envMap = environment;
     buildSky(scene);
     await progress(0.84, 'Warming the engine');
     this.car = new CarModel(scene);
@@ -121,9 +133,21 @@ class Application {
     this.snowfall = new Snowfall(scene, quality.flakes);
     new ChimneySmoke(scene, smokeSources);
     this.puffs = new Puffs(scene);
-    this.post = new PostPipeline(renderer, lampHeads);
     this.sound = new SoundScape();
-    this.game = new Game(this.physics, this.sound);
+    this.wildlife = new Wildlife(scene, this.physics.grid, this.puffs, this.tracks, this.sound);
+    this.post = new PostPipeline(renderer, lampHeads);
+    this.passenger = new Passenger(this.sound, { onHonk: () => this.horn.ring(this.physics) });
+    this.game = new Game(this.physics, this.sound, {
+      onDelivery: () => {
+        buzz([30, 60, 30]);
+        this.passenger.perform(this.game.delivered.size === deliveries.length ? 'choir' : 'joy');
+      },
+      countSurprises: () => (this.surprises.found.size ? `You also found ${this.surprises.found.size} of ${SURPRISES + HORN_SURPRISES + SAUNA_SURPRISES + SKY_SURPRISES} village surprises.` : 'The village still keeps a few surprises. Try stopping in a driveway.'),
+    });
+    this.surprises = new Surprises(this.game, this.sound, this.puffs);
+    this.sauna = new Sauna(scene, this);
+    this.horn = new Horn(scene, this);
+    this.nightSky = new NightSky(this);
     this.chase = new ChaseCamera(this.camera);
     this.toStart();
     this.resize();
@@ -131,8 +155,21 @@ class Application {
     this.bindInput();
     await progress(0.93, 'Almost there');
     this.advance(1 / 60);
-    this.render();
+    this.compileHidden([...this.wildlife.herd.map((animal) => animal.root), this.horn.boots[0].mesh, this.sauna.guest.root]);
     await progress(1, 'Ready');
+  }
+
+  compileHidden(objects) {
+    for (const object of objects) {
+      object.visible = true;
+      object.position.copy(this.pose);
+      object.traverse((part) => { part.frustumCulled = false; });
+    }
+    this.render();
+    for (const object of objects) {
+      object.visible = false;
+      object.traverse((part) => { part.frustumCulled = true; });
+    }
   }
 
   toStart() {
@@ -145,7 +182,7 @@ class Application {
     const tz = (n.z - s.z) / length;
     this.physics.placeAt(s.x - tz * 1.25, s.z + tx * 1.25, Math.atan2(tx, tz));
     this.pose = this.physics.snapshot();
-    this.car.pose(this.pose);
+    this.car.pose(this.pose, this.passenger.pose);
     this.chase.snap(this.physics, this.pose);
   }
 
@@ -159,29 +196,40 @@ class Application {
     this.renderer.setSize(width, height, false);
     const pixels = this.renderer.getDrawingBufferSize(new THREE.Vector2());
     this.post.resize(pixels.x, pixels.y, this.quality.samples);
+    shared.uCoverageSamples.value = this.quality.samples;
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
     this.viewport.set(width, height);
     this.resolution.value.copy(pixels);
     this.snowfall.uniforms.uViewport.value.copy(pixels);
+    if (this.halted) this.render();
   }
 
   bindInput() {
-    const map = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', Space: 'hand', KeyQ: 'lookLeft', KeyE: 'lookRight' };
+    const map = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', Space: 'hand', KeyQ: 'lookLeft', KeyE: 'lookRight', KeyX: 'lookBack' };
     addEventListener('keydown', (event) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const pressesControl = event.target.matches?.('select') || (event.target.matches?.('button') && ['Enter', 'Space'].includes(event.code));
+      if (pressesControl) return;
       if (map[event.code]) {
         event.preventDefault();
         this.keys.add(map[event.code]);
       }
       if (event.repeat) return;
+      if (event.code === 'KeyP' || (event.code === 'Escape' && this.halted)) {
+        this.setHalted(!this.halted);
+        return;
+      }
+      if (this.halted) return;
       if (this.game.state === 'title' && (event.code === 'Enter' || event.code === 'Space' || map[event.code])) {
         this.begin();
         return;
       }
       if (event.code === 'KeyC') this.chase.next();
       if (event.code === 'KeyR') this.rescue();
-      if (event.code === 'KeyL') this.toggleLights();
+      if (event.code === 'KeyL') this.toggleBeam();
+      if (event.code === 'KeyH') this.honk();
+      if (event.code === 'KeyN') this.toggleLights();
       if (event.code === 'KeyM') this.toggleSound();
       if (event.code === 'Escape') $('end').classList.remove('on');
     });
@@ -191,6 +239,18 @@ class Application {
     $('sound').addEventListener('click', (event) => { this.toggleSound(); event.currentTarget.blur(); });
     $('camera').addEventListener('click', (event) => { this.chase.next(); event.currentTarget.blur(); });
     $('rescue').addEventListener('click', (event) => { this.rescue(); event.currentTarget.blur(); });
+    $('pause').addEventListener('click', (event) => { this.setHalted(true); event.currentTarget.blur(); });
+    $('resume').addEventListener('click', () => {
+      this.fillScreen();
+      this.setHalted(false);
+    });
+    $('stay-upright').addEventListener('click', () => {
+      this.playsUpright = true;
+      this.askToTurn();
+    });
+    uprightScreen.addEventListener('change', () => this.askToTurn());
+    addEventListener('pointerdown', () => this.halted || this.sound.resume());
+    document.addEventListener('visibilitychange', () => document.hidden && this.setHalted(true));
     $('end-close').addEventListener('click', () => $('end').classList.remove('on'));
     for (const id of ['end-again', 'again']) $(id).addEventListener('click', (event) => { this.newRound(); event.currentTarget.blur(); });
     const quality = $('quality');
@@ -215,13 +275,22 @@ class Application {
         apply(value);
         element.classList.toggle('held', value);
       };
-      element.addEventListener('pointerdown', set(true));
+      // Touch keeps a finger tied to the button it landed on; letting go lets it slide to the next one.
+      element.addEventListener('pointerdown', (event) => {
+        element.releasePointerCapture(event.pointerId);
+        set(true)(event);
+      });
+      element.addEventListener('pointerenter', (event) => event.buttons && set(true)(event));
       for (const type of ['pointerup', 'pointercancel', 'pointerleave']) element.addEventListener(type, set(false));
     };
-    hold('t-left', (on) => { this.touch.steer = on ? 1 : 0; });
-    hold('t-right', (on) => { this.touch.steer = on ? -1 : 0; });
+    hold('t-left', (on) => { this.touch.left = on ? 1 : 0; });
+    hold('t-right', (on) => { this.touch.right = on ? 1 : 0; });
     hold('t-go', (on) => { this.touch.throttle = on ? 1 : 0; });
     hold('t-stop', (on) => { this.touch.brake = on ? 1 : 0; });
+    hold('t-hand', (on) => { this.touch.handbrake = on; });
+    hold('t-back', (on) => { this.touch.lookBack = on; });
+    $('t-horn').addEventListener('pointerdown', () => this.honk());
+    $('t-lights').addEventListener('click', () => this.toggleBeam());
   }
 
   begin() {
@@ -231,10 +300,47 @@ class Application {
     this.game.begin();
     this.titleBlend = 1;
     this.canvas.focus?.();
+    keepScreenAwake(true);
+    this.fillScreen().then(() => this.askToTurn());
+  }
+
+  fillScreen() {
+    return fillScreen({ sideways: !this.playsUpright });
+  }
+
+  askToTurn() {
+    const shouldTurn = isTouchScreen && uprightScreen.matches && !this.playsUpright && this.game.state !== 'title';
+    document.body.classList.toggle('upright', shouldTurn);
+    if (shouldTurn && !this.halted) {
+      this.setHalted(true);
+      this.haltedToTurn = true;
+    } else if (!shouldTurn && this.haltedToTurn) this.setHalted(false);
+  }
+
+  setHalted(halted) {
+    if (halted === this.halted || this.game.state === 'title') return;
+    this.halted = halted;
+    this.haltedToTurn = false;
+    this.keys.clear();
+    keepScreenAwake(!halted);
+    document.body.classList.toggle('halted', halted);
+    if (halted) {
+      cancelAnimationFrame(this.nextFrame);
+      this.sound.suspend();
+      $('resume').focus();
+      return;
+    }
+    this.sound.resume();
+    this.canvas.focus();
+    this.run();
   }
 
   newRound() {
     this.game.restart();
+    this.surprises.relightChurch();
+    this.passenger.settle();
+    this.horn.reset();
+    this.sauna.reset();
     this.toStart();
   }
 
@@ -264,23 +370,38 @@ class Application {
     this.chase.snap(this.physics, this.physics.snapshot());
   }
 
+  honk() {
+    if (this.halted || this.game.state === 'title') return;
+    this.horn.press(this.physics);
+  }
+
+  toggleBeam() {
+    this.highBeam = !this.headlights || !this.highBeam;
+    this.headlights = true;
+    if (this.surprises.beamSwitched(this.physics)) this.passenger.perform('choir');
+  }
+
   toggleLights() {
-    if (!this.headlights) { this.headlights = true; this.highBeam = false; } else if (!this.highBeam) this.highBeam = true; else { this.headlights = false; this.highBeam = false; }
+    this.headlights = !this.headlights;
+    this.highBeam = false;
   }
 
   toggleSound() {
-    $('sound').textContent = this.sound.toggleMute() ? 'Sound off' : 'Sound on';
+    const muted = this.sound.toggleMute();
+    $('sound-label').textContent = muted ? 'Sound off' : 'Sound on';
+    $('sound').classList.toggle('muted', muted);
   }
 
   readInput() {
     if (this.override) return this.override;
     const has = (k) => (this.keys.has(k) ? 1 : 0);
     const input = {
-      steer: has('left') - has('right') + this.touch.steer,
+      steer: has('left') - has('right') + this.touch.left - this.touch.right,
       throttle: Math.max(has('up'), this.touch.throttle),
       brake: Math.max(has('down'), this.touch.brake),
-      handbrake: this.keys.has('hand'),
+      handbrake: this.keys.has('hand') || this.touch.handbrake,
       look: has('lookRight') - has('lookLeft'),
+      lookBack: this.keys.has('lookBack') || this.touch.lookBack,
     };
     const pad = navigator.getGamepads?.().find((p) => p?.connected && p.mapping === 'standard');
     if (pad) {
@@ -290,6 +411,9 @@ class Application {
       input.throttle = Math.max(input.throttle, pad.buttons[7].value);
       input.brake = Math.max(input.brake, pad.buttons[6].value);
       input.handbrake ||= pad.buttons[0].pressed;
+      input.lookBack ||= pad.buttons[3].pressed;
+      if (pad.buttons[1].pressed && !this.padHorn) this.honk();
+      this.padHorn = pad.buttons[1].pressed;
     }
     return input;
   }
@@ -306,12 +430,14 @@ class Application {
       this.accumulator -= STEP;
     }
     this.pose = blendStates(physics.previous, physics.snapshot(), this.accumulator / STEP);
-    this.car.pose(this.pose);
+    this.car.pose(this.pose, this.passenger.update(dt, physics, [...this.wildlife.active, ...this.sauna.spectacle]));
     this.car.setLamps({ low: this.headlights, high: this.highBeam, brake: input.brake > 0 && !physics.reversing, reversing: physics.reversing });
     if (physics.impact > 1.2) {
       this.sound.thump(physics.impact);
+      buzz(Math.min(90, 14 * physics.impact));
       this.chase.shake = Math.min(1.2, physics.impact * 0.25);
       this.shedSnow(physics.impact);
+      this.passenger.hit(physics.impact);
     }
     physics.impact = 0;
     this.shakeShrub(physics.brush);
@@ -319,14 +445,22 @@ class Application {
     this.updateCamera(dt, input);
     this.snowfall.update(dt, this.chase.velocity);
     this.puffs.update(dt);
+    if (!idle) this.wildlife.update(dt, physics, this.camera);
     this.game.update(dt, this.camera, this.viewport);
+    if (!idle) {
+      this.surprises.update(dt, physics, this.wildlife.active);
+      this.horn.update(dt);
+      this.sauna.update(dt, physics);
+      this.nightSky.update(dt, this.camera);
+    }
     this.car.showParcels(deliveries.length - this.game.delivered.size);
     this.sound.update(physics);
   }
 
   updateCamera(dt, input) {
     if (this.freeCamera) return;
-    this.chase.update(dt, this.physics, this.pose, input.look ?? 0);
+    this.chase.update(dt, this.physics, this.pose, input);
+    this.chase.watch(dt, this.physics, this.pose, this.sauna.attraction, input);
     const blend = this.game.state === 'title' ? 1 : (this.titleBlend = Math.max(0, (this.titleBlend ?? 0) - dt / 2.4));
     if (blend <= 0) return;
     const k = blend * blend * (3 - 2 * blend);
@@ -357,10 +491,11 @@ class Application {
     const speed = Math.hypot(physics.vx, physics.vz);
     WHEELS.forEach((wheel, i) => {
       const p = physics.wheelWorld(i);
-      const strength = 0.55 + 0.35 * physics.offroad + 0.3 * physics.slip;
-      this.tracks.stampWheel(i, p.x, p.z, 0.165 + physics.slip * 0.05, Math.min(1, strength));
+      const locked = physics.isLocked(i);
+      const strength = (locked ? 0.9 : 0.55) + 0.35 * physics.offroad + 0.3 * physics.slip;
+      this.tracks.stampWheel(i, p.x, p.z, (locked ? 0.19 : 0.165) + physics.slip * 0.05, Math.min(1, strength));
       if (wheel.front) return;
-      const spray = (physics.slip * 1.2 + physics.wheelSpin * 0.9 + physics.offroad * 0.8) * Math.min(1, speed / 5 + physics.wheelSpin * 0.4) + (speed > 7 ? 0.22 : 0);
+      const spray = (physics.slip * 1.2 + physics.wheelSpin * 0.9 + physics.offroad * 0.8 + (locked ? 0.8 : 0)) * Math.min(1, speed / 5 + physics.wheelSpin * 0.4) + (speed > 7 ? 0.22 : 0);
       if (this.random() < spray * dt * 46) {
         const y = groundHeight(p.x, p.z) + 0.1;
         const kick = 0.5 + physics.slip;
@@ -396,9 +531,9 @@ class Application {
     this.renderer.info.reset();
     this.tracks.flush(this.renderer, this.pose.x, this.pose.z);
     updateTerrainDetail(this.camera.position.x, this.camera.position.z);
-    this.vegetation.updateDetail(this.camera.position);
+    this.vegetation.detail.update(this.camera.position, [this.camera, this.headShadow.camera]);
     updateClods(this.camera.position.x, this.camera.position.z);
-    if (this.headlights) this.headShadow.render(this.renderer, this.scene);
+    if (this.headlights) this.vegetation.detail.withCoarseNearTrees(() => this.headShadow.render(this.renderer, this.scene));
     this.post.render(this.scene, this.camera);
   }
 
@@ -425,7 +560,7 @@ class Application {
   run() {
     let last = performance.now();
     const loop = (now) => {
-      requestAnimationFrame(loop);
+      this.nextFrame = requestAnimationFrame(loop);
       const elapsed = now - last;
       last = now;
       if (this.paused || document.hidden) return;
@@ -433,10 +568,12 @@ class Application {
       this.render();
       if (elapsed < 200) this.adaptResolution(elapsed);
     };
-    requestAnimationFrame(loop);
+    this.nextFrame = requestAnimationFrame(loop);
   }
 }
 
+offerInstall();
+keepOfflineCopy();
 const application = new Application();
 globalThis.harmakyla = application;
 try {

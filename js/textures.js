@@ -43,6 +43,29 @@ function finish(texture, { srgb = false, repeat = true } = {}) {
   return texture;
 }
 
+export function makeBlueNoiseTexture() {
+  const size = 64;
+  const random = makeRandom(77);
+  let field = Float32Array.from({ length: size * size }, () => random());
+  const kernel = [-4, -3, -2, -1, 0, 1, 2, 3, 4].map((k) => Math.exp(-(k * k) / 4.5));
+  const total = kernel.reduce((a, b) => a + b, 0);
+  const blur = (source, stepX, stepY) => source.map((_, i) => kernel.reduce((sum, weight, k) => {
+    const x = ((i % size) + (k - 4) * stepX + size) % size;
+    const y = (Math.floor(i / size) + (k - 4) * stepY + size) % size;
+    return sum + (source[y * size + x] * weight) / total;
+  }, 0));
+  for (let pass = 0; pass < 9; pass++) {
+    const smooth = blur(blur(field, 1, 0), 0, 1);
+    const detail = field.map((v, i) => v - smooth[i]);
+    const ranked = Array.from(detail.keys()).sort((a, b) => detail[a] - detail[b]);
+    field = new Float32Array(size * size);
+    ranked.forEach((texel, rank) => { field[texel] = (rank + 0.5) / ranked.length; });
+  }
+  const texture = new THREE.DataTexture(Uint8Array.from(field, (v) => v * 256), size, size, THREE.RedFormat);
+  texture.needsUpdate = true;
+  return texture;
+}
+
 export function makeNoiseTexture() {
   const size = 256;
   const layers = [tileFbm(size, 4, 5, 1), tileFbm(size, 8, 5, 2), tileFbm(size, 32, 3, 3), tileFbm(size, 64, 2, 4)];

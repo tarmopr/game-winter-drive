@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { clamp, damp, smoothstep, wrapAngle, lerp } from './util.js';
-import { driveHeight, roadEdge, roadHalfWidthAt, nearestRoad, rinkDistance, obstacles, WORLD_HALF } from './layout.js';
+import { clamp, damp, smoothstep, wrapAngle, lerp, makeRandom } from './util.js';
+import { driveHeight, roadEdge, nearestRoad, rinkDistance, obstacles, WORLD_HALF } from './layout.js';
 import { WHEELS, WHEEL_RADIUS } from './carModel.js';
 
 const MASS = 820;
@@ -12,6 +12,8 @@ const MAX_STEER = 0.60;
 const TOP_SPEED = 21;
 const CELL = 8;
 const BRUSH_DRAG = 2.4;
+const HALF_TRACK = 0.655;
+const RIGHT_CABLE_BITES_FIRST = 0.75;
 const HULL = [{ z: 1.12, r: 0.76 }, { z: 0, r: 0.78 }, { z: -1.10, r: 0.76 }];
 
 class ObstacleGrid {
@@ -74,11 +76,12 @@ export class CarPhysics {
     this.up = new THREE.Vector3(0, 1, 0);
     this.impact = 0;
     this.brush = null;
+    this.random = makeRandom(41);
     this.placeAt(70, 205, 0);
   }
 
   placeAt(x, z, yaw) {
-    Object.assign(this, { x, z, yaw, vx: 0, vz: 0, yawRate: 0, steer: 0, bodyPitch: 0, bodyRoll: 0, pitchRate: 0, rollRate: 0, bodyHeave: 0, heaveRate: 0, throttle: 0, brake: 0, slip: 0, rearSlip: 0, wheelSpin: 0, offroad: 0, speed: 0, lateral: 0, handbrake: false, stuckTime: 0 });
+    Object.assign(this, { x, z, yaw, vx: 0, vz: 0, yawRate: 0, steer: 0, bodyPitch: 0, bodyRoll: 0, pitchRate: 0, rollRate: 0, bodyHeave: 0, heaveRate: 0, throttle: 0, brake: 0, slip: 0, rearSlip: 0, wheelSpin: 0, offroad: 0, speed: 0, lateral: 0, handbrake: false, cablePull: 0, handbrakePull: 0, stuckTime: 0 });
     this.y = driveHeight(x, z);
     this.up.set(0, 1, 0);
     this.settle(1);
@@ -116,7 +119,7 @@ export class CarPhysics {
     const speed = Math.abs(forward);
     const steerLimit = MAX_STEER / (1 + speed * 0.075);
     const drift = Math.atan2(side, Math.max(speed, 2));
-    const assist = clamp(drift * 0.55 * smoothstep(3, 8, speed), -0.35, 0.35);
+    const assist = clamp(drift * 0.55 * smoothstep(3, 8, speed), -0.35, 0.35) * (input.handbrake ? 0.2 : 1);
     const wanted = clamp(input.steer * steerLimit + assist * Math.sign(forward || 1), -MAX_STEER, MAX_STEER);
     this.steer = damp(this.steer, wanted, input.steer === 0 ? 9 : 6.5, dt);
 
@@ -131,13 +134,17 @@ export class CarPhysics {
     this.throttle = Math.abs(drive) / 2700;
     this.brake = braking;
     this.reversing = wantsReverse && input.brake > 0;
+    if (input.handbrake && !this.handbrake) this.cablePull = (this.random() < RIGHT_CABLE_BITES_FIRST ? -1 : 1) * this.random.range(0.6, 1);
+    const unloadedInnerWheel = clamp((this.yawRate * forward) / (GRAVITY * grip), -1, 1) * 1.6;
+    this.handbrakePull = clamp(this.cablePull + unloadedInnerWheel, -1, 1);
     this.handbrake = input.handbrake;
 
     const axleLoad = (MASS * GRAVITY) / 2;
     const maxRear = axleLoad * grip * 1.18;
     const maxFront = axleLoad * grip * 1.06;
     let rearLong = drive;
-    if (input.handbrake) rearLong -= Math.sign(forward) * maxRear * 0.62 * smoothstep(0, 0.8, speed);
+    const handbrakeDrag = input.handbrake ? Math.sign(forward) * maxRear * 0.7 * smoothstep(0, 0.8, speed) : 0;
+    rearLong -= handbrakeDrag;
     const brakeForce = braking * axleLoad * grip * 1.7;
     this.wheelSpin = clamp((Math.abs(drive) - maxRear * 0.92) / maxRear, 0, 1);
     rearLong = clamp(rearLong, -maxRear * 0.94, maxRear * 0.94);
@@ -148,7 +155,7 @@ export class CarPhysics {
     const rearAngle = Math.atan2(side - this.yawRate * REAR_AXLE, safeForward);
     const stiffness = 8.5;
     const curve = (a) => Math.sin(1.35 * Math.atan(stiffness * a));
-    const rearRoom = Math.sqrt(Math.max(0.10, 1 - (rearLong / maxRear) ** 2)) * (input.handbrake ? 0.52 : 1);
+    const rearRoom = Math.sqrt(Math.max(0.10, 1 - (rearLong / maxRear) ** 2)) * (input.handbrake ? 0.26 : 1);
     const frontRoom = Math.sqrt(Math.max(0.25, 1 - (braking * 0.8) ** 2));
     const frontSide = -maxFront * frontRoom * curve(frontAngle);
     const rearSide = -maxRear * rearRoom * curve(rearAngle);
@@ -164,7 +171,7 @@ export class CarPhysics {
     const forceSide = frontSide * Math.cos(this.steer) + rearSide - drag * MASS * side * 0.8;
     const stop = Math.sign(forward) * Math.min(brakeForce, (Math.abs(forward) * MASS) / dt);
     forceForward -= stop;
-    const torque = frontSide * Math.cos(this.steer) * FRONT_AXLE - rearSide * REAR_AXLE;
+    const torque = frontSide * Math.cos(this.steer) * FRONT_AXLE - rearSide * REAR_AXLE + handbrakeDrag * this.handbrakePull * HALF_TRACK;
     const acceleration = forceForward / MASS;
     const sideAcceleration = forceSide / MASS;
 
@@ -173,7 +180,7 @@ export class CarPhysics {
     this.yawRate += (torque / INERTIA) * dt;
     this.yawRate *= Math.exp(-(1.5 + drag * 1.5) * dt);
 
-    const crawl = 1 - smoothstep(0.5, 3.0, Math.abs(forward));
+    const crawl = 1 - smoothstep(0.5, 3.0, Math.hypot(forward, side));
     if (crawl > 0) {
       const rolling = (forward * Math.tan(this.steer)) / (FRONT_AXLE + REAR_AXLE);
       this.yawRate = lerp(this.yawRate, rolling, crawl * (1 - Math.exp(-14 * dt)));
@@ -198,7 +205,15 @@ export class CarPhysics {
     this.sway(acceleration, sideAcceleration, dt);
     const roll = (this.wheelSpeed / WHEEL_RADIUS) * dt;
     const free = (forward / WHEEL_RADIUS) * dt;
-    this.spin = this.spin.map((angle, i) => angle + (WHEELS[i].front ? free : input.handbrake && speed > 0.4 ? 0 : roll));
+    this.spin = this.spin.map((angle, i) => {
+      if (WHEELS[i].front) return angle + free;
+      if (!input.handbrake || speed < 0.4) return angle + roll;
+      return this.isLocked(i) ? angle : angle + free * 0.35;
+    });
+  }
+
+  isLocked(wheel) {
+    return this.handbrake && !WHEELS[wheel].front && Math.sign(WHEELS[wheel].x) === Math.sign(this.handbrakePull);
   }
 
   collide(dt) {
@@ -285,9 +300,6 @@ export class CarPhysics {
     return { x: this.x + cos * w.x + sin * w.z, z: this.z - sin * w.x + cos * w.z };
   }
 
-  onWideRoad() {
-    return roadHalfWidthAt(this.x, this.z) > 2.5;
-  }
 }
 
 export function blendStates(a, b, t) {

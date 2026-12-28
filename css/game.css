@@ -6,10 +6,12 @@
   --lamp: #ffc36b;
   --plate: rgb(8 17 30 / .78);
   --plate-edge: rgb(214 228 242 / .30);
+  --pad: 76px;
   color-scheme: dark;
 }
 * { box-sizing: border-box; min-width: 0; }
-html, body { height: 100%; }
+[hidden] { display: none !important; }
+html, body { height: 100%; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
 body { margin: 0; overflow: hidden; background: var(--night); color: var(--snow); font: 500 16px/1.45 Overpass, "Helvetica Neue", Arial, sans-serif; -webkit-user-select: none; user-select: none; touch-action: none; }
 #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; }
 button, select { font: inherit; color: inherit; }
@@ -22,11 +24,13 @@ button:focus-visible, select:focus-visible { outline: 3px solid var(--lamp); out
 .driving #title { opacity: 0; pointer-events: none; transition-duration: .5s; visibility: hidden; transition-property: opacity, visibility; }
 h1 { margin: 0; font-size: clamp(44px, 7vw, 76px); font-weight: 800; line-height: 1; letter-spacing: -.02em; text-shadow: 0 2px 30px rgb(4 10 20 / .7); }
 #title p { margin: 14px 0 24px; max-width: 34ch; font-size: 19px; line-height: 1.4; text-shadow: 0 1px 14px rgb(4 10 20 / .9); }
-#start, #end button { min-height: 52px; padding: 6px 26px 2px; border-radius: 8px; background: var(--snow); color: #10233a; font-weight: 700; font-size: 18px; transition: background .15s; }
-#start:hover, #end button:hover { background: var(--lamp); }
+#title .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+#title #install-how { margin: 14px 0 0; font-size: 16px; }
+#title .actions button, #end button, #halt button, #turn button { min-height: 52px; padding: 6px 26px 2px; border-radius: 8px; background: var(--snow); color: #10233a; font-weight: 700; font-size: 18px; transition: background .15s; }
+#title .actions button:hover, #end button:hover, #halt button:hover, #turn button:hover { background: var(--lamp); }
 #end div { display: flex; flex-wrap: wrap; gap: 10px; }
-#end #end-close { background: none; color: var(--snow); box-shadow: inset 0 0 0 2px var(--plate-edge); }
-#end #end-close:hover { background: rgb(255 255 255 / .1); }
+#title #install, #title #update, #end #end-close, #turn button { background: none; color: var(--snow); box-shadow: inset 0 0 0 2px var(--plate-edge); }
+#title #install:hover, #title #update:hover, #end #end-close:hover, #turn button:hover { background: rgb(255 255 255 / .1); }
 dl { display: grid; grid-template-columns: repeat(3, auto); gap: 10px 28px; margin: 28px 0 14px; justify-content: start; font-size: 14px; text-shadow: 0 1px 10px rgb(4 10 20 / .9); }
 dt { color: var(--mist); }
 dd { margin: 0; font-weight: 700; }
@@ -50,6 +54,9 @@ select { min-height: 32px; margin-left: 6px; padding: 4px 8px 1px; border: 0; bo
 #tools button { min-height: 38px; padding: 4px 14px 1px; border-radius: 7px; background: var(--plate); box-shadow: inset 0 0 0 1px var(--plate-edge); font-size: 14px; }
 #tools button:hover { background: rgb(8 17 30 / .95); }
 body:not(.finished) #again { display: none; }
+.icon { display: none; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.silent, .muted .loud { display: none; }
+.muted .silent { display: inline; }
 #flag { position: absolute; left: 0; top: 0; padding: 7px 13px 4px; border-radius: 6px; background: var(--plate); font-size: 15px; font-weight: 700; white-space: nowrap; opacity: 0; transition: opacity .3s; will-change: transform; }
 #flag.on { opacity: 1; }
 #flag::after { content: ""; position: absolute; left: 50%; top: 100%; width: 0; height: 0; margin-left: -6px; border: 6px solid transparent; border-top-color: var(--plate); }
@@ -62,6 +69,13 @@ body:not(.finished) #again { display: none; }
 
 #end { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -46%); width: min(460px, calc(100% - 40px)); padding: 30px 32px 28px; border-radius: 14px; background: rgb(10 22 37 / .92); opacity: 0; visibility: hidden; transition: opacity .6s, transform .6s, visibility .6s; }
 #end.on { opacity: 1; visibility: visible; transform: translate(-50%, -50%); }
+#halt, #turn { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; background: rgb(6 13 25 / .55); text-align: center; visibility: hidden; opacity: 0; transition: opacity .25s, visibility .25s; }
+.halted:not(.upright) #halt, .upright #turn { visibility: visible; opacity: 1; transition: opacity .25s; }
+#turn { padding: 24px; background: rgb(6 13 25 / .82); }
+#turn svg { width: 120px; height: 120px; margin-bottom: 18px; fill: none; stroke: var(--lamp); stroke-width: 4; stroke-linecap: round; animation: tip 2.8s ease-in-out infinite; }
+@keyframes tip { 0%, 25% { transform: rotate(0); } 55%, 85% { transform: rotate(-90deg); } 100% { transform: rotate(0); } }
+.halted #say { visibility: hidden; }
+#halt p, #turn p { max-width: 34ch; margin: 0 0 22px; font-size: 17px; text-wrap: balance; }
 h2 { margin: 0 0 10px; font-size: 32px; line-height: 1.1; }
 #end p { margin: 0 0 22px; font-size: 17px; }
 
@@ -72,25 +86,66 @@ h2 { margin: 0 0 10px; font-size: 32px; line-height: 1.1; }
 .ready #loading { opacity: 0; visibility: hidden; }
 
 #touch { display: none; }
+@keyframes captions { 0%, 93% { opacity: 1; } 100% { opacity: 0; } }
 @media (pointer: coarse) {
-  #touch { position: absolute; inset: auto 0 0; display: flex; justify-content: space-between; padding: 0 20px max(22px, env(safe-area-inset-bottom)); pointer-events: none; }
+  #touch { position: absolute; inset: auto 0 0; display: flex; justify-content: space-between; padding: 0 max(20px, env(safe-area-inset-right)) max(22px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); pointer-events: none; }
   .driving #touch button { pointer-events: auto; }
-  #touch div { display: flex; gap: 12px; }
-  #touch button { width: 74px; height: 74px; border-radius: 50%; background: var(--plate); box-shadow: inset 0 0 0 1px var(--plate-edge); font-weight: 700; touch-action: none; }
-  #touch button.held { background: var(--sign); }
-  #gauge { bottom: auto; top: 96px; }
+  .icon { display: block; margin: auto; filter: drop-shadow(0 1px 2px rgb(4 10 20 / .9)); }
+  #touch div { display: grid; grid-template-columns: repeat(2, var(--pad)); gap: 20px 14px; align-items: end; justify-items: center; }
+  #touch button, #tools button { position: relative; padding: 0; border-radius: 50%; background: rgb(8 17 30 / .20); box-shadow: inset 0 0 0 1.5px rgb(238 244 250 / .34); touch-action: none; transition: background .12s; }
+  #touch button { width: var(--pad); height: var(--pad); }
+  #touch button .icon { width: 34px; height: 34px; opacity: .9; }
+  #touch button.small { width: 50px; height: 50px; }
+  #touch button.small .icon { width: 25px; height: 25px; }
+  #touch button.held, #touch button:active, #tools button:active { background: rgb(28 79 156 / .62); }
+  #tools button { width: 44px; height: 44px; min-height: 0; }
+  #tools button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #touch button span { position: absolute; left: 50%; bottom: calc(100% + 1px); transform: translateX(-50%); font-size: 12px; font-weight: 600; line-height: 1.3; white-space: nowrap; text-shadow: 0 1px 3px rgb(4 10 20 / .95); }
+  .driving #touch button span { animation: captions 14s both; }
+  .halted #touch button span { animation-play-state: paused; }
+  #dest { gap: 10px; padding: 11px 16px 4px 11px; }
+  #dest svg { width: 26px; height: 26px; }
+  #dest b { font-size: 18px; }
+  #dest span { font-size: 14px; }
+  #gauge { bottom: auto; top: calc(max(20px, env(safe-area-inset-top)) + 62px); }
+  #gauge b { font-size: 42px; }
   #chart { bottom: auto; top: 74px; width: 112px; }
+  #chart canvas { background: rgb(8 17 30 / .42); }
+  #chart p { position: fixed; top: calc(max(20px, env(safe-area-inset-top)) + 106px); left: max(24px, env(safe-area-inset-left)); margin: 0; font-size: 14px; }
   #title dl { display: none; }
-  #title label { margin-left: 18px; }
-  #tools button { padding-inline: 10px; }
+  #title label { display: block; margin-top: 16px; }
+  #hud { transition: opacity .3s; }
+  .halted #hud, body:has(#end.on) #hud { opacity: 0; }
+  .halted #touch button, .halted #tools, body:has(#end.on) :is(#touch button, #tools) { pointer-events: none; }
 }
-@media (max-width: 600px) {
+@media (max-width: 600px) and (orientation: portrait) {
+  :root { --pad: min(76px, calc((100vw - 92px) / 4)); }
   #title { padding-inline: 24px; }
   dl { grid-template-columns: repeat(2, auto); }
   #dest b { font-size: 17px; }
-  #tools #camera, .finished #dest { display: none; }
-  #chart { width: 120px; }
-  #say { top: 236px; }
+  .finished #dest { display: none; }
+  #tools { display: grid; grid-template-columns: 44px 44px; }
+  #chart { top: 124px; width: 104px; }
+  #say { top: 252px; }
   #say-et { font-size: 21px; }
 }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (pointer: coarse) and (max-height: 480px) {
+  h1 { font-size: 46px; }
+  #title { padding-bottom: max(26px, env(safe-area-inset-bottom)); }
+  #title p { margin: 8px 0 16px; font-size: 17px; }
+  #title label { margin-top: 10px; }
+  #chart { top: 68px; width: 92px; }
+  #end { padding: 22px 26px 20px; }
+  #end p { margin-bottom: 14px; }
+}
+@media (pointer: coarse) and (max-height: 350px) {
+  :root { --pad: 66px; }
+  #touch { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+  #touch div { gap: 17px 12px; }
+  #touch button.small { width: 46px; height: 46px; }
+}
+@media (pointer: coarse) and (min-width: 900px) and (min-height: 600px) {
+  :root { --pad: 92px; }
+  #touch button.small { width: 60px; height: 60px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

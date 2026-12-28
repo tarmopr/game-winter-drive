@@ -2,9 +2,10 @@ import * as THREE from 'three';
 import { makeRandom, clamp, valueNoise } from './util.js';
 import { roads, houses, deliveries, groundHeight, roadEdge, nearestRoad, obstacles, isClearOfHouses, lakeDistance, LAKE, RINK } from './layout.js';
 import { solidBox, solidPost, distanceToObstacle } from './colliders.js';
-import { shared } from './lighting.js';
+import { shared, MAX_GROUPS } from './lighting.js';
 import { addWindow, signTexture, SNOW, color, v3 } from './buildings.js';
 import { makeSignMaterial } from './kit.js';
+import { buildIceHole } from './iceHole.js';
 
 const SODIUM = [1.0, 0.50, 0.145];
 const LED = [0.86, 0.92, 1.0];
@@ -157,7 +158,7 @@ function alongFence(house, visit) {
   visit(points, side, { x, z });
 }
 
-const clearForFence = (p) => roadEdge(p.x, p.z) > 1.7 && isClearOfHouses(p.x, p.z, 0.8) && !obstacles.some((o) => !o.box && o.kind !== 'fence' && Math.hypot(o.x - p.x, o.z - p.z) < 0.5);
+const clearForFence = (p) => roadEdge(p.x, p.z) > 2.7 && isClearOfHouses(p.x, p.z, 0.8) && !obstacles.some((o) => !o.box && o.kind !== 'fence' && Math.hypot(o.x - p.x, o.z - p.z) < 0.5);
 
 const signedPower = (value, exponent) => Math.sign(value) * Math.abs(value) ** exponent;
 
@@ -555,7 +556,7 @@ function lightString(ends, height) {
 }
 
 const groupGlowVertex = /* glsl */ `
-attribute vec3 bulb; varying vec3 vGlow; varying vec3 vFacing; uniform float uGroupLevel[12];
+attribute vec3 bulb; varying vec3 vGlow; varying vec3 vFacing; uniform float uGroupLevel[${MAX_GROUPS}];
 void main() {
   float level = uGroupLevel[int(bulb.x)];
   float on = smoothstep(bulb.y * 0.8, bulb.y * 0.8 + 0.2, level);
@@ -658,6 +659,7 @@ export function buildProps(scene, kit, lights, vegetation, addSign, resolution) 
   buildSnowman(kit, -9, -36, -1.2);
   buildKicksled(kit, -27.6, 11.5, 1.5);
   buildLakeside(scene, kit, lights, resolution);
+  buildIceHole(scene, kit, lights, vegetation, addSign);
   buildDeliveryTrees(scene, lights, vegetation, resolution);
   return { lampHeads };
 }

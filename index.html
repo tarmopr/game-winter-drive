@@ -5,7 +5,14 @@
 <title>Härmaküla</title>
 <meta name="claude:search" content="A small 3D driving game set in a fictional snowy Estonian village at night. You drive a little red car over packed snow and deliver gingerbread to neighbours, whose yard spruces light up as you go. Dark winter landscape with street lamps, wooden farmhouses, a church, a frozen lake and spruce forest. Also: winter driving game, cosy Three.js game.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f2136'/%3E%3Cpath d='M16 4l6 9h-3l5 7h-6v5h-4v-5H8l5-7h-3z' fill='%23eaf1f8'/%3E%3Ccircle cx='16' cy='5' r='2.2' fill='%23ffc45e'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#0a1421">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Härmaküla">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="css/game.css">
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js" } }</script>
@@ -24,15 +31,26 @@
     <p id="count"></p>
   </section>
   <nav id="tools">
-    <button id="again" type="button">New round</button>
-    <button id="camera" type="button">Camera</button>
-    <button id="rescue" type="button">Back to road</button>
-    <button id="sound" type="button">Sound on</button>
+    <button id="again" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.3-5.2"/><path d="M4.5 4v4.2h4.2"/></svg><span>New round</span></button>
+    <button id="pause" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6v12M15.5 6v12" stroke-width="3"/></svg><span>Pause</span></button>
+    <button id="camera" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h3.2l1.5-2.4h6.6l1.5 2.4H20v10H4z"/><circle cx="12" cy="13.2" r="3.2"/></svg><span>Camera</span></button>
+    <button id="rescue" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 20 10 9.5M16.5 20 14 9.5M12 19.5v-2M12 14.5v-1.5"/><path d="M5 9C5 5.5 7.5 4 11 4h3M11.8 1.6 14.2 4l-2.4 2.4"/></svg><span>Back to road</span></button>
+    <button id="sound" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.2l4.8 4v-13l-4.8 4z"/><path class="loud" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.6a7.6 7.6 0 0 1 0 10.8"/><path class="silent" d="m15.5 9.5 5 5M20.5 9.5l-5 5"/></svg><span id="sound-label">Sound on</span></button>
   </nav>
   <div id="flag"></div>
   <div id="touch">
-    <div><button id="t-left" type="button" aria-label="Steer left">◀</button><button id="t-right" type="button" aria-label="Steer right">▶</button></div>
-    <div><button id="t-stop" type="button">Brake</button><button id="t-go" type="button">Go</button></div>
+    <div>
+      <button id="t-horn" class="small" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5.5V17c2.6-3.2 5.5-4.2 9-4.2h5.7a1.5 1.5 0 0 0 0-3h-5.7c-3.5 0-6.4-1.1-9-4.3z"/><path d="M9.8 13.3v2.2a2.5 2.5 0 0 0 2.5 2.5h2.4a2.5 2.5 0 0 0 2.5-2.5v-2.7"/></svg><span>Horn</span></button>
+      <button id="t-lights" class="small" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 6.5c-4 0-7 2.2-7 5.5s3 5.5 7 5.5c1.2-3.5 1.2-7.5 0-11z"/><path d="M14.5 8h6M15 12h6M14.5 16h6"/></svg><span>Lights</span></button>
+      <button id="t-left" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4.5 7.5 12l7.5 7.5" stroke-width="2.6"/></svg><span>Left</span></button>
+      <button id="t-right" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5 16.5 12 9 19.5" stroke-width="2.6"/></svg><span>Right</span></button>
+    </div>
+    <div>
+      <button id="t-back" class="small" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4.5 4 8.5l4 4"/><path d="M4.5 8.5H14a5.5 5.5 0 0 1 0 11H8"/></svg><span>Look back</span></button>
+      <button id="t-hand" class="small" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5.6"/><path d="M4.6 5.8a9.7 9.7 0 0 0 0 12.4M19.4 5.8a9.7 9.7 0 0 1 0 12.4"/><path d="M12 9v3.4M12 15v.1" stroke-width="2.2"/></svg><span>Handbrake</span></button>
+      <button id="t-stop" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="10.5" rx="2.5"/><path d="M8.5 10v4.5M12 10v4.5M15.5 10v4.5"/></svg><span>Brake</span></button>
+      <button id="t-go" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.8 3.5h6.4l1 17H7.8z"/><path d="M9 8h6M8.8 12h6.4M8.5 16h7"/></svg><span>Go</span></button>
+    </div>
   </div>
 </div>
 
@@ -41,14 +59,23 @@
 <main id="title">
   <h1>Härmaküla</h1>
   <p>A quiet night, fresh snow, and a roof rack full of gingerbread for the neighbours.</p>
-  <button id="start" type="button">Start driving</button>
+  <div class="actions">
+    <button id="start" type="button">Start driving</button>
+    <button id="install" type="button" hidden>Install</button>
+    <button id="update" type="button" hidden>Get the new version</button>
+  </div>
+  <p id="install-how" hidden>Tap Share, then “Add to Home Screen”. The game then opens full screen and works offline.</p>
   <dl>
     <div><dt>Drive</dt><dd>W A S D or arrows</dd></div>
     <div><dt>Handbrake</dt><dd>Space</dd></div>
-    <div><dt>Look around</dt><dd>Q, E</dd></div>
+    <div><dt>Look aside</dt><dd>Q, E</dd></div>
+    <div><dt>Look back</dt><dd>X</dd></div>
     <div><dt>High beam</dt><dd>L</dd></div>
+    <div><dt>Horn</dt><dd>H</dd></div>
+    <div><dt>Headlights off</dt><dd>N</dd></div>
     <div><dt>Camera</dt><dd>C</dd></div>
     <div><dt>Back to road</dt><dd>R</dd></div>
+    <div><dt>Pause</dt><dd>P</dd></div>
   </dl>
   <label>Graphics <select id="quality"><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></label>
 </main>
@@ -56,10 +83,24 @@
 <div id="end" role="dialog" aria-labelledby="end-title">
   <h2 id="end-title">Kõik majad käidud</h2>
   <p>Every house has its gingerbread, and every yard spruce is lit. It took you <b id="end-time"></b>. <span id="end-best"></span></p>
+  <p id="end-found"></p>
   <div>
     <button id="end-again" type="button">New round</button>
     <button id="end-close" type="button">Keep driving</button>
   </div>
+</div>
+
+<div id="halt" role="dialog" aria-labelledby="halt-title">
+  <h2 id="halt-title">Paus</h2>
+  <p>The village holds its breath.</p>
+  <button id="resume" type="button">Keep driving</button>
+</div>
+
+<div id="turn" role="dialog" aria-labelledby="turn-title">
+  <svg viewBox="0 0 120 120" aria-hidden="true"><rect x="38" y="18" width="44" height="84" rx="8"/><path d="M54 92h12"/></svg>
+  <h2 id="turn-title">Turn your phone sideways</h2>
+  <p>You see more of the road that way. If nothing happens, switch off the rotation lock.</p>
+  <button id="stay-upright" type="button">Play upright</button>
 </div>
 
 <div id="loading"><p id="load-text">Opening the garage</p><div><i id="bar"></i></div></div>

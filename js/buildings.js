@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { makeRandom, clamp, lerp, valueNoise } from './util.js';
-import { houses, groundHeight, deliveries } from './layout.js';
+import { houses, groundHeight } from './layout.js';
 import { solidBox, solidPost } from './colliders.js';
+import { SAUNA_DOOR_GROUP } from './lighting.js';
 
 const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const color = (hex, gain = 1) => new THREE.Color(hex).multiplyScalar(gain);
@@ -10,6 +11,7 @@ const SNOW = color(0xffffff);
 const ROOF_GREY = color(0x8f8d88);
 const DARK_WOOD = color(0x4a3b2e);
 const WARM = [1.0, 0.60, 0.27];
+const ALWAYS_LIT = -1;
 
 export const smokeSources = [];
 
@@ -126,16 +128,24 @@ function chimney(kit, x, ridgeY, z, { smoke = true, tall = 1.05, tint = 0x8a4a36
   if (smoke) smokeSources.push(kit.toWorld(x, ridgeY + tall + 0.2, z));
 }
 
-function door(kit, x, y, z, facing, tint, trim, { w = 0.95, h = 2.02, glass = false } = {}) {
+function doorPart(kit, x, y, z, facing) {
   const across = v3(facing.z, 0, -facing.x);
   const horizontal = Math.abs(facing.z) > 0.5;
-  const put = (a, b, out, bw, bh, bd, c, m = 'paint') => {
+  return (a, b, out, bw, bh, bd, c, m = 'paint') => {
     const p = v3(x, y + b, z).addScaledVector(across, a).add(v3(facing.x * out, 0, facing.z * out));
     kit.box(m, p.x, p.y, p.z, horizontal ? bw : bd, bh, horizontal ? bd : bw, c, { skipBottom: false });
   };
-  put(0, h / 2, 0.02, w, h, 0.06, tint, 'boardV');
+}
+
+function doorFrame(put, trim, w, h) {
   for (const s of [-1, 1]) put(s * (w / 2 + 0.06), h / 2, 0.035, 0.12, h + 0.08, 0.10, trim);
   put(0, h + 0.07, 0.035, w + 0.26, 0.14, 0.11, trim);
+}
+
+function door(kit, x, y, z, facing, tint, trim, { w = 0.95, h = 2.02, glass = false } = {}) {
+  const put = doorPart(kit, x, y, z, facing);
+  put(0, h / 2, 0.02, w, h, 0.06, tint, 'boardV');
+  doorFrame(put, trim, w, h);
   put(w * 0.36, h * 0.48, 0.075, 0.035, 0.14, 0.05, color(0x777777), 'metal');
   if (glass) kit.pane(x + facing.x * 0.058, y + h * 0.74, z + facing.z * 0.058, facing, w * 0.5, h * 0.3, { seed: x * 3.1 + z, level: 0.7, type: 3, group: -1, tint: color(0xc9a878) });
 }
@@ -154,7 +164,7 @@ function porchLamp(kit, lights, x, y, z, facing, strength = 3.2) {
   kit.box('paint', x + facing.x * 0.05, y, z + facing.z * 0.05, 0.09, 0.14, 0.09, color(0x222222));
   kit.blob('glow', x + facing.x * 0.15, y - 0.04, z + facing.z * 0.15, 0.055, 0.075, 0.055, new THREE.Color(9, 5.6, 2.5), 8);
   const p = kit.toWorld(x + facing.x * 0.32, y - 0.06, z + facing.z * 0.32);
-  lights.add({ position: p.toArray(), color: [1.0 * strength, 0.62 * strength, 0.28 * strength], radius: 12, direction: kit.directionToWorld(facing.x, -0.5, facing.z).toArray(), cosOuter: -0.6, cosInner: 0.2 });
+  lights.add({ position: p.toArray(), color: [1.0 * strength, 0.62 * strength, 0.28 * strength], radius: 12, direction: kit.directionToWorld(facing.x, -0.5, facing.z).toArray(), cosOuter: -0.6, cosInner: 0.2, group: kit.lightGroup });
 }
 
 function woodpile(kit, x, z, length, height, alongX = true) {
@@ -174,7 +184,6 @@ const roomTints = [0xd9b98a, 0xb9c0a0, 0xd3a07a, 0xc4b7a2, 0xcfae62, 0xa9b4b8].m
 
 function dwelling(kit, lights, house) {
   const random = makeRandom(Math.round(house.x * 71 + house.z * 13 + 900));
-  const deliveryIndex = deliveries.indexOf(house);
   const { length: L, depth: D } = house;
   const farm = house.type === 'farm';
   const base = 0.46;
@@ -288,7 +297,6 @@ function dwelling(kit, lights, house) {
   for (let i = 0; i < 8; i++) kit.cylinder('metal', v3(antennaX - 0.32 + i * 0.175, boomY + 0.015, -0.46 + i * 0.03), v3(antennaX - 0.32 + i * 0.175, boomY + 0.015, 0.46 - i * 0.03), 0.007, 0.007, 4, color(0x9a9a9a));
 
   woodpile(kit, -house.driveSide * (L / 2 + 0.34), -D * 0.02, 2.4, 1.35, false);
-  if (deliveryIndex >= 0) house.deliveryIndex = deliveryIndex;
   house.doorstep = kit.toWorld(doorAt + (veranda ? 0.42 : 0), 0, D / 2 + (veranda ? 1.9 : 0) + 1.25);
   solidBox(kit, 0, 0, L / 2 + 0.1, D / 2 + 0.1);
 }
@@ -415,13 +423,13 @@ function flats(kit, lights, house) {
 }
 
 function arch(kit, x, y, z, facing, w, h, level) {
-  addWindow(kit, { x, y, z, facing, w, h, bars: 'six', trim: color(0xe6e2d8), seed: x * 5 + z, level, type: 5, group: -1, tint: color(0xd8b070) });
+  addWindow(kit, { x, y, z, facing, w, h, bars: 'six', trim: color(0xe6e2d8), seed: x * 5 + z, level, type: 5, group: kit.lightGroup, tint: color(0xd8b070) });
   const across = v3(facing.z, 0, -facing.x);
   const bucket = kit.bucket('window');
   const top = v3(x, y + h / 2, z).add(v3(facing.x * 0.012, 0, facing.z * 0.012));
   const n = v3(facing.x, 0, facing.z);
   const push = (p, uv) => {
-    bucket.room.push(x * 5 + z, level, 5, -1);
+    bucket.room.push(x * 5 + z, level, 5, kit.lightGroup);
     bucket.pane.push(w, h);
     return kit.addVertex(bucket, p, n, uv, color(0xd8b070));
   };
@@ -464,7 +472,7 @@ function church(kit, lights, house) {
       kit.box('plaster', s * (W / 2 + 0.3), 2.3, z + 2.0, 0.7, 4.4, 0.8, white);
       kit.box('snow', s * (W / 2 + 0.3), 4.56, z + 2.0, 0.74, 0.16, 0.84, SNOW);
     }
-    litWindowLight(lights, kit, (s * W) / 2, 3.5, 0, v3(s, 0, 0), 5);
+    litWindowLight(lights, kit, (s * W) / 2, 3.5, 0, v3(s, 0, 0), 5, kit.lightGroup);
   }
   const tz = L / 2 + 1.7;
   const TW = 4.8;
@@ -500,7 +508,7 @@ function church(kit, lights, house) {
   for (const [x, z, aim, k] of [[7.5, tz + 6.5, [-0.45, 0.72, -0.52], 210], [-7.5, tz + 6.0, [0.45, 0.72, -0.5], 170]]) {
     const p = kit.toWorld(x, 0, z);
     p.y = groundHeight(p.x, p.z) + 0.55;
-    lights.add({ position: p.toArray(), color: [1.0 * k, 0.70 * k, 0.40 * k], radius: 34, direction: kit.directionToWorld(...aim).toArray(), cosOuter: 0.80, cosInner: 0.97 });
+    lights.add({ position: p.toArray(), color: [1.0 * k, 0.70 * k, 0.40 * k], radius: 34, direction: kit.directionToWorld(...aim).toArray(), cosOuter: 0.80, cosInner: 0.97, group: kit.lightGroup });
     const local = v3(x, p.y - house.groundY, z);
     kit.box('paint', local.x, local.y - 0.12, local.z, 0.34, 0.28, 0.24, color(0x1c1c1c));
     kit.cylinder('metal', v3(local.x, local.y - 1.1, local.z), v3(local.x, local.y - 0.22, local.z), 0.03, 0.03, 7, color(0x3a3c3e));
@@ -512,6 +520,29 @@ function church(kit, lights, house) {
   solidBox(kit, 0, 0, W / 2 + 0.65, L / 2 + 0.2);
   solidBox(kit, 0, tz, TW / 2 + 0.2, TW / 2 + 0.2);
   house.towerFront = front;
+}
+
+function saunaDoorway(kit, lights, house, at, { width, height }) {
+  const outward = v3(-1, 0, 0);
+  doorFrame(doorPart(kit, at.x, at.y, at.z, outward), color(0x54483c), width, height);
+  kit.lightGroup = SAUNA_DOOR_GROUP;
+  const inside = (from, to, bottom, top, tint, layer) => {
+    const x = at.x - 0.004 - layer * 0.003;
+    const [near, far] = [at.z - width / 2 + from * width, at.z - width / 2 + to * width];
+    kit.quad('glow', v3(x, at.y + bottom, near), v3(x, at.y + bottom, far), v3(x, at.y + top, far), v3(x, at.y + top, near), new THREE.Color(...tint));
+  };
+  for (let i = 0; i < 9; i++) inside(0, 1, (i / 9) * height, ((i + 1) / 9) * height - 0.012, [0.34 + i * 0.15, 0.125 + i * 0.062, 0.030 + i * 0.020], 1);
+  inside(0, 1, 0, height, [0.12, 0.04, 0.012], 0);
+  for (const [bottom, top] of [[0.40, 0.47], [0.86, 0.93]]) {
+    inside(0.36, 1, bottom - 0.30, bottom, [0.07, 0.024, 0.008], 2);
+    inside(0.32, 1, bottom, top, [1.5, 0.72, 0.26], 3);
+  }
+  inside(0.03, 0.29, 0, 0.72, [0.018, 0.012, 0.010], 2);
+  inside(0.08, 0.24, 0.16, 0.30, [4.2, 1.15, 0.16], 3);
+  inside(0.05, 0.27, 0.72, 0.80, [0.16, 0.13, 0.12], 3);
+  lights.add({ position: kit.toWorld(at.x - 0.35, at.y + 1.1, at.z).toArray(), color: [5.6, 3.1, 1.2], radius: 11, direction: kit.directionToWorld(-1, -0.25, 0).toArray(), cosOuter: -0.1, cosInner: 0.7, group: SAUNA_DOOR_GROUP });
+  kit.lightGroup = house.lightGroup;
+  house.doorway = { hinge: kit.toWorld(at.x - 0.04, at.y, at.z - width / 2), middle: kit.toWorld(at.x - 0.3, at.y, at.z), floor: kit.toWorld(0, at.y, 0).y, width, height };
 }
 
 function sauna(kit, lights, house) {
@@ -535,7 +566,7 @@ function sauna(kit, lights, house) {
   }
   addWindow(kit, { x: 0.6, y: 1.75, z: -D / 2, facing: v3(0, 0, -1), w: 0.95, h: 0.85, bars: 'cross', seed: 5, level: 1.1, type: 3, group: -1, tint: color(0xc98a4e) });
   litWindowLight(lights, kit, 0.6, 1.7, -D / 2, v3(0, 0, -1), 2.6);
-  door(kit, -L / 2 + 1.8, 0.35, 0.3, v3(-1, 0, 0), color(0x6b4a2c), color(0x54483c), { w: 0.85, h: 1.85 });
+  saunaDoorway(kit, lights, house, v3(-L / 2 + 1.8, 0.35, 0.3), { width: 0.85, height: 1.85 });
   porchLamp(kit, lights, -L / 2 + 1.8, 2.05, -0.55, v3(-1, 0, 0), 3.4);
   chimney(kit, 1.4, eave + rise, 0, { tall: 0.8 });
   woodpile(kit, L / 2 + 0.3, 0, 2.6, 1.3, false);
@@ -548,8 +579,10 @@ export function buildHouses(kit, lights, addSign) {
   for (const house of houses) {
     house.groundY = groundHeight(house.x, house.z) - 0.12;
     kit.setFrame(house.x, house.groundY, house.z, house.yaw);
+    kit.lightGroup = house.lightGroup;
     builders[house.type](kit, lights, house, addSign);
   }
+  kit.lightGroup = ALWAYS_LIT;
 }
 
 export { signTexture, addWindow, gableRoof, litWindowLight, porchLamp, SNOW, WHITE_TRIM, DARK_WOOD, color, v3 };

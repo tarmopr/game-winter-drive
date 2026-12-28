@@ -1,0 +1,168 @@
+import { clamp, damp } from './util.js';
+
+const RESTLESS_AFTER = 10;
+const SINGS_AFTER = 24;
+const SLEEPS_AFTER = 40;
+const FAST = 9;
+const WILDLIFE_REACH = 48;
+const ACTS = {
+  joy: { seconds: 3.6, barks: [0.25, 0.7, 1.5] },
+  grumble: { seconds: 2.2 },
+  honk: { seconds: 3.2, horns: [0.7, 1.25] },
+  sing: { seconds: 5.5, howls: [0.6, 3.0] },
+  perk: { seconds: 0.9 },
+  choir: { seconds: 11, howls: [1.6, 4.6, 7.8] },
+  startle: { seconds: 1.1 },
+};
+
+// Muri the hound: springs carry the body around the seat, and a small mind decides where to look.
+export class Passenger {
+  constructor(sound, { onHonk }) {
+    this.sound = sound;
+    this.onHonk = onHonk;
+    this.clock = 0;
+    this.act = null;
+    this.stopped = 0;
+    this.cruising = 0;
+    this.barkAt = 0;
+    this.lean = { value: 0, rate: 0 };
+    this.surge = { value: 0, rate: 0 };
+    this.lastSpeed = 0;
+    this.pose = { lean: 0, surge: 0, out: 0, toDriver: 0, yaw: 0, pitch: 0, roll: 0, ears: 0, flap: 0, jaw: 0, bounce: 0, sleep: 0, driverGlance: 0, driverShake: 0, window: 0 };
+  }
+
+  perform(name) {
+    this.act = { ...ACTS[name], name, clock: 0, played: 0 };
+  }
+
+  settle() {
+    this.act = null;
+    this.stopped = 0;
+  }
+
+  hearHorn() {
+    const asleep = this.stopped > SLEEPS_AFTER;
+    this.stopped = Math.min(this.stopped, RESTLESS_AFTER + 1);
+    if (asleep) this.perform('startle');
+    else if (!this.act) this.perform('perk');
+  }
+
+  hit(strength) {
+    if (strength > 4) this.sound.yelp();
+    if (strength > 1.8 && this.act?.name !== 'choir') this.perform('grumble');
+  }
+
+  spring(state, target, dt) {
+    state.rate += ((target - state.value) * 130 - state.rate * 9) * dt;
+    state.value += state.rate * dt;
+  }
+
+  feelMotion(car, dt) {
+    const acceleration = clamp((car.speed - this.lastSpeed) / dt, -12, 12);
+    this.lastSpeed = car.speed;
+    this.spring(this.surge, clamp(-acceleration * 0.011, -0.07, 0.10), dt);
+    this.spring(this.lean, clamp(-car.speed * car.yawRate * 0.016, -0.10, 0.10), dt);
+  }
+
+  keepTime(car, dt) {
+    const speed = Math.hypot(car.vx, car.vz);
+    const wasAsleep = this.stopped > SLEEPS_AFTER;
+    const before = this.stopped;
+    this.stopped = speed < 0.4 ? this.stopped + dt : 0;
+    this.cruising = speed > FAST ? this.cruising + dt : Math.max(0, this.cruising - dt * 4);
+    if (wasAsleep && !this.stopped) this.perform('startle');
+    const reaches = (moment) => before < moment && this.stopped >= moment;
+    if (reaches(RESTLESS_AFTER) && this.act?.name !== 'choir') this.perform('honk');
+    if (reaches(SINGS_AFTER)) this.perform('sing');
+    return speed;
+  }
+
+  playAct(dt) {
+    const { act } = this;
+    if (!act) return;
+    act.clock += dt;
+    const cues = act.barks ?? act.horns ?? act.howls ?? [];
+    if (act.clock >= cues[act.played]) {
+      act.played++;
+      if (act.barks) this.bark();
+      if (act.horns) {
+        this.sound.horn();
+        this.onHonk();
+      }
+      if (act.howls) this.sound.howl();
+    }
+    if (act.clock > act.seconds) this.act = null;
+  }
+
+  bark() {
+    this.sound.bark();
+    this.snap = 1;
+  }
+
+  update(dt, car, animals) {
+    if (dt <= 0) return this.pose;
+    this.clock += dt;
+    this.feelMotion(car, dt);
+    const speed = this.keepTime(car, dt);
+    this.playAct(dt);
+    this.snap = Math.max(0, (this.snap ?? 0) - dt * 5);
+
+    const wish = this.act ? this.actingOut() : this.wishes(car, speed, animals);
+    const { pose } = this;
+    const follow = (key, target, rate) => { pose[key] = damp(pose[key], target ?? 0, rate, dt); };
+    follow('window', wish.out ? 1 : 0, 5);
+    follow('out', pose.window > 0.6 ? wish.out : 0, 6);
+    for (const key of ['toDriver', 'pitch', 'roll', 'bounce', 'ears']) follow(key, wish[key], 8);
+    follow('yaw', wish.yaw, 7);
+    follow('sleep', wish.sleep, 1.2);
+    follow('jaw', wish.jaw, 12);
+    follow('driverGlance', wish.driverGlance, 6);
+    follow('driverShake', wish.driverShake, 6);
+    follow('flap', pose.out * clamp(speed / 14, 0, 1), 6);
+    pose.lean = this.lean.value;
+    pose.surge = this.surge.value;
+    pose.snap = this.snap;
+    pose.clock = this.clock;
+    return pose;
+  }
+
+  actingOut() {
+    const { name, clock } = this.act;
+    if (name === 'joy') return { out: 1, yaw: -0.5 + 0.3 * Math.sin(clock * 7), bounce: 1, jaw: 0.45, ears: 0.6, driverGlance: 0.5 };
+    if (name === 'grumble') return { yaw: 1.15, pitch: 0.05, ears: -0.5, driverGlance: 0.8, driverShake: 1 };
+    if (name === 'honk') {
+      const pawing = clock > 0.5 && clock < 1.7;
+      return { toDriver: pawing ? 1 : 0, yaw: pawing ? 0.5 : 1.0, pitch: pawing ? 0.35 : -0.05, ears: 0.4, driverGlance: clock > 0.8 ? 1 : 0, driverShake: clock > 1.8 ? 1 : 0 };
+    }
+    if (name === 'perk') return { yaw: 0.95, pitch: -0.12, ears: 1, driverGlance: 0.4 };
+    if (name === 'startle') return { yaw: 0.5 * Math.sin(clock * 9), pitch: -0.25, ears: 1 };
+    return { out: name === 'sing' ? 1 : 0.8, yaw: -0.3, pitch: -0.95, jaw: 0.5, ears: -0.2, driverGlance: 0.6 };
+  }
+
+  wishes(car, speed, animals) {
+    const spotted = animals.filter((animal) => animal.distance < WILDLIFE_REACH && animal.seen).sort((a, b) => a.distance - b.distance)[0];
+    if (spotted) return this.pointAt(car, spotted);
+    if (car.slip > 0.45 && speed > 4) return { yaw: clamp(-car.rearSlip, -1, 1) * 0.6, ears: 1, jaw: 0.35, bounce: 0.3, driverShake: 0 };
+    if (this.stopped > SLEEPS_AFTER) return { sleep: 1, pitch: 0.75, roll: 0.25 };
+    if (this.stopped > 3) {
+      const askingDriver = Math.sin(this.clock * 0.9) > 0.2;
+      return { yaw: askingDriver ? 1.1 : -0.7, roll: askingDriver ? 0.32 * Math.sin(this.clock * 1.7) : 0, jaw: 0.12, ears: 0.3, driverGlance: askingDriver ? 0.5 : 0 };
+    }
+    const airing = this.cruising > 4 && this.cruising % 24 < 15;
+    if (airing) return { out: 1, yaw: 0.10 * Math.sin(this.clock * 0.7) - 0.05, pitch: -0.12, jaw: 0.38, ears: 0.2 };
+    const curiosity = Math.sin(this.clock * 0.31) + Math.sin(this.clock * 0.83 + 1.7);
+    return { yaw: car.steer * 0.35 + 0.38 * Math.tanh(curiosity * 1.8) - 0.12, pitch: -0.06 + 0.05 * Math.sin(this.clock * 0.57), roll: 0.10 * Math.sin(this.clock * 0.43 + 0.6) };
+  }
+
+  pointAt(car, animal) {
+    const dx = animal.x - car.x;
+    const dz = animal.z - car.z;
+    const toRight = dz * Math.sin(car.yaw) - dx * Math.cos(car.yaw);
+    const ahead = dx * Math.sin(car.yaw) + dz * Math.cos(car.yaw);
+    if (this.clock > this.barkAt) {
+      this.barkAt = this.clock + 0.55 + 0.5 * Math.abs(Math.sin(this.clock * 12.9));
+      this.bark();
+    }
+    return { out: toRight > -3 ? 1 : 0, yaw: clamp(-Math.atan2(toRight, ahead), -1.4, 1.4), pitch: -0.05, ears: 0.8, jaw: 0.2, bounce: 0.5, driverGlance: 0 };
+  }
+}

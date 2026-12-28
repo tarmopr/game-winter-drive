@@ -1,4 +1,4 @@
-import { clamp, lerp, smoothstep, valueNoise, fbm, makeRandom } from './util.js';
+import { clamp, lerp, smoothstep, valueNoise, fbm } from './util.js';
 
 export const WORLD_HALF = 320;
 export const FIELD_CELL = 0.5;
@@ -136,6 +136,38 @@ for (const house of houses) {
 }
 
 export const deliveries = houses.filter((house) => house.deliver);
+export const sauna = houses.find((house) => house.type === 'sauna');
+
+// Local z runs out along the jetty, from the shore to the far end of the opening.
+export const ICE_HOLE = { x: 167.2, z: 57.6, yaw: Math.atan2(-0.947, -0.32), halfWidth: 0.85, halfLength: 1.25, water: LAKE.level - 0.16, jettyStart: -4.9, jettyHalfWidth: 0.62, deck: LAKE.level + 0.34 };
+
+export function besideIceHole(across, along) {
+  const sin = Math.sin(ICE_HOLE.yaw);
+  const cos = Math.cos(ICE_HOLE.yaw);
+  return [ICE_HOLE.x + cos * across + sin * along, ICE_HOLE.z - sin * across + cos * along];
+}
+
+function iceHoleDistance(x, z) {
+  const sin = Math.sin(ICE_HOLE.yaw);
+  const cos = Math.cos(ICE_HOLE.yaw);
+  const dx = x - ICE_HOLE.x;
+  const dz = z - ICE_HOLE.z;
+  return Math.max(Math.abs(dx * cos - dz * sin) - ICE_HOLE.halfWidth, Math.abs(dx * sin + dz * cos) - ICE_HOLE.halfLength);
+}
+
+const besideSauna = ([right, front]) => [sauna.x + sauna.right.x * right + sauna.front.x * front, sauna.z + sauna.right.z * right + sauna.front.z * front];
+export const saunaPath = catmullRom([
+  ...[[-2.7, 0.3], [-4.7, 0.6], [-5.6, 2.0], [-4.9, 3.9], [-1.5, 4.5], [3.5, 4.3]].map(besideSauna),
+  besideIceHole(0, ICE_HOLE.jettyStart - 0.6), besideIceHole(0, -ICE_HOLE.halfLength - 0.15),
+], false, 0.25);
+
+export function saunaPathDistance(x, z) {
+  if (Math.abs(x - 177) > 14 || Math.abs(z - 62) > 10) return Infinity;
+  return saunaPath.reduce((nearest, p) => Math.min(nearest, Math.hypot(p.x - x, p.z - z)), Infinity);
+}
+
+deliveries.forEach((house, index) => { house.deliveryIndex = index; });
+houses.forEach((house, index) => { house.lightGroup = deliveries.length + index; });
 
 export function lakeDistance(x, z) {
   const dx = x - LAKE.x;
@@ -341,7 +373,8 @@ export function groundHeight(x, z) {
   }
   if (lake < 1.5 && e > 0) y = lerp(LAKE.level + 0.05 * valueNoise(x / 4, z / 4) - 0.28 * (1 - smoothstep(0.1, 0.9, rinkDistance(x, z))), y, smoothstep(-0.6, 1.5, lake));
   if (lake < 1.5) y += 0.3 * Math.exp(-(((rinkDistance(x, z) - 0.9) / 0.55) ** 2)) * (0.7 + 0.4 * valueNoise(x / 0.8, z / 0.8));
-  return y;
+  if (lake < 1.5) y -= 0.9 * (1 - smoothstep(0.12, 0.38, iceHoleDistance(x, z)));
+  return y - 0.13 * (1 - smoothstep(0.22, 0.62, saunaPathDistance(x, z)));
 }
 
 export const ICE_LEVEL = LAKE.level - 0.05;
@@ -391,4 +424,3 @@ export function isClearOfHouses(x, z, margin) {
   return true;
 }
 
-export const layoutRandom = makeRandom(7321);

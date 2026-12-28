@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { villageMaterial, shared } from './lighting.js';
+import { villageMaterial, shared, MAX_GROUPS } from './lighting.js';
 import * as surfaces from './textures.js';
 
 const CHUNK = 60;
@@ -171,6 +171,17 @@ const retroFinish = /* glsl */ `
 }
 `;
 
+function switchableGlow() {
+  const material = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uGroupLevel = shared.uGroupLevel;
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', `#include <common>\nattribute float glowGroup;\nuniform float uGroupLevel[${MAX_GROUPS}];`)
+      .replace('#include <color_vertex>', '#include <color_vertex>\nif (glowGroup >= 0.0) vColor.rgb *= max(uGroupLevel[int(glowGroup + 0.5)], 0.01);');
+  };
+  return material;
+}
+
 export function makeMaterials() {
   const board = (vertical) => surfaces.makeBoardSurface(vertical);
   const plain = { map: null, normalMap: null };
@@ -199,7 +210,7 @@ export function makeMaterials() {
     metal: textured(plain, { roughness: 0.42, metalness: 0.7 }),
     snow: textured(plain, { color: new THREE.Color(0.80, 0.838, 0.895), roughness: 0.85 }, { snowCover: 0, wrap: 0.25, fragmentSurface: snowGrain }),
     ice: villageMaterial({ vertexColors: true, color: new THREE.Color(0.55, 0.66, 0.78), roughness: 0.12 }, { snowCover: 0, wrap: 0.6 }),
-    glow: new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }),
+    glow: switchableGlow(),
     window: villageMaterial({ vertexColors: true, color: 0xffffff, roughness: 0.06 }, {
       snowCover: 0, vertexPars: windowVertexPars, vertexPosition: 'vRoom = room; vPane = pane; vWindowUv = uv; vOut = mat3(modelMatrix) * normal;', fragmentPars: windowPars, fragmentEmissive: windowEmissive,
     }),
@@ -223,6 +234,7 @@ export function makeSignMaterial(canvas, reflective) {
 export class Kit {
   constructor() {
     this.chunks = new Map();
+    this.lightGroup = -1;
     this.frame = new THREE.Matrix4();
     this.rotation = new THREE.Matrix3();
   }
@@ -246,7 +258,7 @@ export class Kit {
     const key = `${material}|${this.chunkKey}`;
     let bucket = this.chunks.get(key);
     if (!bucket) {
-      bucket = { material, position: [], normal: [], uv: [], color: [], index: [], room: [], pane: [] };
+      bucket = { material, position: [], normal: [], uv: [], color: [], index: [], room: [], pane: [], glowGroup: [] };
       this.chunks.set(key, bucket);
     }
     return bucket;
@@ -259,6 +271,7 @@ export class Kit {
     bucket.normal.push(wn.x, wn.y, wn.z);
     bucket.uv.push(uv[0], uv[1]);
     bucket.color.push(color.r, color.g, color.b);
+    if (bucket.material === 'glow') bucket.glowGroup.push(this.lightGroup);
     return bucket.position.length / 3 - 1;
   }
 
@@ -417,6 +430,7 @@ export class Kit {
         geometry.setAttribute('room', new THREE.Float32BufferAttribute(bucket.room, 4));
         geometry.setAttribute('pane', new THREE.Float32BufferAttribute(bucket.pane, 2));
       }
+      if (bucket.glowGroup.length) geometry.setAttribute('glowGroup', new THREE.Float32BufferAttribute(bucket.glowGroup, 1));
       geometry.setIndex(bucket.index);
       const mesh = new THREE.Mesh(geometry, materials[bucket.material]);
       mesh.matrixAutoUpdate = false;
@@ -428,4 +442,3 @@ export class Kit {
   }
 }
 
-export const groupLevels = shared.uGroupLevel.value;

@@ -1,0 +1,24 @@
+{
+  "id": "./",
+  "name": "Härmaküla",
+  "short_name": "Härmaküla",
+  "description": "Drive a little red car through a snowy Estonian village at night and deliver gingerbread to the neighbours.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "background_color": "#0a1421",
+  "theme_color": "#0a1421",
+  "categories": ["games"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "screenshots/village.jpg", "sizes": "1688x780", "type": "image/jpeg", "form_factor": "wide", "label": "Driving through the village" },
+    { "src": "screenshots/forest.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "A forest road at night" }
+  ]
+}

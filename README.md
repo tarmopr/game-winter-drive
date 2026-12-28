@@ -8,13 +8,27 @@ A small Three.js driving game: deliver gingerbread around a snowy Estonian villa
 | --- | --- |
 | Drive | W A S D or arrows |
 | Handbrake | Space |
-| Look around | Q, E |
+| Look aside | Q, E |
+| Look back | X |
 | High beam | L |
+| Horn | H |
+| Headlights off | N |
 | Camera | C |
 | Back to road | R |
+| Pause | P |
 | Sound | M |
 
 Touch controls appear on phones, and standard gamepads are supported. Needs WebGL 2.
+
+## On a phone
+
+Press **Install** on the start screen (on an iPhone: Share, then Add to Home Screen). The installed game opens full screen and works offline.
+
+The buttons are see-through icons, so the road stays visible. Their names show for the first seconds of each drive.
+
+## Things to find
+
+The village reacts to where you stop, what you light up and when you honk, and the sky has its moments too. The end card counts how many surprises you found.
 
 ## Run locally
 
@@ -24,8 +38,18 @@ It is plain HTML, CSS and ES modules, with no build step. Three.js loads from js
 python3 -m http.server 8000
 ```
 
-Then open http://localhost:8000.
+Then open http://localhost:8000. The offline copy only exists on the deployed site, because `site-files.js` is made during deployment. To try it locally, make the site first and serve it on a port of its own, or the offline copy would answer for your working files:
+
+```bash
+.github/make-site.sh /tmp/harmakyla "$(date +%s)"
+```
+
+```bash
+python3 -m http.server 8001 --directory /tmp/harmakyla
+```
 
 ## Deploy
 
 Every push to `main` publishes the site to GitHub Pages through `.github/workflows/pages.yml`.
+
+The workflow stamps each version with its commit, so an installed game notices a new one and offers **Get the new version** on the start screen. When you upgrade Three.js, change the version in both `index.html` and `sw.js`.

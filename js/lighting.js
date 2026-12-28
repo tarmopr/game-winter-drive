@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { WORLD_HALF } from './layout.js';
+import { WORLD_HALF, houses, deliveries } from './layout.js';
 import { carVolumeGlsl } from './carVolume.js';
 
 const GRID_CELL = 8;
@@ -12,7 +12,8 @@ const LAMP_FAR = 40;
 const MOON_REACH = 250;
 export const HEAD_FAR = 70;
 const HEAD_NEAR = 0.4;
-export const MAX_GROUPS = 12;
+export const SAUNA_DOOR_GROUP = houses.length + deliveries.length;
+export const MAX_GROUPS = SAUNA_DOOR_GROUP + 1;
 
 function makeShadowTarget(width, height) {
   const depth = new THREE.DepthTexture(width, height, THREE.UnsignedIntType);
@@ -34,6 +35,8 @@ export const shared = {
   uDepthOnly: { value: 0 },
   uCapture: { value: 0 },
   uSightline: { value: new THREE.Vector4() },
+  uBlueNoise: { value: null },
+  uCoverageSamples: { value: 4 },
   uBillboardDirection: { value: new THREE.Vector4(0, 0, 0, 0) },
   uNoise: { value: null },
   uSkyUp: { value: new THREE.Color(0.040, 0.061, 0.108) },
@@ -57,7 +60,7 @@ export const shared = {
   uHeadLevel: { value: new THREE.Vector2(1, 0) },
   uTailPosition: { value: new THREE.Vector3() },
   uTailBackward: { value: new THREE.Vector3(0, 0, -1) },
-  uTailLevel: { value: 0.3 },
+  uTailLight: { value: new THREE.Color(0.3, 0.008, 0.004) },
   uCarInverse: { value: new THREE.Matrix4() },
   uCarVolume: { value: null },
 };
@@ -68,6 +71,8 @@ uniform float uTime;
 uniform float uDepthOnly;
 uniform float uCapture;
 uniform vec4 uSightline;
+uniform sampler2D uBlueNoise;
+uniform float uCoverageSamples;
 uniform sampler2D uNoise;
 uniform vec3 uSkyUp, uSkySide, uGroundBounce;
 uniform vec3 uMoonDirection, uMoonColor;
@@ -82,7 +87,7 @@ uniform sampler2DShadow uHeadShadow;
 uniform vec3 uHeadPosition, uHeadForward, uHeadRight, uHeadUp;
 uniform vec2 uHeadLevel;
 uniform vec3 uTailPosition, uTailBackward;
-uniform float uTailLevel;
+uniform vec3 uTailLight;
 uniform mat4 uCarInverse;
 uniform highp sampler3D uCarVolume;
 
@@ -171,7 +176,7 @@ vec3 tailIrradiance(vec3 worldPoint, out vec3 toLight) {
   toLight = rel / sqrt(d2);
   float facing = smoothstep(-0.15, 0.6, dot(-toLight, uTailBackward));
   float window = clamp(1.0 - d2 / 200.0, 0.0, 1.0);
-  return vec3(1.0, 0.028, 0.012) * uTailLevel * facing * window * window / (d2 + 0.35);
+  return uTailLight * facing * window * window / (d2 + 0.35);
 }
 
 struct GridLight { vec3 position; vec3 color; vec3 direction; float radius; float tile; float cosOuter; float cosInner; float group; float softness; };

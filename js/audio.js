@@ -15,7 +15,6 @@ const BEAT = 0.46;
 export class SoundScape {
   constructor() {
     this.muted = false;
-    this.musicOn = true;
     this.random = makeRandom(77);
   }
 
@@ -140,7 +139,7 @@ export class SoundScape {
 
   scheduleMusic() {
     const { context } = this;
-    if (!this.musicOn || context.currentTime + 1.2 < this.nextPhraseAt) return;
+    if (context.currentTime + 1.2 < this.nextPhraseAt) return;
     const at = Math.max(this.nextPhraseAt, context.currentTime + 0.05);
     const index = this.phrase % PHRASES.length;
     for (const [beat, note] of PHRASES[index]) this.pluck(KANNEL_SCALE[note] * 1.0, at + beat * BEAT + this.random() * 0.016, 0.55 + this.random() * 0.3);
@@ -173,21 +172,168 @@ export class SoundScape {
     });
   }
 
-  thump(strength) {
+  voice(notes, { type = 'sawtooth', filter = ['lowpass', 1200, 0.8], gain = 0.2, vibrato = 0, wet = false, delay = 0 }) {
     if (!this.context) return;
     const { context } = this;
-    const t = context.currentTime;
+    const start = context.currentTime + 0.02 + delay;
+    const osc = context.createOscillator();
+    const tone = context.createBiquadFilter();
+    const envelope = context.createGain();
+    osc.type = type;
+    [tone.type, tone.frequency.value, tone.Q.value] = filter;
+    envelope.gain.setValueAtTime(0.0001, start);
+    for (const [at, frequency, level] of notes) {
+      osc.frequency[at === 0 ? 'setValueAtTime' : 'exponentialRampToValueAtTime'](frequency, start + at);
+      envelope.gain.exponentialRampToValueAtTime(Math.max(0.0001, level * gain), start + at + 0.012);
+    }
+    const end = start + notes.at(-1)[0] + 0.05;
+    if (vibrato) {
+      const wobble = context.createOscillator();
+      const depth = context.createGain();
+      wobble.frequency.value = 5.4;
+      depth.gain.value = vibrato;
+      wobble.connect(depth).connect(osc.frequency);
+      wobble.start(start);
+      wobble.stop(end);
+    }
+    osc.connect(tone).connect(envelope).connect(wet ? this.music : this.master);
+    osc.start(start);
+    osc.stop(end);
+  }
+
+  bark() {
+    const pitch = 0.92 + this.random() * 0.2;
+    this.voice([[0, 300 * pitch, 0.6], [0.035, 560 * pitch, 1], [0.10, 400 * pitch, 0.7], [0.17, 210 * pitch, 0.0001]], { filter: ['bandpass', 950, 1.1], gain: 0.55 });
+    this.voice([[0, 150 * pitch, 0.8], [0.05, 250 * pitch, 1], [0.15, 120 * pitch, 0.0001]], { type: 'triangle', gain: 0.35 });
+  }
+
+  yelp() {
+    this.voice([[0, 620, 0.6], [0.05, 1150, 1], [0.20, 640, 0.0001]], { type: 'triangle', filter: ['lowpass', 2600, 0.7], gain: 0.22 });
+  }
+
+  howl() {
+    this.voice([[0, 330, 0.1], [0.45, 560, 0.8], [1.3, 610, 1], [2.0, 520, 0.7], [2.5, 400, 0.0001]], { filter: ['bandpass', 760, 1.6], gain: 0.42, vibrato: 7, wet: true });
+  }
+
+  horn({ delay = 0, strength = 1, far = false } = {}) {
+    for (const pitch of [392, 494]) this.voice([[0, pitch, 1], [0.26, pitch, 1], [0.31, pitch * 0.98, 0.0001]], { type: 'square', filter: ['lowpass', far ? 700 : 1700, 1.2], gain: 0.10 * strength, wet: far, delay });
+  }
+
+  gruffBark(delay = 0) {
+    this.voice([[0, 260, 0.5], [0.05, 390, 1], [0.16, 210, 0.8], [0.27, 120, 0.0001]], { filter: ['bandpass', 620, 0.9], gain: 0.7, vibrato: 24, wet: true, delay });
+  }
+
+  yip(delay = 0) {
+    this.voice([[0, 700, 0.5], [0.05, 1350, 1], [0.13, 980, 0.7], [0.19, 600, 0.0001]], { filter: ['bandpass', 1500, 1.4], gain: 0.4, delay });
+  }
+
+  squeak() {
+    this.voice([[0, 900, 0.4], [0.10, 2100, 1], [0.24, 1500, 0.0001]], { type: 'triangle', gain: 0.16 });
+  }
+
+  moo(delay = 0) {
+    this.voice([[0, 118, 0.2], [0.35, 172, 0.9], [1.1, 160, 1], [1.7, 108, 0.0001]], { filter: ['lowpass', 620, 2.2], gain: 0.5, wet: true, delay });
+  }
+
+  crow() {
+    this.voice([[0, 520, 0.5], [0.14, 760, 0.9], [0.24, 640, 0.3], [0.32, 900, 1], [0.62, 1040, 1], [0.95, 760, 0.8], [1.5, 480, 0.0001]], { filter: ['bandpass', 1500, 1.2], gain: 0.40, vibrato: 12, wet: true });
+  }
+
+  hoot() {
+    this.voice([[0, 330, 0.8], [0.22, 345, 1], [0.34, 330, 0.001], [0.75, 350, 0.9], [1.25, 335, 1], [1.6, 310, 0.0001]], { type: 'sine', gain: 0.35, wet: true });
+  }
+
+  knock() {
+    for (let i = 0; i < 3; i++) setTimeout(() => this.voice([[0, 190, 1], [0.05, 90, 0.0001]], { type: 'triangle', filter: ['lowpass', 900, 1], gain: 0.5 }), i * 170);
+  }
+
+  relay() {
+    this.voice([[0, 95, 1], [0.03, 60, 0.0001]], { type: 'square', filter: ['lowpass', 700, 1], gain: 0.45, wet: true });
+  }
+
+  thump(strength) {
+    this.burst({ filter: 'lowpass', from: 900, to: 90, seconds: 0.3, gain: clamp(strength * 0.22, 0.05, 0.9) });
+  }
+
+  burst({ filter = 'bandpass', from, to = from, q = 0.7, seconds, attack = 0.002, gain, delay = 0 }) {
+    if (!this.context) return;
+    const { context } = this;
+    const t = context.currentTime + delay;
     const source = context.createBufferSource();
     source.buffer = this.noise;
-    const filter = context.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(900, t);
-    filter.frequency.exponentialRampToValueAtTime(90, t + 0.22);
-    const g = context.createGain();
-    g.gain.setValueAtTime(clamp(strength * 0.22, 0.05, 0.9), t);
-    g.gain.exponentialRampToValueAtTime(0.0005, t + 0.3);
-    source.connect(filter).connect(g).connect(this.master);
-    source.start(t, this.random() * 2, 0.35);
+    source.loop = true;
+    const tone = context.createBiquadFilter();
+    tone.type = filter;
+    tone.Q.value = q;
+    tone.frequency.setValueAtTime(from, t);
+    tone.frequency.exponentialRampToValueAtTime(to, t + seconds * 0.75);
+    const envelope = context.createGain();
+    envelope.gain.setValueAtTime(0.0001, t);
+    envelope.gain.exponentialRampToValueAtTime(gain, t + attack);
+    envelope.gain.exponentialRampToValueAtTime(0.0005, t + seconds);
+    source.connect(tone).connect(envelope).connect(this.master);
+    source.start(t, this.random() * 2);
+    source.stop(t + seconds + 0.05);
+  }
+
+  waterOnStones(delay = 0) {
+    this.burst({ from: 900, to: 420, q: 1.4, seconds: 0.28, gain: 0.25, delay });
+    this.burst({ filter: 'highpass', from: 5200, to: 2100, seconds: 2.8, attack: 0.10, gain: 0.26, delay: delay + 0.16 });
+    for (let i = 0; i < 9; i++) this.burst({ from: 2400 + this.random() * 2600, q: 6, seconds: 0.05, gain: 0.35, delay: delay + 0.25 + this.random() * 1.6 });
+  }
+
+  whisk(delay = 0) {
+    this.burst({ filter: 'highpass', from: 2600, to: 1100, seconds: 0.16, gain: 0.30, delay });
+    this.burst({ filter: 'lowpass', from: 480, to: 140, seconds: 0.12, gain: 0.5, delay: delay + 0.015 });
+  }
+
+  ladle(delay = 0) {
+    for (const [ratio, level] of [[1, 1], [2.41, 0.6], [3.87, 0.35]]) {
+      for (const [bounce, strength] of [[0, 1], [0.23, 0.55], [0.37, 0.3]]) this.voice([[0, 690 * ratio, level * strength], [0.22, 684 * ratio, 0.0001]], { type: 'sine', filter: ['lowpass', 6000, 0.5], gain: 0.16, delay: delay + bounce });
+    }
+  }
+
+  sigh(delay = 0) {
+    this.voice([[0, 210, 0.2], [0.2, 235, 0.9], [0.8, 170, 0.8], [1.4, 118, 0.0001]], { filter: ['bandpass', 640, 1.1], gain: 0.4, vibrato: 4, delay });
+  }
+
+  yell(delay = 0) {
+    this.voice([[0, 240, 0.4], [0.10, 420, 1], [0.34, 330, 0.8], [0.44, 470, 1], [0.72, 360, 0.8], [0.84, 520, 1], [1.5, 300, 0.0001]], { filter: ['bandpass', 980, 0.9], gain: 0.5, vibrato: 16, delay });
+  }
+
+  gasp(delay = 0) {
+    this.burst({ from: 900, to: 2600, q: 1.2, seconds: 0.55, attack: 0.40, gain: 0.35, delay });
+    for (const [i, pitch] of [260, 285, 310].entries()) this.voice([[0, pitch, 0.9], [0.06, pitch * 1.25, 1], [0.2, pitch * 0.8, 0.0001]], { filter: ['bandpass', 900, 1], gain: 0.45, vibrato: 20, delay: delay + 0.6 + i * 0.3 });
+  }
+
+  humTune(delay = 0) {
+    let at = delay;
+    for (const [note, beats] of [[3, 1], [3, 1], [5, 1], [6, 1.5], [5, 0.5], [3, 1], [2, 1], [0, 2]]) {
+      const flat = KANNEL_SCALE[note] * (0.955 + this.random() * 0.05);
+      const seconds = beats * 0.42;
+      this.voice([[0, flat * 0.94, 0.3], [0.08, flat, 1], [seconds, flat * 0.985, 0.0001]], { filter: ['bandpass', 520, 0.9], gain: 0.5, vibrato: 6, delay: at });
+      at += seconds;
+    }
+  }
+
+  plunge() {
+    this.burst({ filter: 'lowpass', from: 1900, to: 160, seconds: 0.9, gain: 0.85 });
+    this.burst({ from: 3200, to: 1500, seconds: 1.5, attack: 0.05, gain: 0.22, delay: 0.06 });
+    this.voice([[0, 130, 1], [0.35, 44, 0.0001]], { type: 'sine', gain: 0.8 });
+    for (let i = 0; i < 6; i++) this.voice([[0, 300 + this.random() * 200, 0.7], [0.09, 700 + this.random() * 500, 0.0001]], { type: 'sine', gain: 0.10, delay: 0.5 + i * 0.13 + this.random() * 0.08 });
+  }
+
+  creak(delay = 0) {
+    this.voice([[0, 92, 0.4], [0.18, 138, 1], [0.34, 118, 0.6], [0.5, 170, 0.0001]], { filter: ['bandpass', 1250, 5], gain: 0.5, vibrato: 9, delay });
+  }
+
+  slam() {
+    this.thump(2.6);
+    this.voice([[0, 120, 1], [0.12, 55, 0.0001]], { type: 'triangle', gain: 0.6 });
+  }
+
+  bareFoot(onPlanks) {
+    this.burst(onPlanks ? { from: 520, to: 260, q: 1.6, seconds: 0.09, gain: 0.35 } : { from: 1500, to: 900, seconds: 0.10, gain: 0.10 });
   }
 
   update(car) {
@@ -216,6 +362,14 @@ export class SoundScape {
     this.wind.gain.gain.setTargetAtTime(0.055 + 0.02 * Math.sin(now * 0.31) + 0.014 * Math.sin(now * 0.83), now, 0.3);
     this.rush.gain.gain.setTargetAtTime(rolling * rolling * 0.05, now, 0.12);
     this.scheduleMusic();
+  }
+
+  suspend() {
+    this.context?.suspend();
+  }
+
+  resume() {
+    this.context?.resume();
   }
 
   toggleMute() {

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { WORLD_HALF, FIELD_SIZE, ICE_LEVEL, RINK, groundHeight, roadEdge, packRoadField, rinkDistance } from './layout.js';
+import { WORLD_HALF, FIELD_SIZE, ICE_LEVEL, RINK, groundHeight, roadEdge, packRoadField } from './layout.js';
 import { villageMaterial } from './lighting.js';
 import { smoothstep, valueNoise } from './util.js';
 import { makeSnowDetailTexture } from './textures.js';
@@ -345,7 +345,7 @@ function buildIce(scene) {
   scene.add(ice);
 }
 
-export const isOnIce = (x, z) => rinkDistance(x, z) < 0;
+const PRINT_SLOT = 4;
 
 export class TrackPainter {
   constructor(resolution = 2048) {
@@ -382,6 +382,14 @@ export class TrackPainter {
     this.arc = 0;
     this.count = 0;
     this.origin = null;
+  }
+
+  stampPrint(x, z, heading, length, width) {
+    const dx = Math.sin(heading) * length * 0.5;
+    const dz = Math.cos(heading) * length * 0.5;
+    this.wheels[PRINT_SLOT] = null;
+    this.stampWheel(PRINT_SLOT, x - dx, z - dz, width, 1);
+    this.stampWheel(PRINT_SLOT, x + dx, z + dz, width, 1);
   }
 
   stampWheel(wheel, x, z, width, strength) {

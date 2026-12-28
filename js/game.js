@@ -23,7 +23,9 @@ const THANKS = {
 const $ = (id) => document.getElementById(id);
 
 export class Game {
-  constructor(car, sound) {
+  constructor(car, sound, { onDelivery, countSurprises }) {
+    this.onDelivery = onDelivery;
+    this.countSurprises = countSurprises;
     this.car = car;
     this.sound = sound;
     this.state = 'title';
@@ -37,6 +39,7 @@ export class Game {
     this.messageUntil = 0;
     this.gateMarkers = deliveries.map((house) => ({ house, x: house.gate.x, z: house.gate.z, y: groundHeight(house.gate.x, house.gate.z) }));
     this.noticeStuck = 0;
+    this.showEndAt = Infinity;
   }
 
   begin() {
@@ -50,6 +53,7 @@ export class Game {
     for (const house of deliveries) shared.uGroupLevel.value[house.deliveryIndex] = 0;
     this.elapsed = 0;
     this.current = null;
+    this.showEndAt = Infinity;
     $('end').classList.remove('on');
     $('dest-arrow').style.display = '';
     document.body.classList.remove('finished');
@@ -93,6 +97,10 @@ export class Game {
     }
   }
 
+  get isTalking() {
+    return this.clock < this.messageUntil;
+  }
+
   say(estonian, english, seconds = 5) {
     $('say-et').textContent = estonian;
     $('say-en').textContent = english;
@@ -106,6 +114,7 @@ export class Game {
     this.delivered.add(house.id);
     this.lightUp.set(house.deliveryIndex, 0);
     this.sound.chime();
+    this.onDelivery();
     const [estonian, english] = THANKS[house.id];
     this.say(`${house.person}: „${estonian}“`, english, 5.5);
     if (this.delivered.size === deliveries.length) this.finish();
@@ -127,12 +136,17 @@ export class Game {
     }
     $('end-time').textContent = time;
     $('end-best').textContent = best && best < this.elapsed ? `Your best is ${Math.floor(best / 60)}:${String(Math.floor(best % 60)).padStart(2, '0')}.` : best ? 'That is your fastest round yet.' : '';
-    setTimeout(() => $('end').classList.add('on'), 6500);
+    $('end-found').textContent = this.countSurprises();
+    this.showEndAt = this.clock + 6.5;
   }
 
   update(dt, camera, viewport) {
     this.clock += dt;
     if (this.clock > this.messageUntil) $('say').classList.remove('on');
+    if (this.clock > this.showEndAt) {
+      this.showEndAt = Infinity;
+      $('end').classList.add('on');
+    }
     for (const [group, level] of this.lightUp) {
       const next = Math.min(1, level + dt / 2.6);
       shared.uGroupLevel.value[group] = next;
@@ -167,10 +181,14 @@ export class Game {
     const remaining = deliveries.length - this.delivered.size;
     $('count').textContent = remaining ? `${remaining} to deliver` : 'All delivered';
     this.drawMap(target);
-    if ((this.car.stuckTime > 2.5 || this.isPennedIn(dt, target)) && this.clock > this.noticeStuck) {
+    if (!this.isTalking && (this.car.stuckTime > 2.5 || this.isPennedIn(dt, target)) && this.clock > this.noticeStuck) {
       this.noticeStuck = this.clock + 14;
       this.say('Kinni jäid?', 'Stuck? Reverse out, or use “Back to road” (R).', 5);
     }
+  }
+
+  awaits(house) {
+    return this.state === 'driving' && this.target?.marker.house === house;
   }
 
   freed() {
@@ -274,11 +292,18 @@ export class Game {
 const WALL_SIZE = 1.2;
 const EAVES_CLEARANCE = 1.0;
 const CLOSEST_VIEW = 0.9;
+const POST_CLEARANCE = 0.55;
+const BELOW_CAMERA = ['fence', 'brush', 'soft'];
 const VIEWS = [
-  { back: 5.9, up: 2.45, look: 1.30, fov: 55 },
+  { back: 6.9, up: 2.5, look: 1.15, fov: 52 },
   { back: 9.0, up: 4.1, look: 1.2, fov: 50 },
   { hood: true, fov: 62 },
 ];
+const REVERSING_SECONDS = 0.45;
+
+const VIEWPOINT_AHEAD = 2.6;
+const VIEWPOINT_HEIGHT = 1.75;
+const ATTRACTION_HEIGHT = 2.5;
 
 export class ChaseCamera {
   constructor(camera) {
@@ -292,6 +317,10 @@ export class ChaseCamera {
     this.height = 0;
     this.shake = 0;
     this.orbit = 0;
+    this.turnedBack = 0;
+    this.reversingFor = 0;
+    this.watching = 0;
+    this.attraction = new THREE.Vector3();
   }
 
   next() {
@@ -301,7 +330,10 @@ export class ChaseCamera {
   snap(car, pose) {
     this.yaw = car.yaw;
     this.height = pose.y;
-    this.update(0, car, pose, 0, true);
+    this.turnedBack = 0;
+    this.reversingFor = 0;
+    this.watching = 0;
+    this.update(0, car, pose, {}, true);
   }
 
   unobstructed(grid, pose, angle, wanted) {
@@ -309,12 +341,47 @@ export class ChaseCamera {
       const x = pose.x - Math.sin(angle) * back;
       const z = pose.z - Math.cos(angle) * back;
       const blocked = grid.near(x, z).some((o) => o.box && Math.min(o.hx, o.hz) > WALL_SIZE && distanceToObstacle(o, x, z) < EAVES_CLEARANCE);
-      if (blocked) return Math.max(CLOSEST_VIEW, back - 0.25);
+      if (blocked) return this.clearOfPosts(grid, pose, angle, back - 0.25);
     }
-    return wanted;
+    return this.clearOfPosts(grid, pose, angle, wanted);
   }
 
-  update(dt, car, pose, lookAround, snapped = false) {
+  clearOfPosts(grid, pose, angle, wanted) {
+    for (let back = wanted; back > CLOSEST_VIEW; back -= 0.25) {
+      const x = pose.x - Math.sin(angle) * back;
+      const z = pose.z - Math.cos(angle) * back;
+      if (!grid.near(x, z).some((o) => !BELOW_CAMERA.includes(o.kind) && distanceToObstacle(o, x, z) < POST_CLEARANCE)) return back;
+    }
+    return CLOSEST_VIEW;
+  }
+
+  wantsRearView(dt, car, lookBack) {
+    if (car.speed > 0.3 || (car.throttle > 0 && !car.reversing)) this.reversingFor = 0;
+    else if (car.speed < -0.5) this.reversingFor += dt;
+    return lookBack || this.reversingFor > REVERSING_SECONDS;
+  }
+
+  // While the car stands still, the driver may as well enjoy the show.
+  watch(dt, car, pose, attraction, { throttle, brake, steer, look, lookBack }) {
+    const free = attraction && Math.hypot(car.vx, car.vz) < 0.8 && !throttle && !brake && !steer && !look && !lookBack;
+    this.watching = damp(this.watching, free ? 1 : 0, free ? 2.2 : 7, dt);
+    if (this.watching < 0.002) return;
+    if (attraction) this.attraction.lerp(attraction, this.watching < 0.05 ? 1 : 1 - Math.exp(-6 * dt));
+    const { camera } = this;
+    const away = this.attraction.clone().sub(new THREE.Vector3(pose.x, this.attraction.y, pose.z));
+    const distance = away.length();
+    const eye = away.normalize().multiplyScalar(VIEWPOINT_AHEAD).add(new THREE.Vector3(pose.x, 0, pose.z));
+    eye.y = Math.max(pose.y, groundHeight(eye.x, eye.z)) + VIEWPOINT_HEIGHT;
+    const share = this.watching * this.watching * (3 - 2 * this.watching);
+    camera.position.lerp(eye, share);
+    camera.lookAt(this.look.clone().lerp(this.attraction, share));
+    const closeUp = THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(2 * Math.atan(ATTRACTION_HEIGHT / distance)), 12, 45);
+    camera.fov = this.fov + (closeUp - this.fov) * share;
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
+  }
+
+  update(dt, car, pose, { look: lookAround = 0, lookBack = false }, snapped = false) {
     const { camera } = this;
     const view = VIEWS[this.mode];
     const before = this.position.clone();
@@ -323,28 +390,31 @@ export class ChaseCamera {
     const wanted = car.yaw + wrapAngle(travel - car.yaw) * 0.45;
     this.yaw = snapped ? wanted : this.yaw + wrapAngle(wanted - this.yaw) * (1 - Math.exp(-(3.2 + speed * 0.16) * dt));
     this.orbit = damp(this.orbit, lookAround * 2.6, 6, dt);
+    this.turnedBack = damp(this.turnedBack, this.wantsRearView(dt, car, lookBack) ? 1 : 0, 9, dt);
     this.height = snapped ? pose.y : damp(this.height, pose.y, 7, dt);
     this.shake *= Math.exp(-7 * dt);
     if (view.hood) {
-      const forward = new THREE.Vector3(0, 0, 1).applyQuaternion(pose.orientation);
-      this.position.set(0, 1.16, 0.34).applyQuaternion(pose.orientation).add(new THREE.Vector3(pose.x, pose.y, pose.z));
+      const facing = this.turnedBack > 0.5 ? -1 : 1;
+      const forward = new THREE.Vector3(0, 0, facing).applyQuaternion(pose.orientation);
+      this.position.set(0, 1.16, facing > 0 ? 0.34 : -1.15).applyQuaternion(pose.orientation).add(new THREE.Vector3(pose.x, pose.y, pose.z));
       this.look.copy(this.position).addScaledVector(forward, 10).add(new THREE.Vector3(0, -0.5, 0));
       camera.up.set(0, 1, 0).applyQuaternion(pose.orientation).lerp(new THREE.Vector3(0, 1, 0), 0.5).normalize();
     } else {
       camera.up.set(0, 1, 0);
-      const angle = this.yaw + this.orbit;
+      const angle = this.yaw + this.orbit + this.turnedBack * Math.PI;
       const fullBack = view.back + speed * 0.045;
       const freeBack = this.unobstructed(car.grid, pose, angle, fullBack);
       this.reach = snapped || this.reach === undefined ? freeBack : damp(this.reach, freeBack, freeBack < this.reach ? 14 : 2.2, dt);
       const back = Math.min(this.reach, fullBack);
       const x = pose.x - Math.sin(angle) * back;
       const z = pose.z - Math.cos(angle) * back;
-      let y = this.height + view.up + (1 - back / fullBack) * 1.7;
+      let y = this.height + view.up + (1 - back / fullBack) * 1.7 + this.turnedBack * 0.8;
       const limit = WORLD_HALF - 2;
       for (const t of [0.6, 0.8, 1]) y = Math.max(y, groundHeight(THREE.MathUtils.clamp(pose.x + (x - pose.x) * t, -limit, limit), THREE.MathUtils.clamp(pose.z + (z - pose.z) * t, -limit, limit)) + 0.85);
       this.smoothY = snapped || this.smoothY === undefined ? y : damp(this.smoothY, y, 6, dt);
       this.position.set(x, this.smoothY, z);
-      this.look.set(pose.x + Math.sin(this.yaw) * 3.2 * (1 - Math.abs(Math.sin(this.orbit / 2))), this.height + view.look, pose.z + Math.cos(this.yaw) * 3.2 * (1 - Math.abs(Math.sin(this.orbit / 2))));
+      const ahead = 3.2 * (1 - Math.abs(Math.sin(this.orbit / 2))) * (1 - 2 * this.turnedBack);
+      this.look.set(pose.x + Math.sin(this.yaw) * ahead, this.height + view.look, pose.z + Math.cos(this.yaw) * ahead);
     }
     if (this.shake > 0.001) this.position.add(new THREE.Vector3(Math.sin(this.shake * 90), Math.sin(this.shake * 71 + 1), 0).multiplyScalar(this.shake * 0.05));
     this.fov = damp(this.fov, view.fov + Math.min(9, speed * 0.42), 3, dt || 1);
