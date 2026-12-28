@@ -22,16 +22,22 @@ const HULL = [{ z: 1.12, r: 0.76 }, { z: 0, r: 0.78 }, { z: -1.10, r: 0.76 }];
 class ObstacleGrid {
   constructor(list) {
     this.cells = new Map();
-    for (const o of list) {
-      const reach = (o.box ? Math.hypot(o.hx, o.hz) : o.r) + 1;
-      for (let i = Math.floor((o.x - reach) / CELL); i <= Math.floor((o.x + reach) / CELL); i++) {
-        for (let j = Math.floor((o.z - reach) / CELL); j <= Math.floor((o.z + reach) / CELL); j++) {
-          const key = `${i}:${j}`;
-          if (!this.cells.has(key)) this.cells.set(key, []);
-          this.cells.get(key).push(o);
-        }
+    for (const o of list) this.add(o);
+  }
+
+  add(o) {
+    const reach = (o.box ? Math.hypot(o.hx, o.hz) : o.r) + 1;
+    for (let i = Math.floor((o.x - reach) / CELL); i <= Math.floor((o.x + reach) / CELL); i++) {
+      for (let j = Math.floor((o.z - reach) / CELL); j <= Math.floor((o.z + reach) / CELL); j++) {
+        const key = `${i}:${j}`;
+        if (!this.cells.has(key)) this.cells.set(key, []);
+        this.cells.get(key).push(o);
       }
     }
+  }
+
+  remove(o) {
+    for (const [key, members] of this.cells) if (members.includes(o)) this.cells.set(key, members.filter((member) => member !== o));
   }
 
   near(x, z) {

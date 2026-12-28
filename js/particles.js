@@ -210,3 +210,68 @@ export class Puffs {
     this.look.needsUpdate = true;
   }
 }
+
+export class Sparks {
+  constructor(scene, capacity = 160) {
+    this.capacity = capacity;
+    this.items = [];
+    const quad = new THREE.PlaneGeometry(1, 1);
+    this.geometry = new THREE.InstancedBufferGeometry();
+    this.geometry.index = quad.index;
+    this.geometry.setAttribute('position', quad.attributes.position);
+    this.centre = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 4), 4).setUsage(THREE.DynamicDrawUsage);
+    this.heat = new THREE.InstancedBufferAttribute(new Float32Array(capacity), 1).setUsage(THREE.DynamicDrawUsage);
+    this.geometry.setAttribute('centre', this.centre);
+    this.geometry.setAttribute('heat', this.heat);
+    this.geometry.instanceCount = 0;
+    const material = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      vertexShader: /* glsl */ `
+        attribute vec4 centre; attribute float heat;
+        varying vec2 vQuad; varying float vHeat;
+        void main() {
+          vec4 view = viewMatrix * vec4(centre.xyz, 1.0);
+          view.xy += position.xy * centre.w;
+          gl_Position = projectionMatrix * view;
+          vQuad = position.xy * 2.0; vHeat = heat;
+        }`,
+      fragmentShader: /* glsl */ `
+        varying vec2 vQuad; varying float vHeat;
+        void main() {
+          float core = exp(-dot(vQuad, vQuad) * 4.5) - 0.011;
+          if (core <= 0.0) discard;
+          vec3 colour = mix(vec3(1.6, 0.10, 0.01), vec3(9.0, 4.2, 1.1), vHeat * vHeat);
+          gl_FragColor = vec4(colour * core * smoothstep(0.0, 0.25, vHeat), 1.0);
+        }`,
+    });
+    const mesh = new THREE.Mesh(this.geometry, material);
+    mesh.frustumCulled = false;
+    mesh.layers.set(1);
+    mesh.renderOrder = 7;
+    scene.add(mesh);
+  }
+
+  emit(position, velocity, { size, life }) {
+    if (this.items.length >= this.capacity) this.items.shift();
+    this.items.push({ x: position.x, y: position.y, z: position.z, vx: velocity.x, vy: velocity.y, vz: velocity.z, size, life, age: 0 });
+  }
+
+  update(dt) {
+    this.items = this.items.filter((spark) => (spark.age += dt) < spark.life);
+    this.items.forEach((spark, i) => {
+      const drag = Math.exp(-1.8 * dt);
+      spark.vx *= drag;
+      spark.vz *= drag;
+      spark.vy = spark.vy * drag - 1.1 * dt;
+      spark.x += spark.vx * dt;
+      spark.y += spark.vy * dt;
+      spark.z += spark.vz * dt;
+      const cooling = 1 - spark.age / spark.life;
+      this.centre.setXYZW(i, spark.x, spark.y, spark.z, spark.size * (0.4 + 0.6 * cooling));
+      this.heat.setX(i, cooling);
+    });
+    this.geometry.instanceCount = this.items.length;
+    this.centre.needsUpdate = true;
+    this.heat.needsUpdate = true;
+  }
+}

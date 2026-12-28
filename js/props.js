@@ -416,9 +416,7 @@ function buildBales(kit, random) {
   }
 }
 
-function buildSnowman(kit, x, z, yaw) {
-  const y = groundHeight(x, z);
-  kit.setFrame(x, y, z, yaw);
+export function modelSnowman(kit) {
   kit.mound(0, 0, 0, 0.95, 0.12);
   kit.blob('snow', 0, 0.38, 0, 0.50, 0.46, 0.50, SNOW, 26);
   kit.blob('snow', 0.02, 1.02, 0, 0.36, 0.33, 0.36, SNOW, 24);
@@ -444,7 +442,6 @@ function buildSnowman(kit, x, z, yaw) {
     const around = 0.40 + (u - 0.5) * 0.27 + v * 0.08;
     return v3(Math.sin(around) * out, y, Math.cos(around) * out);
   }, wool, { flip: true });
-  obstacles.push({ x, z, r: 0.45, kind: 'soft' });
 }
 
 function buildKicksled(kit, x, z, yaw) {
@@ -738,7 +735,6 @@ export function buildProps(scene, kit, lights, vegetation, addSign, resolution) 
   buildWell(kit, -168.5, -32, 0);
   buildWell(kit, 84, 178, 1.2);
   buildBales(kit, random);
-  buildSnowman(kit, -9, -36, -1.2);
   buildKicksled(kit, -27.6, 11.5, 1.5);
   buildLakeside(scene, kit, lights, resolution);
   buildIceHole(scene, kit, lights, vegetation, addSign);

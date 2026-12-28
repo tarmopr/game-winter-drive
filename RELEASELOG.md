@@ -2,6 +2,12 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.5.0 (2026-12-29)
+
+- The kratt, a creature of Estonian folklore made of household junk. Something glints in the snowbanks: find its three parts and stop at a crossroads.
+- A kratt needs work all the time, and it does not ask first. There is an old way to be rid of it.
+- The snowman is no longer bolted to the ground.
+
 ## 1.4.0 (2026-12-29)
 
 - Neighbours hand you odd deliveries for the next house: a full pot of soup, a hen, a ladder longer than the car and a parcel that snores.

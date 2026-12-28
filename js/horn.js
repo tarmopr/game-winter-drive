@@ -6,7 +6,7 @@ import { Figure, v3, ellipsoid, taperedCapsule, blend } from './sculpt.js';
 const HOUSE_REACH = 26;
 const CHURCH_REACH = 58;
 const LAKE_REACH = 22;
-const SNOWMAN = { x: -9, z: -36, reach: 11 };
+const SNOWMAN_REACH = 11;
 const ANSWER_AFTER = 0.45;
 const QUIET_BETWEEN_ANSWERS = 1.5;
 const TUNE_LENGTH = 5;
@@ -108,8 +108,8 @@ function feltBoot(material) {
 }
 
 export class Horn {
-  constructor(scene, { game, sound, surprises, wildlife, passenger, puffs, sauna, physics }) {
-    Object.assign(this, { game, sound, surprises, wildlife, passenger, puffs, sauna, car: physics });
+  constructor(scene, { game, sound, surprises, wildlife, passenger, puffs, sauna, snowman, physics }) {
+    Object.assign(this, { game, sound, surprises, wildlife, passenger, puffs, sauna, snowman, car: physics });
     const felt = villageMaterial({ vertexColors: true, roughness: 0.95 }, { wrap: 0.3 });
     this.boots = Array.from({ length: BOOTS }, () => ({ mesh: feltBoot(felt), flight: null, whereabouts: 'home' }));
     for (const { mesh } of this.boots) scene.add(mesh);
@@ -223,7 +223,7 @@ export class Horn {
     const away = (place) => Math.hypot(place.x - x, place.z - z);
     const awayFromHome = (house) => Math.min(away(house), away(house.yard), away(house.gate));
     const nearest = answering.reduce((best, house) => (awayFromHome(house) < awayFromHome(best) ? house : best));
-    if (away(SNOWMAN) < SNOWMAN.reach) this.askSnowman();
+    if (away(this.snowman.place) < SNOWMAN_REACH) this.askSnowman();
     else if (awayFromHome(nearest) < HOUSE_REACH) this.wake(nearest, x, z);
     else if (away(church) < CHURCH_REACH) this.disturbPastor();
     else if (lakeDistance(x, z) < LAKE_REACH) this.echoOverLake();

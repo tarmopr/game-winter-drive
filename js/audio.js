@@ -247,8 +247,8 @@ export class SoundScape {
     for (let i = 0; i < 3; i++) setTimeout(() => this.voice([[0, 190, 1], [0.05, 90, 0.0001]], { type: 'triangle', filter: ['lowpass', 900, 1], gain: 0.5 }), i * 170);
   }
 
-  relay() {
-    this.voice([[0, 95, 1], [0.03, 60, 0.0001]], { type: 'square', filter: ['lowpass', 700, 1], gain: 0.45, wet: true });
+  relay(delay = 0) {
+    this.voice([[0, 95, 1], [0.03, 60, 0.0001]], { type: 'square', filter: ['lowpass', 700, 1], gain: 0.45, wet: true, delay });
   }
 
   thump(strength) {
@@ -358,6 +358,27 @@ export class SoundScape {
     this.burst({ filter: 'lowpass', from: 1700, to: 220, seconds: 0.6, gain: 0.6, delay: 0.05 });
     for (let i = 0; i < 4; i++) this.voice([[0, 210 + i * 30, 0.8], [0.10, 430 + i * 60, 0.0001]], { type: 'sine', gain: 0.22, delay: 0.25 + i * 0.12 });
     for (const [i, pitch] of [150, 128, 142, 116].entries()) this.voice([[0, pitch, 0.6], [0.07, pitch * 1.35, 1], [0.2, pitch * 0.8, 0.0001]], { filter: ['bandpass', 420, 2.2], gain: 0.55, delay: 0.75 + i * 0.24 });
+  }
+
+  clank() {
+    const pitch = 0.9 + this.random() * 0.25;
+    for (const [note, gain] of [[410, 0.16], [1130, 0.12], [1790, 0.07]]) this.voice([[0, note * pitch, 1], [0.45, note * pitch * 0.995, 0.0001]], { type: 'triangle', filter: ['bandpass', note, 2], gain });
+    this.burst({ filter: 'highpass', from: 2600, to: 1800, seconds: 0.05, gain: 0.35 });
+  }
+
+  drip() {
+    this.voice([[0, 520, 0.8], [0.05, 1250, 1], [0.16, 1500, 0.0001]], { type: 'sine', filter: ['lowpass', 3000, 0.7], gain: 0.3, wet: true });
+  }
+
+  rattle() {
+    for (let i = 0; i < 7; i++) {
+      const note = 260 * (0.8 + this.random() * 0.7);
+      this.voice([[0, note, 0.5], [0.04, note * 1.3, 1], [0.11, note * 0.85, 0.0001]], { type: 'square', filter: ['bandpass', 1100 + this.random() * 900, 5], gain: 0.34, delay: i * 0.13 });
+    }
+  }
+
+  whoosh() {
+    this.burst({ from: 300, to: 1600, q: 0.8, seconds: 0.7, attack: 0.25, gain: 0.5 });
   }
 
   cluck(delay = 0) {

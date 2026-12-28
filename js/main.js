@@ -10,7 +10,7 @@ import { scatterSnowDebris, updateClods } from './snowDebris.js';
 import { buildCarVolume } from './carVolume.js';
 import { buildProps, addSignFactory, reserveDeliveryTrees } from './props.js';
 import { buildSky, buildEnvironment } from './sky.js';
-import { Snowfall, ChimneySmoke, Puffs } from './particles.js';
+import { Snowfall, ChimneySmoke, Puffs, Sparks } from './particles.js';
 import { PostPipeline } from './post.js';
 import { CarModel, WHEELS } from './carModel.js';
 import { CarPhysics, blendStates } from './carPhysics.js';
@@ -30,12 +30,14 @@ import { TouchControls } from './controls.js';
 import { Doughnuts, ICE_SURPRISES } from './doughnuts.js';
 import { IceRoad, ICE_ROAD_SURPRISES } from './iceRoad.js';
 import { Errands, ERRAND_SURPRISES } from './errands.js';
+import { Snowman } from './snowman.js';
+import { Kratt, KRATT_SURPRISES } from './kratt.js';
 import { recall, remember, forget } from './storage.js';
 import { makeRandom } from './util.js';
 import { VERSION } from './version.js';
 
 const STEP = 1 / 120;
-const VILLAGE_SURPRISES = [SURPRISES, HORN_SURPRISES, SAUNA_SURPRISES, SKY_SURPRISES, ICE_SURPRISES, ICE_ROAD_SURPRISES, ERRAND_SURPRISES].reduce((sum, count) => sum + count);
+const VILLAGE_SURPRISES = [SURPRISES, HORN_SURPRISES, SAUNA_SURPRISES, SKY_SURPRISES, ICE_SURPRISES, ICE_ROAD_SURPRISES, ERRAND_SURPRISES, KRATT_SURPRISES].reduce((sum, count) => sum + count);
 const TITLE_TEXT_WIDTH = 500;
 const CAR_VIEW_WIDTH = 4.6;
 const SAVES_EVERY = 10;
@@ -116,6 +118,7 @@ class Application {
     this.vegetation.finish(scene);
     for (const { x, y, z, radius } of this.vegetation.trunkFeet) kit.setFrame(x, y, z, 0).mound(0, 0, 0, radius, 0.13);
     kit.finish(scene, materials);
+    this.snowman = new Snowman(scene, materials);
     scatterSnowDebris(scene, materials.snow);
     lights.buildTextures();
     this.lights = lights;
@@ -135,6 +138,7 @@ class Application {
     this.snowfall = new Snowfall(scene, quality.flakes);
     new ChimneySmoke(scene, smokeSources);
     this.puffs = new Puffs(scene);
+    this.sparks = new Sparks(scene);
     this.sound = new SoundScape();
     this.wildlife = new Wildlife(scene, this.physics.grid, this.puffs, this.tracks, this.sound);
     this.post = new PostPipeline(renderer, lampHeads);
@@ -143,6 +147,7 @@ class Application {
       thanksFor: (house) => this.errands.arriveAt(house),
       onDelivery: (house) => {
         this.errands.delivered(house);
+        this.kratt.delivered();
         buzz([30, 60, 30]);
         const isLast = this.game.delivered.size === deliveries.length;
         this.passenger.perform(isLast ? 'choir' : 'joy');
@@ -159,7 +164,8 @@ class Application {
     this.chase = new ChaseCamera(this.camera);
     this.iceRoad = new IceRoad(scene, this);
     this.errands = new Errands(scene, this);
-    this.horn.listeners.push(() => this.errands.hearHorn());
+    this.kratt = new Kratt(scene, this);
+    this.horn.listeners.push(() => this.errands.hearHorn(), () => this.kratt.hearHorn());
     this.tour = new Tour(this);
     this.toStart();
     this.resize();
@@ -168,7 +174,7 @@ class Application {
     this.offerSavedRound();
     await progress(0.93, 'Almost there');
     this.advance(1 / 60);
-    this.compileHidden([...this.wildlife.herd.map((animal) => animal.root), this.horn.boots[0].mesh, this.sauna.guest.root, this.iceRoad.pike.root, this.errands.hen.root]);
+    this.compileHidden([...this.wildlife.herd.map((animal) => animal.root), this.horn.boots[0].mesh, this.sauna.guest.root, this.iceRoad.pike.root, this.errands.hen.root, this.kratt.model.root]);
     await progress(1, 'Ready');
   }
 
@@ -351,6 +357,7 @@ class Application {
     this.doughnuts.reset();
     this.iceRoad.reset();
     this.errands.reset();
+    this.kratt.reset();
     this.toStart();
   }
 
@@ -366,14 +373,15 @@ class Application {
     this.savesAt = this.time + SAVES_EVERY;
     if (this.game.state !== 'driving' || this.game.elapsed < WORTH_SAVING_AFTER) return;
     const { x, z, yaw } = this.physics;
-    remember('round', { x, z, yaw, found: [...this.surprises.found], game: this.game.save(), errands: this.errands.save() });
+    remember('round', { x, z, yaw, found: [...this.surprises.found], game: this.game.save(), errands: this.errands.save(), kratt: this.kratt.save() });
   }
 
-  resumeRound({ x, z, yaw, found = [], game, errands }) {
+  resumeRound({ x, z, yaw, found = [], game, errands, kratt }) {
     this.game.restore(game);
     for (const surprise of found) this.surprises.found.add(surprise);
     this.placeCar(x, z, yaw);
     if (errands) this.errands.restore(errands);
+    if (kratt) this.kratt.restore(kratt);
   }
 
   surviveReloads() {
@@ -381,7 +389,7 @@ class Application {
     if (!hot) return;
     hot.snapshot?.(() => {
       const { x, z, yaw } = this.physics;
-      return { x, z, yaw, found: [...this.surprises.found], game: this.game.save(), errands: this.errands.save() };
+      return { x, z, yaw, found: [...this.surprises.found], game: this.game.save(), errands: this.errands.save(), kratt: this.kratt.save() };
     });
     const resume = (saved) => {
       if (!saved?.game || saved.game.state === 'title') return;
@@ -460,7 +468,7 @@ class Application {
       this.accumulator -= STEP;
     }
     this.pose = blendStates(physics.previous, physics.snapshot(), this.accumulator / STEP);
-    this.car.pose(this.pose, this.passenger.update(dt, physics, [...this.wildlife.active, ...this.sauna.spectacle, ...this.iceRoad.spectacle, ...this.errands.spectacle]));
+    this.car.pose(this.pose, this.passenger.update(dt, physics, [...this.wildlife.active, ...this.sauna.spectacle, ...this.iceRoad.spectacle, ...this.errands.spectacle, ...this.kratt.spectacle]));
     this.car.setLamps({ low: this.headlights, high: this.highBeam, brake: input.brake > 0 && !physics.reversing, reversing: physics.reversing });
     if (physics.impact > 1.2) {
       this.sound.thump(physics.impact);
@@ -476,6 +484,7 @@ class Application {
     this.updateCamera(dt, input);
     this.snowfall.update(dt, this.chase.velocity);
     this.puffs.update(dt);
+    this.sparks.update(dt);
     if (idle) this.wildlife.perform(dt, this.camera);
     else this.wildlife.update(dt, physics, this.camera);
     this.game.update(dt, this.camera, this.viewport);
@@ -486,6 +495,7 @@ class Application {
       this.doughnuts.update(dt, physics);
       this.iceRoad.update(dt, physics);
       this.errands.update(dt);
+      this.kratt.update(dt, this.headlights);
       if (this.time > (this.savesAt ?? 0)) this.saveRound();
     }
     if (!idle || this.tour.view) this.nightSky.update(dt, this.camera);
@@ -501,7 +511,7 @@ class Application {
       return;
     }
     this.chase.update(dt, this.physics, this.pose, input);
-    this.chase.watch(dt, this.physics, this.pose, this.sauna.attraction ?? this.iceRoad.attraction, input);
+    this.chase.watch(dt, this.physics, this.pose, this.sauna.attraction ?? this.iceRoad.attraction ?? this.kratt.attraction, input);
     const blend = this.game.state === 'title' ? 1 : (this.titleBlend = Math.max(0, (this.titleBlend ?? 0) - dt / 2.4));
     if (blend <= 0) return;
     const k = blend * blend * (3 - 2 * blend);
