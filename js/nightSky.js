@@ -37,6 +37,14 @@ export class NightSky {
     this.updateStar(dt, camera);
   }
 
+  raiseLights() {
+    if (!this.lights) this.lights = { clock: RISE, stay: between(LIGHTS_STAY), strength: 1.1 };
+  }
+
+  shootStar(delay) {
+    this.starIn = delay;
+  }
+
   updateLights(dt, camera) {
     if (!this.lights) {
       this.lightsIn -= dt;
@@ -90,7 +98,7 @@ export class NightSky {
   }
 
   pointOut(sight, line) {
-    if (this.surprises.found.has(sight) || this.game.isTalking) return;
+    if (this.game.state === 'title' || this.surprises.found.has(sight) || this.game.isTalking) return;
     this.surprises.found.add(sight);
     this.game.say(...line, 5);
   }

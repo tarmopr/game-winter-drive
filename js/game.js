@@ -3,6 +3,7 @@ import { deliveries, roads, houses, groundHeight, LAKE, lakeDistance, WORLD_HALF
 import { shared } from './lighting.js';
 import { damp, wrapAngle } from './util.js';
 import { distanceToObstacle } from './colliders.js';
+import { recall, remember } from './storage.js';
 
 const STOP_RADIUS = 9;
 const SWITCH_RADIUS = 28;
@@ -19,6 +20,8 @@ const THANKS = {
   lepa: ['Piparkoogid! Nüüd on jõulud käes.', "Gingerbread! Now it's properly Christmas."],
   kivi: ['Aitäh! Lapsed ei jõua ära oodata.', "Thank you! The children can't wait."],
 };
+
+const COUNT_WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
 
 const $ = (id) => document.getElementById(id);
 
@@ -44,7 +47,10 @@ export class Game {
 
   begin() {
     this.state = 'driving';
-    this.say('Piparkoogid on soojad.', `The gingerbread is warm and ${this.countWord()} neighbours are waiting. Stop at each gate.`, 7);
+    const waiting = deliveries.length - this.delivered.size;
+    const neighbours = waiting === 1 ? 'one neighbour is' : `${COUNT_WORDS[waiting]} neighbours are`;
+    if (this.delivered.size) this.say('Piparkoogid on veel soojad.', `The gingerbread is still warm and ${neighbours} waiting.`, 6);
+    else this.say('Piparkoogid on soojad.', `The gingerbread is warm and ${neighbours} waiting. Stop at each gate.`, 7);
   }
 
   restart() {
@@ -58,10 +64,6 @@ export class Game {
     $('dest-arrow').style.display = '';
     document.body.classList.remove('finished');
     this.begin();
-  }
-
-  countWord() {
-    return ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'][deliveries.length];
   }
 
   get target() {
@@ -127,13 +129,8 @@ export class Game {
     const minutes = Math.floor(this.elapsed / 60);
     const seconds = Math.floor(this.elapsed % 60);
     const time = `${minutes}:${String(seconds).padStart(2, '0')}`;
-    let best = null;
-    try {
-      best = Number(localStorage.getItem('harmakyla-best')) || null;
-      if (!best || this.elapsed < best) localStorage.setItem('harmakyla-best', String(this.elapsed));
-    } catch {
-      best = null;
-    }
+    const best = recall('best');
+    if (!best || this.elapsed < best) remember('best', this.elapsed);
     $('end-time').textContent = time;
     $('end-best').textContent = best && best < this.elapsed ? `Your best is ${Math.floor(best / 60)}:${String(Math.floor(best % 60)).padStart(2, '0')}.` : best ? 'That is your fastest round yet.' : '';
     $('end-found').textContent = this.countSurprises();

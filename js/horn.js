@@ -15,6 +15,9 @@ const BOOTS = 6;
 const BOOT_FLIGHT = 1.15;
 const BOOT_REACH = 17;
 const BOOT_LANDS_SHORT = 3.4;
+const FETCH_REACH = 2.8;
+const DOORSTEP_REACH = 7;
+const CHEWS_FOR = 3;
 const FELT = [0.32, 0.30, 0.27];
 const RUBBER = [0.012, 0.012, 0.014];
 const SNOWY_TREES = 3;
@@ -52,8 +55,14 @@ const LOSING_PATIENCE = [
 ];
 const THROWS_BOOT = ['Võta see!', 'Take that!'];
 const WANTS_BOOT_BACK = [
-  ['Anna mu saabas tagasi!', 'Give me back my boot!'],
+  ['Anna mu saabas tagasi! Las koer toob!', 'Give me back my boot! Let the dog fetch it!'],
   ['Mul on ainult üks jalg soojas!', 'I only have one warm foot now!'],
+];
+const FETCHED = ['Muri tõi saapa. Natuke näritud.', 'Muri fetched the boot. It is a little chewed.'];
+const BOOT_RETURNED = [
+  ['Mu saabas! Ja … märg. Aitäh siiski.', 'My boot! And … wet. Thank you all the same.'],
+  ['Teine jalg tänab!', 'My other foot thanks you!'],
+  ['Nüüd võid jälle tuututada. Ühe korra.', 'You may honk again now. Once.'],
 ];
 const FLATS_ARGUE = [
   ['Teine korrus: „Ma kutsun politsei!“ Esimene korrus: „Ma olengi politsei!“', 'Second floor: “I\'m calling the police!” First floor: “I am the police!”'],
@@ -78,10 +87,11 @@ const FOREST = [
 ];
 const TUNE = ['Tuut-tuut!', 'Someone across the village finished the tune.'];
 
-export const HORN_SURPRISES = ['leap', 'boot', 'hymn', 'echo', 'snowman', 'tune'].length;
+export const HORN_SURPRISES = ['leap', 'boot', 'returned boot', 'hymn', 'echo', 'snowman', 'tune'].length;
 
 const church = houses.find((house) => house.type === 'church');
 const answering = houses.filter((house) => FIRST_HONK[house.id] || house.type === 'sauna');
+const doorstep = ({ x, z, groundY, front, depth }) => v3(x + front.x * (depth / 2 + 0.8), groundY + 1.7, z + front.z * (depth / 2 + 0.8));
 const quote = (speaker, line) => (speaker ? `${speaker}: „${line}“` : line);
 
 function feltBoot(material) {
@@ -98,10 +108,10 @@ function feltBoot(material) {
 }
 
 export class Horn {
-  constructor(scene, { game, sound, surprises, wildlife, passenger, puffs, sauna }) {
-    Object.assign(this, { game, sound, surprises, wildlife, passenger, puffs, sauna });
+  constructor(scene, { game, sound, surprises, wildlife, passenger, puffs, sauna, physics }) {
+    Object.assign(this, { game, sound, surprises, wildlife, passenger, puffs, sauna, car: physics });
     const felt = villageMaterial({ vertexColors: true, roughness: 0.95 }, { wrap: 0.3 });
-    this.boots = Array.from({ length: BOOTS }, () => ({ mesh: feltBoot(felt), flight: null }));
+    this.boots = Array.from({ length: BOOTS }, () => ({ mesh: feltBoot(felt), flight: null, whereabouts: 'home' }));
     for (const { mesh } of this.boots) scene.add(mesh);
     this.clock = 0;
     this.reset();
@@ -115,6 +125,7 @@ export class Horn {
     for (const boot of this.boots) {
       boot.mesh.visible = false;
       boot.flight = null;
+      boot.whereabouts = 'home';
     }
   }
 
@@ -161,6 +172,45 @@ export class Horn {
       run();
     }
     for (const boot of this.boots) if (boot.flight) this.fly(boot, dt);
+    if (!this.game.isTalking && Math.hypot(this.car.vx, this.car.vz) < 0.8) this.lookForBoots();
+  }
+
+  lookForBoots() {
+    const reaches = ({ x, z }, reach) => Math.hypot(this.car.x - x, this.car.z - z) < reach;
+    const lying = this.boots.find((boot) => boot.whereabouts === 'snow' && reaches(boot.mesh.position, FETCH_REACH));
+    if (lying) {
+      this.fetch(lying);
+      return;
+    }
+    const chewed = this.boots.find((boot) => boot.whereabouts === 'car' && this.clock - boot.fetchedAt > CHEWS_FOR && (reaches(boot.house.yard, DOORSTEP_REACH) || reaches(boot.house.gate, DOORSTEP_REACH)));
+    if (chewed) this.giveBack(chewed);
+  }
+
+  fetch(boot) {
+    boot.whereabouts = 'car';
+    boot.fetchedAt = this.clock;
+    this.launch(boot, boot.mesh.position.clone(), this.passengerWindow(), () => { boot.mesh.visible = false; });
+    this.passenger.perform('joy');
+    this.say(null, FETCHED);
+  }
+
+  giveBack(boot) {
+    const { house } = boot;
+    boot.whereabouts = 'home';
+    this.launch(boot, this.passengerWindow(), doorstep(house), () => {
+      boot.mesh.visible = false;
+      this.sound.knock();
+      this.surprises.blinkPorch(house);
+      this.found('returned boot');
+      this.heard.delete(house.id);
+      this.say(house.person, this.nextLine('returned boot', BOOT_RETURNED));
+    });
+    this.sound.bark();
+  }
+
+  passengerWindow() {
+    const { x, y, z, yaw } = this.car;
+    return v3(x - Math.cos(yaw) * 0.8, y + 1.0, z + Math.sin(yaw) * 0.8);
   }
 
   answerFrom(x, z) {
@@ -255,15 +305,29 @@ export class Horn {
 
   throwBoot(house, x, z) {
     const boot = this.boots.reduce((oldest, candidate) => ((candidate.thrownAt ?? -1) < (oldest.thrownAt ?? -1) ? candidate : oldest));
-    const from = v3(house.x + house.front.x * (house.depth / 2 + 0.8), house.groundY + 1.7, house.z + house.front.z * (house.depth / 2 + 0.8));
+    const from = doorstep(house);
     const distance = Math.hypot(x - from.x, z - from.z);
     const reach = Math.max(1.5, Math.min(BOOT_REACH, distance - BOOT_LANDS_SHORT)) / Math.max(distance, 0.01);
     const to = v3(from.x + (x - from.x) * reach, 0, from.z + (z - from.z) * reach);
     to.y = groundHeight(to.x, to.z) + 0.07;
     boot.thrownAt = this.clock;
-    boot.flight = { from, to, clock: 0, heading: Math.atan2(to.x - from.x, to.z - from.z) };
+    boot.house = house;
+    this.launch(boot, from, to, () => this.landInSnow(boot, to));
+  }
+
+  launch(boot, from, to, land) {
+    boot.flight = { from, to, land, clock: 0, heading: Math.atan2(to.x - from.x, to.z - from.z) };
     boot.mesh.visible = true;
     this.fly(boot, 0);
+  }
+
+  landInSnow(boot, { x, y, z }) {
+    boot.whereabouts = 'snow';
+    this.sound.thump(1.1);
+    for (let i = 0; i < 12; i++) {
+      const turn = (i / 12) * Math.PI * 2;
+      this.puffs.emit({ x, y, z }, { x: Math.cos(turn) * 0.9, y: 0.6 + (i % 3) * 0.4, z: Math.sin(turn) * 0.9 }, { size: 0.14, growth: 0.8, life: 0.7, alpha: 0.3, gravity: 2.4 });
+    }
   }
 
   fly(boot, dt) {
@@ -275,11 +339,7 @@ export class Horn {
     mesh.rotation.set(t * Math.PI * 3.5, flight.heading, 0, 'YXZ');
     if (t < 1) return;
     boot.flight = null;
-    this.sound.thump(1.1);
-    for (let i = 0; i < 12; i++) {
-      const turn = (i / 12) * Math.PI * 2;
-      this.puffs.emit({ x: flight.to.x, y: flight.to.y, z: flight.to.z }, { x: Math.cos(turn) * 0.9, y: 0.6 + (i % 3) * 0.4, z: Math.sin(turn) * 0.9 }, { size: 0.14, growth: 0.8, life: 0.7, alpha: 0.3, gravity: 2.4 });
-    }
+    flight.land();
   }
 
   count(key) {

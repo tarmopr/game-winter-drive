@@ -7,6 +7,7 @@
   --plate: rgb(8 17 30 / .78);
   --plate-edge: rgb(214 228 242 / .30);
   --pad: 76px;
+  --thumb-reach: clamp(22px, 8vw, 76px);
   color-scheme: dark;
 }
 * { box-sizing: border-box; min-width: 0; }
@@ -14,6 +15,7 @@
 html, body { height: 100%; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
 body { margin: 0; overflow: hidden; background: var(--night); color: var(--snow); font: 500 16px/1.45 Overpass, "Helvetica Neue", Arial, sans-serif; -webkit-user-select: none; user-select: none; touch-action: none; }
 #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; }
+#dissolve { position: fixed; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
 button, select { font: inherit; color: inherit; }
 button { cursor: pointer; border: 0; }
 button:focus-visible, select:focus-visible { outline: 3px solid var(--lamp); outline-offset: 3px; }
@@ -22,6 +24,13 @@ button:focus-visible, select:focus-visible { outline: 3px solid var(--lamp); out
 #title::before { content: ""; position: absolute; z-index: -1; inset: -140px -180px 0 0; background: radial-gradient(120% 95% at 0% 100%, rgb(6 13 25 / .86) 0%, rgb(6 13 25 / .62) 42%, rgb(6 13 25 / 0) 76%); }
 .ready #title { opacity: 1; pointer-events: auto; }
 .driving #title { opacity: 0; pointer-events: none; transition-duration: .5s; visibility: hidden; transition-property: opacity, visibility; }
+#title::before, #title > :not(h1, .actions) { transition: opacity 1.2s; }
+.gazing #title::before { opacity: .55; }
+.gazing #title > :not(h1, .actions) { opacity: 0; pointer-events: none; }
+#title > :is(h1, .actions) { transform-origin: 0 100%; transition: transform .35s ease-out; }
+.gazing #title > :is(h1, .actions) { transition: transform 1.2s ease-in-out; }
+.gazing #title > .actions { transform: translateY(var(--drop)) scale(.86); }
+.gazing #title > h1 { transform: translateY(calc(var(--drop) + var(--gap))) scale(.62); }
 h1 { margin: 0; font-size: clamp(44px, 7vw, 76px); font-weight: 800; line-height: 1; letter-spacing: -.02em; text-shadow: 0 2px 30px rgb(4 10 20 / .7); }
 #title p { margin: 14px 0 24px; max-width: 34ch; font-size: 19px; line-height: 1.4; text-shadow: 0 1px 14px rgb(4 10 20 / .9); }
 #title .actions { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -29,12 +38,14 @@ h1 { margin: 0; font-size: clamp(44px, 7vw, 76px); font-weight: 800; line-height
 #title .actions button, #end button, #halt button, #turn button { min-height: 52px; padding: 6px 26px 2px; border-radius: 8px; background: var(--snow); color: #10233a; font-weight: 700; font-size: 18px; transition: background .15s; }
 #title .actions button:hover, #end button:hover, #halt button:hover, #turn button:hover { background: var(--lamp); }
 #end div { display: flex; flex-wrap: wrap; gap: 10px; }
-#title #install, #title #update, #end #end-close, #turn button { background: none; color: var(--snow); box-shadow: inset 0 0 0 2px var(--plate-edge); }
-#title #install:hover, #title #update:hover, #end #end-close:hover, #turn button:hover { background: rgb(255 255 255 / .1); }
+#title #fresh, #title #install, #title #update, #end #end-close, #turn button { background: none; color: var(--snow); box-shadow: inset 0 0 0 2px var(--plate-edge); }
+#title #fresh:hover, #title #install:hover, #title #update:hover, #end #end-close:hover, #turn button:hover { background: rgb(255 255 255 / .1); }
 dl { display: grid; grid-template-columns: repeat(3, auto); gap: 10px 28px; margin: 28px 0 14px; justify-content: start; font-size: 14px; text-shadow: 0 1px 10px rgb(4 10 20 / .9); }
 dt { color: var(--mist); }
 dd { margin: 0; font-weight: 700; }
-#title label { font-size: 14px; color: var(--mist); }
+label { font-size: 14px; color: var(--mist); white-space: nowrap; }
+.options { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+#phone-options { display: none; }
 select { min-height: 32px; margin-left: 6px; padding: 4px 8px 1px; border: 0; border-radius: 6px; background: rgb(10 20 33 / .7); color: var(--snow); }
 
 #hud { position: fixed; inset: 0; opacity: 0; transition: opacity 1.2s .8s; pointer-events: none; padding: max(20px, env(safe-area-inset-top)) max(22px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(22px, env(safe-area-inset-left)); }
@@ -86,23 +97,29 @@ h2 { margin: 0 0 10px; font-size: 32px; line-height: 1.1; }
 .ready #loading { opacity: 0; visibility: hidden; }
 
 #touch { display: none; }
-@keyframes captions { 0%, 93% { opacity: 1; } 100% { opacity: 0; } }
 @media (pointer: coarse) {
-  #touch { position: absolute; inset: auto 0 0; display: flex; justify-content: space-between; padding: 0 max(20px, env(safe-area-inset-right)) max(22px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); pointer-events: none; }
-  .driving #touch button { pointer-events: auto; }
+  #touch { position: absolute; inset: auto 0 0; display: flex; justify-content: space-between; padding-bottom: max(22px, env(safe-area-inset-bottom)); pointer-events: none; }
+  #touch > div { --phone-edge: max(env(safe-area-inset-left), env(safe-area-inset-right)); }
+  #touch > .pedals { margin-inline-end: max(var(--thumb-reach), var(--phone-edge) + 10px); }
+  #touch > .steering { --side: max(var(--thumb-reach) * .6, var(--phone-edge) + 6px); margin-left: var(--side); direction: ltr; }
+  .left-handed #touch > .steering { margin: 0 var(--side) 0 0; }
+  .left-handed #touch { direction: rtl; }
+  .driving #touch :is(button, #t-slide) { pointer-events: auto; }
   .icon { display: block; margin: auto; filter: drop-shadow(0 1px 2px rgb(4 10 20 / .9)); }
-  #touch div { display: grid; grid-template-columns: repeat(2, var(--pad)); gap: 20px 14px; align-items: end; justify-items: center; }
-  #touch button, #tools button { position: relative; padding: 0; border-radius: 50%; background: rgb(8 17 30 / .20); box-shadow: inset 0 0 0 1.5px rgb(238 244 250 / .34); touch-action: none; transition: background .12s; }
+  #touch > div { display: grid; grid-template-columns: repeat(2, var(--pad)); gap: 14px; align-items: end; justify-items: center; }
+  #touch :is(button, #t-slide), #tools button { position: relative; padding: 0; border-radius: 50%; background: rgb(8 17 30 / .20); box-shadow: inset 0 0 0 1.5px rgb(238 244 250 / .34); touch-action: none; transition: background .12s; }
   #touch button { width: var(--pad); height: var(--pad); }
   #touch button .icon { width: 34px; height: 34px; opacity: .9; }
   #touch button.small { width: 50px; height: 50px; }
   #touch button.small .icon { width: 25px; height: 25px; }
   #touch button.held, #touch button:active, #tools button:active { background: rgb(28 79 156 / .62); }
   #tools button { width: 44px; height: 44px; min-height: 0; }
-  #tools button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  #touch button span { position: absolute; left: 50%; bottom: calc(100% + 1px); transform: translateX(-50%); font-size: 12px; font-weight: 600; line-height: 1.3; white-space: nowrap; text-shadow: 0 1px 3px rgb(4 10 20 / .95); }
-  .driving #touch button span { animation: captions 14s both; }
-  .halted #touch button span { animation-play-state: paused; }
+  :is(#touch, #tools) button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #touch #t-slide { display: none; grid-column: 1 / -1; width: 100%; height: var(--pad); border-radius: calc(var(--pad) / 2); }
+  #t-slide .icon { position: absolute; inset: 6px 0 auto; width: calc(var(--pad) - 12px); height: calc(var(--pad) - 12px); padding: 14px; border-radius: 50%; background: rgb(238 244 250 / .16); transform: translateX(var(--knob, 0)); }
+  #t-slide.held .icon { background: rgb(28 79 156 / .8); }
+  body:not(.steers-with-buttons) :is(#t-left, #t-right) { display: none; }
+  .steers-with-slide #touch #t-slide { display: block; }
   #dest { gap: 10px; padding: 11px 16px 4px 11px; }
   #dest svg { width: 26px; height: 26px; }
   #dest b { font-size: 18px; }
@@ -113,13 +130,16 @@ h2 { margin: 0 0 10px; font-size: 32px; line-height: 1.1; }
   #chart canvas { background: rgb(8 17 30 / .42); }
   #chart p { position: fixed; top: calc(max(20px, env(safe-area-inset-top)) + 106px); left: max(24px, env(safe-area-inset-left)); margin: 0; font-size: 14px; }
   #title dl { display: none; }
-  #title label { display: block; margin-top: 16px; }
+  #title > .options { margin-top: 16px; }
+  #phone-options { display: flex; }
+  #halt-options { margin-top: 22px; }
+  #halt-options .options { justify-content: center; }
   #hud { transition: opacity .3s; }
   .halted #hud, body:has(#end.on) #hud { opacity: 0; }
-  .halted #touch button, .halted #tools, body:has(#end.on) :is(#touch button, #tools) { pointer-events: none; }
+  :is(.halted, body:has(#end.on)) :is(#touch :is(button, #t-slide), #hud #tools) { pointer-events: none; }
 }
 @media (max-width: 600px) and (orientation: portrait) {
-  :root { --pad: min(76px, calc((100vw - 92px) / 4)); }
+  :root { --thumb-reach: 24px; --pad: min(76px, calc((100vw - 86px) / 4)); }
   #title { padding-inline: 24px; }
   dl { grid-template-columns: repeat(2, auto); }
   #dest b { font-size: 17px; }
@@ -131,17 +151,19 @@ h2 { margin: 0 0 10px; font-size: 32px; line-height: 1.1; }
 }
 @media (pointer: coarse) and (max-height: 480px) {
   h1 { font-size: 46px; }
-  #title { padding-bottom: max(26px, env(safe-area-inset-bottom)); }
+  #title { width: min(720px, 100%); padding-bottom: max(26px, env(safe-area-inset-bottom)); }
+  #title .actions button { min-height: 46px; padding-inline: 20px; font-size: 17px; }
   #title p { margin: 8px 0 16px; font-size: 17px; }
-  #title label { margin-top: 10px; }
+  #title > .options { margin-top: 10px; }
   #chart { top: 68px; width: 92px; }
   #end { padding: 22px 26px 20px; }
   #end p { margin-bottom: 14px; }
 }
 @media (pointer: coarse) and (max-height: 350px) {
   :root { --pad: 66px; }
+  #title { padding-left: max(32px, env(safe-area-inset-left)); }
   #touch { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
-  #touch div { gap: 17px 12px; }
+  #touch > div { gap: 12px; }
   #touch button.small { width: 46px; height: 46px; }
 }
 @media (pointer: coarse) and (min-width: 900px) and (min-height: 600px) {

@@ -11,6 +11,8 @@ const INERTIA = 1050;
 const MAX_STEER = 0.60;
 const TOP_SPEED = 21;
 const CELL = 8;
+const STEADY_ON_ICE = 0.2;
+const TAIL_SWING = 4200;
 const BRUSH_DRAG = 2.4;
 const HALF_TRACK = 0.655;
 const RIGHT_CABLE_BITES_FIRST = 0.75;
@@ -101,10 +103,10 @@ export class CarPhysics {
 
   surface() {
     const edge = roadEdge(this.x, this.z);
-    if (rinkDistance(this.x, this.z) < 0) return { grip: 0.13, drag: 0.02, edge, deep: 0 };
+    if (rinkDistance(this.x, this.z) < 0) return { grip: 0.13, drag: 0.02, edge, deep: 0, steadiness: STEADY_ON_ICE };
     const deep = smoothstep(0.1, 1.8, edge);
     const lost = smoothstep(4.5, 9, edge);
-    return { grip: lerp(0.52, 0.40, deep), drag: lerp(0.05, 0.46, deep) + lost * 0.26, edge, deep };
+    return { grip: lerp(0.52, 0.40, deep), drag: lerp(0.05, 0.46, deep) + lost * 0.26, edge, deep, steadiness: 1 };
   }
 
   step(input, dt) {
@@ -113,13 +115,13 @@ export class CarPhysics {
     const cos = Math.cos(this.yaw);
     let forward = this.vx * sin + this.vz * cos;
     let side = this.vx * cos - this.vz * sin;
-    const { grip, drag, deep } = this.surface();
+    const { grip, drag, deep, steadiness } = this.surface();
     this.offroad = deep;
 
     const speed = Math.abs(forward);
     const steerLimit = MAX_STEER / (1 + speed * 0.075);
     const drift = Math.atan2(side, Math.max(speed, 2));
-    const assist = clamp(drift * 0.55 * smoothstep(3, 8, speed), -0.35, 0.35) * (input.handbrake ? 0.2 : 1);
+    const assist = clamp(drift * 0.55 * smoothstep(3, 8, speed), -0.35, 0.35) * steadiness * (input.handbrake ? 0.2 : 1);
     const wanted = clamp(input.steer * steerLimit + assist * Math.sign(forward || 1), -MAX_STEER, MAX_STEER);
     this.steer = damp(this.steer, wanted, input.steer === 0 ? 9 : 6.5, dt);
 
@@ -127,7 +129,7 @@ export class CarPhysics {
     const wantsForward = input.throttle > 0;
     let drive = 0;
     let braking = 0;
-    if (wantsForward && forward > -0.6) drive = input.throttle * Math.min(2700, 27000 / Math.max(speed, 4)) * (1 - smoothstep(TOP_SPEED * 0.86, TOP_SPEED, forward));
+    if (wantsForward && (forward > -0.6 || steadiness < 1)) drive = input.throttle * Math.min(2700, 27000 / Math.max(speed, 4)) * (1 - smoothstep(TOP_SPEED * 0.86, TOP_SPEED, forward));
     else if (wantsForward) braking = input.throttle;
     if (wantsReverse) drive = -input.brake * 1900 * (1 - smoothstep(4.2, 6, -forward));
     else braking = Math.max(braking, input.brake);
@@ -171,16 +173,18 @@ export class CarPhysics {
     const forceSide = frontSide * Math.cos(this.steer) + rearSide - drag * MASS * side * 0.8;
     const stop = Math.sign(forward) * Math.min(brakeForce, (Math.abs(forward) * MASS) / dt);
     forceForward -= stop;
-    const torque = frontSide * Math.cos(this.steer) * FRONT_AXLE - rearSide * REAR_AXLE + handbrakeDrag * this.handbrakePull * HALF_TRACK;
+    // On ice the tyres alone need ten seconds for a turn, so spinning wheels swing the tail harder than they should.
+    const tailSwing = TAIL_SWING * (1 - steadiness) * this.wheelSpin * (this.steer / MAX_STEER) * Math.sign(drive);
+    const torque = frontSide * Math.cos(this.steer) * FRONT_AXLE - rearSide * REAR_AXLE + handbrakeDrag * this.handbrakePull * HALF_TRACK + tailSwing;
     const acceleration = forceForward / MASS;
     const sideAcceleration = forceSide / MASS;
 
     forward += (acceleration + side * this.yawRate) * dt;
     side += (sideAcceleration - forward * this.yawRate) * dt;
     this.yawRate += (torque / INERTIA) * dt;
-    this.yawRate *= Math.exp(-(1.5 + drag * 1.5) * dt);
+    this.yawRate *= Math.exp(-(1.5 * steadiness + drag * 1.5) * dt);
 
-    const crawl = 1 - smoothstep(0.5, 3.0, Math.hypot(forward, side));
+    const crawl = (1 - smoothstep(0.5, 3.0, Math.hypot(forward, side))) * (1 - this.wheelSpin * (1 - steadiness));
     if (crawl > 0) {
       const rolling = (forward * Math.tan(this.steer)) / (FRONT_AXLE + REAR_AXLE);
       this.yawRate = lerp(this.yawRate, rolling, crawl * (1 - Math.exp(-14 * dt)));

@@ -19,6 +19,7 @@
 </head>
 <body>
 <canvas id="view" tabindex="0" aria-label="Härmaküla, a winter driving game"></canvas>
+<canvas id="dissolve" aria-hidden="true"></canvas>
 
 <div id="hud">
   <section id="dest">
@@ -39,13 +40,14 @@
   </nav>
   <div id="flag"></div>
   <div id="touch">
-    <div>
+    <div class="steering">
       <button id="t-horn" class="small" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5.5V17c2.6-3.2 5.5-4.2 9-4.2h5.7a1.5 1.5 0 0 0 0-3h-5.7c-3.5 0-6.4-1.1-9-4.3z"/><path d="M9.8 13.3v2.2a2.5 2.5 0 0 0 2.5 2.5h2.4a2.5 2.5 0 0 0 2.5-2.5v-2.7"/></svg><span>Horn</span></button>
       <button id="t-lights" class="small" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 6.5c-4 0-7 2.2-7 5.5s3 5.5 7 5.5c1.2-3.5 1.2-7.5 0-11z"/><path d="M14.5 8h6M15 12h6M14.5 16h6"/></svg><span>Lights</span></button>
       <button id="t-left" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4.5 7.5 12l7.5 7.5" stroke-width="2.6"/></svg><span>Left</span></button>
       <button id="t-right" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5 16.5 12 9 19.5" stroke-width="2.6"/></svg><span>Right</span></button>
+      <div id="t-slide" role="img" aria-label="Slide to steer"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6 3 12l5.5 6M15.5 6 21 12l-5.5 6" stroke-width="2.2"/></svg></div>
     </div>
-    <div>
+    <div class="pedals">
       <button id="t-back" class="small" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4.5 4 8.5l4 4"/><path d="M4.5 8.5H14a5.5 5.5 0 0 1 0 11H8"/></svg><span>Look back</span></button>
       <button id="t-hand" class="small" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5.6"/><path d="M4.6 5.8a9.7 9.7 0 0 0 0 12.4M19.4 5.8a9.7 9.7 0 0 1 0 12.4"/><path d="M12 9v3.4M12 15v.1" stroke-width="2.2"/></svg><span>Handbrake</span></button>
       <button id="t-stop" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="10.5" rx="2.5"/><path d="M8.5 10v4.5M12 10v4.5M15.5 10v4.5"/></svg><span>Brake</span></button>
@@ -61,6 +63,7 @@
   <p>A quiet night, fresh snow, and a roof rack full of gingerbread for the neighbours.</p>
   <div class="actions">
     <button id="start" type="button">Start driving</button>
+    <button id="fresh" type="button" hidden>New round</button>
     <button id="install" type="button" hidden>Install</button>
     <button id="update" type="button" hidden>Get the new version</button>
   </div>
@@ -77,7 +80,13 @@
     <div><dt>Back to road</dt><dd>R</dd></div>
     <div><dt>Pause</dt><dd>P</dd></div>
   </dl>
-  <label>Graphics <select id="quality"><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></label>
+  <div class="options">
+    <div id="phone-options" class="options">
+      <label>Steering <select id="steering"><option value="buttons">Buttons</option><option value="slide">Slide bar</option><option value="tilt">Tilt phone</option></select></label>
+      <label>Pedals <select id="pedals"><option value="right">Right thumb</option><option value="left">Left thumb</option></select></label>
+    </div>
+    <label>Graphics <select id="quality"><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></label>
+  </div>
 </main>
 
 <div id="end" role="dialog" aria-labelledby="end-title">
@@ -94,6 +103,7 @@
   <h2 id="halt-title">Paus</h2>
   <p>The village holds its breath.</p>
   <button id="resume" type="button">Keep driving</button>
+  <div id="halt-options"></div>
 </div>
 
 <div id="turn" role="dialog" aria-labelledby="turn-title">

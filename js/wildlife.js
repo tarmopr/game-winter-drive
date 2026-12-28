@@ -58,6 +58,37 @@ export class Wildlife {
     for (const animal of this.active) this.live(animal, dt, car, camera);
   }
 
+  // For the title screen, where the animals play their part in front of a camera instead of a car.
+  perform(dt, camera) {
+    const { x, z } = camera.position;
+    for (const animal of this.active) this.live(animal, dt, { x, z, vx: 0, vz: 0, speed: 0, yaw: 0 }, camera);
+  }
+
+  enter(kind, order, { x, z, heading, delay, pace, pauseAt = Infinity, pauseFor = 0, alongRoad = false }) {
+    const animal = this.herd.filter((candidate) => candidate.kind === kind)[order];
+    Object.assign(animal, this.arrival(x, z, heading), { state: 'performing', delay, pace, pauseAt, pauseFor, alongRoad, onward: heading });
+    animal.root.visible = true;
+  }
+
+  sendAway() {
+    this.active.forEach((animal) => this.retire(animal));
+  }
+
+  arrival(x, z, heading) {
+    return { active: true, x, z, y: groundHeight(x, z), heading, across: heading, speed: 0, clock: 0, curious: true, gaze: 0, seen: false, distance: Infinity, alarmed: false, lift: 0, tumble: 0 };
+  }
+
+  performing(animal, dt) {
+    const pausing = animal.clock > animal.pauseAt && animal.clock < animal.pauseAt + animal.pauseFor;
+    if (animal.clock < animal.delay || pausing) {
+      animal.speed = damp(animal.speed, 0, 9, dt);
+      return;
+    }
+    const road = nearestRoad(animal.x, animal.z);
+    const forward = Math.sin(animal.onward) * road.tx + Math.cos(animal.onward) * road.tz >= 0 ? 1 : -1;
+    this.steer(animal, animal.alongRoad ? Math.atan2(road.tx * forward, road.tz * forward) : animal.across, animal.pace, dt);
+  }
+
   meet(car, kind = this.random.pick(['deer', 'hare', 'fox'])) {
     const hit = nearestRoad(car.x, car.z);
     if (hit.distance > hit.road.halfWidth + 0.5) return false;
@@ -96,7 +127,7 @@ export class Wildlife {
       const z = spot.z + spot.tx * side * out + spot.tz * slide;
       if (!this.isOpen(x, z, 0.9) || roadEdge(x, z) < 1.2) continue;
       const across = Math.atan2(spot.tz * side, -spot.tx * side);
-      Object.assign(animal, { active: true, x, z, y: groundHeight(x, z), heading: across, across, onward: Math.atan2(spot.tx, spot.tz), speed: 0, state: 'waiting', clock: 0, delay: order * this.random.range(0.45, 0.8), curious: true, gaze: 0, seen: false, distance: Infinity, alarmed: false, lift: 0, tumble: 0 });
+      Object.assign(animal, this.arrival(x, z, across), { state: 'waiting', delay: order * this.random.range(0.45, 0.8), onward: Math.atan2(spot.tx, spot.tz) });
       animal.root.visible = true;
       return true;
     }
@@ -131,6 +162,7 @@ export class Wildlife {
     this.sphere.center.set(animal.x, animal.y + 0.6, animal.z);
     const inView = this.frustum.intersectsSphere(this.sphere);
     if (inView && distance < 60) animal.seen = true;
+    if (animal.state === 'performing') return;
     if (distance > SEEN_UP_TO || (!inView && distance > 26 && animal.state !== 'waiting')) this.retire(animal);
   }
 
