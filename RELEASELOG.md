@@ -2,6 +2,12 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.7.0 (2026-12-29)
+
+- Muri keeps a list. The pause menu shows twelve things Muri wants to see done in the village, each only a hint.
+- Finished ones unlock dressing for the car: a knitted bonnet cover with mitten stars, antlers with a red nose, new paint, and something golden for the bonnet.
+- The list and the car's looks are kept between evenings.
+
 ## 1.6.0 (2026-12-29)
 
 - Midnight strikes halfway through the round. By old belief the animals can speak on Christmas night, and Muri has been waiting all year.

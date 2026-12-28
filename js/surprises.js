@@ -45,7 +45,7 @@ const SIGHTINGS = {
 
 const visitable = houses.filter((house) => GREETINGS[house.id]);
 const church = houses.find((house) => house.type === 'church');
-export const SURPRISES = visitable.length + 1 + Object.keys(SIGHTINGS).length;
+export const SURPRISES = visitable.length + ['kirik', 'pastor'].length + Object.keys(SIGHTINGS).length;
 
 export class Surprises {
   constructor(game, sound, puffs) {
@@ -141,6 +141,7 @@ export class Surprises {
     this.sound.relay();
     this.game.say(`Õpetaja: „${line[0]}“`, line[1], 4.5);
     if (this.churchFlips % PASTOR.length) return false;
+    this.found.add('pastor');
     for (let i = 0; i < 5; i++) this.sound.bell(0.4 + i * 1.6, 1);
     return true;
   }

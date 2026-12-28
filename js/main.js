@@ -33,6 +33,7 @@ import { Errands, ERRAND_SURPRISES } from './errands.js';
 import { Snowman } from './snowman.js';
 import { Kratt, KRATT_SURPRISES } from './kratt.js';
 import { Midnight, MIDNIGHT_SURPRISES } from './midnight.js';
+import { TodoList } from './todo.js';
 import { recall, remember, forget } from './storage.js';
 import { makeRandom } from './util.js';
 import { VERSION } from './version.js';
@@ -167,6 +168,7 @@ class Application {
     this.errands = new Errands(scene, this);
     this.kratt = new Kratt(scene, this);
     this.midnight = new Midnight(this);
+    this.todo = new TodoList(this, environment);
     this.stories = { errands: this.errands, kratt: this.kratt, midnight: this.midnight };
     this.horn.listeners.push(() => this.errands.hearHorn(), () => this.kratt.hearHorn());
     this.tour = new Tour(this);
@@ -500,6 +502,7 @@ class Application {
       this.errands.update(dt);
       this.kratt.update(dt, this.headlights);
       this.midnight.update(dt);
+      this.todo.update();
       if (this.time > (this.savesAt ?? 0)) this.saveRound();
     }
     if (!idle || this.tour.view) this.nightSky.update(dt, this.camera);

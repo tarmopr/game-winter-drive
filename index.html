@@ -58,6 +58,8 @@
 
 <div id="say" role="status"><p id="say-et" lang="et"></p><p id="say-en"></p></div>
 
+<div id="slip" role="status"><b id="slip-clue"></b><span id="slip-count"></span></div>
+
 <main id="title">
   <h1>Härmaküla</h1>
   <p>A quiet night, fresh snow, and a roof rack full of gingerbread for the neighbours.</p>
@@ -101,11 +103,18 @@
 </div>
 
 <div id="halt" role="dialog" aria-labelledby="halt-title">
-  <h2 id="halt-title">Paus</h2>
-  <p>The village holds its breath.</p>
-  <button id="resume" type="button">Keep driving</button>
-  <div id="halt-options"></div>
-  <span class="version"></span>
+  <div id="halt-menu">
+    <h2 id="halt-title">Paus</h2>
+    <p>The village holds its breath.</p>
+    <button id="resume" type="button">Keep driving</button>
+    <div id="halt-options"></div>
+    <span class="version"></span>
+  </div>
+  <section id="todo" aria-labelledby="todo-title">
+    <h3 id="todo-title"><span lang="et">Muri nimekiri</span> <small id="todo-count"></small></h3>
+    <ul id="todo-list"></ul>
+    <div id="todo-extras"></div>
+  </section>
 </div>
 
 <div id="turn" role="dialog" aria-labelledby="turn-title">

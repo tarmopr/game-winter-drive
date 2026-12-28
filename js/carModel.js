@@ -15,6 +15,7 @@ const ARCH_Y = 0.30;
 const SILL = 0.215;
 const NOSE = 1.83;
 const TAIL = -1.80;
+const DECK_ROUNDING = 0.085;
 const REAR_BUMPER = 0.445;
 const PLATE_HEIGHT = 0.565;
 const REVERSING_LIGHT = new THREE.Color(7, 6.2, 4.8);
@@ -34,6 +35,12 @@ export function deckHeight(z) {
   return (z > 0 ? hood : boot) - 0.045 * (1 - Math.sqrt(1 - nose * nose)) - 0.035 * (1 - Math.sqrt(1 - rear * rear));
 }
 
+export function deckPoint(z, k) {
+  const edge = sideX(z, deckHeight(z) - DECK_ROUNDING * 0.85) - DECK_ROUNDING;
+  const crease = 0.010 * smoothstep(0.62, 0.52, k) * (z > 0.6 ? 1 : 0.3);
+  return v3(edge * k, deckHeight(z) + 0.032 * (1 - k * k) + crease, z);
+}
+
 function sideX(z, y) {
   const belt = (y - 0.50) / 0.36;
   let x = planWidth(z) * (1 - 0.045 * belt * belt);
@@ -46,7 +53,7 @@ function sideX(z, y) {
 
 function bodySection(z, u, low = SILL) {
   const top = deckHeight(z);
-  const r = 0.085;
+  const r = DECK_ROUNDING;
   const shoulder = top - r * 0.85;
   if (u <= 1) {
     const y = lerp(low, shoulder, u);
@@ -57,9 +64,7 @@ function bodySection(z, u, low = SILL) {
     const a = ((u - 1) * Math.PI) / 2;
     return v3(edge - r + r * Math.cos(a), shoulder + r * 0.85 * Math.sin(a), z);
   }
-  const k = 3 - u;
-  const crease = 0.010 * smoothstep(0.62, 0.52, k) * (z > 0.6 ? 1 : 0.3);
-  return v3((edge - r) * k, top + 0.032 * (1 - k * k) + crease, z);
+  return deckPoint(z, 3 - u);
 }
 
 const CABIN_FRONT = 0.76;

@@ -33,6 +33,8 @@ The buttons are see-through icons, so the road stays visible. On the start scree
 
 The village reacts to where you stop, what you light up and when you honk, and the sky has its moments too. The end card counts how many surprises you found.
 
+The pause menu holds Muri's list: twelve hints for things to do in the village. Crossing them off unlocks dressing for the car.
+
 An ice road crosses the lake in winter. Read the sign before you drive onto it.
 
 Some neighbours send you on with something odd for the next house. Brake gently, keep the horn quiet, and if the hen leaves, stop and wait for her.

@@ -360,6 +360,10 @@ export class SoundScape {
     for (const [i, pitch] of [150, 128, 142, 116].entries()) this.voice([[0, pitch, 0.6], [0.07, pitch * 1.35, 1], [0.2, pitch * 0.8, 0.0001]], { filter: ['bandpass', 420, 2.2], gain: 0.55, delay: 0.75 + i * 0.24 });
   }
 
+  pencil() {
+    for (const delay of [0, 0.16]) this.burst({ filter: 'highpass', from: 2400, to: 4200, seconds: 0.13, attack: 0.03, gain: 0.16, delay });
+  }
+
   clank() {
     const pitch = 0.9 + this.random() * 0.25;
     for (const [note, gain] of [[410, 0.16], [1130, 0.12], [1790, 0.07]]) this.voice([[0, note * pitch, 1], [0.45, note * pitch * 0.995, 0.0001]], { type: 'triangle', filter: ['bandpass', note, 2], gain });
