@@ -235,6 +235,10 @@ export class SoundScape {
     this.voice([[0, 118, 0.2], [0.35, 172, 0.9], [1.1, 160, 1], [1.7, 108, 0.0001]], { filter: ['lowpass', 620, 2.2], gain: 0.5, wet: true, delay });
   }
 
+  moose(delay = 0) {
+    this.voice([[0, 92, 0.3], [0.12, 138, 1], [0.42, 118, 0.8], [0.62, 84, 0.0001]], { filter: ['bandpass', 430, 1.8], gain: 0.75, vibrato: 14, wet: true, delay });
+  }
+
   crow() {
     this.voice([[0, 520, 0.5], [0.14, 760, 0.9], [0.24, 640, 0.3], [0.32, 900, 1], [0.62, 1040, 1], [0.95, 760, 0.8], [1.5, 480, 0.0001]], { filter: ['bandpass', 1500, 1.2], gain: 0.40, vibrato: 12, wet: true });
   }
@@ -408,6 +412,11 @@ export class SoundScape {
       const note = pitch * (0.85 + this.random() * 0.4);
       this.voice([[0, note, 0.4], [0.05, note * 1.12, 1], [0.13, note * 0.9, 0.0001]], { filter: ['bandpass', 420 + this.random() * 500, 1.8], gain: 0.42, delay: i * 0.17 + this.random() * 0.04 });
     }
+  }
+
+  sweetLands() {
+    this.burst({ filter: 'lowpass', from: 1400, to: 500, seconds: 0.08, gain: 0.3 });
+    for (const [i, note] of [1568, 2093, 2637].entries()) this.voice([[0, note, 1], [0.35, note, 0.0001]], { type: 'sine', gain: 0.07, wet: true, delay: 0.06 + i * 0.09 });
   }
 
   slosh() {

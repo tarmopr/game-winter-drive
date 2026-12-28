@@ -306,6 +306,8 @@ const REVERSING_SECONDS = 0.45;
 const VIEWPOINT_AHEAD = 2.6;
 const VIEWPOINT_HEIGHT = 1.75;
 const ATTRACTION_HEIGHT = 2.5;
+// The subtitle covers the upper third of a phone held sideways, so the show moves down and back.
+const SHORT_SCREEN = { below: 480, height: 3.5, raisedBy: 0.42 };
 
 export class ChaseCamera {
   constructor(camera) {
@@ -376,8 +378,10 @@ export class ChaseCamera {
     eye.y = Math.max(pose.y, groundHeight(eye.x, eye.z)) + VIEWPOINT_HEIGHT;
     const share = this.watching * this.watching * (3 - 2 * this.watching);
     camera.position.lerp(eye, share);
-    camera.lookAt(this.look.clone().lerp(this.attraction, share));
-    const closeUp = THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(2 * Math.atan(ATTRACTION_HEIGHT / distance)), 12, 45);
+    const isShort = window.innerHeight < SHORT_SCREEN.below;
+    const target = this.attraction.clone().setY(this.attraction.y + (isShort ? SHORT_SCREEN.raisedBy : 0));
+    camera.lookAt(this.look.clone().lerp(target, share));
+    const closeUp = THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(2 * Math.atan((isShort ? SHORT_SCREEN.height : ATTRACTION_HEIGHT) / distance)), 12, 45);
     camera.fov = this.fov + (closeUp - this.fov) * share;
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();

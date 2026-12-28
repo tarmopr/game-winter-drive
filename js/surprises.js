@@ -60,6 +60,8 @@ export class Surprises {
     this.churchLit = true;
     this.churchLevel = 1;
     this.churchFlips = 0;
+    // Each is asked first and returns true when the people inside should not notice the car.
+    this.visitors = [];
   }
 
   update(dt, car, animals) {
@@ -86,7 +88,7 @@ export class Surprises {
     const house = visitable.find(({ yard }) => Math.hypot(car.x - yard.x, car.z - yard.z) < YARD_RADIUS);
     const parked = house && Math.hypot(car.vx, car.vz) < 0.5 && !this.game.isTalking;
     this.still = parked ? this.still + dt : 0;
-    if (this.still < STILL_SECONDS) return;
+    if (this.still < STILL_SECONDS || this.visitors.some((comesUnseen) => comesUnseen(house))) return;
 
     this.still = 0;
     this.host = house;

@@ -1,0 +1,147 @@
+import * as THREE from 'three';
+import { valueNoise, damp } from './util.js';
+import { shavenFace, beardedFace } from './occupants.js';
+import { Figure, v3, ellipsoid, taperedCapsule, blend, mix3, step01 } from './sculpt.js';
+
+const SKIN = [0.52, 0.29, 0.20];
+const GREY_HAIR = [0.40, 0.38, 0.35];
+const RUBBER = [0.020, 0.019, 0.020];
+const HIP_HEIGHT = 0.90;
+const HEAD_AT = v3(0, 0.735, 0.012);
+const SHOULDER = v3(0.205, 0.500, -0.005);
+const THIGH = 0.42;
+const SHIN = 0.42;
+const UPPER_ARM = 0.27;
+const FOREARM = 0.25;
+const STRIDE = 1.1;
+export const AT_EASE = { lean: 0, nod: 0, turn: 0, tilt: 0, arms: [{ forward: 0.06, out: 0.10, bend: 0.22 }, { forward: 0.06, out: 0.10, bend: 0.22 }] };
+
+function coat({ cloth, trim, belly = 0, length = 0.34, isStriped = false }) {
+  const flat = 1.28;
+  const body = blend(0.09,
+    ellipsoid(0, 0.40, 0, 0.205, 0.180, 0.170),
+    ellipsoid(0, 0.18, 0.02 * flat, 0.190 + belly * 0.55, 0.20, 0.175 + belly),
+    taperedCapsule(v3(0, 0.20, 0), v3(0, -length, 0), 0.185 + belly * 0.4, 0.232 + belly * 0.2),
+    ellipsoid(0.175, 0.500, 0, 0.074, 0.062, 0.085),
+    ellipsoid(-0.175, 0.500, 0, 0.074, 0.062, 0.085),
+    taperedCapsule(v3(0, 0.52, 0), v3(0, 0.620, 0.01), 0.085, 0.070));
+  const folds = (p) => 0.004 * Math.sin(Math.atan2(p.x, p.z) * 9) * step01(0.05, -length, p.y);
+  const shape = (p) => Math.max(body(v3(p.x, p.y, p.z * flat)) / flat - folds(p), -length - p.y);
+  const isTrim = (p) => p.y < -length + 0.075 || (Math.abs(p.x) < 0.030 && p.z > 0.05 && p.y < 0.52);
+  const stripes = (p) => (Math.sin(p.y * 62) > 0.55 ? trim : cloth);
+  return new Figure().sculpt(v3(0, 0.12, 0), shape, (p) => (isStriped ? stripes(p) : isTrim(p) ? trim : cloth), { across: 72, down: 76, reach: 0.9 });
+}
+
+const HATS = {
+  none: (figure) => figure,
+  beanie: (figure, { hat, hatBand }) => {
+    const ribs = (p) => Math.cos(Math.atan2(p.x, p.z) * 24) * 0.0025;
+    const dome = ellipsoid(0, 0.040, -0.008, 0.088, 0.100, 0.102);
+    return figure
+      .sculpt(v3(0, 0.055, -0.008), (p) => Math.max(dome(p) - ribs(p), 0.030 - p.y), (p) => (p.y < 0.062 ? hatBand : hat), { across: 120, down: 50 })
+      .sculpt(v3(0, 0.150, -0.010), (p) => ellipsoid(0, 0.150, -0.010, 0.028, 0.025, 0.028)(p) - valueNoise(p.x * 190 + 9, p.y * 190 + p.z * 230 + 30) * 0.010, hatBand, { across: 34, down: 22 });
+  },
+  ushanka: (figure, { hat, hatBand }) => {
+    const fur = (p) => valueNoise(p.x * 150 + 40, p.y * 130 + p.z * 140 + 40) * 0.008;
+    const crown = ellipsoid(0, 0.065, -0.008, 0.088, 0.070, 0.100);
+    figure.sculpt(v3(0, 0.070, -0.008), (p) => Math.max(crown(p), 0.030 - p.y), hat, { across: 50, down: 34 });
+    const brim = (p) => Math.hypot(Math.max(0, Math.abs(p.y - 0.062) - 0.022), Math.hypot(p.x, (p.z + 0.008) * 0.87) - 0.090) - 0.015;
+    figure.sculpt(v3(0, 0.062, -0.008), (p) => brim(p) - fur(p), hatBand, { across: 110, down: 32 });
+    for (const s of [-1, 1]) {
+      const flap = blend(0.02, ellipsoid(s * 0.084, 0.005, -0.008, 0.020, 0.052, 0.040), ellipsoid(s * 0.082, -0.050, -0.002, 0.016, 0.028, 0.026));
+      figure.sculpt(v3(s * 0.083, -0.010, -0.006), (p) => flap(p) - fur(p), hatBand, { across: 30, down: 30 });
+    }
+    return figure;
+  },
+  santa: (figure, { hat, hatBand }) => {
+    const cone = blend(0.05, taperedCapsule(v3(0, 0.045, -0.006), v3(0, 0.140, -0.030), 0.088, 0.055), taperedCapsule(v3(0, 0.140, -0.030), v3(0.045, 0.190, -0.105), 0.052, 0.030), taperedCapsule(v3(0.045, 0.190, -0.105), v3(0.105, 0.110, -0.165), 0.029, 0.017));
+    const fluff = (p) => valueNoise(p.x * 160 + 40, p.y * 160 + p.z * 140 + 40) * 0.009;
+    const cuff = (p) => Math.hypot(Math.max(0, Math.abs(p.y - 0.046) - 0.013), Math.hypot(p.x, (p.z + 0.008) * 0.87) - 0.090) - 0.016;
+    return figure
+      .sculpt(v3(0.004, 0.110, -0.030), (p) => Math.max(cone(p), 0.034 - p.y), hat, { across: 60, down: 60 })
+      .sculpt(v3(0, 0.046, -0.008), (p) => cuff(p) - fluff(p), hatBand, { across: 120, down: 30 })
+      .sculpt(v3(0.110, 0.085, -0.172), (p) => ellipsoid(0.110, 0.085, -0.172, 0.032, 0.032, 0.032)(p) - fluff(p), hatBand, { across: 34, down: 24 });
+  },
+};
+
+const sleeve = (length, from, to, colour) => new Figure().sculpt(v3(0, -length / 2, 0), taperedCapsule(v3(0, 0, 0), v3(0, -length, 0), from, to), colour, { across: 20, down: 28, reach: 0.4 });
+
+export class Villager {
+  constructor(material, { cloth, trim = cloth, scarf = null, trousers = [0.035, 0.036, 0.042], mitten = trim, hat = 'beanie', hatColor = [0.1, 0.1, 0.1], hatBand = hatColor, beard = null, hair = GREY_HAIR, belly = 0, length, isStriped = false }) {
+    this.material = material;
+    this.root = new THREE.Group();
+    this.body = this.joint(this.root, v3(0, HIP_HEIGHT, 0), this.dress(coat({ cloth, trim, belly, length, isStriped }), scarf));
+    const face = beard ? beardedFace(new Figure(), SKIN, beard) : shavenFace(new Figure(), SKIN, hair);
+    this.head = this.joint(this.body, HEAD_AT, HATS[hat](face, { hat: hatColor, hatBand }));
+    this.arms = [1, -1].map((side) => {
+      const shoulder = this.joint(this.body, SHOULDER.clone().setX(side * SHOULDER.x), sleeve(UPPER_ARM, 0.070, 0.058, cloth));
+      const hand = blend(0.015, ellipsoid(0, -FOREARM - 0.045, 0, 0.036, 0.058, 0.044), ellipsoid(-side * 0.026, -FOREARM - 0.028, 0.026, 0.015, 0.028, 0.016));
+      const elbow = this.joint(shoulder, v3(0, -UPPER_ARM, 0), sleeve(FOREARM, 0.057, 0.050, (p) => (p.y < -FOREARM + 0.035 ? trim : cloth)).sculpt(v3(0, -FOREARM - 0.040, 0.004), hand, mitten, { across: 26, down: 20 }));
+      return { side, shoulder, elbow, now: { ...AT_EASE.arms[0] } };
+    });
+    this.legs = [1, -1].map((side) => {
+      const hip = this.joint(this.body, v3(side * 0.092, 0, 0), sleeve(THIGH, 0.095, 0.072, trousers));
+      const boot = blend(0.03, taperedCapsule(v3(0, -0.10, 0), v3(0, -SHIN + 0.02, 0), 0.075, 0.062), ellipsoid(0, -SHIN - 0.005, 0.060, 0.058, 0.052, 0.120));
+      const knee = this.joint(hip, v3(0, -THIGH, 0), new Figure().sculpt(v3(0, -0.30, 0.012), (p) => Math.max(boot(p), -SHIN - 0.052 - p.y), RUBBER, { across: 30, down: 40, reach: 0.5 }));
+      return { side, hip, knee };
+    });
+    this.wanted = AT_EASE;
+    this.now = { ...AT_EASE };
+    this.phase = 0;
+    this.effort = 0;
+    this.clock = Math.random() * 9;
+  }
+
+  dress(figure, scarf) {
+    if (!scarf) return figure;
+    const [main, stripe] = scarf;
+    const colorAt = (p) => (Math.sin(Math.atan2(p.x, p.z) * 11) > 0.4 ? stripe : main);
+    const wrap = (radius, tube, y, tilt) => figure.add(new THREE.TorusGeometry(radius, tube, 12, 48).rotateX(Math.PI / 2 + tilt).translate(0, y, 0.006), colorAt);
+    wrap(0.088, 0.030, 0.605, 0.10);
+    wrap(0.080, 0.027, 0.640, -0.08);
+    const end = taperedCapsule(v3(0.05, 0.60, 0.090), v3(0.075, 0.36, 0.165), 0.030, 0.034);
+    return figure.sculpt(v3(0.062, 0.48, 0.125), end, (p) => (Math.sin(p.y * 90) > 0.2 ? stripe : main), { across: 20, down: 30 });
+  }
+
+  joint(parent, position, figure) {
+    const pivot = new THREE.Group();
+    pivot.position.copy(position);
+    pivot.add(figure.build(this.material));
+    parent.add(pivot);
+    return pivot;
+  }
+
+  placeAt(x, y, z, heading) {
+    this.root.position.set(x, y, z);
+    this.root.rotation.y = heading;
+  }
+
+  // Eases towards the wanted pose while the legs keep up with the speed. Returns true whenever a foot lands.
+  update(dt, speed = 0) {
+    this.clock += dt;
+    const { now, wanted } = this;
+    for (const key of ['lean', 'nod', 'turn', 'tilt']) now[key] = damp(now[key], wanted[key] ?? 0, 6, dt);
+    const before = Math.floor(this.phase * 2);
+    this.phase += (Math.abs(speed) / STRIDE) * dt;
+    this.effort = damp(this.effort, Math.min(1, Math.abs(speed) / 1.3), 8, dt);
+    const turn = this.phase * Math.PI * 2 * Math.sign(speed || 1);
+    const breath = Math.sin(this.clock * 1.6);
+    this.body.position.y = HIP_HEIGHT + 0.004 * breath - 0.02 * this.effort + 0.03 * this.effort * Math.abs(Math.sin(turn));
+    this.body.rotation.set(now.lean + 0.05 * this.effort, 0.06 * Math.sin(turn) * this.effort, now.tilt * 0.4);
+    this.head.rotation.set(now.nod - now.lean * 0.7, now.turn, now.tilt);
+    for (const { side, hip, knee } of this.legs) {
+      const swing = Math.sin(turn + (side > 0 ? 0 : Math.PI));
+      const drive = Math.max(0, Math.cos(turn + (side > 0 ? 0 : Math.PI)));
+      hip.rotation.x = -now.lean - 0.42 * swing * this.effort;
+      knee.rotation.x = (0.08 + 0.75 * drive) * this.effort;
+    }
+    this.arms.forEach((arm, i) => {
+      const goal = (wanted.arms ?? AT_EASE.arms)[i];
+      for (const key of ['forward', 'out', 'bend']) arm.now[key] = damp(arm.now[key], goal[key], 7, dt);
+      const swing = 0.32 * this.effort * Math.sin(turn + (arm.side > 0 ? Math.PI : 0));
+      arm.shoulder.rotation.set(-arm.now.forward + swing, 0, arm.side * (arm.now.out + 0.008 * breath));
+      arm.elbow.rotation.x = -arm.now.bend;
+    });
+    return Math.floor(this.phase * 2) > before;
+  }
+}

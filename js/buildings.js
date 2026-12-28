@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { makeRandom, clamp, lerp, valueNoise } from './util.js';
-import { houses, groundHeight } from './layout.js';
+import { houses, groundHeight, SLIPPER_HOUSES } from './layout.js';
 import { solidBox, solidPost } from './colliders.js';
 import { SAUNA_DOOR_GROUP } from './lighting.js';
 
@@ -239,8 +239,10 @@ function dwelling(kit, lights, house) {
   }
   for (const s of [-1, 1]) {
     const facing = v3(s, 0, 0);
-    const lit = random() < 0.62;
-    addWindow(kit, { x: (s * L) / 2, y: sillY, z: D * 0.2, facing, w: windowW, h: windowH, trim, bars: style, seed: random() * 50, level: lit ? 0.95 : 0, type: lit && random() < 0.5 ? 1 : 0, group: -1, tint: random.pick(roomTints) });
+    const awaitsElves = s === house.driveSide && SLIPPER_HOUSES.includes(house.id);
+    const isRoomLit = random() < 0.62;
+    const lit = isRoomLit || awaitsElves;
+    addWindow(kit, { x: (s * L) / 2, y: sillY, z: D * 0.2, facing, w: windowW, h: windowH, trim, bars: style, seed: random() * 50, level: lit ? 0.95 : 0, type: (isRoomLit && random() < 0.5) || awaitsElves ? 1 : 0, group: -1, tint: random.pick(roomTints) });
     if (lit) litWindowLight(lights, kit, (s * L) / 2, sillY, D * 0.2, facing, 1.5);
     addWindow(kit, { x: (s * L) / 2, y: sillY, z: -D * 0.22, facing, w: windowW, h: windowH, trim, bars: style, seed: random() * 50, level: 0, type: 0, group: -1, tint: random.pick(roomTints) });
     const attic = random() < 0.6;

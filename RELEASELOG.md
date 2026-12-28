@@ -2,6 +2,14 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.8.0 (2026-12-29)
+
+- A moose may be standing on the road. It is in no hurry, and the horn has the opposite effect.
+- Children have left their slippers on the windowsills. The elf's work must be done unseen: lights off, no noise.
+- Somebody is waiting at the bus stop, at a proper Estonian distance.
+- Round paw prints cross the forest road in a few places. Whoever made them is very shy.
+- On phones the light button now goes through low beam, high beam and off.
+
 ## 1.7.0 (2026-12-29)
 
 - Muri keeps a list. The pause menu shows twelve things Muri wants to see done in the village, each only a hint.

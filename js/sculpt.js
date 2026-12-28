@@ -25,6 +25,25 @@ export const blend = (k, ...shapes) => (p) => shapes.map((shape) => shape(p)).re
   return Math.min(a, b) - h * h * k * 0.25;
 });
 
+// A figure smaller than this share of half the picture's height is drawn with a ninth of its triangles.
+const SEEN_IN_DETAIL = 0.03;
+const COARSE_STEP = 3;
+const scratch = new THREE.Vector3();
+
+function drawByApparentSize(mesh, detailed, coarse) {
+  const { geometry } = mesh;
+  geometry.computeBoundingSphere();
+  const { center, radius } = geometry.boundingSphere;
+  const chooseDetail = (renderer, scene, camera) => {
+    const distance = scratch.copy(center).applyMatrix4(mesh.matrixWorld).applyMatrix4(camera.matrixWorldInverse).length();
+    const isLarge = radius * camera.projectionMatrix.elements[5] > SEEN_IN_DETAIL * distance;
+    if (isLarge) geometry.setDrawRange(0, detailed);
+    else geometry.setDrawRange(detailed, coarse);
+  };
+  mesh.onBeforeRender = chooseDetail;
+  mesh.onBeforeShadow = chooseDetail;
+}
+
 export class Figure {
   constructor() {
     this.position = [];
@@ -32,6 +51,7 @@ export class Figure {
     this.color = [];
     this.uv = [];
     this.index = [];
+    this.coarseIndex = [];
   }
 
   sculpt(centre, distance, colorAt, { across = 44, down = 30, reach = 0.4 } = {}) {
@@ -64,6 +84,14 @@ export class Figure {
         this.index.push(q, r, q + 1, q + 1, r, r + 1);
       }
     }
+    for (let j = 0; j < down; j += COARSE_STEP) {
+      const nextRow = Math.min(j + COARSE_STEP, down);
+      for (let i = 0; i < across; i += COARSE_STEP) {
+        const nextColumn = Math.min(i + COARSE_STEP, across);
+        const at = (row, column) => base + row * (across + 1) + column;
+        this.coarseIndex.push(at(j, i), at(nextRow, i), at(j, nextColumn), at(j, nextColumn), at(nextRow, i), at(nextRow, nextColumn));
+      }
+    }
     return this;
   }
 
@@ -77,7 +105,10 @@ export class Figure {
       this.color.push(...(typeof colorAt === 'function' ? colorAt(v3(p.getX(i), p.getY(i), p.getZ(i))) : colorAt));
       this.uv.push(0, 0);
     }
-    for (const i of g.index.array) this.index.push(base + i);
+    for (const i of g.index.array) {
+      this.index.push(base + i);
+      this.coarseIndex.push(base + i);
+    }
     return this;
   }
 
@@ -87,8 +118,10 @@ export class Figure {
     geometry.setAttribute('normal', new THREE.Float32BufferAttribute(this.normal, 3));
     geometry.setAttribute('color', new THREE.Float32BufferAttribute(this.color, 3));
     geometry.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2));
-    geometry.setIndex(this.index);
-    return new THREE.Mesh(geometry, material);
+    geometry.setIndex([...this.index, ...this.coarseIndex]);
+    const mesh = new THREE.Mesh(geometry, material);
+    drawByApparentSize(mesh, this.index.length, this.coarseIndex.length);
+    return mesh;
   }
 }
 

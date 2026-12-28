@@ -13,7 +13,7 @@ const BLACK_FUR = [0.020, 0.017, 0.016];
 const TAN_FUR = [0.30, 0.125, 0.045];
 const WHITE_FUR = [0.62, 0.57, 0.50];
 
-export function beardedFace(figure, skin, beardColor) {
+export function shavenFace(figure, skin, hairColor) {
   const face = blend(0.03,
     ellipsoid(0, 0, -0.006, 0.073, 0.098, 0.088),
     ellipsoid(0, -0.052, 0.024, 0.052, 0.052, 0.060),
@@ -21,18 +21,22 @@ export function beardedFace(figure, skin, beardColor) {
     taperedCapsule(v3(0, 0.014, 0.080), v3(0, -0.018, 0.098), 0.008, 0.014),
     ellipsoid(0.074, -0.004, -0.004, 0.012, 0.026, 0.017),
     ellipsoid(-0.074, -0.004, -0.004, 0.012, 0.026, 0.017));
-  const whiskers = (p) => valueNoise(p.x * 240 + 40, p.y * 90 + p.z * 160 + 40) * 0.005;
   figure.sculpt(v3(0, 0, 0), face, (p) => {
     const nape = step01(-0.02, -0.045, p.z) * step01(-0.07, -0.03, p.y);
-    return mix3(skin, beardColor, nape);
+    return mix3(skin, hairColor, nape);
   }, { across: 56, down: 40 });
+  for (const s of [-1, 1]) figure.sculpt(v3(s * 0.027, 0.010, 0.078), ellipsoid(s * 0.027, 0.010, 0.078, 0.0075, 0.0075, 0.006), EYE, { across: 10, down: 8 });
+  return figure;
+}
+
+export function beardedFace(figure, skin, beardColor) {
+  shavenFace(figure, skin, beardColor);
+  const whiskers = (p) => valueNoise(p.x * 240 + 40, p.y * 90 + p.z * 160 + 40) * 0.005;
   const beard = blend(0.02,
     ellipsoid(0, -0.074, 0.040, 0.056, 0.050, 0.052),
     ellipsoid(0.026, -0.034, 0.082, 0.026, 0.010, 0.012),
     ellipsoid(-0.026, -0.034, 0.082, 0.026, 0.010, 0.012));
-  figure.sculpt(v3(0, -0.066, 0.040), (p) => beard(p) - whiskers(p), beardColor, { across: 60, down: 36 });
-  for (const s of [-1, 1]) figure.sculpt(v3(s * 0.027, 0.010, 0.078), ellipsoid(s * 0.027, 0.010, 0.078, 0.0075, 0.0075, 0.006), EYE, { across: 10, down: 8 });
-  return figure;
+  return figure.sculpt(v3(0, -0.066, 0.040), (p) => beard(p) - whiskers(p), beardColor, { across: 60, down: 36 });
 }
 
 function driverHead() {

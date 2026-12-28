@@ -110,6 +110,9 @@ export const houses = [
   { id: 'vana', name: 'Vana talu', person: 'Õie', x: -78, z: -110, type: 'farm', wall: 'boardV', tint: 0x5a463a, length: 15 },
 ];
 
+// Where somebody has left a slipper on the windowsill for the elves, in the light of the candles.
+export const SLIPPER_HOUSES = ['kuuse', 'tamme', 'saare', 'nurme', 'poldu', 'pihla', 'soo', 'vana'];
+
 export function nearestRoad(x, z, kinds = ['main', 'lane']) {
   return roads
     .filter((road) => kinds.includes(road.kind))

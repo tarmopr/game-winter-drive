@@ -33,13 +33,17 @@ import { Errands, ERRAND_SURPRISES } from './errands.js';
 import { Snowman } from './snowman.js';
 import { Kratt, KRATT_SURPRISES } from './kratt.js';
 import { Midnight, MIDNIGHT_SURPRISES } from './midnight.js';
+import { Moose, MOOSE_SURPRISES } from './moose.js';
+import { Lynx, LYNX_SURPRISES } from './lynx.js';
+import { BusStop, BUS_STOP_SURPRISES } from './busStop.js';
+import { Slippers, SLIPPER_SURPRISES } from './slippers.js';
 import { TodoList } from './todo.js';
 import { recall, remember, forget } from './storage.js';
 import { makeRandom } from './util.js';
 import { VERSION } from './version.js';
 
 const STEP = 1 / 120;
-const VILLAGE_SURPRISES = [SURPRISES, HORN_SURPRISES, SAUNA_SURPRISES, SKY_SURPRISES, ICE_SURPRISES, ICE_ROAD_SURPRISES, ERRAND_SURPRISES, KRATT_SURPRISES, MIDNIGHT_SURPRISES].reduce((sum, count) => sum + count);
+const VILLAGE_SURPRISES = [SURPRISES, HORN_SURPRISES, SAUNA_SURPRISES, SKY_SURPRISES, ICE_SURPRISES, ICE_ROAD_SURPRISES, ERRAND_SURPRISES, KRATT_SURPRISES, MIDNIGHT_SURPRISES, MOOSE_SURPRISES, LYNX_SURPRISES, BUS_STOP_SURPRISES, SLIPPER_SURPRISES].reduce((sum, count) => sum + count);
 const TITLE_TEXT_WIDTH = 500;
 const CAR_VIEW_WIDTH = 4.6;
 const SAVES_EVERY = 10;
@@ -169,8 +173,16 @@ class Application {
     this.kratt = new Kratt(scene, this);
     this.midnight = new Midnight(this);
     this.todo = new TodoList(this, environment);
-    this.stories = { errands: this.errands, kratt: this.kratt, midnight: this.midnight };
-    this.horn.listeners.push(() => this.errands.hearHorn(), () => this.kratt.hearHorn());
+    this.stories = {
+      errands: this.errands,
+      kratt: this.kratt,
+      midnight: this.midnight,
+      moose: new Moose(scene, this),
+      slippers: new Slippers(scene, this),
+      lynx: new Lynx(scene, this),
+      busStop: new BusStop(scene, this),
+    };
+    this.horn.listeners.push(...Object.values(this.stories).filter((story) => story.hearHorn).map((story) => () => story.hearHorn()));
     this.tour = new Tour(this);
     this.toStart();
     this.resize();
@@ -179,7 +191,7 @@ class Application {
     this.offerSavedRound();
     await progress(0.93, 'Almost there');
     this.advance(1 / 60);
-    this.compileHidden([...this.wildlife.herd.map((animal) => animal.root), this.horn.boots[0].mesh, this.sauna.guest.root, this.iceRoad.pike.root, this.errands.hen.root, this.kratt.model.root]);
+    this.compileHidden([...this.wildlife.herd.map((animal) => animal.root), this.horn.boots[0].mesh, this.sauna.guest.root, this.iceRoad.pike.root, this.errands.hen.root, this.kratt.model.root, this.stories.moose.animal.root, this.stories.lynx.animal.root, this.stories.slippers.parcel]);
     await progress(1, 'Ready');
   }
 
@@ -299,7 +311,7 @@ class Application {
     });
     this.touch = new TouchControls({
       onHorn: () => this.honk(),
-      onBeam: () => this.toggleBeam(),
+      onBeam: () => this.nextLights(),
       onNoTilt: () => this.game.say('See telefon ei tunne kallutamist.', 'This phone does not share its tilt, so the steering buttons are back.', 6),
     });
   }
@@ -420,6 +432,17 @@ class Application {
   toggleBeam() {
     this.highBeam = !this.headlights || !this.highBeam;
     this.headlights = true;
+    this.signalWithLights();
+  }
+
+  // One button for all three on a phone: low, high, off.
+  nextLights() {
+    if (this.headlights && !this.highBeam) this.highBeam = true;
+    else this.toggleLights();
+    this.signalWithLights();
+  }
+
+  signalWithLights() {
     if (this.surprises.beamSwitched(this.physics)) this.passenger.perform('choir');
   }
 
@@ -473,7 +496,7 @@ class Application {
       this.accumulator -= STEP;
     }
     this.pose = blendStates(physics.previous, physics.snapshot(), this.accumulator / STEP);
-    this.car.pose(this.pose, this.passenger.update(dt, physics, [...this.wildlife.active, ...this.sauna.spectacle, ...this.iceRoad.spectacle, ...this.errands.spectacle, ...this.kratt.spectacle]));
+    this.car.pose(this.pose, this.passenger.update(dt, physics, this.spectacle));
     this.car.setLamps({ low: this.headlights, high: this.highBeam, brake: input.brake > 0 && !physics.reversing, reversing: physics.reversing });
     if (physics.impact > 1.2) {
       this.sound.thump(physics.impact);
@@ -499,15 +522,26 @@ class Application {
       this.sauna.update(dt, physics);
       this.doughnuts.update(dt, physics);
       this.iceRoad.update(dt, physics);
-      this.errands.update(dt);
-      this.kratt.update(dt, this.headlights);
-      this.midnight.update(dt);
+      for (const story of Object.values(this.stories)) story.update(dt, this.headlights);
       this.todo.update();
       if (this.time > (this.savesAt ?? 0)) this.saveRound();
     }
     if (!idle || this.tour.view) this.nightSky.update(dt, this.camera);
     this.car.showParcels(deliveries.length - this.game.delivered.size);
     this.sound.update(physics);
+  }
+
+  get storytellers() {
+    return [this.sauna, this.iceRoad, ...Object.values(this.stories)];
+  }
+
+  get spectacle() {
+    return [...this.wildlife.active, ...this.storytellers.flatMap(({ spectacle = [] }) => spectacle)];
+  }
+
+  get attraction() {
+    for (const { attraction } of this.storytellers) if (attraction) return attraction;
+    return null;
   }
 
   updateCamera(dt, input) {
@@ -518,7 +552,7 @@ class Application {
       return;
     }
     this.chase.update(dt, this.physics, this.pose, input);
-    this.chase.watch(dt, this.physics, this.pose, this.sauna.attraction ?? this.iceRoad.attraction ?? this.kratt.attraction, input);
+    this.chase.watch(dt, this.physics, this.pose, this.attraction, input);
     const blend = this.game.state === 'title' ? 1 : (this.titleBlend = Math.max(0, (this.titleBlend ?? 0) - dt / 2.4));
     if (blend <= 0) return;
     const k = blend * blend * (3 - 2 * blend);

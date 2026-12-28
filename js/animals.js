@@ -15,6 +15,29 @@ const HARE_COAT = [0.115, 0.078, 0.046];
 const HARE_WHITE = [0.42, 0.40, 0.37];
 const HARE_EAR_TIP = [0.02, 0.02, 0.02];
 
+const MOOSE_COAT = [0.092, 0.066, 0.050];
+const MOOSE_HUMP = [0.150, 0.110, 0.080];
+const MOOSE_MUZZLE = [0.185, 0.150, 0.122];
+const MOOSE_SOCKS = [0.330, 0.290, 0.245];
+const ANTLER = [0.30, 0.205, 0.120];
+const LYNX_COAT = [0.255, 0.185, 0.125];
+const LYNX_WHITE = [0.50, 0.46, 0.41];
+const LYNX_SPOT = [0.080, 0.052, 0.036];
+const LYNX_TUFT = [0.014, 0.012, 0.012];
+
+// Bulls shed their antlers around New Year, seldom both on the same day.
+const antlerPoint = (out, up, ahead) => v3(0.075 + out, 0.115 + up, -0.02 + ahead);
+const ANTLER_TINES = [[0.52, 0.42, 0.10], [0.62, 0.30, 0.16], [0.66, 0.16, 0.22], [0.40, 0.46, 0.02], [0.27, 0.42, -0.06]];
+const antlerPalm = ellipsoid(0, 0, 0, 0.185, 0.135, 0.030);
+const LAST_ANTLER = [{
+  centre: antlerPoint(0.36, 0.17, 0.04),
+  shape: blend(0.05,
+    taperedCapsule(antlerPoint(0, 0, 0), antlerPoint(0.20, 0.035, 0.02), 0.030, 0.028),
+    (p) => antlerPalm(v3((p.x - 0.435) * 0.86 + (p.y - 0.285) * 0.50, (p.y - 0.285) * 0.86 - (p.x - 0.435) * 0.50, p.z - 0.03 - (p.x - 0.435) * 0.25)),
+    ...ANTLER_TINES.map((tip) => taperedCapsule(antlerPoint(0.36, 0.17, 0.05), antlerPoint(...tip), 0.034, 0.008))),
+  color: ANTLER, across: 90, down: 70,
+}];
+
 const furry = (shape, depth, scale) => (p) => shape(p) - valueNoise(p.x * scale + 50, p.y * scale * 0.6 + p.z * scale + 50) * depth;
 
 const deerBody = (p) => {
@@ -26,7 +49,49 @@ const hareBody = (p) => mix3(HARE_COAT, HARE_WHITE, step01(0.150, 0.125, p.y));
 const foxBody = (p) => mix3(FOX_COAT, FOX_WHITE, step01(0.300, 0.275, p.y) + step01(0.27, 0.30, p.z) * step01(0.36, 0.33, p.y));
 const foxHead = (p) => mix3(FOX_COAT, FOX_WHITE, step01(0.088, 0.074, p.y) * step01(0.04, 0.09, p.z));
 
+const mooseBody = (p) => mix3(MOOSE_COAT, MOOSE_HUMP, step01(1.55, 1.85, p.y));
+const mooseHead = (p) => mix3(MOOSE_COAT, MOOSE_MUZZLE, step01(0.34, 0.50, p.z));
+const lynxSpots = (p, base) => mix3(base, LYNX_SPOT, step01(0.36, 0.52, valueNoise(p.x * 26 + 90, p.y * 24 + p.z * 22 + 90)) * 0.75);
+const lynxBody = (p) => mix3(lynxSpots(p, LYNX_COAT), LYNX_WHITE, step01(0.415, 0.375, p.y));
+const lynxHead = (p) => mix3(LYNX_COAT, LYNX_WHITE, Math.max(step01(0.005, -0.022, p.y) * step01(-0.02, 0.03, p.z), step01(0.062, 0.078, Math.abs(p.x)) * step01(0.0, -0.03, p.y)));
+
 const SPECIES = {
+  moose: {
+    body: { centre: v3(0, 1.44, 0), shape: blend(0.16, ellipsoid(0, 1.42, 0.42, 0.265, 0.40, 0.44), ellipsoid(0, 1.68, 0.36, 0.14, 0.20, 0.36), ellipsoid(0, 1.43, -0.48, 0.270, 0.335, 0.40), ellipsoid(0, 1.42, 0, 0.265, 0.325, 0.58)), color: mooseBody, fur: [0.010, 17] },
+    neck: { at: v3(0, 1.58, 0.74), from: v3(0, -0.08, -0.16), to: v3(0, 0.13, 0.30), radii: [0.255, 0.165], color: MOOSE_COAT },
+    skull: { at: v3(0, 0.15, 0.32), scale: 1 },
+    head: [
+      { centre: v3(0, -0.05, 0.22), shape: blend(0.07, ellipsoid(0, 0.02, 0.05, 0.112, 0.125, 0.170), taperedCapsule(v3(0, -0.02, 0.14), v3(0, -0.155, 0.46), 0.098, 0.082), ellipsoid(0, -0.205, 0.50, 0.088, 0.100, 0.115), ellipsoid(0, -0.215, 0.34, 0.052, 0.050, 0.140)), color: mooseHead, across: 44, down: 40 },
+      ...[-1, 1].map((s) => ({ centre: v3(s * 0.047, -0.165, 0.600), shape: ellipsoid(s * 0.047, -0.165, 0.600, 0.020, 0.028, 0.016), color: HOOF, across: 14, down: 10 })),
+      ...[-1, 1].map((s) => ({ centre: v3(s * 0.185, 0.165, -0.04), shape: blend(0.02, taperedCapsule(v3(s * 0.085, 0.085, -0.01), v3(s * 0.190, 0.170, -0.04), 0.030, 0.062), taperedCapsule(v3(s * 0.190, 0.170, -0.04), v3(s * 0.285, 0.245, -0.06), 0.060, 0.012)), color: MOOSE_COAT })),
+      { centre: v3(0, -0.29, 0.08), shape: blend(0.04, taperedCapsule(v3(0, -0.14, 0.10), v3(0, -0.30, 0.08), 0.060, 0.042), taperedCapsule(v3(0, -0.30, 0.08), v3(0.012, -0.44, 0.07), 0.040, 0.012)), color: MOOSE_COAT },
+      ...LAST_ANTLER,
+    ],
+    eyes: { x: 0.098, y: 0.045, z: 0.135, radius: 0.019 },
+    tail: { at: v3(0, 1.52, -0.86), centre: v3(0, -0.05, -0.02), shape: taperedCapsule(v3(0, 0.02, 0), v3(0, -0.10, -0.03), 0.035, 0.018), color: MOOSE_COAT },
+    legs: { front: { x: 0.155, y: 1.24, z: 0.46, upper: 0.60, lower: 0.62, radii: [0.120, 0.058, 0.042] }, hind: { x: 0.165, y: 1.28, z: -0.54, upper: 0.62, lower: 0.64, radii: [0.185, 0.064, 0.044] }, color: MOOSE_COAT, sock: MOOSE_SOCKS, foot: HOOF },
+    gait: { style: 'trot', stride: 2.1, swing: 0.42, flex: 0.85, hop: 0.035, pitch: 0.02 },
+    sitting: { hips: 0.44, footAhead: 0.34, splay: 0.42 },
+    print: [0.17, 0.12],
+  },
+  lynx: {
+    size: 1.12,
+    body: { centre: v3(0, 0.48, 0), shape: blend(0.06, ellipsoid(0, 0.475, 0.19, 0.092, 0.125, 0.165), ellipsoid(0, 0.500, -0.21, 0.098, 0.125, 0.165), ellipsoid(0, 0.480, 0, 0.088, 0.108, 0.27)), color: lynxBody, fur: [0.0022, 70] },
+    neck: { at: v3(0, 0.53, 0.29), from: v3(0, -0.03, -0.05), to: v3(0, 0.095, 0.060), radii: [0.088, 0.070], color: LYNX_COAT },
+    skull: { at: v3(0, 0.125, 0.075), scale: 1.12 },
+    head: [
+      { centre: v3(0, 0, 0.02), shape: blend(0.025, ellipsoid(0, 0.008, 0, 0.072, 0.066, 0.070), ellipsoid(0, -0.022, 0.058, 0.034, 0.028, 0.038), ellipsoid(0.058, -0.045, 0.004, 0.030, 0.050, 0.030), ellipsoid(-0.058, -0.045, 0.004, 0.030, 0.050, 0.030)), color: lynxHead, across: 44, down: 36 },
+      ...[-1, 1].map((s) => ({ centre: v3(s * 0.050, 0.075, -0.010), shape: taperedCapsule(v3(s * 0.044, 0.045, -0.004), v3(s * 0.060, 0.115, -0.016), 0.026, 0.005), color: (p) => mix3(LYNX_COAT, LYNX_TUFT, step01(0.075, 0.100, p.y)) })),
+      ...[-1, 1].map((s) => ({ centre: v3(s * 0.063, 0.135, -0.019), shape: taperedCapsule(v3(s * 0.060, 0.110, -0.016), v3(s * 0.066, 0.162, -0.024), 0.006, 0.0025), color: LYNX_TUFT, across: 10, down: 12 })),
+      { centre: v3(0, -0.012, 0.096), shape: ellipsoid(0, -0.012, 0.096, 0.012, 0.009, 0.007), color: [0.20, 0.07, 0.06], across: 12, down: 8 },
+    ],
+    eyes: { x: 0.029, y: 0.014, z: 0.062, radius: 0.0105 },
+    tail: { at: v3(0, 0.56, -0.36), centre: v3(0, -0.02, -0.06), shape: taperedCapsule(v3(0, 0, 0), v3(0, -0.070, -0.070), 0.031, 0.029), color: (p) => mix3(LYNX_COAT, LYNX_TUFT, step01(-0.052, -0.066, p.y)) },
+    legs: { front: { x: 0.056, y: 0.44, z: 0.21, upper: 0.21, lower: 0.23, radii: [0.050, 0.031, 0.030] }, hind: { x: 0.064, y: 0.47, z: -0.23, upper: 0.23, lower: 0.24, radii: [0.080, 0.034, 0.030] }, color: LYNX_COAT, sock: LYNX_COAT, foot: LYNX_WHITE },
+    gait: { style: 'trot', stride: 1.1, swing: 0.55, flex: 0.95, hop: 0.02, pitch: 0.02 },
+    sitting: { hips: 0.135, footAhead: 0.11, splay: 0.30 },
+    print: [0.11, 0.10],
+  },
   deer: {
     body: { centre: v3(0, 0.66, 0), shape: blend(0.09, ellipsoid(0, 0.65, 0.22, 0.115, 0.165, 0.23), ellipsoid(0, 0.675, -0.23, 0.125, 0.160, 0.21), ellipsoid(0, 0.655, 0, 0.115, 0.135, 0.32)), color: deerBody, fur: [0.0028, 34] },
     neck: { at: v3(0, 0.73, 0.36), from: v3(0, -0.05, -0.05), to: v3(0, 0.215, 0.115), radii: [0.098, 0.056], color: DEER_COAT },
@@ -93,6 +158,19 @@ const animalMaterials = () => {
   return materials;
 };
 
+function sittingPose({ body, legs: { front, hind }, sitting: { hips, footAhead, splay } }) {
+  const pivotY = body.centre.y;
+  const heightWhenPitched = (pitch) => front.y - (front.y - pivotY) * Math.cos(pitch) + front.z * Math.sin(pitch);
+  const hipsWhenPitched = (pitch) => heightWhenPitched(pitch) + (hind.y - pivotY) * Math.cos(pitch) - hind.z * Math.sin(pitch);
+  let pitch = 0;
+  while (hipsWhenPitched(pitch) > hips && pitch > -1.2) pitch -= 0.005;
+  const drop = hips - hind.radii[2];
+  const reach = Math.min(Math.hypot(drop, footAhead), hind.upper + hind.lower - 0.001);
+  const knee = Math.acos((hind.upper ** 2 + hind.lower ** 2 - reach ** 2) / (2 * hind.upper * hind.lower));
+  const thigh = Math.atan2(footAhead, drop) + Math.acos((hind.upper ** 2 + reach ** 2 - hind.lower ** 2) / (2 * hind.upper * reach));
+  return { pitch, height: heightWhenPitched(pitch), thigh: -thigh - pitch, shin: Math.PI - knee, splay };
+}
+
 const landings = (phase) => Math.floor((phase + 0.6 + Math.PI) / (Math.PI * 2));
 
 export class Animal {
@@ -153,13 +231,28 @@ export class Animal {
         hip.position.set((i ? 1 : -1) * x, y, z);
         shin.position.y = -upper;
         hip.add(sculpted([{ centre: v3(0, -upper / 2, 0), shape: taperedCapsule(v3(0, 0, 0), v3(0, -upper, 0), thigh, knee), color: spec.legs.color, across: 14, down: 18 }]), shin);
-        shin.add(sculpted([{ centre: v3(0, -lower / 2, 0), shape: blend(0.01, taperedCapsule(v3(0, 0, 0), v3(0, -lower + ankle, 0), knee * 0.95, ankle), ellipsoid(0, -lower + ankle * 0.8, ankle * 0.7, ankle * 1.25, ankle * 0.9, ankle * 1.9)), color: (p) => mix3(spec.legs.color, spec.legs.foot, step01(-lower * 0.55, -lower * 0.8, p.y)), across: 12, down: 18 }]));
+        shin.add(sculpted([{ centre: v3(0, -lower / 2, 0), shape: blend(0.01, taperedCapsule(v3(0, 0, 0), v3(0, -lower + ankle, 0), knee * 0.95, ankle), ellipsoid(0, -lower + ankle * 0.8, ankle * 0.7, ankle * 1.25, ankle * 0.9, ankle * 1.9)), color: (p) => mix3(mix3(spec.legs.color, spec.legs.sock ?? spec.legs.color, step01(-lower * 0.05, -lower * 0.25, p.y)), spec.legs.foot, step01(-lower * (spec.legs.sock ? 0.86 : 0.55), -lower * (spec.legs.sock ? 0.90 : 0.8), p.y)), across: 12, down: 18 }]));
         inner.add(hip);
-        this.legs.push({ hip, shin, offset, hind: end === 'hind' });
+        this.legs.push({ hip, shin, offset, hind: end === 'hind', side: i ? 1 : -1 });
       });
     }
     this.phase = 0;
     this.effort = 0;
+    this.seated = 0;
+    if (spec.sitting) this.seat = sittingPose(spec);
+  }
+
+  // Sits the way a dog does: front legs upright, haunches down.
+  sit() {
+    const { seat, seated: s } = this;
+    this.torso.position.y += (seat.height - this.pivotY) * s;
+    this.torso.rotation.x += seat.pitch * s;
+    this.neck.rotation.x -= seat.pitch * 0.75 * s;
+    for (const { hip, shin, hind, side } of this.legs) {
+      hip.rotation.x += (hind ? seat.thigh : -seat.pitch) * s;
+      hip.rotation.z = hind ? side * seat.splay * s : 0;
+      shin.rotation.x += hind ? seat.shin * s : 0;
+    }
   }
 
   // Returns true at the moment the feet land, once per stride.
@@ -181,6 +274,7 @@ export class Animal {
     const alert = 1 - effort;
     this.neck.rotation.set(effort * 0.42 - Math.cos(phase + 0.6) * -pitch * effort * 0.7, gaze * (0.35 + 0.65 * alert), 0);
     if (this.tail) this.tail.rotation.set(0.35 * alert - 0.12 * effort * Math.sin(phase), 0.18 * Math.sin(phase * 0.5) * effort, 0);
+    if (this.seated) this.sit();
     for (const eye of this.eyes) eye.scale.setScalar(Math.max(1, viewDistance / 9));
     return landings(phase) > landings(before);
   }

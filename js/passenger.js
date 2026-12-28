@@ -65,7 +65,7 @@ export class Passenger {
     this.spring(this.lean, clamp(-car.speed * car.yawRate * 0.016, -0.10, 0.10), dt);
   }
 
-  keepTime(car, dt) {
+  keepTime(car, dt, spotted) {
     const speed = Math.hypot(car.vx, car.vz);
     const wasAsleep = this.stopped > SLEEPS_AFTER;
     const before = this.stopped;
@@ -73,8 +73,8 @@ export class Passenger {
     this.cruising = speed > FAST ? this.cruising + dt : Math.max(0, this.cruising - dt * 4);
     if (wasAsleep && !this.stopped) this.perform('startle');
     const reaches = (moment) => before < moment && this.stopped >= moment;
-    if (reaches(RESTLESS_AFTER) && this.act?.name !== 'choir') this.perform('honk');
-    if (reaches(SINGS_AFTER)) this.perform('sing');
+    if (reaches(RESTLESS_AFTER) && !spotted && this.act?.name !== 'choir') this.perform('honk');
+    if (reaches(SINGS_AFTER) && !spotted) this.perform('sing');
     return speed;
   }
 
@@ -104,11 +104,12 @@ export class Passenger {
     if (dt <= 0) return this.pose;
     this.clock += dt;
     this.feelMotion(car, dt);
-    const speed = this.keepTime(car, dt);
+    const spotted = animals.filter((animal) => animal.distance < WILDLIFE_REACH && animal.seen).sort((a, b) => a.distance - b.distance)[0];
+    const speed = this.keepTime(car, dt, spotted);
     this.playAct(dt);
     this.snap = Math.max(0, (this.snap ?? 0) - dt * 5);
 
-    const wish = this.act ? this.actingOut() : this.wishes(car, speed, animals);
+    const wish = this.act ? this.actingOut() : this.wishes(car, speed, spotted);
     const { pose } = this;
     const follow = (key, target, rate) => { pose[key] = damp(pose[key], target ?? 0, rate, dt); };
     follow('window', wish.out ? 1 : 0, 5);
@@ -141,8 +142,7 @@ export class Passenger {
     return { out: name === 'sing' ? 1 : 0.8, yaw: -0.3, pitch: -0.95, jaw: 0.5, ears: -0.2, driverGlance: 0.6 };
   }
 
-  wishes(car, speed, animals) {
-    const spotted = animals.filter((animal) => animal.distance < WILDLIFE_REACH && animal.seen).sort((a, b) => a.distance - b.distance)[0];
+  wishes(car, speed, spotted) {
     if (spotted) return this.pointAt(car, spotted);
     if (car.slip > 0.45 && speed > 4) return { yaw: clamp(-car.rearSlip, -1, 1) * 0.6, ears: 1, jaw: 0.35, bounce: 0.3, driverShake: 0 };
     if (this.stopped > SLEEPS_AFTER) return { sleep: 1, pitch: 0.75, roll: 0.25 };
@@ -161,10 +161,12 @@ export class Passenger {
     const dz = animal.z - car.z;
     const toRight = dz * Math.sin(car.yaw) - dx * Math.cos(car.yaw);
     const ahead = dx * Math.sin(car.yaw) + dz * Math.cos(car.yaw);
+    const yaw = clamp(-Math.atan2(toRight, ahead), -1.4, 1.4);
+    if (animal.isHushed) return { yaw, pitch: -0.10, ears: 1 };
     if (this.clock > this.barkAt) {
       this.barkAt = this.clock + 0.55 + 0.5 * Math.abs(Math.sin(this.clock * 12.9));
       this.bark();
     }
-    return { out: toRight > -3 ? 1 : 0, yaw: clamp(-Math.atan2(toRight, ahead), -1.4, 1.4), pitch: -0.05, ears: 0.8, jaw: 0.2, bounce: 0.5, driverGlance: 0 };
+    return { out: toRight > -3 ? 1 : 0, yaw, pitch: -0.05, ears: 0.8, jaw: 0.2, bounce: 0.5, driverGlance: 0 };
   }
 }
