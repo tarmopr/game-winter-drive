@@ -2,6 +2,11 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.6.0 (2026-12-29)
+
+- Midnight strikes halfway through the round. By old belief the animals can speak on Christmas night, and Muri has been waiting all year.
+- Drive past the cow, the hens, the cat and the forest animals to hear what they really think.
+
 ## 1.5.0 (2026-12-29)
 
 - The kratt, a creature of Estonian folklore made of household junk. Something glints in the snowbanks: find its three parts and stop at a crossroads.

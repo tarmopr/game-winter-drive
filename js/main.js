@@ -32,12 +32,13 @@ import { IceRoad, ICE_ROAD_SURPRISES } from './iceRoad.js';
 import { Errands, ERRAND_SURPRISES } from './errands.js';
 import { Snowman } from './snowman.js';
 import { Kratt, KRATT_SURPRISES } from './kratt.js';
+import { Midnight, MIDNIGHT_SURPRISES } from './midnight.js';
 import { recall, remember, forget } from './storage.js';
 import { makeRandom } from './util.js';
 import { VERSION } from './version.js';
 
 const STEP = 1 / 120;
-const VILLAGE_SURPRISES = [SURPRISES, HORN_SURPRISES, SAUNA_SURPRISES, SKY_SURPRISES, ICE_SURPRISES, ICE_ROAD_SURPRISES, ERRAND_SURPRISES, KRATT_SURPRISES].reduce((sum, count) => sum + count);
+const VILLAGE_SURPRISES = [SURPRISES, HORN_SURPRISES, SAUNA_SURPRISES, SKY_SURPRISES, ICE_SURPRISES, ICE_ROAD_SURPRISES, ERRAND_SURPRISES, KRATT_SURPRISES, MIDNIGHT_SURPRISES].reduce((sum, count) => sum + count);
 const TITLE_TEXT_WIDTH = 500;
 const CAR_VIEW_WIDTH = 4.6;
 const SAVES_EVERY = 10;
@@ -165,6 +166,8 @@ class Application {
     this.iceRoad = new IceRoad(scene, this);
     this.errands = new Errands(scene, this);
     this.kratt = new Kratt(scene, this);
+    this.midnight = new Midnight(this);
+    this.stories = { errands: this.errands, kratt: this.kratt, midnight: this.midnight };
     this.horn.listeners.push(() => this.errands.hearHorn(), () => this.kratt.hearHorn());
     this.tour = new Tour(this);
     this.toStart();
@@ -356,8 +359,7 @@ class Application {
     this.sauna.reset();
     this.doughnuts.reset();
     this.iceRoad.reset();
-    this.errands.reset();
-    this.kratt.reset();
+    for (const story of Object.values(this.stories)) story.reset();
     this.toStart();
   }
 
@@ -372,25 +374,26 @@ class Application {
   saveRound() {
     this.savesAt = this.time + SAVES_EVERY;
     if (this.game.state !== 'driving' || this.game.elapsed < WORTH_SAVING_AFTER) return;
-    const { x, z, yaw } = this.physics;
-    remember('round', { x, z, yaw, found: [...this.surprises.found], game: this.game.save(), errands: this.errands.save(), kratt: this.kratt.save() });
+    remember('round', this.roundSoFar());
   }
 
-  resumeRound({ x, z, yaw, found = [], game, errands, kratt }) {
-    this.game.restore(game);
-    for (const surprise of found) this.surprises.found.add(surprise);
-    this.placeCar(x, z, yaw);
-    if (errands) this.errands.restore(errands);
-    if (kratt) this.kratt.restore(kratt);
+  roundSoFar() {
+    const { x, z, yaw } = this.physics;
+    const stories = Object.fromEntries(Object.entries(this.stories).map(([name, story]) => [name, story.save()]));
+    return { x, z, yaw, found: [...this.surprises.found], game: this.game.save(), ...stories };
+  }
+
+  resumeRound(saved) {
+    this.game.restore(saved.game);
+    for (const surprise of saved.found ?? []) this.surprises.found.add(surprise);
+    this.placeCar(saved.x, saved.z, saved.yaw);
+    for (const [name, story] of Object.entries(this.stories)) if (saved[name]) story.restore(saved[name]);
   }
 
   surviveReloads() {
     const hot = globalThis.claude?.hot;
     if (!hot) return;
-    hot.snapshot?.(() => {
-      const { x, z, yaw } = this.physics;
-      return { x, z, yaw, found: [...this.surprises.found], game: this.game.save(), errands: this.errands.save(), kratt: this.kratt.save() };
-    });
+    hot.snapshot?.(() => this.roundSoFar());
     const resume = (saved) => {
       if (!saved?.game || saved.game.state === 'title') return;
       this.resumeRound(saved);
@@ -496,6 +499,7 @@ class Application {
       this.iceRoad.update(dt, physics);
       this.errands.update(dt);
       this.kratt.update(dt, this.headlights);
+      this.midnight.update(dt);
       if (this.time > (this.savesAt ?? 0)) this.saveRound();
     }
     if (!idle || this.tour.view) this.nightSky.update(dt, this.camera);
