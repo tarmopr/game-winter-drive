@@ -35,6 +35,8 @@ The village reacts to where you stop, what you light up and when you honk, and t
 
 An ice road crosses the lake in winter. Read the sign before you drive onto it.
 
+Some neighbours send you on with something odd for the next house. Brake gently, keep the horn quiet, and if the hen leaves, stop and wait for her.
+
 Leave the start screen alone for half a minute and it tours the village by itself.
 
 ## Unfinished rounds

@@ -114,6 +114,8 @@ export class Horn {
     this.boots = Array.from({ length: BOOTS }, () => ({ mesh: feltBoot(felt), flight: null, whereabouts: 'home' }));
     for (const { mesh } of this.boots) scene.add(mesh);
     this.clock = 0;
+    // Each hears the horn first and returns true when it has given the whole answer.
+    this.listeners = [];
     this.reset();
   }
 
@@ -146,6 +148,10 @@ export class Horn {
     if (leapt) {
       this.found('leap');
       this.say(null, this.nextLine(leapt, ANIMALS[leapt]));
+      this.quietUntil = this.clock + QUIET_BETWEEN_ANSWERS;
+      return;
+    }
+    if (this.listeners.some((hears) => hears(car))) {
       this.quietUntil = this.clock + QUIET_BETWEEN_ANSWERS;
       return;
     }

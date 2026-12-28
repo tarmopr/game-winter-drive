@@ -29,12 +29,13 @@ import { Tour } from './tour.js';
 import { TouchControls } from './controls.js';
 import { Doughnuts, ICE_SURPRISES } from './doughnuts.js';
 import { IceRoad, ICE_ROAD_SURPRISES } from './iceRoad.js';
+import { Errands, ERRAND_SURPRISES } from './errands.js';
 import { recall, remember, forget } from './storage.js';
 import { makeRandom } from './util.js';
 import { VERSION } from './version.js';
 
 const STEP = 1 / 120;
-const VILLAGE_SURPRISES = [SURPRISES, HORN_SURPRISES, SAUNA_SURPRISES, SKY_SURPRISES, ICE_SURPRISES, ICE_ROAD_SURPRISES].reduce((sum, count) => sum + count);
+const VILLAGE_SURPRISES = [SURPRISES, HORN_SURPRISES, SAUNA_SURPRISES, SKY_SURPRISES, ICE_SURPRISES, ICE_ROAD_SURPRISES, ERRAND_SURPRISES].reduce((sum, count) => sum + count);
 const TITLE_TEXT_WIDTH = 500;
 const CAR_VIEW_WIDTH = 4.6;
 const SAVES_EVERY = 10;
@@ -139,7 +140,9 @@ class Application {
     this.post = new PostPipeline(renderer, lampHeads);
     this.passenger = new Passenger(this.sound, { onHonk: () => this.game.state === 'title' || this.horn.ring(this.physics) });
     this.game = new Game(this.physics, this.sound, {
-      onDelivery: () => {
+      thanksFor: (house) => this.errands.arriveAt(house),
+      onDelivery: (house) => {
+        this.errands.delivered(house);
         buzz([30, 60, 30]);
         const isLast = this.game.delivered.size === deliveries.length;
         this.passenger.perform(isLast ? 'choir' : 'joy');
@@ -155,6 +158,8 @@ class Application {
     this.doughnuts = new Doughnuts(this);
     this.chase = new ChaseCamera(this.camera);
     this.iceRoad = new IceRoad(scene, this);
+    this.errands = new Errands(scene, this);
+    this.horn.listeners.push(() => this.errands.hearHorn());
     this.tour = new Tour(this);
     this.toStart();
     this.resize();
@@ -163,7 +168,7 @@ class Application {
     this.offerSavedRound();
     await progress(0.93, 'Almost there');
     this.advance(1 / 60);
-    this.compileHidden([...this.wildlife.herd.map((animal) => animal.root), this.horn.boots[0].mesh, this.sauna.guest.root, this.iceRoad.pike.root]);
+    this.compileHidden([...this.wildlife.herd.map((animal) => animal.root), this.horn.boots[0].mesh, this.sauna.guest.root, this.iceRoad.pike.root, this.errands.hen.root]);
     await progress(1, 'Ready');
   }
 
@@ -345,6 +350,7 @@ class Application {
     this.sauna.reset();
     this.doughnuts.reset();
     this.iceRoad.reset();
+    this.errands.reset();
     this.toStart();
   }
 
@@ -360,13 +366,14 @@ class Application {
     this.savesAt = this.time + SAVES_EVERY;
     if (this.game.state !== 'driving' || this.game.elapsed < WORTH_SAVING_AFTER) return;
     const { x, z, yaw } = this.physics;
-    remember('round', { x, z, yaw, found: [...this.surprises.found], game: this.game.save() });
+    remember('round', { x, z, yaw, found: [...this.surprises.found], game: this.game.save(), errands: this.errands.save() });
   }
 
-  resumeRound({ x, z, yaw, found = [], game }) {
+  resumeRound({ x, z, yaw, found = [], game, errands }) {
     this.game.restore(game);
     for (const surprise of found) this.surprises.found.add(surprise);
     this.placeCar(x, z, yaw);
+    if (errands) this.errands.restore(errands);
   }
 
   surviveReloads() {
@@ -374,7 +381,7 @@ class Application {
     if (!hot) return;
     hot.snapshot?.(() => {
       const { x, z, yaw } = this.physics;
-      return { x, z, yaw, found: [...this.surprises.found], game: this.game.save() };
+      return { x, z, yaw, found: [...this.surprises.found], game: this.game.save(), errands: this.errands.save() };
     });
     const resume = (saved) => {
       if (!saved?.game || saved.game.state === 'title') return;
@@ -453,7 +460,7 @@ class Application {
       this.accumulator -= STEP;
     }
     this.pose = blendStates(physics.previous, physics.snapshot(), this.accumulator / STEP);
-    this.car.pose(this.pose, this.passenger.update(dt, physics, [...this.wildlife.active, ...this.sauna.spectacle, ...this.iceRoad.spectacle]));
+    this.car.pose(this.pose, this.passenger.update(dt, physics, [...this.wildlife.active, ...this.sauna.spectacle, ...this.iceRoad.spectacle, ...this.errands.spectacle]));
     this.car.setLamps({ low: this.headlights, high: this.highBeam, brake: input.brake > 0 && !physics.reversing, reversing: physics.reversing });
     if (physics.impact > 1.2) {
       this.sound.thump(physics.impact);
@@ -461,6 +468,7 @@ class Application {
       this.chase.shake = Math.min(1.2, physics.impact * 0.25);
       this.shedSnow(physics.impact);
       this.passenger.hit(physics.impact);
+      this.errands.hit(physics.impact);
     }
     physics.impact = 0;
     this.shakeShrub(physics.brush);
@@ -477,6 +485,7 @@ class Application {
       this.sauna.update(dt, physics);
       this.doughnuts.update(dt, physics);
       this.iceRoad.update(dt, physics);
+      this.errands.update(dt);
       if (this.time > (this.savesAt ?? 0)) this.saveRound();
     }
     if (!idle || this.tour.view) this.nightSky.update(dt, this.camera);

@@ -16,6 +16,7 @@ const TAIL_SWING = 4200;
 const BRUSH_DRAG = 2.4;
 const HALF_TRACK = 0.655;
 const RIGHT_CABLE_BITES_FIRST = 0.75;
+const PASSES_UNDER_LOAD = ['fence', 'brush', 'soft'];
 const HULL = [{ z: 1.12, r: 0.76 }, { z: 0, r: 0.78 }, { z: -1.10, r: 0.76 }];
 
 class ObstacleGrid {
@@ -78,6 +79,9 @@ export class CarPhysics {
     this.up = new THREE.Vector3(0, 1, 0);
     this.impact = 0;
     this.brush = null;
+    // Load that sticks out beyond the car, high enough to pass over fences and shrubs.
+    this.overhang = [];
+    this.overhangImpact = 0;
     this.random = makeRandom(41);
     this.placeAt(70, 205, 0);
   }
@@ -224,12 +228,13 @@ export class CarPhysics {
     this.brush = null;
     const sin = Math.sin(this.yaw);
     const cos = Math.cos(this.yaw);
-    for (const part of HULL) {
+    for (const part of [...HULL, ...this.overhang]) {
+      const sticksOut = this.overhang.includes(part);
       const px = this.x + sin * part.z;
       const pz = this.z + cos * part.z;
       for (const o of this.grid.near(px, pz)) {
         const hit = contact(o, px, pz, part.r);
-        if (!hit) continue;
+        if (!hit || (sticksOut && PASSES_UNDER_LOAD.includes(o.kind))) continue;
         if (o.kind === 'brush') {
           this.brush = o;
           continue;
@@ -250,6 +255,7 @@ export class CarPhysics {
         this.vz += (impulse * hit.nz) / MASS;
         this.yawRate += (impulse * arm) / INERTIA;
         this.impact = Math.max(this.impact, -closing);
+        if (sticksOut) this.overhangImpact = Math.max(this.overhangImpact, -closing);
       }
     }
     if (!this.brush) return;

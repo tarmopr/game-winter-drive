@@ -26,7 +26,7 @@ function planWidth(z) {
   return taper - 0.085 * (1 - Math.sqrt(Math.max(0, 1 - corner * corner)));
 }
 
-function deckHeight(z) {
+export function deckHeight(z) {
   const hood = lerp(0.775, 0.875, smoothstep(NOSE, 0.72, z));
   const boot = lerp(0.80, 0.880, smoothstep(TAIL, -1.0, z));
   const nose = clamp((z - 1.70) / 0.13, 0, 1);

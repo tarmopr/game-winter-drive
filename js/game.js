@@ -26,8 +26,10 @@ const COUNT_WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven'
 const $ = (id) => document.getElementById(id);
 
 export class Game {
-  constructor(car, sound, { onDelivery, countSurprises }) {
+  constructor(car, sound, { onDelivery, thanksFor, countSurprises }) {
     this.onDelivery = onDelivery;
+    this.thanksFor = thanksFor;
+    this.cargo = null;
     this.countSurprises = countSurprises;
     this.car = car;
     this.sound = sound;
@@ -59,6 +61,7 @@ export class Game {
     for (const house of deliveries) shared.uGroupLevel.value[house.deliveryIndex] = 0;
     this.elapsed = 0;
     this.current = null;
+    this.cargo = null;
     this.showEndAt = Infinity;
     $('end').classList.remove('on');
     $('dest-arrow').style.display = '';
@@ -75,7 +78,8 @@ export class Game {
     const nearest = open.reduce((a, b) => (b.distance < a.distance ? b : a));
     const passingAnother = current && nearest !== current && this.detour(nearest) === nearest.distance && nearest.distance < SWITCH_RADIUS && current.distance > SWITCH_RADIUS * 2;
     if (current && !passingAnother) return current;
-    const chosen = passingAnother ? nearest : open.reduce((a, b) => (this.detour(b) < this.detour(a) ? b : a));
+    const expectsCargo = open.find(({ marker }) => marker.house.id === this.cargo?.to);
+    const chosen = passingAnother ? nearest : expectsCargo ?? open.reduce((a, b) => (this.detour(b) < this.detour(a) ? b : a));
     this.current = chosen.marker;
     return chosen;
   }
@@ -116,8 +120,8 @@ export class Game {
     this.delivered.add(house.id);
     this.lightUp.set(house.deliveryIndex, 0);
     this.sound.chime();
-    this.onDelivery();
-    const [estonian, english] = THANKS[house.id];
+    const [estonian, english] = this.thanksFor(house) ?? THANKS[house.id];
+    this.onDelivery(house);
     this.say(`${house.person}: „${estonian}“`, english, 5.5);
     if (this.delivered.size === deliveries.length) this.finish();
   }
@@ -164,7 +168,7 @@ export class Game {
         this.deliver(house);
       }
       $('dest-name').textContent = house.name;
-      $('dest-info').textContent = near ? (speed < 1.2 ? 'Handing it over' : 'Stop here') : `${Math.max(10, Math.round(target.distance / 10) * 10)} m`;
+      $('dest-info').textContent = near ? (speed < 1.2 ? 'Handing it over' : 'Stop here') : `${Math.max(10, Math.round(target.distance / 10) * 10)} m${this.cargo ? `, ${this.cargo.note}` : ''}`;
       const bearing = wrapAngle(Math.atan2(target.marker.x - this.car.x, target.marker.z - this.car.z) - this.car.yaw);
       this.arrow = this.arrow === undefined ? bearing : this.arrow + wrapAngle(bearing - this.arrow) * (1 - Math.exp(-8 * dt));
       $('dest-arrow').style.transform = `rotate(${-this.arrow}rad)`;

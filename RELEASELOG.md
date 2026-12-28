@@ -2,6 +2,12 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.4.0 (2026-12-29)
+
+- Neighbours hand you odd deliveries for the next house: a full pot of soup, a hen, a ladder longer than the car and a parcel that snores.
+- Nothing can fail. How you drove only decides what they say when it arrives.
+- The road sign keeps an eye on the cargo, for example how much soup is left.
+
 ## 1.3.0 (2026-12-29)
 
 - An ice road across the lake, marked with spruce tops, joins the village with the sauna shore. The real rules apply: seat belts off, and never drive between 25 and 40 km/h.

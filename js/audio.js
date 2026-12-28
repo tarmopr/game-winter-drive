@@ -360,6 +360,36 @@ export class SoundScape {
     for (const [i, pitch] of [150, 128, 142, 116].entries()) this.voice([[0, pitch, 0.6], [0.07, pitch * 1.35, 1], [0.2, pitch * 0.8, 0.0001]], { filter: ['bandpass', 420, 2.2], gain: 0.55, delay: 0.75 + i * 0.24 });
   }
 
+  cluck(delay = 0) {
+    const pitch = 0.9 + this.random() * 0.25;
+    for (const [i, [note, seconds]] of [[430, 0.07], [450, 0.07], [470, 0.08], [720, 0.26]].entries()) {
+      this.voice([[0, note * pitch, 0.7], [seconds * 0.4, note * 1.18 * pitch, 1], [seconds, note * 0.8 * pitch, 0.0001]], { filter: ['bandpass', 1250, 1.6], gain: 0.34, delay: delay + i * 0.13 });
+    }
+  }
+
+  squawk(delay = 0) {
+    this.voice([[0, 520, 0.6], [0.06, 1050, 1], [0.22, 880, 0.9], [0.30, 1180, 1], [0.55, 500, 0.0001]], { filter: ['bandpass', 1500, 1.1], gain: 0.42, vibrato: 40, delay });
+    for (let i = 0; i < 7; i++) this.burst({ filter: 'lowpass', from: 900, to: 300, seconds: 0.07, gain: 0.35, delay: delay + 0.05 + i * 0.08 });
+  }
+
+  snore() {
+    this.voice([[0, 62, 0.2], [0.5, 84, 1], [0.95, 70, 0.8], [1.15, 58, 0.0001]], { filter: ['bandpass', 340, 1.4], gain: 0.75, vibrato: 20 });
+    this.burst({ from: 420, to: 760, q: 1.4, seconds: 1.0, attack: 0.5, gain: 0.10 });
+    this.burst({ from: 1500, to: 700, q: 2.5, seconds: 0.9, attack: 0.2, gain: 0.05, delay: 1.5 });
+  }
+
+  mumble(syllables = 7, pitch = 130) {
+    for (let i = 0; i < syllables; i++) {
+      const note = pitch * (0.85 + this.random() * 0.4);
+      this.voice([[0, note, 0.4], [0.05, note * 1.12, 1], [0.13, note * 0.9, 0.0001]], { filter: ['bandpass', 420 + this.random() * 500, 1.8], gain: 0.42, delay: i * 0.17 + this.random() * 0.04 });
+    }
+  }
+
+  slosh() {
+    this.burst({ from: 700, to: 300, q: 1.6, seconds: 0.28, attack: 0.05, gain: 0.35 });
+    this.burst({ from: 1500, to: 900, q: 2.5, seconds: 0.12, gain: 0.16, delay: 0.14 });
+  }
+
   update(car) {
     if (!this.context) return;
     const now = this.context.currentTime;
