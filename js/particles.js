@@ -1,0 +1,212 @@
+import * as THREE from 'three';
+import { shared, lightingPars } from './lighting.js';
+import { makeRandom } from './util.js';
+
+const litPoint = /* glsl */ `
+vec3 airLight(vec3 p, float phase) {
+  vec3 sum = uSkyUp * 1.7 + uMoonColor * 0.55;
+  vec3 toLight;
+  vec3 beam = headIrradiance(p, toLight);
+  float forward = 0.35 + 1.1 * pow(max(dot(normalize(p - cameraPosition), toLight), 0.0), 3.0) + 0.55 * max(dot(normalize(cameraPosition - p), toLight), 0.0);
+  sum += beam * 0.075 * forward * phase;
+  sum += tailIrradiance(p, toLight) * 0.3;
+  for (int slot = 0; slot < 3; slot++) {
+    ivec4 members = gridCell(p, slot);
+    for (int k = 0; k < 4; k++) {
+      if (members[k] == 0) break;
+      GridLight light = fetchLight(members[k] - 1);
+      sum += gridIrradiance(light, p, toLight) * 0.22 * (0.7 + 0.9 * pow(max(dot(normalize(p - cameraPosition), toLight), 0.0), 4.0));
+    }
+  }
+  return sum;
+}
+`;
+
+export class Snowfall {
+  constructor(scene, count) {
+    const random = makeRandom(66);
+    const quad = new THREE.PlaneGeometry(1, 1);
+    const geometry = new THREE.InstancedBufferGeometry();
+    geometry.index = quad.index;
+    geometry.setAttribute('position', quad.attributes.position);
+    const seeds = new Float32Array(count * 4);
+    for (let i = 0; i < seeds.length; i++) seeds[i] = random();
+    geometry.setAttribute('seed', new THREE.InstancedBufferAttribute(seeds, 4));
+    geometry.instanceCount = count;
+    this.uniforms = { ...shared, uShift: { value: new THREE.Vector3() }, uCameraMotion: { value: new THREE.Vector3() }, uViewport: { value: new THREE.Vector2(1, 1) } };
+    const material = new THREE.ShaderMaterial({
+      uniforms: this.uniforms, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+      vertexShader: /* glsl */ `
+        attribute vec4 seed; uniform vec3 uShift, uCameraMotion; uniform vec2 uViewport;
+        varying vec2 vQuad; varying vec3 vLight; varying float vAlpha;
+        ${lightingPars}
+        ${litPoint}
+        void main() {
+          vec3 box = vec3(34.0, 17.0, 34.0);
+          vec3 anchor = seed.xyz * box;
+          anchor += vec3(sin(uTime * (0.5 + seed.w) + seed.x * 40.0), 0.0, cos(uTime * (0.4 + seed.w * 0.8) + seed.z * 40.0)) * (0.12 + 0.25 * seed.w);
+          anchor += uShift * vec3(1.0, 0.75 + 0.5 * seed.w, 1.0);
+          vec3 p = mod(anchor - cameraPosition, box) - box * 0.5 + cameraPosition;
+          vec3 drift = vec3(0.35, -1.0 * (0.75 + 0.5 * seed.w), 0.16) - uCameraMotion;
+          vec3 trail = p - drift * 0.011;
+          vec4 a = projectionMatrix * viewMatrix * vec4(p, 1.0);
+          vec4 b = projectionMatrix * viewMatrix * vec4(trail, 1.0);
+          float distance = a.w;
+          float size = 0.013 + 0.022 * seed.w * seed.w;
+          float pixels = size * projectionMatrix[1][1] * uViewport.y * 0.5 / max(distance, 0.05);
+          float drawn = max(pixels, 1.15);
+          vec2 sa = a.xy / a.w * uViewport * 0.5;
+          vec2 sb = b.xy / max(b.w, 0.01) * uViewport * 0.5;
+          vec2 streak = sb - sa;
+          float reach = min(length(streak), 60.0);
+          vec2 axis = reach > 0.01 ? normalize(streak) : vec2(0.0, 1.0);
+          vec2 offset = axis * (position.y * (drawn + reach) + reach * 0.5) + vec2(-axis.y, axis.x) * position.x * drawn;
+          a.xy += offset / (uViewport * 0.5) * a.w;
+          gl_Position = distance < 0.35 || b.w < 0.05 ? vec4(2.0, 2.0, 2.0, 1.0) : a;
+          vQuad = position.xy * 2.0;
+          vLight = airLight(p, 1.0);
+          float edge = 1.0 - smoothstep(12.0, 17.0, max(abs(p.x - cameraPosition.x), abs(p.z - cameraPosition.z)));
+          vAlpha = min(1.0, (pixels * pixels) / (drawn * drawn)) * (drawn / (drawn + reach * 0.75)) * edge * smoothstep(0.35, 1.6, distance) * 0.9;
+        }`,
+      fragmentShader: 'varying vec2 vQuad; varying vec3 vLight; varying float vAlpha; void main() { float a = smoothstep(1.0, 0.25, length(vQuad)) * vAlpha; if (a < 0.004) discard; gl_FragColor = vec4(vLight, a); }',
+    });
+    this.mesh = new THREE.Mesh(geometry, material);
+    this.mesh.frustumCulled = false;
+    this.mesh.layers.set(1);
+    this.mesh.renderOrder = 8;
+    scene.add(this.mesh);
+  }
+
+  update(dt, cameraVelocity) {
+    this.uniforms.uShift.value.x += 0.35 * dt;
+    this.uniforms.uShift.value.y -= 1.0 * dt;
+    this.uniforms.uShift.value.z += 0.16 * dt;
+    this.uniforms.uCameraMotion.value.copy(cameraVelocity);
+  }
+}
+
+const puffFragment = /* glsl */ `
+varying vec2 vQuad; varying vec3 vLight; varying float vAlpha; varying float vSeed;
+uniform sampler2D uPuffNoise;
+void main() {
+  float r = length(vQuad);
+  float n = texture2D(uPuffNoise, vQuad * 0.16 + vSeed * 3.7).g * 0.65 + texture2D(uPuffNoise, vQuad * 0.42 + vSeed * 1.3).g * 0.35;
+  float body = smoothstep(1.0, 0.15, r + (n - 0.5) * 0.9);
+  float a = body * vAlpha;
+  if (a < 0.003) discard;
+  gl_FragColor = vec4(vLight * (0.72 + 0.5 * n), a);
+}`;
+
+export class ChimneySmoke {
+  constructor(scene, sources) {
+    const perSource = 34;
+    const quad = new THREE.PlaneGeometry(1, 1);
+    const geometry = new THREE.InstancedBufferGeometry();
+    geometry.index = quad.index;
+    geometry.setAttribute('position', quad.attributes.position);
+    const origin = [];
+    const seed = [];
+    sources.forEach((p, s) => {
+      for (let i = 0; i < perSource; i++) {
+        origin.push(p.x, p.y, p.z);
+        seed.push((i / perSource + s * 0.37) % 1, (s * 0.37 + i * 0.61) % 1);
+      }
+    });
+    geometry.setAttribute('origin', new THREE.InstancedBufferAttribute(new Float32Array(origin), 3));
+    geometry.setAttribute('seed', new THREE.InstancedBufferAttribute(new Float32Array(seed), 2));
+    geometry.instanceCount = origin.length / 3;
+    const material = new THREE.ShaderMaterial({
+      uniforms: { ...shared, uPuffNoise: shared.uNoise }, transparent: true, depthWrite: false,
+      vertexShader: /* glsl */ `
+        attribute vec3 origin; attribute vec2 seed;
+        varying vec2 vQuad; varying vec3 vLight; varying float vAlpha; varying float vSeed;
+        ${lightingPars}
+        ${litPoint}
+        void main() {
+          float age = fract(uTime * 0.052 + seed.x);
+          float rise = age * 7.6 * (1.0 - age * 0.25);
+          vec3 p = origin + vec3(age * age * 5.2 + sin(age * 9.0 + origin.x) * 0.55 * age, rise, age * age * 2.3 + cos(age * 7.0 + origin.z) * 0.45 * age);
+          float size = 0.50 + age * 3.4;
+          float spin = seed.y * 6.28 + age * 1.3;
+          vec2 q = mat2(cos(spin), -sin(spin), sin(spin), cos(spin)) * position.xy;
+          vec4 view = viewMatrix * vec4(p, 1.0);
+          view.xy += q * size;
+          gl_Position = projectionMatrix * view;
+          vQuad = position.xy * 2.0;
+          vSeed = seed.y + seed.x;
+          vLight = uSkyUp * 1.9 + uMoonColor * 0.62 + vec3(0.020, 0.012, 0.006);
+          vAlpha = 0.20 * smoothstep(0.0, 0.03, age) * pow(1.0 - age, 1.8);
+        }`,
+      fragmentShader: puffFragment,
+    });
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.frustumCulled = false;
+    mesh.layers.set(1);
+    mesh.renderOrder = 5;
+    scene.add(mesh);
+  }
+}
+
+export class Puffs {
+  constructor(scene, capacity = 260) {
+    this.capacity = capacity;
+    this.items = [];
+    this.random = makeRandom(12);
+    const quad = new THREE.PlaneGeometry(1, 1);
+    this.geometry = new THREE.InstancedBufferGeometry();
+    this.geometry.index = quad.index;
+    this.geometry.setAttribute('position', quad.attributes.position);
+    this.centre = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 4), 4).setUsage(THREE.DynamicDrawUsage);
+    this.look = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 2), 2).setUsage(THREE.DynamicDrawUsage);
+    this.geometry.setAttribute('centre', this.centre);
+    this.geometry.setAttribute('look', this.look);
+    this.geometry.instanceCount = 0;
+    const material = new THREE.ShaderMaterial({
+      uniforms: { ...shared, uPuffNoise: shared.uNoise }, transparent: true, depthWrite: false,
+      vertexShader: /* glsl */ `
+        attribute vec4 centre; attribute vec2 look;
+        varying vec2 vQuad; varying vec3 vLight; varying float vAlpha; varying float vSeed;
+        ${lightingPars}
+        ${litPoint}
+        void main() {
+          float spin = look.y * 6.28;
+          vec2 q = mat2(cos(spin), -sin(spin), sin(spin), cos(spin)) * position.xy;
+          vec4 view = viewMatrix * vec4(centre.xyz, 1.0);
+          view.xy += q * centre.w;
+          gl_Position = projectionMatrix * view;
+          vQuad = position.xy * 2.0; vSeed = look.y; vAlpha = look.x;
+          vLight = airLight(centre.xyz, 1.6);
+        }`,
+      fragmentShader: puffFragment,
+    });
+    const mesh = new THREE.Mesh(this.geometry, material);
+    mesh.frustumCulled = false;
+    mesh.layers.set(1);
+    mesh.renderOrder = 6;
+    scene.add(mesh);
+  }
+
+  emit(position, velocity, { size, growth, life, alpha, gravity = 0 }) {
+    if (this.items.length >= this.capacity) this.items.shift();
+    this.items.push({ x: position.x, y: position.y, z: position.z, vx: velocity.x, vy: velocity.y, vz: velocity.z, size, growth, life, alpha, gravity, age: 0, seed: this.random() });
+  }
+
+  update(dt) {
+    this.items = this.items.filter((p) => (p.age += dt) < p.life);
+    this.items.forEach((p, i) => {
+      const drag = Math.exp(-2.2 * dt);
+      p.vx *= drag;
+      p.vz *= drag;
+      p.vy = p.vy * drag - p.gravity * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.z += p.vz * dt;
+      const t = p.age / p.life;
+      this.centre.setXYZW(i, p.x, p.y, p.z, p.size + p.growth * p.age);
+      this.look.setXY(i, p.alpha * Math.min(1, t * 8) * (1 - t) ** 1.4, p.seed);
+    });
+    this.geometry.instanceCount = this.items.length;
+    this.centre.needsUpdate = true;
+    this.look.needsUpdate = true;
+  }
+}

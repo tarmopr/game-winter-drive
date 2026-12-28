@@ -1,0 +1,318 @@
+import * as THREE from 'three';
+import { shared, lightingPars } from './lighting.js';
+import { atmosphereGlsl } from './sky.js';
+
+const GLOW_LAMPS = 14;
+const BLOOM_LEVELS = 6;
+const screenVertex = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
+
+const depthTools = /* glsl */ `
+uniform sampler2D uDepth;
+uniform mat4 uInverseProjection, uCameraWorld;
+uniform vec2 uNearFar, uDepthTexel;
+float linearDepth(vec2 uv) {
+  float z = texture2D(uDepth, uv + uDepthTexel * 0.25).r;
+  return uNearFar.x * uNearFar.y / (uNearFar.y - z * (uNearFar.y - uNearFar.x));
+}
+vec3 viewPoint(vec2 uv, float depth) {
+  vec4 ray = uInverseProjection * vec4(uv * 2.0 - 1.0, 1.0, 1.0);
+  return ray.xyz / -ray.z * depth;
+}
+float stipple(vec2 p) {
+  ivec2 c = ivec2(p) & 3;
+  int order[16] = int[16](0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5);
+  return (float(order[c.y * 4 + c.x]) + 0.5) / 16.0;
+}
+`;
+
+export class PostPipeline {
+  constructor(renderer, lamps) {
+    this.renderer = renderer;
+    this.lamps = lamps;
+    this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2));
+    this.quad.frustumCulled = false;
+    this.quadScene = new THREE.Scene().add(this.quad);
+    this.quadCamera = new THREE.Camera();
+    this.glowPosition = Array.from({ length: GLOW_LAMPS }, () => new THREE.Vector4());
+    this.glowColor = Array.from({ length: GLOW_LAMPS }, () => new THREE.Vector3());
+    this.camera = {
+      uDepth: { value: null }, uInverseProjection: { value: new THREE.Matrix4() }, uCameraWorld: { value: new THREE.Matrix4() }, uNearFar: { value: new THREE.Vector2() }, uDepthTexel: { value: new THREE.Vector2() },
+    };
+
+    this.airMaterial = this.makeMaterial({ ...shared, ...this.camera, uTexel: { value: new THREE.Vector2() }, uGlowPosition: { value: this.glowPosition }, uGlowColor: { value: this.glowColor } }, /* glsl */ `
+      varying vec2 vUv;
+      ${lightingPars}
+      ${depthTools}
+      uniform vec2 uTexel;
+      uniform vec4 uGlowPosition[${GLOW_LAMPS}];
+      uniform vec3 uGlowColor[${GLOW_LAMPS}];
+      void main() {
+        float depth = linearDepth(vUv);
+        vec3 p = viewPoint(vUv, depth);
+        float occlusion = 0.0;
+        float noise = stipple(gl_FragCoord.xy);
+        if (depth < 90.0) {
+          vec2 stepUv = uTexel * 1.0;
+          vec3 right = viewPoint(vUv + vec2(stepUv.x, 0.0), linearDepth(vUv + vec2(stepUv.x, 0.0))) - p;
+          vec3 left = p - viewPoint(vUv - vec2(stepUv.x, 0.0), linearDepth(vUv - vec2(stepUv.x, 0.0)));
+          vec3 up = viewPoint(vUv + vec2(0.0, stepUv.y), linearDepth(vUv + vec2(0.0, stepUv.y))) - p;
+          vec3 down = p - viewPoint(vUv - vec2(0.0, stepUv.y), linearDepth(vUv - vec2(0.0, stepUv.y)));
+          vec3 dx = abs(right.z) < abs(left.z) ? right : left;
+          vec3 dy = abs(up.z) < abs(down.z) ? up : down;
+          vec3 n = normalize(cross(dx, dy));
+          float radius = 0.85;
+          float screenRadius = clamp(radius / depth * 0.9, 0.004, 0.16);
+          float aspect = uTexel.y / uTexel.x;
+          for (int i = 0; i < 14; i++) {
+            float t = (float(i) + 0.5) / 14.0;
+            float a = t * 5.0 * 6.2831853 + noise * 6.2831853;
+            vec2 o = vec2(cos(a) / aspect, sin(a)) * screenRadius * sqrt((float(i) + 0.25 + 0.5 * noise) / 14.0);
+            vec2 q = vUv + o;
+            vec3 d = viewPoint(q, linearDepth(q)) - p;
+            float l2 = dot(d, d);
+            occlusion += max(dot(d, n) - 0.0035 * depth - 0.02, 0.0) / (l2 + 0.012) * clamp(1.0 - l2 / (radius * radius), 0.0, 1.0);
+          }
+          occlusion = 0.78 * (1.0 - exp(-occlusion * 3.4 * radius / 14.0)) * (1.0 - smoothstep(55.0, 90.0, depth));
+        }
+        vec3 origin = uCameraWorld[3].xyz;
+        vec3 ray = mat3(uCameraWorld) * p;
+        float travel = min(length(ray), 260.0);
+        ray = normalize(ray);
+        vec3 air = vec3(0.0);
+        for (int i = 0; i < ${GLOW_LAMPS}; i++) {
+          vec3 toLamp = uGlowPosition[i].xyz - origin;
+          float along = dot(toLamp, ray);
+          float h2 = max(dot(toLamp, toLamp) - along * along, 0.0);
+          float h = sqrt(h2 + 0.10);
+          float integral = (atan((travel - along) / h) + atan(along / h)) / h;
+          vec3 closest = origin + ray * clamp(along, 0.0, travel) - uGlowPosition[i].xyz;
+          float below = smoothstep(0.55, -0.35, closest.y / (length(closest) + 0.4));
+          air += uGlowColor[i] * integral * uGlowPosition[i].w * (0.30 + 0.70 * below) * (0.18 + 0.82 * exp(-h * 0.085));
+        }
+        air *= 0.00115;
+        vec3 beam = vec3(0.0);
+        float reach = min(travel, 46.0);
+        vec3 unused;
+        const int STEPS = 14;
+        for (int i = 0; i < STEPS; i++) {
+          float t = (float(i) + noise) / float(STEPS);
+          float s = reach * t * t;
+          vec3 at = origin + ray * s;
+          vec3 light = headIrradiance(at, unused);
+          if (light.r > 0.002) {
+            vec4 q = uHeadMatrix * vec4(at, 1.0);
+            q.xyz /= q.w;
+            float open = max(abs(q.x - 0.5), abs(q.y - 0.5)) < 0.5 ? texture(uHeadShadow, vec3(q.xy, q.z - 0.0008)) : 1.0;
+            beam += min(light, vec3(30.0)) * open * 2.0 * t * reach / float(STEPS);
+          }
+        }
+        air += beam * 0.0011;
+        gl_FragColor = vec4(air, 1.0 - occlusion);
+      }`);
+
+    this.blurMaterial = this.makeMaterial({ ...this.camera, uAir: { value: null }, uTexel: { value: new THREE.Vector2() } }, /* glsl */ `
+      varying vec2 vUv; uniform sampler2D uAir; uniform vec2 uTexel;
+      ${depthTools}
+      void main() {
+        float centre = linearDepth(vUv);
+        vec4 sum = vec4(0.0);
+        float total = 0.0;
+        for (int y = -2; y <= 1; y++) for (int x = -2; x <= 1; x++) {
+          vec2 q = vUv + (vec2(x, y) + 0.5) * uTexel;
+          float w = exp(-abs(linearDepth(q) - centre) / (0.03 * centre + 0.05));
+          sum += texture2D(uAir, q) * max(w, 0.0);
+          total += max(w, 0.0);
+        }
+        gl_FragColor = sum / max(total, 1e-4);
+      }`);
+
+    this.compositeMaterial = this.makeMaterial({ ...this.camera, uScene: { value: null }, uAir: { value: null }, uAirTexel: { value: new THREE.Vector2() }, uMoonDirection: shared.uMoonDirection, uNoise: shared.uNoise, uTime: shared.uTime }, /* glsl */ `
+      varying vec2 vUv; uniform sampler2D uScene, uAir, uNoise; uniform vec2 uAirTexel; uniform vec3 uMoonDirection; uniform float uTime;
+      ${depthTools}
+      ${atmosphereGlsl}
+      void main() {
+        vec3 color = texture2D(uScene, vUv).rgb;
+        float depth = linearDepth(vUv);
+        vec3 p = viewPoint(vUv, depth);
+        vec4 air = vec4(0.0);
+        float total = 0.0;
+        for (int i = 0; i < 4; i++) {
+          vec2 q = vUv + (vec2(i & 1, i >> 1) - 0.5) * uAirTexel;
+          float w = 1.0 / (0.02 + abs(linearDepth(q) - depth) / (0.03 * depth + 0.05));
+          air += texture2D(uAir, q) * w;
+          total += w;
+        }
+        air /= total;
+        vec3 origin = uCameraWorld[3].xyz;
+        vec3 ray = mat3(uCameraWorld) * p;
+        float travel = length(ray);
+        vec3 dir = ray / travel;
+        float raw = texture2D(uDepth, vUv).r;
+        float bright = dot(color, vec3(0.3, 0.5, 0.2));
+        color *= mix(mix(air.a, 1.0, smoothstep(0.25, 1.4, bright) * 0.55), 1.0, step(1.0, raw));
+        if (raw < 1.0) {
+          float fall = 0.105;
+          float lift = dir.y * travel * fall;
+          float column = abs(lift) < 0.01 ? 1.0 : (1.0 - exp(-lift)) / lift;
+          float ground = 0.0072 * exp(-max(origin.y - 2.0, -2.0) * fall) * column;
+          float amount = 1.0 - exp(-(0.0016 + ground) * travel);
+          vec3 veil = atmosphere(normalize(vec3(dir.x, max(dir.y, 0.035), dir.z)), uMoonDirection) * 1.05;
+          color = mix(color, veil, amount);
+        }
+        gl_FragColor = vec4(max(color + air.rgb, 0.0), 1.0);
+      }`);
+
+    this.downMaterial = this.makeMaterial({ uSource: { value: null }, uTexel: { value: new THREE.Vector2() }, uFirst: { value: 0 } }, /* glsl */ `
+      varying vec2 vUv; uniform sampler2D uSource; uniform vec2 uTexel; uniform float uFirst;
+      vec3 tap(vec2 o) { return min(texture2D(uSource, vUv + o * uTexel).rgb, vec3(24.0)); }
+      float karis(vec3 c) { return 1.0 / (1.0 + max(c.r, max(c.g, c.b)) * uFirst); }
+      void main() {
+        vec3 a = tap(vec2(-1.0, -1.0)), b = tap(vec2(1.0, -1.0)), c = tap(vec2(-1.0, 1.0)), d = tap(vec2(1.0, 1.0));
+        vec3 centre = tap(vec2(0.0));
+        vec3 e = (tap(vec2(-2.0, 0.0)) + tap(vec2(2.0, 0.0)) + tap(vec2(0.0, -2.0)) + tap(vec2(0.0, 2.0))) * 0.25;
+        float wa = karis(a), wb = karis(b), wc = karis(c), wd = karis(d);
+        vec3 inner = (a * wa + b * wb + c * wc + d * wd) / (wa + wb + wc + wd);
+        gl_FragColor = vec4(inner * 0.5 + centre * karis(centre) / max(karis(centre), 1e-4) * 0.2 + e * 0.3, 1.0);
+      }`);
+    this.upMaterial = this.makeMaterial({ uSource: { value: null }, uTexel: { value: new THREE.Vector2() }, uWeight: { value: 1 } }, /* glsl */ `
+      varying vec2 vUv; uniform sampler2D uSource; uniform vec2 uTexel; uniform float uWeight;
+      void main() {
+        vec3 sum = texture2D(uSource, vUv).rgb * 4.0;
+        for (int i = 0; i < 4; i++) {
+          vec2 s = vec2(i & 1, i >> 1) * 2.0 - 1.0;
+          sum += texture2D(uSource, vUv + s * uTexel).rgb;
+          sum += texture2D(uSource, vUv + (i < 2 ? vec2(s.x, 0.0) : vec2(0.0, s.x)) * uTexel).rgb * 2.0;
+        }
+        gl_FragColor = vec4(sum / 16.0 * uWeight, 1.0);
+      }`, { blending: THREE.AdditiveBlending, transparent: true });
+
+    this.finalMaterial = this.makeMaterial({ uScene: { value: null }, uBloom: { value: null }, uTime: shared.uTime, uExposure: { value: 1.18 }, uFade: { value: 1 }, uTexel: { value: new THREE.Vector2() } }, /* glsl */ `
+      varying vec2 vUv; uniform sampler2D uScene, uBloom; uniform float uTime, uExposure, uFade; uniform vec2 uTexel;
+      vec3 filmic(vec3 v) {
+        mat3 toWork = mat3(0.59719, 0.07600, 0.02840, 0.35458, 0.90834, 0.13383, 0.04823, 0.01566, 0.83777);
+        mat3 toScreen = mat3(1.60475, -0.10208, -0.00327, -0.53108, 1.10813, -0.07276, -0.07367, -0.00605, 1.07602);
+        v = toWork * v;
+        v = (v * (v + 0.0245786) - 0.000090537) / (v * (0.983729 * v + 0.4329510) + 0.238081);
+        return clamp(toScreen * v, 0.0, 1.0);
+      }
+      float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+      vec3 graded(vec2 uv) {
+        vec3 color = texture2D(uScene, uv).rgb;
+        color = color * uExposure;
+        return color;
+      }
+      void main() {
+        vec3 color = graded(vUv);
+        vec3 bloom = texture2D(uBloom, vUv).rgb * uExposure;
+        color = mix(color, bloom, 0.085);
+        vec2 centred = vUv - 0.5;
+        color *= 1.0 - 0.40 * smoothstep(0.12, 0.66, dot(centred, centred) * 1.35);
+        color = filmic(color);
+        float luma = dot(color, vec3(0.2126, 0.7152, 0.0722));
+        color = mix(vec3(luma), color, 1.05);
+        color += vec3(0.0015, 0.0030, 0.0085) * (1.0 - luma);
+        color = mix(color * 12.92, 1.055 * pow(max(color, 1e-5), vec3(1.0 / 2.4)) - 0.055, step(0.0031308, color));
+        float grain = hash(gl_FragCoord.xy + fract(uTime * 7.13) * 311.0) + hash(gl_FragCoord.yx + fract(uTime * 3.77) * 173.0) - 1.0;
+        color += grain * (0.0045 + 0.007 * (1.0 - luma));
+        gl_FragColor = vec4(color * uFade, 1.0);
+      }`);
+  }
+
+  makeMaterial(uniforms, fragmentShader, extra = {}) {
+    return new THREE.ShaderMaterial({ uniforms, vertexShader: screenVertex, fragmentShader, depthTest: false, depthWrite: false, ...extra });
+  }
+
+  resize(width, height, samples) {
+    this.dispose();
+    const half = [Math.ceil(width / 2), Math.ceil(height / 2)];
+    const hdr = { type: THREE.HalfFloatType, depthBuffer: false };
+    const depthTexture = new THREE.DepthTexture(width, height, THREE.UnsignedIntType);
+    this.sceneTarget = new THREE.WebGLRenderTarget(width, height, { type: THREE.HalfFloatType, samples, depthTexture });
+    this.airTarget = new THREE.WebGLRenderTarget(...half, hdr);
+    this.airBlurred = new THREE.WebGLRenderTarget(...half, hdr);
+    this.compositeTarget = new THREE.WebGLRenderTarget(width, height, hdr);
+    this.bloomTargets = [];
+    let [w, h] = half;
+    for (let i = 0; i < BLOOM_LEVELS; i++) {
+      this.bloomTargets.push(new THREE.WebGLRenderTarget(Math.max(1, w), Math.max(1, h), hdr));
+      w = Math.ceil(w / 2);
+      h = Math.ceil(h / 2);
+    }
+    this.camera.uDepth.value = depthTexture;
+    this.camera.uDepthTexel.value.set(1 / width, 1 / height);
+    this.airMaterial.uniforms.uTexel.value.set(1 / half[0], 1 / half[1]);
+    this.blurMaterial.uniforms.uTexel.value.set(1 / half[0], 1 / half[1]);
+    this.compositeMaterial.uniforms.uAirTexel.value.set(1 / half[0], 1 / half[1]);
+    this.finalMaterial.uniforms.uTexel.value.set(1 / width, 1 / height);
+  }
+
+  dispose() {
+    [this.sceneTarget, this.airTarget, this.airBlurred, this.compositeTarget, ...(this.bloomTargets ?? [])].forEach((t) => {
+      t?.depthTexture?.dispose();
+      t?.dispose();
+    });
+  }
+
+  draw(material, target) {
+    this.quad.material = material;
+    this.renderer.setRenderTarget(target);
+    this.renderer.render(this.quadScene, this.quadCamera);
+  }
+
+  gatherLamps(camera) {
+    const ranked = this.lamps.map((lamp) => ({ lamp, distance: lamp.position.distanceTo(camera.position) })).sort((a, b) => a.distance - b.distance);
+    const horizon = ranked[GLOW_LAMPS]?.distance ?? 400;
+    for (let i = 0; i < GLOW_LAMPS; i++) {
+      const entry = ranked[i];
+      if (!entry) {
+        this.glowColor[i].set(0, 0, 0);
+        continue;
+      }
+      const { lamp, distance } = entry;
+      const fade = THREE.MathUtils.smoothstep(horizon - distance, 0, 25);
+      this.glowPosition[i].set(lamp.position.x, lamp.position.y, lamp.position.z, fade);
+      this.glowColor[i].set(lamp.color.r, lamp.color.g, lamp.color.b);
+    }
+  }
+
+  render(scene, camera) {
+    const { renderer } = this;
+    renderer.setRenderTarget(this.sceneTarget);
+    renderer.setClearColor(0x000000, 1);
+    renderer.clear();
+    renderer.render(scene, camera);
+
+    this.camera.uInverseProjection.value.copy(camera.projectionMatrixInverse);
+    this.camera.uCameraWorld.value.copy(camera.matrixWorld);
+    this.camera.uNearFar.value.set(camera.near, camera.far);
+    this.gatherLamps(camera);
+    this.draw(this.airMaterial, this.airTarget);
+    this.blurMaterial.uniforms.uAir.value = this.airTarget.texture;
+    this.draw(this.blurMaterial, this.airBlurred);
+
+    this.compositeMaterial.uniforms.uScene.value = this.sceneTarget.texture;
+    this.compositeMaterial.uniforms.uAir.value = this.airBlurred.texture;
+    this.draw(this.compositeMaterial, this.compositeTarget);
+
+    let source = this.compositeTarget;
+    this.bloomTargets.forEach((target, i) => {
+      this.downMaterial.uniforms.uSource.value = source.texture;
+      this.downMaterial.uniforms.uTexel.value.set(1 / source.width, 1 / source.height);
+      this.downMaterial.uniforms.uFirst.value = i === 0 ? 1 : 0;
+      this.draw(this.downMaterial, target);
+      source = target;
+    });
+    renderer.autoClear = false;
+    for (let i = BLOOM_LEVELS - 1; i > 0; i--) {
+      const from = this.bloomTargets[i];
+      this.upMaterial.uniforms.uSource.value = from.texture;
+      this.upMaterial.uniforms.uTexel.value.set(1 / from.width, 1 / from.height);
+      this.upMaterial.uniforms.uWeight.value = 0.85;
+      this.draw(this.upMaterial, this.bloomTargets[i - 1]);
+    }
+    this.finalMaterial.uniforms.uScene.value = this.compositeTarget.texture;
+    this.finalMaterial.uniforms.uBloom.value = this.bloomTargets[0].texture;
+    this.draw(this.finalMaterial, null);
+    renderer.autoClear = false;
+  }
+}

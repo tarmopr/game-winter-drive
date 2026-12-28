@@ -1,0 +1,103 @@
+import * as THREE from 'three';
+
+const HALF_EXTENT = [1.25, 1.05, 2.40];
+const CENTRE = [0, 0.95, 0];
+const CELLS = [40, 34, 76];
+const REACH = 0.6;
+
+const length3 = (x, y, z) => Math.sqrt(x * x + y * y + z * z);
+
+function roundedBox(p, centre, half, radius) {
+  const q = p.map((v, i) => Math.abs(v - centre[i]) - half[i] + radius);
+  return length3(Math.max(q[0], 0), Math.max(q[1], 0), Math.max(q[2], 0)) + Math.min(Math.max(...q), 0) - radius;
+}
+
+function wheel([x, y, z], side, axle) {
+  const radial = Math.hypot(y - 0.292, z - axle) - 0.292;
+  const across = Math.abs(x - side * 0.655) - 0.08;
+  return Math.hypot(Math.max(radial, 0), Math.max(across, 0)) + Math.min(Math.max(radial, across), 0);
+}
+
+function cabin([x, y, z]) {
+  const faces = [
+    y - 1.375, 0.80 - y,
+    (Math.abs(x) - 0.69) * 0.955 + (y - 0.85) * 0.28,
+    (z - 0.76) * 0.70 + (y - 0.86) * 0.71,
+    (-1.12 - z) * 0.78 + (y - 0.86) * 0.62,
+  ];
+  return Math.max(...faces);
+}
+
+function carDistance(p) {
+  let nearest = Math.min(
+    roundedBox(p, [0, 0.545, 0], [0.76, 0.33, 1.83], 0.10),
+    roundedBox(p, [0, 0.42, 0], [0.80, 0.09, 1.95], 0.05),
+    cabin(p),
+    roundedBox(p, [0, 1.555, -0.24], [0.43, 0.10, 0.41], 0.02),
+  );
+  for (const side of [-1, 1]) for (const axle of [1.16, -1.13]) nearest = Math.min(nearest, wheel(p, side, axle));
+  return nearest;
+}
+
+export function buildCarVolume() {
+  const [nx, ny, nz] = CELLS;
+  const data = new Uint8Array(nx * ny * nz);
+  const at = (i, n, axis) => CENTRE[axis] + ((i + 0.5) / n - 0.5) * 2 * HALF_EXTENT[axis];
+  let cursor = 0;
+  for (let k = 0; k < nz; k++) {
+    for (let j = 0; j < ny; j++) {
+      for (let i = 0; i < nx; i++) {
+        const distance = carDistance([at(i, nx, 0), at(j, ny, 1), at(k, nz, 2)]);
+        data[cursor++] = Math.round(Math.min(1, Math.max(0, distance / REACH * 0.8 + 0.2)) * 255);
+      }
+    }
+  }
+  const texture = new THREE.Data3DTexture(data, nx, ny, nz);
+  texture.format = THREE.RedFormat;
+  texture.type = THREE.UnsignedByteType;
+  texture.minFilter = texture.magFilter = THREE.LinearFilter;
+  texture.unpackAlignment = 1;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+const vec3Of = (values) => `vec3(${values.map((v) => v.toFixed(4)).join(', ')})`;
+
+export const carVolumeGlsl = /* glsl */ `
+float carDistance(vec3 local) {
+  return (texture(uCarVolume, (local - ${vec3Of(CENTRE)}) / ${vec3Of(HALF_EXTENT)} * 0.5 + 0.5).r - 0.2) * ${(REACH / 0.8).toFixed(4)};
+}
+
+float carShadow(vec3 worldPoint, vec3 toLight, float hardness) {
+  vec3 ro = (uCarInverse * vec4(worldPoint, 1.0)).xyz - ${vec3Of(CENTRE)};
+  if (dot(ro, ro) > 220.0) return 1.0;
+  vec3 rd = mat3(uCarInverse) * toLight;
+  vec3 inverse = 1.0 / (rd + vec3(1e-5));
+  vec3 middle = -ro * inverse;
+  vec3 spread = abs(inverse) * ${vec3Of(HALF_EXTENT)};
+  vec3 entry = middle - spread;
+  vec3 leave = middle + spread;
+  float t = max(max(max(entry.x, entry.y), entry.z), 0.0);
+  float end = min(min(leave.x, leave.y), leave.z);
+  if (t >= end) return 1.0;
+  ro += ${vec3Of(CENTRE)};
+  float open = 1.0;
+  t += 0.03;
+  for (int i = 0; i < 20; i++) {
+    float gap = carDistance(ro + rd * t);
+    open = min(open, 0.5 + 0.5 * hardness * gap / (t + 0.12));
+    if (open <= 0.0 || t > end) break;
+    t += clamp(gap * 0.9, 0.055, 0.30);
+  }
+  open = clamp(open, 0.0, 1.0);
+  return open * open * (3.0 - 2.0 * open);
+}
+
+float carOcclusion(vec3 worldPoint) {
+  vec3 local = (uCarInverse * vec4(worldPoint, 1.0)).xyz;
+  if (any(greaterThan(abs(local - ${vec3Of(CENTRE)}), ${vec3Of(HALF_EXTENT)} + vec3(-0.02, 0.4, -0.02)))) return 1.0;
+  float low = clamp(carDistance(local + vec3(0.0, 0.07, 0.0)) / 0.16, 0.0, 1.0);
+  float high = clamp(carDistance(local + vec3(0.0, 0.26, 0.0)) / 0.52, 0.0, 1.0);
+  return (0.35 + 0.65 * low) * (0.12 + 0.88 * high);
+}
+`;

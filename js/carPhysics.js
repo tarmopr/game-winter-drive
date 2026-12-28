@@ -1,0 +1,300 @@
+import * as THREE from 'three';
+import { clamp, damp, smoothstep, wrapAngle, lerp } from './util.js';
+import { driveHeight, roadEdge, roadHalfWidthAt, nearestRoad, rinkDistance, obstacles, WORLD_HALF } from './layout.js';
+import { WHEELS, WHEEL_RADIUS } from './carModel.js';
+
+const MASS = 820;
+const GRAVITY = 9.81;
+const FRONT_AXLE = 1.16;
+const REAR_AXLE = 1.13;
+const INERTIA = 1050;
+const MAX_STEER = 0.60;
+const TOP_SPEED = 21;
+const CELL = 8;
+const BRUSH_DRAG = 2.4;
+const HULL = [{ z: 1.12, r: 0.76 }, { z: 0, r: 0.78 }, { z: -1.10, r: 0.76 }];
+
+class ObstacleGrid {
+  constructor(list) {
+    this.cells = new Map();
+    for (const o of list) {
+      const reach = (o.box ? Math.hypot(o.hx, o.hz) : o.r) + 1;
+      for (let i = Math.floor((o.x - reach) / CELL); i <= Math.floor((o.x + reach) / CELL); i++) {
+        for (let j = Math.floor((o.z - reach) / CELL); j <= Math.floor((o.z + reach) / CELL); j++) {
+          const key = `${i}:${j}`;
+          if (!this.cells.has(key)) this.cells.set(key, []);
+          this.cells.get(key).push(o);
+        }
+      }
+    }
+  }
+
+  near(x, z) {
+    return this.cells.get(`${Math.floor(x / CELL)}:${Math.floor(z / CELL)}`) ?? [];
+  }
+}
+
+function contact(o, x, z, r) {
+  if (!o.box) {
+    const dx = x - o.x;
+    const dz = z - o.z;
+    const d = Math.hypot(dx, dz) || 1e-4;
+    return d < r + o.r ? { nx: dx / d, nz: dz / d, depth: r + o.r - d } : null;
+  }
+  const c = Math.cos(o.yaw);
+  const s = Math.sin(o.yaw);
+  const dx = x - o.x;
+  const dz = z - o.z;
+  const lx = dx * c - dz * s;
+  const lz = dx * s + dz * c;
+  const qx = clamp(lx, -o.hx, o.hx);
+  const qz = clamp(lz, -o.hz, o.hz);
+  let ox = lx - qx;
+  let oz = lz - qz;
+  let d = Math.hypot(ox, oz);
+  let depth = r - d;
+  if (d < 1e-5) {
+    const px = o.hx - Math.abs(lx);
+    const pz = o.hz - Math.abs(lz);
+    if (px < pz) { ox = Math.sign(lx) || 1; oz = 0; depth = px + r; } else { ox = 0; oz = Math.sign(lz) || 1; depth = pz + r; }
+    d = 1;
+  }
+  if (depth <= 0) return null;
+  const nx = ox / d;
+  const nz = oz / d;
+  return { nx: nx * c + nz * s, nz: -nx * s + nz * c, depth };
+}
+
+export class CarPhysics {
+  constructor() {
+    this.grid = new ObstacleGrid(obstacles);
+    this.orientation = new THREE.Quaternion();
+    this.suspension = [0, 0, 0, 0];
+    this.spin = [0, 0, 0, 0];
+    this.up = new THREE.Vector3(0, 1, 0);
+    this.impact = 0;
+    this.brush = null;
+    this.placeAt(70, 205, 0);
+  }
+
+  placeAt(x, z, yaw) {
+    Object.assign(this, { x, z, yaw, vx: 0, vz: 0, yawRate: 0, steer: 0, bodyPitch: 0, bodyRoll: 0, pitchRate: 0, rollRate: 0, bodyHeave: 0, heaveRate: 0, throttle: 0, brake: 0, slip: 0, rearSlip: 0, wheelSpin: 0, offroad: 0, speed: 0, lateral: 0, handbrake: false, stuckTime: 0 });
+    this.y = driveHeight(x, z);
+    this.up.set(0, 1, 0);
+    this.settle(1);
+    this.previous = this.snapshot();
+  }
+
+  rescue() {
+    const hit = nearestRoad(this.x, this.z);
+    const facing = Math.sin(this.yaw) * hit.tx + Math.cos(this.yaw) * hit.tz >= 0 ? 1 : -1;
+    const right = hit.road.kind === 'main' ? 1.2 : 0;
+    this.placeAt(hit.x - hit.tz * facing * right, hit.z + hit.tx * facing * right, Math.atan2(hit.tx * facing, hit.tz * facing));
+  }
+
+  snapshot() {
+    return { x: this.x, y: this.y, z: this.z, orientation: this.orientation.clone(), bodyPitch: this.bodyPitch, bodyRoll: this.bodyRoll, bodyHeave: this.bodyHeave, steer: this.steer, suspension: [...this.suspension], spin: [...this.spin] };
+  }
+
+  surface() {
+    const edge = roadEdge(this.x, this.z);
+    if (rinkDistance(this.x, this.z) < 0) return { grip: 0.13, drag: 0.02, edge, deep: 0 };
+    const deep = smoothstep(0.1, 1.8, edge);
+    const lost = smoothstep(4.5, 9, edge);
+    return { grip: lerp(0.52, 0.40, deep), drag: lerp(0.05, 0.46, deep) + lost * 0.26, edge, deep };
+  }
+
+  step(input, dt) {
+    this.previous = this.snapshot();
+    const sin = Math.sin(this.yaw);
+    const cos = Math.cos(this.yaw);
+    let forward = this.vx * sin + this.vz * cos;
+    let side = this.vx * cos - this.vz * sin;
+    const { grip, drag, deep } = this.surface();
+    this.offroad = deep;
+
+    const speed = Math.abs(forward);
+    const steerLimit = MAX_STEER / (1 + speed * 0.075);
+    const drift = Math.atan2(side, Math.max(speed, 2));
+    const assist = clamp(drift * 0.55 * smoothstep(3, 8, speed), -0.35, 0.35);
+    const wanted = clamp(input.steer * steerLimit + assist * Math.sign(forward || 1), -MAX_STEER, MAX_STEER);
+    this.steer = damp(this.steer, wanted, input.steer === 0 ? 9 : 6.5, dt);
+
+    const wantsReverse = input.brake > 0 && forward < 0.6;
+    const wantsForward = input.throttle > 0;
+    let drive = 0;
+    let braking = 0;
+    if (wantsForward && forward > -0.6) drive = input.throttle * Math.min(2700, 27000 / Math.max(speed, 4)) * (1 - smoothstep(TOP_SPEED * 0.86, TOP_SPEED, forward));
+    else if (wantsForward) braking = input.throttle;
+    if (wantsReverse) drive = -input.brake * 1900 * (1 - smoothstep(4.2, 6, -forward));
+    else braking = Math.max(braking, input.brake);
+    this.throttle = Math.abs(drive) / 2700;
+    this.brake = braking;
+    this.reversing = wantsReverse && input.brake > 0;
+    this.handbrake = input.handbrake;
+
+    const axleLoad = (MASS * GRAVITY) / 2;
+    const maxRear = axleLoad * grip * 1.18;
+    const maxFront = axleLoad * grip * 1.06;
+    let rearLong = drive;
+    if (input.handbrake) rearLong -= Math.sign(forward) * maxRear * 0.62 * smoothstep(0, 0.8, speed);
+    const brakeForce = braking * axleLoad * grip * 1.7;
+    this.wheelSpin = clamp((Math.abs(drive) - maxRear * 0.92) / maxRear, 0, 1);
+    rearLong = clamp(rearLong, -maxRear * 0.94, maxRear * 0.94);
+
+    const safeForward = Math.max(speed, 1.6);
+    const direction = forward >= 0 ? 1 : -1;
+    const frontAngle = Math.atan2(side + this.yawRate * FRONT_AXLE, safeForward) - this.steer * direction;
+    const rearAngle = Math.atan2(side - this.yawRate * REAR_AXLE, safeForward);
+    const stiffness = 8.5;
+    const curve = (a) => Math.sin(1.35 * Math.atan(stiffness * a));
+    const rearRoom = Math.sqrt(Math.max(0.10, 1 - (rearLong / maxRear) ** 2)) * (input.handbrake ? 0.52 : 1);
+    const frontRoom = Math.sqrt(Math.max(0.25, 1 - (braking * 0.8) ** 2));
+    const frontSide = -maxFront * frontRoom * curve(frontAngle);
+    const rearSide = -maxRear * rearRoom * curve(rearAngle);
+    this.slip = clamp((Math.abs(rearAngle) - 0.11) * 3.2, 0, 1) * smoothstep(1.5, 5, Math.hypot(forward, side));
+    this.rearSlip = rearAngle;
+
+    const slopeX = driveHeight(this.x + 0.6, this.z) - driveHeight(this.x - 0.6, this.z);
+    const slopeZ = driveHeight(this.x, this.z + 0.6) - driveHeight(this.x, this.z - 0.6);
+    const uphill = clamp(((slopeX * sin + slopeZ * cos) / 1.2) * MASS * GRAVITY * 0.55, -1500, 1500);
+
+    const resist = drag * MASS * forward + 0.42 * forward * speed;
+    let forceForward = rearLong + frontSide * -Math.sin(this.steer) * direction - resist - uphill;
+    const forceSide = frontSide * Math.cos(this.steer) + rearSide - drag * MASS * side * 0.8;
+    const stop = Math.sign(forward) * Math.min(brakeForce, (Math.abs(forward) * MASS) / dt);
+    forceForward -= stop;
+    const torque = frontSide * Math.cos(this.steer) * FRONT_AXLE - rearSide * REAR_AXLE;
+    const acceleration = forceForward / MASS;
+    const sideAcceleration = forceSide / MASS;
+
+    forward += (acceleration + side * this.yawRate) * dt;
+    side += (sideAcceleration - forward * this.yawRate) * dt;
+    this.yawRate += (torque / INERTIA) * dt;
+    this.yawRate *= Math.exp(-(1.5 + drag * 1.5) * dt);
+
+    const crawl = 1 - smoothstep(0.5, 3.0, Math.abs(forward));
+    if (crawl > 0) {
+      const rolling = (forward * Math.tan(this.steer)) / (FRONT_AXLE + REAR_AXLE);
+      this.yawRate = lerp(this.yawRate, rolling, crawl * (1 - Math.exp(-14 * dt)));
+      side *= 1 - crawl * (1 - Math.exp(-10 * dt));
+    }
+    if (!wantsForward && !wantsReverse && Math.abs(forward) < 0.35) forward *= Math.exp(-6 * dt);
+
+    this.yaw = wrapAngle(this.yaw + this.yawRate * dt);
+    const s2 = Math.sin(this.yaw);
+    const c2 = Math.cos(this.yaw);
+    this.vx = forward * s2 + side * c2;
+    this.vz = forward * c2 - side * s2;
+    this.x = clamp(this.x + this.vx * dt, -WORLD_HALF + 12, WORLD_HALF - 12);
+    this.z = clamp(this.z + this.vz * dt, -WORLD_HALF + 12, WORLD_HALF - 12);
+    this.collide(dt);
+    this.speed = forward;
+    this.lateral = side;
+    this.wheelSpeed = forward + Math.sign(drive) * this.wheelSpin * 5;
+    this.stuckTime = input.throttle > 0.5 && Math.abs(forward) < 0.3 ? this.stuckTime + dt : 0;
+
+    this.settle(1 - Math.exp(-22 * dt));
+    this.sway(acceleration, sideAcceleration, dt);
+    const roll = (this.wheelSpeed / WHEEL_RADIUS) * dt;
+    const free = (forward / WHEEL_RADIUS) * dt;
+    this.spin = this.spin.map((angle, i) => angle + (WHEELS[i].front ? free : input.handbrake && speed > 0.4 ? 0 : roll));
+  }
+
+  collide(dt) {
+    this.brush = null;
+    const sin = Math.sin(this.yaw);
+    const cos = Math.cos(this.yaw);
+    for (const part of HULL) {
+      const px = this.x + sin * part.z;
+      const pz = this.z + cos * part.z;
+      for (const o of this.grid.near(px, pz)) {
+        const hit = contact(o, px, pz, part.r);
+        if (!hit) continue;
+        if (o.kind === 'brush') {
+          this.brush = o;
+          continue;
+        }
+        this.x += hit.nx * hit.depth;
+        this.z += hit.nz * hit.depth;
+        const rx = sin * part.z;
+        const rz = cos * part.z;
+        const contactVx = this.vx + this.yawRate * rz;
+        const contactVz = this.vz - this.yawRate * rx;
+        const closing = contactVx * hit.nx + contactVz * hit.nz;
+        if (closing >= 0) continue;
+        const arm = rz * hit.nx - rx * hit.nz;
+        const effective = 1 / (1 / MASS + (arm * arm) / INERTIA);
+        const bounce = o.kind === 'fence' || o.kind === 'soft' ? 0.05 : 0.22;
+        const impulse = -(1 + bounce) * closing * effective;
+        this.vx += (impulse * hit.nx) / MASS;
+        this.vz += (impulse * hit.nz) / MASS;
+        this.yawRate += (impulse * arm) / INERTIA;
+        this.impact = Math.max(this.impact, -closing);
+      }
+    }
+    if (!this.brush) return;
+    const slowing = Math.exp(-BRUSH_DRAG * dt);
+    this.vx *= slowing;
+    this.vz *= slowing;
+  }
+
+  settle(rate) {
+    const sin = Math.sin(this.yaw);
+    const cos = Math.cos(this.yaw);
+    const heights = WHEELS.map((w) => driveHeight(this.x + cos * w.x + sin * w.z, this.z - sin * w.x + cos * w.z) - 0.015);
+    const front = (heights[0] + heights[1]) / 2;
+    const rear = (heights[2] + heights[3]) / 2;
+    const left = (heights[0] + heights[2]) / 2;
+    const right = (heights[1] + heights[3]) / 2;
+    const base = (front + rear) / 2;
+    const forwardAxis = new THREE.Vector3(sin * 2.29, front - rear, cos * 2.29).normalize();
+    const leftAxis = new THREE.Vector3(cos * 1.31, left - right, -sin * 1.31).normalize();
+    const up = forwardAxis.clone().cross(leftAxis).normalize();
+    this.up.lerp(up, rate).normalize();
+    const flatForward = new THREE.Vector3(sin, 0, cos);
+    const z = flatForward.addScaledVector(this.up, -flatForward.dot(this.up)).normalize();
+    const x = this.up.clone().cross(z).normalize();
+    this.orientation.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, this.up, z));
+    this.y = rate >= 1 ? base : lerp(this.y, base, rate);
+    WHEELS.forEach((w, i) => {
+      const plane = this.y + (x.y * w.x + z.y * w.z);
+      const offset = clamp(heights[i] - plane, -0.07, 0.07);
+      this.suspension[i] = rate >= 1 ? offset : lerp(this.suspension[i], offset, rate);
+    });
+  }
+
+  sway(acceleration, sideAcceleration, dt) {
+    const stiffness = 95;
+    const damping = 11;
+    const pitchTarget = clamp(-acceleration * 0.0085, -0.045, 0.045);
+    const rollTarget = clamp(sideAcceleration * 0.0125, -0.06, 0.06);
+    this.pitchRate += ((pitchTarget - this.bodyPitch) * stiffness - this.pitchRate * damping) * dt;
+    this.rollRate += ((rollTarget - this.bodyRoll) * stiffness - this.rollRate * damping) * dt;
+    this.bodyPitch += this.pitchRate * dt;
+    this.bodyRoll += this.rollRate * dt;
+    const jolt = this.offroad * Math.sin(this.x * 5.1) * Math.sin(this.z * 4.7) * Math.min(1, Math.abs(this.speed) / 5) * 0.03;
+    this.heaveRate += ((jolt - this.bodyHeave) * 140 - this.heaveRate * 10) * dt;
+    this.bodyHeave += this.heaveRate * dt;
+  }
+
+  wheelWorld(i) {
+    const sin = Math.sin(this.yaw);
+    const cos = Math.cos(this.yaw);
+    const w = WHEELS[i];
+    return { x: this.x + cos * w.x + sin * w.z, z: this.z - sin * w.x + cos * w.z };
+  }
+
+  onWideRoad() {
+    return roadHalfWidthAt(this.x, this.z) > 2.5;
+  }
+}
+
+export function blendStates(a, b, t) {
+  return {
+    x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t), z: lerp(a.z, b.z, t),
+    orientation: a.orientation.clone().slerp(b.orientation, t),
+    bodyPitch: lerp(a.bodyPitch, b.bodyPitch, t), bodyRoll: lerp(a.bodyRoll, b.bodyRoll, t), bodyHeave: lerp(a.bodyHeave, b.bodyHeave, t), steer: lerp(a.steer, b.steer, t),
+    suspension: a.suspension.map((v, i) => lerp(v, b.suspension[i], t)), spin: a.spin.map((v, i) => lerp(v, b.spin[i], t)),
+  };
+}

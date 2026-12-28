@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Härmaküla</title>
+<meta name="claude:search" content="A small 3D driving game set in a fictional snowy Estonian village at night. You drive a little red car over packed snow and deliver gingerbread to neighbours, whose yard spruces light up as you go. Dark winter landscape with street lamps, wooden farmhouses, a church, a frozen lake and spruce forest. Also: winter driving game, cosy Three.js game.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="css/game.css">
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js" } }</script>
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="Härmaküla, a winter driving game"></canvas>
+
+<div id="hud">
+  <section id="dest">
+    <svg id="dest-arrow" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4 33 34 20 27 7 34Z"/></svg>
+    <div><b id="dest-name"></b><span id="dest-info"></span></div>
+  </section>
+  <section id="gauge"><b id="speed">0</b><span>km/h</span></section>
+  <section id="chart">
+    <canvas id="map" width="460" height="460" aria-label="Village map"></canvas>
+    <p id="count"></p>
+  </section>
+  <nav id="tools">
+    <button id="again" type="button">New round</button>
+    <button id="camera" type="button">Camera</button>
+    <button id="rescue" type="button">Back to road</button>
+    <button id="sound" type="button">Sound on</button>
+  </nav>
+  <div id="flag"></div>
+  <div id="touch">
+    <div><button id="t-left" type="button" aria-label="Steer left">◀</button><button id="t-right" type="button" aria-label="Steer right">▶</button></div>
+    <div><button id="t-stop" type="button">Brake</button><button id="t-go" type="button">Go</button></div>
+  </div>
+</div>
+
+<div id="say" role="status"><p id="say-et" lang="et"></p><p id="say-en"></p></div>
+
+<main id="title">
+  <h1>Härmaküla</h1>
+  <p>A quiet night, fresh snow, and a roof rack full of gingerbread for the neighbours.</p>
+  <button id="start" type="button">Start driving</button>
+  <dl>
+    <div><dt>Drive</dt><dd>W A S D or arrows</dd></div>
+    <div><dt>Handbrake</dt><dd>Space</dd></div>
+    <div><dt>Look around</dt><dd>Q, E</dd></div>
+    <div><dt>High beam</dt><dd>L</dd></div>
+    <div><dt>Camera</dt><dd>C</dd></div>
+    <div><dt>Back to road</dt><dd>R</dd></div>
+  </dl>
+  <label>Graphics <select id="quality"><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></label>
+</main>
+
+<div id="end" role="dialog" aria-labelledby="end-title">
+  <h2 id="end-title">Kõik majad käidud</h2>
+  <p>Every house has its gingerbread, and every yard spruce is lit. It took you <b id="end-time"></b>. <span id="end-best"></span></p>
+  <div>
+    <button id="end-again" type="button">New round</button>
+    <button id="end-close" type="button">Keep driving</button>
+  </div>
+</div>
+
+<div id="loading"><p id="load-text">Opening the garage</p><div><i id="bar"></i></div></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

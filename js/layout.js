@@ -1,0 +1,394 @@
+import { clamp, lerp, smoothstep, valueNoise, fbm, makeRandom } from './util.js';
+
+export const WORLD_HALF = 320;
+export const FIELD_CELL = 0.5;
+export const FIELD_SIZE = (WORLD_HALF * 2) / FIELD_CELL;
+const FIELD_REACH = 15;
+
+export const LAKE = { x: 120, z: 44, rx: 54, rz: 43, level: 0.6 };
+export const RINK = { x: 149, z: 50, rx: 14, rz: 8.5, yaw: 0.5 };
+
+const MAIN_HALF_WIDTH = 2.9;
+const LANE_HALF_WIDTH = 2.1;
+const DRIVE_HALF_WIDTH = 1.45;
+
+const mainPoints = [
+  [70, 205], [20, 178], [-18, 130], [-30, 70], [-14, 10], [-26, -50], [-8, -105], [38, -150],
+  [100, -176], [165, -150], [212, -95], [222, -20], [206, 50], [214, 115], [185, 172], [130, 205],
+];
+
+function catmullRom(points, closed, spacing = 1) {
+  const dense = [];
+  const count = points.length;
+  const at = (i) => (closed ? points[(i + count) % count] : points[clamp(i, 0, count - 1)]);
+  const segments = closed ? count : count - 1;
+  for (let i = 0; i < segments; i++) {
+    const [p0, p1, p2, p3] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+    for (let k = 0; k < 64; k++) {
+      const t = k / 64;
+      const blend = (a) =>
+        0.5 * (2 * p1[a] + (p2[a] - p0[a]) * t + (2 * p0[a] - 5 * p1[a] + 4 * p2[a] - p3[a]) * t * t +
+          (3 * p1[a] - p0[a] - 3 * p2[a] + p3[a]) * t * t * t);
+      dense.push([blend(0), blend(1)]);
+    }
+  }
+  dense.push(closed ? dense[0] : points[count - 1]);
+
+  const samples = [];
+  let carried = 0;
+  for (let i = 0; i < dense.length - 1; i++) {
+    const [ax, az] = dense[i];
+    const [bx, bz] = dense[i + 1];
+    const length = Math.hypot(bx - ax, bz - az);
+    while (carried < length) {
+      const t = carried / length;
+      samples.push({ x: lerp(ax, bx, t), z: lerp(az, bz, t) });
+      carried += spacing;
+    }
+    carried -= length;
+  }
+  if (!closed) samples.push({ x: points[count - 1][0], z: points[count - 1][1] });
+  return samples;
+}
+
+function makeRoad(kind, points, halfWidth, closed = false) {
+  return { kind, halfWidth, closed, samples: catmullRom(points, closed) };
+}
+
+export const roads = [makeRoad('main', mainPoints, MAIN_HALF_WIDTH, true)];
+const mainRoad = roads[0];
+
+export function nearestOnRoad(road, x, z) {
+  let best = { distance: Infinity, index: 0 };
+  road.samples.forEach((s, index) => {
+    const distance = Math.hypot(s.x - x, s.z - z);
+    if (distance < best.distance) best = { distance, index };
+  });
+  const samples = road.samples;
+  const next = samples[road.closed ? (best.index + 1) % samples.length : Math.min(best.index + 1, samples.length - 1)];
+  const previous = samples[road.closed ? (best.index - 1 + samples.length) % samples.length : Math.max(best.index - 1, 0)];
+  const length = Math.hypot(next.x - previous.x, next.z - previous.z) || 1;
+  const here = samples[best.index];
+  return { ...best, road, x: here.x, z: here.z, tx: (next.x - previous.x) / length, tz: (next.z - previous.z) / length };
+}
+
+function snapToMain([x, z]) {
+  const hit = nearestOnRoad(mainRoad, x, z);
+  return [hit.x, hit.z];
+}
+
+roads.push(
+  makeRoad('lane', [snapToMain([-30, 66]), [-72, 62], [-122, 34], [-148, -22], [-124, -72], [-72, -92], snapToMain([-12, -92])], LANE_HALF_WIDTH),
+  makeRoad('lane', [snapToMain([-14, 8]), [12, 14], [38, 27], [56, 32]], LANE_HALF_WIDTH),
+  makeRoad('lane', [snapToMain([206, 50]), [192, 53], [181, 47]], LANE_HALF_WIDTH),
+);
+
+export const houses = [
+  { id: 'kuuse', name: 'Kuuse talu', person: 'Leida', x: -39, z: 140, type: 'farm', wall: 'boardV', tint: 0xb98a3a, length: 17, deliver: false },
+  { id: 'kase', name: 'Kase talu', person: 'Aino', x: -46, z: 100, type: 'cottage', wall: 'boardH', tint: 0x8c2f24, length: 10, deliver: true },
+  { id: 'tamme', name: 'Tamme talu', person: 'Jaan', x: -43, z: 38, type: 'farm', wall: 'log', tint: 0x6b5138, length: 16 },
+  { id: 'kauplus', name: 'Kauplus', person: '', x: -36, z: 7, type: 'shop', wall: 'plaster', tint: 0xc9b891, length: 15 },
+  { id: 'saare', name: 'Saare talu', person: 'Helgi', x: -39, z: -30, type: 'cottage', wall: 'boardV', tint: 0x4f6b50, length: 11 },
+  { id: 'nurme', name: 'Nurme talu', person: 'Kalju', x: -45, z: -64, type: 'farm', wall: 'boardH', tint: 0x7b4a2a, length: 15 },
+  { id: 'mae', name: 'Mäe talu', person: 'Evi', x: 4, z: 124, type: 'cottage', wall: 'boardH', tint: 0x6f8590, length: 10.5 },
+  { id: 'poldu', name: 'Põllu talu', person: 'Ants', x: -7, z: 88, type: 'farm', wall: 'boardV', tint: 0xa8794a, length: 15 },
+  { id: 'kuur', name: 'Kuur', person: '', x: 0, z: 50, type: 'barn', wall: 'log', tint: 0x7a6a58, length: 13 },
+  { id: 'korterid', name: 'Kortermaja', person: 'Maie', x: 6, z: -44, type: 'flats', wall: 'brick', tint: 0xcfc8b8, length: 24 },
+  { id: 'oja', name: 'Oja talu', person: 'Tiiu', x: 5, z: -84, type: 'cottage', wall: 'boardV', tint: 0xb79a4c, length: 11, deliver: true },
+  { id: 'kirik', name: 'Härma kirik', person: '', x: -4, z: -161, type: 'church', wall: 'plaster', tint: 0xdedace, length: 20 },
+  { id: 'metsa', name: 'Metsa talu', person: 'Uno', x: 152, z: -124, type: 'farm', wall: 'log', tint: 0x584331, length: 14, deliver: true },
+  { id: 'ranna', name: 'Ranna saun', person: 'Kaja', x: 181, z: 65, type: 'sauna', wall: 'log', tint: 0x7d5a3a, length: 8.5, deliver: true },
+  { id: 'lounatalu', name: 'Lõuna talu', person: 'Rein', x: 97, z: 187, type: 'farm', wall: 'boardH', tint: 0x9b3a28, length: 17, deliver: true },
+  { id: 'jarve', name: 'Järve talu', person: 'Mall', x: 45, z: 14, type: 'cottage', wall: 'boardV', tint: 0x5e7f86, length: 10, deliver: true },
+  { id: 'pihla', name: 'Pihla talu', person: 'Sirje', x: -82, z: 78, type: 'cottage', wall: 'boardV', tint: 0xa55a34, length: 11 },
+  { id: 'lepa', name: 'Lepa talu', person: 'Heino', x: -108, z: 12, type: 'farm', wall: 'boardH', tint: 0x8a6a35, length: 16, deliver: true },
+  { id: 'soo', name: 'Soo talu', person: 'Urmas', x: -167, z: -16, type: 'farm', wall: 'log', tint: 0x66503c, length: 15 },
+  { id: 'kivi', name: 'Kivi talu', person: 'Linda', x: -126, z: -96, type: 'cottage', wall: 'boardH', tint: 0x7f8f6a, length: 11, deliver: true },
+  { id: 'ait', name: 'Ait', person: '', x: -139, z: 42, type: 'barn', wall: 'boardV', tint: 0x6d3b2b, length: 14 },
+  { id: 'vana', name: 'Vana talu', person: 'Õie', x: -78, z: -110, type: 'farm', wall: 'boardV', tint: 0x5a463a, length: 15 },
+];
+
+export function nearestRoad(x, z, kinds = ['main', 'lane']) {
+  return roads
+    .filter((road) => kinds.includes(road.kind))
+    .map((road) => nearestOnRoad(road, x, z))
+    .reduce((best, hit) => (hit.distance - hit.road.halfWidth < best.distance - best.road.halfWidth ? hit : best));
+}
+
+const depthByType = { farm: 8, cottage: 7.4, shop: 9, barn: 8, flats: 10.5, church: 9, sauna: 5.5 };
+
+for (const house of houses) {
+  const hit = nearestRoad(house.x, house.z);
+  house.depth = depthByType[house.type];
+  house.yaw = Math.atan2(hit.x - house.x, hit.z - house.z);
+  if (house.type === 'church') house.yaw += 0.35;
+  house.right = { x: Math.cos(house.yaw), z: -Math.sin(house.yaw) };
+  house.front = { x: Math.sin(house.yaw), z: Math.cos(house.yaw) };
+  const side = house.driveSide ?? (Math.sin(house.x * 3.1 + house.z) > 0 ? 1 : -1);
+  house.driveSide = side;
+  const offset = side * (house.length / 2 + 3.4);
+  house.yard = { x: house.x + house.right.x * offset, z: house.z + house.right.z * offset };
+  const gate = nearestRoad(house.yard.x, house.yard.z);
+  house.gate = { x: gate.x, z: gate.z, tx: gate.tx, tz: gate.tz, road: gate.road, distance: gate.distance };
+  if (house.type !== 'flats' && house.type !== 'church') {
+    roads.push(makeRoad('drive', [[gate.x, gate.z], [lerp(gate.x, house.yard.x, 0.5), lerp(gate.z, house.yard.z, 0.5)], [house.yard.x, house.yard.z]], DRIVE_HALF_WIDTH));
+  }
+}
+
+export const deliveries = houses.filter((house) => house.deliver);
+
+export function lakeDistance(x, z) {
+  const dx = x - LAKE.x;
+  const dz = z - LAKE.z;
+  const angle = Math.atan2(dz, dx);
+  const wobble = 1 + 0.09 * Math.sin(angle * 3 + 0.6) + 0.06 * Math.sin(angle * 5 + 2.1);
+  const r = Math.hypot(dx / LAKE.rx, dz / LAKE.rz) / wobble;
+  return (r - 1) * 46;
+}
+
+export function rinkDistance(x, z) {
+  const dx = x - RINK.x;
+  const dz = z - RINK.z;
+  const c = Math.cos(RINK.yaw);
+  const s = Math.sin(RINK.yaw);
+  const px = Math.abs(dx * c + dz * s) / RINK.rx;
+  const pz = Math.abs(-dx * s + dz * c) / RINK.rz;
+  return (Math.pow(px ** 4 + pz ** 4, 0.25) - 1) * RINK.rz;
+}
+
+function hills(x, z) {
+  const church = 5.5 * Math.exp(-(((x + 4) / 62) ** 2 + ((z + 158) / 48) ** 2));
+  const rolling = 5.2 * fbm(x / 170 + 3.1, z / 170 - 1.7, 3) + 1.4 * fbm(x / 47, z / 47, 2);
+  const natural = 3.6 + rolling + church + 2.5 * smoothstep(150, 320, Math.hypot(x, z));
+  const shore = lakeDistance(x, z);
+  const bowl = lerp(LAKE.level, LAKE.level + 1.1, smoothstep(0, 5, shore));
+  return lerp(bowl, natural, smoothstep(1, 46, shore));
+}
+
+const pads = [];
+
+function groundWithPads(x, z) {
+  let y = hills(x, z);
+  for (const pad of pads) {
+    const d = Math.hypot(x - pad.x, z - pad.z);
+    if (d < pad.outer) y = lerp(pad.y, y, smoothstep(pad.inner, pad.outer, d));
+  }
+  return y;
+}
+
+for (const house of houses) {
+  const radius = Math.hypot(house.length, house.depth) / 2;
+  pads.push({ x: house.x, z: house.z, y: hills(house.x, house.z), inner: radius + 1, outer: radius + 13 });
+}
+
+function smoothProfile(heights, closed, radius) {
+  const n = heights.length;
+  return heights.map((_, i) => {
+    let sum = 0;
+    let weight = 0;
+    for (let k = -radius; k <= radius; k++) {
+      const j = closed ? (i + k + n) % n : clamp(i + k, 0, n - 1);
+      const w = 1 + Math.cos((Math.PI * k) / (radius + 1));
+      sum += heights[j] * w;
+      weight += w;
+    }
+    return sum / weight;
+  });
+}
+
+for (const road of roads) {
+  const raw = road.samples.map((s) => groundWithPads(s.x, s.z));
+  const smooth = smoothProfile(raw, road.closed, road.kind === 'drive' ? 4 : 22);
+  road.samples.forEach((s, i) => { s.y = smooth[i]; });
+}
+
+function pinEnd(road, fromStart, y, blend) {
+  const samples = fromStart ? road.samples : [...road.samples].reverse();
+  const delta = y - samples[0].y;
+  samples.forEach((s, i) => { s.y += delta * (1 - smoothstep(0, blend, i)); });
+}
+
+const heightOnMain = (s) => mainRoad.samples[nearestOnRoad(mainRoad, s.x, s.z).index].y;
+for (const road of roads.filter((r) => r.kind === 'lane')) {
+  pinEnd(road, true, heightOnMain(road.samples[0]), 26);
+  const last = road.samples[road.samples.length - 1];
+  if (nearestOnRoad(mainRoad, last.x, last.z).distance < 1.5) pinEnd(road, false, heightOnMain(last), 26);
+}
+for (const house of houses) {
+  const drive = roads.find((r) => r.kind === 'drive' && Math.hypot(r.samples[0].x - house.gate.x, r.samples[0].z - house.gate.z) < 0.01);
+  if (!drive) continue;
+  const parent = nearestOnRoad(house.gate.road, house.gate.x, house.gate.z);
+  pinEnd(drive, true, house.gate.road.samples[parent.index].y, drive.samples.length);
+}
+
+const cellCount = FIELD_SIZE * FIELD_SIZE;
+const edgeField = new Float32Array(cellCount).fill(FIELD_REACH);
+const lateralField = new Float32Array(cellCount).fill(FIELD_REACH);
+const heightSum = new Float32Array(cellCount);
+const heightWeight = new Float32Array(cellCount);
+const widthField = new Float32Array(cellCount).fill(2);
+const ownerField = new Int16Array(cellCount).fill(-1);
+const rivalField = new Float32Array(cellCount).fill(FIELD_REACH);
+
+function rasterizeRoad(road, roadIndex) {
+  const edge = new Map();
+  const samples = road.samples;
+  const last = road.closed ? samples.length : samples.length - 1;
+  const step = 2;
+  for (let i = 0; i < last; i += step) {
+    const a = samples[i];
+    const b = samples[road.closed ? (i + step) % samples.length : Math.min(i + step, samples.length - 1)];
+    const abx = b.x - a.x;
+    const abz = b.z - a.z;
+    const lengthSquared = abx * abx + abz * abz || 1;
+    const reach = FIELD_REACH;
+    const x0 = Math.max(0, Math.floor((Math.min(a.x, b.x) - reach + WORLD_HALF) / FIELD_CELL));
+    const x1 = Math.min(FIELD_SIZE - 1, Math.ceil((Math.max(a.x, b.x) + reach + WORLD_HALF) / FIELD_CELL));
+    const z0 = Math.max(0, Math.floor((Math.min(a.z, b.z) - reach + WORLD_HALF) / FIELD_CELL));
+    const z1 = Math.min(FIELD_SIZE - 1, Math.ceil((Math.max(a.z, b.z) + reach + WORLD_HALF) / FIELD_CELL));
+    for (let iz = z0; iz <= z1; iz++) {
+      const z = (iz + 0.5) * FIELD_CELL - WORLD_HALF;
+      for (let ix = x0; ix <= x1; ix++) {
+        const x = (ix + 0.5) * FIELD_CELL - WORLD_HALF;
+        const t = clamp(((x - a.x) * abx + (z - a.z) * abz) / lengthSquared, 0, 1);
+        const distance = Math.hypot(x - a.x - abx * t, z - a.z - abz * t);
+        if (distance >= reach) continue;
+        const cell = iz * FIELD_SIZE + ix;
+        const known = edge.get(cell);
+        if (known === undefined || distance < known.d) edge.set(cell, { d: distance, y: lerp(a.y, b.y, t) });
+      }
+    }
+  }
+  for (const [cell, { d, y }] of edge) {
+    const e = d - road.halfWidth;
+    const weight = 1 / (Math.max(e, 0) + 0.25) ** 3;
+    heightSum[cell] += y * weight;
+    heightWeight[cell] += weight;
+    if (e < edgeField[cell]) {
+      rivalField[cell] = edgeField[cell];
+      edgeField[cell] = e;
+      lateralField[cell] = d;
+      widthField[cell] = road.halfWidth;
+      ownerField[cell] = roadIndex;
+    } else if (e < rivalField[cell]) {
+      rivalField[cell] = e;
+    }
+  }
+}
+roads.forEach(rasterizeRoad);
+
+const ruts = new Float32Array(cellCount);
+for (let i = 0; i < cellCount; i++) ruts[i] = smoothstep(0.2, 3.5, rivalField[i]);
+roads.forEach((road, roadIndex) => {
+  if (road.kind !== 'drive') return;
+  const end = road.samples[road.samples.length - 1];
+  const cx = Math.floor((end.x + WORLD_HALF) / FIELD_CELL);
+  const cz = Math.floor((end.z + WORLD_HALF) / FIELD_CELL);
+  const reach = Math.ceil(6 / FIELD_CELL);
+  for (let iz = cz - reach; iz <= cz + reach; iz++) {
+    for (let ix = cx - reach; ix <= cx + reach; ix++) {
+      const cell = iz * FIELD_SIZE + ix;
+      if (ownerField[cell] === roadIndex) ruts[cell] *= smoothstep(1.5, 5.5, Math.hypot(ix - cx, iz - cz) * FIELD_CELL);
+    }
+  }
+});
+
+function bilinear(field, x, z) {
+  const fx = clamp((x + WORLD_HALF) / FIELD_CELL - 0.5, 0, FIELD_SIZE - 1.001);
+  const fz = clamp((z + WORLD_HALF) / FIELD_CELL - 0.5, 0, FIELD_SIZE - 1.001);
+  const ix = Math.floor(fx);
+  const iz = Math.floor(fz);
+  const tx = fx - ix;
+  const tz = fz - iz;
+  const i = iz * FIELD_SIZE + ix;
+  return lerp(lerp(field[i], field[i + 1], tx), lerp(field[i + FIELD_SIZE], field[i + FIELD_SIZE + 1], tx), tz);
+}
+
+const roadHeight = new Float32Array(cellCount);
+for (let i = 0; i < cellCount; i++) roadHeight[i] = heightWeight[i] > 0 ? heightSum[i] / heightWeight[i] : NaN;
+
+export const roadEdge = (x, z) => bilinear(edgeField, x, z);
+export const roadHalfWidthAt = (x, z) => bilinear(widthField, x, z);
+
+const RUT_CENTRES = [0.74, 2.16];
+function rutDepth(lateral, halfWidth) {
+  let depth = Math.exp(-(((lateral - RUT_CENTRES[0]) / 0.2) ** 2));
+  if (halfWidth > 2.5) depth += 0.7 * Math.exp(-(((lateral - RUT_CENTRES[1]) / 0.22) ** 2));
+  return depth;
+}
+
+export function groundHeight(x, z) {
+  const e = roadEdge(x, z);
+  let y = groundWithPads(x, z);
+  const lake = lakeDistance(x, z);
+  const openGround = smoothstep(0.3, 2.2, e);
+  if (lake > 0) y += openGround * (0.16 + 0.12 * valueNoise(x / 3.1, z / 3.1) + 0.05 * valueNoise(x / 0.9, z / 0.9)) * smoothstep(0, 3, lake);
+  if (e < FIELD_REACH - 1) {
+    const profile = bilinear(roadHeight, x, z);
+    if (Number.isFinite(profile)) {
+      const halfWidth = roadHalfWidthAt(x, z);
+      const major = smoothstep(1.6, 2.6, halfWidth);
+      y = lerp(profile, y, smoothstep(0.2, 11, e));
+      const lumps = 0.72 + 0.3 * valueNoise(x / 1.7, z / 1.7) + 0.2 * valueNoise(x / 0.55, z / 0.55);
+      const height = lerp(0.2, 0.5, major) * lumps * smoothstep(0.0, 1.6, bilinear(rivalField, x, z));
+      const inner = smoothstep(-0.25, 0.55, e);
+      const outer = 1 - smoothstep(0.8, 3.0, e);
+      y += height * inner * outer;
+      const strength = bilinear(ruts, x, z) * (1 - smoothstep(-0.5, 0.1, e));
+      y -= 0.035 * strength * rutDepth(bilinear(lateralField, x, z), halfWidth);
+      y += 0.016 * valueNoise(x / 0.45, z / 0.45) * (1 - openGround);
+    }
+  }
+  if (lake < 1.5 && e > 0) y = lerp(LAKE.level + 0.05 * valueNoise(x / 4, z / 4) - 0.28 * (1 - smoothstep(0.1, 0.9, rinkDistance(x, z))), y, smoothstep(-0.6, 1.5, lake));
+  if (lake < 1.5) y += 0.3 * Math.exp(-(((rinkDistance(x, z) - 0.9) / 0.55) ** 2)) * (0.7 + 0.4 * valueNoise(x / 0.8, z / 0.8));
+  return y;
+}
+
+export const ICE_LEVEL = LAKE.level - 0.05;
+
+export function driveHeight(x, z) {
+  const ground = groundHeight(x, z);
+  return rinkDistance(x, z) < 1 ? Math.max(ground, ICE_LEVEL) : ground;
+}
+
+export function packRoadField() {
+  const packed = new Float32Array(cellCount * 4);
+  for (let i = 0; i < cellCount; i++) {
+    packed[i * 4] = edgeField[i];
+    packed[i * 4 + 1] = lateralField[i];
+    packed[i * 4 + 2] = ruts[i];
+    packed[i * 4 + 3] = widthField[i];
+  }
+  return packed;
+}
+
+const openAreas = [
+  { x: -62, z: 5, rx: 118, rz: 172 },
+  { x: 100, z: 60, rx: 112, rz: 92 },
+  { x: 105, z: 232, rx: 128, rz: 72 },
+  { x: -4, z: -158, rx: 36, rz: 36 },
+];
+
+export function forestDensity(x, z) {
+  let open = 0;
+  for (const area of openAreas) {
+    const r = Math.hypot((x - area.x) / area.rx, (z - area.z) / area.rz) + 0.13 * valueNoise(x / 26, z / 26);
+    open = Math.max(open, 1 - smoothstep(0.92, 1.06, r));
+  }
+  return 1 - open;
+}
+
+export const obstacles = [];
+
+export function isClearOfHouses(x, z, margin) {
+  for (const house of houses) {
+    const dx = x - house.x;
+    const dz = z - house.z;
+    const along = Math.abs(dx * house.right.x + dz * house.right.z);
+    const across = Math.abs(dx * house.front.x + dz * house.front.z);
+    if (along < house.length / 2 + margin && across < house.depth / 2 + margin) return false;
+  }
+  return true;
+}
+
+export const layoutRandom = makeRandom(7321);
