@@ -8,7 +8,6 @@ const LIGHTS_REST = [90, 170];
 const LIGHTS_STAY = [38, 60];
 const RISE = 9;
 const FADE = 13;
-const SNOW_GLOW = new THREE.Color(0.002, 0.030, 0.013);
 const FIRST_STAR_AFTER = [20, 45];
 const STAR_REST = [45, 110];
 const FIREBALL_CHANCE = 0.2;
@@ -16,7 +15,6 @@ const TAIL = 0.6;
 const LOWEST_STAR = 0.13;
 const WISH = ['Langev täht! Soovi midagi, aga ära ütle kellelegi.', "A falling star! Make a wish, but don't tell anyone."];
 const LIGHTS = ['Virmalised!', 'The northern lights! Even Muri has gone quiet.'];
-const DARK_SNOW_SKY = shared.uSkyUp.value.clone();
 
 export const SKY_SURPRISES = 2;
 
@@ -45,8 +43,13 @@ export class NightSky {
     this.starIn = delay;
   }
 
+  get isHidden() {
+    return shared.uOvercast.value > 0.3 || shared.uDawn.value > 0.2;
+  }
+
   updateLights(dt, camera) {
     if (!this.lights) {
+      if (this.isHidden) return;
       this.lightsIn -= dt;
       if (this.lightsIn <= 0) this.lights = { clock: 0, stay: between(LIGHTS_STAY), strength: lerp(0.75, 1.15, Math.random()) };
       return;
@@ -55,9 +58,8 @@ export class NightSky {
     lights.clock += dt;
     const level = lights.strength * smoothstep(0, RISE, lights.clock) * (1 - smoothstep(RISE + lights.stay, RISE + lights.stay + FADE, lights.clock));
     skyEvents.uAurora.value = level;
-    shared.uSkyUp.value.copy(DARK_SNOW_SKY).add(SNOW_GLOW.clone().multiplyScalar(level));
     const facingNorth = -camera.getWorldDirection(new THREE.Vector3()).z;
-    if (level > 0.5 && facingNorth > 0.5) this.pointOut('virmalised', LIGHTS);
+    if (level > 0.5 && facingNorth > 0.5 && !this.isHidden) this.pointOut('virmalised', LIGHTS);
     if (lights.clock < RISE + lights.stay + FADE) return;
     this.lights = null;
     this.lightsIn = between(LIGHTS_REST);
@@ -65,6 +67,7 @@ export class NightSky {
 
   updateStar(dt, camera) {
     if (!this.star) {
+      if (this.isHidden) return;
       this.starIn -= dt;
       if (this.starIn <= 0) this.star = this.launchStar(camera);
       return;

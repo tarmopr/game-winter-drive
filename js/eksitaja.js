@@ -262,7 +262,6 @@ export class Eksitaja {
     const isRising = Boolean(this.gust);
     this.haze = damp(this.haze, isRising ? WHITE_OUT * 1.15 : 0, isRising ? GUST.rise : GUST.fall, dt);
     if (!isRising && this.haze < 0.0004) this.haze = 0;
-    shared.uHaze.value = this.haze;
     if (!isRising) return;
     const { x, y, z, vx, vz } = this.car;
     for (let i = 0; i < 2; i++) this.puffs.emit({ x: x + (Math.random() - 0.5) * 9, y: y + Math.random() * 2.6, z: z + (Math.random() - 0.5) * 9 }, { x: vx * 0.6 + (Math.random() - 0.5) * 7, y: Math.random() * 1.5, z: vz * 0.6 + (Math.random() - 0.5) * 7 }, { size: 0.6, growth: 2.6, life: 0.8, alpha: 0.22, gravity: 0.5 });

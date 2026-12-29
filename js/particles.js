@@ -24,6 +24,7 @@ vec3 airLight(vec3 p, float phase) {
 
 export class Snowfall {
   constructor(scene, count) {
+    this.count = count;
     const random = makeRandom(66);
     const quad = new THREE.PlaneGeometry(1, 1);
     const geometry = new THREE.InstancedBufferGeometry();
@@ -32,12 +33,13 @@ export class Snowfall {
     const seeds = new Float32Array(count * 4);
     for (let i = 0; i < seeds.length; i++) seeds[i] = random();
     geometry.setAttribute('seed', new THREE.InstancedBufferAttribute(seeds, 4));
-    geometry.instanceCount = count;
-    this.uniforms = { ...shared, uShift: { value: new THREE.Vector3() }, uCameraMotion: { value: new THREE.Vector3() }, uViewport: { value: new THREE.Vector2(1, 1) } };
+    geometry.instanceCount = 0;
+    this.geometry = geometry;
+    this.uniforms = { ...shared, uShift: { value: new THREE.Vector3() }, uDrift: { value: new THREE.Vector3() }, uFlakes: { value: new THREE.Vector3(0, 1, count) }, uCameraMotion: { value: new THREE.Vector3() }, uViewport: { value: new THREE.Vector2(1, 1) } };
     const material = new THREE.ShaderMaterial({
       uniforms: this.uniforms, transparent: true, depthWrite: false, side: THREE.DoubleSide,
       vertexShader: /* glsl */ `
-        attribute vec4 seed; uniform vec3 uShift, uCameraMotion; uniform vec2 uViewport;
+        attribute vec4 seed; uniform vec3 uShift, uDrift, uFlakes, uCameraMotion; uniform vec2 uViewport;
         varying vec2 vQuad; varying vec3 vLight; varying float vAlpha;
         ${lightingPars}
         ${litPoint}
@@ -47,12 +49,12 @@ export class Snowfall {
           anchor += vec3(sin(uTime * (0.5 + seed.w) + seed.x * 40.0), 0.0, cos(uTime * (0.4 + seed.w * 0.8) + seed.z * 40.0)) * (0.12 + 0.25 * seed.w);
           anchor += uShift * vec3(1.0, 0.75 + 0.5 * seed.w, 1.0);
           vec3 p = mod(anchor - cameraPosition, box) - box * 0.5 + cameraPosition;
-          vec3 drift = vec3(0.35, -1.0 * (0.75 + 0.5 * seed.w), 0.16) - uCameraMotion;
+          vec3 drift = uDrift * vec3(1.0, 0.75 + 0.5 * seed.w, 1.0) - uCameraMotion;
           vec3 trail = p - drift * 0.011;
           vec4 a = projectionMatrix * viewMatrix * vec4(p, 1.0);
           vec4 b = projectionMatrix * viewMatrix * vec4(trail, 1.0);
           float distance = a.w;
-          float size = 0.013 + 0.022 * seed.w * seed.w;
+          float size = (0.013 + 0.022 * seed.w * seed.w) * uFlakes.y;
           float pixels = size * projectionMatrix[1][1] * uViewport.y * 0.5 / max(distance, 0.05);
           float drawn = max(pixels, 1.15);
           vec2 sa = a.xy / a.w * uViewport * 0.5;
@@ -64,9 +66,9 @@ export class Snowfall {
           a.xy += offset / (uViewport * 0.5) * a.w;
           gl_Position = distance < 0.35 || b.w < 0.05 ? vec4(2.0, 2.0, 2.0, 1.0) : a;
           vQuad = position.xy * 2.0;
-          vLight = airLight(p, 1.0);
+          vLight = airLight(p, 1.0) * (0.45 + 0.55 * uFlakes.y);
           float edge = 1.0 - smoothstep(12.0, 17.0, max(abs(p.x - cameraPosition.x), abs(p.z - cameraPosition.z)));
-          vAlpha = min(1.0, (pixels * pixels) / (drawn * drawn)) * (drawn / (drawn + reach * 0.75)) * edge * smoothstep(0.35, 1.6, distance) * 0.9;
+          vAlpha = min(1.0, (pixels * pixels) / (drawn * drawn)) * (drawn / (drawn + reach * 0.75)) * edge * smoothstep(0.35, 1.6, distance) * 0.9 * clamp((uFlakes.x - float(gl_InstanceID) / uFlakes.z) * 24.0, 0.0, 1.0);
         }`,
       fragmentShader: 'varying vec2 vQuad; varying vec3 vLight; varying float vAlpha; void main() { float a = smoothstep(1.0, 0.25, length(vQuad)) * vAlpha; if (a < 0.004) discard; gl_FragColor = vec4(vLight, a); }',
     });
@@ -77,10 +79,14 @@ export class Snowfall {
     scene.add(this.mesh);
   }
 
+  fall({ flakes, flakeSize, drift }) {
+    this.uniforms.uDrift.value.copy(drift);
+    this.uniforms.uFlakes.value.set(flakes * 1.05, flakeSize, this.count);
+    this.geometry.instanceCount = Math.min(this.count, Math.ceil(this.count * flakes * 1.05));
+  }
+
   update(dt, cameraVelocity) {
-    this.uniforms.uShift.value.x += 0.35 * dt;
-    this.uniforms.uShift.value.y -= 1.0 * dt;
-    this.uniforms.uShift.value.z += 0.16 * dt;
+    this.uniforms.uShift.value.addScaledVector(this.uniforms.uDrift.value, dt);
     this.uniforms.uCameraMotion.value.copy(cameraVelocity);
   }
 }

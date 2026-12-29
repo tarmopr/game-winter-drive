@@ -28,6 +28,7 @@ export const blend = (k, ...shapes) => (p) => shapes.map((shape) => shape(p)).re
 // A figure smaller than this share of half the picture's height is drawn with a ninth of its triangles.
 const SEEN_IN_DETAIL = 0.03;
 const COARSE_STEP = 3;
+const NOT_COMBED = v3(0, 0, 0);
 const scratch = new THREE.Vector3();
 
 function drawByApparentSize(mesh, detailed, coarse) {
@@ -50,11 +51,14 @@ export class Figure {
     this.normal = [];
     this.color = [];
     this.uv = [];
+    this.pile = [];
+    this.lie = [];
     this.index = [];
     this.coarseIndex = [];
   }
 
-  sculpt(centre, distance, colorAt, { across = 44, down = 30, reach = 0.4 } = {}) {
+  // A pile is the length of the fur, in metres; it lies towards comb.
+  sculpt(centre, distance, colorAt, { across = 44, down = 30, reach = 0.4, pile = 0, comb = NOT_COMBED } = {}) {
     const base = this.position.length / 3;
     const e = 6e-4;
     for (let j = 0; j <= down; j++) {
@@ -75,6 +79,9 @@ export class Figure {
         this.normal.push(n.x, n.y, n.z);
         this.color.push(...(typeof colorAt === 'function' ? colorAt(p) : colorAt));
         this.uv.push(0, 0);
+        const length = typeof pile === 'function' ? pile(p) : pile;
+        this.pile.push(length);
+        this.lie.push(...comb.clone().addScaledVector(n, -n.dot(comb)).multiplyScalar(length).toArray());
       }
     }
     for (let j = 0; j < down; j++) {
@@ -104,6 +111,8 @@ export class Figure {
     for (let i = 0; i < p.count; i++) {
       this.color.push(...(typeof colorAt === 'function' ? colorAt(v3(p.getX(i), p.getY(i), p.getZ(i))) : colorAt));
       this.uv.push(0, 0);
+      this.pile.push(0);
+      this.lie.push(0, 0, 0);
     }
     for (const i of g.index.array) {
       this.index.push(base + i);
@@ -118,8 +127,13 @@ export class Figure {
     geometry.setAttribute('normal', new THREE.Float32BufferAttribute(this.normal, 3));
     geometry.setAttribute('color', new THREE.Float32BufferAttribute(this.color, 3));
     geometry.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2));
+    if (this.pile.some(Boolean)) {
+      geometry.setAttribute('pile', new THREE.Float32BufferAttribute(this.pile, 1));
+      geometry.setAttribute('lie', new THREE.Float32BufferAttribute(this.lie, 3));
+    }
     geometry.setIndex([...this.index, ...this.coarseIndex]);
     const mesh = new THREE.Mesh(geometry, material);
+    mesh.detailedCount = this.index.length;
     drawByApparentSize(mesh, this.index.length, this.coarseIndex.length);
     return mesh;
   }

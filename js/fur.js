@@ -1,0 +1,106 @@
+import * as THREE from 'three';
+import { villageMaterial } from './lighting.js';
+
+const SHELLS = 22;
+const FULL_COAT_WITHIN = 11;
+const BARE_BEYOND = 30;
+
+// The nearer half of the coat is drawn in layers. Each strand ends at its own height and lies the way the coat is combed.
+const coatVisibility = /* glsl */ `
+float coatNearness(vec3 rootPoint) {
+  float distance = -(modelViewMatrix * vec4(rootPoint, 1.0)).z / projectionMatrix[1][1] * 1.96;
+  return 1.0 - smoothstep(${FULL_COAT_WITHIN.toFixed(1)}, ${BARE_BEYOND.toFixed(1)}, distance);
+}
+`;
+
+const strandsGlsl = /* glsl */ `
+varying vec3 vRoot; varying vec3 vLie; varying float vShell; varying float vPile; varying float vNearness;
+float strandGrain() { return fract(texelFetch(uBlueNoise, ivec2(gl_FragCoord.xy) & 63, 0).r); }
+vec3 strandHash(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.xxy + p.yxx) * p.zyx); }
+// Tufts are longer along the coat than across it.
+float tufts(vec3 p) {
+  vec3 along = vLie / max(length(vLie), 1e-5);
+  p -= along * dot(p, along) * 0.62;
+  return texture2D(uNoise, p.zy * 1.9 + p.x * 0.7).g * 0.5 + texture2D(uNoise, p.xz * 2.3 + p.y * 1.1).r * 0.5;
+}
+`;
+
+const undercoatColor = /* glsl */ `
+if (vPile > 0.0) {
+  diffuseColor.rgb *= mix(0.94 + 0.12 * tufts(vRoot * 2.0), 0.42, vNearness * smoothstep(0.0, 0.006, vPile));
+}
+`;
+
+const strandColor = /* glsl */ `
+float strandTone;
+{
+  if (vPile < 0.0006 || vNearness < 0.01) discard;
+  float fineness = mix(620.0, 210.0, smoothstep(0.006, 0.05, vPile));
+  vec3 q = vRoot * fineness;
+  vec3 cell = floor(q);
+  vec3 h = strandHash(cell);
+  float sharp = 1.0 - smoothstep(0.35, 1.1, length(fwidth(vRoot)) * fineness);
+  float aside = length(fract(q) - 0.5 - (h - 0.5) * 0.5);
+  float strand = mix(0.55, (0.45 + 0.75 * h.x) * smoothstep(0.80, 0.25, aside), sharp);
+  float tuft = tufts(vRoot * mix(7.0, 3.0, smoothstep(0.01, 0.05, vPile)));
+  float height = strand * mix(0.70, 1.30, smoothstep(0.32, 0.68, tuft));
+  float cover = clamp((height - vShell) / mix(0.85, 0.16, sharp) + 0.5, 0.0, 1.0);
+  cover = floor(cover * uCoverageSamples + strandGrain()) / uCoverageSamples;
+  if (cover < 0.02) discard;
+  diffuseColor.a = cover;
+  strandTone = mix(0.55, h.y, sharp);
+  diffuseColor.rgb *= mix(0.50, 1.28, smoothstep(0.0, 0.85, vShell)) * (0.78 + 0.44 * strandTone) * (0.92 + 0.16 * tuft);
+}
+`;
+
+const strandSurface = /* glsl */ `
+{
+  vec3 ruffle = vec3(tufts(vRoot * 5.0 + 0.31), tufts(vRoot * 5.0 + 0.67), tufts(vRoot * 5.0 + 0.13)) - 0.5;
+  normal = normalize(vNormal + mat3(viewMatrix) * ruffle * 1.1);
+}
+`;
+
+const strandPars = 'attribute float shell; attribute float pile; attribute vec3 lie; varying vec3 vRoot; varying vec3 vLie; varying float vShell; varying float vPile; varying float vNearness;';
+
+let materials;
+export function furMaterials() {
+  materials ??= {
+    undercoat: villageMaterial({ vertexColors: true, roughness: 0.96 }, {
+      wrap: 0.3, ambient: 1.25,
+      vertexPars: `attribute float pile; attribute vec3 lie; varying vec3 vRoot; varying vec3 vLie; varying float vShell; varying float vPile; varying float vNearness; ${coatVisibility}`,
+      vertexPosition: 'vRoot = position; vLie = lie; vShell = 0.0; vPile = pile; vNearness = coatNearness(position);',
+      fragmentPars: strandsGlsl, fragmentColor: undercoatColor,
+    }),
+    strands: Object.assign(villageMaterial({ vertexColors: true, roughness: 0.82 }, {
+      wrap: 0.42, headWrap: 0.36, ambient: 1.3,
+      vertexPars: strandPars + coatVisibility,
+      vertexPosition: `vRoot = position; vLie = lie; vShell = shell; vPile = pile; vNearness = coatNearness(position);
+        transformed += (normalize(objectNormal) * pile * shell + lie * shell * shell) * vNearness;`,
+      fragmentPars: strandsGlsl, fragmentColor: strandColor, fragmentSurface: strandSurface,
+    }), { alphaToCoverage: true }),
+  };
+  return materials;
+}
+
+const outermostFirst = new Float32Array(SHELLS).map((_, i) => 1 - i / SHELLS);
+const scratch = new THREE.Vector3();
+
+export function growCoat(mesh) {
+  const { geometry } = mesh;
+  const layered = new THREE.InstancedBufferGeometry();
+  Object.assign(layered, { index: geometry.index, boundingSphere: geometry.boundingSphere });
+  for (const [name, attribute] of Object.entries(geometry.attributes)) layered.setAttribute(name, attribute);
+  layered.setAttribute('shell', new THREE.InstancedBufferAttribute(outermostFirst, 1));
+  layered.instanceCount = SHELLS;
+  layered.setDrawRange(0, geometry.drawRange.count);
+  const coat = new THREE.Mesh(layered, furMaterials().strands);
+  // The second layer stays out of the shadow maps.
+  coat.layers.set(1);
+  coat.onBeforeRender = (renderer, scene, camera) => {
+    const distance = scratch.copy(geometry.boundingSphere.center).applyMatrix4(mesh.matrixWorld).applyMatrix4(camera.matrixWorldInverse).length();
+    layered.setDrawRange(0, mesh.detailedCount);
+    layered.instanceCount = (distance * 1.96) / camera.projectionMatrix.elements[5] < BARE_BEYOND ? SHELLS : 0;
+  };
+  mesh.add(coat);
+  return mesh;
+}

@@ -49,6 +49,13 @@ const SLOW_WEATHER = { voice: FORECASTER, find: 'weather report', lines: [
   line('Homme … sama.', 'Tomorrow … the same.', 2.2),
   line('Ilm … on lõppenud.', 'The weather … has ended.', 1.4),
 ] };
+// "Valge" means both white and light.
+const OUT_OF_THE_WINDOW = {
+  clear: line('Taevas … on üleval.', 'The sky … is up.', 2.4),
+  snow: line('Sajab … midagi valget.', 'Something white … is falling.', 2.4),
+  fog: line('Nähtavus … ma ei näe.', 'Visibility … I cannot see it.', 2.4),
+  dawn: line('Väljas on valge. Ei … see on lumi.', 'It is light outside. No … that is the snow.', 2.4),
+};
 const SLOWER_WEATHER = { voice: FORECASTER, find: 'weather report', lines: [
   line('Ilm … jätkub.', 'The weather … continues.', 2.4),
   line('Tuul … on põhjast.', 'The wind … is from the north.', 2.4),
@@ -85,23 +92,29 @@ function barsOf({ melody, chords }) {
 
 // An old car radio with one station, which plays from the barn of Härmaküla.
 export class Radio {
-  constructor({ sound, game, surprises, news }) {
-    Object.assign(this, { sound, game, surprises, news });
+  constructor(application) {
+    const { sound, game, surprises, news } = application;
+    Object.assign(this, { application, sound, game, surprises, news });
     this.programme = [
       () => this.talk(STATION),
       () => this.play(KANNEL_WALTZ),
-      () => this.talk(SLOW_WEATHER),
+      () => this.talk(this.forecast(SLOW_WEATHER)),
       () => this.play(MURI_POLKA),
       () => this.talk({ voice: NEWSREADER, lines: [NEWS_OPENS, ...this.news.bulletin(3).map((words) => line(...words, 1.5)), NEWS_CLOSES] }),
       () => this.talk(ADVERTISEMENT),
       () => this.play(BARN_WALTZ),
-      () => this.talk(SLOWER_WEATHER),
+      () => this.talk(this.forecast(SLOWER_WEATHER)),
     ];
     this.next = 0;
     this.clock = 0;
     this.captionUntil = 0;
     this.isOn = false;
     this.wasLeftOn = recall('radio') === true;
+  }
+
+  // The forecaster does look out of the window, just before saying goodbye.
+  forecast({ lines, ...report }) {
+    return { ...report, lines: [...lines.slice(0, -1), OUT_OF_THE_WINDOW[this.application.weather.name], lines.at(-1)] };
   }
 
   toggle() {

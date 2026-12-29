@@ -25,6 +25,7 @@ import { Horn, HORN_SURPRISES } from './horn.js';
 import { Sauna, SAUNA_SURPRISES } from './sauna.js';
 import { waterMaterial } from './iceHole.js';
 import { NightSky, SKY_SURPRISES } from './nightSky.js';
+import { Weather } from './weather.js';
 import { Tour } from './tour.js';
 import { News } from './news.js';
 import { Radio, RADIO_SURPRISES } from './radio.js';
@@ -59,9 +60,9 @@ const CAR_VIEW_WIDTH = 4.6;
 const SAVES_EVERY = 10;
 const WORTH_SAVING_AFTER = 30;
 const QUALITY = {
-  high: { pixelRatio: 2, samples: 4, moon: 8192, lamp: 1024, head: 2048, flakes: 9000, pixels: 4.2e6 },
-  medium: { pixelRatio: 1.25, samples: 4, moon: 4096, lamp: 640, head: 1280, flakes: 6000, pixels: 2.4e6 },
-  low: { pixelRatio: 1.5, samples: 4, moon: 4096, lamp: 512, head: 1024, flakes: 3500, pixels: 1.3e6 },
+  high: { pixelRatio: 2, samples: 4, moon: 8192, lamp: 1024, head: 2048, flakes: 26000, pixels: 4.2e6 },
+  medium: { pixelRatio: 1.25, samples: 4, moon: 4096, lamp: 640, head: 1280, flakes: 17000, pixels: 2.4e6 },
+  low: { pixelRatio: 1.5, samples: 4, moon: 4096, lamp: 512, head: 1024, flakes: 9000, pixels: 1.3e6 },
 };
 
 const $ = (id) => document.getElementById(id);
@@ -141,8 +142,8 @@ class Application {
     await progress(0.76, 'Raising the moon');
     bakeMoonShadow(renderer, scene, Math.min(quality.moon, renderer.capabilities.maxTextureSize));
     bakeLampShadows(renderer, scene, lights, quality.lamp);
-    const environment = buildEnvironment(renderer);
-    this.environment = environment;
+    const { texture: environment, relight } = buildEnvironment(renderer, scene);
+    Object.assign(this, { environment, relightReflections: relight });
     applyEnvironment(materials, environment);
     iceMaterial.envMap = waterMaterial.envMap = environment;
     buildSky(scene);
@@ -202,6 +203,7 @@ class Application {
     this.stories.shopVan = new ShopVan(scene, this);
     this.stories.calendar = new Calendar(scene, this);
     this.horn.listeners.push(...Object.values(this.stories).filter((story) => story.hearHorn).map((story) => () => story.hearHorn()));
+    this.weather = new Weather(this);
     this.tour = new Tour(this);
     this.chauffeur = new Chauffeur(this);
     this.photo = new PhotoMode(this);
@@ -418,6 +420,7 @@ class Application {
     this.doughnuts.reset();
     this.iceRoad.reset();
     for (const story of Object.values(this.stories)) story.reset();
+    this.weather.settle();
     this.toStart();
   }
 
@@ -446,6 +449,7 @@ class Application {
     for (const surprise of saved.found ?? []) this.surprises.found.add(surprise);
     this.placeCar(saved.x, saved.z, saved.yaw);
     for (const [name, story] of Object.entries(this.stories)) if (saved[name]) story.restore(saved[name]);
+    this.weather.settle();
   }
 
   surviveReloads() {
@@ -590,6 +594,7 @@ class Application {
       if (this.time > (this.savesAt ?? 0)) this.saveRound();
     }
     if (!idle || this.tour.view) this.nightSky.update(dt, this.camera);
+    this.weather.update(dt);
     this.car.showParcels(deliveries.length - this.game.delivered.size);
     this.sound.update(physics);
   }

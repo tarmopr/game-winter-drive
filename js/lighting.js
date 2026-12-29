@@ -34,6 +34,10 @@ export const shared = {
   uTime: { value: 0 },
   // Extra snow in the air, as the share of light lost per metre.
   uHaze: { value: 0 },
+  // The same for the fog that lies on the ground.
+  uFog: { value: 0 },
+  uOvercast: { value: 0 },
+  uDawn: { value: 0 },
   uDepthOnly: { value: 0 },
   uCapture: { value: 0 },
   uSightline: { value: new THREE.Vector4() },

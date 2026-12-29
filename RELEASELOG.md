@@ -2,6 +2,13 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.12.0 (2026-12-29)
+
+- The weather turns as the round goes on: broad flakes, a clear midnight, fog like pea soup, and a blue dawn on the way to the last house. Deliver that one and the sky goes pink.
+- The fox, the roe deer, the hare, the lynx and the moose have grown real winter coats, better legs and better faces.
+- The forecaster on the radio now looks out of the window.
+- Fixed: twigs near a street lamp could show up as dark specks in the glow.
+
 ## 1.11.0 (2026-12-29)
 
 - Photo mode (F, or Photo in the pause menu): the village stands still while you walk around it with a camera. Prints come plain, wide, or as a postcard, a snapshot and the front page of the local paper, which has heard what you did.

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { shared, lightingPars } from './lighting.js';
-import { atmosphereGlsl } from './sky.js';
+import { atmosphereGlsl, atmosphereUniforms } from './sky.js';
 
 const GLOW_LAMPS = 14;
 const BLOOM_LEVELS = 6;
@@ -44,7 +44,7 @@ export class PostPipeline {
       ${lightingPars}
       ${depthTools}
       uniform vec2 uTexel;
-      uniform float uHaze;
+      uniform float uHaze, uFog;
       uniform vec4 uGlowPosition[${GLOW_LAMPS}];
       uniform vec3 uGlowColor[${GLOW_LAMPS}];
       void main() {
@@ -90,7 +90,7 @@ export class PostPipeline {
           float below = smoothstep(0.55, -0.35, closest.y / (length(closest) + 0.4));
           air += uGlowColor[i] * integral * uGlowPosition[i].w * (0.30 + 0.70 * below) * (0.18 + 0.82 * exp(-h * 0.085));
         }
-        float thickness = 1.0 + 40.0 * min(uHaze, 0.04);
+        float thickness = 1.0 + 40.0 * min(uHaze + 0.75 * uFog, 0.04);
         air *= 0.00115 * thickness;
         vec3 beam = vec3(0.0);
         float reach = min(travel, 46.0);
@@ -121,15 +121,16 @@ export class PostPipeline {
         float total = 0.0;
         for (int y = -2; y <= 1; y++) for (int x = -2; x <= 1; x++) {
           vec2 q = vUv + (vec2(x, y) + 0.5) * uTexel;
-          float w = exp(-abs(linearDepth(q) - centre) / (0.03 * centre + 0.05));
-          sum += texture2D(uAir, q) * max(w, 0.0);
-          total += max(w, 0.0);
+          // The floor lets a lone twig, unlike all its neighbours, borrow their air.
+          float w = max(exp(-abs(linearDepth(q) - centre) / (0.03 * centre + 0.05)), 0.002);
+          sum += texture2D(uAir, q) * w;
+          total += w;
         }
-        gl_FragColor = sum / max(total, 1e-4);
+        gl_FragColor = sum / total;
       }`);
 
-    this.compositeMaterial = this.makeMaterial({ ...this.camera, uScene: { value: null }, uAir: { value: null }, uAirTexel: { value: new THREE.Vector2() }, uMoonDirection: shared.uMoonDirection, uNoise: shared.uNoise, uTime: shared.uTime, uHaze: shared.uHaze }, /* glsl */ `
-      varying vec2 vUv; uniform sampler2D uScene, uAir, uNoise; uniform vec2 uAirTexel; uniform vec3 uMoonDirection; uniform float uTime, uHaze;
+    this.compositeMaterial = this.makeMaterial({ ...this.camera, uScene: { value: null }, uAir: { value: null }, uAirTexel: { value: new THREE.Vector2() }, ...atmosphereUniforms, uHaze: shared.uHaze, uFog: shared.uFog }, /* glsl */ `
+      varying vec2 vUv; uniform sampler2D uScene, uAir; uniform vec2 uAirTexel; uniform float uHaze, uFog;
       ${depthTools}
       ${atmosphereGlsl}
       void main() {
@@ -152,16 +153,18 @@ export class PostPipeline {
         float raw = texture2D(uDepth, vUv).r;
         float bright = dot(color, vec3(0.3, 0.5, 0.2));
         color *= mix(mix(air.a, 1.0, smoothstep(0.25, 1.4, bright) * 0.55), 1.0, step(1.0, raw));
+        vec3 veil = atmosphere(normalize(vec3(dir.x, max(dir.y, 0.035), dir.z))) * (1.05 + 1.6 * uHaze + 30.0 * uFog * (1.0 - uDawn));
+        float height = max(origin.y - 2.0, -2.0);
         if (raw < 1.0) {
           float fall = 0.105;
           float lift = dir.y * travel * fall;
           float column = abs(lift) < 0.01 ? 1.0 : (1.0 - exp(-lift)) / lift;
-          float ground = 0.0072 * exp(-max(origin.y - 2.0, -2.0) * fall) * column;
+          float ground = (0.0072 + uFog) * exp(-height * fall) * column;
           float amount = 1.0 - exp(-(0.0016 + ground + uHaze) * travel);
-          vec3 veil = atmosphere(normalize(vec3(dir.x, max(dir.y, 0.035), dir.z)), uMoonDirection) * (1.05 + 1.6 * uHaze);
           color = mix(color, veil, amount);
-        } else if (uHaze > 0.0) {
-          color = mix(color, atmosphere(normalize(vec3(dir.x, max(dir.y, 0.035), dir.z)), uMoonDirection) * (1.05 + 1.6 * uHaze), 1.0 - exp(-uHaze * 90.0));
+        } else {
+          float fogAbove = uFog * exp(-height * 0.105) / (0.105 * max(dir.y, 0.02));
+          color = mix(color, veil, 1.0 - exp(-uHaze * 90.0 - fogAbove));
         }
         gl_FragColor = vec4(max(color + air.rgb, 0.0), 1.0);
       }`);

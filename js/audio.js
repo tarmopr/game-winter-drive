@@ -15,6 +15,7 @@ const BEAT = 0.46;
 export class SoundScape {
   constructor() {
     this.muted = false;
+    this.gale = 0;
     this.random = makeRandom(77);
   }
 
@@ -489,7 +490,7 @@ export class SoundScape {
     this.snow.filter.frequency.setTargetAtTime(480 + speed * 55, now, 0.1);
     this.crunch.gain.gain.setTargetAtTime(clamp(speed / 3, 0, 1) * (1 - rolling * 0.6) * 0.030, now, 0.07);
     this.slide.gain.gain.setTargetAtTime(clamp(car.slip + (car.handbrake ? 0.3 : 0) + car.wheelSpin * 0.5, 0, 1) * clamp(speed / 5, 0.2, 1) * 0.30, now, 0.05);
-    this.wind.gain.gain.setTargetAtTime(0.055 + 0.02 * Math.sin(now * 0.31) + 0.014 * Math.sin(now * 0.83), now, 0.3);
+    this.wind.gain.gain.setTargetAtTime((0.055 + 0.02 * Math.sin(now * 0.31) + 0.014 * Math.sin(now * 0.83)) * (1 + 0.8 * this.gale), now, 0.3);
     this.rush.gain.gain.setTargetAtTime(rolling * rolling * 0.05, now, 0.12);
     this.scheduleMusic();
   }

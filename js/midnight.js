@@ -1,6 +1,7 @@
 import { houses } from './layout.js';
 
 const AFTER_DELIVERIES = 4;
+const MORNING_AFTER_DELIVERIES = 7;
 const QUIET_BEFORE = 2.5;
 const HOUR = 150;
 const MURI_SPEAKS_EVERY = 13;
@@ -58,7 +59,7 @@ export class Midnight {
   }
 
   update(dt) {
-    if (this.isOver) return;
+    if (this.isOver || this.game.delivered.size >= MORNING_AFTER_DELIVERIES) return;
     if (this.clock === null) {
       this.awaitMidnight(dt);
       return;
