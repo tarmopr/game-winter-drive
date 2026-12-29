@@ -2,6 +2,13 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.22.0 (2026-12-29)
+
+- There is a free seat at the card table in the pub. Play **Turakas** with Kalju, the pastor and Leida: 36 cards, one trump suit, no winner, and one turakas at the end. They will teach you the rules if you ask.
+- Tap a card to play it, or use the arrows and **Enter**. Cards that fit stand up, the rest wait. You can leave the table at any time.
+- If you have a drink, take it to the table and raise it with the others.
+- Whoever ends up as the turakas pays for a kohuke. If that is you, Urmo has a story and you have to listen.
+
 ## 1.21.0 (2026-12-29)
 
 - There is a pub next to the church, as there should be. Its door is locked until the pastor gets there, and the pastor needs a lift.

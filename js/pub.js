@@ -3,6 +3,8 @@ import { houses, groundHeight } from './layout.js';
 import { PubRoom } from './pubRoom.js';
 import { Talk } from './talk.js';
 import { TALES, ASIDES, WELCOMES, BAR_LINES, TOAST } from './pubTales.js';
+import { CardGame } from './cardGame.js';
+import { CARD_LINES, REMARKS } from './cardTalk.js';
 import { recall, remember } from './storage.js';
 
 const HEARS_WITHIN = 15;
@@ -109,6 +111,8 @@ export class Pub {
   arrive(room) {
     this.company = room.company;
     this.company.setAbsent('pastor', false);
+    this.cards ??= new CardGame({ village: this.village, company: room.company, cardTable: room.cardTable, talk: this.talk }, { onEnd: (result) => this.afterCards(result), onLeave: () => this.leaveCards() });
+    this.isTreated = false;
     this.village.stories.pastor.isInside();
     const isFirst = this.memory.visits === 0;
     this.keepInMind({ visits: this.memory.visits + 1 });
@@ -120,6 +124,7 @@ export class Pub {
   }
 
   leave() {
+    this.cards.stop();
     this.talk.stop();
     this.choice.close();
     this.game.messageUntil = 0;
@@ -132,6 +137,10 @@ export class Pub {
 
   after(seconds, then) {
     this.later = { at: this.game.clock + seconds, then };
+  }
+
+  press(code) {
+    return this.cards.press(code);
   }
 
   hurry() {
@@ -161,6 +170,7 @@ export class Pub {
     const answers = [
       { text: ['Räägi midagi', 'Tell me a story'], does: () => this.tellTale() },
       { text: ['Midagi juua', 'Something to drink'], does: () => this.atTaps() },
+      { text: ['Kaardilauda', 'Join the card table'], does: () => this.joinCards() },
       { text: ['Lähen edasi', 'Back to the road'], does: () => this.sayGoodbye() },
     ];
     this.ask(answers);
@@ -239,22 +249,66 @@ export class Pub {
   }
 
   // A new story each time, and one of the regulars has an opinion on every other.
-  tellTale() {
+  tellTale(then = () => this.atBar()) {
     const { told } = this.memory;
     this.keepInMind({ told: told + 1 });
     this.talesTonight++;
     const lines = TALES[told % TALES.length].map((says) => ({ by: 'urmo', says }));
     lines[0].does = () => this.company.drink(SIP, () => this.sound.swallow());
     if (this.talesTonight % ASIDE_EVERY === 1) lines.push(ASIDES[told % ASIDES.length]);
-    this.tell(lines, () => this.atBar());
+    this.tell(lines, then);
+  }
+
+  joinCards() {
+    if (this.memory.games) {
+      this.cards.start();
+      return;
+    }
+    this.village.indoors.lookAt('table');
+    this.tell([{ by: 'kalju', says: CARD_LINES.invitation }], () => this.ask([
+      { text: ['Oskan küll', 'I know the game'], does: () => this.cards.start() },
+      { text: ['Õpetage mind', 'Teach me'], does: () => this.tell(CARD_LINES.teach, () => this.cards.start()) },
+      { text: ['Teine kord', 'Some other time'], does: () => this.atBar() },
+    ]));
+  }
+
+  leaveCards() {
+    this.cards.stop();
+    this.company.backToBar();
+    this.tell([CARD_LINES.leaving], () => this.atBar());
+  }
+
+  afterCards({ isYou, isDraw, loser }) {
+    this.keepInMind({ games: (this.memory.games ?? 0) + 1 });
+    this.surprises.found.add('turakas');
+    const playAgain = () => this.ask([
+      { text: ['Üks veel', 'One more game'], does: () => this.cards.start() },
+      { text: ['Tagasi leti äärde', 'Back to the bar'], does: () => this.backToBar() },
+    ]);
+    if (isYou) this.tell(CARD_LINES.youLose, () => this.tellTale(playAgain));
+    else if (isDraw) this.tell([CARD_LINES.draw], playAgain);
+    else this.tell([{ by: loser, says: REMARKS.loses[loser] }, ...this.treat()], playAgain);
+  }
+
+  // Whoever loses first pays for a kohuke, once an evening.
+  treat() {
+    if (this.isTreated) return [];
+    this.isTreated = true;
+    return [{ ...CARD_LINES.treat, does: () => this.purse.addKohuke() }];
+  }
+
+  backToBar() {
+    this.company.backToBar();
+    this.atBar();
   }
 
   sayGoodbye() {
     this.say('urmo', this.beers ? BAR_LINES.goodbyeToMuri : BAR_LINES.goodbye, () => this.village.indoors.leave());
   }
 
-  updateIndoors() {
+  updateIndoors(dt) {
     this.talk.update();
+    this.cards.update(dt);
     if (!this.later || this.game.clock < this.later.at) return;
     const { then } = this.later;
     this.later = null;

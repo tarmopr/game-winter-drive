@@ -5,8 +5,9 @@ import { damp } from './util.js';
 const CLOSES_IN = 450;
 const REFERENCE_ASPECT = 1.45;
 const WIDEST = 78;
-const PAD_CONTINUE = 0;
+const PAD_KEYS = { 0: 'Enter', 13: 'ArrowDown', 14: 'ArrowLeft', 15: 'ArrowRight' };
 const UPRIGHT_BELOW = 0.8;
+const WIDE_ABOVE = 1.95;
 
 const $ = (id) => document.getElementById(id);
 const pause = () => new Promise((resolve) => setTimeout(resolve));
@@ -29,7 +30,7 @@ export class Indoors {
     return this.isEntering || this.room !== null;
   }
 
-  // The host runs the visit: startsAt, arrive(room), updateIndoors(dt), hurry() and leave().
+  // The host runs the visit: startsAt, arrive(room), updateIndoors(dt), press(code), hurry() and leave().
   async enter(host, prepare, [estonian, english]) {
     if (this.isMoving) return;
     this.isMoving = this.isEntering = true;
@@ -98,26 +99,29 @@ export class Indoors {
   // Walks over to another place in the room.
   lookAt(name) {
     const view = this.room.views[name];
-    this.view = this.village.camera.aspect < UPRIGHT_BELOW ? view.upright ?? view : view;
+    const { aspect } = this.village.camera;
+    const variant = aspect < UPRIGHT_BELOW ? view.upright : aspect > WIDE_ABOVE ? view.wide : null;
+    this.view = variant ?? view;
   }
 
   update(dt) {
     if (!this.room) return;
     this.clock += dt;
-    this.hurryWithPad();
+    this.pressWithPad();
     this.room.update(dt);
     this.host.updateIndoors(dt);
     this.film(dt);
   }
 
   press(code) {
-    if (this.room && ['Enter', 'Space'].includes(code)) this.host.hurry();
+    if (!this.room || this.host.press(code)) return;
+    if (['Enter', 'Space'].includes(code)) this.host.hurry();
   }
 
-  hurryWithPad() {
-    const isPressed = Boolean(this.village.pad?.buttons[PAD_CONTINUE].pressed);
-    if (isPressed && !this.wasPressed) this.host.hurry();
-    this.wasPressed = isPressed;
+  pressWithPad() {
+    const pressed = Object.keys(PAD_KEYS).find((button) => this.village.pad?.buttons[button].pressed);
+    if (pressed && pressed !== this.padPressed) this.press(PAD_KEYS[pressed]);
+    this.padPressed = pressed;
   }
 
   film(dt) {

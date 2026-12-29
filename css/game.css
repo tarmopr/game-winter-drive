@@ -112,7 +112,7 @@ body:not(.finished) #again { display: none; }
 #halt #halt-extras button:hover { background: rgb(28 79 156 / .8); }
 #halt-extras .icon { display: block; width: 21px; height: 21px; margin: -2px 0 0; }
 
-.leafing :is(#halt, #hud, #say, #choice, #slip, #radio-caption) { display: none; }
+.leafing :is(#halt, #hud, #say, #choice, #cards, #slip, #radio-caption) { display: none; }
 #album { position: fixed; inset: 0; display: none; grid-template-rows: auto minmax(0, 1fr); background: #221a15; color: #f1e7d0; }
 .leafing #album { display: grid; }
 #album header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: max(12px, env(safe-area-inset-top)) max(22px, env(safe-area-inset-right)) 10px max(22px, env(safe-area-inset-left)); }
@@ -140,7 +140,7 @@ body:not(.finished) #again { display: none; }
 #album .large figcaption { min-height: 0; font-size: 16px; }
 #album .large figcaption b { font-size: 19px; }
 
-.posing :is(#halt, #turn, #hud, #say, #choice, #slip, #radio-caption) { display: none; }
+.posing :is(#halt, #turn, #hud, #say, #choice, #cards, #slip, #radio-caption) { display: none; }
 #photo { position: fixed; inset: 0; display: none; background: var(--night); }
 .posing #photo { display: block; }
 #photo-view { position: absolute; inset: 0; width: 100%; height: 100%; outline: none; touch-action: none; cursor: grab; }
@@ -189,7 +189,7 @@ body:not(.finished) #again { display: none; }
 #choice button { display: flex; align-items: center; gap: 14px; min-height: 54px; padding: 7px 18px 6px 14px; border-radius: 9px; background: var(--plate); box-shadow: inset 0 0 0 1px var(--plate-edge); text-align: left; }
 #choice button:hover { background: rgb(8 17 30 / .95); }
 #choice span { display: grid; }
-.tuning :is(#halt, #hud, #say, #choice, #slip, #radio-caption) { display: none; }
+.tuning :is(#halt, #hud, #say, #choice, #cards, #slip, #radio-caption) { display: none; }
 #stereo { position: fixed; inset: 0; display: none; overflow-y: auto; touch-action: pan-y; padding: max(10px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); background: rgb(6 13 25 / .6); }
 .tuning #stereo { display: grid; place-items: safe center; }
 #stereo > div { width: min(720px, 100%); padding: 14px 20px 20px; border-radius: 12px; background: linear-gradient(#23262b, #14161a); box-shadow: inset 0 1px 0 rgb(255 255 255 / .16), inset 0 0 0 1px rgb(255 255 255 / .06), 0 18px 60px rgb(0 0 0 / .6); }
@@ -219,12 +219,40 @@ body:not(.finished) #again { display: none; }
 #choice b { font-size: 18px; line-height: 1.2; }
 #choice small { color: var(--mist); font-size: 14px; line-height: 1.25; }
 #choice kbd { color: var(--lamp); font: inherit; font-size: 20px; font-weight: 700; }
-.halted #choice { visibility: hidden; }
+.halted :is(#choice, #cards.on) { visibility: hidden; }
+#cards { --card: 78px; --side: 118px; position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); display: grid; grid-template: "say say say" auto "trump hand tools" auto / var(--side) minmax(0, 1fr) var(--side); align-items: end; gap: 4px 14px; width: min(980px, calc(100% - 28px - env(safe-area-inset-left) - env(safe-area-inset-right))); transform: translate(-50%, 40px); opacity: 0; visibility: hidden; transition: opacity .3s, transform .3s, visibility .3s; }
+#cards.on { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+#cards-say { grid-area: say; justify-self: center; display: grid; min-height: 47px; margin: 0; padding: 0 12px; text-align: center; text-wrap: balance; text-shadow: 0 1px 3px rgb(20 10 4 / .95), 0 1px 16px rgb(20 10 4 / .95); }
+#cards-et { font-size: 19px; line-height: 1.25; }
+#cards-en { color: #ecdcc0; font-size: 15px; line-height: 1.3; }
+#cards-hand { grid-area: hand; position: relative; height: calc(var(--card) * 1.4545 + 16px); }
+#cards-hand.two-rows { height: calc(var(--card) * 2.25 + 16px); }
+#cards-hand button { position: absolute; left: var(--x); bottom: calc(var(--row) * var(--card) * .8); width: var(--card); padding: 0; border-radius: 6%; background: none; box-shadow: 0 2px 9px rgb(20 10 4 / .55); transition: left .25s, bottom .25s, transform .16s, filter .16s; }
+#cards-hand canvas { display: block; width: 100%; height: auto; border-radius: 6px; }
+#cards-hand .trump::after { content: ""; position: absolute; left: 22%; right: 22%; bottom: 3px; height: 3px; border-radius: 2px; background: #d9a02c; }
+#cards-hand button:disabled { cursor: default; }
+#cards-hand .dull { filter: brightness(.5); }
+#cards-hand button:enabled { transform: translateY(-12px); }
+#cards-hand :is(button:enabled:hover, .chosen) { transform: translateY(-20px); }
+#cards-hand .chosen { outline: 3px solid var(--lamp); }
+#cards-trump { grid-area: trump; display: grid; justify-items: center; justify-self: end; padding: 9px 12px 5px; border-radius: 9px; background: #f7f1e1; color: #4a3a26; box-shadow: 0 2px 9px rgb(20 10 4 / .55); }
+#cards-trump canvas { width: 34px; height: 34px; }
+#cards-trump b { font-size: 13px; line-height: 1.4; }
+#cards-tools { grid-area: tools; display: grid; grid-template-columns: repeat(2, 46px); justify-content: start; gap: 8px; }
+#cards-tools button { min-height: 46px; padding: 0; border-radius: 9px; background: var(--plate); box-shadow: inset 0 0 0 1px var(--plate-edge); }
+#cards-tools button:hover { background: rgb(8 17 30 / .95); }
+#cards-tools .icon { display: block; margin: auto; }
+#cards-pass { display: grid; grid-column: 1 / -1; place-content: center; visibility: hidden; }
+#cards-pass.on { visibility: visible; }
+#cards-pass b { font-size: 16px; line-height: 1.2; }
+#cards-pass small { color: var(--lamp); font-size: 13px; line-height: 1.2; }
+#cards-cheers { order: 2; visibility: hidden; }
+#cards-cheers.on { visibility: visible; color: var(--lamp); }
 #radio-caption { position: fixed; left: 50%; bottom: max(26px, env(safe-area-inset-bottom)); display: grid; width: max-content; max-width: min(520px, calc(100% - 40px)); text-align: center; text-wrap: balance; text-shadow: 0 1px 3px rgb(4 10 20 / .9), 0 1px 14px rgb(4 10 20 / .95); transform: translateX(-50%); opacity: 0; pointer-events: none; transition: opacity .3s; }
 #radio-caption.on { opacity: .92; }
 #radio-caption b { font-size: 17px; line-height: 1.3; color: #ffdca6; }
 #radio-caption span { font-size: 14px; line-height: 1.3; color: #d8e3ee; }
-body:has(:is(#choice, #slip, #end).on) #radio-caption, .halted #radio-caption { visibility: hidden; }
+body:has(:is(#choice, #cards, #slip, #end).on) #radio-caption, .halted #radio-caption { visibility: hidden; }
 #slip { position: fixed; left: 50%; bottom: max(26px, env(safe-area-inset-bottom)); display: grid; justify-items: center; padding: 11px 20px 8px; border-radius: 3px; background: #f1e7d0; color: #33271b; text-align: center; transform: translate(-50%, 40px) rotate(-1.2deg); box-shadow: 0 8px 26px rgb(0 0 0 / .4); opacity: 0; pointer-events: none; transition: opacity .35s, transform .35s; }
 #slip.on { opacity: 1; transform: translate(-50%, 0) rotate(-1.2deg); }
 #slip img { width: 132px; height: 88px; margin: -2px 0 7px; animation: develops .5s ease-out; }
@@ -307,6 +335,13 @@ h2 { margin: 0 0 10px; font-size: 32px; line-height: 1.1; }
   #chart { top: 124px; width: 104px; }
   #say { top: 252px; }
   #choice { bottom: calc(var(--pad) + 110px); }
+  #cards { --card: 64px; grid-template: "say say" auto "hand hand" auto "trump tools" auto / auto minmax(0, 1fr); gap: 8px 10px; }
+  #cards-trump { grid-template-columns: auto auto; align-items: center; gap: 7px; min-height: 46px; padding: 4px 12px 2px 9px; }
+  #cards-trump canvas { width: 26px; height: 26px; }
+  #cards-tools { grid-template-columns: minmax(0, 1fr) 46px 46px; justify-content: stretch; }
+  #cards-pass { grid-column: 1; }
+  #cards-cheers { order: 0; }
+  .at-cards #say { top: 76px; }
   #say-et { font-size: 21px; }
 }
 @media (pointer: coarse) and (max-height: 480px) {
@@ -325,6 +360,11 @@ h2 { margin: 0 0 10px; font-size: 32px; line-height: 1.1; }
   #choice kbd { display: none; }
   #choice b { font-size: 15px; }
   #choice small { font-size: 12.5px; }
+  #cards { --card: 60px; --side: 106px; bottom: max(8px, env(safe-area-inset-bottom)); gap: 0 10px; }
+  #cards-say { min-height: 38px; }
+  #cards-et { font-size: 16px; line-height: 1.2; }
+  #cards-en { font-size: 13px; line-height: 1.2; }
+  #cards-hand.two-rows { height: calc(var(--card) * 2 + 16px); }
   h1 { font-size: 46px; }
   #title { width: min(720px, 100%); padding-bottom: max(26px, env(safe-area-inset-bottom)); }
   #title .actions button { min-height: 46px; padding-inline: 20px; font-size: 17px; }

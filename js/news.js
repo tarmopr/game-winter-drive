@@ -32,6 +32,7 @@ const DEEDS = {
   'pastor ride': ['Õpetaja nägi täna kogudust kiirusega nelikümmend.', 'The pastor saw the parish at forty kilometres an hour tonight.'],
   urmo: ['Kirikukõrtsis küsiti parooli. Parool oli „tere“.', 'The Church Pub asked for a password. The password was ‘hello’.'],
   beer: ['Kõrtsis tõsteti klaas. Rooli võttis koer.', 'A glass was raised at the pub. The dog took the wheel.'],
+  turakas: ['Kõrtsis mängiti turakat. Võitjat ei olnud, nagu ikka.', 'Turakas was played at the pub. As always, there was no winner.'],
   slipper: ['Sussi ilmus piparkook. Päkapikud ei vasta kõnedele.', 'Gingerbread was found in a slipper. The elves are not taking calls.'],
   elf: ['Päkapiku töö tehti ära vaikselt ja pimedas.', "The elf's work was done, quietly and in the dark."],
   eksitaja: ['Metsatee oli eile pikem kui tavaliselt.', 'The forest road was longer than usual yesterday.'],

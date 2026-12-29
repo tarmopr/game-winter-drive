@@ -1,6 +1,6 @@
 const panel = document.getElementById('choice');
 
-// Up to three answers to pick from, by finger, mouse, number key or the pad's directions.
+// Up to four answers to pick from, by finger, mouse, number key or the pad's directions.
 export class Choice {
   constructor() {
     this.answers = [];

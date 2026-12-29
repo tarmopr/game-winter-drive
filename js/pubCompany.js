@@ -29,6 +29,8 @@ export class PubCompany {
     this.speaker = null;
     this.yours = null;
     this.yourTask = null;
+    this.attention = null;
+    this.yourPlace = v3(0, 0, 0);
     for (const id of ['kalju', 'pastor', 'leida']) this.sitDown(id, table);
     this.sitInCorner(uno);
     this.barman = this.guests.urmo;
@@ -86,7 +88,8 @@ export class PubCompany {
       const { speaker } = this;
       const isListening = speaker && speaker !== guest;
       if (speaker === guest || guest === this.barman) guest.watching = isListening && guest === this.barman ? () => this.headOf(speaker) : () => this.you;
-      else guest.watching = isListening ? () => this.headOf(speaker) : null;
+      else if (isListening) guest.watching = () => this.headOf(speaker);
+      else guest.watching = this.attention && (() => this.attention);
       this.sipNowAndThen(id, guest, dt);
       guest.update(dt);
     }
@@ -102,8 +105,14 @@ export class PubCompany {
     guest.do(guest.sip(glass));
   }
 
-  get isServing() {
-    return this.barman.isBusy;
+  // Your glass goes where you go.
+  bringYourGlass(place) {
+    this.yourPlace = place;
+    this.yours?.root.position.copy(place);
+  }
+
+  backToBar() {
+    this.bringYourGlass(YOURS_STANDS_AT.clone().setY(this.barTop + 0.001));
   }
 
   serve(kind, onServed) {
@@ -145,7 +154,8 @@ export class PubCompany {
     yield* barman.give(glass, HANDS_OVER_AT.clone().setY(barTop + 0.001));
     barman.pose = {};
     sound.slideGlass();
-    yield* this.slide(glass, YOURS_STANDS_AT.clone().setY(barTop + 0.001));
+    this.yourPlace = YOURS_STANDS_AT.clone().setY(barTop + 0.001);
+    yield* this.slide(glass, this.yourPlace);
     yield* barman.walkTo(HOME.x, HOME.z);
     barman.resting = CROSSED;
     onServed();
@@ -177,7 +187,7 @@ export class PubCompany {
   // Your own glass comes up to the camera, and goes back a little lighter.
   *lift(glass, share, onSwallow) {
     const { camera } = this.room.village;
-    const stands = YOURS_STANDS_AT.clone().setY(this.barTop + 0.001);
+    const stands = this.yourPlace;
     const before = glass.level;
     const move = (k, tilt) => {
       const near = this.room.root.worldToLocal(camera.localToWorld(DRINKS_FROM.clone()));

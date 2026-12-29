@@ -504,6 +504,19 @@ export class SoundScape {
     for (const [ratio, level] of [[1, 1], [2.32, 0.5], [4.25, 0.25]]) this.voice([[0, 2150 * ratio, level], [0.28 / ratio, 2150 * ratio, 0.0001]], { type: 'sine', filter: ['highpass', 1200, 0.5], gain: 0.07, wet: true, delay: delay + this.random() * 0.02 });
   }
 
+  card(delay = 0) {
+    this.burst({ filter: 'highpass', from: 2400, to: 900, q: 0.6, seconds: 0.045, gain: 0.13, delay });
+    this.burst({ from: 420, to: 240, q: 1.2, seconds: 0.05, gain: 0.12, delay: delay + 0.012 });
+  }
+
+  slideCards() {
+    this.burst({ filter: 'highpass', from: 1500, to: 3400, q: 0.6, seconds: 0.22, attack: 0.05, gain: 0.07 });
+  }
+
+  riffle() {
+    for (let i = 0; i < 26; i++) this.burst({ filter: 'highpass', from: 2000 + this.random() * 1200, q: 0.8, seconds: 0.02, gain: 0.07, delay: i * 0.021 + (i > 12 ? 0.22 : 0) });
+  }
+
   slideGlass() {
     this.burst({ filter: 'bandpass', from: 1500, to: 700, q: 1.8, seconds: 0.5, attack: 0.03, gain: 0.10 });
   }
