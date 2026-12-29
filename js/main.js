@@ -566,7 +566,9 @@ class Application {
   }
 
   labelRadio() {
-    $('radio').querySelector('span').textContent = this.radio.isOn || this.radio.wasLeftOn ? 'Radio on' : 'Radio off';
+    const isOn = this.radio.isOn || this.radio.wasLeftOn;
+    $('radio').querySelector('span').textContent = isOn ? 'Radio on' : 'Radio off';
+    $('radio').classList.toggle('is-off', !isOn);
   }
 
   nextCamera() {

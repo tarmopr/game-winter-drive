@@ -2,6 +2,11 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.17.2 (2026-12-29)
+
+- The moose is easier to see: its eyes glint in the headlights from far away, also in fog, and the frost and snow on its coat light up as you come closer.
+- The pause menu fits the smallest phones without scrolling. There the four extra buttons are icons in one row.
+
 ## 1.17.1 (2026-12-29)
 
 - Tilt steering on iPhone: the phone now asks for permission when you tap **Start driving** or **Keep driving**. Before, it could quietly go back to the buttons without asking.

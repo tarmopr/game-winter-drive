@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { villageMaterial } from './lighting.js';
 import { furMaterials, growCoat } from './fur.js';
-import { lerp as mix, valueNoise } from './util.js';
+import { clamp, lerp as mix, valueNoise } from './util.js';
 import { Figure, v3, ellipsoid, taperedCapsule, blend, mix3, step01 } from './sculpt.js';
 
 const EYE_BASE = [0.01, 0.009, 0.008];
@@ -179,7 +179,7 @@ const animalMaterials = () => {
       fragmentEmissive: `{
         vec3 beamDirection;
         float beam = headIrradiance(vWorldPoint, beamDirection).g;
-        totalEmissiveRadiance += vec3(0.62, 1.0, 0.66) * 22.0 * (1.0 - exp(-beam * 6.0));
+        totalEmissiveRadiance += vec3(0.62, 1.0, 0.66) * 22.0 * (1.0 - exp(-beam * 180.0));
       }`,
     }),
   };
@@ -321,7 +321,7 @@ export class Animal {
     this.neck.rotation.set(effort * 0.42 - Math.cos(phase + 0.6) * -pitch * effort * 0.7, gaze * (0.35 + 0.65 * alert), 0);
     if (this.tail) this.tail.rotation.set(this.tailRest * alert - 0.12 * effort * Math.sin(phase), 0.18 * Math.sin(phase * 0.5) * effort, 0);
     if (this.seated) this.sit();
-    for (const eye of this.eyes) eye.scale.setScalar(Math.max(1, viewDistance / 9));
+    for (const eye of this.eyes) eye.scale.setScalar(clamp(viewDistance / 11, 1, 3.4));
     return landings(phase) > landings(before);
   }
 }

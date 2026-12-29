@@ -63,6 +63,15 @@ const strandSurface = /* glsl */ `
 }
 `;
 
+// Frost sits in the pale hair and sends the beam straight back, the dark hair swallows it.
+const frostFinish = /* glsl */ `
+{
+  vec3 beamDirection;
+  float beam = headIrradiance(vWorldPoint, beamDirection).g;
+  if (beam > 0.0002) outgoingLight += diffuseColor.rgb * diffuseColor.rgb * vec3(1.0, 0.94, 0.82) * 0.85 * (1.0 - exp(-beam * 250.0)) * headVisibility(vWorldPoint);
+}
+`;
+
 const strandPars = 'attribute float shell; attribute float pile; attribute vec3 lie; varying vec3 vRoot; varying vec3 vLie; varying float vShell; varying float vPile; varying float vNearness;';
 
 let materials;
@@ -72,7 +81,7 @@ export function furMaterials() {
       wrap: 0.3, ambient: 1.25,
       vertexPars: `attribute float pile; attribute vec3 lie; varying vec3 vRoot; varying vec3 vLie; varying float vShell; varying float vPile; varying float vNearness; ${coatVisibility}`,
       vertexPosition: 'vRoot = position; vLie = lie; vShell = 0.0; vPile = pile; vNearness = coatNearness(position);',
-      fragmentPars: strandsGlsl, fragmentColor: undercoatColor,
+      fragmentPars: strandsGlsl, fragmentColor: undercoatColor, fragmentFinish: frostFinish,
     }),
     strands: makeStrands(),
   };
@@ -85,7 +94,7 @@ export function makeStrands(options = {}) {
     vertexPars: strandPars + coatVisibility,
     vertexPosition: `vRoot = position; vLie = lie; vShell = shell; vPile = pile; vNearness = coatNearness(position);
       transformed += (normalize(objectNormal) * pile * shell + lie * shell * shell) * vNearness;`,
-    fragmentPars: strandsGlsl, fragmentColor: strandColor, fragmentSurface: strandSurface,
+    fragmentPars: strandsGlsl, fragmentColor: strandColor, fragmentSurface: strandSurface, fragmentFinish: frostFinish,
   }), { alphaToCoverage: true });
 }
 
