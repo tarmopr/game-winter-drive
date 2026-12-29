@@ -101,7 +101,7 @@ function buildPowerLine(kit, lights, wires, spec, lampHeads) {
     const toRoad = Math.atan2(place.tz * side, -place.tx * side);
     kit.setFrame(place.px, y, place.pz, toRoad);
     const lean = (valueNoise(index * 0.37, 3) * 0.02);
-    kit.cylinder('paint', v3(0, -0.6, 0), v3(lean * 4, POLE_HEIGHT, lean * 2), 0.145, 0.095, 9, wood);
+    kit.cylinder('pole', v3(0, -0.6, 0), v3(lean * 4, POLE_HEIGHT, lean * 2), 0.145, 0.095, 9, wood);
     kit.box('paint', lean * 4, POLE_HEIGHT - 0.35, 0, 1.7, 0.11, 0.11, wood, { skipBottom: false });
     kit.box('snow', lean * 4, POLE_HEIGHT - 0.27, 0, 1.66, 0.06, 0.10, SNOW);
     kit.blob('snow', lean * 4, POLE_HEIGHT + 0.02, 0, 0.12, 0.09, 0.12, SNOW, 8);
@@ -398,7 +398,7 @@ function buildWell(kit, x, z, yaw) {
   kit.cylinder('stone', v3(0, -0.2, 0), v3(0, 0.82, 0), 0.72, 0.68, 14, color(0xb4b0a8));
   kit.cylinder('paint', v3(0, 0.82, 0), v3(0, 0.90, 0), 0.76, 0.76, 14, wood);
   kit.blob('snow', 0, 0.90, 0, 0.72, 0.18, 0.72, SNOW, 14);
-  for (const s of [-1, 1]) kit.cylinder('paint', v3(-2.5, -0.3, s * 0.13), v3(-2.5, 3.3, s * 0.10), 0.09, 0.07, 7, wood);
+  for (const s of [-1, 1]) kit.cylinder('pole', v3(-2.5, -0.3, s * 0.13), v3(-2.5, 3.3, s * 0.10), 0.09, 0.07, 7, wood);
   const pivot = v3(-2.5, 3.1, 0);
   const tip = pivot.clone().add(v3(2.62, 2.35, 0));
   const tail = pivot.clone().add(v3(-2.5, -2.24, 0));
@@ -485,7 +485,7 @@ function buildLakeside(scene, kit, lights, resolution) {
   const cable = new WireSet(0.014);
   const poles = [[-RINK.rx - 1.2, -RINK.rz - 1.2], [RINK.rx + 1.2, -RINK.rz - 1.2], [RINK.rx + 1.2, RINK.rz + 1.2], [-RINK.rx - 1.2, RINK.rz + 1.2]];
   for (const [px, pz] of poles) {
-    kit.cylinder('paint', v3(px, -0.5, pz), v3(px, 3.9, pz), 0.07, 0.05, 7, wood);
+    kit.cylinder('pole', v3(px, -0.5, pz), v3(px, 3.9, pz), 0.07, 0.05, 7, wood);
     solidPost(kit, px, pz, 0.12);
   }
   for (let e = 0; e < 4; e++) {

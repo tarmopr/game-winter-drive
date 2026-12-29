@@ -311,7 +311,7 @@ diffuseColor = vec4(mix(vec3(0.004), vec3(0.50, 0.56, 0.62), frost), mix(0.34, 0
 `;
 const glassFinish = /* glsl */ `
 float facing = abs(dot(normalize(vViewPosition), normal));
-diffuseColor.a = max(diffuseColor.a, 0.75 * pow(1.0 - facing, 4.0));
+diffuseColor.a = max(diffuseColor.a, 0.75 * pow(max(1.0 - facing, 0.0), 4.0));
 `;
 
 function lensMaterial() {

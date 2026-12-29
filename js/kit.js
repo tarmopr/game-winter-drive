@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { groundHeight } from './layout.js';
-import { villageMaterial, shared, MAX_GROUPS } from './lighting.js';
+import { villageMaterial, shared, grainPars, MAX_GROUPS } from './lighting.js';
 import * as surfaces from './textures.js';
 
 const CHUNK = 60;
@@ -172,6 +172,18 @@ const retroFinish = /* glsl */ `
 }
 `;
 
+// While driving, a pole in front of the lens or between it and the car is only a ghost of itself.
+const ghostlyFinish = /* glsl */ `
+if (uSightline.w > 0.5) {
+  vec2 sight = uSightline.xz - cameraPosition.xz;
+  vec2 at = vWorldPoint.xz - cameraPosition.xz;
+  float along = clamp(dot(at, sight) / dot(sight, sight), 0.0, 0.8);
+  float solid = mix(0.2, 1.0, smoothstep(0.7, 1.9, distance(at, sight * along)));
+  if (solid < 1.0) diffuseColor.a = floor(solid * uCoverageSamples + screenGrain()) / uCoverageSamples;
+  if (diffuseColor.a < 0.02) discard;
+}
+`;
+
 function switchableGlow() {
   const material = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
   material.onBeforeCompile = (shader) => {
@@ -207,6 +219,7 @@ export function makeMaterials(environment) {
     stone: textured(surfaces.makeStoneSurface(), { normalScale: new THREE.Vector2(0.6, 0.6) }, { snowCover: 0.75 }),
     eternit: textured(surfaces.makeEternitSurface()),
     paint: textured(plain, { roughness: 0.62 }),
+    pole: textured(plain, { roughness: 0.62, alphaToCoverage: true }, { fragmentPars: grainPars, fragmentFinish: ghostlyFinish }),
     logEnds: textured(logEndSurface(), {}, { snowCover: 0.6 }),
     metal: textured(plain, { roughness: 0.42, metalness: 0.7, envMap: environment }),
     snow: textured(plain, { color: new THREE.Color(0.80, 0.838, 0.895), roughness: 0.85 }, { snowCover: 0, wrap: 0.25, fragmentSurface: snowGrain }),

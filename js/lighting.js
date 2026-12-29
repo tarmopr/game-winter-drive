@@ -166,18 +166,20 @@ float lampVisibility(vec3 worldPoint, vec3 worldNormal, vec3 lampPosition, float
   return lit * 0.125;
 }
 
+float squared(float x) { return x * x; }
+
 float beamPattern(vec3 local) {
   if (local.z < 0.2) return 0.0;
   vec2 a = local.xy / local.z;
   float kink = 0.16 * clamp(a.x - 0.01, 0.0, 0.22);
   float cut = smoothstep(0.012, -0.022, a.y - kink + 0.012);
-  float hot = 1.0 * exp(-pow((a.x - 0.03) / 0.17, 2.0) - pow((a.y + 0.045) / 0.050, 2.0));
-  float mid = 0.26 * exp(-pow(a.x / 0.36, 2.0) - pow((a.y + 0.09) / 0.115, 2.0));
-  float wide = 0.034 * exp(-pow(a.x / 0.72, 2.0) - pow((a.y + 0.20) / 0.24, 2.0));
-  float stray = 0.0012 * exp(-pow(a.x / 0.8, 2.0) - pow(a.y / 0.6, 2.0));
+  float hot = 1.0 * exp(-squared((a.x - 0.03) / 0.17) - squared((a.y + 0.045) / 0.050));
+  float mid = 0.26 * exp(-squared(a.x / 0.36) - squared((a.y + 0.09) / 0.115));
+  float wide = 0.034 * exp(-squared(a.x / 0.72) - squared((a.y + 0.20) / 0.24));
+  float stray = 0.0012 * exp(-squared(a.x / 0.8) - squared(a.y / 0.6));
   float ring = 0.93 + 0.07 * sin(a.x * 46.0 + a.y * 19.0);
   float low = (hot + mid + wide) * cut * ring + stray;
-  float high = 1.15 * exp(-pow(a.x / 0.15, 2.0) - pow((a.y - 0.005) / 0.065, 2.0)) + 0.16 * exp(-pow(a.x / 0.42, 2.0) - pow((a.y + 0.02) / 0.17, 2.0));
+  float high = 1.15 * exp(-squared(a.x / 0.15) - squared((a.y - 0.005) / 0.065)) + 0.16 * exp(-squared(a.x / 0.42) - squared((a.y + 0.02) / 0.17));
   return low * uHeadLevel.x + high * uHeadLevel.y;
 }
 
@@ -241,6 +243,8 @@ ivec4 gridCell(vec3 worldPoint, int slot) {
   return ivec4(texelFetch(uLampGrid, ivec2(cell.x * 3 + slot, cell.y), 0) + 0.5);
 }
 `;
+
+export const grainPars = 'float screenGrain() { return texelFetch(uBlueNoise, ivec2(gl_FragCoord.xy) & 63, 0).r; }';
 
 const vertexPars = /* glsl */ `
 varying vec3 vWorldPoint;

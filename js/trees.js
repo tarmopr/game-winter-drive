@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { makeRandom, clamp, smoothstep, valueNoise } from './util.js';
-import { villageMaterial, shared } from './lighting.js';
+import { villageMaterial, shared, grainPars } from './lighting.js';
 import { makeVegetationAtlas, atlasUv } from './vegetationAtlas.js';
 import { cutoutTexture } from './textures.js';
 import { WORLD_HALF, groundHeight, roadEdge, lakeDistance, forestDensity, isClearOfHouses, nearestRoad, obstacles, houses, saunaPathDistance } from './layout.js';
@@ -464,7 +464,6 @@ function buildCards(cell, count, size, seed, squash = 1) {
 }
 
 const foliageVertexPars = 'attribute vec2 tint; attribute float presence; varying vec2 vTint; varying float vPresence;';
-const grainPars = 'float screenGrain() { return texelFetch(uBlueNoise, ivec2(gl_FragCoord.xy) & 63, 0).r; }';
 const foliagePars = grainPars + 'varying vec2 vTint; varying float vPresence;';
 const crossFade = /* glsl */ `
 if (vPresence > 0.0 ? screenGrain() >= vPresence : screenGrain() < -vPresence) discard;

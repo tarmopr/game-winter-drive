@@ -469,7 +469,7 @@ export class ChaseCamera {
       camera.updateProjectionMatrix();
     }
     camera.updateMatrixWorld();
-    shared.uSightline.value.set(pose.x, pose.y + 0.9, pose.z, 1);
+    shared.uSightline.value.set(pose.x, pose.y + 0.9, pose.z, view.hood ? 0 : 1);
     if (dt > 0) this.velocity.copy(this.position).sub(before).divideScalar(dt).clampLength(0, 40);
   }
 }

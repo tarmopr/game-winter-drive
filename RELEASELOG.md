@@ -2,6 +2,11 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.15.1 (2026-12-29)
+
+- Fixed on phones and some computers: a black stripe across the picture when looking north-west, and a black car, windows and lamp arms.
+- When reversing past a lamp post, the post in front of the camera turns see-through instead of covering the road.
+
 ## 1.15.0 (2026-12-29)
 
 - The pause menu shows the keyboard keys, the same list as on the start screen.

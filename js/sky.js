@@ -4,6 +4,8 @@ import { shared, SUNRISE } from './lighting.js';
 export const atmosphereUniforms = { uMoonDirection: shared.uMoonDirection, uOvercast: shared.uOvercast, uDawn: shared.uDawn };
 export const atmosphereGlsl = /* glsl */ `
 uniform vec3 uMoonDirection; uniform float uOvercast, uDawn;
+// Never below zero: pow of a negative number is not a number on some graphics cards, and blackens the picture.
+float sunwardShare(vec3 level) { return max(0.5 + 0.5 * dot(level, vec3(${SUNRISE.toArray().map((v) => v.toFixed(3)).join(', ')})), 0.0); }
 vec3 atmosphere(vec3 dir) {
   float h = max(dir.y, 0.0);
   vec3 zenith = vec3(0.0060, 0.0115, 0.0290);
@@ -15,7 +17,7 @@ vec3 atmosphere(vec3 dir) {
   vec3 color = mix(horizon, middle, smoothstep(0.0, 0.24, h));
   color = mix(color, zenith, smoothstep(0.14, 0.95, h));
   vec3 level = normalize(vec3(dir.x, 0.0, dir.z) + 1e-5);
-  float sunward = 0.5 + 0.5 * dot(level, vec3(${SUNRISE.toArray().map((v) => v.toFixed(3)).join(', ')}));
+  float sunward = sunwardShare(level);
   color += pow(uDawn, 4.0) * (vec3(1.05, 0.44, 0.14) * pow(sunward, 6.0) * exp(-h * 9.0) + vec3(0.24, 0.10, 0.10) * pow(sunward, 2.0) * exp(-h * 4.0));
   color = mix(color, vec3(0.030, 0.036, 0.052) * (1.0 + 0.35 * (1.0 - h)), uOvercast * 0.92);
   float town = pow(max(dot(level, normalize(vec3(0.75, 0.0, 0.66))), 0.0), 5.0) * (1.0 + 0.6 * uOvercast) * (1.0 - uDawn);
@@ -123,7 +125,7 @@ export function buildSky(scene) {
         vec3 moonColor = vec3(1.0, 0.955, 0.86) * (3.3 - 1.35 * maria) * (0.82 + 0.18 * sqrt(max(0.0, 1.0 - dot(face, face))));
         vec3 cloudColor = vec3(0.021, 0.028, 0.044) + vec3(0.20, 0.23, 0.27) * (pow(toMoon, 26.0) * 0.55 + pow(toMoon, 220.0) * 1.1);
         cloudColor += vec3(0.022, 0.013, 0.006) * exp(-dir.y * 6.0);
-        float sunward = 0.5 + 0.5 * dot(normalize(vec3(dir.x, 0.0, dir.z) + 1e-5), vec3(0.64, 0.0, 0.77));
+        float sunward = sunwardShare(normalize(vec3(dir.x, 0.0, dir.z) + 1e-5));
         cloudColor = mix(cloudColor, vec3(0.100, 0.125, 0.205) + vec3(0.42, 0.17, 0.12) * pow(sunward, 4.0) * exp(-dir.y * 3.5), uDawn);
         color = mix(color, cloudColor, cloud * 0.80 * (1.0 - uOvercast));
         color *= 1.0 + (broad + detail - 1.0) * 0.9 * uOvercast * smoothstep(0.02, 0.25, dir.y);
@@ -157,7 +159,7 @@ export function buildEnvironment(renderer, village) {
         float azimuth = atan(dir.x, dir.z);
         float ridge = 0.13 + 0.05 * sin(azimuth * 7.0) + 0.03 * sin(azimuth * 17.0 + 1.0);
         color = mix(vec3(0.006, 0.009, 0.014), color, smoothstep(ridge - 0.02, ridge + 0.03, dir.y));
-        vec3 snow = mix(vec3(0.055, 0.070, 0.105), vec3(0.20, 0.25, 0.38), uDawn) + vec3(0.12, 0.055, 0.016) * pow(0.5 + 0.5 * sin(azimuth * 2.0 + 0.6), 4.0);
+        vec3 snow = mix(vec3(0.055, 0.070, 0.105), vec3(0.20, 0.25, 0.38), uDawn) + vec3(0.12, 0.055, 0.016) * pow(max(0.5 + 0.5 * sin(azimuth * 2.0 + 0.6), 0.0), 4.0);
         color = mix(color, snow, smoothstep(0.03, -0.05, dir.y));
         color += vec3(3.2, 1.6, 0.5) * smoothstep(0.996, 0.9995, dot(dir, normalize(vec3(0.6, 0.42, 0.5))));
         color += vec3(2.4, 1.2, 0.4) * smoothstep(0.998, 0.9997, dot(dir, normalize(vec3(-0.7, 0.26, -0.2))));
