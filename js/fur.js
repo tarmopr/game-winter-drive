@@ -2,6 +2,9 @@ import * as THREE from 'three';
 import { villageMaterial } from './lighting.js';
 
 const SHELLS = 22;
+// The first few layers already span the coat, the later ones fill the gaps between them.
+const LAYERS = [[0, 4], [2, 4], [1, 2]].flatMap(([from, step]) => Array.from({ length: Math.ceil((SHELLS - from) / step) }, (_, i) => 1 - (from + i * step) / SHELLS));
+const LAYER_COUNTS = [6, 11, SHELLS];
 const FULL_COAT_WITHIN = 11;
 const BARE_BEYOND = 30;
 
@@ -86,24 +89,31 @@ export function makeStrands(options = {}) {
   }), { alphaToCoverage: true });
 }
 
-const outermostFirst = new Float32Array(SHELLS).map((_, i) => 1 - i / SHELLS);
+const layerHeights = new Float32Array(LAYERS);
 const scratch = new THREE.Vector3();
+
+function layersFor(longestPile, distance, renderer, camera) {
+  if ((distance * 1.96) / camera.projectionMatrix.elements[5] > BARE_BEYOND) return 0;
+  const pixelsPerMetre = (renderer.getRenderTarget().height * camera.projectionMatrix.elements[5]) / 2 / distance;
+  return LAYER_COUNTS.find((count) => count >= longestPile * pixelsPerMetre) ?? SHELLS;
+}
 
 export function growCoat(mesh, strands = furMaterials().strands) {
   const { geometry } = mesh;
   const layered = new THREE.InstancedBufferGeometry();
   Object.assign(layered, { index: geometry.index, boundingSphere: geometry.boundingSphere });
   for (const [name, attribute] of Object.entries(geometry.attributes)) layered.setAttribute(name, attribute);
-  layered.setAttribute('shell', new THREE.InstancedBufferAttribute(outermostFirst, 1));
+  layered.setAttribute('shell', new THREE.InstancedBufferAttribute(layerHeights, 1));
   layered.instanceCount = SHELLS;
   layered.setDrawRange(0, geometry.drawRange.count);
+  const longestPile = geometry.attributes.pile.array.reduce((longest, pile) => Math.max(longest, pile), 0);
   const coat = new THREE.Mesh(layered, strands);
   // The second layer stays out of the shadow maps.
   coat.layers.set(1);
   coat.onBeforeRender = (renderer, scene, camera) => {
     const distance = scratch.copy(geometry.boundingSphere.center).applyMatrix4(mesh.matrixWorld).applyMatrix4(camera.matrixWorldInverse).length();
     layered.setDrawRange(0, mesh.detailedCount);
-    layered.instanceCount = (distance * 1.96) / camera.projectionMatrix.elements[5] < BARE_BEYOND ? SHELLS : 0;
+    layered.instanceCount = layersFor(longestPile, distance, renderer, camera);
   };
   mesh.add(coat);
   return mesh;

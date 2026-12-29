@@ -50,6 +50,7 @@ export class TreeDetail {
     this.trees = [];
     this.kinds = new Map();
     this.frusta = [];
+    this.share = 1;
   }
 
   impostorSample() {
@@ -93,7 +94,7 @@ export class TreeDetail {
       this.frusta[i].setFromProjectionMatrix(viewProjection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     });
     const visible = this.trees.filter((tree) => this.frusta.some((frustum) => frustum.intersectsSphere(tree.sphere)));
-    for (const tree of visible) tree.distance = Math.hypot(tree.x - eye.x, tree.z - eye.z);
+    for (const tree of visible) tree.distance = Math.hypot(tree.x - eye.x, tree.z - eye.z) / this.share;
     visible.sort((a, b) => a.distance - b.distance);
 
     for (const pool of this.pools) pool.count = 0;

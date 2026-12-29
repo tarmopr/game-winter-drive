@@ -309,6 +309,11 @@ h2 { margin: 0 0 10px; font-size: 32px; line-height: 1.1; }
   #todo-extras button { min-height: 32px; padding-inline: 8px; font-size: 12.5px; }
   #end p { margin-bottom: 14px; }
 }
+/* The open hint lies over the bottom row, so that the menu keeps its height. The tilted list is what it is fixed to. */
+@media (max-width: 600px) and (orientation: portrait), (pointer: coarse) and (max-height: 480px) {
+  #halt-extras { display: grid; grid-template-columns: repeat(2, auto); }
+  #todo li div { position: fixed; z-index: 1; inset: auto 0 0; width: auto; min-height: 46px; align-content: center; padding: 8px 16px 9px; border-radius: 0 0 3px 3px; background: #e6d8b9; font-size: 13.5px; }
+}
 @media (pointer: coarse) and (max-height: 350px) {
   :root { --pad: 66px; }
   #title { padding-left: max(32px, env(safe-area-inset-left)); padding-bottom: max(12px, env(safe-area-inset-bottom)); }
@@ -317,14 +322,23 @@ h2 { margin: 0 0 10px; font-size: 32px; line-height: 1.1; }
   #touch { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
   #touch > div { gap: 12px; }
   #touch button.small { width: 46px; height: 46px; }
+  #halt .credit { margin-top: 7px; font-size: 12px; white-space: nowrap; }
 }
 @media (pointer: coarse) and (min-width: 900px) and (min-height: 600px) {
   :root { --pad: 92px; }
   #touch button.small { width: 60px; height: 60px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+@media (max-width: 600px) and (orientation: portrait) and (max-height: 820px) {
+  #halt button#resume { min-height: 46px; }
+  #todo li div { min-height: 54px; }
+  #halt .options { flex-wrap: nowrap; gap: 12px; }
+  #halt .options label { gap: 5px; font-size: 13px; }
+  #halt .options select { padding-inline: 8px 22px; font-size: 13px; }
+  #todo li { line-height: 1.52; }
+}
 @media (orientation: portrait) and (max-height: 700px) {
-  #halt { gap: 10px; }
+  #halt { gap: 8px; }
   #halt h2 { margin-bottom: 4px; font-size: 27px; }
   #halt .credit { margin-top: 8px; }
   #todo { padding: 10px 16px; }

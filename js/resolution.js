@@ -5,8 +5,10 @@ const RAISE = 1.12;
 const FIRST_PATIENCE = 12;
 const LONGEST_PATIENCE = 96;
 const CONVINCED_AFTER = 2;
+const SOFT = 0.75;
+const SIMPLER_TREES = 0.5;
 
-// Finds the largest picture the graphics card can draw smoothly. A slow moment costs sharpness only until the game has run smoothly for a while.
+// Finds the largest picture the graphics card can draw smoothly. Trees get simpler before the picture gets soft. A slow moment costs sharpness only until the game has run smoothly for a while.
 export class ResolutionGuide {
   constructor() {
     this.frames = 0;
@@ -14,6 +16,7 @@ export class ResolutionGuide {
     this.smoothVerdicts = 0;
     this.patience = FIRST_PATIENCE;
     this.uselessCuts = 0;
+    this.treeDetail = 1;
   }
 
   // A 30 Hz cap or a busy CPU stays slow at any size.
@@ -36,11 +39,17 @@ export class ResolutionGuide {
       return cut.scale;
     }
     if (cut) this.uselessCuts = 0;
+    if (!cut && !raisedFrom && this.treeDetail < 1 && mean > this.meanWithFullTrees * 0.96) this.treeDetail = 1;
     if (mean < SMOOTH) return this.raise(scale);
     this.smoothVerdicts = 0;
     if (raisedFrom) {
       this.patience = Math.min(LONGEST_PATIENCE, this.patience * 2);
       return raisedFrom;
+    }
+    if (!this.meanWithFullTrees && (scale <= SOFT || this.uselessCuts)) {
+      this.meanWithFullTrees = mean;
+      this.treeDetail = SIMPLER_TREES;
+      return scale;
     }
     if (scale <= SMALLEST) return scale;
     this.cut = { mean, scale };

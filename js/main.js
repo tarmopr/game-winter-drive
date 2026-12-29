@@ -759,6 +759,7 @@ class Application {
 
   adaptResolution(milliseconds) {
     const scale = this.resolutionGuide.scaleAfter(milliseconds, this.scale);
+    this.vegetation.detail.share = this.resolutionGuide.treeDetail;
     if (scale === this.scale) return;
     this.scale = scale;
     this.resize();
