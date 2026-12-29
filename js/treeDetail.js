@@ -1,11 +1,13 @@
 import * as THREE from 'three';
 
 const NEAR_REACH = 24;
+const MIDDLE_DEPTH = 22;
 const MESH_REACH = 70;
 const FADE_BAND = 5;
 
 class InstancePool {
   constructor(source, material, capacity, renderOrder) {
+    this.source = source;
     this.geometry = new THREE.BufferGeometry();
     for (const [name, attribute] of Object.entries(source.attributes)) this.geometry.setAttribute(name, attribute);
     this.geometry.setIndex(source.index);
@@ -36,6 +38,7 @@ class InstancePool {
 }
 
 const weightWithin = (reach, distance) => Math.min(1, Math.max(0, (reach + FADE_BAND - distance) / FADE_BAND));
+const reachesOf = ({ middle, distant }, near, last) => [...(distant ? [near] : []), ...(middle ? [near + MIDDLE_DEPTH] : []), last];
 const fadingOut = (weight) => (weight < 1 ? weight : 0);
 const fadingIn = (weight) => (weight > 0 ? -weight : 0);
 
@@ -61,7 +64,7 @@ export class TreeDetail {
     this.kinds.set(geometry, kind);
     const scale = matrix.getMaxScaleOnAxis();
     const sphere = new THREE.Sphere(geometry.boundingSphere.center.clone().applyMatrix4(matrix), geometry.boundingSphere.radius * scale);
-    this.trees.push({ kind, matrix, sphere, impostor, nearReach: NEAR_REACH * Math.min(1, scale * scale), x: matrix.elements[12], z: matrix.elements[14], distance: 0 });
+    this.trees.push({ kind, matrix, sphere, impostor, reaches: reachesOf(geometry.userData, NEAR_REACH * Math.min(1, scale * scale), impostor ? MESH_REACH : Infinity), x: matrix.elements[12], z: matrix.elements[14], distance: 0 });
   }
 
   build(group) {
@@ -74,13 +77,13 @@ export class TreeDetail {
     };
     for (const kind of this.kinds.values()) {
       const { geometry, material, count } = kind;
-      kind.near = pool(geometry, material, count, -3);
-      if (geometry.userData.distant) kind.distant = pool(geometry.userData.distant, material, count, -2);
+      const { middle, distant } = geometry.userData;
+      kind.pools = [geometry, middle, distant].filter(Boolean).map((detail, i) => pool(detail, material, count, i - 4));
     }
     this.impostors = pool(this.impostorGeometry, this.impostorMaterial, this.trees.length, -1);
     this.tiles = new THREE.InstancedBufferAttribute(new Float32Array(this.trees.length * 2), 2).setUsage(THREE.DynamicDrawUsage);
     this.impostors.geometry.setAttribute('tile', this.tiles);
-    for (const tree of this.trees) tree.kind.near.push(tree.matrix, 0);
+    for (const tree of this.trees) tree.kind.pools[0].push(tree.matrix, 0);
     this.commit();
   }
 
@@ -99,31 +102,27 @@ export class TreeDetail {
     this.commit();
   }
 
-  place({ kind, matrix, impostor, nearReach, distance }) {
-    const nearWeight = kind.distant ? weightWithin(nearReach, distance) : 1;
-    const meshWeight = impostor ? weightWithin(MESH_REACH, distance) : 1;
-    if (meshWeight > 0) {
-      if (!kind.distant) kind.near.push(matrix, fadingOut(meshWeight));
-      else {
-        if (nearWeight > 0) kind.near.push(matrix, fadingOut(nearWeight));
-        if (nearWeight < 1) kind.distant.push(matrix, nearWeight > 0 ? fadingIn(nearWeight) : fadingOut(meshWeight));
-      }
+  place({ kind, matrix, impostor, reaches, distance }) {
+    let finerWeight = 0;
+    for (const [i, reach] of reaches.entries()) {
+      const weight = weightWithin(reach, distance);
+      if (weight > 0) kind.pools[i].push(matrix, finerWeight > 0 ? fadingIn(finerWeight) : fadingOut(weight));
+      if (weight === 1) return;
+      finerWeight = weight;
     }
-    if (meshWeight < 1) {
-      this.tiles.setXY(this.impostors.count, impostor.tile, impostor.view);
-      this.impostors.push(impostor.matrix, fadingIn(meshWeight));
-    }
+    this.tiles.setXY(this.impostors.count, impostor.tile, impostor.view);
+    this.impostors.push(impostor.matrix, fadingIn(finerWeight));
   }
 
   commit() {
     for (const pool of this.pools) pool.commit();
   }
 
-  withCoarseNearTrees(draw) {
-    const kinds = [...this.kinds.values()].filter((kind) => kind.distant);
-    for (const { near, geometry } of kinds) near.geometry.setIndex(geometry.userData.distant.index);
+  withCoarseTrees(draw) {
+    const kinds = [...this.kinds.values()].filter(({ geometry }) => geometry.userData.distant);
+    for (const { pools } of kinds) for (const { geometry } of pools) geometry.setIndex(pools.at(-1).source.index);
     draw();
-    for (const { near, geometry } of kinds) near.geometry.setIndex(geometry.index);
+    for (const { pools } of kinds) for (const { geometry, source } of pools) geometry.setIndex(source.index);
   }
 }
 

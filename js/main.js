@@ -753,7 +753,7 @@ class Application {
     updateTerrainDetail(this.camera.position.x, this.camera.position.z);
     this.vegetation.detail.update(this.camera.position, [this.camera, this.headShadow.camera]);
     updateClods(this.camera.position.x, this.camera.position.z);
-    if (this.headlights) this.vegetation.detail.withCoarseNearTrees(() => this.headShadow.render(this.renderer, this.scene));
+    if (this.headlights) this.vegetation.detail.withCoarseTrees(() => this.headShadow.render(this.renderer, this.scene));
     this.post.render(this.scene, this.camera);
   }
 

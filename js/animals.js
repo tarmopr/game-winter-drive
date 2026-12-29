@@ -18,10 +18,11 @@ const HARE_COAT = [0.115, 0.078, 0.046];
 const HARE_WHITE = [0.42, 0.40, 0.37];
 const HARE_EAR_TIP = [0.02, 0.02, 0.02];
 
-const MOOSE_COAT = [0.195, 0.148, 0.114];
-const MOOSE_HUMP = [0.290, 0.226, 0.174];
+const MOOSE_COAT = [0.235, 0.180, 0.140];
+const MOOSE_HUMP = [0.340, 0.270, 0.212];
 const MOOSE_MUZZLE = [0.300, 0.252, 0.210];
 const MOOSE_SOCKS = [0.300, 0.262, 0.220];
+const SNOW_ON_BACK = [0.74, 0.76, 0.80];
 const ANTLER = [0.30, 0.205, 0.120];
 const LYNX_COAT = [0.200, 0.142, 0.095];
 const LYNX_WHITE = [0.40, 0.37, 0.33];
@@ -57,7 +58,13 @@ const foxBack = (p) => mix3(FOX_COAT, FOX_SPINE, step01(0.375, 0.42, p.y) * 0.6)
 const foxBody = (p) => mix3(foxBack(p), FOX_WHITE, step01(0.300, 0.275, p.y) + step01(0.27, 0.30, p.z) * step01(0.36, 0.33, p.y));
 const foxHead = (p) => mix3(FOX_COAT, FOX_WHITE, step01(0.088, 0.074, p.y) * step01(0.04, 0.09, p.z));
 
-const mooseBody = (p) => mix3(MOOSE_COAT, MOOSE_HUMP, step01(1.55, 1.85, p.y));
+// The snow it has walked through all evening also draws its back against the fog.
+const mooseBody = (p) => {
+  const ridge = 1.69 + 0.09 * step01(-0.1, 0.35, p.z);
+  const patches = 0.10 * (valueNoise(p.x * 9 + 40, p.z * 9 + 40) - 0.5);
+  const snow = step01(ridge - 0.09, ridge + 0.01, p.y + patches);
+  return mix3(mix3(MOOSE_COAT, MOOSE_HUMP, step01(1.55, 1.85, p.y)), SNOW_ON_BACK, snow);
+};
 const mooseHead = (p) => mix3(MOOSE_COAT, MOOSE_MUZZLE, step01(0.34, 0.50, p.z));
 const lynxSpots = (p, base) => mix3(base, LYNX_SPOT, step01(0.22, 0.40, valueNoise(p.x * 34 + 90, p.y * 34 + p.z * 25 + 90)) * 0.9);
 const lynxBody = (p) => mix3(lynxSpots(p, LYNX_COAT), LYNX_WHITE, step01(0.415, 0.375, p.y));

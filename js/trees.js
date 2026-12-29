@@ -43,6 +43,7 @@ class PlantMesh {
     this.uv = [];
     this.tint = [];
     this.index = [];
+    this.middleIndex = [];
     this.distantIndex = [];
     this.branchEnds = [];
   }
@@ -63,6 +64,10 @@ class PlantMesh {
 
   nearQuad(a, b, c, d) {
     this.index.push(a, b, c, b, d, c);
+  }
+
+  middleQuad(a, b, c, d) {
+    this.middleIndex.push(a, b, c, b, d, c);
   }
 
   distantQuad(a, b, c, d) {
@@ -108,15 +113,18 @@ class PlantMesh {
     geometry.computeBoundingSphere();
     geometry.computeBoundingBox();
     geometry.userData.branchEnds = this.branchEnds;
-    if (this.distantIndex.length < this.index.length) {
-      const distant = new THREE.BufferGeometry();
-      for (const [name, attribute] of Object.entries(geometry.attributes)) distant.setAttribute(name, attribute);
-      distant.setIndex(this.distantIndex);
-      distant.boundingSphere = geometry.boundingSphere;
-      distant.boundingBox = geometry.boundingBox;
-      geometry.userData.distant = distant;
-    }
+    if (this.middleIndex.length > 0) geometry.userData.middle = this.coarser(geometry, [...this.distantIndex, ...this.middleIndex]);
+    if (this.distantIndex.length < this.index.length) geometry.userData.distant = this.coarser(geometry, this.distantIndex);
     return geometry;
+  }
+
+  coarser(geometry, index) {
+    const coarse = new THREE.BufferGeometry();
+    for (const [name, attribute] of Object.entries(geometry.attributes)) coarse.setAttribute(name, attribute);
+    coarse.setIndex(index);
+    coarse.boundingSphere = geometry.boundingSphere;
+    coarse.boundingBox = geometry.boundingBox;
+    return coarse;
   }
 }
 
@@ -157,6 +165,7 @@ function branchSheet(mesh, branch, segments, addQuad, padColumns) {
   }
 }
 
+// Returns the corners of the whole spray, for seeing it from further away.
 function needleSpray(mesh, root, direction, { cell, length, width, sag, roll, shade, flipped }) {
   const along = direction.clone().normalize();
   const level = new THREE.Vector3(-along.z, 0, along.x);
@@ -165,30 +174,31 @@ function needleSpray(mesh, root, direction, { cell, length, width, sag, roll, sh
   const across = level.applyAxisAngle(along, roll);
   const facing = new THREE.Vector3().crossVectors(across, along);
   const normal = facing.clone().add(new THREE.Vector3(along.x * 0.35, 0.45, along.z * 0.35));
-  let last = null;
-  for (const t of [0, 0.5, 1]) {
+  const rows = [0, 0.5, 1].map((t) => {
     const centre = root.clone().addScaledVector(along, length * t);
     centre.y -= sag * length * t * t;
-    const row = [0.5, -0.5].map((k) => mesh.vertex(centre.clone().addScaledVector(across, k * width), normal, atlasUv(cell, t, flipped ? 0.5 + k : 0.5 - k), shade * (0.68 + 0.32 * t), PAINTED_SNOW));
-    if (last) mesh.nearQuad(last[0], row[0], last[1], row[1]);
-    last = row;
-  }
+    return [0.5, -0.5].map((k) => mesh.vertex(centre.clone().addScaledVector(across, k * width), normal, atlasUv(cell, t, flipped ? 0.5 + k : 0.5 - k), shade * (0.68 + 0.32 * t), PAINTED_SNOW));
+  });
+  const [start, bend, tip] = rows;
+  mesh.nearQuad(start[0], bend[0], start[1], bend[1]);
+  mesh.nearQuad(bend[0], tip[0], bend[1], tip[1]);
+  return [start[0], tip[0], start[1], tip[1]];
 }
 
 function snowClump(mesh, at, side, width, height, flipped) {
-  let last = null;
-  for (let i = 0; i <= 3; i++) {
+  const rows = [0, 1, 2, 3].map((i) => {
     const t = i / 3;
     const bulge = Math.sin(Math.PI * (0.14 + 0.72 * t));
     const centre = at(t);
-    const row = [-1, 0, 1].map((k) => {
+    return [-1, 0, 1].map((k) => {
       const p = centre.clone().addScaledVector(side, k * width * 0.5);
       p.y += k === 0 ? height * bulge : -height * 0.55;
       return mesh.vertex(p, new THREE.Vector3(side.x * k * 1.1, 0.75, side.z * k * 1.1).addScaledVector(centre.clone().sub(at(0.5)).normalize(), i === 0 || i === 3 ? 0.6 : 0), atlasUv('pad', flipped ? 0.96 - t * 0.92 : 0.04 + t * 0.92, (k + 1) / 2), 1, 2);
     });
-    if (last) for (let j = 1; j < 3; j++) mesh.nearQuad(last[j], row[j], last[j - 1], row[j - 1]);
-    last = row;
-  }
+  });
+  const slopesBetween = (from, to) => [1, 2].map((j) => [from[j], to[j], from[j - 1], to[j - 1]]);
+  for (let i = 1; i < 4; i++) for (const slope of slopesBetween(rows[i - 1], rows[i])) mesh.nearQuad(...slope);
+  return slopesBetween(rows[0], rows[3]);
 }
 
 // Up close every branch carries its own side sprays, hanging twigs and lumps of snow.
@@ -208,7 +218,7 @@ function branchSprays(mesh, random, branch) {
       const direction = outward.clone().multiplyScalar(Math.cos(splay)).addScaledVector(side, k * Math.sin(splay));
       direction.y = -random.range(0.18, 0.5) - 0.22 * lower;
       const root = spine(t);
-      spray(root, direction, size, { roll: k * random.range(-0.1, 0.65) });
+      mesh.middleQuad(...spray(root, direction, size, { roll: k * random.range(-0.1, 0.65) }));
       if (random() > snow * (outOfReach ? 0.3 : 0.62)) continue;
       const heading = direction.normalize();
       const start = random.range(0.12, 0.4);
@@ -241,7 +251,8 @@ function branchSprays(mesh, random, branch) {
     if (random() > 0.5 + snow * 0.5) continue;
     const from = 0.04 + 0.86 * ((i + random.range(0, 0.25)) / clumps);
     const span = (0.86 / clumps) * random.range(0.7, 1.12);
-    snowClump(mesh, (u) => spine(from + span * u).add(new THREE.Vector3(0, 0.03, 0)), side, Math.min(0.75, width * random.range(0.42, 0.68)) * (1 - 0.4 * from), random.range(0.07, 0.14), random() < 0.5);
+    const slopes = snowClump(mesh, (u) => spine(from + span * u).add(new THREE.Vector3(0, 0.03, 0)), side, Math.min(0.75, width * random.range(0.42, 0.68)) * (1 - 0.4 * from), random.range(0.07, 0.14), random() < 0.5);
+    for (const slope of slopes) mesh.middleQuad(...slope);
   }
 }
 
