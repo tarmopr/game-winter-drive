@@ -33,10 +33,12 @@ function skull({ width = 1, jaw = 1, nose = 1, cheeks = 0 }) {
 const CUTS = {
   bald: () => ({ cover: 0, thick: 0 }),
   cropped: (p) => {
-    const line = mixed(-0.040, 0.066, step01(-0.030, 0.045, p.z)) - 0.012 * step01(0.030, 0.060, Math.abs(p.x)) * step01(0.0, 0.05, p.z);
-    const cover = step01(line, line + 0.010, p.y);
-    const fade = step01(-0.030, 0.052, p.y);
-    return { cover: cover * (0.30 + 0.70 * fade), thick: cover * (0.0008 + 0.0095 * fade * fade), smooth: 0.75 };
+    const aside = Math.abs(p.x);
+    const forehead = 0.082 - 0.050 * step01(0.030, 0.072, aside);
+    const line = mixed(-0.034, forehead, step01(-0.030, 0.040, p.z));
+    const cover = step01(line - 0.004, line + 0.013, p.y + 0.004 * bristles(p, 150));
+    const fade = step01(0.004, 0.074, p.y);
+    return { cover: cover * (0.24 + 0.76 * fade), thick: cover * (0.0005 + 0.0085 * fade * fade), smooth: 0.75 };
   },
   thinning: (p) => {
     const cover = step01(0.020, -0.012, p.z) * step01(-0.055, -0.040, p.y) * step01(0.066, 0.050, p.y);
