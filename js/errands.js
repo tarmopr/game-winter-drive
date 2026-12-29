@@ -89,7 +89,7 @@ function shuffled(items) {
 export class Errands {
   constructor(scene, { car, physics, game, sound, surprises, passenger, puffs, horn, evenings }) {
     Object.assign(this, { car: physics, game, sound, surprises, passenger, puffs, horn, evenings });
-    this.cargo = new Cargo(car.body, car.materials.figure);
+    this.cargo = new Cargo(car);
     this.hen = new Hen(scene);
     this.clock = 0;
     this.steam = new THREE.Vector3();

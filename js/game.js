@@ -340,6 +340,7 @@ const VIEWS = [
   { hood: true, fov: 62 },
 ];
 const REVERSING_SECONDS = 0.45;
+const DRIVERS_EYES = { upTheGlass: 0.65, behindGlass: 0.095, behindCabin: 0.03 };
 
 const ROOF = { height: 1.85, ahead: 0.6, halfWidth: 1.15 };
 const HIDDEN_WITHIN = [2.5, 26];
@@ -376,6 +377,12 @@ export class ChaseCamera {
     this.attractionSize = 1;
     this.risen = 0;
     this.attraction = new THREE.Vector3();
+  }
+
+  sitIn({ cabin }) {
+    const { upTheGlass, behindGlass, behindCabin } = DRIVERS_EYES;
+    const { front, frontRun, rear, foot, roof } = cabin;
+    this.eyes = { height: foot + (roof - foot) * upTheGlass, front: front - frontRun * upTheGlass - behindGlass, rear: rear - behindCabin };
   }
 
   next() {
@@ -480,7 +487,7 @@ export class ChaseCamera {
     if (view.hood) {
       const facing = this.turnedBack > 0.5 ? -1 : 1;
       const forward = new THREE.Vector3(0, 0, facing).applyQuaternion(pose.orientation);
-      this.position.set(0, 1.16, facing > 0 ? 0.34 : -1.15).applyQuaternion(pose.orientation).add(new THREE.Vector3(pose.x, pose.y, pose.z));
+      this.position.set(0, this.eyes.height, facing > 0 ? this.eyes.front : this.eyes.rear).applyQuaternion(pose.orientation).add(new THREE.Vector3(pose.x, pose.y, pose.z));
       this.look.copy(this.position).addScaledVector(forward, 10).add(new THREE.Vector3(0, -0.5, 0));
       camera.up.set(0, 1, 0).applyQuaternion(pose.orientation).lerp(new THREE.Vector3(0, 1, 0), 0.5).normalize();
     } else {

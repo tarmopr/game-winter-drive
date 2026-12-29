@@ -1,10 +1,12 @@
 import * as THREE from 'three';
 import { villageMaterial } from './lighting.js';
-import { deckPoint } from './carModel.js';
+import { rackLift } from './carBody.js';
 import { Figure, v3, ellipsoid, taperedCapsule, blend, mix3, step01 } from './sculpt.js';
 
-export const PAINTS = [0x9e2016, 0x1d3f7a, 0x1f4a2c, 0xc9b27a, 0x4a2350, 0x2b2d31];
-const COVER = { halfWidth: 0.985, from: 0.80, to: 1.685, thickness: 0.014 };
+const COVER = { halfWidth: 0.985, beforeCabin: 0.04, behindNose: 0.145, thickness: 0.014 };
+const PIKE_BEHIND_NOSE = 0.23;
+const ANTLERS_APART = 0.60;
+const NOSE_AT = { y: 0.655, ahead: 0.09 };
 const WOOL = { ground: '#20386e', light: '#efe9da', accent: '#a51d22' };
 const STITCHES = { across: 78, along: 52, pixels: 12 };
 const ANTLER = [0.20, 0.115, 0.055];
@@ -56,39 +58,43 @@ function knittedTexture() {
   return texture;
 }
 
-function knittedCover(figureMaterial) {
-  const across = 40;
-  const along = 30;
-  const geometry = new THREE.PlaneGeometry(1, 1, across, along);
-  const { position, uv } = geometry.attributes;
-  for (let i = 0; i < position.count; i++) {
-    const u = uv.getX(i);
-    const v = uv.getY(i);
-    const sideways = u * 2 - 1;
-    const z = COVER.from + (COVER.to - COVER.from) * (1 - v);
-    const hem = Math.max(Math.abs(sideways) ** 14, (Math.abs(v * 2 - 1)) ** 18);
-    const bonnet = deckPoint(z, Math.abs(sideways) * COVER.halfWidth);
-    position.setXYZ(i, Math.sign(sideways) * bonnet.x, bonnet.y + COVER.thickness * (1 - 0.8 * hem) + 0.002 * Math.sin(u * 60) * Math.sin(v * 40), z);
+const coverEnds = ({ cabin, nose }) => ({ from: cabin.front + COVER.beforeCabin, to: nose - COVER.behindNose });
+
+class KnittedCover {
+  constructor(figureMaterial) {
+    this.geometry = new THREE.PlaneGeometry(1, 1, 40, 30);
+    const wool = villageMaterial({ map: knittedTexture(), roughness: 1, side: THREE.DoubleSide }, { isCar: true, wrap: 0.35, ambient: 1.2 });
+    const bobble = new Figure().sculpt(v3(0, 0, 0), ellipsoid(0, 0, 0, 0.034, 0.030, 0.034), [0.78, 0.74, 0.66], { across: 16, down: 12 }).build(figureMaterial);
+    this.bobbles = [0, 1, 2, 3].map(() => bobble.clone());
+    this.model = new THREE.Group().add(new THREE.Mesh(this.geometry, wool), ...this.bobbles);
   }
-  geometry.computeVertexNormals();
-  const wool = villageMaterial({ map: knittedTexture(), roughness: 1, side: THREE.DoubleSide }, { isCar: true, wrap: 0.35, ambient: 1.2 });
-  const group = new THREE.Group();
-  group.add(new THREE.Mesh(geometry, wool));
-  const bobbles = new Figure();
-  for (const s of [-1, 1]) {
-    for (const z of [COVER.from, COVER.to]) {
-      const { x, y } = deckPoint(z, COVER.halfWidth);
-      bobbles.sculpt(v3(s * x, y + 0.028, z), ellipsoid(s * x, y + 0.028, z, 0.034, 0.030, 0.034), [0.78, 0.74, 0.66], { across: 16, down: 12 });
+
+  layOver(shape) {
+    const { from, to } = coverEnds(shape);
+    const { position, uv } = this.geometry.attributes;
+    for (let i = 0; i < position.count; i++) {
+      const u = uv.getX(i);
+      const v = uv.getY(i);
+      const sideways = u * 2 - 1;
+      const z = from + (to - from) * (1 - v);
+      const hem = Math.max(Math.abs(sideways) ** 14, (Math.abs(v * 2 - 1)) ** 18);
+      const bonnet = shape.deckPoint(z, Math.abs(sideways) * COVER.halfWidth);
+      position.setXYZ(i, Math.sign(sideways) * bonnet.x, bonnet.y + COVER.thickness * (1 - 0.8 * hem) + 0.002 * Math.sin(u * 60) * Math.sin(v * 40), z);
     }
+    position.needsUpdate = true;
+    this.geometry.computeVertexNormals();
+    this.geometry.computeBoundingSphere();
+    this.bobbles.forEach((bobble, i) => {
+      const corner = shape.deckPoint(i < 2 ? from : to, COVER.halfWidth);
+      bobble.position.set(corner.x * (i % 2 ? 1 : -1), corner.y + 0.028, corner.z);
+    });
   }
-  group.add(bobbles.build(figureMaterial));
-  return group;
 }
 
 function antlers(figureMaterial) {
   const figure = new Figure();
   for (const s of [-1, 1]) {
-    const at = (out, up, back) => v3(s * (0.60 + out), 1.36 + up, 0.10 + back);
+    const at = (out, up, back) => v3(s * (ANTLERS_APART + out), 1.36 + up, 0.10 + back);
     const beam = blend(0.018,
       taperedCapsule(at(0, 0, 0), at(0.05, 0.17, -0.02), 0.021, 0.019),
       taperedCapsule(at(0.05, 0.17, -0.02), at(0.15, 0.36, -0.10), 0.019, 0.015),
@@ -99,9 +105,10 @@ function antlers(figureMaterial) {
     figure.sculpt(at(0.10, 0.26, -0.03), beam, (p) => mix3(ANTLER, ANTLER_TIP, step01(1.55, 1.85, p.y)), { across: 64, down: 72, reach: 0.6 });
     figure.add(new THREE.BoxGeometry(0.05, 0.022, 0.09), ANTLER, placed(s * 0.612, 1.352, 0.10, 0, 0, -s * 0.35));
   }
-  figure.sculpt(v3(0, 0.655, 1.92), ellipsoid(0, 0.655, 1.92, 0.082, 0.078, 0.070), NOSE_RED, { across: 30, down: 22 });
   return figure.build(figureMaterial);
 }
+
+const redNose = (figureMaterial) => new Figure().sculpt(v3(0, 0, 0), ellipsoid(0, 0, 0, 0.082, 0.078, 0.070), NOSE_RED, { across: 30, down: 22 }).build(figureMaterial);
 
 function goldenPike(environment) {
   const gold = villageMaterial({ color: 0xffb63e, metalness: 1, roughness: 0.24, envMapIntensity: 2.4, envMap: environment }, { isCar: true, ambient: 1.4 });
@@ -113,7 +120,6 @@ function goldenPike(environment) {
     .add(new THREE.CylinderGeometry(0.006, 0.010, 0.07, 10), [1, 1, 1], placed(0, -0.050, 0))
     .add(new THREE.CylinderGeometry(0.030, 0.036, 0.012, 20), [1, 1, 1], placed(0, -0.080, 0));
   const pike = figure.build(gold);
-  pike.position.set(0, deckPoint(1.60, 0).y + 0.088 + COVER.thickness, 1.60);
   pike.rotation.x = -0.12;
   return pike;
 }
@@ -122,17 +128,30 @@ export class CarExtras {
   constructor(car, environment) {
     this.car = car;
     const { figure } = car.materials;
-    this.models = { cover: knittedCover(figure), antlers: antlers(figure), pike: goldenPike(environment) };
-    for (const model of Object.values(this.models)) {
-      model.visible = false;
-      car.body.add(model);
-    }
+    const cover = new KnittedCover(figure);
+    const horns = antlers(figure);
+    const nose = redNose(figure);
+    this.models = { cover: [cover.model], antlers: [horns, nose], pike: [goldenPike(environment)] };
+    this.everything = Object.values(this.models).flat();
+    for (const model of this.everything) model.visible = false;
+    car.body.add(...this.everything);
+    car.whenChanged(({ shape }) => {
+      cover.layOver(shape);
+      horns.position.y = rackLift(shape);
+      horns.scale.x = (shape.cabin.halfWidths[1] + 0.055) / ANTLERS_APART;
+      nose.position.set(0, NOSE_AT.y, shape.nose + NOSE_AT.ahead);
+      const perch = shape.nose - PIKE_BEHIND_NOSE;
+      this.models.pike[0].position.set(0, shape.deckPoint(perch, 0).y + 0.088 + COVER.thickness, perch);
+    });
   }
 
-  wear({ cover = false, antlers = false, pike = false, paint = 0 }) {
-    this.models.cover.visible = cover;
-    this.models.antlers.visible = antlers;
-    this.models.pike.visible = pike;
-    for (const part of ['paint', 'cabin']) this.car.materials[part].color.set(PAINTS[paint % PAINTS.length]);
+  wear({ cover = false, antlers = false, pike = false }) {
+    for (const [name, isWorn] of Object.entries({ cover, antlers, pike })) for (const model of this.models[name]) model.visible = isWorn;
+  }
+
+  // Every car has its own tins of paint.
+  repaint(index) {
+    const { paints } = this.car.car;
+    this.car.paint(paints[index % paints.length]);
   }
 }

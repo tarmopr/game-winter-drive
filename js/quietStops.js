@@ -2,7 +2,6 @@ import * as THREE from 'three';
 import { groundHeight } from './layout.js';
 import { restPlaces } from './restPlaces.js';
 import { villageMaterial, shared } from './lighting.js';
-import { deckPoint } from './carModel.js';
 import { recall, remember } from './storage.js';
 import { clamp, damp, lerp, smoothstep } from './util.js';
 
@@ -31,9 +30,8 @@ function teaThings(environment) {
   const [steel, red, enamel, tea] = [paint(0xaab0b4, 0.9, 0.3), paint(0x8f1d18), paint(0xe8e6dc, 0, 0.25), paint(0x4a1c08, 0, 0.1)];
   const things = new THREE.Group();
   const stand = ({ across, along }) => {
-    const { y } = deckPoint(along, 0);
     const thing = new THREE.Group();
-    thing.position.set(across, y + 0.012, along);
+    thing.position.set(across, 0, along);
     things.add(thing);
     return thing;
   };
@@ -63,6 +61,9 @@ export class QuietStops {
     Object.assign(this, { things, mug });
     things.visible = false;
     village.car.body.add(things);
+    village.car.whenChanged(({ shape }) => {
+      for (const thing of things.children) thing.position.y = shape.deckPoint(thing.position.z, 0).y + 0.012;
+    });
     this.eye = new THREE.Vector3();
     this.aim = new THREE.Vector3();
     this.share = 0;

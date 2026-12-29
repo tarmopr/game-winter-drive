@@ -18,28 +18,33 @@ function wheel([x, y, z], side, axle) {
   return Math.hypot(Math.max(radial, 0), Math.max(across, 0)) + Math.min(Math.max(radial, across), 0);
 }
 
-function cabin([x, y, z]) {
-  const faces = [
-    y - 1.375, 0.80 - y,
-    (Math.abs(x) - 0.69) * 0.955 + (y - 0.85) * 0.28,
-    (z - 0.76) * 0.70 + (y - 0.86) * 0.71,
-    (-1.12 - z) * 0.78 + (y - 0.86) * 0.62,
-  ];
-  return Math.max(...faces);
+// Flat faces between the foot of the cabin and its roof, each leaning as far as the glass does.
+function cabin([x, y, z], { front, rear, frontRun, rearRun, foot, roof, crown, halfWidths }) {
+  const height = roof - foot;
+  const leaning = (out, run) => (out * height + (y - foot - 0.02) * run) / Math.hypot(height, run);
+  return Math.max(
+    y - roof - crown, foot - 0.035 - y,
+    leaning(Math.abs(x) - halfWidths[0], halfWidths[0] - halfWidths[1]),
+    leaning(z - front, frontRun),
+    leaning(rear - z, rearRun),
+  );
 }
 
-function carDistance(p) {
+function carDistance(p, { nose, tail, deck, cabin: upper }) {
+  const [middle, length] = [(nose + tail) / 2, (nose - tail) / 2];
+  const lid = (deck.hood[1] + deck.boot[1]) / 2;
   let nearest = Math.min(
-    roundedBox(p, [0, 0.545, 0], [0.76, 0.33, 1.83], 0.10),
-    roundedBox(p, [0, 0.42, 0], [0.80, 0.09, 1.95], 0.05),
-    cabin(p),
-    roundedBox(p, [0, 1.555, -0.24], [0.43, 0.10, 0.41], 0.02),
+    roundedBox(p, [0, (0.215 + lid) / 2, middle], [0.76, (lid - 0.215) / 2, length], 0.10),
+    roundedBox(p, [0, 0.42, middle], [0.80, 0.09, length + 0.12], 0.05),
+    cabin(p, upper),
+    roundedBox(p, [0, upper.roof + 0.22, -0.24], [0.43, 0.10, 0.41], 0.02),
   );
   for (const side of [-1, 1]) for (const axle of [1.16, -1.13]) nearest = Math.min(nearest, wheel(p, side, axle));
   return nearest;
 }
 
-export function buildCarVolume() {
+// How far every point around the car is from its surface, for soft shadows that turn with it.
+export function carVolume(shape) {
   const [nx, ny, nz] = CELLS;
   const data = new Uint8Array(nx * ny * nz);
   const at = (i, n, axis) => CENTRE[axis] + ((i + 0.5) / n - 0.5) * 2 * HALF_EXTENT[axis];
@@ -47,7 +52,7 @@ export function buildCarVolume() {
   for (let k = 0; k < nz; k++) {
     for (let j = 0; j < ny; j++) {
       for (let i = 0; i < nx; i++) {
-        const distance = carDistance([at(i, nx, 0), at(j, ny, 1), at(k, nz, 2)]);
+        const distance = carDistance([at(i, nx, 0), at(j, ny, 1), at(k, nz, 2)], shape);
         data[cursor++] = Math.round(Math.min(1, Math.max(0, distance / REACH * 0.8 + 0.2)) * 255);
       }
     }

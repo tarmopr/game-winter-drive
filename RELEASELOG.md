@@ -2,6 +2,15 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.25.0 (2026-12-29)
+
+- The village garage is open. Seven cars stand there, six of them under dust sheets, and each comes with a deed: finish an evening, take the pastor to the pub, get the bus running, play Turakas, sing at the church, or work through Muri's list. A hint lies on every sheet.
+- Choose a car from the start screen or the pause menu. Drag to turn it round, switch with the arrows, then take it for a drive: **Mossu**, a wide sedan; **Sapakas**, small and round; **Taatsun**, a long bonnet from the far east; **Sirje**, with two rear wings; **Simmanibuss**, the van of the village band; and **KÄRT**, who talks.
+- Each car has its own pull, top speed, engine note, horn, colours and number plate. Every one of them carries parcels, Santa, singers and a hen.
+- On phones the extra buttons in the pause menu are icons in one row.
+- The buttons in the pub and the sauna work again when the phone is set to reduce motion.
+- On a phone held sideways the holiday line no longer runs into the name of the game.
+
 ## 1.24.0 (2026-12-29)
 
 - The man at the bus stop has said the same thing often enough. Stay for a moment and ask him about the bus, offer him a lift or a kohuke, or share the silence.

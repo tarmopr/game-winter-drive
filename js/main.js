@@ -9,12 +9,12 @@ import { Vegetation, plantVegetation } from './trees.js';
 import { Kit, makeMaterials, sampleOf } from './kit.js';
 import { buildHouses, smokeSources } from './buildings.js';
 import { scatterSnowDebris, updateClods } from './snowDebris.js';
-import { buildCarVolume } from './carVolume.js';
 import { buildProps, addSignFactory, reserveDeliveryTrees } from './props.js';
 import { buildSky, buildEnvironment } from './sky.js';
 import { Snowfall, ChimneySmoke, Puffs, Sparks } from './particles.js';
 import { PostPipeline } from './post.js';
-import { CarModel, WHEELS } from './carModel.js';
+import { CarModel } from './carModel.js';
+import { WHEELS } from './carShape.js';
 import { CarPhysics, blendStates } from './carPhysics.js';
 import { SoundScape } from './audio.js';
 import { Game, ChaseCamera } from './game.js';
@@ -70,6 +70,9 @@ import { ResolutionGuide } from './resolution.js';
 import { Album } from './album.js';
 import { Slip } from './slip.js';
 import { TodoList } from './todo.js';
+import { Garage, chosenCar } from './garage.js';
+import { GarageVisit } from './garageVisit.js';
+import { KartTalk } from './kartTalk.js';
 import { recall, remember, forget } from './storage.js';
 import { makeRandom } from './util.js';
 import { VERSION } from './version.js';
@@ -149,14 +152,13 @@ class Application {
     prepareShadows(renderer);
     shared.uNoise.value = makeNoiseTexture();
     shared.uBlueNoise.value = makeBlueNoiseTexture();
-    shared.uCarVolume.value = buildCarVolume();
     const { texture: environment, relight } = buildEnvironment(renderer, scene);
     Object.assign(this, { environment, relightReflections: relight });
     waterMaterial.envMap = environment;
     const ground = terrainMaterials(environment);
     const materials = this.materials = makeMaterials(environment);
     this.vegetation = new Vegetation();
-    this.car = new CarModel(scene, environment, fontsReady);
+    this.car = new CarModel(scene, environment, fontsReady, chosenCar());
     this.post = new PostPipeline(renderer, quality.samples);
     buildSky(scene);
     const shadersReady = this.tryShadersOn([...this.vegetation.samples(), sampleOf(materials)]);
@@ -195,6 +197,10 @@ class Application {
     this.puffs = new Puffs(scene);
     this.sparks = new Sparks(scene);
     this.sound = new SoundScape();
+    this.car.whenChanged(({ temper, voice }) => {
+      this.physics.temper = temper;
+      this.sound.carVoice = voice;
+    });
     this.wildlife = new Wildlife(scene, this.physics.grid, this.puffs, this.tracks, this.sound);
     this.post.lamps.push(...lampHeads);
     this.passenger = new Passenger(this.sound, { onHonk: () => this.game.state === 'title' || this.horn.ring(this.physics) });
@@ -228,6 +234,7 @@ class Application {
     this.nightSky = new NightSky(this);
     this.doughnuts = new Doughnuts(this);
     this.chase = new ChaseCamera(this.camera);
+    this.car.whenChanged(({ shape }) => this.chase.sitIn(shape));
     this.choice = new Choice();
     this.indoors = new Indoors(this);
     this.iceRoad = new IceRoad(scene, this);
@@ -238,6 +245,8 @@ class Application {
     this.album = new Album(this);
     this.todo = new TodoList(this, environment);
     this.album.admit(this.todo.done);
+    this.garage = new Garage(this);
+    this.garageVisit = new GarageVisit(this);
     this.hints = new Hints(this);
     this.breakables = new Breakables(scene, materials, this);
     this.purse = new Purse(this);
@@ -266,6 +275,7 @@ class Application {
     this.stories.pastor = new Pastor(scene, this);
     this.stories.pub = new Pub(this);
     this.stories.saunaVisit = new SaunaVisit(this);
+    this.stories.kartTalk = new KartTalk(this, () => this.chauffeur);
     this.horn.listeners.push(...Object.values(this.stories).filter((story) => story.hearHorn).map((story) => () => story.hearHorn()));
     this.weather = new Weather(this);
     this.tour = new Tour(this);
@@ -373,7 +383,7 @@ class Application {
       }
       if (event.code === 'KeyF' && !this.indoors.isAway) this.photo.open();
       if (this.halted) return;
-      if (this.game.state === 'title' && (event.code === 'Enter' || event.code === 'Space' || map[event.code])) {
+      if (this.game.state === 'title' && !this.indoors.isAway && (event.code === 'Enter' || event.code === 'Space' || map[event.code])) {
         this.begin();
         return;
       }
@@ -698,6 +708,7 @@ class Application {
       this.iceRoad.update(dt, physics);
       for (const story of Object.values(this.stories)) story.update(dt, this.headlights);
       this.todo.update();
+      this.garage.update();
       this.slip.update();
       this.purse.update();
       this.hints.update(dt);
@@ -796,7 +807,7 @@ class Application {
     this.exhaustClock = (this.exhaustClock ?? 0) + dt * (1 + physics.throttle * 1.4);
     if (this.exhaustClock > 0.10 && !this.stories.quietStops.isResting) {
       this.exhaustClock = 0;
-      const pipe = this.car.body.localToWorld(new THREE.Vector3(-0.42, 0.24, -1.92));
+      const pipe = this.car.body.localToWorld(new THREE.Vector3(-0.42, 0.24, this.car.car.shape.tail - 0.12));
       const back = shared.uTailBackward.value;
       this.puffs.emit(pipe, { x: back.x * 0.9 + physics.vx * 0.55 + 0.1, y: 0.22, z: back.z * 0.9 + physics.vz * 0.55 }, { size: 0.10, growth: 0.62, life: 1.5, alpha: 0.17 / (1 + speed * 0.12), gravity: -0.25 });
     }

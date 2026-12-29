@@ -1,0 +1,186 @@
+import * as THREE from 'three';
+import { villageMaterial, shared } from './lighting.js';
+
+const paintColor = /* glsl */ `
+vec3 bodyAt = (uCarInverse * vec4(vWorldPoint, 1.0)).xyz;
+float speckle = texture2D(uNoise, bodyAt.zy * vec2(6.0, 7.0) + bodyAt.x * 3.0).r;
+float film = texture2D(uNoise, bodyAt.zy * vec2(0.9, 0.5) + bodyAt.x).g;
+float salt = smoothstep(0.66, 0.16, bodyAt.y + (film - 0.5) * 0.18) * (0.42 + 0.30 * speckle);
+float behindWheel = max(smoothstep(0.34, 0.0, abs(bodyAt.z - 0.62)), smoothstep(0.30, 0.0, abs(bodyAt.z + 1.62)));
+salt += behindWheel * smoothstep(0.62, 0.25, bodyAt.y) * 0.22;
+`;
+const soiled = /* glsl */ `
+salt = clamp(salt, 0.0, 0.78) * uSalt;
+diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.30, 0.285, 0.27), salt);
+`;
+const lacquerWear = 'material.clearcoat *= 1.0 - min(salt * 1.35, 1.0);';
+const paintSurface = /* glsl */ `
+roughnessFactor = mix(roughnessFactor, 0.88, salt);
+ambientVisibility *= smoothstep(0.02, 0.42, bodyAt.y) * 0.75 + 0.25;
+`;
+
+const partPars = 'varying vec2 vPart;';
+const shutLinePars = /* glsl */ `
+float shutLine(float offset, float along, float from, float to) {
+  float soft = fwidth(offset) + 0.0008;
+  return smoothstep(0.0035 + soft, 0.0035 - soft * 0.4, abs(offset)) * step(from, along) * step(along, to) * min(1.0, 0.0075 / soft);
+}
+`;
+const glassColor = /* glsl */ `
+vec2 rim = min(vPart, 1.0 - vPart);
+vec2 paneAt = abs(bodyAt.x) > 0.62 - (bodyAt.y - 0.85) * 0.3 ? bodyAt.zy : bodyAt.xy;
+float ferns = texture2D(uNoise, paneAt * 2.1).g * 0.6 + texture2D(uNoise, paneAt * 5.3).g * 0.4;
+float frost = smoothstep(0.10, 0.0, min(rim.x, rim.y) + (ferns - 0.5) * 0.24);
+frost = max(frost, smoothstep(0.96, 0.90, bodyAt.y + (ferns - 0.5) * 0.16));
+frost *= 0.45 + 0.55 * speckle;
+diffuseColor = vec4(mix(vec3(0.004), vec3(0.50, 0.56, 0.62), frost), mix(0.34, 0.90, frost));
+`;
+const glassFinish = /* glsl */ `
+float facing = abs(dot(normalize(vViewPosition), normal));
+diffuseColor.a = max(diffuseColor.a, 0.75 * pow(max(1.0 - facing, 0.0), 4.0));
+`;
+
+function lensMaterial({ x, y, halfWidth, halfHeight, isSquare = false }) {
+  return new THREE.ShaderMaterial({
+    uniforms: { uLevel: { value: 1 }, uCarInverse: shared.uCarInverse, uLamp: { value: new THREE.Vector4(x, y, halfWidth, halfHeight) }, uCorners: { value: isSquare ? 6 : 2 } },
+    vertexShader: /* glsl */ `
+      varying vec3 vBody;
+      varying vec3 vToEye;
+      uniform mat4 uCarInverse;
+      void main() {
+        vec4 world = modelMatrix * vec4(position, 1.0);
+        vBody = (uCarInverse * world).xyz;
+        vToEye = (uCarInverse * vec4(cameraPosition, 1.0)).xyz - vBody;
+        gl_Position = projectionMatrix * viewMatrix * world;
+      }`,
+    fragmentShader: /* glsl */ `
+      uniform float uLevel, uCorners;
+      uniform vec4 uLamp;
+      varying vec3 vBody;
+      varying vec3 vToEye;
+      void main() {
+        vec2 q = vec2(abs(vBody.x), vBody.y) - uLamp.xy;
+        vec2 p = q / uLamp.zw;
+        float r = pow(pow(abs(p.x), uCorners) + pow(abs(p.y), uCorners), 1.0 / uCorners);
+        float forward = pow(clamp(normalize(vToEye).z, 0.0, 1.0), 3.0);
+        float flutes = 0.72 + 0.28 * cos(q.x * 370.0);
+        float toBulb = length(q) / uLamp.w;
+        float bulb = exp(-toBulb * toBulb * 9.0);
+        float bowl = (1.0 - smoothstep(0.55, 1.0, r)) * flutes;
+        vec3 warm = vec3(1.0, 0.80, 0.52);
+        vec3 lit = warm * uLevel * (0.10 + 0.90 * forward) * (bulb * 1.6 + bowl * 0.30 + 0.035);
+        gl_FragColor = vec4(lit + vec3(0.010, 0.013, 0.018) * flutes, 1.0);
+      }`,
+  });
+}
+
+function tailLampMaterial({ x, y }) {
+  return new THREE.ShaderMaterial({
+    uniforms: { uLevel: { value: 0 }, uCarInverse: shared.uCarInverse, uLamp: { value: new THREE.Vector2(x, y) } },
+    vertexShader: /* glsl */ `
+      varying vec3 vBody;
+      uniform mat4 uCarInverse;
+      void main() {
+        vec4 world = modelMatrix * vec4(position, 1.0);
+        vBody = (uCarInverse * world).xyz;
+        gl_Position = projectionMatrix * viewMatrix * world;
+      }`,
+    fragmentShader: /* glsl */ `
+      uniform float uLevel;
+      uniform vec2 uLamp;
+      varying vec3 vBody;
+      void main() {
+        vec2 p = vec2(abs(vBody.x), vBody.y) - uLamp;
+        vec2 prism = abs(fract(p * 64.0) - 0.5) * 2.0;
+        float relief = 0.72 + 0.34 * (1.0 - max(prism.x, prism.y));
+        relief = mix(relief, 0.86, smoothstep(0.20, 0.55, length(fwidth(p * 64.0))));
+        float bulb = exp(-dot(p, p) * 340.0);
+        float glow = uLevel * (0.30 + 1.15 * bulb) * relief;
+        gl_FragColor = vec4(vec3(1.0, 0.010 + 0.022 * bulb, 0.006) * glow + vec3(0.030, 0.002, 0.002) * relief, 1.0);
+      }`,
+  });
+}
+
+// The northern lights on the nose of the car that talks. They ripple while it speaks.
+function auroraMaterial() {
+  return new THREE.ShaderMaterial({
+    uniforms: { uTime: shared.uTime, uVoice: { value: 0 }, uLevel: { value: 1 }, uCarInverse: shared.uCarInverse },
+    vertexShader: /* glsl */ `
+      varying vec3 vBody;
+      uniform mat4 uCarInverse;
+      void main() {
+        vec4 world = modelMatrix * vec4(position, 1.0);
+        vBody = (uCarInverse * world).xyz;
+        gl_Position = projectionMatrix * viewMatrix * world;
+      }`,
+    fragmentShader: /* glsl */ `
+      uniform float uTime, uVoice, uLevel;
+      varying vec3 vBody;
+      void main() {
+        float across = vBody.x;
+        float drift = 0.5 + 0.5 * sin(across * 4.2 + uTime * 0.55 + 1.4 * sin(across * 2.1 - uTime * 0.31));
+        float voice = uVoice * (0.5 + 0.5 * sin(across * 26.0 - uTime * 17.0 * sign(across)));
+        vec3 color = mix(vec3(0.06, 1.0, 0.42), vec3(0.42, 0.16, 1.0), smoothstep(0.35, 0.95, drift));
+        float bars = 0.75 + 0.25 * step(0.22, fract(across * 22.0));
+        gl_FragColor = vec4(color * bars * uLevel * (0.55 + 1.1 * drift * drift + 4.5 * voice), 1.0);
+      }`,
+  });
+}
+
+const LACQUER = { roughness: 0.42, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.07, envMapIntensity: 1.8 };
+const REFLECTS = ['chrome', 'glass', 'rim', 'amber'];
+
+function carMaterial(parameters, { salt = 1, saltGlsl = '', fragmentColor = '', ...options } = {}) {
+  return villageMaterial(parameters, {
+    isCar: true, wrap: 0, ...options,
+    vertexPars: partPars, vertexAfter: 'vPart = uv;',
+    fragmentPars: `${partPars}\n${shutLinePars}\nuniform float uSalt;`,
+    uniforms: { uSalt: { value: salt } },
+    fragmentColor: paintColor + saltGlsl + soiled + fragmentColor, fragmentSurface: paintSurface,
+  });
+}
+
+// What every car is made of, whatever its shape.
+export function commonMaterials(environment) {
+  const glass = carMaterial({ color: 0x06090c, roughness: 0.05, metalness: 0, envMapIntensity: 2.1, transparent: true }, { salt: 0, fragmentColor: glassColor, fragmentFinish: glassFinish });
+  glass.blending = THREE.CustomBlending;
+  glass.blendSrc = THREE.OneFactor;
+  glass.blendDst = THREE.OneMinusSrcAlphaFactor;
+  const materials = {
+    dark: carMaterial({ color: 0x0b0c0d, roughness: 0.7 }, { salt: 0.7 }),
+    plastic: carMaterial({ color: 0x2a2d31, roughness: 0.6 }, { salt: 0.6 }),
+    rubber: carMaterial({ color: 0x0e0e0f, roughness: 0.86 }, { salt: 0.6 }),
+    chrome: carMaterial({ color: 0xc9ccd0, roughness: 0.16, metalness: 1, envMapIntensity: 2.2 }, { salt: 0.6 }),
+    glass,
+    mirror: carMaterial({ color: 0x06090c, roughness: 0.05, metalness: 0, envMapIntensity: 2.1 }, { salt: 0.10 }),
+    underside: carMaterial({ color: 0x030303, roughness: 1 }, { salt: 0, ambient: 0.3 }),
+    dashboard: carMaterial({ color: 0x100e0d, roughness: 0.9 }, { salt: 0, ambient: 0.3 }),
+    seat: carMaterial({ color: 0x5a4030, roughness: 0.9, emissive: 0x0a0503 }, { salt: 0, ambient: 1.0 }),
+    figure: carMaterial({ vertexColors: true, roughness: 0.92, emissive: 0x040302 }, { salt: 0, wrap: 0.25, ambient: 1.3 }),
+    snow: carMaterial({ color: new THREE.Color(0.80, 0.84, 0.90), roughness: 0.86 }, { salt: 0, wrap: 0.3 }),
+    slush: carMaterial({ color: new THREE.Color(0.30, 0.33, 0.38), roughness: 0.9 }, { salt: 0, wrap: 0.3 }),
+    rim: carMaterial({ color: 0xa9acae, roughness: 0.45, metalness: 0.1, envMapIntensity: 1.2 }, { salt: 0.35 }),
+    wood: carMaterial({ color: 0x99764a, roughness: 0.8 }, { salt: 0 }),
+    paper: carMaterial({ color: 0xa57c4c, roughness: 0.85 }, { salt: 0 }),
+    ribbon: carMaterial({ color: 0xa31818, roughness: 0.5 }, { salt: 0 }),
+    amber: carMaterial({ color: 0xc46a10, roughness: 0.25, emissive: 0x3a1a02 }, { salt: 0.3 }),
+    reverse: new THREE.MeshBasicMaterial({ color: new THREE.Color(0.1, 0.1, 0.1) }),
+    aurora: auroraMaterial(),
+  };
+  for (const key of REFLECTS) materials[key].envMap = environment;
+  return materials;
+}
+
+// The skin of one car: its paint, its windows and its lamps.
+export function skinMaterials({ shape, paints, livery = '', lamps, tailLamps }, environment) {
+  const lacquer = { color: paints[0], ...LACQUER, envMap: environment };
+  const { saltGlsl } = shape;
+  return {
+    paint: carMaterial(lacquer, { saltGlsl, fragmentColor: livery + shape.shutLinesGlsl, fragmentMaterial: lacquerWear }),
+    cabin: carMaterial(lacquer, { saltGlsl, fragmentColor: livery + shape.windowsGlsl, fragmentMaterial: lacquerWear }),
+    paintedTrim: carMaterial({ ...lacquer, side: THREE.DoubleSide }, { fragmentMaterial: lacquerWear }),
+    lining: carMaterial({ color: 0x14110f, roughness: 0.95, side: THREE.BackSide }, { salt: 0, ambient: 0.25, fragmentColor: shape.windowsGlsl }),
+    lens: lensMaterial(lamps),
+    tail: tailLampMaterial(tailLamps),
+  };
+}

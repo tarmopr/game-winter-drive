@@ -66,7 +66,7 @@ export class Indoors {
     this.isMoving = true;
     const { village, host } = this;
     await this.drawCurtain(words);
-    host.leave();
+    await host.leave();
     village.post.lamps = this.outdoorLamps;
     village.post.contactShade = 1;
     village.renderer.shadowMap.enabled = false;

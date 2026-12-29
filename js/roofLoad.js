@@ -61,7 +61,7 @@ export class RoofLoad {
     this.piles = { parcels: car.parcels };
     for (const [name, build] of Object.entries({ letters, logs })) {
       this.piles[name] = build(makeRandom(11)).map((figure) => figure.build(car.materials.figure));
-      car.body.add(...this.piles[name]);
+      car.rack.add(...this.piles[name]);
     }
     this.stack(null);
   }

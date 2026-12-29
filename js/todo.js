@@ -1,4 +1,4 @@
-import { CarExtras, PAINTS } from './carExtras.js';
+import { CarExtras } from './carExtras.js';
 import { HINTS } from './hints.js';
 import { recall, remember } from './storage.js';
 
@@ -28,17 +28,18 @@ const $ = (id) => document.getElementById(id);
 
 export class TodoList {
   constructor({ game, surprises, sound, passenger, car, slip }, environment) {
-    Object.assign(this, { game, surprises, sound, passenger, slip });
+    Object.assign(this, { game, surprises, sound, passenger, car, slip });
     const stored = recall('todo');
     this.done = new Set(Array.isArray(stored) ? stored.filter((find) => TASKS.some((task) => task.find === find)) : []);
     this.worn = { ...recall('extras') };
+    this.paints = recall('paints') ?? { punane: this.worn.paint ?? 0 };
     this.extras = new CarExtras(car, environment);
     this.presents = [];
     this.entries = new Map(TASKS.map((task) => [task.find, this.entry(task)]));
     $('todo-list').append(...this.entries.values());
     this.buttons = new Map(EXTRAS.map((extra) => [extra.name, this.button(extra)]));
     $('todo-extras').append(...this.buttons.values());
-    this.dress();
+    car.whenChanged(() => this.dress());
     this.unfold(null);
   }
 
@@ -69,10 +70,16 @@ export class TodoList {
   button(extra) {
     const button = Object.assign(document.createElement('button'), { type: 'button' });
     button.addEventListener('click', () => {
-      this.worn[extra.name] = extra.name === 'paint' ? ((this.worn.paint ?? 0) + 1) % PAINTS.length : !this.worn[extra.name];
+      if (extra.name === 'paint') this.paints[this.car.car.id] = this.paintOf(this.car.car) + 1;
+      else this.worn[extra.name] = !this.worn[extra.name];
       this.dress();
     });
     return button;
+  }
+
+  // Until Jaan finds his paint, every car wears the colour it came in.
+  paintOf({ id }) {
+    return this.isUnlocked(EXTRAS.find(({ name }) => name === 'paint')) ? this.paints[id] ?? 0 : 0;
   }
 
   isUnlocked({ after }) {
@@ -82,7 +89,9 @@ export class TodoList {
   dress() {
     const allowed = Object.fromEntries(EXTRAS.filter((extra) => this.isUnlocked(extra)).map(({ name }) => [name, this.worn[name]]));
     this.extras.wear(allowed);
+    this.extras.repaint(this.paintOf(this.car.car));
     remember('extras', this.worn);
+    remember('paints', this.paints);
     for (const [find, entry] of this.entries) {
       entry.classList.toggle('done', this.done.has(find));
       entry.firstChild.disabled = this.done.has(find);
@@ -113,7 +122,8 @@ export class TodoList {
     const present = EXTRAS.find(({ after }) => after === this.done.size);
     if (present) {
       this.presents.push(present);
-      this.worn[present.name] = present.name === 'paint' ? 1 : true;
+      if (present.name === 'paint') this.paints[this.car.car.id] = 1;
+      else this.worn[present.name] = true;
     }
     this.dress();
     this.unfold(null);

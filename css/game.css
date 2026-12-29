@@ -40,8 +40,8 @@ h1 { margin: 0; font-size: clamp(44px, 7vw, 76px); font-weight: 800; line-height
 #title .actions button, #end button, #halt button, #turn button { min-height: 52px; padding: 6px 26px 2px; border-radius: 8px; background: var(--snow); color: #10233a; font-weight: 700; font-size: 18px; transition: background .15s; }
 #title .actions button:hover, #end button:hover, #halt button:hover, #turn button:hover { background: var(--lamp); }
 #end div { display: flex; flex-wrap: wrap; gap: 10px; }
-#title #fresh, #title #install, #title #update, #end #end-close, #turn button { background: none; color: var(--snow); box-shadow: inset 0 0 0 2px var(--plate-edge); }
-#title #fresh:hover, #title #install:hover, #title #update:hover, #end #end-close:hover, #turn button:hover { background: rgb(255 255 255 / .1); }
+#title #fresh, #title #title-garage, #title #install, #title #update, #end #end-close, #turn button { background: none; color: var(--snow); box-shadow: inset 0 0 0 2px var(--plate-edge); }
+#title #fresh:hover, #title #title-garage:hover, #title #install:hover, #title #update:hover, #end #end-close:hover, #turn button:hover { background: rgb(255 255 255 / .1); }
 dl { display: grid; grid-template-columns: repeat(3, auto); gap: 10px 28px; margin: 28px 0 14px; justify-content: start; font-size: 14px; text-shadow: 0 1px 10px rgb(4 10 20 / .9); }
 dt { color: var(--mist); }
 dd { margin: 0; font-weight: 700; }
@@ -99,11 +99,13 @@ body:not(.finished) #again { display: none; }
 
 #curtain { position: fixed; inset: 0; display: none; place-content: center; background: #0d0a08; color: #f3dfb8; text-align: center; opacity: 0; transition: opacity .45s; }
 #curtain.shown { display: grid; }
+#curtain:not(.on) { pointer-events: none; }
 #curtain.on { opacity: 1; }
 #curtain p { margin: 0; }
 #curtain b { display: block; font-size: clamp(28px, 5vw, 42px); line-height: 1.2; }
 #curtain span { color: #b59b72; font-size: 18px; }
-.indoors :is(#dest, #gauge, #flag, #touch, #chart canvas, #count, #again, #camera, #rescue, #take-photo, #muri-drives) { display: none !important; }
+.indoors #title { display: none; }
+.indoors :is(#garage-door, #dest, #gauge, #flag, #touch, #chart canvas, #count, #again, #camera, #rescue, #take-photo, #muri-drives) { display: none !important; }
 .indoors #say { text-shadow: 0 1px 3px rgb(20 10 4 / .95), 0 2px 22px rgb(20 10 4 / .95), 0 0 50px rgb(20 10 4 / .8); }
 #halt { grid-template-columns: minmax(0, auto) minmax(0, 390px); align-items: center; gap: clamp(20px, 6vw, 84px); padding: 14px max(22px, env(safe-area-inset-right)) 14px max(22px, env(safe-area-inset-left)); overflow: auto; }
 #halt-menu { display: grid; justify-items: center; }
@@ -220,6 +222,40 @@ body:not(.finished) #again { display: none; }
 #choice small { color: var(--mist); font-size: 14px; line-height: 1.25; }
 #choice kbd { color: var(--lamp); font: inherit; font-size: 20px; font-weight: 700; }
 .halted :is(#choice, #cards.on) { visibility: hidden; }
+.in-garage #hud { display: none; }
+#garage { position: fixed; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); display: none; grid-template: "previous card next" auto "tools tools tools" auto / 56px minmax(0, 1fr) 56px; align-items: center; gap: 12px 10px; width: min(640px, calc(100% - 32px)); transform: translateX(-50%); text-align: center; }
+.in-garage:not(.halted) #garage { display: grid; }
+@media (max-width: 600px) and (orientation: portrait), (min-aspect-ratio: 39/20) {
+  #garage { grid-template: "card card card" auto "previous tools next" auto / 56px minmax(0, 1fr) 56px; }
+}
+@media (min-aspect-ratio: 39/20) {
+  #garage { left: max(24px, env(safe-area-inset-left)); width: min(340px, 40vw); transform: none; }
+}
+#garage-previous, #garage-next { width: 56px; height: 56px; padding: 0; border-radius: 50%; background: var(--plate); box-shadow: inset 0 0 0 1px var(--plate-edge); }
+#garage :is(#garage-previous, #garage-next, #garage-leave):hover { background: rgb(28 79 156 / .8); }
+#garage .icon { display: block; margin: auto; }
+#garage-previous { grid-area: previous; }
+#garage-next { grid-area: next; }
+#garage-card { grid-area: card; padding: 12px 18px 11px; border-radius: 12px; background: var(--plate); }
+#garage h2 { margin: 0; font-size: 26px; line-height: 1.15; }
+#garage h2 small { color: var(--lamp); font-size: 15px; font-weight: 500; white-space: nowrap; }
+#garage p { display: grid; gap: 1px; min-height: 2.7em; margin: 4px 0 8px; align-content: center; font-size: 15px; line-height: 1.35; text-wrap: balance; }
+#garage p :last-child { color: var(--mist); }
+#garage-places { display: flex; justify-content: center; gap: 9px; }
+#garage-places i { width: 8px; height: 8px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--mist); opacity: .7; }
+#garage-places .open { background: var(--mist); }
+#garage-places .here { background: var(--lamp); box-shadow: 0 0 0 3px rgb(255 195 107 / .28); opacity: 1; }
+#garage-tools { grid-area: tools; display: flex; justify-content: center; gap: 10px; }
+#garage-take { min-height: 52px; padding: 6px 26px 2px; border-radius: 8px; background: var(--snow); color: #10233a; font-size: 18px; font-weight: 700; }
+#garage-take:hover { background: var(--lamp); }
+#garage-leave { width: 52px; min-height: 52px; padding: 0; border-radius: 8px; background: var(--plate); box-shadow: inset 0 0 0 1px var(--plate-edge); }
+#view { transition: opacity .16s; }
+.lights-out #view { opacity: 0; }
+.in-garage:not(.lights-out) #view { animation: lamps-on .42s steps(1); }
+@keyframes lamps-on { 0% { opacity: .75; } 22% { opacity: .25; } 42% { opacity: .9; } 60% { opacity: .5; } 78% { opacity: 1; } }
+.new-car #garage-door { position: relative; }
+.new-car #garage-door::after { content: ""; position: absolute; top: -3px; right: -3px; width: 11px; height: 11px; border-radius: 50%; background: var(--lamp); }
+
 #cards { --card: 78px; --side: 118px; position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); display: grid; grid-template: "say say say" auto "trump hand tools" auto / var(--side) minmax(0, 1fr) var(--side); align-items: end; gap: 4px 14px; width: min(980px, calc(100% - 28px - env(safe-area-inset-left) - env(safe-area-inset-right))); transform: translate(-50%, 40px); opacity: 0; visibility: hidden; transition: opacity .3s, transform .3s, visibility .3s; }
 #cards.on { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
 #cards-say { grid-area: say; justify-self: center; display: grid; min-height: 47px; margin: 0; padding: 0 12px; text-align: center; text-wrap: balance; text-shadow: 0 1px 3px rgb(20 10 4 / .95), 0 1px 16px rgb(20 10 4 / .95); }
@@ -389,9 +425,13 @@ h2 { margin: 0 0 10px; font-size: 32px; line-height: 1.1; }
   #todo-extras button { min-height: 32px; padding-inline: 8px; font-size: 12.5px; }
   #end p { margin-bottom: 14px; }
 }
-/* The open hint lies over the bottom row, so that the menu keeps its height. The tilted list is what it is fixed to. */
+/* The extras are icons in one row, which leaves room for the list. The open hint lies over the bottom row, so that the menu keeps its height. The tilted list is what it is fixed to. */
 @media (max-width: 600px) and (orientation: portrait), (pointer: coarse) and (max-height: 480px) {
-  #halt-extras { display: grid; grid-template-columns: repeat(2, auto); }
+  #halt-extras { gap: 7px; margin-top: 12px; }
+  #halt #halt-extras button { width: 48px; min-height: 44px; padding: 0; justify-content: center; }
+  #halt-extras .icon { margin: 0; }
+  #halt-extras .is-off .icon { opacity: .45; }
+  #halt-extras span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   #todo li div { position: fixed; z-index: 1; inset: auto 0 0; width: auto; min-height: 46px; align-content: center; padding: 8px 16px 9px; border-radius: 0 0 3px 3px; background: #e6d8b9; font-size: 13.5px; }
 }
 @media (pointer: coarse) and (max-height: 350px) {
@@ -399,6 +439,7 @@ h2 { margin: 0 0 10px; font-size: 32px; line-height: 1.1; }
   #title { padding-left: max(32px, env(safe-area-inset-left)); padding-bottom: max(12px, env(safe-area-inset-bottom)); }
   #title p { margin-bottom: 12px; }
   #tonight:has(+ #holiday:not(:empty)) { display: none; }
+  #title #holiday { margin: 8px 0 14px; }
   h1 { font-size: 40px; }
   #touch { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
   #touch > div { gap: 12px; }
@@ -446,17 +487,14 @@ h2 { margin: 0 0 10px; font-size: 32px; line-height: 1.1; }
   #halt .options label { gap: 5px; font-size: 13px; }
   #halt .options select { padding-inline: 8px 22px; font-size: 13px; }
 }
-/* On the smallest phones the extras are icons in one row, so that the list fits below or beside them. */
 @media (max-width: 600px) and (orientation: portrait) and (max-height: 700px), (pointer: coarse) and (max-width: 799px) and (max-height: 329px) {
-  #halt-extras { grid-template-columns: repeat(4, auto); margin-top: 10px; }
-  #halt #halt-extras button { width: 48px; min-height: 44px; padding: 0; justify-content: center; }
-  #halt-extras .icon { margin: 0; }
-  #halt-extras .is-off .icon { opacity: .45; }
-  #halt-extras span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #halt-extras { margin-top: 10px; }
   #todo li { font-size: 13px; line-height: 1.42; }
 }
 @media (pointer: coarse) and (max-width: 799px) and (max-height: 329px) {
   #halt { grid-template-columns: auto minmax(0, 330px); gap: 16px; padding-block: 3px; }
+  #halt-extras { gap: 5px; }
+  #halt #halt-extras button { width: 44px; }
   #halt #halt-options { margin-top: 8px; }
   #todo { padding: 5px 12px 6px; }
   #todo h3 { font-size: 14px; }

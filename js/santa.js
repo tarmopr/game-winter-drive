@@ -84,7 +84,8 @@ export class Santa {
     this.sackAboard = sackFigure().build(car.materials.figure);
     this.sackAboard.position.set(0.03, 1.478, -0.50);
     this.sackAboard.scale.setScalar(0.62);
-    car.body.add(this.seated.root, this.sackAboard);
+    car.body.add(this.seated.root);
+    car.rack.add(this.sackAboard);
     scene.add(this.person.root, this.sack);
     this.roadsides = findRoadsides(lights.streetLamps);
     this.chimney = smokeSources.reduce((best, top) => (fromSauna(top) < fromSauna(best) ? top : best));

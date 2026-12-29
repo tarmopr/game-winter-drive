@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { clamp, damp, smoothstep, wrapAngle, lerp, makeRandom } from './util.js';
 import { driveHeight, roadEdge, nearestRoad, rinkDistance, obstacles, WORLD_HALF } from './layout.js';
-import { WHEELS, WHEEL_RADIUS } from './carModel.js';
+import { WHEELS, WHEEL_RADIUS } from './carShape.js';
 
 const MASS = 820;
 const GRAVITY = 9.81;
@@ -9,7 +9,6 @@ const FRONT_AXLE = 1.16;
 const REAR_AXLE = 1.13;
 const INERTIA = 1050;
 const MAX_STEER = 0.60;
-const TOP_SPEED = 21;
 const CELL = 8;
 const STEADY_ON_ICE = 0.2;
 const TAIL_SWING = 4200;
@@ -21,6 +20,7 @@ const RIGHT_CABLE_BITES_FIRST = 0.75;
 const BREAKS_AT = 2.1;
 const SLOWED_BY_BREAKING = 0.10;
 const PASSES_UNDER_LOAD = ['fence', 'brush', 'soft'];
+const EVERYDAY = { pull: 1, topSpeed: 21 };
 const HULL = [{ z: 1.12, r: 0.76 }, { z: 0, r: 0.78 }, { z: -1.10, r: 0.76 }];
 
 class ObstacleGrid {
@@ -94,6 +94,7 @@ export class CarPhysics {
     this.overhang = [];
     this.overhangImpact = 0;
     this.random = makeRandom(41);
+    this.temper = EVERYDAY;
     this.placeAt(70, 205, 0);
   }
 
@@ -153,9 +154,10 @@ export class CarPhysics {
 
     const wantsReverse = input.brake > 0 && forward < 0.6;
     const wantsForward = input.throttle > 0;
+    const { pull, topSpeed } = this.temper;
     let drive = 0;
     let braking = 0;
-    if (wantsForward && (forward > -0.6 || steadiness < 1)) drive = input.throttle * Math.min(2700, 27000 / Math.max(speed, 4)) * (1 - smoothstep(TOP_SPEED * 0.86, TOP_SPEED, forward));
+    if (wantsForward && (forward > -0.6 || steadiness < 1)) drive = input.throttle * pull * Math.min(2700, 27000 / Math.max(speed, 4)) * (1 - smoothstep(topSpeed * 0.86, topSpeed, forward));
     else if (wantsForward) braking = input.throttle;
     if (wantsReverse) drive = -input.brake * 1900 * (1 - smoothstep(4.2, 6, -forward));
     else braking = Math.max(braking, input.brake);

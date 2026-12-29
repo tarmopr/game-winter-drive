@@ -73,6 +73,20 @@
   </div>
 </div>
 
+<div id="garage" role="group" aria-label="Garage">
+  <button id="garage-previous" type="button" aria-label="Previous car"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4.5 7.5 12l7.5 7.5" stroke-width="2.6"/></svg></button>
+  <div id="garage-card" role="status">
+    <h2><b id="garage-name" lang="et"></b> <small id="garage-english"></small></h2>
+    <p><span id="garage-et" lang="et"></span> <span id="garage-en"></span></p>
+    <div id="garage-places" aria-hidden="true"></div>
+  </div>
+  <button id="garage-next" type="button" aria-label="Next car"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5 16.5 12 9 19.5" stroke-width="2.6"/></svg></button>
+  <div id="garage-tools">
+    <button id="garage-take" type="button">Take it</button>
+    <button id="garage-leave" type="button" aria-label="Leave the garage" title="Leave the garage"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 4H6.5v16H13M10.5 12H20M16.5 8.5 20 12l-3.5 3.5"/></svg></button>
+  </div>
+</div>
+
 <div id="slip" role="status"><img alt="" hidden><b></b><span></span></div>
 
 <div id="curtain" aria-hidden="true"><p><b id="curtain-et" lang="et"></b><span id="curtain-en"></span></p></div>
@@ -84,6 +98,7 @@
   <div class="actions">
     <button id="start" type="button">Start driving</button>
     <button id="fresh" type="button" hidden>New round</button>
+    <button id="title-garage" type="button" hidden>Garage</button>
     <button id="install" type="button" hidden>Install</button>
     <button id="update" type="button" hidden>Get the new version</button>
   </div>
@@ -135,6 +150,7 @@
       <button id="radio" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="9" width="17" height="10.5" rx="2"/><path d="M6.5 9 16 4.5"/><circle cx="8.6" cy="14.2" r="2.4"/><path d="M14 12.6h4M14 15.8h4"/></svg><span>Radio off</span></button>
       <button id="muri-drives" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="16" rx="4.2" ry="3.4"/><circle cx="6" cy="11.5" r="1.7"/><circle cx="9.7" cy="7.8" r="1.8"/><circle cx="14.3" cy="7.8" r="1.8"/><circle cx="18" cy="11.5" r="1.7"/></svg><span>Let Muri drive</span></button>
       <button id="open-album" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="6.5" width="13" height="10" rx="1" transform="rotate(-8 10 11.5)"/><rect x="8" y="9" width="12.5" height="10" rx="1"/><path d="m9.5 17 3.4-3.6 2.4 2.2 1.6-1.4 2.4 2.8"/></svg><span>Album</span></button>
+      <button id="garage-door" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20V9.5L12 4.5l8.5 5V20"/><path d="M7 20v-7.5h10V20M7 15h10M7 17.5h10"/></svg><span>Garage</span></button>
     </div>
     <div id="halt-options"></div>
     <footer class="credit"><span>Made in Estonia with Joy by tarmopr</span> <span class="version"></span></footer>

@@ -54,7 +54,7 @@ const DEEDS = {
 };
 const TALLIES = [
   { count: 'honks', from: 12, line: ['Autosignaali kuuldi kaheteistkümnes majas. Keegi ei maganud niikuinii.', 'The horn was heard in twelve houses. Nobody was asleep anyway.'] },
-  { count: 'bumps', from: 4, line: ['Üks punane auto otsib teed. Tee on teises kohas.', 'A car is looking for the road. The road is elsewhere.'] },
+  { count: 'bumps', from: 4, line: ['Üks auto otsib teed. Tee on teises kohas.', 'A car is looking for the road. The road is elsewhere.'] },
   { count: 'breakages', from: 3, line: ['Külas on aedu vähem ja vaateid rohkem.', 'The village has fewer fences and more views.'] },
   { count: 'rescues', from: 1, line: ['Auto käis kraavis. Kraavis oli rahulik.', 'A car visited the ditch. The ditch was peaceful.'] },
   { count: 'dogDrives', from: 1, line: ['Autot juhtis koer. Tunnistajate sõnul paremini kui omanik.', 'A dog was driving. Better than the owner, say witnesses.'] },

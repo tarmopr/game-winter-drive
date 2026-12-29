@@ -18,6 +18,7 @@ export class SoundScape {
     this.gale = 0;
     this.ignition = 1;
     this.random = makeRandom(77);
+    this.carVoice = { pitch: 1, brightness: 1, loudness: 1, horn: [392, 494] };
   }
 
   start(context = new (window.AudioContext || window.webkitAudioContext)()) {
@@ -286,7 +287,7 @@ export class SoundScape {
   }
 
   horn({ delay = 0, strength = 1, far = false } = {}) {
-    for (const pitch of [392, 494]) this.voice([[0, pitch, 1], [0.26, pitch, 1], [0.31, pitch * 0.98, 0.0001]], { type: 'square', filter: ['lowpass', far ? 700 : 1700, 1.2], gain: 0.10 * strength, wet: far, delay });
+    for (const pitch of this.carVoice.horn) this.voice([[0, pitch, 1], [0.26, pitch, 1], [0.31, pitch * 0.98, 0.0001]], { type: 'square', filter: ['lowpass', far ? 700 : 1700, 1.2], gain: 0.10 * strength, wet: far, delay });
   }
 
   gruffBark(delay = 0) {
@@ -490,6 +491,19 @@ export class SoundScape {
     }
   }
 
+  // Speech from a computer that was built in 1983: every syllable just as long and just as calm.
+  synthVoice(syllables, pitch) {
+    for (let i = 0; i < syllables; i++) {
+      const note = pitch * [1, 1.12, 1, 0.94][Math.floor(this.random() * 4)];
+      this.voice([[0, note, 0.6], [0.02, note, 1], [0.13, note, 0.8], [0.155, note, 0.0001]], { type: 'square', filter: ['bandpass', 500 + this.random() * 900, 3.2], gain: 0.26, delay: i * 0.18 });
+    }
+  }
+
+  lightSwitch() {
+    this.burst({ filter: 'highpass', from: 2600, to: 1400, seconds: 0.03, gain: 0.35 });
+    this.burst({ from: 380, to: 220, q: 2, seconds: 0.05, gain: 0.3, delay: 0.015 });
+  }
+
   sweetLands() {
     this.burst({ filter: 'lowpass', from: 1400, to: 500, seconds: 0.08, gain: 0.3 });
     for (const [i, note] of [1568, 2093, 2637].entries()) this.voice([[0, note, 1], [0.35, note, 0.0001]], { type: 'sine', gain: 0.07, wet: true, delay: 0.06 + i * 0.09 });
@@ -606,10 +620,10 @@ export class SoundScape {
     const target = 860 + within * 2900 + car.throttle * 500;
     this.engine.rpm += (target - this.engine.rpm) * 0.09;
     const firing = (this.engine.rpm / 60) * 2;
-    this.engine.oscillators.forEach(({ osc, detune }) => osc.frequency.setTargetAtTime(firing * 0.5 * detune, now, 0.03));
+    this.engine.oscillators.forEach(({ osc, detune }) => osc.frequency.setTargetAtTime(firing * 0.5 * detune * this.carVoice.pitch, now, 0.03));
     this.engine.flutter.frequency.setTargetAtTime(firing * 0.25, now, 0.05);
-    this.engine.muffler.frequency.setTargetAtTime(260 + this.engine.rpm * 0.11 + car.throttle * 520, now, 0.06);
-    this.engine.gain.gain.setTargetAtTime(this.ignition * (0.085 + car.throttle * 0.10 + within * 0.03), now, 0.08);
+    this.engine.muffler.frequency.setTargetAtTime((260 + this.engine.rpm * 0.11 + car.throttle * 520) * this.carVoice.brightness, now, 0.06);
+    this.engine.gain.gain.setTargetAtTime(this.ignition * this.carVoice.loudness * (0.085 + car.throttle * 0.10 + within * 0.03), now, 0.08);
     this.engine.breath.filter.frequency.setTargetAtTime(220 + this.engine.rpm * 0.16, now, 0.06);
     this.engine.breath.gain.gain.setTargetAtTime(this.ignition * (0.012 + car.throttle * 0.03), now, 0.08);
     const rolling = clamp(speed / 14, 0, 1);

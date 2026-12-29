@@ -1,6 +1,5 @@
 import * as THREE from 'three';
 import { villageMaterial } from './lighting.js';
-import { deckHeight } from './carModel.js';
 import { beardedFace } from './occupants.js';
 import { valueNoise } from './util.js';
 import { Figure, v3, ellipsoid, taperedCapsule, blend, mix3, step01 } from './sculpt.js';
@@ -29,7 +28,8 @@ const UNCLE_BEARD = [0.60, 0.58, 0.54];
 const LID_AT = { y: 0.36, z: 0.20 };
 
 export const LADDER_ENDS = [{ z: 3.25, r: 0.14 }, { z: -2.95, r: 0.14 }];
-const BOOT_LID = v3(0, deckHeight(-1.45) + 0.028, -1.45);
+const BOOT_LID = { from: -1.38, to: -1.52 };
+const SETTLES = 0.004;
 
 const placed = (x, y, z, rx = 0, ry = 0, rz = 0) => new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx, ry, rz)).setPosition(x, y, z);
 
@@ -164,18 +164,14 @@ function uncle() {
 
 // Everything a neighbour may put on the car besides gingerbread.
 export class Cargo {
-  constructor(carBody, material) {
-    const onBootLid = () => {
-      const group = new THREE.Group();
-      group.position.copy(BOOT_LID);
-      return group;
-    };
-    const soup = onBootLid();
+  constructor(car) {
+    const material = car.materials.figure;
+    const soup = new THREE.Group();
     this.soupSurface = new THREE.Group();
     this.soupSurface.add(soupSurface().build(material));
     soup.add(soupPot().build(material), this.soupSurface);
 
-    const hen = onBootLid();
+    const hen = new THREE.Group();
     this.sittingHen = new THREE.Group();
     this.sittingHen.add(henFigure().build(material));
     this.sittingHen.position.y = 0.02;
@@ -185,7 +181,7 @@ export class Cargo {
     const ladderRack = new THREE.Group();
     ladderRack.add(ladder().build(material));
 
-    const parcel = onBootLid();
+    const parcel = new THREE.Group();
     this.parcelBox = snoringParcel().build(material);
     this.parcelLid = new THREE.Group();
     this.parcelLid.position.set(0, LID_AT.y, LID_AT.z);
@@ -196,7 +192,12 @@ export class Cargo {
     parcel.add(this.parcelBox, this.parcelLid, this.uncle);
 
     this.models = { soup, hen, ladder: ladderRack, parcel };
-    for (const model of Object.values(this.models)) carBody.add(model);
+    for (const model of [soup, hen, parcel]) car.body.add(model);
+    car.rack.add(ladderRack);
+    car.whenChanged(({ shape }) => {
+      const height = Math.max(shape.topAt(BOOT_LID.from), shape.topAt(BOOT_LID.to)) - SETTLES;
+      for (const model of [soup, hen, parcel]) model.position.set(0, height, (BOOT_LID.from + BOOT_LID.to) / 2);
+    });
     this.show(null);
   }
 

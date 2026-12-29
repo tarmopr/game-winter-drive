@@ -1,0 +1,211 @@
+import { clamp, lerp, smoothstep } from './util.js';
+import { v3 } from './partMesh.js';
+
+export const WHEELS = [
+  { x: 0.655, z: 1.16, front: true }, { x: -0.655, z: 1.16, front: true },
+  { x: 0.655, z: -1.13, front: false }, { x: -0.655, z: -1.13, front: false },
+];
+export const WHEEL_RADIUS = 0.292;
+export const ARCH_RADIUS = 0.352;
+export const ARCH_Y = 0.30;
+export const SILL = 0.215;
+const BESIDE_ARCH = 1e-4;
+const STEEP = 0.4;
+
+const AXLES = [WHEELS[0].z, WHEELS[2].z];
+const glslFloat = (value) => value.toFixed(4);
+const soften = (a, b, k) => {
+  const h = clamp(0.5 + (0.5 * (b - a)) / k, 0, 1);
+  return lerp(b, a, h) - k * h * (1 - h);
+};
+
+// The sheet metal of one car. Every car stands on the same wheels, so only what lies above them differs.
+export class CarShape {
+  constructor({ nose, tail, plan, sides, deck, cabin, panes, paneHeights, windscreen, rearScreen, doors, lids }) {
+    Object.assign(this, { nose, tail, plan, sides, deck, cabin, panes, paneHeights, windscreen, rearScreen, doors, lids });
+  }
+
+  planWidth(z) {
+    const { halfWidth, taper, power, cornersFrom, cornerCut } = this.plan;
+    const t = z > 0 ? z / this.nose : z / this.tail;
+    const corner = clamp((Math.abs(t) - cornersFrom) / (1 - cornersFrom), 0, 1);
+    return halfWidth * (1 - taper * t ** power) - cornerCut * (1 - Math.sqrt(Math.max(0, 1 - corner * corner)));
+  }
+
+  deckHeight(z) {
+    const { hood, cowl, boot, bootFrom, noseDrop, noseRun, rearDrop, rearRun } = this.deck;
+    const front = lerp(hood[0], hood[1], smoothstep(this.nose, cowl, z));
+    const back = lerp(boot[0], boot[1], smoothstep(this.tail, bootFrom, z));
+    const overNose = clamp((z - this.nose + noseRun) / noseRun, 0, 1);
+    const overTail = clamp((this.tail + rearRun - z) / rearRun, 0, 1);
+    return (z > 0 ? front : back) - noseDrop * (1 - Math.sqrt(1 - overNose * overNose)) - rearDrop * (1 - Math.sqrt(1 - overTail * overTail));
+  }
+
+  sideX(z, y) {
+    const { waist, tumble, flare } = this.sides;
+    const belt = (y - waist) / 0.36;
+    let x = this.planWidth(z) * (1 - tumble * belt * belt);
+    for (const axle of AXLES) {
+      const d = Math.hypot(z - axle, y - ARCH_Y);
+      x += flare * Math.exp(-(((d - ARCH_RADIUS) / 0.055) ** 2));
+    }
+    return x;
+  }
+
+  deckPoint(z, k) {
+    const { rounding, crown } = this.deck;
+    const edge = this.sideX(z, this.deckHeight(z) - rounding * 0.85) - rounding;
+    const crease = 0.010 * smoothstep(0.62, 0.52, k) * (z > 0.6 ? 1 : 0.3);
+    return v3(edge * k, this.deckHeight(z) + crown * (1 - k * k) + crease, z);
+  }
+
+  // Up the side for u from 0 to 1, over the shoulder up to 2, and across the lid to the middle at 3.
+  bodySection(z, u, low = SILL) {
+    const r = this.deck.rounding;
+    const shoulder = this.deckHeight(z) - r * 0.85;
+    if (u <= 1) {
+      const y = lerp(low, shoulder, u);
+      return v3(this.sideX(z, y), y, z);
+    }
+    if (u > 2) return this.deckPoint(z, 3 - u);
+    const edge = this.sideX(z, shoulder);
+    const a = ((u - 1) * Math.PI) / 2;
+    return v3(edge - r + r * Math.cos(a), shoulder + r * 0.85 * Math.sin(a), z);
+  }
+
+  roofLine(z) {
+    const { front, rear, frontRun, rearRun, foot, roof, crown, corners } = this.cabin;
+    const middle = (front - frontRun + rear + rearRun) / 2;
+    const screen = lerp(foot + 0.02, roof, clamp((front - z) / frontRun, 0, 1));
+    const back = lerp(foot + 0.03, roof, clamp((z - rear) / rearRun, 0, 1));
+    const top = roof + crown * Math.max(0, 1 - ((z - middle) / ((front - frontRun - rear - rearRun) / 2 + 0.02)) ** 2);
+    return soften(soften(screen, back, corners[0]), top, corners[1]);
+  }
+
+  cabinX(z, y) {
+    const { front, rear, foot, roof, halfWidths } = this.cabin;
+    const lean = clamp((y - foot - 0.015) / (roof - foot), 0, 1.1);
+    const middle = (front + rear) / 2;
+    return lerp(...halfWidths, lean) * (1 - 0.05 * ((z - middle) / (front - middle + 0.01)) ** 2);
+  }
+
+  cabinSection(z, u) {
+    const { foot, rounding } = this.cabin;
+    const top = this.roofLine(z);
+    const r = Math.min(rounding, Math.max(0.012, (top - foot) * 0.45));
+    const shoulder = top - r;
+    if (u <= 1) {
+      const y = lerp(foot, shoulder, u);
+      return v3(this.cabinX(z, y), y, z);
+    }
+    const edge = this.cabinX(z, shoulder);
+    if (u <= 2) {
+      const a = ((u - 1) * Math.PI) / 2;
+      return v3(edge - r + r * Math.cos(a), shoulder + r * Math.sin(a), z);
+    }
+    const k = 3 - u;
+    return v3((edge - r) * k, top + 0.022 * (1 - k * k), z);
+  }
+
+  // Most of the bends are in the two screens, so most of the columns are there too.
+  cabinColumn(a) {
+    const { front, rear, frontRun, rearRun } = this.cabin;
+    const bends = [rear, rear + rearRun * 1.15, front - frontRun * 1.1, front];
+    const shares = [0, 0.36, 0.6, 1];
+    const i = a < shares[1] ? 0 : a < shares[2] ? 1 : 2;
+    return lerp(bends[i], bends[i + 1], (a - shares[i]) / (shares[i + 1] - shares[i]));
+  }
+
+  // Along a steep screen a small step in z climbs far, so the frames around it have to be measured smaller.
+  frameScale(run) {
+    return Math.min(1, run / (this.cabin.roof - this.cabin.foot) / STEEP);
+  }
+
+  paneEdges({ rear, rearLean = 0, front, frontLean = 0 }, y) {
+    const [low, high] = this.paneHeights;
+    const lean = (y - low) / (high - low);
+    return [rear + lean * rearLean, front + lean * frontLean];
+  }
+
+  // The highest metal over the middle of the car: a lid, a sloping back or the roof.
+  topAt(z) {
+    const { front, rear } = this.cabin;
+    const lid = this.deckPoint(z, 0).y;
+    return z > rear && z < front ? Math.max(lid, this.cabinSection(z, 3).y) : lid;
+  }
+
+  valanceEdge(z) {
+    return SILL + 0.155 * smoothstep(WHEELS[2].z - 0.23, WHEELS[2].z - 0.47, z) + 0.035 * smoothstep(this.nose - 0.27, this.nose - 0.05, z);
+  }
+
+  archLow(z) {
+    let low = this.valanceEdge(z);
+    for (const axle of AXLES) {
+      const d = z - axle;
+      if (Math.abs(d) < ARCH_RADIUS) low = Math.max(low, ARCH_Y + Math.sqrt(ARCH_RADIUS ** 2 - d * d));
+    }
+    return low;
+  }
+
+  bodyColumns() {
+    const columns = [];
+    const push = (from, to, count) => {
+      for (let i = 0; i < count; i++) columns.push(lerp(from, to, i / count));
+    };
+    const arc = (centre) => {
+      for (let i = 0; i <= 26; i++) columns.push(centre - Math.cos((i / 26) * Math.PI) * (ARCH_RADIUS - 1e-5));
+    };
+    const [front, rear] = AXLES;
+    push(this.tail, this.tail + 0.17, 11);
+    push(this.tail + 0.17, rear - ARCH_RADIUS, 6);
+    arc(rear);
+    push(rear + ARCH_RADIUS + BESIDE_ARCH, front - ARCH_RADIUS - BESIDE_ARCH, 24);
+    arc(front);
+    push(front + ARCH_RADIUS + BESIDE_ARCH, this.nose - 0.17, 5);
+    push(this.nose - 0.17, this.nose, 11);
+    columns.push(this.nose);
+    return columns.filter((z, i) => i === 0 || z > columns[i - 1]);
+  }
+
+  // Salt from the road, gathered low on the sides and at the back.
+  get saltGlsl() {
+    return `salt += smoothstep(${glslFloat(this.tail + 0.10)}, ${glslFloat(this.tail - 0.02)}, bodyAt.z) * smoothstep(0.92, 0.40, bodyAt.y) * (0.16 + 0.24 * speckle);`;
+  }
+
+  // Black gaps between the panels, and nothing but shadow where the lid runs on under the cabin.
+  get shutLinesGlsl() {
+    const [front, ...others] = this.doors;
+    const last = others.at(-1);
+    const upright = [`shutLine(at.z - (${glslFloat(front)}), at.y, 0.30, 0.80)`, ...others.map((z, i) => `shutLine(at.z - (${glslFloat(z)}), at.y, ${i === others.length - 1 && z < -0.75 ? '0.62' : '0.30'}, 0.80)`)];
+    const sill = `shutLine(at.y - 0.30, at.z, ${glslFloat(last)}, ${glslFloat(front)})`;
+    const lids = this.lids.flatMap(({ halfWidth, from, to, hinge }) => [`shutLine(at.x - ${glslFloat(halfWidth)}, at.z, ${glslFloat(from)}, ${glslFloat(to)})`, `shutLine(at.z - (${glslFloat(hinge)}), at.x, -1.0, ${glslFloat(halfWidth)})`]);
+    const darkest = (list) => list.reduce((all, one) => `max(${all}, ${one})`);
+    const { front: cabinFront, rear: cabinRear, foot, halfWidths } = this.cabin;
+    return /* glsl */ `
+{
+  vec3 at = vec3(abs(bodyAt.x), bodyAt.yz);
+  float side = step(0.62, at.x) * step(at.y, 0.80);
+  float lid = step(${glslFloat(this.deck.lidsAbove)}, at.y) * step(at.x, 0.70);
+  float gap = max(${darkest([...upright, sill])} * side, ${lids.length ? darkest(lids) : '0.0'} * lid);
+  bool underCabin = at.y > ${glslFloat(foot - 0.015)} && at.x < ${glslFloat(halfWidths[0] - 0.035)} && at.z > ${glslFloat(cabinRear + 0.04)} && at.z < ${glslFloat(cabinFront - 0.035)};
+  if (underCabin) { gap = 1.0; }
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.004), gap);
+  salt = max(salt, gap);
+}
+`;
+  }
+
+  get windowsGlsl() {
+    const [low, high] = this.paneHeights;
+    const sides = this.panes.map(({ rear, rearLean = 0, front, frontLean = 0 }) => `(bodyAt.z > ${glslFloat(rear - 0.005)} + lean * (${glslFloat(rearLean)}) && bodyAt.z < ${glslFloat(front + 0.005)} + lean * (${glslFloat(frontLean)}))`);
+    const screens = [[this.windscreen, this.cabin.frontRun], [this.rearScreen, this.cabin.rearRun]].map(([[from, to, across], run]) => `(bodyAt.z > ${glslFloat(Math.min(from, to) - 0.004 * this.frameScale(run))} && bodyAt.z < ${glslFloat(Math.max(from, to) + 0.004 * this.frameScale(run))} && across < ${glslFloat(across + 0.008)})`);
+    return /* glsl */ `
+float sectionU = vPart.y * 3.0;
+float lean = (bodyAt.y - ${glslFloat(low)}) / ${glslFloat(high - low)};
+bool sidePane = sectionU < 1.0 && bodyAt.y > ${glslFloat(low - 0.005)} && bodyAt.y < ${glslFloat(high + 0.005)} && (${sides.join(' || ')});
+float across = 3.0 - sectionU;
+bool screenPane = sectionU > 2.0 && (${screens.join(' || ')});
+if (sidePane || screenPane) discard;
+`;
+  }
+}

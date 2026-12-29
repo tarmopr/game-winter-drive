@@ -106,7 +106,8 @@ export class Choir {
     person.root.position.set(...at);
     person.root.rotation.set(0, turn, 0);
     person.root.scale.setScalar(size);
-    this.model.body.add(person.root);
+    const isOnRoof = this.aboard.length >= ROOF_SEATS_FROM;
+    (isOnRoof ? this.model.rack : this.model.body).add(person.root);
     this.aboard.push(id);
     if (this.aboard.length > ROOF_SEATS_FROM) this.car.roofLoadHeight = ROOM_ON_ROOF;
     this.singsAt = this.clock + SINGS_AFTER;
