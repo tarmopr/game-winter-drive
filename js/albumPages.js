@@ -90,11 +90,13 @@ export const PAGES = [
     errands: { caption: ['Neli kummalist asja', 'Four odd things'], outline: PARCEL },
     'weather report': { caption: ['Ilm on lõppenud', 'The weather has ended'], outline: RADIO },
   } },
-  { title: ['Kõrts', 'The pub'], outline: MUG, pictures: {
+  { title: ['Kõrts ja saun', 'Pub and sauna'], outline: MUG, pictures: {
     'pastor ride': { caption: ['Õpetaja küüdis', 'A lift for the pastor'], outline: CHURCH },
     urmo: ['Urmo leti taga', 'Urmo behind the bar'],
     beer: ['Terviseks!', 'Cheers!'],
     turakas: { caption: ['Turaka partii', 'A game of Turakas'], outline: CARDS },
+    'sauna bench': { caption: ['Tere lavale!', 'Welcome to the bench'], outline: STEAM },
+    'last on the bench': { caption: ['Viimane laval', 'Last one on the bench'], outline: STEAM },
   } },
   { title: ['Õhtutööd', 'Evening jobs'], outline: PARCEL, pictures: {
     'gingerbread evening': ['Piparkoogiõhtu', 'The gingerbread evening'],

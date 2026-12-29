@@ -31,13 +31,11 @@ export class Indoors {
   }
 
   // The host runs the visit: startsAt, arrive(room), updateIndoors(dt), press(code), hurry() and leave().
-  async enter(host, prepare, [estonian, english]) {
+  async enter(host, prepare, words) {
     if (this.isMoving) return;
     this.isMoving = this.isEntering = true;
     const { village } = this;
-    $('curtain-et').textContent = estonian;
-    $('curtain-en').textContent = english;
-    await this.drawCurtain();
+    await this.drawCurtain(words);
     village.sound.stopEngine();
     const room = await prepare(pause).catch((error) => this.stayOutside(error));
     village.renderer.shadowMap.enabled = true;
@@ -63,13 +61,14 @@ export class Indoors {
     throw error;
   }
 
-  async leave() {
+  async leave(words = this.words) {
     if (!this.room || this.isMoving) return;
     this.isMoving = true;
     const { village, host } = this;
-    await this.drawCurtain();
+    await this.drawCurtain(words);
     host.leave();
     village.post.lamps = this.outdoorLamps;
+    village.post.contactShade = 1;
     village.renderer.shadowMap.enabled = false;
     Object.assign(this, { room: null, host: null });
     document.body.classList.remove('indoors');
@@ -81,7 +80,10 @@ export class Indoors {
     village.saveRound();
   }
 
-  drawCurtain() {
+  drawCurtain(words) {
+    this.words = words;
+    $('curtain-et').textContent = words[0];
+    $('curtain-en').textContent = words[1];
     this.curtain.classList.add('shown');
     this.curtain.getBoundingClientRect();
     this.curtain.classList.add('on');
@@ -109,6 +111,7 @@ export class Indoors {
     this.clock += dt;
     this.pressWithPad();
     this.room.update(dt);
+    this.village.post.contactShade = this.room.contactShade;
     this.host.updateIndoors(dt);
     this.film(dt);
   }

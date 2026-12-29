@@ -41,12 +41,12 @@ export class PostPipeline {
       uDepth: { value: null }, uInverseProjection: { value: new THREE.Matrix4() }, uCameraWorld: { value: new THREE.Matrix4() }, uNearFar: { value: new THREE.Vector2() }, uDepthTexel: { value: new THREE.Vector2() },
     };
 
-    this.airMaterial = this.makeMaterial({ ...shared, ...this.camera, uTexel: { value: new THREE.Vector2() }, uGlowPosition: { value: this.glowPosition }, uGlowColor: { value: this.glowColor } }, /* glsl */ `
+    this.airMaterial = this.makeMaterial({ ...shared, ...this.camera, uTexel: { value: new THREE.Vector2() }, uContactShade: { value: 1 }, uGlowPosition: { value: this.glowPosition }, uGlowColor: { value: this.glowColor } }, /* glsl */ `
       varying vec2 vUv;
       ${lightingPars}
       ${depthTools}
       uniform vec2 uTexel;
-      uniform float uHaze, uFog;
+      uniform float uHaze, uFog, uContactShade;
       uniform vec4 uGlowPosition[${GLOW_LAMPS}];
       uniform vec3 uGlowColor[${GLOW_LAMPS}];
       void main() {
@@ -75,7 +75,7 @@ export class PostPipeline {
             float l2 = dot(d, d);
             occlusion += max(dot(d, n) - 0.0035 * depth - 0.02, 0.0) / (l2 + 0.012) * clamp(1.0 - l2 / (radius * radius), 0.0, 1.0);
           }
-          occlusion = 0.78 * (1.0 - exp(-occlusion * 3.4 * radius / 14.0)) * (1.0 - smoothstep(55.0, 90.0, depth));
+          occlusion = 0.78 * uContactShade * (1.0 - exp(-occlusion * 3.4 * radius / 14.0)) * (1.0 - smoothstep(55.0, 90.0, depth));
         }
         vec3 origin = uCameraWorld[3].xyz;
         vec3 ray = mat3(uCameraWorld) * p;
@@ -250,6 +250,11 @@ export class PostPipeline {
 
   makeMaterial(uniforms, fragmentShader, extra = {}) {
     return new THREE.ShaderMaterial({ uniforms, vertexShader: screenVertex, fragmentShader, depthTest: false, depthWrite: false, ...extra });
+  }
+
+  // How dark corners and creases get, from 0 to 1. Steam hides them.
+  set contactShade(share) {
+    this.airMaterial.uniforms.uContactShade.value = share;
   }
 
   resize(width, height, samples) {

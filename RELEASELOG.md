@@ -2,6 +2,13 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.23.0 (2026-12-29)
+
+- Join the sauna by the lake. Kaja lets in anyone who brings firewood: take an armful from the stack at the barn, or drive through a fence. After that you are always welcome.
+- Sit on the bench with Kaja, Ants, who has three saunas at home, and Pekka from Finland, where it is hotter. Ask for steam, for the birch whisk, or for something to talk about.
+- Every ladle of water makes it hotter. See who gives up first, and whether you are the last one on the bench.
+- Then out into the snow. The car steams with you.
+
 ## 1.22.0 (2026-12-29)
 
 - There is a free seat at the card table in the pub. Play **Turakas** with Kalju, the pastor and Leida: 36 cards, one trump suit, no winner, and one turakas at the end. They will teach you the rules if you ask.

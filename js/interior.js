@@ -56,6 +56,11 @@ export class Interior {
     };
   }
 
+  // How dark the corners are.
+  get contactShade() {
+    return 1;
+  }
+
   add(object, x = 0, y = 0, z = 0) {
     object.position.set(x, y, z);
     this.root.add(object);

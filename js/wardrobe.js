@@ -125,3 +125,26 @@ export function workShirt({ cloth, trim, belly, skin = FLESH }) {
   }
   return figure;
 }
+
+// A linen sheet wound round, up to a line that may run higher over one shoulder.
+export function sheet({ linen, stripe, shoulder = 0 }) {
+  return ({ cloth: skin, belly }) => {
+    const person = torso({ belly });
+    const top = (p) => 0.405 + shoulder * p.x + 0.012 * Math.sin(p.x * 16);
+    const folds = (p) => 0.012 + 0.0035 * Math.sin(Math.atan2(p.x, p.z) * 17 + p.y * 9);
+    const wound = (p) => Math.max(person(p) - folds(p), p.y - top(p));
+    const colorAt = (p) => {
+      if (wound(p) > person(p) + 0.001) return skin;
+      const down = top(p) - p.y;
+      return (down > 0.020 && down < 0.034) || (down > 0.046 && down < 0.054) ? stripe : weave(linen, 0.12)(p);
+    };
+    return neck(new Figure(), skin).sculpt(v3(0, 0.26, 0), (p) => Math.min(person(p), wound(p)), colorAt, { across: 110, down: 110, reach: 0.6 });
+  };
+}
+
+export const bareShin = (skin) => () => {
+  const foot = blend(0.02, ellipsoid(0, -0.422, 0.055, 0.041, 0.030, 0.100), ellipsoid(0, -0.405, -0.01, 0.034, 0.040, 0.040));
+  return new Figure()
+    .sculpt(v3(0, -0.20, 0), taperedCapsule(v3(0, 0, 0), v3(0, -0.40, 0), 0.062, 0.038), skin, { across: 20, down: 26, reach: 0.4 })
+    .sculpt(v3(0, -0.415, 0.03), foot, skin, { across: 22, down: 16 });
+};

@@ -1,15 +1,10 @@
-import * as THREE from 'three';
-import { houses, groundHeight } from './layout.js';
+import { houses } from './layout.js';
 import { PubRoom } from './pubRoom.js';
-import { Talk } from './talk.js';
+import { Venue } from './venue.js';
 import { TALES, ASIDES, WELCOMES, BAR_LINES, TOAST } from './pubTales.js';
 import { CardGame } from './cardGame.js';
 import { CARD_LINES, REMARKS } from './cardTalk.js';
-import { recall, remember } from './storage.js';
 
-const HEARS_WITHIN = 15;
-const LEFT_BEHIND = 24;
-const ASKS_AFTER = 1.1;
 const LOOKS_AROUND = 2.2;
 const NAME = ['Kirikukõrts', 'The Church Pub'];
 const PRICES = { beer: 120, kvass: 40 };
@@ -27,21 +22,14 @@ const pub = houses.find(({ type }) => type === 'pub');
 const inEuros = (cents) => (cents / 100).toFixed(2);
 
 // The Church Pub: who may come in, and what happens at the bar.
-export class Pub {
-  constructor(scene, village) {
-    const { physics, game, sound, surprises, choice, purse } = village;
-    Object.assign(this, { village, car: physics, game, sound, surprises, choice, purse });
-    this.talk = new Talk(village);
-    this.memory = { isOpen: false, visits: 0, told: 0, debt: 0, ...recall('pub') };
-    this.door = new THREE.Vector3(pub.doorstep.x, groundHeight(pub.doorstep.x, pub.doorstep.z) + 1.9, pub.doorstep.z);
-    this.startsAt = 'door';
+export class Pub extends Venue {
+  constructor(village) {
+    super(village, { house: pub, entrance: pub.doorstep, name: NAME, storedAs: 'pub', memory: { isOpen: false, visits: 0, told: 0, debt: 0 }, atDoor: AT_DOOR, viewOf: VIEW_OF });
     this.reset();
   }
 
   reset() {
-    this.distance = Infinity;
-    this.stoodFor = 0;
-    this.hasAsked = false;
+    super.reset();
     this.beers = 0;
   }
 
@@ -53,59 +41,13 @@ export class Pub {
     this.beers = beers;
   }
 
-  keepInMind(news) {
-    Object.assign(this.memory, news);
-    remember('pub', this.memory);
-  }
-
-  get attraction() {
-    return this.isInviting ? this.door.clone() : null;
-  }
-
-  distanceTo({ x, z }) {
-    return Math.hypot(this.car.x - x, this.car.z - z);
-  }
-
-  get isAtDoor() {
-    return Math.min(this.distanceTo(pub.gate), this.distanceTo(pub.doorstep)) < HEARS_WITHIN;
-  }
-
-  get hasOtherPlans() {
-    const { evenings, chauffeur, stories } = this.village;
-    return chauffeur.isDriving || stories.quietStops.isResting || stories.pastor.isAboard || stories.santa.state === 'aboard' || (evenings.carriesPeople && this.game.state === 'driving');
-  }
-
-  update(dt) {
-    this.distance = Math.min(this.distanceTo(pub.gate), this.distanceTo(pub.doorstep));
-    if (this.distance > LEFT_BEHIND) this.hasAsked = false;
-    const isStill = Math.hypot(this.car.vx, this.car.vz) < 0.5;
-    if (this.isInviting && (!isStill || !this.choice.isOpen)) this.stopInviting();
-    this.stoodFor = this.isAtDoor && isStill ? this.stoodFor + dt : 0;
-    if (this.stoodFor < ASKS_AFTER || this.hasAsked || this.game.isTalking || this.choice.isOpen || this.game.isWrappingUp || this.hasOtherPlans) return;
-    this.hasAsked = true;
+  standsAtDoor() {
     if (this.memory.isOpen) this.invite(INVITE);
     else this.game.say(...LOCKED, 6);
   }
 
-  invite(line, by = null) {
-    this.hasAsked = true;
-    this.isInviting = true;
-    this.game.say(by ? `${by}: „${line[0]}“` : line[0], by ? `“${line[1]}”` : line[1], 90);
-    this.choice.ask(AT_DOOR, (index) => {
-      this.isInviting = false;
-      this.game.messageUntil = 0;
-      if (index === 0) this.goIn();
-    });
-  }
-
-  stopInviting() {
-    this.isInviting = false;
-    this.choice.close();
-    this.game.messageUntil = 0;
-  }
-
-  goIn() {
-    this.village.indoors.enter(this, async (pause) => (this.room ??= await PubRoom.build(this.village, pause)), NAME);
+  openDoor(pause) {
+    return PubRoom.build(this.village, pause);
   }
 
   arrive(room) {
@@ -125,39 +67,14 @@ export class Pub {
 
   leave() {
     this.cards.stop();
-    this.talk.stop();
-    this.choice.close();
-    this.game.messageUntil = 0;
-    this.later = null;
-    this.hasAsked = true;
+    super.leave();
     if (!this.beers) return;
     this.village.chauffeur.takeHome(SOBERS_UP_IN * this.beers);
     this.beers = 0;
   }
 
-  after(seconds, then) {
-    this.later = { at: this.game.clock + seconds, then };
-  }
-
   press(code) {
     return this.cards.press(code);
-  }
-
-  hurry() {
-    if (this.talk.isGoing) this.talk.hurry();
-  }
-
-  tell(lines, onEnd) {
-    this.talk.tell(lines.map(({ by, says, does }) => ({ by: this.company.guests[by], says, does: () => this.lookAt(by, does) })), () => {
-      this.company.listenTo(null);
-      onEnd();
-    });
-  }
-
-  lookAt(by, does) {
-    this.company.listenTo(by);
-    this.village.indoors.lookAt(VIEW_OF[by]);
-    does?.();
   }
 
   say(by, says, then = () => this.atBar()) {
@@ -174,10 +91,6 @@ export class Pub {
       { text: ['Lähen edasi', 'Back to the road'], does: () => this.sayGoodbye() },
     ];
     this.ask(answers);
-  }
-
-  ask(answers) {
-    this.choice.ask(answers.map(({ text }) => text), (index) => answers[index].does());
   }
 
   atTaps() {
@@ -307,11 +220,7 @@ export class Pub {
   }
 
   updateIndoors(dt) {
-    this.talk.update();
+    super.updateIndoors();
     this.cards.update(dt);
-    if (!this.later || this.game.clock < this.later.at) return;
-    const { then } = this.later;
-    this.later = null;
-    then();
   }
 }

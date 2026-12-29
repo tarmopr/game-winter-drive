@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { Guest } from './guest.js';
+import { Company } from './company.js';
 import { DrinkGlass } from './beer.js';
 import { PUB_PEOPLE } from './pubPeople.js';
 import { smoothstep } from './util.js';
@@ -21,15 +21,13 @@ const IN_LAP = [{ forward: 0.42, out: 0.06, bend: 1.05, inward: 0.55 }, { forwar
 const between = ([least, most]) => least + Math.random() * (most - least);
 
 // The evening at the Church Pub goes on by itself: guests sip, Urmo pours, and everybody looks at whoever is talking.
-export class PubCompany {
+export class PubCompany extends Company {
   constructor(room, { tap, barTop, table, uno }) {
-    Object.assign(this, { room, tap, barTop, sound: room.village.sound });
-    this.guests = Object.fromEntries(Object.entries(room.people).map(([id, person]) => [id, new Guest(person, PUB_PEOPLE[id])]));
+    super(room, PUB_PEOPLE);
+    Object.assign(this, { tap, barTop, sound: room.village.sound });
     this.glasses = {};
-    this.speaker = null;
     this.yours = null;
     this.yourTask = null;
-    this.attention = null;
     this.yourPlace = v3(0, 0, 0);
     for (const id of ['kalju', 'pastor', 'leida']) this.sitDown(id, table);
     this.sitInCorner(uno);
@@ -71,28 +69,13 @@ export class PubCompany {
     this.guests[id].root.visible = this.glasses[id].root.visible = !isAbsent;
   }
 
-  listenTo(id) {
-    this.speaker = id ? this.guests[id] : null;
-  }
-
-  headOf({ root }) {
-    return v3(root.position.x, root.position.y + 1.60 * root.scale.y, root.position.z);
-  }
-
-  get you() {
-    return this.room.village.indoors.eye;
+  idlyWatches(guest) {
+    return guest === this.barman ? this.you : super.idlyWatches(guest);
   }
 
   update(dt) {
-    for (const [id, guest] of Object.entries(this.guests)) {
-      const { speaker } = this;
-      const isListening = speaker && speaker !== guest;
-      if (speaker === guest || guest === this.barman) guest.watching = isListening && guest === this.barman ? () => this.headOf(speaker) : () => this.you;
-      else if (isListening) guest.watching = () => this.headOf(speaker);
-      else guest.watching = this.attention && (() => this.attention);
-      this.sipNowAndThen(id, guest, dt);
-      guest.update(dt);
-    }
+    for (const [id, guest] of Object.entries(this.guests)) this.sipNowAndThen(id, guest, dt);
+    super.update(dt);
     if (this.yourTask?.next(dt).done) this.yourTask = null;
   }
 

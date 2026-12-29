@@ -46,6 +46,7 @@ import { Lynx } from './lynx.js';
 import { Choice } from './choice.js';
 import { Indoors } from './indoors.js';
 import { Pub } from './pub.js';
+import { SaunaVisit } from './saunaVisit.js';
 import { Pastor } from './pastor.js';
 import { Santa } from './santa.js';
 import { Eksitaja } from './eksitaja.js';
@@ -258,7 +259,8 @@ class Application {
     this.stories.treats = this.treats;
     this.stories.nightShop = new NightShop(scene, this);
     this.stories.pastor = new Pastor(scene, this);
-    this.stories.pub = new Pub(scene, this);
+    this.stories.pub = new Pub(this);
+    this.stories.saunaVisit = new SaunaVisit(this);
     this.horn.listeners.push(...Object.values(this.stories).filter((story) => story.hearHorn).map((story) => () => story.hearHorn()));
     this.weather = new Weather(this);
     this.tour = new Tour(this);

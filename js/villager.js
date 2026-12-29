@@ -20,7 +20,7 @@ const TO_PALM = FOREARM + 0.055;
 const STRIDE = 1.1;
 const REACH = v3(0, 0, 0);
 
-export const AT_EASE = { sit: 0, lean: 0, nod: 0, turn: 0, tilt: 0, arms: [{ forward: 0.06, out: 0.10, bend: 0.22 }, { forward: 0.06, out: 0.10, bend: 0.22 }] };
+export const AT_EASE = { sit: 0, lean: 0, nod: 0, turn: 0, tilt: 0, knees: 0, arms: [{ forward: 0.06, out: 0.10, bend: 0.22 }, { forward: 0.06, out: 0.10, bend: 0.22 }] };
 
 function coat({ cloth, trim, belly = 0, length = 0.34, isStriped = false, isFurTrimmed = false, isShaggy = false }) {
   const flat = 1.28;
@@ -109,6 +109,13 @@ const HATS = {
   },
 };
 
+// Tall grey felt with a coloured brim, against the heat.
+HATS.felt = (figure, { hat, hatBand }) => {
+  const crown = blend(0.03, taperedCapsule(v3(0, 0.080, -0.010), v3(0.010, 0.175, -0.030), 0.090, 0.050), ellipsoid(0, 0.056, -0.010, 0.124, 0.016, 0.130));
+  const wool = (p) => valueNoise(p.x * 60 + 9, p.y * 60 + p.z * 50 + 9) * 0.0025;
+  return figure.sculpt(v3(0, 0.100, -0.012), (p) => Math.max(crown(p), 0.044 - p.y) - wool(p), (p) => (Math.hypot(p.x, p.z + 0.010) > 0.116 ? hatBand : hat), { across: 60, down: 48 });
+};
+
 function longBeard(figure, colour) {
   const flow = blend(0.05, ellipsoid(0, -0.085, 0.050, 0.074, 0.060, 0.050), ellipsoid(0, -0.155, 0.075, 0.078, 0.080, 0.046), taperedCapsule(v3(0, -0.17, 0.085), v3(0.012, -0.300, 0.118), 0.058, 0.014));
   const strands = (p) => valueNoise(p.x * 95 + 40, p.y * 22 + p.z * 40 + 40) * 0.016;
@@ -120,6 +127,11 @@ const sleeve = (length, from, to, colour) => new Figure().sculpt(v3(0, -length /
 function mittenOf(figure, side, colour) {
   const shape = blend(0.015, ellipsoid(0, -FOREARM - 0.045, 0, 0.036, 0.058, 0.044), ellipsoid(-side * 0.026, -FOREARM - 0.028, 0.026, 0.015, 0.028, 0.016));
   return figure.sculpt(v3(0, -FOREARM - 0.040, 0.004), shape, colour, { across: 26, down: 20 });
+}
+
+function wellington() {
+  const boot = blend(0.03, taperedCapsule(v3(0, -0.10, 0), v3(0, -SHIN + 0.02, 0), 0.075, 0.062), ellipsoid(0, -SHIN - 0.005, 0.060, 0.058, 0.052, 0.120));
+  return new Figure().sculpt(v3(0, -0.30, 0.012), (p) => Math.max(boot(p), -SHIN - 0.052 - p.y), RUBBER, { across: 30, down: 40, reach: 0.5 });
 }
 
 // Fingers curl towards the front, ready to hold cards or a glass.
@@ -139,7 +151,7 @@ export function bareHand(figure, side, colour) {
 }
 
 export class Villager {
-  constructor(material, { cloth, trim = cloth, scarf = null, trousers = [0.035, 0.036, 0.042], mitten = trim, hat = 'beanie', hatColor = [0.1, 0.1, 0.1], hatBand = hatColor, beard = null, hair = GREY_HAIR, belly = 0, length, isStriped = false, isFurTrimmed = false, isShaggy = false, isLongBearded = false, isSeated = false, looks = null, wear = coat, hand = mittenOf }) {
+  constructor(material, { cloth, trim = cloth, scarf = null, trousers = [0.035, 0.036, 0.042], mitten = trim, hat = 'beanie', hatColor = [0.1, 0.1, 0.1], hatBand = hatColor, beard = null, hair = GREY_HAIR, belly = 0, length, isStriped = false, isFurTrimmed = false, isShaggy = false, isLongBearded = false, isSeated = false, looks = null, wear = coat, hand = mittenOf, shin = wellington }) {
     this.material = material;
     this.root = new THREE.Group();
     this.body = this.joint(this.root, v3(0, HIP_HEIGHT, 0), this.dress(wear({ cloth, trim, belly, length, isStriped, isFurTrimmed, isShaggy }), scarf));
@@ -159,8 +171,7 @@ export class Villager {
     });
     this.legs = (isSeated ? [] : [1, -1]).map((side) => {
       const hip = this.joint(this.body, v3(side * 0.092, 0, 0), sleeve(THIGH, 0.095, 0.072, trousers));
-      const boot = blend(0.03, taperedCapsule(v3(0, -0.10, 0), v3(0, -SHIN + 0.02, 0), 0.075, 0.062), ellipsoid(0, -SHIN - 0.005, 0.060, 0.058, 0.052, 0.120));
-      const knee = this.joint(hip, v3(0, -THIGH, 0), new Figure().sculpt(v3(0, -0.30, 0.012), (p) => Math.max(boot(p), -SHIN - 0.052 - p.y), RUBBER, { across: 30, down: 40, reach: 0.5 }));
+      const knee = this.joint(hip, v3(0, -THIGH, 0), shin());
       return { side, hip, knee };
     });
     this.wanted = AT_EASE;
@@ -218,7 +229,7 @@ export class Villager {
   update(dt, speed = 0) {
     this.clock += dt;
     const { now, wanted } = this;
-    for (const key of ['sit', 'lean', 'nod', 'turn', 'tilt']) now[key] = damp(now[key], wanted[key] ?? 0, 6, dt);
+    for (const key of ['sit', 'lean', 'nod', 'turn', 'tilt', 'knees']) now[key] = damp(now[key], wanted[key] ?? 0, 6, dt);
     const before = Math.floor(this.phase * 2);
     this.phase += (Math.abs(speed) / STRIDE) * dt;
     this.effort = damp(this.effort, Math.min(1, Math.abs(speed) / 1.3), 8, dt);
@@ -231,7 +242,7 @@ export class Villager {
       const swing = Math.sin(turn + (side > 0 ? 0 : Math.PI));
       const drive = Math.max(0, Math.cos(turn + (side > 0 ? 0 : Math.PI)));
       hip.rotation.x = lerp(-now.lean - 0.42 * swing * this.effort, -1.56 - now.lean, now.sit);
-      knee.rotation.x = lerp((0.08 + 0.75 * drive) * this.effort, 0.06, now.sit);
+      knee.rotation.x = lerp((0.08 + 0.75 * drive) * this.effort, 0.06 + now.knees, now.sit);
     }
     this.expression?.update(dt);
     this.arms.forEach((arm, i) => {
