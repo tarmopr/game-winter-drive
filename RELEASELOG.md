@@ -2,6 +2,12 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.25.2 (2026-12-29)
+
+- The bus stop has a street lamp across the road, so you can see who is waiting there. He even looks up for a moment while you think of what to say.
+- On a phone held upright Kalju and Leida are in the picture at the card table too.
+- The snow slides off the old bus with a soft edge and sinks onto the ground around it.
+
 ## 1.25.1 (2026-12-29)
 
 - Urmo went back to the barber for a little less off the top.

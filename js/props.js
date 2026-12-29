@@ -81,6 +81,19 @@ export class WireSet {
   }
 }
 
+// On the pole that stands in the current frame, over the road in front of it.
+function hangStreetLamp(kit, lights, { top, isLed = false, power, towards = [0, -1, 0] }) {
+  const reach = 1.55;
+  kit.cylinder('metal', v3(0, top - 0.75, 0.08), v3(0, top - 0.1, 0.55), 0.028, 0.028, 6, color(0x77797a));
+  kit.cylinder('metal', v3(0, top - 0.1, 0.55), v3(0, top + 0.06, reach), 0.028, 0.028, 6, color(0x77797a));
+  kit.blob('metal', 0, top + 0.09, reach + 0.22, 0.16, 0.105, 0.37, color(0x8b8d8e), 10);
+  kit.blob('snow', 0, top + 0.18, reach + 0.20, 0.14, 0.065, 0.32, SNOW, 8);
+  const tone = isLed ? LED : SODIUM;
+  kit.blob('glow', 0, top + 0.015, reach + 0.27, 0.115, 0.075, 0.235, new THREE.Color(...tone.map((c) => c * (isLed ? 15 : 19))), 10);
+  const position = kit.toWorld(0, top - 0.02, reach + 0.27).toArray();
+  return lights.add({ position, color: tone.map((c) => c * LAMP_POWER * power), radius: 33, direction: kit.directionToWorld(...towards).toArray(), cosOuter: 0.10, cosInner: 0.62, castsShadow: true });
+}
+
 function buildPowerLine(kit, lights, wires, spec, lampHeads) {
   const { road, from, to, spacing, side, lampEvery, led = [] } = spec;
   let previous = null;
@@ -115,19 +128,9 @@ function buildPowerLine(kit, lights, wires, spec, lampHeads) {
     previous = insulators;
     obstacles.push({ x: place.px, z: place.pz, r: 0.16, kind: 'pole' });
     if (order % lampEvery === 0) {
-      const reach = 1.55;
-      const top = 7.25;
-      kit.cylinder('metal', v3(0, top - 0.75, 0.08), v3(0, top - 0.1, 0.55), 0.028, 0.028, 6, color(0x77797a));
-      kit.cylinder('metal', v3(0, top - 0.1, 0.55), v3(0, top + 0.06, reach), 0.028, 0.028, 6, color(0x77797a));
-      kit.blob('metal', 0, top + 0.09, reach + 0.22, 0.16, 0.105, 0.37, color(0x8b8d8e), 10);
-      kit.blob('snow', 0, top + 0.18, reach + 0.20, 0.14, 0.065, 0.32, SNOW, 8);
       const isLed = led.includes(order);
-      const tone = isLed ? LED : SODIUM;
-      kit.blob('glow', 0, top + 0.015, reach + 0.27, 0.115, 0.075, 0.235, new THREE.Color(...tone.map((c) => c * (isLed ? 15 : 19))), 10);
-      const p = kit.toWorld(0, top - 0.02, reach + 0.27);
-      const power = LAMP_POWER * (isLed ? 0.72 : 1) * (0.92 + 0.16 * Math.abs(Math.sin(order * 4.7)));
-      const light = lights.add({ position: p.toArray(), color: tone.map((c) => c * power), radius: 33, direction: [0, -1, 0], cosOuter: 0.10, cosInner: 0.62, castsShadow: true });
-      lampHeads.push(light);
+      const power = (isLed ? 0.72 : 1) * (0.92 + 0.16 * Math.abs(Math.sin(order * 4.7)));
+      lampHeads.push(hangStreetLamp(kit, lights, { top: 7.25, isLed, power }));
     }
     order++;
   }
@@ -428,6 +431,19 @@ function buildBusStop(kit, lights, addSign) {
   const sz = hit.z + nz * 4.7 + hit.tz * 4;
   roadSign(kit, addSign, sx, sz, -hit.tx, -hit.tz, busStopCanvas(), 0.56, 0.79, 2.35);
   Object.assign(busStop, { direction: side, tx: hit.tx, tz: hit.tz, facing: Math.atan2(-nx, -nz), queue: { x: hit.x + nx * 5.1 + hit.tx * 6.9, z: hit.z + nz * 5.1 + hit.tz * 6.9 } });
+  return buildLampOpposite(kit, lights, busStop);
+}
+
+// Shines across the road into the face of whoever waits.
+function buildLampOpposite(kit, lights, { queue, facing }) {
+  const px = queue.x + Math.sin(facing) * 10.1;
+  const pz = queue.z + Math.cos(facing) * 10.1;
+  kit.setFrame(px, groundHeight(px, pz), pz, facing + Math.PI);
+  kit.cylinder('pole', v3(0, -0.6, 0), v3(0, 5.3, 0), 0.115, 0.080, 9, wood);
+  kit.blob('snow', 0, 5.32, 0, 0.10, 0.07, 0.10, SNOW, 8);
+  kit.mound(0, 0, 0.65, 0.15);
+  obstacles.push({ x: px, z: pz, r: 0.14, kind: 'pole' });
+  return hangStreetLamp(kit, lights, { top: 5.1, power: 0.80, towards: [0, -0.8, 0.6] });
 }
 
 function buildMailbox(kit, house) {
@@ -779,7 +795,7 @@ export function buildProps(scene, kit, lights, vegetation, addSign, resolution) 
   buildPowerLine(kit, lights, wires, { road: main, from: shoreIndex - 8, to: shoreIndex + 20, spacing: 36, side: -1, lampEvery: 1, led: [] }, lampHeads);
   scene.add(wires.build(resolution));
 
-  buildBusStop(kit, lights, addSign);
+  lampHeads.push(buildBusStop(kit, lights, addSign));
 
   const entry = roadPoint(main, 22);
   roadSign(kit, addSign, entry.x - entry.tz * 5.4, entry.z + entry.tx * 5.4, -entry.tx, -entry.tz, signTexture(['HÄRMAKÜLA'], { w: 1024, h: 230, font: '700 138px "Overpass", "Helvetica Neue", Arial, sans-serif' }), 2.5, 0.56, 1.75);

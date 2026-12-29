@@ -78,7 +78,7 @@ export class CardTable {
 
   // Your own cards go out of the picture, to the hand at the bottom of the screen.
   toYou(cards, eachAfter = 0) {
-    cards.forEach((card, i) => this.cards.send(indexOf(card), { position: v3(this.x + (i % 6) * 0.03 - 0.08, this.top + 0.34, this.z + 1.12), quaternion: flat(0) }, { delay: i * eachAfter, arc: 0.12 }));
+    cards.forEach((card, i) => this.cards.send(indexOf(card), { position: v3(this.x + (i % 6) * 0.03 - 0.08, this.top + 0.30, this.z + 2.35), quaternion: flat(0) }, { delay: i * eachAfter, arc: 0.12 }));
   }
 
   fanFrame({ root, heading }) {

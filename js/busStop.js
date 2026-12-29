@@ -18,9 +18,10 @@ const MOMENTS = { introduced: 1.2, glances: 8, nods: 15 };
 const ASKS_AFTER = 3;
 const DRIVES_OFF_AT = 2.5;
 const SHOES = 0.62;
+const BUMPER = 0.14;
 const HANDS_IN_POCKETS = [{ forward: -0.05, out: 0.13, bend: 0.55 }, { forward: -0.05, out: 0.13, bend: 0.55 }];
 const OUTFIT = {
-  cloth: [0.075, 0.085, 0.060], trim: [0.050, 0.055, 0.042], scarf: [[0.30, 0.215, 0.075], [0.075, 0.060, 0.045]], mitten: [0.055, 0.050, 0.050],
+  cloth: [0.105, 0.120, 0.080], trim: [0.070, 0.078, 0.056], scarf: [[0.30, 0.215, 0.075], [0.075, 0.060, 0.045]], mitten: [0.055, 0.050, 0.050],
   hat: 'ushanka', hatColor: [0.060, 0.055, 0.050], hatBand: [0.115, 0.080, 0.052],
 };
 const MOMENT_LINES = {
@@ -59,7 +60,7 @@ export class BusStop {
   constructor(scene, village) {
     const { physics, game, sound, surprises, wildlife, choice, purse } = village;
     Object.assign(this, { village, car: physics, game, sound, surprises, wildlife, choice, purse });
-    this.person = new Villager(villageMaterial({ vertexColors: true, roughness: 0.94 }, { wrap: 0.3 }), OUTFIT);
+    this.person = new Villager(villageMaterial({ vertexColors: true, roughness: 0.94 }, { wrap: 0.3, ambient: 1.25 }), OUTFIT);
     scene.add(this.person.root);
     this.ride = new BusRide(village, this.person, OUTFIT);
     this.furthest = this.walkable();
@@ -305,7 +306,7 @@ export class BusStop {
     const isNodding = this.gesture === 'nods' && since > 0.5 && since < 1.7;
     const isStartled = this.gesture === 'startled' && since < 0.9;
     const isSpeaking = this.gesture === 'speaks' && since < 2.2;
-    const nod = isNodding ? 0.10 + 0.28 * Math.sin((since - 0.5) * 5.2) : isGlancing ? 0.38 : isStartled ? -0.05 : isSpeaking ? 0.10 + 0.05 * Math.sin(since * 9) : SHOES;
+    const nod = isNodding ? 0.10 + 0.28 * Math.sin((since - 0.5) * 5.2) : isGlancing ? 0.38 : isStartled ? -0.05 : isSpeaking ? 0.10 + 0.05 * Math.sin(since * 9) : this.isAsking ? BUMPER : SHOES;
     person.wanted = { ...AT_EASE, lean: 0.05, nod, turn: isNodding || isGlancing || isStartled || isSpeaking ? toCar : 0, arms: HANDS_IN_POCKETS };
     if (person.update(dt, Math.abs(this.speed))) this.wildlife.tracks.stampPrint(x, z, this.heading, 0.26, 0.10);
     person.placeAt(x, groundHeight(x, z) + 0.02, z, this.heading);
