@@ -96,6 +96,15 @@ body:not(.finished) #again { display: none; }
 #turn svg { width: 120px; height: 120px; margin-bottom: 18px; fill: none; stroke: var(--lamp); stroke-width: 4; stroke-linecap: round; animation: tip 2.8s ease-in-out infinite; }
 @keyframes tip { 0%, 25% { transform: rotate(0); } 55%, 85% { transform: rotate(-90deg); } 100% { transform: rotate(0); } }
 .halted #say { visibility: hidden; }
+
+#curtain { position: fixed; inset: 0; display: none; place-content: center; background: #0d0a08; color: #f3dfb8; text-align: center; opacity: 0; transition: opacity .45s; }
+#curtain.shown { display: grid; }
+#curtain.on { opacity: 1; }
+#curtain p { margin: 0; }
+#curtain b { display: block; font-size: clamp(28px, 5vw, 42px); line-height: 1.2; }
+#curtain span { color: #b59b72; font-size: 18px; }
+.indoors :is(#dest, #gauge, #flag, #touch, #chart canvas, #count, #again, #camera, #rescue, #take-photo, #muri-drives) { display: none !important; }
+.indoors #say { text-shadow: 0 1px 3px rgb(20 10 4 / .95), 0 2px 22px rgb(20 10 4 / .95), 0 0 50px rgb(20 10 4 / .8); }
 #halt { grid-template-columns: minmax(0, auto) minmax(0, 390px); align-items: center; gap: clamp(20px, 6vw, 84px); padding: 14px max(22px, env(safe-area-inset-right)) 14px max(22px, env(safe-area-inset-left)); overflow: auto; }
 #halt-menu { display: grid; justify-items: center; }
 #halt-extras { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 16px; }

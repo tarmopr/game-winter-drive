@@ -1,6 +1,7 @@
 import * as THREE from 'three';
-import { valueNoise, damp, lerp } from './util.js';
+import { valueNoise, clamp, damp, lerp, wrapAngle } from './util.js';
 import { shavenFace, beardedFace } from './occupants.js';
+import { portrait, Expression } from './portraits.js';
 import { Figure, v3, ellipsoid, taperedCapsule, blend, mix3, step01 } from './sculpt.js';
 
 const SKIN = [0.52, 0.29, 0.20];
@@ -8,12 +9,17 @@ const GREY_HAIR = [0.40, 0.38, 0.35];
 const RUBBER = [0.020, 0.019, 0.020];
 const HIP_HEIGHT = 0.90;
 const HEAD_AT = v3(0, 0.735, 0.012);
+const BARE_HEAD_AT = v3(0, 0.722, 0.016);
+const LARGER_HEAD = 1.12;
 const SHOULDER = v3(0.205, 0.500, -0.005);
 const THIGH = 0.42;
 const SHIN = 0.42;
 const UPPER_ARM = 0.27;
 const FOREARM = 0.25;
+const TO_PALM = FOREARM + 0.055;
 const STRIDE = 1.1;
+const REACH = v3(0, 0, 0);
+
 export const AT_EASE = { sit: 0, lean: 0, nod: 0, turn: 0, tilt: 0, arms: [{ forward: 0.06, out: 0.10, bend: 0.22 }, { forward: 0.06, out: 0.10, bend: 0.22 }] };
 
 function coat({ cloth, trim, belly = 0, length = 0.34, isStriped = false, isFurTrimmed = false, isShaggy = false }) {
@@ -111,18 +117,44 @@ function longBeard(figure, colour) {
 
 const sleeve = (length, from, to, colour) => new Figure().sculpt(v3(0, -length / 2, 0), taperedCapsule(v3(0, 0, 0), v3(0, -length, 0), from, to), colour, { across: 20, down: 28, reach: 0.4 });
 
+function mittenOf(figure, side, colour) {
+  const shape = blend(0.015, ellipsoid(0, -FOREARM - 0.045, 0, 0.036, 0.058, 0.044), ellipsoid(-side * 0.026, -FOREARM - 0.028, 0.026, 0.015, 0.028, 0.016));
+  return figure.sculpt(v3(0, -FOREARM - 0.040, 0.004), shape, colour, { across: 26, down: 20 });
+}
+
+// Fingers curl towards the front, ready to hold cards or a glass.
+export function bareHand(figure, side, colour) {
+  const palm = blend(0.012, taperedCapsule(v3(0, -FOREARM + 0.01, 0), v3(0, -FOREARM - 0.02, 0), 0.027, 0.026), ellipsoid(0, -FOREARM - 0.052, 0.002, 0.017, 0.040, 0.036));
+  figure.sculpt(v3(0, -FOREARM - 0.040, 0), palm, colour, { across: 28, down: 24 });
+  for (const [i, along] of [-0.027, -0.009, 0.009, 0.026].entries()) {
+    const reach = [0.030, 0.038, 0.040, 0.034][i];
+    const knuckle = v3(0, -FOREARM - 0.084, along);
+    const bend = v3(-side * 0.012, -FOREARM - 0.090 - reach * 0.75, along * 0.95);
+    const tip = bend.clone().add(v3(-side * 0.021, -0.008, 0));
+    const finger = blend(0.004, taperedCapsule(knuckle, bend, 0.0092, 0.0084), taperedCapsule(bend, tip, 0.0084, 0.0072));
+    figure.sculpt(bend, finger, colour, { across: 14, down: 16, reach: 0.12 });
+  }
+  const thumb = taperedCapsule(v3(-side * 0.012, -FOREARM - 0.030, 0.028), v3(-side * 0.026, -FOREARM - 0.082, 0.050), 0.0115, 0.0088);
+  return figure.sculpt(v3(-side * 0.019, -FOREARM - 0.056, 0.039), thumb, colour, { across: 14, down: 16, reach: 0.12 });
+}
+
 export class Villager {
-  constructor(material, { cloth, trim = cloth, scarf = null, trousers = [0.035, 0.036, 0.042], mitten = trim, hat = 'beanie', hatColor = [0.1, 0.1, 0.1], hatBand = hatColor, beard = null, hair = GREY_HAIR, belly = 0, length, isStriped = false, isFurTrimmed = false, isShaggy = false, isLongBearded = false, isSeated = false }) {
+  constructor(material, { cloth, trim = cloth, scarf = null, trousers = [0.035, 0.036, 0.042], mitten = trim, hat = 'beanie', hatColor = [0.1, 0.1, 0.1], hatBand = hatColor, beard = null, hair = GREY_HAIR, belly = 0, length, isStriped = false, isFurTrimmed = false, isShaggy = false, isLongBearded = false, isSeated = false, looks = null, wear = coat, hand = mittenOf }) {
     this.material = material;
     this.root = new THREE.Group();
-    this.body = this.joint(this.root, v3(0, HIP_HEIGHT, 0), this.dress(coat({ cloth, trim, belly, length, isStriped, isFurTrimmed, isShaggy }), scarf));
-    const face = beard ? beardedFace(new Figure(), SKIN, beard) : shavenFace(new Figure(), SKIN, hair);
+    this.body = this.joint(this.root, v3(0, HIP_HEIGHT, 0), this.dress(wear({ cloth, trim, belly, length, isStriped, isFurTrimmed, isShaggy }), scarf));
+    const face = looks ? portrait(new Figure(), looks) : beard ? beardedFace(new Figure(), SKIN, beard) : shavenFace(new Figure(), SKIN, hair);
     if (isLongBearded) longBeard(face, beard);
-    this.head = this.joint(this.body, HEAD_AT, HATS[hat](face, { hat: hatColor, hatBand, hair }));
+    this.head = this.joint(this.body, looks ? BARE_HEAD_AT : HEAD_AT, HATS[hat](face, { hat: hatColor, hatBand, hair }));
+    if (looks) {
+      this.expression = new Expression(this.head, material, looks);
+      this.head.scale.setScalar(LARGER_HEAD);
+    }
     this.arms = [1, -1].map((side) => {
       const shoulder = this.joint(this.body, SHOULDER.clone().setX(side * SHOULDER.x), sleeve(UPPER_ARM, 0.070, 0.058, cloth));
-      const hand = blend(0.015, ellipsoid(0, -FOREARM - 0.045, 0, 0.036, 0.058, 0.044), ellipsoid(-side * 0.026, -FOREARM - 0.028, 0.026, 0.015, 0.028, 0.016));
-      const elbow = this.joint(shoulder, v3(0, -UPPER_ARM, 0), sleeve(FOREARM, 0.057, 0.050, (p) => (p.y < -FOREARM + 0.035 ? trim : cloth)).sculpt(v3(0, -FOREARM - 0.040, 0.004), hand, mitten, { across: 26, down: 20 }));
+      const forearm = sleeve(FOREARM, 0.057, looks ? 0.040 : 0.050, (p) => (p.y < -FOREARM + (looks ? 0.006 : 0.035) ? trim : cloth));
+      const elbow = this.joint(shoulder, v3(0, -UPPER_ARM, 0), hand(forearm, side, mitten));
+      elbow.rotation.order = 'YXZ';
       return { side, shoulder, elbow, now: { ...AT_EASE.arms[0] } };
     });
     this.legs = (isSeated ? [] : [1, -1]).map((side) => {
@@ -157,6 +189,26 @@ export class Villager {
     return pivot;
   }
 
+  // The arm pose that brings the palm to a point in the world.
+  reachFor(index, target, inward = 0) {
+    this.root.updateWorldMatrix(true, true);
+    const { side, shoulder } = this.arms[index];
+    const at = this.body.worldToLocal(REACH.copy(target)).sub(shoulder.position);
+    const distance = clamp(at.length(), Math.abs(UPPER_ARM - TO_PALM) + 0.02, UPPER_ARM + TO_PALM - 0.005);
+    const bend = Math.PI - Math.acos((UPPER_ARM ** 2 + TO_PALM ** 2 - distance ** 2) / (2 * UPPER_ARM * TO_PALM));
+    const straight = UPPER_ARM + TO_PALM * Math.cos(bend);
+    const out = Math.asin(clamp((side * at.x) / Math.max(straight, 0.05), -1, 1));
+    const down = -straight * Math.cos(out);
+    const ahead = TO_PALM * Math.sin(bend);
+    const forward = Math.atan2(ahead, down) - Math.atan2(at.z, at.y);
+    return { forward: wrapAngle(forward), out, bend, inward };
+  }
+
+  // A point beside the palm, as seen from the elbow.
+  palmPoint(beside) {
+    return beside.setY(beside.y - TO_PALM);
+  }
+
   placeAt(x, y, z, heading) {
     this.root.position.set(x, y, z);
     this.root.rotation.y = heading;
@@ -181,12 +233,13 @@ export class Villager {
       hip.rotation.x = lerp(-now.lean - 0.42 * swing * this.effort, -1.56 - now.lean, now.sit);
       knee.rotation.x = lerp((0.08 + 0.75 * drive) * this.effort, 0.06, now.sit);
     }
+    this.expression?.update(dt);
     this.arms.forEach((arm, i) => {
       const goal = (wanted.arms ?? AT_EASE.arms)[i];
-      for (const key of ['forward', 'out', 'bend']) arm.now[key] = damp(arm.now[key], goal[key], 7, dt);
+      for (const key of ['forward', 'out', 'bend', 'inward']) arm.now[key] = damp(arm.now[key] ?? 0, goal[key] ?? 0, 7, dt);
       const swing = 0.32 * this.effort * Math.sin(turn + (arm.side > 0 ? Math.PI : 0));
       arm.shoulder.rotation.set(-arm.now.forward + swing, 0, arm.side * (arm.now.out + 0.008 * breath));
-      arm.elbow.rotation.x = -arm.now.bend;
+      arm.elbow.rotation.set(-arm.now.bend, -arm.side * arm.now.inward, 0);
     });
     return Math.floor(this.phase * 2) > before;
   }

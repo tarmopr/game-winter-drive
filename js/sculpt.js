@@ -111,6 +111,43 @@ export class Figure {
     return this;
   }
 
+  // Lays a thin patch over the front of a shape, such as a tie or a lapel. Edges gives its left and right end for every row, from the top down.
+  drape(shape, edges, lift, colorAt, { across = 14, down = 36 } = {}) {
+    const base = this.position.length / 3;
+    const e = 1.5e-3;
+    const depthAt = (x, y) => {
+      let z = 0.45;
+      for (let i = 0; i < 48 && z > 0; i++) z -= shape(scratch.set(x, y, z)) * 0.8;
+      return Math.max(z, 0);
+    };
+    for (let j = 0; j <= down; j++) {
+      const [left, right] = edges(j / down);
+      for (let i = 0; i <= across; i++) {
+        const u = i / across;
+        const x = left[0] + (right[0] - left[0]) * u;
+        const y = left[1] + (right[1] - left[1]) * u;
+        const z = depthAt(x, y);
+        const n = v3(depthAt(x - e, y) - depthAt(x + e, y), depthAt(x, y - e) - depthAt(x, y + e), 2 * e).normalize();
+        const isRim = i === 0 || i === across || j === 0 || j === down;
+        const p = v3(x, y, z).addScaledVector(n, isRim ? -0.001 : lift);
+        this.position.push(p.x, p.y, p.z);
+        this.normal.push(n.x, n.y, n.z);
+        this.color.push(...(typeof colorAt === 'function' ? colorAt(p, u, j / down) : colorAt));
+        this.uv.push(0, 0);
+        this.pile.push(0);
+        this.lie.push(0, 0, 0);
+      }
+    }
+    for (let j = 0; j < down; j++) {
+      for (let i = 0; i < across; i++) {
+        const q = base + j * (across + 1) + i;
+        const r = q + across + 1;
+        for (const index of [this.index, this.coarseIndex]) index.push(q, r, q + 1, q + 1, r, r + 1);
+      }
+    }
+    return this;
+  }
+
   add(geometry, colorAt, matrix = new THREE.Matrix4()) {
     const g = geometry.clone().applyMatrix4(matrix);
     const base = this.position.length / 3;

@@ -575,7 +575,79 @@ function sauna(kit, lights, house) {
   solidBox(kit, 0, 0, L / 2 + 0.1, D / 2 + 0.1);
 }
 
-const builders = { farm: dwelling, cottage: dwelling, barn, shop, flats, church, sauna };
+// A long roadside inn with a pillared gallery, the way they were built along the post roads.
+function pub(kit, lights, house, addSign) {
+  const { length: L, depth: D } = house;
+  const base = 0.42;
+  const wallH = 2.75;
+  const eave = base + wallH;
+  const rise = D * 0.52;
+  const front = v3(0, 0, 1);
+  const tint = color(house.tint);
+  const trim = color(0xd8d2c4);
+  const lime = color(0xd9d3c6);
+  const gallery = { depth: 2.1, z: D / 2 + 1.05, eave: eave - 0.42 };
+
+  kit.box('stone', 0, base / 2 - 0.6, 0, L + 0.16, base + 1.2, D + 0.16, color(0xbdb8ae));
+  kit.box('stone', 0, base / 2 - 0.62, gallery.z, L * 0.86, base + 1.16, gallery.depth, color(0xa9a59c));
+  kit.box('log', 0, base + wallH / 2, 0, L, wallH, D, tint);
+  for (const s of [-1, 1]) {
+    const x = (s * L) / 2;
+    kit.triangle('boardV', v3(x, eave, s * D * 0.5), v3(x, eave, -s * D * 0.5), v3(x, eave + rise, 0), tint.clone().multiplyScalar(0.72));
+    kit.box('plaster', s * (L / 2 - 0.9), base + wallH / 2, 0, 1.9, wallH + 0.01, D + 0.07, lime);
+    addWindow(kit, { x, y: eave + rise * 0.36, z: 0, facing: v3(s, 0, 0), w: 0.82, h: 0.92, trim, bars: 'six', seed: 3 + s, level: 0.7, type: 0, group: kit.windowGroup, tint: color(0xd3a07a) });
+    addWindow(kit, { x: x + s * 0.045, y: base + 1.5, z: 0.6, facing: v3(s, 0, 0), w: 1.0, h: 1.15, trim, bars: 'six', seed: 9 + s, level: 1.05, type: 3, group: kit.windowGroup, tint: color(0xd9a35f) });
+    litWindowLight(lights, kit, x, base + 1.5, 0.6, v3(s, 0, 0), 1.6);
+  }
+  gableRoof(kit, { length: L, depth: D, eave, rise, trim, seed: 17, snow: 0.38, tint: color(0x6f5a48) });
+
+  for (const x of [-L * 0.33, -L * 0.17, L * 0.17, L * 0.33]) {
+    addWindow(kit, { x, y: base + 1.5, z: D / 2, facing: front, w: 1.05, h: 1.2, trim, bars: 'six', seed: 11 + x, level: 1.2, type: 3, group: kit.windowGroup, tint: color(0xe0a860) });
+    litWindowLight(lights, kit, x, base + 1.5, D / 2, front, 2.2);
+  }
+  door(kit, 0, base, D / 2, front, color(0x5b2d22), trim, { w: 1.25, h: 2.1, glass: true });
+  steps(kit, 0, D / 2 + gallery.depth - 0.1, front, base, 2.2);
+
+  const span = L * 0.43;
+  const roofTilt = 0.17;
+  kit.box('paint', 0, gallery.eave + 0.10, gallery.z + 0.12, span * 2 + 0.5, 0.10, gallery.depth + 0.7, color(0x6f5a48), { tilt: new THREE.Euler(roofTilt, 0, 0), skipBottom: false });
+  kit.grid('snow', 40, 6, (u, v) => {
+    const across = (u - 0.5) * (span * 2 + 0.6);
+    const out = (v - 0.5) * (gallery.depth + 0.8);
+    const edge = Math.min(1, Math.min(u, 1 - u) * 26) * Math.min(1, Math.min(v, 1 - v) * 6);
+    return v3(across, gallery.eave + 0.14 - out * Math.tan(roofTilt) + (0.24 + 0.03 * Math.sin(across * 1.7)) * Math.sqrt(edge), gallery.z + 0.12 + out);
+  }, SNOW, { flip: true });
+  const beamZ = D / 2 + gallery.depth - 0.18;
+  kit.box('paint', 0, gallery.eave - 0.16, beamZ, span * 2 + 0.3, 0.2, 0.2, trim, { skipBottom: false });
+  for (const x of [-span, -span * 0.6, -span * 0.22, span * 0.22, span * 0.6, span]) {
+    kit.cylinder('plaster', v3(x, base, beamZ), v3(x, gallery.eave - 0.26, beamZ), 0.19, 0.155, 14, lime);
+    kit.box('plaster', x, base + 0.07, beamZ, 0.48, 0.14, 0.48, lime);
+    kit.box('plaster', x, gallery.eave - 0.29, beamZ, 0.42, 0.09, 0.42, lime);
+    solidPost(kit, x, beamZ, 0.22);
+  }
+  icicles(kit, makeRandom(12), span * 1.9, gallery.eave - 0.13, D / 2 + gallery.depth + 0.42, 16);
+  porchLamp(kit, lights, 1.15, base + 2.05, D / 2, front, 5);
+
+  const board = signTexture(['KIRIKUKÕRTS'], { w: 1024, h: 150, background: '#4a1d16', ink: '#f3e0b4', font: '800 108px "Overpass", Arial, sans-serif' });
+  addSign(board, kit, 0, gallery.eave + 0.62, D / 2 + gallery.depth + 0.36, 3.7, 0.54, 0, 0.45);
+  for (const s of [-1, 1]) kit.box('paint', s * 1.6, gallery.eave + 0.3, D / 2 + gallery.depth + 0.31, 0.06, 0.5, 0.06, color(0x3a2a20));
+  kit.box('paint', 0, gallery.eave + 0.62, D / 2 + gallery.depth + 0.325, 3.78, 0.62, 0.05, color(0x33231a), { skipBottom: false });
+  const slate = signTexture(['Täna', 'õlu, kali', 'turakas', 'vaikus'], { w: 300, h: 400, background: '#1d2320', ink: '#e9e6da', border: false, font: '700 54px "Overpass", Arial, sans-serif' });
+  addSign(slate, kit, -1.35, base + 1.35, D / 2 + 0.05, 0.62, 0.83, 0, 0.12);
+
+  for (const [x, z] of [[span * 0.42, D / 2 + 0.55], [span * 0.42 + 0.72, D / 2 + 0.6]]) {
+    const widths = [0.25, 0.31, 0.33, 0.31, 0.25];
+    for (let i = 0; i < 4; i++) kit.cylinder('boardV', v3(x, base + i * 0.21, z), v3(x, base + (i + 1) * 0.21, z), widths[i], widths[i + 1], 14, color(0x8a5a30));
+    for (const y of [0.12, 0.42, 0.72]) kit.cylinder('metal', v3(x, base + y - 0.02, z), v3(x, base + y + 0.02, z), 0.335 - Math.abs(y - 0.42) * 0.16, 0.335 - Math.abs(y - 0.42) * 0.16, 14, color(0x4a4a4a), { caps: false });
+  }
+  chimney(kit, -L * 0.1, eave + rise, 0, { tall: 1.3, tint: 0xcfc8ba, material: 'plaster' });
+  chimney(kit, L * 0.3, eave + rise, 0, { tall: 0.9, smoke: false, tint: 0xcfc8ba, material: 'plaster' });
+  woodpile(kit, L / 2 + 0.36, -0.6, 3.4, 1.4, false);
+  house.doorstep = kit.toWorld(0, 0, D / 2 + gallery.depth + 1.3);
+  solidBox(kit, 0, 0, L / 2 + 0.1, D / 2 + 0.1);
+}
+
+const builders = { pub, farm: dwelling, cottage: dwelling, barn, shop, flats, church, sauna };
 
 export function buildHouses(kit, lights, addSign) {
   for (const house of houses) {

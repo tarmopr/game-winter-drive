@@ -1,0 +1,143 @@
+import * as THREE from 'three';
+import { ABOVE_VILLAGE } from './interior.js';
+import { damp } from './util.js';
+
+const CLOSES_IN = 450;
+const REFERENCE_ASPECT = 1.45;
+const WIDEST = 78;
+const PAD_CONTINUE = 0;
+const UPRIGHT_BELOW = 0.8;
+
+const $ = (id) => document.getElementById(id);
+const pause = () => new Promise((resolve) => setTimeout(resolve));
+
+// Takes the player out of the car and into a room, and back again.
+export class Indoors {
+  constructor(village) {
+    this.village = village;
+    this.room = null;
+    this.isMoving = this.isEntering = false;
+    this.eye = new THREE.Vector3();
+    this.aim = new THREE.Vector3();
+    this.curtain = $('curtain');
+    this.curtain.addEventListener('transitionend', () => this.curtain.classList.contains('on') || this.curtain.classList.remove('shown'));
+    village.canvas.addEventListener('pointerdown', () => this.room && !village.halted && this.host.hurry());
+  }
+
+  // From the moment the curtain falls until it falls again.
+  get isAway() {
+    return this.isEntering || this.room !== null;
+  }
+
+  // The host runs the visit: startsAt, arrive(room), updateIndoors(dt), hurry() and leave().
+  async enter(host, prepare, [estonian, english]) {
+    if (this.isMoving) return;
+    this.isMoving = this.isEntering = true;
+    const { village } = this;
+    $('curtain-et').textContent = estonian;
+    $('curtain-en').textContent = english;
+    await this.drawCurtain();
+    village.sound.stopEngine();
+    const room = await prepare(pause).catch((error) => this.stayOutside(error));
+    village.renderer.shadowMap.enabled = true;
+    this.outdoorLamps = village.post.lamps;
+    village.post.lamps = room.lamps;
+    await village.post.compile(room.scene, village.camera);
+    Object.assign(this, { room, host, isEntering: false });
+    this.nearOutdoors = village.camera.near;
+    this.clock = 0;
+    document.body.classList.add('indoors');
+    this.showView(host.startsAt);
+    host.arrive(room);
+    this.update(0);
+    village.render();
+    this.isMoving = false;
+    this.curtain.classList.remove('on');
+  }
+
+  stayOutside(error) {
+    this.isMoving = this.isEntering = false;
+    this.curtain.classList.remove('on');
+    this.village.sound.startEngine();
+    throw error;
+  }
+
+  async leave() {
+    if (!this.room || this.isMoving) return;
+    this.isMoving = true;
+    const { village, host } = this;
+    await this.drawCurtain();
+    host.leave();
+    village.post.lamps = this.outdoorLamps;
+    village.renderer.shadowMap.enabled = false;
+    Object.assign(this, { room: null, host: null });
+    document.body.classList.remove('indoors');
+    village.camera.near = this.nearOutdoors;
+    village.sound.startEngine();
+    village.chase.snap(village.physics, village.pose);
+    this.isMoving = false;
+    this.curtain.classList.remove('on');
+    village.saveRound();
+  }
+
+  drawCurtain() {
+    this.curtain.classList.add('shown');
+    this.curtain.getBoundingClientRect();
+    this.curtain.classList.add('on');
+    return new Promise((resolve) => setTimeout(resolve, CLOSES_IN));
+  }
+
+  showView(name) {
+    this.lookAt(name);
+    const { eye, aim, fov } = this.view;
+    this.eye.set(...eye);
+    this.aim.set(...aim);
+    this.fov = fov;
+  }
+
+  // Walks over to another place in the room.
+  lookAt(name) {
+    const view = this.room.views[name];
+    this.view = this.village.camera.aspect < UPRIGHT_BELOW ? view.upright ?? view : view;
+  }
+
+  update(dt) {
+    if (!this.room) return;
+    this.clock += dt;
+    this.hurryWithPad();
+    this.room.update(dt);
+    this.host.updateIndoors(dt);
+    this.film(dt);
+  }
+
+  press(code) {
+    if (this.room && ['Enter', 'Space'].includes(code)) this.host.hurry();
+  }
+
+  hurryWithPad() {
+    const isPressed = Boolean(this.village.pad?.buttons[PAD_CONTINUE].pressed);
+    if (isPressed && !this.wasPressed) this.host.hurry();
+    this.wasPressed = isPressed;
+  }
+
+  film(dt) {
+    const { camera } = this.village;
+    if (this.village.freeCamera) return;
+    const { eye, aim, fov } = this.view;
+    const glide = (from, to) => damp(from, to, 2.6, dt);
+    for (const [i, axis] of ['x', 'y', 'z'].entries()) {
+      this.eye[axis] = glide(this.eye[axis], eye[i]);
+      this.aim[axis] = glide(this.aim[axis], aim[i]);
+    }
+    this.fov = glide(this.fov, fov);
+    const breath = Math.sin(this.clock * 0.7) * 0.006;
+    camera.up.set(0, 1, 0);
+    camera.position.set(this.eye.x + Math.sin(this.clock * 0.31) * 0.012, this.eye.y + ABOVE_VILLAGE + breath, this.eye.z);
+    camera.lookAt(this.aim.x, this.aim.y + ABOVE_VILLAGE, this.aim.z);
+    const narrower = Math.max(1, REFERENCE_ASPECT / camera.aspect);
+    camera.fov = Math.min(WIDEST, THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(this.fov / 2)) * narrower)));
+    camera.near = 0.05;
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
+  }
+}

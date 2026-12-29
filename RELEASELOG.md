@@ -2,6 +2,13 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.21.0 (2026-12-29)
+
+- There is a pub next to the church, as there should be. Its door is locked until the pastor gets there, and the pastor needs a lift.
+- Step inside: a room with a fire, a cat, and villagers who know each other too well. Urmo pours the drinks and tells stories, some of them about the years in the city, managing who gets in where.
+- The first beer is on the house. After a beer Muri drives, and Muri does not discuss it. Kvass is fine for drivers.
+- Posts, barrels and log ends across the village were drawn inside out. They are round again.
+
 ## 1.20.0 (2026-12-29)
 
 - Neighbours tip you for deliveries: small change, and whatever else is in the pocket. Careful drivers get more. Whoever drove through the fence gets nothing.

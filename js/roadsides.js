@@ -34,8 +34,8 @@ export function findRoadsides(streetLamps) {
   return spots;
 }
 
-export function isTakenByOthers({ stories }, self, x, z) {
-  return [...Object.values(stories), ...stories.calendar.festivities].some((other) => other !== self && other.isWithin?.(FAR_FROM_OTHERS, x, z));
+export function isTakenByOthers({ stories }, self, x, z, reach = FAR_FROM_OTHERS) {
+  return [...Object.values(stories), ...stories.calendar.festivities].some((other) => other !== self && other.isWithin?.(reach, x, z));
 }
 
 // The free roadside that is least out of the way between the car and the next house.

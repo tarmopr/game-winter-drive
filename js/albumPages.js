@@ -19,6 +19,7 @@ const CASSETTE = 'M8 7h32v19H8zM12 10h24v9H12zM18 14.5a2 2 0 1 0 .1 0M30 14.5a2 
 const LETTER = 'M9 8h30v18H9zM9 9l15 10L39 9M31 21h5';
 const FLAMES = 'M24 28c-7 0-10-4-9-10 1-4 4-5 4-10 4 2 6 5 6 8 1-1 2-2 2-4 4 3 7 7 6 10-1 4-4 6-9 6zM24 28c-3-1-4-4-1-8 3 3 4 6 1 8z';
 const NOTES = 'M18 25a4 3 0 1 1-.1-1.6V8l15-3v16M33 21.5a4 3 0 1 1-.1-1.5M18 12.5l15-3';
+const MUG = 'M13 10h17v18H13zM30 14h5c3 0 3 9 0 9h-5M13 10c-2-5 5-6 6-4 2-3 8-2 8 1 3-1 5 1 3 3M18 14v10M22 14v10M26 14v10';
 const TEA = 'M12 14h18v9c0 4-3 6-7 6h-4c-4 0-7-2-7-6zM30 16c6-1 7 8 0 8M17 10c-3-3 3-4 0-8M24 10c-3-3 3-4 0-8';
 
 export const PAGES = [
@@ -87,6 +88,11 @@ export const PAGES = [
     'shared kohuke': ['Pool Murile', 'Half for Muri'],
     errands: { caption: ['Neli kummalist asja', 'Four odd things'], outline: PARCEL },
     'weather report': { caption: ['Ilm on lõppenud', 'The weather has ended'], outline: RADIO },
+  } },
+  { title: ['Kõrts', 'The pub'], outline: MUG, pictures: {
+    'pastor ride': { caption: ['Õpetaja küüdis', 'A lift for the pastor'], outline: CHURCH },
+    urmo: ['Urmo leti taga', 'Urmo behind the bar'],
+    beer: ['Terviseks!', 'Cheers!'],
   } },
   { title: ['Õhtutööd', 'Evening jobs'], outline: PARCEL, pictures: {
     'gingerbread evening': ['Piparkoogiõhtu', 'The gingerbread evening'],

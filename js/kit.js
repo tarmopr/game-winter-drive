@@ -8,7 +8,7 @@ const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
 
 const SNOW_WHITE = new THREE.Color(1, 1, 1);
 
-export const TILE = { boardV: 1.6, boardH: 1.5, log: 1.5, brick: 1.5, plaster: 3, stone: 2.2, eternit: 1.4, paint: 1.5, snow: 2, metal: 1, logEnds: 1.2, signs: 1, glow: 1, window: 1, ice: 1 };
+export const TILE = { boardV: 1.6, boardH: 1.5, log: 1.5, brick: 1.5, plaster: 3, stone: 2.2, eternit: 1.4, paint: 1.5, snow: 2, metal: 1, logEnds: 1.2, signs: 1, glow: 1, window: 1, ice: 1, varnish: 1.5, polish: 1, cloth: 1 };
 
 function logEndSurface() {
   const size = 256;
@@ -417,7 +417,7 @@ export class Kit {
     }
     for (let s = 0; s < sides; s++) {
       const a = base + s * 2;
-      bucket.index.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+      bucket.index.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
     }
     if (!caps) return;
     for (const [centre, radius, normal, order] of [[from, r0, axis.clone().negate(), 0], [to, r1, axis, 1]]) {
@@ -428,7 +428,7 @@ export class Kit {
         const angle = (s / sides) * Math.PI * 2;
         ring.push(this.addVertex(bucket, centre.clone().addScaledVector(w, Math.cos(angle) * radius).addScaledVector(u, Math.sin(angle) * radius), normal, [0.5 + Math.cos(angle) * 0.4, 0.5 + Math.sin(angle) * 0.4], color));
       }
-      for (let s = 0; s < sides; s++) bucket.index.push(hub, order ? ring[s + 1] : ring[s], order ? ring[s] : ring[s + 1]);
+      for (let s = 0; s < sides; s++) bucket.index.push(hub, order ? ring[s] : ring[s + 1], order ? ring[s + 1] : ring[s]);
     }
   }
 

@@ -26,6 +26,9 @@ const GIVES_WHEEL_BACK = ['Muri andis rooli tagasi. Rool on märg.', 'Muri has g
 const DRIVES_PAST = ['Muri ei peatu. Muri arvab, et piparkoogid on Murile.', 'Muri does not stop. Muri believes the gingerbread is for Muri.'];
 const SEES_ANIMAL = ['Muri nägi kedagi. Muri vajutas kõiki nuppe.', 'Muri saw somebody. Muri pressed every button.'];
 const WAS_THE_PLAN = ['Muri: „Nii oligi mõeldud.“', 'Muri: “That was the plan.”'];
+const SMELLS_BEER = ['Muri: „Urr. Lõhnad õlle järele.“', 'Muri: “Grr. You smell of beer.”'];
+const SOBER_AGAIN = ['Värske õhk tegi oma töö. Rool on jälle sinu.', 'The fresh air has done its work. The wheel is yours again.'];
+const REFUSES_EVERY = 7;
 const HAS_HAD_ENOUGH = ['Muri: „Sõida ise.“', 'Muri: “Drive yourself.”'];
 
 const offer = document.querySelector('#muri-drives span');
@@ -51,10 +54,17 @@ export class Chauffeur {
     this.movie = new RoadMovie(application, this);
     this.isDriving = false;
     this.clock = 0;
+    this.soberAt = 0;
+    this.refusedAt = -Infinity;
+  }
+
+  get isInCharge() {
+    return this.clock < this.soberAt;
   }
 
   toggle() {
-    if (this.isDriving) this.handBack(GIVES_WHEEL_BACK);
+    if (this.isInCharge) this.refuse();
+    else if (this.isDriving) this.handBack(GIVES_WHEEL_BACK);
     else this.takeWheel();
   }
 
@@ -70,7 +80,21 @@ export class Chauffeur {
     this.game.say(...TAKES_WHEEL, 3.5);
   }
 
+  // After a beer nobody else gets near the wheel for a while.
+  takeHome(seconds) {
+    this.takeWheel();
+    this.soberAt = this.clock + seconds;
+  }
+
+  refuse() {
+    if (this.clock < this.refusedAt + REFUSES_EVERY) return;
+    this.refusedAt = this.clock;
+    this.passenger.perform('grumble');
+    this.game.say(...SMELLS_BEER, 4);
+  }
+
   handBack(line) {
+    this.soberAt = 0;
     this.isDriving = this.passenger.isDriving = false;
     offer.textContent = 'Let Muri drive';
     this.movie.end();
@@ -81,11 +105,17 @@ export class Chauffeur {
   overrule(input, dt) {
     if (!this.isDriving) return input;
     const isTakenBack = Math.max(Math.abs(input.steer), input.throttle, input.brake, input.handbrake ? 1 : 0) > HANDS_ON;
-    if (isTakenBack) {
+    if (isTakenBack && !this.isInCharge) {
       this.handBack(GIVES_WHEEL_BACK);
       return input;
     }
+    if (isTakenBack) this.refuse();
+    const wasInCharge = this.isInCharge;
     this.clock += dt;
+    if (wasInCharge && !this.isInCharge) {
+      this.handBack(SOBER_AGAIN);
+      return input;
+    }
     this.game.pen = null;
     this.watchGates();
     this.watchAnimals();
@@ -179,12 +209,13 @@ export class Chauffeur {
     this.heldUp += dt;
     this.stuck = 0;
     if (before < HONKS_AFTER && this.heldUp >= HONKS_AFTER) this.horn.press(this.car);
-    if (this.heldUp > GIVES_UP_AFTER) this.handBack(HAS_HAD_ENOUGH);
+    if (this.heldUp > GIVES_UP_AFTER && this.isInCharge) this.startAgain();
+    else if (this.heldUp > GIVES_UP_AFTER) this.handBack(HAS_HAD_ENOUGH);
     return { ...NOTHING_PRESSED, handbrake: speed < 0.5, brake: speed > 0.5 && this.car.speed > 0 ? 0.8 : 0 };
   }
 
   startAgain() {
-    this.stuck = 0;
+    this.stuck = this.heldUp = 0;
     this.village.rescue();
     if (!this.game.isTalking) this.game.say(...WAS_THE_PLAN, 4);
   }

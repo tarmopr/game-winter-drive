@@ -44,6 +44,9 @@ import { Midnight } from './midnight.js';
 import { Moose } from './moose.js';
 import { Lynx } from './lynx.js';
 import { Choice } from './choice.js';
+import { Indoors } from './indoors.js';
+import { Pub } from './pub.js';
+import { Pastor } from './pastor.js';
 import { Santa } from './santa.js';
 import { Eksitaja } from './eksitaja.js';
 import { Calendar } from './calendar.js';
@@ -69,7 +72,7 @@ import { makeRandom } from './util.js';
 import { VERSION } from './version.js';
 
 const STEP = 1 / 120;
-const PAD_ANSWERS = [14, 12, 15];
+const PAD_ANSWERS = [14, 12, 15, 13];
 const TITLE_TEXT_WIDTH = 500;
 const CAR_VIEW_WIDTH = 4.6;
 const SAVES_EVERY = 10;
@@ -148,7 +151,7 @@ class Application {
     Object.assign(this, { environment, relightReflections: relight });
     waterMaterial.envMap = environment;
     const ground = terrainMaterials(environment);
-    const materials = makeMaterials(environment);
+    const materials = this.materials = makeMaterials(environment);
     this.vegetation = new Vegetation();
     this.car = new CarModel(scene, environment, fontsReady);
     this.post = new PostPipeline(renderer, quality.samples);
@@ -222,6 +225,7 @@ class Application {
     this.doughnuts = new Doughnuts(this);
     this.chase = new ChaseCamera(this.camera);
     this.choice = new Choice();
+    this.indoors = new Indoors(this);
     this.iceRoad = new IceRoad(scene, this);
     this.errands = new Errands(scene, this);
     this.kratt = new Kratt(scene, this);
@@ -253,6 +257,8 @@ class Application {
     this.stories.breakables = this.breakables;
     this.stories.treats = this.treats;
     this.stories.nightShop = new NightShop(scene, this);
+    this.stories.pastor = new Pastor(scene, this);
+    this.stories.pub = new Pub(scene, this);
     this.horn.listeners.push(...Object.values(this.stories).filter((story) => story.hearHorn).map((story) => () => story.hearHorn()));
     this.weather = new Weather(this);
     this.tour = new Tour(this);
@@ -267,7 +273,7 @@ class Application {
     await progress(0.93, 'Almost there');
     await this.post.compile(scene, this.camera);
     this.advance(1 / 60);
-    this.compileHidden([...this.wildlife.herd.map((animal) => animal.root), this.horn.boots[0].mesh, this.sauna.guest.root, this.iceRoad.pike.root, this.errands.hen.root, this.kratt.model.root, this.stories.moose.animal.root, this.stories.lynx.animal.root, this.stories.slippers.parcel, this.stories.santa.person.root, this.stories.santa.sack, this.stories.eksitaja.sign.root, this.stories.eksitaja.wisp, this.stories.shopVan.model.root, this.stories.shopVan.customer.root, ...this.stories.calendar.roots, this.stories.quietStops.things]);
+    this.compileHidden([...this.wildlife.herd.map((animal) => animal.root), this.horn.boots[0].mesh, this.sauna.guest.root, this.iceRoad.pike.root, this.errands.hen.root, this.kratt.model.root, this.stories.moose.animal.root, this.stories.lynx.animal.root, this.stories.slippers.parcel, this.stories.santa.person.root, this.stories.santa.sack, this.stories.eksitaja.sign.root, this.stories.eksitaja.wisp, this.stories.shopVan.model.root, this.stories.shopVan.customer.root, ...this.stories.calendar.roots, this.stories.quietStops.things, this.stories.pastor.root, this.stories.pastor.seated.root]);
     await progress(1, 'Ready');
   }
 
@@ -357,19 +363,23 @@ class Application {
         this.setHalted(!this.halted);
         return;
       }
-      if (event.code === 'KeyF') this.photo.open();
+      if (event.code === 'KeyF' && !this.indoors.isAway) this.photo.open();
       if (this.halted) return;
       if (this.game.state === 'title' && (event.code === 'Enter' || event.code === 'Space' || map[event.code])) {
         this.begin();
         return;
       }
-      if (/^(Digit|Numpad)[1-3]$/.test(event.code)) this.choice.pick(Number(event.code.at(-1)) - 1);
+      if (/^(Digit|Numpad)[1-4]$/.test(event.code)) this.choice.pick(Number(event.code.at(-1)) - 1);
+      if (event.code === 'KeyM') this.toggleSound();
+      if (this.indoors.isAway) {
+        this.indoors.press(event.code);
+        return;
+      }
       if (event.code === 'KeyC') this.nextCamera();
       if (event.code === 'KeyR') this.rescue();
       if (event.code === 'KeyL') this.toggleBeam();
       if (event.code === 'KeyH') this.honk();
       if (event.code === 'KeyN') this.toggleLights();
-      if (event.code === 'KeyM') this.toggleSound();
       if (event.code === 'KeyT') this.radio.chooseNext();
       if (event.code === 'KeyG') this.chauffeur.toggle();
       if (event.code === 'Escape') $('end').classList.remove('on');
@@ -546,7 +556,7 @@ class Application {
   }
 
   honk() {
-    if (this.halted || this.game.state === 'title') return;
+    if (this.halted || this.indoors.isAway || this.game.state === 'title') return;
     this.news.count('honks');
     this.horn.press(this.physics);
   }
@@ -606,7 +616,7 @@ class Application {
       look: has('lookRight') - has('lookLeft'),
       lookBack: this.keys.has('lookBack') || this.touch.lookBack,
     };
-    const pad = navigator.getGamepads?.().find((p) => p?.connected && p.mapping === 'standard');
+    const { pad } = this;
     if (pad) {
       const dead = (v) => (Math.abs(v) < 0.12 ? 0 : v);
       input.steer -= dead(pad.axes[0]);
@@ -617,14 +627,29 @@ class Application {
       input.lookBack ||= pad.buttons[3].pressed;
       if (pad.buttons[1].pressed && !this.padHorn) this.honk();
       this.padHorn = pad.buttons[1].pressed;
-      PAD_ANSWERS.forEach((button, i) => pad.buttons[button].pressed && this.choice.pick(i));
     }
+    this.answerWithPad();
     return input;
+  }
+
+  get pad() {
+    return navigator.getGamepads?.().find((pad) => pad?.connected && pad.mapping === 'standard');
+  }
+
+  // Each press answers one question only.
+  answerWithPad() {
+    const pressed = PAD_ANSWERS.findIndex((button) => this.pad?.buttons[button].pressed);
+    if (pressed !== this.padAnswer && pressed >= 0) this.choice.pick(pressed);
+    this.padAnswer = pressed;
   }
 
   advance(dt) {
     this.time += dt;
     shared.uTime.value = this.time;
+    if (this.indoors.isAway) {
+      this.advanceIndoors(dt);
+      return;
+    }
     const idle = this.game.state === 'title';
     if (idle) this.tour.update(dt);
     const input = idle ? this.tour.input : this.chauffeur.overrule(this.readInput(), dt);
@@ -676,6 +701,17 @@ class Application {
     this.weather.update(dt);
     this.evenings.update(dt, this.radio.isOn);
     this.sound.update(physics);
+  }
+
+  // While somebody is indoors, the village outside stands still.
+  advanceIndoors(dt) {
+    this.game.passTime(dt);
+    this.answerWithPad();
+    this.indoors.update(dt);
+    this.todo.update();
+    this.slip.update();
+    this.purse.update();
+    this.sound.stayIndoors();
   }
 
   get storytellers() {
@@ -771,6 +807,10 @@ class Application {
 
   render() {
     this.renderer.info.reset();
+    if (this.indoors.room) {
+      this.post.render(this.indoors.room.scene, this.camera);
+      return;
+    }
     this.tracks.flush(this.renderer, this.pose.x, this.pose.z);
     this.bakedShadows.update();
     updateTerrainDetail(this.camera.position.x, this.camera.position.z);

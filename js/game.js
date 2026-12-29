@@ -156,9 +156,13 @@ export class Game {
     this.showEndAt = this.clock + restsAfter;
   }
 
-  update(dt, camera, viewport) {
+  passTime(dt) {
     this.clock += dt;
     if (this.clock > this.messageUntil) $('say').classList.remove('on');
+  }
+
+  update(dt, camera, viewport) {
+    this.passTime(dt);
     if (this.clock > this.showEndAt) {
       this.showEndAt = Infinity;
       $('end').classList.add('on');
@@ -202,6 +206,10 @@ export class Game {
       this.noticeStuck = this.clock + 14;
       this.say('Kinni jäid?', 'Stuck? Reverse out, or use “Back to road” (R).', 5);
     }
+  }
+
+  get isWrappingUp() {
+    return this.showEndAt < Infinity || $('end').classList.contains('on');
   }
 
   awaits(house) {
@@ -332,6 +340,8 @@ const VIEWPOINT_HEIGHT = 1.75;
 const ATTRACTION_HEIGHT = 2.5;
 // The subtitle covers the upper third of a phone held sideways, so the show moves down and back.
 const SHORT_SCREEN = { below: 480, height: 3.5, raisedBy: 0.42 };
+const UPRIGHT_SCREEN = { height: 3.2, raisedBy: 0.50 };
+const ROOMY_SCREEN = { height: ATTRACTION_HEIGHT, raisedBy: 0 };
 
 export class ChaseCamera {
   constructor(camera) {
@@ -429,10 +439,10 @@ export class ChaseCamera {
     eye.y = Math.max(pose.y, groundHeight(eye.x, eye.z)) + (ahead < BESIDE_CAR ? ABOVE_ROOF : VIEWPOINT_HEIGHT);
     const share = this.watching * this.watching * (3 - 2 * this.watching);
     camera.position.lerp(eye, share);
-    const isShort = window.innerHeight < SHORT_SCREEN.below;
-    const target = this.attraction.clone().setY(this.attraction.y + (isShort ? SHORT_SCREEN.raisedBy : 0));
+    const screen = window.innerHeight < SHORT_SCREEN.below ? SHORT_SCREEN : camera.aspect < 0.8 ? UPRIGHT_SCREEN : ROOMY_SCREEN;
+    const target = this.attraction.clone().setY(this.attraction.y + screen.raisedBy);
     camera.lookAt(this.look.clone().lerp(target, share));
-    const closeUp = THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(2 * Math.atan((isShort ? SHORT_SCREEN.height : ATTRACTION_HEIGHT) / Math.max(distance, COMES_NO_CLOSER))), 12, 45);
+    const closeUp = THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(2 * Math.atan(screen.height / Math.max(distance, COMES_NO_CLOSER))), 12, 45);
     camera.fov = this.fov + (closeUp - this.fov) * share;
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();

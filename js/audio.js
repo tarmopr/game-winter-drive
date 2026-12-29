@@ -496,6 +496,31 @@ export class SoundScape {
     this.burst({ from: 1500, to: 850, q: 3.5, seconds: 0.045, gain: 0.35 });
   }
 
+  crackle() {
+    this.burst({ from: this.random.range(1400, 4200), q: 5, seconds: 0.03 + this.random() * 0.05, gain: 0.05 + this.random() * 0.10 });
+  }
+
+  glass(delay = 0) {
+    for (const [ratio, level] of [[1, 1], [2.32, 0.5], [4.25, 0.25]]) this.voice([[0, 2150 * ratio, level], [0.28 / ratio, 2150 * ratio, 0.0001]], { type: 'sine', filter: ['highpass', 1200, 0.5], gain: 0.07, wet: true, delay: delay + this.random() * 0.02 });
+  }
+
+  slideGlass() {
+    this.burst({ filter: 'bandpass', from: 1500, to: 700, q: 1.8, seconds: 0.5, attack: 0.03, gain: 0.10 });
+  }
+
+  swallow() {
+    for (let i = 0; i < 3; i++) this.voice([[0, 190, 0.3], [0.05, 120, 1], [0.12, 210, 0.0001]], { type: 'sine', filter: ['lowpass', 700, 1], gain: 0.22, delay: 0.1 + i * 0.34 });
+  }
+
+  // Indoors the night is only a draught at the door.
+  stayIndoors() {
+    if (!this.context) return;
+    const now = this.context.currentTime;
+    for (const { gain } of [this.engine, this.engine.breath, this.snow, this.crunch, this.slide, this.rush]) gain.gain.setTargetAtTime(0, now, 0.12);
+    this.wind.gain.gain.setTargetAtTime(0.010, now, 0.3);
+    this.scheduleMusic();
+  }
+
   coins(cents) {
     const pieces = Math.min(5, 1 + Math.ceil(cents / 25));
     for (let i = 0; i < pieces; i++) {

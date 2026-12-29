@@ -42,6 +42,7 @@ const FIRST_HONK = {
   soo: ['Konnad arvasid, et kevad on käes!', 'The frogs thought it was spring!'],
   kivi: ['Lapsed paluvad: veel üks kord!', 'The children say: do it again!'],
   ait: ['Huu?!', 'Hoo?!', 'hoot'],
+  korts: ['Kõrtsis ei tuututata. Kõrtsis koputatakse klaasiga.', 'No honking at the pub. Here we knock with a glass.'],
   vana: ['Jaa, jaa, tulen! … Oota, kes sa oled?', 'Yes, yes, coming! … Wait, who are you?'],
 };
 const COMING = [

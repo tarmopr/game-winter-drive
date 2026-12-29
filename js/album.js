@@ -122,6 +122,7 @@ export class Album {
   takePicture(find) {
     const { village } = this;
     const { camera, renderer } = village;
+    if (village.indoors.room) return this.develop(renderer.domElement);
     const { position, quaternion, fov } = camera.clone();
     if (!village.stories.quietStops.isResting) this.aimAt(this.subject(find));
     village.render();
