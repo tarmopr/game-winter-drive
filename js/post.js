@@ -4,6 +4,8 @@ import { atmosphereGlsl, atmosphereUniforms } from './sky.js';
 
 const GLOW_LAMPS = 14;
 const BLOOM_LEVELS = 6;
+const CRISPER_PER_ENLARGEMENT = 0.6;
+const CRISPEST = 0.7;
 const screenVertex = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
 
 const depthTools = /* glsl */ `
@@ -194,8 +196,8 @@ export class PostPipeline {
         gl_FragColor = vec4(sum / 16.0 * uWeight, 1.0);
       }`, { blending: THREE.AdditiveBlending, transparent: true });
 
-    this.finalMaterial = this.makeMaterial({ uScene: { value: null }, uBloom: { value: null }, uTime: shared.uTime, uExposure: { value: 1.18 }, uFade: { value: 1 }, uTexel: { value: new THREE.Vector2() } }, /* glsl */ `
-      varying vec2 vUv; uniform sampler2D uScene, uBloom; uniform float uTime, uExposure, uFade; uniform vec2 uTexel;
+    this.finalMaterial = this.makeMaterial({ uScene: { value: null }, uBloom: { value: null }, uTime: shared.uTime, uExposure: { value: 1.18 }, uFade: { value: 1 }, uTexel: { value: new THREE.Vector2() }, uCrisp: { value: 0 } }, /* glsl */ `
+      varying vec2 vUv; uniform sampler2D uScene, uBloom; uniform float uTime, uExposure, uFade, uCrisp; uniform vec2 uTexel;
       vec3 filmic(vec3 v) {
         mat3 toWork = mat3(0.59719, 0.07600, 0.02840, 0.35458, 0.90834, 0.13383, 0.04823, 0.01566, 0.83777);
         mat3 toScreen = mat3(1.60475, -0.10208, -0.00327, -0.53108, 1.10813, -0.07276, -0.07367, -0.00605, 1.07602);
@@ -204,19 +206,29 @@ export class PostPipeline {
         return clamp(toScreen * v, 0.0, 1.0);
       }
       float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+      vec3 dimmed(vec3 c) { return c / (1.0 + max(c.r, max(c.g, c.b))); }
+      vec3 undimmed(vec3 c) { return c / max(1.0 - max(c.r, max(c.g, c.b)), 1e-4); }
       // Twigs and fur are dithered and leave their coverage in alpha. Only there are the dots melted together.
+      // Everything else gets firmer edges when the screen enlarges the picture, never beyond what its neighbours show, so nothing gets a halo.
       vec3 resolved(vec2 uv) {
         vec4 here = texture2D(uScene, uv);
         vec4 sum = vec4(0.0);
         float total = 0.0;
+        vec3 centre = dimmed(here.rgb), low = centre, high = centre, around = vec3(0.0);
         for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
           vec4 near = texture2D(uScene, uv + vec2(x, y) * uTexel);
-          float share = float((2 - abs(x)) * (2 - abs(y))) / (1.0 + max(near.r, max(near.g, near.b)));
+          float weight = float((2 - abs(x)) * (2 - abs(y)));
+          float share = weight / (1.0 + max(near.r, max(near.g, near.b)));
           sum += near * share;
           total += share;
+          vec3 neighbour = dimmed(near.rgb);
+          low = min(low, neighbour);
+          high = max(high, neighbour);
+          around += neighbour * weight / 16.0;
         }
         sum /= total;
-        return mix(here.rgb, sum.rgb, smoothstep(0.0, 0.16, 1.0 - sum.a));
+        vec3 crisp = undimmed(clamp(centre + (centre - around) * uCrisp, low, high));
+        return mix(crisp, sum.rgb, smoothstep(0.0, 0.16, 1.0 - sum.a));
       }
       void main() {
         vec3 color = resolved(vUv) * uExposure;
@@ -262,6 +274,10 @@ export class PostPipeline {
     this.blurMaterial.uniforms.uTexel.value.set(1 / half[0], 1 / half[1]);
     this.compositeMaterial.uniforms.uAirTexel.value.set(1 / half[0], 1 / half[1]);
     this.finalMaterial.uniforms.uTexel.value.set(1 / width, 1 / height);
+  }
+
+  crispen(enlargement) {
+    this.finalMaterial.uniforms.uCrisp.value = THREE.MathUtils.clamp((enlargement - 1) * CRISPER_PER_ENLARGEMENT, 0, CRISPEST);
   }
 
   dispose() {

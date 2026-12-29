@@ -127,9 +127,17 @@ body:not(.finished) #again { display: none; }
 #todo small { color: #756148; font-size: 14px; font-weight: 500; }
 #todo ul { margin: 0; padding: 0; list-style: none; }
 #todo li { position: relative; padding-left: 24px; font-size: 16px; line-height: 1.62; }
-#todo li::before { content: ""; position: absolute; left: 0; top: .42em; width: 12px; height: 12px; border: 1.6px solid #8b765a; border-radius: 2px; }
+#todo li::before { content: ""; position: absolute; left: 0; top: .24em; width: 12px; height: 12px; border: 1.6px solid #8b765a; border-radius: 2px; }
+#todo li button { display: flex; justify-content: space-between; gap: 10px; width: 100%; min-height: 0; padding: 0; border-radius: 2px; background: none; color: inherit; font-size: inherit; font-weight: inherit; text-align: left; }
+#todo li button:enabled::after { content: "?"; flex: none; color: #756148; font-weight: 700; }
+#todo li button:hover { background: none; }
+#todo li button:enabled:hover { color: #1c4f9c; }
+#todo li button[aria-expanded="true"]::after { content: "–"; }
+#todo li button:focus-visible { outline-color: #1c4f9c; outline-offset: 1px; }
+#todo li button:disabled { cursor: default; text-decoration: inherit; }
+#todo li div { box-sizing: border-box; width: 0; min-width: 100%; padding: 0 20px 6px 0; color: #5d4a33; font-size: .95em; font-style: italic; line-height: 1.35; text-wrap: pretty; }
 #todo li.done { color: #8d7c63; text-decoration: line-through; }
-#todo li.done::after { content: ""; position: absolute; left: 4px; top: .16em; width: 6px; height: 13px; border: solid #a51d22; border-width: 0 2.4px 2.4px 0; transform: rotate(40deg); }
+#todo li.done::after { content: ""; position: absolute; left: 4px; top: -.02em; width: 6px; height: 13px; border: solid #a51d22; border-width: 0 2.4px 2.4px 0; transform: rotate(40deg); }
 #todo-extras { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
 #todo-extras button { min-height: 34px; padding: 4px 11px 1px; border-radius: 6px; background: #e0d2b3; font-size: 14px; }
 #todo-extras button:hover:enabled { background: #d3c19b; }
@@ -221,7 +229,8 @@ h2 { margin: 0 0 10px; font-size: 32px; line-height: 1.1; }
   #halt p { display: none; }
   #halt-options { margin-top: 12px; }
   #halt .credit { margin-top: 6px; }
-  #todo { width: min(390px, 100%); padding: 14px 18px; }
+  #todo { width: min(390px, 100%); padding: 14px; }
+  #todo li button { gap: 4px; }
   #radio-caption { bottom: calc(var(--pad) + 112px); }
   #slip { bottom: calc(var(--pad) + 110px); width: max-content; max-width: calc(100% - 40px); }
   #tools { display: grid; grid-template-columns: 44px 44px; }
@@ -260,7 +269,7 @@ h2 { margin: 0 0 10px; font-size: 32px; line-height: 1.1; }
   #todo { padding: 11px 16px 10px; }
   #todo h3 { margin-bottom: 3px; font-size: 16px; }
   #todo li { padding-left: 20px; font-size: 13px; line-height: 1.45; }
-  #todo li::before { width: 10px; height: 10px; top: .3em; }
+  #todo li::before { width: 10px; height: 10px; top: .16em; }
   #todo-extras { margin-top: 7px; gap: 5px; }
   #todo-extras button { min-height: 32px; padding-inline: 8px; font-size: 12.5px; }
   #end p { margin-bottom: 14px; }

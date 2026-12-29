@@ -47,6 +47,8 @@ import { Calendar } from './calendar.js';
 import { ShopVan, SHOP_VAN_SURPRISES } from './shopVan.js';
 import { BusStop, BUS_STOP_SURPRISES } from './busStop.js';
 import { Slippers, SLIPPER_SURPRISES } from './slippers.js';
+import { Hints } from './hints.js';
+import { ResolutionGuide } from './resolution.js';
 import { TodoList } from './todo.js';
 import { recall, remember, forget } from './storage.js';
 import { makeRandom } from './util.js';
@@ -118,7 +120,7 @@ class Application {
     this.playsUpright = false;
     this.time = 0;
     this.random = makeRandom(3);
-    this.frameTimes = [];
+    this.resolutionGuide = new ResolutionGuide();
   }
 
   async load() {
@@ -203,6 +205,7 @@ class Application {
     this.kratt = new Kratt(scene, this);
     this.midnight = new Midnight(this);
     this.todo = new TodoList(this, environment);
+    this.hints = new Hints(this);
     this.stories = {
       errands: this.errands,
       kratt: this.kratt,
@@ -283,6 +286,7 @@ class Application {
     this.renderer.setSize(width, height, false);
     const pixels = this.renderer.getDrawingBufferSize(new THREE.Vector2());
     this.post.resize(pixels.x, pixels.y, this.quality.samples);
+    this.post.crispen(photoRatio ? 1 : (devicePixelRatio || 1) / ratio);
     shared.uCoverageSamples.value = this.quality.samples;
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
@@ -609,6 +613,7 @@ class Application {
       this.iceRoad.update(dt, physics);
       for (const story of Object.values(this.stories)) story.update(dt, this.headlights);
       this.todo.update();
+      this.hints.update(dt);
       this.radio.update(dt);
       if (this.time > (this.savesAt ?? 0)) this.saveRound();
     }
@@ -719,22 +724,9 @@ class Application {
   }
 
   adaptResolution(milliseconds) {
-    this.frameTimes.push(milliseconds);
-    if (this.frameTimes.length < 75) return;
-    const mean = this.frameTimes.reduce((sum, t) => sum + t, 0) / this.frameTimes.length;
-    this.frameTimes = [];
-    const lastCut = this.lastCut;
-    this.lastCut = null;
-    if (lastCut && mean > lastCut.mean * 0.96) {
-      // Resolution was not the bottleneck (a 30 Hz cap, a busy CPU), so give it back and stop trying.
-      this.scale = lastCut.scale;
-      this.resolutionSettled = true;
-      this.resize();
-      return;
-    }
-    if (this.resolutionSettled || mean < 17.8 || this.scale <= 0.5) return;
-    this.lastCut = { mean, scale: this.scale };
-    this.scale = Math.max(0.5, this.scale * Math.max(0.8, Math.sqrt(16 / mean)));
+    const scale = this.resolutionGuide.scaleAfter(milliseconds, this.scale);
+    if (scale === this.scale) return;
+    this.scale = scale;
     this.resize();
   }
 

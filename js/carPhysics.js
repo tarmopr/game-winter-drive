@@ -13,6 +13,8 @@ const TOP_SPEED = 21;
 const CELL = 8;
 const STEADY_ON_ICE = 0.2;
 const TAIL_SWING = 4200;
+const ROLLING_SPEED = 1.6;
+const COMES_TO_REST = 0.35;
 const BRUSH_DRAG = 2.4;
 const HALF_TRACK = 0.655;
 const RIGHT_CABLE_BITES_FIRST = 0.75;
@@ -172,9 +174,10 @@ export class CarPhysics {
     this.wheelSpin = clamp((Math.abs(drive) - maxRear * 0.92) / maxRear, 0, 1);
     rearLong = clamp(rearLong, -maxRear * 0.94, maxRear * 0.94);
 
-    const safeForward = Math.max(speed, 1.6);
+    const safeForward = Math.max(speed, ROLLING_SPEED);
+    const steerBite = this.steer * (forward / safeForward);
     const direction = forward >= 0 ? 1 : -1;
-    const frontAngle = Math.atan2(side + this.yawRate * FRONT_AXLE, safeForward) - this.steer * direction;
+    const frontAngle = Math.atan2(side + this.yawRate * FRONT_AXLE, safeForward) - steerBite;
     const rearAngle = Math.atan2(side - this.yawRate * REAR_AXLE, safeForward);
     const stiffness = 8.5;
     const curve = (a) => Math.sin(1.35 * Math.atan(stiffness * a));
@@ -187,7 +190,8 @@ export class CarPhysics {
 
     const slopeX = driveHeight(this.x + 0.6, this.z) - driveHeight(this.x - 0.6, this.z);
     const slopeZ = driveHeight(this.x, this.z + 0.6) - driveHeight(this.x, this.z - 0.6);
-    const uphill = clamp(((slopeX * sin + slopeZ * cos) / 1.2) * MASS * GRAVITY * 0.55, -1500, 1500);
+    const isResting = !wantsForward && !wantsReverse && speed < COMES_TO_REST;
+    const uphill = isResting ? 0 : clamp(((slopeX * sin + slopeZ * cos) / 1.2) * MASS * GRAVITY * 0.55, -1500, 1500);
 
     const resist = drag * MASS * forward + 0.42 * forward * speed;
     let forceForward = rearLong + frontSide * -Math.sin(this.steer) * direction - resist - uphill;
@@ -211,7 +215,7 @@ export class CarPhysics {
       this.yawRate = lerp(this.yawRate, rolling, crawl * (1 - Math.exp(-14 * dt)));
       side *= 1 - crawl * (1 - Math.exp(-10 * dt));
     }
-    if (!wantsForward && !wantsReverse && Math.abs(forward) < 0.35) forward *= Math.exp(-6 * dt);
+    if (isResting) forward *= Math.exp(-6 * dt);
 
     this.yaw = wrapAngle(this.yaw + this.yawRate * dt);
     const s2 = Math.sin(this.yaw);

@@ -2,6 +2,13 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.16.0 (2026-12-29)
+
+- A parked car stays parked. Turning the steering wheel no longer makes it creep or turn, not even on a slope.
+- Muri's list has gentle hints: tap a line in the pause menu to unfold one. If nothing new turns up for a few minutes, a hint is also said quietly while you drive, preferably where it fits.
+- On phones the picture gets sharp again after a slow moment. Before, one hiccup made it softer for the rest of the drive.
+- Edges look a little crisper where the screen enlarges the picture.
+
 ## 1.15.1 (2026-12-29)
 
 - Fixed on phones and some computers: a black stripe across the picture when looking north-west, and a black car, windows and lamp arms.

@@ -1,4 +1,5 @@
 import { CarExtras, PAINTS } from './carExtras.js';
+import { HINTS } from './hints.js';
 import { recall, remember } from './storage.js';
 
 const TASKS = [
@@ -34,11 +35,36 @@ export class TodoList {
     this.extras = new CarExtras(car, environment);
     this.presents = [];
     this.slipUntil = 0;
-    this.entries = new Map(TASKS.map(({ find, clue }) => [find, Object.assign(document.createElement('li'), { textContent: clue })]));
+    this.entries = new Map(TASKS.map((task) => [task.find, this.entry(task)]));
     $('todo-list').append(...this.entries.values());
     this.buttons = new Map(EXTRAS.map((extra) => [extra.name, this.button(extra)]));
     $('todo-extras').append(...this.buttons.values());
     this.dress();
+    this.unfold(null);
+  }
+
+  entry({ find, clue }) {
+    const entry = document.createElement('li');
+    const button = Object.assign(document.createElement('button'), { type: 'button', textContent: clue });
+    const [, english] = HINTS[find].line;
+    const hint = Object.assign(document.createElement('div'), { id: `hint-${find.replace(' ', '-')}`, textContent: english });
+    button.setAttribute('aria-controls', hint.id);
+    button.addEventListener('click', () => this.unfold(hint.hidden ? find : null));
+    entry.append(button, hint);
+    return entry;
+  }
+
+  unfold(chosen) {
+    for (const [find, entry] of this.entries) {
+      const [button, hint] = entry.children;
+      hint.hidden = find !== chosen;
+      button.setAttribute('aria-expanded', find === chosen);
+      if (find === chosen) entry.scrollIntoView({ block: 'nearest' });
+    }
+  }
+
+  get unfinished() {
+    return [...this.entries.keys()].filter((find) => !this.done.has(find));
   }
 
   button(extra) {
@@ -58,7 +84,10 @@ export class TodoList {
     const allowed = Object.fromEntries(EXTRAS.filter((extra) => this.isUnlocked(extra)).map(({ name }) => [name, this.worn[name]]));
     this.extras.wear(allowed);
     remember('extras', this.worn);
-    for (const [find, entry] of this.entries) entry.classList.toggle('done', this.done.has(find));
+    for (const [find, entry] of this.entries) {
+      entry.classList.toggle('done', this.done.has(find));
+      entry.firstChild.disabled = this.done.has(find);
+    }
     for (const extra of EXTRAS) {
       const button = this.buttons.get(extra.name);
       const unlocked = this.isUnlocked(extra);
@@ -89,6 +118,7 @@ export class TodoList {
       this.worn[present.name] = present.name === 'paint' ? 1 : true;
     }
     this.dress();
+    this.unfold(null);
     $('slip-clue').textContent = clue;
     $('slip-count').textContent = `${this.done.size} of ${TASKS.length} on Muri's list`;
     $('slip').classList.add('on');
