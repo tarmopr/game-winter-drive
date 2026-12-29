@@ -15,7 +15,10 @@ const HEAD_NEAR = 0.4;
 export const SAUNA_DOOR_GROUP = houses.length + deliveries.length;
 export const KEEPSAKE_GROUP = SAUNA_DOOR_GROUP + 1;
 const KEEPSAKES = 8;
-export const MAX_GROUPS = KEEPSAKE_GROUP + KEEPSAKES;
+export const CHOIR_GROUP = KEEPSAKE_GROUP + KEEPSAKES;
+const WINDOW_GROUPS = CHOIR_GROUP + 1;
+export const MAX_GROUPS = WINDOW_GROUPS + houses.length;
+houses.forEach((house, i) => { house.windowGroup = WINDOW_GROUPS + i; });
 
 function makeShadowTarget(width, height) {
   const depth = new THREE.DepthTexture(width, height, THREE.UnsignedIntType);

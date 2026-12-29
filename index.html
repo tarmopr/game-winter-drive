@@ -66,7 +66,7 @@
 
 <main id="title">
   <h1>Härmaküla</h1>
-  <p>A quiet night, fresh snow, and a roof rack full of gingerbread for the neighbours.</p>
+  <p id="tonight">A quiet night, fresh snow, and a roof rack full of gingerbread for the neighbours.</p>
   <p id="holiday"></p>
   <div class="actions">
     <button id="start" type="button">Start driving</button>
@@ -95,6 +95,7 @@
       <label>Pedals <select id="pedals"><option value="right">Right thumb</option><option value="left">Left thumb</option></select></label>
     </div>
     <label>Graphics <select id="quality"><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></label>
+    <label hidden>Evening <select id="evening"></select></label>
     <label>Calendar <select id="calendar"><option value="today">Today</option><option value="mardipaev">10 November</option><option value="kadripaev">25 November</option><option value="naarid">New Year</option><option value="vastlapaev">Shrovetide</option><option value="flag-day">24 February</option></select></label>
   </div>
   <footer class="credit"><span>Made in Estonia with Joy by tarmopr</span> <span class="version"></span></footer>
@@ -102,7 +103,7 @@
 
 <div id="end" role="dialog" aria-labelledby="end-title">
   <h2 id="end-title">Kõik majad käidud</h2>
-  <p>Every house has its gingerbread, and every yard spruce is lit. It took you <b id="end-time"></b>. <span id="end-best"></span></p>
+  <p><span id="end-text"></span> It took you <b id="end-time"></b>. <span id="end-best"></span></p>
   <p id="end-new"></p>
   <p id="end-found"></p>
   <div>

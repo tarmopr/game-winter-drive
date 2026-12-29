@@ -15,7 +15,7 @@ const ALWAYS_LIT = -1;
 
 export const smokeSources = [];
 
-function litWindowLight(lights, kit, x, y, z, facing, strength, group = -1, tone = WARM) {
+function litWindowLight(lights, kit, x, y, z, facing, strength, group = kit.windowGroup, tone = WARM) {
   const p = kit.toWorld(x + facing.x * 0.25, y - 0.1, z + facing.z * 0.25);
   const d = kit.directionToWorld(facing.x, -0.32, facing.z);
   lights.add({ position: p.toArray(), color: tone.map((c) => c * strength * 2.2), radius: 12, direction: d.toArray(), cosOuter: -0.05, cosInner: 0.85, group });
@@ -125,7 +125,7 @@ function chimney(kit, x, ridgeY, z, { smoke = true, tall = 1.05, tint = 0x8a4a36
   kit.box(material, x, ridgeY + tall + 0.02, z, 0.74, 0.12, 0.74, color(tint, 0.85));
   kit.box('paint', x, ridgeY + tall + 0.10, z, 0.40, 0.06, 0.40, color(0x0a0908));
   for (const [dx, dz, w, d] of [[-0.28, 0, 0.15, 0.68], [0.28, 0, 0.14, 0.68], [0, 0.28, 0.5, 0.14]]) kit.box('snow', x + dx, ridgeY + tall + 0.12, z + dz, w, 0.09, d, SNOW);
-  if (smoke) smokeSources.push(kit.toWorld(x, ridgeY + tall + 0.2, z));
+  if (smoke) smokeSources.push(Object.assign(kit.toWorld(x, ridgeY + tall + 0.2, z), { group: kit.lightGroup }));
 }
 
 function doorPart(kit, x, y, z, facing) {
@@ -147,7 +147,7 @@ function door(kit, x, y, z, facing, tint, trim, { w = 0.95, h = 2.02, glass = fa
   put(0, h / 2, 0.02, w, h, 0.06, tint, 'boardV');
   doorFrame(put, trim, w, h);
   put(w * 0.36, h * 0.48, 0.075, 0.035, 0.14, 0.05, color(0x777777), 'metal');
-  if (glass) kit.pane(x + facing.x * 0.058, y + h * 0.74, z + facing.z * 0.058, facing, w * 0.5, h * 0.3, { seed: x * 3.1 + z, level: 0.7, type: 3, group: -1, tint: color(0xc9a878) });
+  if (glass) kit.pane(x + facing.x * 0.058, y + h * 0.74, z + facing.z * 0.058, facing, w * 0.5, h * 0.3, { seed: x * 3.1 + z, level: 0.7, type: 3, group: kit.windowGroup, tint: color(0xc9a878) });
 }
 
 function steps(kit, x, z, facing, floorY, w) {
@@ -228,13 +228,13 @@ function dwelling(kit, lights, house) {
     const barnEnd = farm && x > L * 0.33 && house.wall === 'log';
     const lit = litSet.has(i) && !barnEnd;
     const type = lit ? (i % 2 === 0 ? decorate : random() < 0.3 ? decorate : 0) : 0;
-    addWindow(kit, { x, y: sillY, z: D / 2, facing: front, w: windowW, h: windowH, trim, bars: style, seed: random() * 50, level: lit ? random.range(0.75, 1.15) : 0, type, group: -1, tint: random.pick(roomTints) });
+    addWindow(kit, { x, y: sillY, z: D / 2, facing: front, w: windowW, h: windowH, trim, bars: style, seed: random() * 50, level: lit ? random.range(0.75, 1.15) : 0, type, group: kit.windowGroup, tint: random.pick(roomTints) });
     if (lit) litWindowLight(lights, kit, x, sillY, D / 2, front, 1.5);
   });
   for (let i = 0; i < 3; i++) {
     const x = (-0.32 + i * 0.32) * L;
     const lit = random() < 0.45;
-    addWindow(kit, { x, y: sillY, z: -D / 2, facing: back, w: windowW, h: windowH, trim, bars: style, seed: random() * 50, level: lit ? 0.8 : 0, type: 0, group: -1, tint: random.pick(roomTints) });
+    addWindow(kit, { x, y: sillY, z: -D / 2, facing: back, w: windowW, h: windowH, trim, bars: style, seed: random() * 50, level: lit ? 0.8 : 0, type: 0, group: kit.windowGroup, tint: random.pick(roomTints) });
     if (lit) litWindowLight(lights, kit, x, sillY, -D / 2, back, 1.2);
   }
   for (const s of [-1, 1]) {
@@ -242,11 +242,11 @@ function dwelling(kit, lights, house) {
     const awaitsElves = s === house.driveSide && SLIPPER_HOUSES.includes(house.id);
     const isRoomLit = random() < 0.62;
     const lit = isRoomLit || awaitsElves;
-    addWindow(kit, { x: (s * L) / 2, y: sillY, z: D * 0.2, facing, w: windowW, h: windowH, trim, bars: style, seed: random() * 50, level: lit ? 0.95 : 0, type: (isRoomLit && random() < 0.5) || awaitsElves ? 1 : 0, group: -1, tint: random.pick(roomTints) });
+    addWindow(kit, { x: (s * L) / 2, y: sillY, z: D * 0.2, facing, w: windowW, h: windowH, trim, bars: style, seed: random() * 50, level: lit ? 0.95 : 0, type: (isRoomLit && random() < 0.5) || awaitsElves ? 1 : 0, group: kit.windowGroup, tint: random.pick(roomTints) });
     if (lit) litWindowLight(lights, kit, (s * L) / 2, sillY, D * 0.2, facing, 1.5);
-    addWindow(kit, { x: (s * L) / 2, y: sillY, z: -D * 0.22, facing, w: windowW, h: windowH, trim, bars: style, seed: random() * 50, level: 0, type: 0, group: -1, tint: random.pick(roomTints) });
+    addWindow(kit, { x: (s * L) / 2, y: sillY, z: -D * 0.22, facing, w: windowW, h: windowH, trim, bars: style, seed: random() * 50, level: 0, type: 0, group: kit.windowGroup, tint: random.pick(roomTints) });
     const attic = random() < 0.6;
-    addWindow(kit, { x: (s * L) / 2, y: eave + rise * 0.36, z: 0, facing, w: 0.82, h: 0.92, trim, bars: 'cross', seed: random() * 50, level: attic ? 0.7 : 0, type: attic ? 1 : 0, group: -1, tint: random.pick(roomTints) });
+    addWindow(kit, { x: (s * L) / 2, y: eave + rise * 0.36, z: 0, facing, w: 0.82, h: 0.92, trim, bars: 'cross', seed: random() * 50, level: attic ? 0.7 : 0, type: attic ? 1 : 0, group: kit.windowGroup, tint: random.pick(roomTints) });
   }
 
   const doorTint = random.pick([0x5b2d22, 0x2f4a3c, 0x6b4a2c, 0x274050].map((c) => color(c)));
@@ -259,7 +259,7 @@ function dwelling(kit, lights, house) {
     kit.box('paint', doorAt, base + 2.28, vz, vw, 0.28, vd, trim);
     const paneH = 1.24;
     for (const [px, pz, facing, w] of [[doorAt - 0.86, D / 2 + vd, front, 0.86], [doorAt + vw / 2, vz, v3(1, 0, 0), vd - 0.2], [doorAt - vw / 2, vz, v3(-1, 0, 0), vd - 0.2]]) {
-      addWindow(kit, { x: px, y: base + 0.9 + paneH / 2, z: pz, facing, w, h: paneH, trim, bars: 'six', seed: 7 + random(), level: 0.55, type: 3, group: -1, tint: color(0xb8a27c) });
+      addWindow(kit, { x: px, y: base + 0.9 + paneH / 2, z: pz, facing, w, h: paneH, trim, bars: 'six', seed: 7 + random(), level: 0.55, type: 3, group: kit.windowGroup, tint: color(0xb8a27c) });
     }
     kit.box('boardV', doorAt, base + 1.55, vz - 0.02, vw - 0.05, 1.3, vd - 0.03, wallTint);
     for (const sx of [-1, 1]) for (const sz of [D / 2 + 0.05, D / 2 + vd]) kit.box('paint', doorAt + (sx * vw) / 2, base + 1.2, sz, 0.14, 2.44, 0.14, trim);
@@ -359,7 +359,7 @@ function shop(kit, lights, house, addSign) {
   const front = v3(0, 0, 1);
   const cold = [1.0, 0.86, 0.62];
   for (const x of [-4.9, 4.6]) {
-    addWindow(kit, { x, y: base + 1.75, z: D / 2, facing: front, w: 3.1, h: 1.75, trim: color(0x5f7466), bars: 'side', seed: 12 + x, level: 1.25, type: 4, group: -1, tint: color(0xe4d9bd) });
+    addWindow(kit, { x, y: base + 1.75, z: D / 2, facing: front, w: 3.1, h: 1.75, trim: color(0x5f7466), bars: 'side', seed: 12 + x, level: 1.25, type: 4, group: kit.windowGroup, tint: color(0xe4d9bd) });
     litWindowLight(lights, kit, x, base + 1.6, D / 2, front, 5.2, -1, cold);
   }
   addSign(signTexture(['AVATUD'], { w: 384, h: 128, background: '#f0e8d2', ink: '#a3261c', border: false, font: '800 84px "Overpass", Arial, sans-serif' }), kit, 3.6, base + 1.28, D / 2 + 0.06, 0.62, 0.20, 0, 0.5);
@@ -375,7 +375,7 @@ function shop(kit, lights, house, addSign) {
   kit.box('paint', -0.4, base + 3.18, D / 2 + 1.55, 2.98, 0.62, 0.05, color(0x2a3a30), { skipBottom: false });
   porchLamp(kit, lights, -0.4, base + 2.7, D / 2 + 0.1, front, 6);
   for (const s of [-1, 1]) {
-    addWindow(kit, { x: (s * L) / 2, y: base + 1.9, z: 0, facing: v3(s, 0, 0), w: 1.4, h: 1.2, bars: 'side', seed: 3 * s, level: s < 0 ? 0.9 : 0, type: 3, group: -1, tint: color(0xd9cdb0) });
+    addWindow(kit, { x: (s * L) / 2, y: base + 1.9, z: 0, facing: v3(s, 0, 0), w: 1.4, h: 1.2, bars: 'side', seed: 3 * s, level: s < 0 ? 0.9 : 0, type: 3, group: kit.windowGroup, tint: color(0xd9cdb0) });
   }
   chimney(kit, -L * 0.3, eave + rise, 0, { tint: 0x9a8f82 });
   kit.box('paint', 5.4, 0.42, D / 2 + 0.6, 1.8, 0.07, 0.42, color(0x7a5a3a), { skipBottom: false });
@@ -408,7 +408,7 @@ function flats(kit, lights, house) {
         const y = base + f * floorH + (stair ? 2.55 : 1.62);
         if (stair && f === 1) continue;
         const lit = stair || random() < 0.52;
-        addWindow(kit, { x, y, z: (facing.z * D) / 2, facing, w: stair ? 0.9 : 1.45, h: stair ? 0.9 : 1.42, bars: 'side', seed: random() * 60, level: lit ? random.range(0.6, 1.15) : 0, type: stair ? 3 : lit && random() < 0.55 ? (random() < 0.7 ? 1 : 2) : 0, group: -1, tint: random.pick(roomTints) });
+        addWindow(kit, { x, y, z: (facing.z * D) / 2, facing, w: stair ? 0.9 : 1.45, h: stair ? 0.9 : 1.42, bars: 'side', seed: random() * 60, level: lit ? random.range(0.6, 1.15) : 0, type: stair ? 3 : lit && random() < 0.55 ? (random() < 0.7 ? 1 : 2) : 0, group: kit.windowGroup, tint: random.pick(roomTints) });
         if (lit && (i + f) % 2 === 0) litWindowLight(lights, kit, x, y, (facing.z * D) / 2, facing, 1.9);
       }
     }
@@ -563,10 +563,10 @@ function sauna(kit, lights, house) {
   icicles(kit, makeRandom(3), L, eave - 0.4, D / 2 + 0.49, 18);
   const front = v3(0, 0, 1);
   for (const [x, level] of [[0.6, 1.1], [2.8, 0.85]]) {
-    addWindow(kit, { x, y: 1.75, z: D / 2, facing: front, w: 0.85, h: 0.8, bars: 'cross', seed: x, level, type: x < 1 ? 1 : 3, group: -1, tint: color(0xc98a4e) });
+    addWindow(kit, { x, y: 1.75, z: D / 2, facing: front, w: 0.85, h: 0.8, bars: 'cross', seed: x, level, type: x < 1 ? 1 : 3, group: kit.windowGroup, tint: color(0xc98a4e) });
     litWindowLight(lights, kit, x, 1.7, D / 2, front, 2.0);
   }
-  addWindow(kit, { x: 0.6, y: 1.75, z: -D / 2, facing: v3(0, 0, -1), w: 0.95, h: 0.85, bars: 'cross', seed: 5, level: 1.1, type: 3, group: -1, tint: color(0xc98a4e) });
+  addWindow(kit, { x: 0.6, y: 1.75, z: -D / 2, facing: v3(0, 0, -1), w: 0.95, h: 0.85, bars: 'cross', seed: 5, level: 1.1, type: 3, group: kit.windowGroup, tint: color(0xc98a4e) });
   litWindowLight(lights, kit, 0.6, 1.7, -D / 2, v3(0, 0, -1), 2.6);
   saunaDoorway(kit, lights, house, v3(-L / 2 + 1.8, 0.35, 0.3), { width: 0.85, height: 1.85 });
   porchLamp(kit, lights, -L / 2 + 1.8, 2.05, -0.55, v3(-1, 0, 0), 3.4);
@@ -582,9 +582,10 @@ export function buildHouses(kit, lights, addSign) {
     house.groundY = groundHeight(house.x, house.z) - 0.12;
     kit.setFrame(house.x, house.groundY, house.z, house.yaw);
     kit.lightGroup = house.lightGroup;
+    kit.windowGroup = house.windowGroup;
     builders[house.type](kit, lights, house, addSign);
   }
-  kit.lightGroup = ALWAYS_LIT;
+  kit.lightGroup = kit.windowGroup = ALWAYS_LIT;
 }
 
 export { signTexture, addWindow, gableRoof, litWindowLight, porchLamp, SNOW, WHITE_TRIM, DARK_WOOD, color, v3 };

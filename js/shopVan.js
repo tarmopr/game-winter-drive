@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { roads, deliveries, obstacles, groundHeight, driveHeight } from './layout.js';
+import { roads, houses, obstacles, groundHeight, driveHeight } from './layout.js';
 import { shared, villageMaterial } from './lighting.js';
 import { distanceToObstacle } from './colliders.js';
 import { busStop } from './props.js';
@@ -116,7 +116,7 @@ export class ShopVan {
     post.lamps.push(this.glow);
     this.body = { box: true, x: 0, z: 0, yaw: 0, hx: 0.99, hz: 2.52, kind: 'house' };
     this.customerBody = { x: 0, z: 0, r: 0.3, kind: 'soft' };
-    this.parkings = deliveries.filter(({ gate }) => gate.road === mainRoad && Math.hypot(gate.x - busStop.queue.x, gate.z - busStop.queue.z) > FAR_FROM_BUS_STOP).map(parkingFor).filter(Boolean);
+    this.parkings = houses.filter(({ gate, person }) => person && gate.road === mainRoad && Math.hypot(gate.x - busStop.queue.x, gate.z - busStop.queue.z) > FAR_FROM_BUS_STOP).map(parkingFor).filter(Boolean);
     this.clock = 0;
     this.reset();
   }

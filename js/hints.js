@@ -43,7 +43,7 @@ export const HINTS = {
   },
   errands: {
     line: ['Naabrid saadavad üksteisele kraami. Sul on ju niikuinii sama tee.', 'Neighbours send each other things. Handy that you are going that way.'],
-    isUseful: ({ game }) => game.state === 'driving',
+    isUseful: ({ game, evenings }) => game.state === 'driving' && !evenings.carriesPeople,
   },
   kratt: {
     line: ['Hangedes magab vana kola. Vanaema teadis, mis kolmest asjast kokku saab.', 'Old junk sleeps in the snowbanks. Grandma knew what three pieces make.'],

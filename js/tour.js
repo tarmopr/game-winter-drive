@@ -113,7 +113,7 @@ export class Tour {
   }
 
   leaveView() {
-    this.view?.tidy?.();
+    this.view?.tidy?.(this.application);
     this.application.wildlife.sendAway();
   }
 

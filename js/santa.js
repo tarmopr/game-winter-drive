@@ -118,7 +118,7 @@ export class Santa {
   show({ onRoad = false, inCar = false }) {
     this.person.root.visible = onRoad;
     this.sack.visible = onRoad;
-    this.seated.root.visible = inCar;
+    this.seated.root.visible = this.sackAboard.visible = inCar;
     this.car.hasRoofGuest = inCar;
     this.car.grid.remove(this.body);
     if (onRoad) this.car.grid.add(this.body);
@@ -168,7 +168,7 @@ export class Santa {
 
   away() {
     const { game } = this;
-    if (game.state !== 'driving' || game.delivered.size < APPEARS_AFTER) return;
+    if (game.state !== 'driving' || game.delivered.size < APPEARS_AFTER || this.village.evenings.carriesPeople) return;
     const spot = roadsideAhead(this.roadsides, this.village, this);
     if (spot) this.standAt(spot);
   }

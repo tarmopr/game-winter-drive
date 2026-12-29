@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { shared, lightingPars } from './lighting.js';
-import { makeRandom } from './util.js';
+import { makeRandom, damp } from './util.js';
 
 const litPoint = /* glsl */ `
 vec3 airLight(vec3 p, float phase) {
@@ -112,19 +112,25 @@ export class ChimneySmoke {
     geometry.setAttribute('position', quad.attributes.position);
     const origin = [];
     const seed = [];
+    const chimney = [];
+    this.fires = sources.map(({ group }) => ({ group, wanted: 1 }));
+    this.draught = { value: new Float32Array(sources.length).fill(1) };
     sources.forEach((p, s) => {
       for (let i = 0; i < perSource; i++) {
         origin.push(p.x, p.y, p.z);
+        chimney.push(s);
         seed.push((i / perSource + s * 0.37) % 1, (s * 0.37 + i * 0.61) % 1);
       }
     });
     geometry.setAttribute('origin', new THREE.InstancedBufferAttribute(new Float32Array(origin), 3));
     geometry.setAttribute('seed', new THREE.InstancedBufferAttribute(new Float32Array(seed), 2));
+    geometry.setAttribute('chimney', new THREE.InstancedBufferAttribute(new Float32Array(chimney), 1));
     geometry.instanceCount = origin.length / 3;
     const material = new THREE.ShaderMaterial({
-      uniforms: { ...shared, uPuffNoise: shared.uNoise }, transparent: true, depthWrite: false,
+      uniforms: { ...shared, uPuffNoise: shared.uNoise, uDraught: this.draught }, transparent: true, depthWrite: false,
       vertexShader: /* glsl */ `
-        attribute vec3 origin; attribute vec2 seed;
+        attribute vec3 origin; attribute vec2 seed; attribute float chimney;
+        uniform float uDraught[${sources.length}];
         varying vec2 vQuad; varying vec3 vLight; varying float vAlpha; varying float vSeed;
         ${lightingPars}
         ${litPoint}
@@ -141,7 +147,7 @@ export class ChimneySmoke {
           vQuad = position.xy * 2.0;
           vSeed = seed.y + seed.x;
           vLight = uSkyUp * 1.9 + uMoonColor * 0.62 + vec3(0.020, 0.012, 0.006);
-          vAlpha = 0.20 * smoothstep(0.0, 0.03, age) * pow(1.0 - age, 1.8);
+          vAlpha = 0.20 * smoothstep(0.0, 0.03, age) * pow(1.0 - age, 1.8) * uDraught[int(chimney)];
         }`,
       fragmentShader: puffFragment,
     });
@@ -150,6 +156,18 @@ export class ChimneySmoke {
     mesh.layers.set(1);
     mesh.renderOrder = 5;
     scene.add(mesh);
+  }
+
+  burn(group, isLit, atOnce = false) {
+    this.fires.forEach((fire, i) => {
+      if (fire.group !== group) return;
+      fire.wanted = isLit ? 1 : 0;
+      if (atOnce) this.draught.value[i] = fire.wanted;
+    });
+  }
+
+  update(dt) {
+    this.fires.forEach(({ wanted }, i) => { this.draught.value[i] = damp(this.draught.value[i], wanted, 0.35, dt); });
   }
 }
 

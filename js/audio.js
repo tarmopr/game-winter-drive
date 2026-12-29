@@ -471,10 +471,14 @@ export class SoundScape {
     }
   }
 
-  regilaul(pitch = 1, delay = 0) {
+  choir(voices) {
+    for (const voice of voices) this.regilaul(voice, 0.03 * this.random(), [0.997, 1.003]);
+  }
+
+  regilaul(pitch = 1, delay = 0, singers = [0.994, 1, 1.009, 0.5]) {
     const tune = [294, 294, 330, 349, 330, 294, 262, 294, 349, 349, 330, 294, 330, 262, 294, 294];
     tune.forEach((note, i) => {
-      for (const singer of [0.994, 1, 1.009, 0.5]) this.voice([[0, note * pitch * singer, 0.3], [0.05, note * pitch * singer, 1], [0.20, note * pitch * singer, 0.7], [0.27, note * pitch * singer, 0.0001]], { filter: ['bandpass', 720 * pitch, 1.1], gain: 0.10, vibrato: 3, delay: delay + i * 0.27 + this.random() * 0.02 });
+      for (const singer of singers) this.voice([[0, note * pitch * singer, 0.3], [0.05, note * pitch * singer, 1], [0.20, note * pitch * singer, 0.7], [0.27, note * pitch * singer, 0.0001]], { filter: ['bandpass', 720 * pitch, 1.1], gain: 0.10, vibrato: 3, delay: delay + i * 0.27 + this.random() * 0.02 });
     });
   }
 

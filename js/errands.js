@@ -1,10 +1,10 @@
 import * as THREE from 'three';
-import { deliveries, nearestRoad, driveHeight } from './layout.js';
+import { houses, nearestRoad, driveHeight } from './layout.js';
 import { Cargo, Hen, LADDER_ENDS } from './cargo.js';
 import { clamp, damp, lerp, wrapAngle } from './util.js';
 
 const HANDS_OVER_AFTER = 4.8;
-const TO_NEIGHBOUR = { kase: 'Ainole', oja: 'Tiiule', metsa: 'Unole', ranna: 'Kajale', lounatalu: 'Reinule', jarve: 'Mallele', lepa: 'Heinole', kivi: 'Lindale' };
+const TO_NEIGHBOUR = { kase: 'Ainole', oja: 'Tiiule', metsa: 'Unole', ranna: 'Kajale', lounatalu: 'Reinule', jarve: 'Mallele', lepa: 'Heinole', kivi: 'Lindale', kuuse: 'Leidale', mae: 'Evile', tamme: 'Jaanile', nurme: 'Kaljule', korterid: 'Maiele', soo: 'Urmasele', vana: 'Õiele', poldu: 'Antsule', saare: 'Helgile', pihla: 'Sirjele' };
 const REQUESTS = {
   soup: (to, name) => [`Vii see supp ${to}! Sõida tasa, pott on ääreni täis.`, `Take this soup to ${name}! Drive gently, the pot is full to the brim.`],
   hen: (to, name) => [`Vii see kana ${to}! Rooli teda ära lase.`, `Take this hen to ${name}! Just don't let her drive.`],
@@ -80,8 +80,8 @@ function shuffled(items) {
 }
 
 export class Errands {
-  constructor(scene, { car, physics, game, sound, surprises, passenger, puffs, horn }) {
-    Object.assign(this, { car: physics, game, sound, surprises, passenger, puffs, horn });
+  constructor(scene, { car, physics, game, sound, surprises, passenger, puffs, horn, evenings }) {
+    Object.assign(this, { car: physics, game, sound, surprises, passenger, puffs, horn, evenings });
     this.cargo = new Cargo(car.body, car.materials.figure);
     this.hen = new Hen(scene);
     this.clock = 0;
@@ -132,7 +132,8 @@ export class Errands {
   }
 
   delivered(house) {
-    const stillToVisit = deliveries.length - this.game.delivered.size;
+    if (this.evenings.carriesPeople) return;
+    const stillToVisit = this.game.remaining;
     const givesNext = !this.current && stillToVisit > 0 && stillToVisit < this.waiting.length * 2;
     if (givesNext) this.pickup = { at: this.clock + HANDS_OVER_AFTER, host: house };
   }
@@ -152,7 +153,7 @@ export class Errands {
   }
 
   load(kind, to, state) {
-    const { gate } = deliveries.find((house) => house.id === to);
+    const { gate } = houses.find((house) => house.id === to);
     this.current = { kind, to, state, gate, wayToGo: Math.hypot(gate.x - this.car.x, gate.z - this.car.z) };
     this.cargo.show(kind);
     this.car.overhang = kind === 'ladder' ? LADDER_ENDS : [];

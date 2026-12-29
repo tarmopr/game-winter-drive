@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { deliveries, roads, houses, groundHeight, LAKE, lakeDistance, WORLD_HALF } from './layout.js';
 import { shared } from './lighting.js';
-import { damp, wrapAngle } from './util.js';
+import { damp, lerp, wrapAngle } from './util.js';
 import { distanceToObstacle } from './colliders.js';
 import { recall, remember } from './storage.js';
 
@@ -10,16 +10,6 @@ const SWITCH_RADIUS = 28;
 const TURN_ROUND_COST = 160;
 const PENNED_RADIUS = 7;
 const PENNED_SECONDS = 9;
-const THANKS = {
-  kase: ['Tänan, kullake! Astu vahel sisse ka.', 'Thank you, dear! Do drop in sometime.'],
-  oja: ['Oi, veel soojad! Aitäh!', 'Oh, still warm! Thank you!'],
-  metsa: ['Keegi leidis mu ikka üles. Aitäh.', 'So somebody did find me out here. Thanks.'],
-  ranna: ['Saun on kuum! Tule pärast läbi.', "The sauna's hot! Come by later."],
-  lounatalu: ['Vaata et libedaga ettevaatlik oled!', 'Mind the ice out there!'],
-  jarve: ['Kass sai esimese. Suur aitäh!', 'The cat got the first one. Many thanks!'],
-  lepa: ['Piparkoogid! Nüüd on jõulud käes.', "Gingerbread! Now it's properly Christmas."],
-  kivi: ['Aitäh! Lapsed ei jõua ära oodata.', "Thank you! The children can't wait."],
-};
 
 const COUNT_WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
 
@@ -44,23 +34,45 @@ export class Game {
     this.mapBase = this.drawMapBase();
     this.map = $('map').getContext('2d');
     this.messageUntil = 0;
-    this.gateMarkers = deliveries.map((house) => ({ house, x: house.gate.x, z: house.gate.z, y: groundHeight(house.gate.x, house.gate.z) }));
     this.noticeStuck = 0;
     this.showEndAt = Infinity;
   }
 
+  plan(evening) {
+    this.evening = evening;
+    this.gateMarkers = evening.stops.map((house) => {
+      const { gate, tree } = house;
+      return { house, x: gate.x, z: gate.z, y: groundHeight(gate.x, gate.z), flag: tree ?? { x: lerp(gate.x, house.x, 0.4), z: lerp(gate.z, house.z, 0.4) } };
+    });
+    this.arrangeLights();
+  }
+
+  arrangeLights() {
+    const levels = shared.uGroupLevel.value;
+    this.lightUp.clear();
+    for (const { deliveryIndex } of deliveries) levels[deliveryIndex] = this.evening.treesAreLit ? 1 : 0;
+    for (const { windowGroup } of houses) levels[windowGroup] = 1;
+    for (const house of this.evening.stops) {
+      const change = this.evening.lightChange(house);
+      if (change) levels[change.group] = this.delivered.has(house.id) ? change.to : change.from;
+    }
+  }
+
+  get remaining() {
+    return this.evening.stops.length - this.delivered.size;
+  }
+
   begin() {
     this.state = 'driving';
-    const waiting = deliveries.length - this.delivered.size;
+    const waiting = this.remaining;
     const neighbours = waiting === 1 ? 'one neighbour is' : `${COUNT_WORDS[waiting]} neighbours are`;
-    if (this.delivered.size) this.say('Piparkoogid on veel soojad.', `The gingerbread is still warm and ${neighbours} waiting.`, 6);
-    else this.say('Piparkoogid on soojad.', `The gingerbread is warm and ${neighbours} waiting. Stop at each gate.`, 7);
+    if (this.delivered.size) this.say(...this.evening.goesOn(neighbours), 6);
+    else this.say(...this.evening.begins(neighbours), 7);
   }
 
   restart() {
     this.delivered.clear();
-    this.lightUp.clear();
-    for (const house of deliveries) shared.uGroupLevel.value[house.deliveryIndex] = 0;
+    this.arrangeLights();
     this.elapsed = 0;
     this.current = null;
     this.cargo = null;
@@ -73,7 +85,7 @@ export class Game {
 
   get target() {
     const open = this.gateMarkers
-      .filter((marker) => !this.delivered.has(marker.house.id))
+      .filter(({ house }) => !this.delivered.has(house.id) && (house !== this.evening.lastStop || this.remaining === 1))
       .map((marker) => ({ marker, distance: Math.hypot(marker.x - this.car.x, marker.z - this.car.z) }));
     if (!open.length) return null;
     const current = open.find(({ marker }) => marker === this.current);
@@ -92,17 +104,14 @@ export class Game {
   }
 
   save() {
-    return { state: this.state, delivered: [...this.delivered], elapsed: this.elapsed };
+    return { evening: this.evening.name, state: this.state, delivered: [...this.delivered], elapsed: this.elapsed };
   }
 
   restore({ state, delivered, elapsed }) {
     this.state = state;
     this.elapsed = elapsed;
-    for (const house of deliveries) {
-      if (!delivered.includes(house.id)) continue;
-      this.delivered.add(house.id);
-      shared.uGroupLevel.value[house.deliveryIndex] = 1;
-    }
+    for (const house of this.evening.stops) if (delivered.includes(house.id)) this.delivered.add(house.id);
+    this.arrangeLights();
   }
 
   get isTalking() {
@@ -120,12 +129,13 @@ export class Game {
 
   deliver(house) {
     this.delivered.add(house.id);
-    this.lightUp.set(house.deliveryIndex, 0);
+    const change = this.evening.lightChange(house);
+    if (change) this.lightUp.set(change, 0);
     this.sound.chime();
-    const [estonian, english] = this.thanksFor(house) ?? THANKS[house.id];
+    const [estonian, english] = this.thanksFor(house) ?? this.evening.words[house.id];
     this.onDelivery(house);
-    this.say(`${house.person}: „${estonian}“`, english, 5.5);
-    if (this.delivered.size === deliveries.length) this.finish();
+    this.say(`${house.person || 'Õpetaja'}: „${estonian}“`, english, 5.5);
+    if (!this.remaining) this.finish();
   }
 
   finish() {
@@ -135,13 +145,15 @@ export class Game {
     const minutes = Math.floor(this.elapsed / 60);
     const seconds = Math.floor(this.elapsed % 60);
     const time = `${minutes}:${String(seconds).padStart(2, '0')}`;
-    const best = recall('best');
-    if (!best || this.elapsed < best) remember('best', this.elapsed);
+    const { bestTime, ends, restsAfter = 6.5 } = this.evening;
+    const best = recall(bestTime);
+    if (!best || this.elapsed < best) remember(bestTime, this.elapsed);
+    [$('end-title').textContent, $('end-text').textContent] = ends;
     $('end-time').textContent = time;
     $('end-best').textContent = best && best < this.elapsed ? `Your best is ${Math.floor(best / 60)}:${String(Math.floor(best % 60)).padStart(2, '0')}.` : best ? 'That is your fastest round yet.' : '';
     $('end-new').textContent = this.onRoundFinished() ?? '';
     $('end-found').textContent = this.countSurprises();
-    this.showEndAt = this.clock + 6.5;
+    this.showEndAt = this.clock + restsAfter;
   }
 
   update(dt, camera, viewport) {
@@ -151,10 +163,10 @@ export class Game {
       this.showEndAt = Infinity;
       $('end').classList.add('on');
     }
-    for (const [group, level] of this.lightUp) {
-      const next = Math.min(1, level + dt / 2.6);
-      shared.uGroupLevel.value[group] = next;
-      if (next >= 1) this.lightUp.delete(group); else this.lightUp.set(group, next);
+    for (const [change, share] of this.lightUp) {
+      const next = Math.min(1, share + dt / 2.6);
+      shared.uGroupLevel.value[change.group] = lerp(change.from, change.to, next);
+      if (next >= 1) this.lightUp.delete(change); else this.lightUp.set(change, next);
     }
     if (this.state === 'title') return;
     if (this.state === 'driving') this.elapsed += dt;
@@ -171,7 +183,7 @@ export class Game {
         this.deliver(house);
       }
       $('dest-name').textContent = house.name;
-      $('dest-info').textContent = near ? (speed < 1.2 ? 'Handing it over' : 'Stop here') : `${Math.max(10, Math.round(target.distance / 10) * 10)} m${this.cargo ? `, ${this.cargo.note}` : ''}`;
+      $('dest-info').textContent = near ? (speed < 1.2 ? this.evening.handing : 'Stop here') : `${Math.max(10, Math.round(target.distance / 10) * 10)} m${this.cargo ? `, ${this.cargo.note}` : ''}`;
       const misled = this.misdirection;
       if (misled) $('dest-info').textContent = misled.info;
       const bearing = misled ? wrapAngle(misled.turn) : wrapAngle(Math.atan2(target.marker.x - this.car.x, target.marker.z - this.car.z) - this.car.yaw);
@@ -184,8 +196,7 @@ export class Game {
       $('dest-info').textContent = 'The road is yours';
       $('dest-arrow').style.display = 'none';
     }
-    const remaining = deliveries.length - this.delivered.size;
-    $('count').textContent = remaining ? `${remaining} to deliver` : 'All delivered';
+    $('count').textContent = this.evening.count(this.remaining);
     this.drawMap(target);
     if (!this.isTalking && (this.car.stuckTime > 2.5 || this.isPennedIn(dt, target)) && this.clock > this.noticeStuck) {
       this.noticeStuck = this.clock + 14;
@@ -212,12 +223,12 @@ export class Game {
 
   placeFlag(target, camera, viewport, near) {
     const flag = $('flag');
-    this.point.set(target.marker.house.tree.x, target.marker.y + 3.1, target.marker.house.tree.z).project(camera);
+    this.point.set(target.marker.flag.x, target.marker.y + 3.1, target.marker.flag.z).project(camera);
     const visible = this.point.z < 1 && Math.abs(this.point.x) < 1.05 && target.distance < 130 && !this.misdirection && !(this.clock < this.messageUntil && Math.min(viewport.x, viewport.y) < 600);
     flag.classList.toggle('on', visible);
     if (!visible) return;
     flag.style.transform = `translate(${((this.point.x * 0.5 + 0.5) * viewport.x).toFixed(1)}px, ${((-this.point.y * 0.5 + 0.5) * viewport.y).toFixed(1)}px) translate(-50%, -100%)`;
-    flag.textContent = near ? `${target.marker.house.person} is waiting` : target.marker.house.name;
+    flag.textContent = near ? `${target.marker.house.person || 'The pastor'} is waiting` : target.marker.house.name;
   }
 
   drawMapBase() {
@@ -387,7 +398,7 @@ export class ChaseCamera {
   }
 
   // The car would hide small animals on the road ahead, so the camera rises until it sees them over the roof.
-  lookOverRoof(dt, pose, spectacle) {
+  lookOverRoof(dt, pose, spectacle, roofLoadHeight) {
     const view = VIEWS[this.mode];
     const angle = this.yaw + this.orbit + this.turnedBack * Math.PI;
     const [ahead, aside] = [[Math.sin(angle), Math.cos(angle)], [Math.cos(angle), -Math.sin(angle)]];
@@ -400,7 +411,7 @@ export class ChaseCamera {
       const slope = (ROOF.height - height) / (distance - ROOF.ahead);
       return ROOF.height + slope * (view.back + ROOF.ahead) - view.up;
     });
-    const wanted = THREE.MathUtils.clamp(Math.max(0, ...rises), 0, HIGHEST_RISE);
+    const wanted = THREE.MathUtils.clamp(Math.max(view.hood ? 0 : roofLoadHeight, ...rises), 0, HIGHEST_RISE);
     this.risen = damp(this.risen, wanted, wanted > this.risen ? 2.6 : 0.9, dt);
   }
 

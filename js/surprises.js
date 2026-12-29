@@ -121,7 +121,7 @@ export class Surprises {
   }
 
   blinkPorch({ lightGroup }) {
-    if (!this.blinking.some((lamp) => lamp.group === lightGroup)) this.blinking.push({ group: lightGroup, clock: 0 });
+    if (!this.blinking.some((lamp) => lamp.group === lightGroup)) this.blinking.push({ group: lightGroup, clock: 0, steady: shared.uGroupLevel.value[lightGroup] });
   }
 
   letSteamOut(house) {
@@ -140,7 +140,7 @@ export class Surprises {
   blink(dt) {
     for (const lamp of this.blinking) {
       lamp.clock += dt;
-      shared.uGroupLevel.value[lamp.group] = BLINKS[Math.floor(lamp.clock / BLINK_SECONDS)] ?? 1;
+      shared.uGroupLevel.value[lamp.group] = BLINKS[Math.floor(lamp.clock / BLINK_SECONDS)] ?? lamp.steady;
     }
     this.blinking = this.blinking.filter((lamp) => lamp.clock < BLINKS.length * BLINK_SECONDS);
   }

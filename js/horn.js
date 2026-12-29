@@ -242,7 +242,7 @@ export class Horn {
     }
     const patient = !honks || !house.person;
     if (patient) {
-      const line = waiting ? COMING[house.deliveryIndex % COMING.length] : FIRST_HONK[house.id];
+      const line = waiting ? COMING[house.lightGroup % COMING.length] : FIRST_HONK[house.id];
       this.say(house.person, line);
       this.play(line[2]);
     } else if (honks === 1) {

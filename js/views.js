@@ -141,6 +141,6 @@ export const VIEWS = [
     eye: (share) => above(1.9 + share * 0.6, litYard.tree.x + 6.5 - share * 1.6, litYard.tree.z + 6.0),
     aim: () => above(2.0, litYard.tree.x, litYard.tree.z),
     prepare: () => { shared.uGroupLevel.value[litYard.deliveryIndex] = 1; },
-    tidy: () => { shared.uGroupLevel.value[litYard.deliveryIndex] = 0; },
+    tidy: ({ game }) => game.arrangeLights(),
   },
 ];

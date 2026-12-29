@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { groundHeight, roads, deliveries } from './layout.js';
+import { groundHeight, roads } from './layout.js';
 import { shared, prepareShadows, LightRegistry, bakeMoonShadow, bakeLampShadows, HeadlightShadow } from './lighting.js';
 import { makeNoiseTexture, makeBlueNoiseTexture } from './textures.js';
 import { terrainMaterials, buildTerrain, updateTerrainDetail, TrackPainter } from './terrain.js';
@@ -44,6 +44,8 @@ import { Choice } from './choice.js';
 import { Santa } from './santa.js';
 import { Eksitaja } from './eksitaja.js';
 import { Calendar } from './calendar.js';
+import { Evenings } from './evenings.js';
+import { lightStage } from './choir.js';
 import { ShopVan } from './shopVan.js';
 import { BusStop } from './busStop.js';
 import { Slippers } from './slippers.js';
@@ -157,6 +159,7 @@ class Application {
     buildHouses(kit, lights, addSign);
     const { lampHeads } = buildProps(scene, kit, lights, this.vegetation, addSign, this.resolution);
     this.keepsakes = new Keepsakes(scene, materials, lights, this.resolution);
+    lightStage(lights);
     await progress(0.66, 'Planting the forest');
     plantVegetation(this.vegetation);
     this.vegetation.finish(scene);
@@ -174,7 +177,7 @@ class Application {
     this.tracks = new TrackPainter();
     this.headShadow = new HeadlightShadow(quality.head);
     this.snowfall = new Snowfall(scene, quality.flakes);
-    new ChimneySmoke(scene, smokeSources);
+    this.chimneySmoke = new ChimneySmoke(scene, smokeSources);
     this.puffs = new Puffs(scene);
     this.sparks = new Sparks(scene);
     this.sound = new SoundScape();
@@ -186,16 +189,21 @@ class Application {
       onDelivery: (house) => {
         this.errands.delivered(house);
         this.kratt.delivered();
+        this.evenings.delivered(house);
         this.news.count('deliveries');
         buzz([30, 60, 30]);
-        const isLast = this.game.delivered.size === deliveries.length;
+        const isLast = !this.game.remaining;
         this.passenger.perform(isLast ? 'choir' : 'joy');
         if (isLast) forget('round');
         else this.saveRound();
       },
-      onRoundFinished: () => this.keepsakes.roundFinished(),
+      onRoundFinished: () => {
+        this.surprises.found.add(this.evenings.evening.find);
+        return this.keepsakes.roundFinished();
+      },
       countSurprises: () => (this.album.size ? `Muri's album has ${this.album.tally} pictures.` : 'The village still keeps a few surprises. Try stopping in a driveway.'),
     });
+    this.evenings = new Evenings(scene, this);
     this.surprises = new Surprises(this.game, this.sound, this.puffs);
     this.news = new News(this);
     this.radio = new Radio(this);
@@ -448,6 +456,8 @@ class Application {
   newRound() {
     if (this.chauffeur.isDriving) this.chauffeur.handBack();
     this.news.reset();
+    this.game.delivered.clear();
+    this.evenings.start(this.evenings.next);
     this.game.restart();
     this.surprises.relightChurch();
     this.passenger.settle();
@@ -465,7 +475,7 @@ class Application {
     const saved = recall('round');
     if (!saved?.game) return;
     this.savedRound = saved;
-    $('start').textContent = `Continue, ${saved.game.delivered.length} of ${deliveries.length}`;
+    $('start').textContent = `Continue, ${saved.game.delivered.length} of ${this.evenings.named(saved.game.evening).stops.length}`;
     $('fresh').hidden = false;
   }
 
@@ -482,7 +492,9 @@ class Application {
   }
 
   resumeRound(saved) {
+    this.evenings.start(this.evenings.named(saved.game.evening));
     this.game.restore(saved.game);
+    this.evenings.settle();
     this.surprises.found.restore(saved.found ?? []);
     this.album.admit(saved.found ?? []);
     this.placeCar(saved.x, saved.z, saved.yaw);
@@ -637,12 +649,12 @@ class Application {
     }
     if (!idle || this.tour.view) this.nightSky.update(dt, this.camera);
     this.weather.update(dt);
-    this.car.showParcels(deliveries.length - this.game.delivered.size);
+    this.evenings.update(dt, this.radio.isOn);
     this.sound.update(physics);
   }
 
   get storytellers() {
-    return [this.sauna, this.iceRoad, ...Object.values(this.stories)];
+    return [this.sauna, this.iceRoad, this.evenings.choir, ...Object.values(this.stories)];
   }
 
   get spectacle() {
@@ -661,7 +673,7 @@ class Application {
       this.chase.velocity.set(0, 0, 0);
       return;
     }
-    this.chase.lookOverRoof(dt, this.pose, this.spectacle);
+    this.chase.lookOverRoof(dt, this.pose, this.spectacle, this.physics.roofLoadHeight);
     this.chase.update(dt, this.physics, this.pose, input);
     this.chase.watch(dt, this.physics, this.pose, this.attraction, input);
     if (!input.look && !input.lookBack && this.chauffeur.movie.film(dt, this.pose, this.viewport)) return;

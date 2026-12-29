@@ -759,10 +759,6 @@ export class CarModel {
     if (reversing) shared.uTailLight.value.add(REVERSING_LIGHT);
   }
 
-  showParcels(count) {
-    this.parcels.forEach((parcel, i) => { parcel.visible = i < count; });
-  }
-
   pose(state, passenger) {
     const { root, body } = this;
     root.position.set(state.x, state.y, state.z);

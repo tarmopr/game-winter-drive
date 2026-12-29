@@ -251,6 +251,7 @@ export class Kit {
   constructor() {
     this.chunks = new Map();
     this.lightGroup = -1;
+    this.windowGroup = -1;
     this.frame = new THREE.Matrix4();
     this.rotation = new THREE.Matrix3();
   }

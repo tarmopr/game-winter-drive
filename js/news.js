@@ -47,7 +47,6 @@ const TALLIES = [
   { count: 'honks', from: 12, line: ['Autosignaali kuuldi kaheteistkümnes majas. Keegi ei maganud niikuinii.', 'The horn was heard in twelve houses. Nobody was asleep anyway.'] },
   { count: 'bumps', from: 4, line: ['Üks punane auto otsib teed. Tee on teises kohas.', 'A car is looking for the road. The road is elsewhere.'] },
   { count: 'rescues', from: 1, line: ['Auto käis kraavis. Kraavis oli rahulik.', 'A car visited the ditch. The ditch was peaceful.'] },
-  { count: 'deliveries', from: 1, line: ['Külas lõhnab piparkookide järele. Ametlikku põhjust pole.', 'The village smells of gingerbread. No official reason is given.'] },
   { count: 'dogDrives', from: 1, line: ['Autot juhtis koer. Tunnistajate sõnul paremini kui omanik.', 'A dog was driving. Better than the owner, say witnesses.'] },
 ];
 const QUIET_NIGHTS = [
@@ -58,8 +57,8 @@ const QUIET_NIGHTS = [
 
 // What the village has noticed tonight, newest first. The radio reads it out and the newspaper prints it.
 export class News {
-  constructor({ surprises }) {
-    this.surprises = surprises;
+  constructor({ surprises, evenings }) {
+    Object.assign(this, { surprises, evenings });
     this.reset();
   }
 
@@ -76,7 +75,8 @@ export class News {
   get lines() {
     const deeds = [...this.surprises.found].reverse().map((find) => DEEDS[find]).filter(Boolean);
     const tallies = TALLIES.filter(({ count, from }) => this.counts[count] >= from).map(({ line }) => line);
-    return [...deeds, ...tallies];
+    const tonight = this.counts.deliveries ? [this.evenings.evening.news] : [];
+    return [...deeds, ...tallies, ...tonight];
   }
 
   get headline() {

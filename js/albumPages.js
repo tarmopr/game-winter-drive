@@ -15,6 +15,9 @@ const MASK = 'M14 8c6-3 14-3 20 0 1 10-3 19-10 19S13 18 14 8zM19 14h3M26 14h3M20
 const RADIO = 'M9 12h30v16H9zM14 12 30 4M17 20a3 3 0 1 0 .1 0M28 17h7M28 21h7';
 
 const LANTERN = 'M14 26h20l-3-15H17zM24 20c-3 0-3-4 0-7 3 3 3 7 0 7M24 7V3M31 8l3-3M17 8l-3-3';
+const LETTER = 'M9 8h30v18H9zM9 9l15 10L39 9M31 21h5';
+const FLAMES = 'M24 28c-7 0-10-4-9-10 1-4 4-5 4-10 4 2 6 5 6 8 1-1 2-2 2-4 4 3 7 7 6 10-1 4-4 6-9 6zM24 28c-3-1-4-4-1-8 3 3 4 6 1 8z';
+const NOTES = 'M18 25a4 3 0 1 1-.1-1.6V8l15-3v16M33 21.5a4 3 0 1 1-.1-1.5M18 12.5l15-3';
 const TEA = 'M12 14h18v9c0 4-3 6-7 6h-4c-4 0-7-2-7-6zM30 16c6-1 7 8 0 8M17 10c-3-3 3-4 0-8M24 10c-3-3 3-4 0-8';
 
 export const PAGES = [
@@ -81,6 +84,12 @@ export const PAGES = [
     'last kohuke': ['Viimane kohuke', 'The last kohuke'],
     errands: { caption: ['Neli kummalist asja', 'Four odd things'], outline: PARCEL },
     'weather report': { caption: ['Ilm on lõppenud', 'The weather has ended'], outline: RADIO },
+  } },
+  { title: ['Õhtutööd', 'Evening jobs'], outline: PARCEL, pictures: {
+    'gingerbread evening': ['Piparkoogiõhtu', 'The gingerbread evening'],
+    'post evening': { caption: ['Postiõhtu', 'The post evening'], outline: LETTER },
+    'firewood evening': { caption: ['Soojad ahjud', 'Warm stoves'], outline: FLAMES },
+    'singers evening': { caption: ['Koor kiriku ees', 'The choir at church'], outline: NOTES },
   } },
   { title: ['Küla mäletab', 'The village remembers'], outline: LANTERN, pictures: {
     'lanterns by the sign': ['Laternad külasildi juures', 'Lanterns by the sign'],
