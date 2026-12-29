@@ -18,6 +18,8 @@ const COMES_TO_REST = 0.35;
 const BRUSH_DRAG = 2.4;
 const HALF_TRACK = 0.655;
 const RIGHT_CABLE_BITES_FIRST = 0.75;
+const BREAKS_AT = 2.1;
+const SLOWED_BY_BREAKING = 0.10;
 const PASSES_UNDER_LOAD = ['fence', 'brush', 'soft'];
 const HULL = [{ z: 1.12, r: 0.76 }, { z: 0, r: 0.78 }, { z: -1.10, r: 0.76 }];
 
@@ -87,6 +89,7 @@ export class CarPhysics {
     this.up = new THREE.Vector3(0, 1, 0);
     this.impact = 0;
     this.brush = null;
+    this.smashed = [];
     // Load that sticks out beyond the car, high enough to pass over fences and shrubs.
     this.overhang = [];
     this.overhangImpact = 0;
@@ -260,13 +263,17 @@ export class CarPhysics {
           this.brush = o;
           continue;
         }
-        this.x += hit.nx * hit.depth;
-        this.z += hit.nz * hit.depth;
         const rx = sin * part.z;
         const rz = cos * part.z;
         const contactVx = this.vx + this.yawRate * rz;
         const contactVz = this.vz - this.yawRate * rx;
         const closing = contactVx * hit.nx + contactVz * hit.nz;
+        if (o.breaks && -closing > BREAKS_AT) {
+          this.smash(o, px, pz, -closing);
+          continue;
+        }
+        this.x += hit.nx * hit.depth;
+        this.z += hit.nz * hit.depth;
         if (closing >= 0) continue;
         const arm = rz * hit.nx - rx * hit.nz;
         const effective = 1 / (1 / MASS + (arm * arm) / INERTIA);
@@ -283,6 +290,16 @@ export class CarPhysics {
     const slowing = Math.exp(-BRUSH_DRAG * dt);
     this.vx *= slowing;
     this.vz *= slowing;
+  }
+
+  // It gives way, and takes a little of the speed with it.
+  smash(solid, x, z, closing) {
+    const { breaks: piece } = solid;
+    for (const other of piece.solids) this.grid.remove(other);
+    this.smashed.push({ piece, x, z, vx: this.vx, vz: this.vz });
+    this.vx *= 1 - SLOWED_BY_BREAKING;
+    this.vz *= 1 - SLOWED_BY_BREAKING;
+    this.impact = Math.max(this.impact, closing * 0.3);
   }
 
   settle(rate) {

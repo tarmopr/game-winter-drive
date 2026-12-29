@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { groundHeight, roads } from './layout.js';
-import { shared, prepareShadows, LightRegistry, bakeMoonShadow, bakeLampShadows, HeadlightShadow } from './lighting.js';
+import { shared, prepareShadows, LightRegistry, HeadlightShadow } from './lighting.js';
+import { BakedShadows } from './bakedShadows.js';
+import { Breakables } from './breakables.js';
 import { makeNoiseTexture, makeBlueNoiseTexture } from './textures.js';
 import { terrainMaterials, buildTerrain, updateTerrainDetail, TrackPainter } from './terrain.js';
 import { Vegetation, plantVegetation } from './trees.js';
@@ -171,8 +173,7 @@ class Application {
     lights.buildTextures();
     this.lights = lights;
     await progress(0.76, 'Raising the moon');
-    bakeMoonShadow(renderer, scene, Math.min(quality.moon, renderer.capabilities.maxTextureSize));
-    bakeLampShadows(renderer, scene, lights, quality.lamp);
+    this.bakedShadows = new BakedShadows(renderer, scene, lights, quality, [this.car.root]);
     await progress(0.84, 'Warming the engine');
     this.physics = new CarPhysics();
     this.tracks = new TrackPainter();
@@ -186,7 +187,7 @@ class Application {
     this.post.lamps.push(...lampHeads);
     this.passenger = new Passenger(this.sound, { onHonk: () => this.game.state === 'title' || this.horn.ring(this.physics) });
     this.game = new Game(this.physics, this.sound, {
-      thanksFor: (house) => this.errands.arriveAt(house),
+      thanksFor: (house) => this.errands.arriveAt(house) ?? this.breakables.complaintOf(house),
       onDelivery: (house) => {
         this.errands.delivered(house);
         this.kratt.delivered();
@@ -223,6 +224,7 @@ class Application {
     this.todo = new TodoList(this, environment);
     this.album.admit(this.todo.done);
     this.hints = new Hints(this);
+    this.breakables = new Breakables(scene, materials, this);
     this.stories = {
       errands: this.errands,
       kratt: this.kratt,
@@ -238,6 +240,7 @@ class Application {
     this.stories.calendar = new Calendar(scene, this);
     this.stories.quietStops = new QuietStops(this);
     this.stories.cassettes = new Cassettes(scene, this);
+    this.stories.breakables = this.breakables;
     this.horn.listeners.push(...Object.values(this.stories).filter((story) => story.hearHorn).map((story) => () => story.hearHorn()));
     this.weather = new Weather(this);
     this.tour = new Tour(this);
@@ -752,6 +755,7 @@ class Application {
   render() {
     this.renderer.info.reset();
     this.tracks.flush(this.renderer, this.pose.x, this.pose.z);
+    this.bakedShadows.update();
     updateTerrainDetail(this.camera.position.x, this.camera.position.z);
     this.vegetation.detail.update(this.camera.position, [this.camera, this.headShadow.camera]);
     updateClods(this.camera.position.x, this.camera.position.z);

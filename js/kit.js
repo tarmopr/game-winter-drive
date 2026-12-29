@@ -251,6 +251,7 @@ export class Kit {
   constructor() {
     this.chunks = new Map();
     this.lightGroup = -1;
+    this.piece = null;
     this.windowGroup = -1;
     this.frame = new THREE.Matrix4();
     this.rotation = new THREE.Matrix3();
@@ -271,6 +272,40 @@ export class Kit {
     return v3(x, y, z).applyMatrix3(this.rotation);
   }
 
+  // Notes down everything the callback builds, bit by bit, so that it can come apart later.
+  asPiece(build) {
+    const piece = { bits: [], isWhole: false, open: null };
+    this.piece = piece;
+    build();
+    this.closeBit();
+    this.piece = null;
+    return piece.bits;
+  }
+
+  // Everything the callback builds stays together when the piece comes apart.
+  asOneBit(build) {
+    this.startBit();
+    this.piece.isWhole = true;
+    build();
+    this.piece.isWhole = false;
+    this.closeBit();
+  }
+
+  startBit(isLeftStanding = false) {
+    if (!this.piece || this.piece.isWhole) return;
+    this.closeBit();
+    this.piece.open = { startsAt: new Map(), isLeftStanding };
+  }
+
+  closeBit() {
+    const { piece } = this;
+    if (!piece?.open) return;
+    const { startsAt, isLeftStanding } = piece.open;
+    piece.open = null;
+    if (isLeftStanding || !startsAt.size) return;
+    piece.bits.push([...startsAt].map(([bucket, start]) => ({ bucket, start, end: bucket.index.length })));
+  }
+
   bucket(material) {
     const key = `${material}|${this.chunkKey}`;
     let bucket = this.chunks.get(key);
@@ -278,6 +313,8 @@ export class Kit {
       bucket = { material, position: [], normal: [], uv: [], color: [], index: [], room: [], pane: [], glowGroup: [] };
       this.chunks.set(key, bucket);
     }
+    const startsAt = this.piece?.open?.startsAt;
+    if (startsAt && !startsAt.has(bucket)) startsAt.set(bucket, bucket.index.length);
     return bucket;
   }
 
@@ -317,6 +354,7 @@ export class Kit {
   }
 
   box(material, cx, cy, cz, w, h, d, color, { tilt = null, skipBottom = true } = {}) {
+    this.startBit();
     const corner = (i, j, k) => {
       const p = v3(i * w * 0.5, j * h * 0.5, k * d * 0.5);
       if (tilt) p.applyEuler(tilt);
@@ -332,6 +370,7 @@ export class Kit {
   }
 
   grid(material, nu, nv, point, color, { flip = false, uvScale = 1 } = {}) {
+    this.startBit();
     const bucket = this.bucket(material);
     const points = [];
     for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) points.push(point(i / nu, j / nv));
@@ -360,6 +399,7 @@ export class Kit {
   }
 
   cylinder(material, from, to, r0, r1, sides, color, { caps = true } = {}) {
+    this.startBit();
     const axis = to.clone().sub(from);
     const length = axis.length();
     axis.normalize();
@@ -414,6 +454,7 @@ export class Kit {
 
   // Follows the ground and runs out level with it.
   mound(x, z, radius, height) {
+    this.startBit(true);
     const turn = x * 3.1 + z * 1.7;
     this.grid('snow', 16, 7, (u, v) => {
       const theta = u * Math.PI * 2;
@@ -454,6 +495,7 @@ export class Kit {
       if (bucket.glowGroup.length) geometry.setAttribute('glowGroup', new THREE.Float32BufferAttribute(bucket.glowGroup, 1));
       geometry.setIndex(bucket.index);
       const mesh = new THREE.Mesh(geometry, materials[bucket.material]);
+      bucket.mesh = mesh;
       mesh.matrixAutoUpdate = false;
       if (bucket.material === 'glow') mesh.layers.set(1);
       group.add(mesh);

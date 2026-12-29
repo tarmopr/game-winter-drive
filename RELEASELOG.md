@@ -2,6 +2,12 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.18.0 (2026-12-29)
+
+- Mailboxes, wooden fences and road signs now give way when you drive into them. The bits fly, land and stay in the snow, and the shadow goes too.
+- Their owners have something to say about it, both at once and at the next delivery.
+- By the next evening somebody has mended everything.
+
 ## 1.17.2 (2026-12-29)
 
 - The moose is easier to see: its eyes glint in the headlights from far away, also in fog, and the frost and snow on its coat light up as you come closer.

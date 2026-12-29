@@ -1,5 +1,17 @@
 import { obstacles } from './layout.js';
 
+// What the car can knock down. Each has the bits it falls into, what it stood in the way with, and whose it was.
+export const breakables = [];
+
+export function breakable(kit, { kind, house = null, signs = [] }, build) {
+  const from = obstacles.length;
+  const bits = kit.asPiece(build);
+  const solids = obstacles.slice(from);
+  const piece = { kind, house, bits, solids, signs, isBroken: false };
+  for (const solid of solids) solid.breaks = piece;
+  breakables.push(piece);
+}
+
 export function solidBox(kit, x, z, halfX, halfZ, kind = 'house') {
   const centre = kit.toWorld(x, 0, z);
   const along = kit.directionToWorld(1, 0, 0);

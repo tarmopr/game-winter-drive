@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { WORLD_HALF, houses, deliveries } from './layout.js';
 import { carVolumeGlsl } from './carVolume.js';
+import { clamp } from './util.js';
 
 const GRID_CELL = 8;
 const GRID_SIZE = (WORLD_HALF * 2) / GRID_CELL;
@@ -539,6 +540,7 @@ function renderDepth(renderer, scene, camera, target, viewport) {
 
 const clipToUnit = new THREE.Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1);
 
+// Returns a function that draws the shadow afresh around one point.
 export function bakeMoonShadow(renderer, scene, resolution) {
   const target = makeShadowTarget(resolution, resolution);
   const direction = shared.uMoonDirection.value;
@@ -546,14 +548,28 @@ export function bakeMoonShadow(renderer, scene, resolution) {
   camera.position.copy(direction).multiplyScalar(450);
   camera.lookAt(0, 0, 0);
   camera.updateMatrixWorld();
-  shared.uMoonShadow.value = blankShadow.depthTexture;
-  shared.uBillboardDirection.value.set(direction.x, 0, direction.z, 1);
-  renderDepth(renderer, scene, camera, target);
-  shared.uBillboardDirection.value.set(0, 0, 0, 0);
+  const draw = (viewport) => {
+    shared.uMoonShadow.value = blankShadow.depthTexture;
+    shared.uBillboardDirection.value.set(direction.x, 0, direction.z, 1);
+    renderDepth(renderer, scene, camera, target, viewport);
+    shared.uBillboardDirection.value.set(0, 0, 0, 0);
+    shared.uMoonShadow.value = target.depthTexture;
+  };
+  draw();
   shared.uMoonMatrix.value.multiplyMatrices(clipToUnit, camera.projectionMatrix).multiply(camera.matrixWorldInverse);
-  shared.uMoonShadow.value = target.depthTexture;
+
+  return (point, reach) => {
+    const at = point.clone().applyMatrix4(shared.uMoonMatrix.value).multiplyScalar(resolution);
+    const half = Math.ceil((reach / MOON_REACH / 2) * resolution);
+    const left = clamp(Math.round(at.x) - half, 0, resolution - half * 2);
+    const bottom = clamp(Math.round(at.y) - half, 0, resolution - half * 2);
+    camera.setViewOffset(resolution, resolution, left, resolution - bottom - half * 2, half * 2, half * 2);
+    draw([left, bottom, half * 2, half * 2]);
+    camera.clearViewOffset();
+  };
 }
 
+// Returns a function that draws the shadows of one lamp afresh.
 export function bakeLampShadows(renderer, scene, registry, tileSize) {
   const count = registry.streetLamps.length;
   const columns = Math.ceil(Math.sqrt(count));
@@ -561,15 +577,17 @@ export function bakeLampShadows(renderer, scene, registry, tileSize) {
   const target = makeShadowTarget(columns * tileSize, rows * tileSize);
   const camera = new THREE.PerspectiveCamera(THREE.MathUtils.radToDeg(2 * Math.atan(LAMP_TAN_HALF_FOV)), 1, LAMP_NEAR, LAMP_FAR);
   camera.up.set(0, 0, -1);
-  shared.uLampShadow.value = blankShadow.depthTexture;
-  registry.streetLamps.forEach((lamp, tile) => {
-    camera.position.copy(lamp.position);
-    camera.lookAt(lamp.position.x, lamp.position.y - 1, lamp.position.z);
+  const draw = ({ position, tile }) => {
+    shared.uLampShadow.value = blankShadow.depthTexture;
+    camera.position.copy(position);
+    camera.lookAt(position.x, position.y - 1, position.z);
     camera.updateMatrixWorld();
     renderDepth(renderer, scene, camera, target, [(tile % columns) * tileSize, Math.floor(tile / columns) * tileSize, tileSize, tileSize]);
-  });
+    shared.uLampShadow.value = target.depthTexture;
+  };
+  registry.streetLamps.forEach(draw);
   shared.uLampTiles.value.set(columns, rows);
-  shared.uLampShadow.value = target.depthTexture;
+  return draw;
 }
 
 export class HeadlightShadow {

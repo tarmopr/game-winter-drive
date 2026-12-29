@@ -289,6 +289,12 @@ export class SoundScape {
     this.burst({ filter: 'lowpass', from: 900, to: 90, seconds: 0.3, gain: clamp(strength * 0.22, 0.05, 0.9) });
   }
 
+  splinter(strength, kind) {
+    const isMetal = kind === 'sign';
+    this.burst({ filter: 'bandpass', from: isMetal ? 2400 : 1500, to: isMetal ? 700 : 260, q: isMetal ? 6 : 1.2, seconds: isMetal ? 0.5 : 0.16, gain: 0.5 * strength });
+    for (let i = 0; i < 5; i++) this.burst({ filter: 'bandpass', from: this.random.range(700, 2600), to: this.random.range(300, 700), q: 3, seconds: 0.05, gain: 0.26 * strength * this.random(), delay: 0.03 + i * this.random.range(0.03, 0.09) });
+  }
+
   burst({ filter = 'bandpass', from, to = from, q = 0.7, seconds, attack = 0.002, gain, delay = 0, into = this.master }) {
     if (!this.context) return;
     const { context } = this;
