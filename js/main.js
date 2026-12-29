@@ -53,6 +53,10 @@ import { lightStage } from './choir.js';
 import { ShopVan } from './shopVan.js';
 import { BusStop } from './busStop.js';
 import { Slippers } from './slippers.js';
+import { Purse } from './purse.js';
+import { Tips } from './tips.js';
+import { Treats } from './treats.js';
+import { NightShop } from './nightShop.js';
 import { Hints } from './hints.js';
 import { QuietStops } from './quietStops.js';
 import { Keepsakes } from './keepsakes.js';
@@ -190,6 +194,7 @@ class Application {
     this.game = new Game(this.physics, this.sound, {
       thanksFor: (house) => this.errands.arriveAt(house) ?? this.breakables.complaintOf(house),
       onDelivery: (house) => {
+        this.tips.give(house);
         this.errands.delivered(house);
         this.kratt.delivered();
         this.evenings.delivered(house);
@@ -227,6 +232,9 @@ class Application {
     this.album.admit(this.todo.done);
     this.hints = new Hints(this);
     this.breakables = new Breakables(scene, materials, this);
+    this.purse = new Purse(this);
+    this.tips = new Tips(this);
+    this.treats = new Treats(this);
     this.stories = {
       errands: this.errands,
       kratt: this.kratt,
@@ -243,6 +251,8 @@ class Application {
     this.stories.quietStops = new QuietStops(this);
     this.stories.cassettes = new Cassettes(scene, this);
     this.stories.breakables = this.breakables;
+    this.stories.treats = this.treats;
+    this.stories.nightShop = new NightShop(scene, this);
     this.horn.listeners.push(...Object.values(this.stories).filter((story) => story.hearHorn).map((story) => () => story.hearHorn()));
     this.weather = new Weather(this);
     this.tour = new Tour(this);
@@ -656,6 +666,7 @@ class Application {
       for (const story of Object.values(this.stories)) story.update(dt, this.headlights);
       this.todo.update();
       this.slip.update();
+      this.purse.update();
       this.hints.update(dt);
       this.radio.update(dt);
       this.keepsakes.update(dt, this);

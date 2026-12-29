@@ -70,6 +70,13 @@ const PARCEL_ARRIVES = {
   awake: ['Onu Ülo on ärkvel. Nüüd ta räägib hommikuni.', 'Uncle Ülo is awake. Now he will talk until morning.'],
 };
 
+const REWARDS = {
+  soup: ({ level }) => Math.round(level * 6) * 10,
+  hen: ({ where }) => (where === 'aboard' ? 50 : 10),
+  ladder: ({ knocks }) => Math.max(10, 50 - knocks * 10),
+  parcel: ({ awake }) => (awake ? 20 : 50),
+};
+
 const KINDS = Object.keys(REQUESTS);
 const CARRY = { soup: 'carrySoup', hen: 'carryHen', ladder: 'carryLadder', parcel: 'carryParcel' };
 const HEN_MOVES = { jumping: 'henInFlight', running: 'henRuns', returning: 'henReturns', hopping: 'henInFlight', home: 'henPecks' };
@@ -92,6 +99,7 @@ export class Errands {
   reset() {
     this.waiting = shuffled(KINDS);
     this.pickup = null;
+    this.reward = 0;
     this.finished = 0;
     this.drop();
     this.putHenAway();
@@ -125,10 +133,18 @@ export class Errands {
       ladder: () => byThreshold(LADDER_ARRIVES, state.knocks),
       parcel: () => PARCEL_ARRIVES[state.awake ? 'awake' : 'asleep'],
     }[kind]();
+    this.reward = REWARDS[kind](state);
     this.drop();
     this.finished++;
     if (this.finished === KINDS.length) this.surprises.found.add('errands');
     return line;
+  }
+
+  // In cents, for how the odd cargo came through the journey.
+  collectReward() {
+    const { reward } = this;
+    this.reward = 0;
+    return reward;
   }
 
   delivered(house) {

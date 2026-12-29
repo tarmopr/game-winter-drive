@@ -2,6 +2,12 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.20.0 (2026-12-29)
+
+- Neighbours tip you for deliveries: small change, and whatever else is in the pocket. Careful drivers get more. Whoever drove through the fence gets nothing.
+- Poe-Maire sweeps the shop's step all night. Stop in front of the shop to buy a kohuke, then eat it, share it with Muri or keep it for somebody.
+- Vello's last kohuke costs money now, or goes on the tab.
+
 ## 1.19.0 (2026-12-29)
 
 - The car stereo has three stations now: Raadio Härmaküla, Öökulli raadio for the small hours, and Üle lahe, which comes and goes from across the gulf. Each has its own announcer and new music.

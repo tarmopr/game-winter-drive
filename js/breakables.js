@@ -214,9 +214,15 @@ export class Breakables {
 
   // What the owner has to say about it when the car is back with a delivery.
   complaintOf(house) {
+    return COMPLAINTS[this.upset.get(house)] ?? null;
+  }
+
+  // What was broken there, if anything. It is not brought up again.
+  forgiveAt(id) {
+    const house = [...this.upset.keys()].find((owner) => owner.id === id);
     const kind = this.upset.get(house);
     this.upset.delete(house);
-    return COMPLAINTS[kind] ?? null;
+    return kind ?? null;
   }
 
   mend(piece) {

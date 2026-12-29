@@ -11,7 +11,6 @@ const GREETINGS = {
   kuuse: ['Kohvi? Kell on kolm öösel!', "Coffee? It's three in the morning!"],
   kase: ['Astu sisse, saapad ukse juurde!', 'Come in, boots by the door!'],
   tamme: ['Kes hoovi lumest puhtaks lükkab, saab suppi.', 'Whoever shovels the yard gets soup.'],
-  kauplus: ['Suletud. Hapukoor on niikuinii otsas.', "Closed. We're out of sour cream anyway."],
   saare: ['Kass kirjutas su autonumbri üles.', 'The cat has written down your number plate.'],
   nurme: ['See auto on vanem kui mina!', 'That car is older than I am!'],
   mae: ['Tasa, kanad magavad! … Noh, magasid.', 'Hush, the hens are asleep! … Well, they were.', 'crow'],

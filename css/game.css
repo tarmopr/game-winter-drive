@@ -67,6 +67,9 @@ select { min-height: 32px; margin-left: 6px; padding: 4px 8px 1px; border: 0; bo
 #chart { position: absolute; right: max(22px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); width: 188px; text-align: right; }
 #chart canvas { display: block; width: 100%; height: auto; border-radius: 50%; background: var(--plate); box-shadow: 0 0 0 1.5px var(--plate-edge); }
 #chart p { margin: 8px 6px 0 0; font-size: 15px; text-shadow: 0 1px 10px rgb(4 10 20 / .9); }
+#purse { display: inline-block; margin-left: 4px; color: var(--mist); font-variant-numeric: tabular-nums; transition: color .6s; }
+#purse:empty { display: none; }
+#purse.news { color: var(--lamp); }
 #tools { position: absolute; top: max(20px, env(safe-area-inset-top)); right: max(22px, env(safe-area-inset-right)); display: flex; gap: 8px; }
 .driving #tools { pointer-events: auto; }
 #tools button { min-height: 38px; padding: 4px 14px 1px; border-radius: 7px; background: var(--plate); box-shadow: inset 0 0 0 1px var(--plate-edge); font-size: 14px; }

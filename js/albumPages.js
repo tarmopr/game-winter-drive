@@ -83,6 +83,8 @@ export const PAGES = [
     hello: ['Tere', 'Hello'],
     'shop van': ['Poe-Vello auto', "Vello's shop van"],
     'last kohuke': ['Viimane kohuke', 'The last kohuke'],
+    kohuke: ['Päris oma kohuke', 'A kohuke of your own'],
+    'shared kohuke': ['Pool Murile', 'Half for Muri'],
     errands: { caption: ['Neli kummalist asja', 'Four odd things'], outline: PARCEL },
     'weather report': { caption: ['Ilm on lõppenud', 'The weather has ended'], outline: RADIO },
   } },

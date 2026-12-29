@@ -53,6 +53,8 @@ const ANSWERS = [
     ['Muri on nüüd püsiklient.', 'Muri is a regular now.'],
   ],
 ];
+const KOHUKE_COSTS = 60;
+const ON_THE_TAB = ['Üks on. Maksad siis, kui oled rikas.', 'There is one. Pay me when you are rich.'];
 const KOHUKE = 0;
 const SAUSAGE = 2;
 const DEPARTURE = ['Nii, järgmine peatus! Kes ees, see mees!', 'Right, next stop! First come, first served!'];
@@ -100,8 +102,8 @@ function parkingFor(house) {
 // Poe-Vello's shop on wheels, always parked at the gate where the next parcel is going.
 export class ShopVan {
   constructor(scene, application) {
-    const { physics, game, sound, surprises, passenger, puffs, choice, post, environment } = application;
-    Object.assign(this, { car: physics, game, sound, surprises, passenger, puffs, choice, village: application });
+    const { physics, game, sound, surprises, passenger, puffs, choice, post, environment, purse, treats } = application;
+    Object.assign(this, { car: physics, game, sound, surprises, passenger, puffs, choice, purse, treats, village: application });
     this.model = new VanModel(environment);
     const indoorWool = villageMaterial({ vertexColors: true, roughness: 0.94 }, { wrap: 0.35, ambient: 1.6, isVan: true });
     this.keeper = new Villager(indoorWool, { cloth: [0.075, 0.13, 0.25], trim: [0.05, 0.09, 0.18], hat: 'beanie', hatColor: [0.26, 0.05, 0.035], hatBand: [0.55, 0.50, 0.40], beard: [0.16, 0.085, 0.040], mitten: [0.52, 0.29, 0.20], belly: 0.07, length: 0.05, isSeated: true });
@@ -273,9 +275,13 @@ export class ShopVan {
 
   takeOrder() {
     this.choice.ask(ORDERS, (index) => {
-      this.sayAsKeeper(ANSWERS[this.visit][index], 4.4);
       const isLastKohuke = index === KOHUKE && this.visit === VISITS - 1;
-      if (isLastKohuke) this.surprises.found.add('last kohuke');
+      const isOnTheTab = isLastKohuke && !this.purse.pay(KOHUKE_COSTS);
+      this.sayAsKeeper(isOnTheTab ? ON_THE_TAB : ANSWERS[this.visit][index], 4.4);
+      if (isLastKohuke) {
+        this.surprises.found.add('last kohuke');
+        this.treats.receive();
+      }
       if (index === SAUSAGE || isLastKohuke) this.passenger.perform('joy');
       else this.shrugsUntil = this.clock + 2.6;
       this.finishServing(4.8);

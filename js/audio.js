@@ -496,6 +496,20 @@ export class SoundScape {
     this.burst({ from: 1500, to: 850, q: 3.5, seconds: 0.045, gain: 0.35 });
   }
 
+  coins(cents) {
+    const pieces = Math.min(5, 1 + Math.ceil(cents / 25));
+    for (let i = 0; i < pieces; i++) {
+      const pitch = 3900 + ((i * 1370) % 1500);
+      const delay = i * 0.075 + (i % 2) * 0.03;
+      this.voice([[0, pitch, 1], [0.05, pitch, 0.35], [0.22, pitch, 0.0001]], { type: 'sine', filter: ['highpass', 1500, 0.5], gain: 0.05, delay });
+      this.voice([[0, pitch * 1.52, 1], [0.10, pitch * 1.52, 0.0001]], { type: 'sine', filter: ['highpass', 1500, 0.5], gain: 0.03, delay });
+    }
+  }
+
+  wrapper(delay = 0) {
+    for (let i = 0; i < 4; i++) this.burst({ filter: 'highpass', from: 3200 + i * 500, to: 5200, seconds: 0.05 + i * 0.012, gain: 0.10, delay: delay + i * 0.085 });
+  }
+
   slosh() {
     this.burst({ from: 700, to: 300, q: 1.6, seconds: 0.28, attack: 0.05, gain: 0.35 });
     this.burst({ from: 1500, to: 900, q: 2.5, seconds: 0.12, gain: 0.16, delay: 0.14 });

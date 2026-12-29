@@ -36,6 +36,8 @@ const DEEDS = {
   'santa in the sauna': ['Jõuluvana käis saunas. Habe kuivab nädala.', 'Santa has been to the sauna. The beard needs a week to dry.'],
   'shop van': ['Poe-Vello oli jälle ees. Tee oli jälle taga.', "Vello's shop van was in the way again. So was the road."],
   'last kohuke': ['Viimane kohuke on müüdud. Küla leinab.', 'The last kohuke has been sold. The village is in mourning.'],
+  kohuke: ['Autos söödi kohuke. Muri teatas sellest kõigile.', 'A kohuke was eaten in a car. Muri has told everybody.'],
+  'shared kohuke': ['Kohuke jagati pooleks. Pooled polnud võrdsed.', 'A kohuke was shared in half. The halves were not equal.'],
   mardid: ['Mardid käisid ära. Vilja saab hea aasta.', 'The mummers have been. It will be a good year for grain.'],
   kadrid: ['Kadrid käisid ära. Lammastele tuleb hea aasta.', 'The kadrid have been. It will be a good year for sheep.'],
   näärisokk: ['Näärisokk puksis autot. Seis on üks null.', 'The New Year goat butted a car. The score is one nil.'],
