@@ -214,6 +214,7 @@ class Application {
     this.offerSavedRound();
     this.labelRadio();
     await progress(0.93, 'Almost there');
+    await this.post.compile(scene, this.camera);
     this.advance(1 / 60);
     this.compileHidden([...this.wildlife.herd.map((animal) => animal.root), this.horn.boots[0].mesh, this.sauna.guest.root, this.iceRoad.pike.root, this.errands.hen.root, this.kratt.model.root, this.stories.moose.animal.root, this.stories.lynx.animal.root, this.stories.slippers.parcel, this.stories.santa.person.root, this.stories.santa.sack, this.stories.eksitaja.sign.root, this.stories.eksitaja.wisp, this.stories.shopVan.model.root, this.stories.shopVan.customer.root, ...this.stories.calendar.roots]);
     await progress(1, 'Ready');

@@ -2,6 +2,10 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.13.1 (2026-12-29)
+
+- The first visit, and the first start after an update, loads about a quarter faster.
+
 ## 1.13.0 (2026-12-29)
 
 - The last morning has a proper sunrise: a warm glow low in the forest and peach light on the snowbanks.

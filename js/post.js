@@ -276,6 +276,12 @@ export class PostPipeline {
     this.renderer.render(this.quadScene, this.quadCamera);
   }
 
+  // Starts every shader at once. Left to the first frame, they would be built one after another.
+  async compile(scene, camera) {
+    this.renderer.setRenderTarget(this.sceneTarget);
+    await this.renderer.compileAsync(scene, camera);
+  }
+
   gatherLamps(camera) {
     const ranked = this.lamps.map((lamp) => ({ lamp, distance: lamp.position.distanceTo(camera.position) })).sort((a, b) => a.distance - b.distance);
     const horizon = ranked[GLOW_LAMPS]?.distance ?? 400;
