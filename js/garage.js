@@ -3,18 +3,23 @@ import { recall, remember } from './storage.js';
 
 const STORED_AS = 'garage';
 const TELLS_FOR = 7;
+const ADVISES_FOR = 6;
+const ADVISES_AFTER = 6;
+const MOVING = 2;
 const [FIRST] = CARS;
 
-const stored = () => ({ chosen: FIRST.id, told: [], seen: [], ...recall(STORED_AS) });
+const stored = () => ({ chosen: FIRST.id, told: [], seen: [], advised: [FIRST.id], ...recall(STORED_AS) });
 
 export const chosenCar = () => CARS.find(({ id }) => id === stored().chosen) ?? FIRST;
 
 // Which cars the driver has earned, which one is on the road, and which ones are still news.
 export class Garage {
   constructor(village) {
-    const { car, album, todo, keepsakes, game, sound, passenger } = village;
-    Object.assign(this, { car, deeds: { album, todo, keepsakes }, game, sound, passenger });
+    const { car, physics, album, todo, keepsakes, game, sound, passenger } = village;
+    Object.assign(this, { car, physics, deeds: { album, todo, keepsakes }, game, sound, passenger });
     this.memory = stored();
+    this.drivenFor = 0;
+    car.whenChanged(() => { this.drivenFor = 0; });
     this.showNews();
   }
 
@@ -50,8 +55,17 @@ export class Garage {
     document.getElementById('title-garage').hidden = earned.length < 2;
   }
 
-  update() {
+  // Every car has its own way of going round a bend, and Muri mentions it once.
+  advise({ id, advice }) {
+    if (this.memory.advised.includes(id)) return;
+    this.keepInMind({ advised: [...this.memory.advised, id] });
+    this.game.say(...advice, ADVISES_FOR);
+  }
+
+  update(dt) {
+    if (this.physics.speed > MOVING) this.drivenFor += dt;
     if (this.game.isTalking || this.game.state === 'title') return;
+    if (this.drivenFor > ADVISES_AFTER) this.advise(this.car.car);
     const waiting = this.earned.filter((car) => car !== FIRST && !this.memory.told.includes(car.id));
     if (!waiting.length) return;
     this.keepInMind({ told: [...this.memory.told, ...waiting.map(({ id }) => id)] });

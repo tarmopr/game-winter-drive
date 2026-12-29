@@ -64,16 +64,20 @@ export class Game {
   }
 
   begin() {
-    this.state = 'driving';
     const waiting = this.remaining;
+    this.state = waiting ? 'driving' : 'finished';
+    document.body.classList.toggle('finished', !waiting);
+    if (!waiting) {
+      this.say('Kõik majad on käidud. Tee on sinu.', 'Every house is done. The road is yours.', 6);
+      return;
+    }
     const neighbours = waiting === 1 ? 'one neighbour is' : `${COUNT_WORDS[waiting]} neighbours are`;
     if (this.delivered.size) this.say(...this.evening.goesOn(neighbours), 6);
     else this.say(...this.evening.begins(neighbours), 7);
   }
 
-  restart() {
+  clear() {
     this.delivered.clear();
-    this.arrangeLights();
     this.elapsed = 0;
     this.current = null;
     this.cargo = null;
@@ -81,7 +85,12 @@ export class Game {
     $('end').classList.remove('on');
     $('dest-arrow').style.display = '';
     document.body.classList.remove('finished');
-    this.begin();
+  }
+
+  leave() {
+    this.state = 'title';
+    this.messageUntil = 0;
+    $('say').classList.remove('on');
   }
 
   get target() {

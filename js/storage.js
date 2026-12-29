@@ -26,11 +26,3 @@ export function remember(name, value) {
     return false;
   }
 }
-
-export function forget(name) {
-  try {
-    localStorage.removeItem(PREFIX + name);
-  } catch {
-    return;
-  }
-}

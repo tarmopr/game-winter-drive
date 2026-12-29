@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { lerp } from './util.js';
 import { v3 } from './partMesh.js';
 import { CarShape } from './carShape.js';
+import { Dynamics, REAR_DRIVE } from './carDynamics.js';
 import { chromeBumper, roundLamps, squareLamps, grilleBars, doorHandles, doorMirrors, sideStrip, sillStrip, aerial, commonFittings } from './carFittings.js';
 
 // A square-shouldered saloon that has stood in a barn since the collective farm closed.
@@ -10,7 +11,8 @@ export const MOSSU = {
   name: 'Mossu',
   english: 'The barn find',
   key: { opens: ({ keepsakes }) => keepsakes.rounds > 0, clue: ['Vii üks õhtu lõpuni. Keegi heinaküünist jälgib.', "Finish one whole evening. Somebody in the hay barn is watching."] },
-  temper: { pull: 0.92, topSpeed: 19.5 },
+  dynamics: new Dynamics({ drive: REAR_DRIVE, mass: 940, balance: 0.51, wheelbase: 2.45, pull: 2650, power: 25000, topSpeed: 19.5, steering: 5.2, softness: 1.5, brakes: 0.88 }),
+  advice: ['Mossu on pikk ja pehme. Küsi kurvi varakult.', 'Long and soft. Ask for a bend well in advance.'],
   voice: { pitch: 0.86, brightness: 0.95, loudness: 1.05, horn: [330, 392] },
   about: ['Seisis kakskümmend aastat heinte all. Lõhnab siiani suve järele.', 'Stood under hay for twenty years. It still smells of summer.'],
   paints: [0xb59a68, 0x5f8f86, 0xc4551a],
@@ -70,7 +72,8 @@ export const SAPAKAS = {
   name: 'Sapakas',
   english: 'The hunchback',
   key: { opens: ({ album }) => album.found.has('pastor ride'), clue: ['Ühel kirikuõpetajal on kõrtsi minek ja vana auto.', "A certain pastor needs a lift to the pub, and has an old car he never drives."] },
-  temper: { pull: 0.86, topSpeed: 18 },
+  dynamics: new Dynamics({ drive: REAR_DRIVE, mass: 690, balance: 0.38, wheelbase: 2.08, pull: 2250, power: 18500, topSpeed: 18, swing: 1.25, tyres: { front: 1.08, rear: 1.10 }, steering: 8.5, softness: 1.2, wades: 0.9, brakes: 0.95 }),
+  advice: ['Mootor on taga: pidama saab hästi, aga saba on raske.', 'The engine is in the back: good grip, but a heavy tail.'],
   voice: { pitch: 1.30, brightness: 1.25, loudness: 0.95, horn: [587, 698] },
   about: ['Mootor taga, kohver ees, küte olemas suvel.', 'Engine in the back, boot in the front, heating in summer.'],
   paints: [0x5d9cc4, 0xd8cfae, 0x7da05a],

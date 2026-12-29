@@ -22,6 +22,11 @@ const OUTCRIES = {
     ['Nüüd on küttepuud ka tehtud.', 'Well, that is the firewood done.'],
     ['Naabriga saab nüüd lõpuks otse rääkida.', 'Now I can talk to the neighbour at last.'],
   ],
+  bench: [
+    ['Pink puhkas siin kakskümmend aastat. Nüüd puhkab ta pikali.', 'This bench has been resting here for twenty years. Now it rests lying down.'],
+    ['Istekohti enam ei ole. Seisukohti on.', 'No seats left. Standing room only.'],
+    ['Muri nuusutas lauajuppe. Ühe võttis kaasa.', 'Muri sniffed at the planks. One of them is coming with us.'],
+  ],
 };
 const SIGN_LINES = [
   ['Muri arvates seisis märk vales kohas.', 'Muri says the sign was in the wrong place.'],

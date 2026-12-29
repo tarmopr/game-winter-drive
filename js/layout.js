@@ -5,6 +5,8 @@ export const FIELD_CELL = 0.5;
 export const FIELD_SIZE = (WORLD_HALF * 2) / FIELD_CELL;
 const FIELD_REACH = 15;
 
+// Each reaches as far as the nearest road.
+export const WELLS = [{ x: -32.5, z: 22.5, yaw: -0.5, reach: 17 }, { x: -168.5, z: -32, yaw: 0, reach: 17 }, { x: 84, z: 178, yaw: 1.2, reach: 19 }];
 export const LAKE = { x: 120, z: 44, rx: 54, rz: 43, level: 0.6 };
 export const RINK = { x: 149, z: 50, rx: 14, rz: 8.5, yaw: 0.5 };
 

@@ -644,6 +644,7 @@ function pub(kit, lights, house, addSign) {
   chimney(kit, L * 0.3, eave + rise, 0, { tall: 0.9, smoke: false, tint: 0xcfc8ba, material: 'plaster' });
   woodpile(kit, L / 2 + 0.36, -0.6, 3.4, 1.4, false);
   house.doorstep = kit.toWorld(0, 0, D / 2 + gallery.depth + 1.3);
+  house.gallery = { floor: base, from: D / 2, to: D / 2 + gallery.depth, door: { width: 1.25, height: 2.1 } };
   solidBox(kit, 0, 0, L / 2 + 0.1, D / 2 + 0.1);
 }
 

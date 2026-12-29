@@ -196,8 +196,8 @@ export class PostPipeline {
         gl_FragColor = vec4(sum / 16.0 * uWeight, 1.0);
       }`, { blending: THREE.AdditiveBlending, transparent: true });
 
-    this.finalMaterial = this.makeMaterial({ uScene: { value: null }, uBloom: { value: null }, uTime: shared.uTime, uExposure: { value: 1.18 }, uFade: { value: 1 }, uTexel: { value: new THREE.Vector2() }, uCrisp: { value: 0 } }, /* glsl */ `
-      varying vec2 vUv; uniform sampler2D uScene, uBloom; uniform float uTime, uExposure, uFade, uCrisp; uniform vec2 uTexel;
+    this.finalMaterial = this.makeMaterial({ uScene: { value: null }, uBloom: { value: null }, uTime: shared.uTime, uExposure: { value: 1.18 }, uFade: { value: 1 }, uTexel: { value: new THREE.Vector2() }, uCrisp: { value: 0 }, uTipsy: { value: new THREE.Vector2() } }, /* glsl */ `
+      varying vec2 vUv; uniform sampler2D uScene, uBloom; uniform float uTime, uExposure, uFade, uCrisp; uniform vec2 uTexel, uTipsy;
       vec3 filmic(vec3 v) {
         mat3 toWork = mat3(0.59719, 0.07600, 0.02840, 0.35458, 0.90834, 0.13383, 0.04823, 0.01566, 0.83777);
         mat3 toScreen = mat3(1.60475, -0.10208, -0.00327, -0.53108, 1.10813, -0.07276, -0.07367, -0.00605, 1.07602);
@@ -231,8 +231,17 @@ export class PostPipeline {
         return mix(crisp, sum.rgb, smoothstep(0.0, 0.16, 1.0 - sum.a));
       }
       void main() {
-        vec3 color = resolved(vUv) * uExposure;
-        vec3 bloom = texture2D(uBloom, vUv).rgb * uExposure;
+        float amount = uTipsy.x, phase = uTipsy.y;
+        vec2 uv = vUv;
+        if (amount > 0.0) uv = 0.5 + (vUv - 0.5) * (1.0 - 0.034 * amount) + 0.0075 * amount * vec2(sin(phase * 1.1 + vUv.y * 5.0), cos(phase * 0.8 + vUv.x * 4.0));
+        vec3 color = resolved(uv) * uExposure;
+        vec3 bloom = texture2D(uBloom, uv).rgb * uExposure;
+        // Everything is there twice, and neither of the two holds still.
+        if (amount > 0.0) {
+          vec2 apart = 0.011 * amount * vec2(0.75 + 0.45 * sin(phase * 0.7), 0.35 * sin(phase * 0.9));
+          vec3 twice = 0.5 * uExposure * (texture2D(uScene, uv + apart).rgb + texture2D(uScene, uv - apart).rgb);
+          color = mix(mix(color, twice, 0.72 * amount), bloom, 0.16 * amount);
+        }
         color = mix(color, bloom, 0.085);
         vec2 centred = vUv - 0.5;
         color *= 1.0 - 0.40 * smoothstep(0.12, 0.66, dot(centred, centred) * 1.35);
@@ -283,6 +292,11 @@ export class PostPipeline {
 
   crispen(enlargement) {
     this.finalMaterial.uniforms.uCrisp.value = THREE.MathUtils.clamp((enlargement - 1) * CRISPER_PER_ENLARGEMENT, 0, CRISPEST);
+  }
+
+  // How tipsy whoever is looking is, from 0 to 1.
+  blurSight(amount, phase) {
+    this.finalMaterial.uniforms.uTipsy.value.set(amount, phase);
   }
 
   dispose() {

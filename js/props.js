@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { makeRandom, clamp, valueNoise } from './util.js';
-import { roads, houses, deliveries, groundHeight, roadEdge, nearestRoad, obstacles, isClearOfHouses, lakeDistance, iceRoad, LAKE, RINK, ICE_ROAD_HALF_WIDTH } from './layout.js';
+import { roads, houses, deliveries, groundHeight, roadEdge, nearestRoad, obstacles, isClearOfHouses, lakeDistance, iceRoad, LAKE, RINK, ICE_ROAD_HALF_WIDTH, WELLS } from './layout.js';
 import { solidBox, solidPost, distanceToObstacle, breakable } from './colliders.js';
 import { shared, MAX_GROUPS } from './lighting.js';
 import { addWindow, signTexture, SNOW, color, v3 } from './buildings.js';
@@ -375,16 +375,20 @@ function restPlaceCanvas() {
   return canvas;
 }
 
-function buildRestPlace(kit, addSign, { bench, sign, along, outward }) {
+function buildRestPlace(kit, addSign, { bench: { x, z }, sign, along, outward }) {
   roadSign(kit, addSign, sign.x, sign.z, -along.x, -along.z, restPlaceCanvas(), 0.56, 0.79, 2.2);
-  kit.setFrame(bench.x, groundHeight(bench.x, bench.z), bench.z, Math.atan2(outward.x, outward.z));
+  kit.setFrame(x, groundHeight(x, z), z, Math.atan2(outward.x, outward.z));
+  for (const x of [-0.66, 0.66]) kit.mound(x, 0, 0.42, 0.10);
+  breakable(kit, { kind: 'bench' }, () => bench(kit));
+}
+
+function bench(kit) {
   const plank = color(0x7a5a38);
   for (const z of [-0.13, 0.02, 0.17]) kit.box('paint', 0, 0.47, z, 1.7, 0.045, 0.13, plank, { skipBottom: false });
   for (const y of [0.70, 0.86]) kit.box('paint', 0, y, -0.24, 1.7, 0.12, 0.04, plank, { skipBottom: false });
   for (const x of [-0.66, 0.66]) {
     kit.box('paint', x, 0.18, 0, 0.09, 0.56, 0.36, wood);
     kit.box('paint', x, 0.55, -0.275, 0.07, 0.75, 0.05, wood);
-    kit.mound(x, 0, 0.42, 0.10);
   }
   kit.grid('snow', 18, 6, (u, v) => v3((u - 0.5) * 1.66, 0.49 + 0.13 * Math.sqrt(Math.max(0, Math.min(1, Math.min(u, 1 - u) * 14)) * Math.max(0, 1 - (v * 2 - 1) ** 2)) * (0.9 + 0.2 * valueNoise(u * 9, v * 3)), 0.02 - (v - 0.5) * 0.42), SNOW);
   kit.snowRidge(v3(-0.84, 0.925, -0.24), v3(0.84, 0.925, -0.24), 0.04, 0.05);
@@ -467,19 +471,26 @@ function buildMailbox(kit, house) {
   });
 }
 
-function buildWell(kit, x, z, yaw) {
-  const y = groundHeight(x, z);
-  kit.setFrame(x, y, z, yaw);
-  kit.cylinder('stone', v3(0, -0.2, 0), v3(0, 0.82, 0), 0.72, 0.68, 14, color(0xb4b0a8));
-  kit.cylinder('paint', v3(0, 0.82, 0), v3(0, 0.90, 0), 0.76, 0.76, 14, wood);
-  kit.blob('snow', 0, 0.90, 0, 0.72, 0.18, 0.72, SNOW, 14);
+// The ring and the post. What moves belongs to the story of the wells.
+function buildWell(kit, { x, z, yaw }) {
+  kit.setFrame(x, groundHeight(x, z), z, yaw);
+  const ring = (from, to) => (u, v) => {
+    const turn = u * Math.PI * 2;
+    const [[r0, y0], [r1, y1]] = [from, to];
+    const r = r0 + (r1 - r0) * v;
+    return v3(Math.cos(turn) * r, y0 + (y1 - y0) * v, Math.sin(turn) * r);
+  };
+  kit.cylinder('stone', v3(0, -0.2, 0), v3(0, 0.82, 0), 0.72, 0.68, 18, color(0xb4b0a8), { caps: false });
+  kit.grid('stone', 24, 3, ring([0.56, 0.86], [0.56, -0.2]), color(0x4a4744), { flip: true });
+  kit.cylinder('paint', v3(0, 0.82, 0), v3(0, 0.90, 0), 0.76, 0.76, 24, wood, { caps: false });
+  kit.grid('paint', 24, 1, ring([0.56, 0.90], [0.76, 0.90]), wood);
+  kit.grid('snow', 40, 6, (u, v) => {
+    const turn = u * Math.PI * 2;
+    const across = 0.60 + 0.16 * v;
+    const lumps = 0.055 + 0.030 * Math.sin(turn * 3 + x) + 0.014 * Math.sin(turn * 8 + z);
+    return v3(Math.cos(turn) * across, 0.895 + Math.sin(v * Math.PI) * Math.max(0.012, lumps), Math.sin(turn) * across);
+  }, SNOW);
   for (const s of [-1, 1]) kit.cylinder('pole', v3(-2.5, -0.3, s * 0.13), v3(-2.5, 3.3, s * 0.10), 0.09, 0.07, 7, wood);
-  const pivot = v3(-2.5, 3.1, 0);
-  const tip = pivot.clone().add(v3(2.62, 2.35, 0));
-  const tail = pivot.clone().add(v3(-2.5, -2.24, 0));
-  kit.cylinder('paint', tail, tip, 0.10, 0.045, 7, wood);
-  kit.cylinder('paint', tip, v3(0.12, 1.45, 0), 0.02, 0.02, 5, wood);
-  kit.cylinder('paint', v3(0.12, 1.45, 0), v3(0.12, 1.12, 0), 0.13, 0.11, 9, color(0x6f6250));
   solidPost(kit, 0, 0, 0.8, 'house');
   solidPost(kit, -2.5, 0, 0.22);
   solidPost(kit, -4.8, 0, 0.2);
@@ -811,9 +822,7 @@ export function buildProps(scene, kit, lights, vegetation, addSign, resolution) 
     if (['farm', 'cottage'].includes(house.type)) buildMailbox(kit, house);
   }
 
-  buildWell(kit, -54, 27, 0.6);
-  buildWell(kit, -168.5, -32, 0);
-  buildWell(kit, 84, 178, 1.2);
+  for (const well of WELLS) buildWell(kit, well);
   buildBales(kit, random);
   buildKicksled(kit, -27.6, 11.5, 1.5);
   buildLakeside(scene, kit, lights, resolution);

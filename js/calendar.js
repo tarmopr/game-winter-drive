@@ -71,10 +71,15 @@ export class Calendar {
   }
 
   save() {
-    return Object.fromEntries(this.holidays.map(({ name }, i) => [name, this.festivities[i].save()]));
+    const visits = Object.fromEntries(this.holidays.map(({ name }, i) => [name, this.festivities[i].save()]));
+    return { day: this.picker.value, ...visits };
   }
 
-  restore(saved) {
+  restore({ day, ...saved }) {
+    if (day && day !== this.picker.value) {
+      this.picker.value = day;
+      this.celebrate(day);
+    }
     this.announceAt = Infinity;
     this.holidays.forEach(({ name }, i) => saved[name] && this.festivities[i].restore(saved[name]));
   }

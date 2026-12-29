@@ -29,6 +29,7 @@ const WAS_THE_PLAN = ['Muri: „Nii oligi mõeldud.“', 'Muri: “That was the 
 const SMELLS_BEER = ['Muri: „Urr. Lõhnad õlle järele.“', 'Muri: “Grr. You smell of beer.”'];
 const SOBER_AGAIN = ['Värske õhk tegi oma töö. Rool on jälle sinu.', 'The fresh air has done its work. The wheel is yours again.'];
 const REFUSES_EVERY = 7;
+const SECONDS_PER_BEER = 30;
 const HAS_HAD_ENOUGH = ['Muri: „Sõida ise.“', 'Muri: “Drive yourself.”'];
 
 const offer = document.querySelector('#muri-drives span');
@@ -54,8 +55,12 @@ export class Chauffeur {
     this.movie = new RoadMovie(application, this);
     this.isDriving = false;
     this.clock = 0;
-    this.soberAt = 0;
+    this.soberAt = this.soberingUpTakes = 0;
     this.refusedAt = -Infinity;
+  }
+
+  get secondsToSober() {
+    return Math.max(0, this.soberAt - this.clock);
   }
 
   get isInCharge() {
@@ -81,9 +86,10 @@ export class Chauffeur {
   }
 
   // After a beer nobody else gets near the wheel for a while.
-  takeHome(seconds) {
+  takeHome(beers) {
     this.takeWheel();
-    this.soberAt = this.clock + seconds;
+    this.soberingUpTakes = beers * SECONDS_PER_BEER;
+    this.soberAt = this.clock + this.soberingUpTakes;
   }
 
   refuse() {

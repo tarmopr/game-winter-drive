@@ -2,7 +2,6 @@ import * as THREE from 'three';
 import { Company } from './company.js';
 import { DrinkGlass } from './beer.js';
 import { PUB_PEOPLE } from './pubPeople.js';
-import { smoothstep } from './util.js';
 
 const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const HOME = { x: 0.95, z: -2.50 };
@@ -12,8 +11,6 @@ const BESIDE_TAP = 0.16;
 const BEHIND_TAP = 0.45;
 const SIPS_EVERY = [9, 24];
 const FILLS_IN = 2.7;
-const DRINKS_FROM = v3(0, -0.105, -0.27);
-const YOUR_TILT = 1.05;
 
 const CROSSED = [{ forward: 0.50, out: 0.17, bend: 1.62, inward: 1.32 }, { forward: 0.60, out: 0.15, bend: 1.80, inward: 1.38 }];
 const IN_LAP = [{ forward: 0.42, out: 0.06, bend: 1.05, inward: 0.55 }, { forward: 0.42, out: 0.06, bend: 1.05, inward: 0.55 }];
@@ -164,30 +161,6 @@ export class PubCompany extends Company {
 
   drink(share, onSwallow = () => {}) {
     if (!this.yours || this.yours.level < 0.02 || this.yourTask) return;
-    this.yourTask = this.lift(this.yours, share, onSwallow);
-  }
-
-  // Your own glass comes up to the camera, and goes back a little lighter.
-  *lift(glass, share, onSwallow) {
-    const { camera } = this.room.village;
-    const stands = this.yourPlace;
-    const before = glass.level;
-    const move = (k, tilt) => {
-      const near = this.room.root.worldToLocal(camera.localToWorld(DRINKS_FROM.clone()));
-      glass.root.position.lerpVectors(stands, near, k);
-      glass.root.quaternion.identity().slerp(camera.quaternion, k);
-      glass.root.rotateX(tilt);
-    };
-    for (let t = 0; t < 1; t += (yield) / 0.9) move(smoothstep(0, 1, t), 0);
-    onSwallow();
-    for (let t = 0; t < 1; t += (yield) / 1.5) {
-      const tilt = Math.sin(Math.min(1, t) * Math.PI);
-      move(1, YOUR_TILT * Math.sqrt(tilt) * 0.75);
-      glass.level = before - share * smoothstep(0.2, 0.8, t);
-    }
-    glass.level = Math.max(0, before - share);
-    for (let t = 1; t > 0; t -= (yield) / 0.8) move(smoothstep(0, 1, t), 0);
-    glass.root.position.copy(stands);
-    glass.root.quaternion.identity();
+    this.yourTask = this.drinkYours(this.yours, { share, onSwallow, from: this.yourPlace });
   }
 }

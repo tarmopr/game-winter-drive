@@ -94,6 +94,40 @@ export const WHISK_LINES = {
   ],
 };
 
+// What a tankard from the pub does to the company, and what everybody makes of it.
+export const TANKARD = {
+  noticed: { by: 'kaja', says: ['Oot, mis sul seal on? Urmo õllekapp? Saunas käib kapp ringi!', "Wait, what have you got there? Urmo's tankard? In the sauna a tankard goes round!"] },
+  sips: {
+    ants: ['Ants: „Aah. Mul on kodus kolm sauna, aga mitte ühtegi kappi.“', 'Ants: “Aah. I have three saunas at home, but not one tankard.”'],
+    pekka: ['Pekka: „Meil Soomes joome vaikides.“', 'Pekka: “In Finland we drink in silence.”'],
+    kaja: ['Kaja: „Ongi otsas. Vanadele ei jäänud tilkagi.“', 'Kaja: “All gone. Not a drop left for the old ones.”'],
+  },
+  oddFeeling: {
+    ants: ['Kuulge, mul hakkas kõrvus kaagutama.', 'I say, there is a clucking in my ears.'],
+    pekka: ['Kas siin läks kitsaks või läksin mina väikseks?', 'Is it getting crowded in here, or am I getting smaller?'],
+    kaja: ['Miks mul on tunne, et peaksin õrrele minema?', 'Why do I feel I ought to go to roost?'],
+  },
+  asHens: {
+    ants: ['Kok-kok-kolm! Mul on kodus kolm kok… kanakuuti!', 'Cluck-cluck-three! At home I have three cluck… henhouses!'],
+    pekka: ['Meil Soomes on kok… munad suuremad.', 'In Finland the cluck… eggs are bigger.'],
+    kaja: ['Kok-kok-kooo! Kes mu kulbi võttis?', 'Cluck-cluck-cluuuck! Who took my ladle?'],
+  },
+  atWindow: ['Keegi vaatab aknast sisse. Sarved peas ja suu kõrvuni.', 'Somebody is looking in at the window. Horns on his head, and a grin from ear to ear.'],
+  cockCrow: ['Kuskil kireb kukk. Aknast kaob nägu.', 'Somewhere a cock crows. The face is gone from the window.'],
+  wondering: ['Mida põrgut? Kas laval istusid just kanad? Kas Vanapagan ise käib siin leili võtmas?', 'What the hell? Were those hens on the bench just now? Does Vanapagan himself come here for the steam?'],
+  afterwards: {
+    kaja: ['Mis sa vahid, nagu oleksid kana näinud?', 'Why are you staring as if you had seen a hen?'],
+    ants: ['Miks mul suled suus on?', 'Why are there feathers in my mouth?'],
+    pekka: ['Kelle muna see on?', 'Whose egg is this?'],
+  },
+  explanation: [
+    { by: 'kaja', says: ['Vanaema ütles: esimene lonks kerisele, viimane leil vanadele. Muidu teeb Vanapagan nalja.', 'Grandmother used to say: the first sip for the stones, the last steam for the old ones. Or Vanapagan will have his little joke.'] },
+  ],
+  firstSip: ['Kaja kallab esimese lonksu kerisele. Lõhnab nagu värske leib.', 'Kaja pours the first sip on the stones. It smells of fresh bread.'],
+  thanks: ['Akna taga kergitab keegi kaabut. Sarved paistavad. Aknalaual on münt.', 'Outside the window somebody lifts his hat. There are horns under it. On the sill there is a coin.'],
+  inTheSnow: ['Lumes on jäljed: üks saabas, üks kabi, üks saabas, üks kabi.', 'There are tracks in the snow: one boot, one hoof, one boot, one hoof.'],
+};
+
 export const GOODBYE = { by: 'kaja', says: ['Lumme ja tagasi! Tagasi tulla ei pea.', 'Into the snow and back! Coming back is optional.'] };
 export const IN_THE_SNOW = [
   ['Hüppasid hange. Muri keeras pea ära. Viisakas koer.', 'You jumped into a snowdrift. Muri looked the other way. A polite dog.'],

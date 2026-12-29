@@ -9,6 +9,7 @@ export const WHEEL_RADIUS = 0.292;
 export const ARCH_RADIUS = 0.352;
 export const ARCH_Y = 0.30;
 export const SILL = 0.215;
+export const ORDINARY_STANCE = { lift: 0, wheels: 1 };
 const BESIDE_ARCH = 1e-4;
 const STEEP = 0.4;
 
@@ -19,7 +20,7 @@ const soften = (a, b, k) => {
   return lerp(b, a, h) - k * h * (1 - h);
 };
 
-// The sheet metal of one car. Every car stands on the same wheels, so only what lies above them differs.
+// The sheet metal of one car. The axles are where they are for every car; a stance can only make it stand taller on them.
 export class CarShape {
   constructor({ nose, tail, plan, sides, deck, cabin, panes, paneHeights, windscreen, rearScreen, doors, lids }) {
     Object.assign(this, { nose, tail, plan, sides, deck, cabin, panes, paneHeights, windscreen, rearScreen, doors, lids });

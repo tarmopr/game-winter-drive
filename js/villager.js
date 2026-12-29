@@ -70,7 +70,7 @@ function trimWithFur(figure, shape, fur, length) {
   return figure.add(new THREE.TorusGeometry(0.036, 0.008, 6, 4).rotateZ(Math.PI / 4).translate(0, waist, buckle.z + 0.036), [0.70, 0.48, 0.12]);
 }
 
-const HATS = {
+export const HATS = {
   none: (figure) => figure,
   beanie: (figure, { hat, hatBand }) => {
     const ribs = (p) => Math.cos(Math.atan2(p.x, p.z) * 24) * 0.0025;

@@ -135,12 +135,16 @@ export class Evenings {
     this.picker = $('evening');
     this.picker.append(...EVENINGS.map(({ name, label }) => new Option(label, name)));
     this.picker.addEventListener('change', () => this.start(this.named(this.picker.value)));
-    this.picker.parentElement.hidden = !keepsakes.rounds;
+    if (keepsakes.rounds) this.offerChoice();
     this.start(this.next);
   }
 
   get next() {
     return EVENINGS[this.keepsakes.rounds % EVENINGS.length];
+  }
+
+  get following() {
+    return EVENINGS[(EVENINGS.indexOf(this.evening) + 1) % EVENINGS.length];
   }
 
   named(name) {
@@ -149,6 +153,10 @@ export class Evenings {
 
   get carriesPeople() {
     return this.evening.name === 'singers';
+  }
+
+  offerChoice() {
+    this.picker.parentElement.hidden = false;
   }
 
   start(evening) {
@@ -164,7 +172,7 @@ export class Evenings {
     const { delivered } = this.game;
     this.roofLoad.stack(this.evening.cargo);
     this.choir.leave();
-    if (this.carriesPeople) for (const id of delivered) this.choir.board(id);
+    if (this.carriesPeople && this.game.remaining) for (const id of delivered) this.choir.board(id);
     const isCold = ({ id }) => this.evening.name === 'firewood' && !delivered.has(id);
     for (const house of houses) this.chimneySmoke.burn(house.lightGroup, !(this.evening.stops.includes(house) && isCold(house)), true);
   }

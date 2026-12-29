@@ -12,9 +12,7 @@ const CARROT = [0.62, 0.17, 0.02];
 const STEEL = [0.34, 0.35, 0.37];
 const WICKER = [0.30, 0.18, 0.08];
 const STRAW = [0.56, 0.42, 0.16];
-const FEATHERS = [0.23, 0.075, 0.022];
-const HACKLES = [0.31, 0.135, 0.04];
-const DARK_FEATHERS = [0.055, 0.035, 0.030];
+const BROWN_HEN = { feathers: [0.23, 0.075, 0.022], hackles: [0.31, 0.135, 0.04], tail: [0.055, 0.035, 0.030] };
 const COMB = [0.62, 0.025, 0.020];
 const BEAK = [0.62, 0.36, 0.06];
 const BLACK = [0.008, 0.007, 0.007];
@@ -33,12 +31,12 @@ const SETTLES = 0.004;
 
 const placed = (x, y, z, rx = 0, ry = 0, rz = 0) => new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx, ry, rz)).setPosition(x, y, z);
 
-export function henFigure() {
+export function henFigure({ feathers, hackles, tail } = BROWN_HEN) {
   const body = blend(0.07, ellipsoid(0, 0.20, 0.0, 0.095, 0.092, 0.135), taperedCapsule(v3(0, 0.23, 0.07), v3(0, 0.355, 0.125), 0.066, 0.034), taperedCapsule(v3(0, 0.235, -0.09), v3(0, 0.355, -0.185), 0.062, 0.030));
   const plumage = (p) => valueNoise(p.x * 70 + 40, p.y * 60 + p.z * 45 + 40);
   const figure = new Figure()
-    .sculpt(v3(0, 0.215, 0), (p) => body(p) - plumage(p) * 0.007, (p) => mix3(mix3(FEATHERS, DARK_FEATHERS, step01(-0.11, -0.17, p.z)), HACKLES, step01(0.29, 0.33, p.y) * step01(0.06, 0.10, p.z) + 0.25 * plumage(p)), { across: 46, down: 40, reach: 0.4 })
-    .sculpt(v3(0, 0.375, 0.135), ellipsoid(0, 0.375, 0.135, 0.032, 0.033, 0.038), HACKLES, { across: 20, down: 16 })
+    .sculpt(v3(0, 0.215, 0), (p) => body(p) - plumage(p) * 0.007, (p) => mix3(mix3(feathers, tail, step01(-0.11, -0.17, p.z)), hackles, step01(0.29, 0.33, p.y) * step01(0.06, 0.10, p.z) + 0.25 * plumage(p)), { across: 46, down: 40, reach: 0.4 })
+    .sculpt(v3(0, 0.375, 0.135), ellipsoid(0, 0.375, 0.135, 0.032, 0.033, 0.038), hackles, { across: 20, down: 16 })
     .add(new THREE.ConeGeometry(0.013, 0.045, 8), BEAK, placed(0, 0.370, 0.188, Math.PI / 2 + 0.15));
   for (let i = 0; i < 3; i++) figure.sculpt(v3(0, 0.415 - i * 0.004, 0.155 - i * 0.022), ellipsoid(0, 0.415 - i * 0.004, 0.155 - i * 0.022, 0.006, 0.020, 0.012), COMB, { across: 10, down: 8 });
   figure.sculpt(v3(0, 0.340, 0.165), ellipsoid(0, 0.340, 0.165, 0.009, 0.020, 0.010), COMB, { across: 10, down: 8 });
@@ -46,23 +44,24 @@ export function henFigure() {
   return figure;
 }
 
-export const wingFigure = () => new Figure().sculpt(v3(0, -0.01, -0.03), ellipsoid(0, -0.01, -0.03, 0.016, 0.058, 0.100), (p) => mix3(FEATHERS, DARK_FEATHERS, step01(-0.05, -0.12, p.z)), { across: 20, down: 16 });
+export const wingFigure = ({ feathers, tail } = BROWN_HEN) => new Figure().sculpt(v3(0, -0.01, -0.03), ellipsoid(0, -0.01, -0.03, 0.016, 0.058, 0.100), (p) => mix3(feathers, tail, step01(-0.05, -0.12, p.z)), { across: 20, down: 16 });
 
 function eggFigure() {
   return new Figure().sculpt(v3(0, 0.03, 0), ellipsoid(0, 0.03, 0, 0.026, 0.026, 0.034), [0.74, 0.62, 0.48], { across: 18, down: 14 });
 }
 
+const outdoorPlumage = () => villageMaterial({ vertexColors: true, roughness: 0.9 }, { wrap: 0.3, ambient: 1.25 });
+
 // A hen that can run about on her own.
 export class Hen {
-  constructor(scene) {
-    const plumage = villageMaterial({ vertexColors: true, roughness: 0.9 }, { wrap: 0.3, ambient: 1.25 });
+  constructor(scene, { plumage = outdoorPlumage(), breed = BROWN_HEN } = {}) {
     this.root = new THREE.Group();
     this.body = new THREE.Group();
-    this.body.add(henFigure().build(plumage));
+    this.body.add(henFigure(breed).build(plumage));
     this.wings = [-1, 1].map((side) => {
       const pivot = new THREE.Group();
       pivot.position.set(side * 0.088, 0.235, 0.02);
-      pivot.add(wingFigure().build(plumage));
+      pivot.add(wingFigure(breed).build(plumage));
       this.body.add(pivot);
       return { side, pivot };
     });

@@ -58,6 +58,8 @@
 
 <div id="say" role="status"><p id="say-et" lang="et"></p><p id="say-en"></p></div>
 
+<div id="tipsy" role="timer"><b id="tipsy-et" lang="et"></b><span id="tipsy-en"></span></div>
+
 <div id="radio-caption" role="status"><b id="radio-et" lang="et"></b><span id="radio-en"></span></div>
 
 <div id="choice" role="group" aria-label="Your answer"></div>
@@ -78,6 +80,7 @@
   <div id="garage-card" role="status">
     <h2><b id="garage-name" lang="et"></b> <small id="garage-english"></small></h2>
     <p><span id="garage-et" lang="et"></span> <span id="garage-en"></span></p>
+    <div id="garage-specs"><span id="garage-drive-et" lang="et"></span> <span id="garage-drive-en"></span></div>
     <div id="garage-places" aria-hidden="true"></div>
   </div>
   <button id="garage-next" type="button" aria-label="Next car"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5 16.5 12 9 19.5" stroke-width="2.6"/></svg></button>
@@ -100,7 +103,7 @@
     <button id="fresh" type="button" hidden>New round</button>
     <button id="title-garage" type="button" hidden>Garage</button>
     <button id="install" type="button" hidden>Install</button>
-    <button id="update" type="button" hidden>Get the new version</button>
+    <button id="update" class="update" type="button" hidden>Get the new version</button>
   </div>
   <p id="install-how" hidden>Tap Share, then “Add to Home Screen”. The game then opens full screen and works offline.</p>
   <dl>
@@ -115,9 +118,9 @@
     <div><dt>Photo</dt><dd>F</dd></div>
     <div><dt>Next station</dt><dd>T</dd></div>
     <div><dt>Let Muri drive</dt><dd>G</dd></div>
-    <div><dt>Pause</dt><dd>P</dd></div>
+    <div><dt>Pause</dt><dd>P or Esc</dd></div>
   </dl>
-  <div class="options">
+  <div id="title-options" class="options">
     <div id="phone-options" class="options">
       <label>Steering <select id="steering"><option value="buttons">Buttons</option><option value="slide">Slide bar</option><option value="tilt">Tilt phone</option></select></label>
       <label>Pedals <select id="pedals"><option value="right">Right thumb</option><option value="left">Left thumb</option></select></label>
@@ -126,7 +129,7 @@
     <label hidden>Evening <select id="evening"></select></label>
     <label>Calendar <select id="calendar"><option value="today">Today</option><option value="mardipaev">10 November</option><option value="kadripaev">25 November</option><option value="naarid">New Year</option><option value="vastlapaev">Shrovetide</option><option value="flag-day">24 February</option></select></label>
   </div>
-  <footer class="credit"><span>Made in Estonia with Joy by tarmopr</span> <span class="version"></span></footer>
+  <footer class="credit"><span>Made in Estonia with Joy by tarmopr</span> <button class="version" type="button" title="See what’s new"></button></footer>
 </main>
 
 <div id="end" role="dialog" aria-labelledby="end-title">
@@ -144,7 +147,10 @@
   <div id="halt-menu">
     <h2 id="halt-title">Paus</h2>
     <p>The village holds its breath.</p>
-    <button id="resume" type="button">Keep driving</button>
+    <div class="actions">
+      <button id="resume" type="button">Keep driving</button>
+      <button id="new-evening" type="button">New evening</button>
+    </div>
     <div id="halt-extras">
       <button id="take-photo" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h3.2l1.5-2.4h6.6l1.5 2.4H20v10H4z"/><circle cx="12" cy="13.2" r="3.2"/></svg><span>Photo</span></button>
       <button id="radio" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="9" width="17" height="10.5" rx="2"/><path d="M6.5 9 16 4.5"/><circle cx="8.6" cy="14.2" r="2.4"/><path d="M14 12.6h4M14 15.8h4"/></svg><span>Radio off</span></button>
@@ -153,7 +159,7 @@
       <button id="garage-door" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20V9.5L12 4.5l8.5 5V20"/><path d="M7 20v-7.5h10V20M7 15h10M7 17.5h10"/></svg><span>Garage</span></button>
     </div>
     <div id="halt-options"></div>
-    <footer class="credit"><span>Made in Estonia with Joy by tarmopr</span> <span class="version"></span></footer>
+    <footer class="credit"><span>Made in Estonia with Joy by tarmopr</span> <button class="version" type="button" title="See what’s new"></button> <button class="update" type="button" hidden>Get the new version</button></footer>
   </div>
   <section id="todo" aria-labelledby="todo-title">
     <h3 id="todo-title"><span lang="et">Muri nimekiri</span> <small id="todo-count"></small></h3>
@@ -174,6 +180,13 @@
     <div id="stereo-stations"></div>
     <h3>Cassettes</h3>
     <div id="stereo-tapes"></div>
+  </div>
+</div>
+
+<div id="changelog" role="dialog" aria-labelledby="changelog-title">
+  <div>
+    <header><h2 id="changelog-title"><span lang="et">Mis uut?</span> <small>What’s new</small></h2><button id="close-changelog" type="button">Close</button></header>
+    <div id="changelog-pages" tabindex="0"></div>
   </div>
 </div>
 

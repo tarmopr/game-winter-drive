@@ -1,7 +1,7 @@
 import { houses, sauna } from './layout.js';
 import { SaunaRoom } from './saunaRoom.js';
 import { Venue } from './venue.js';
-import { DOOR_LINES, WOOD_FROM_BARN, WELCOMES, CHATS, AFTER_STEAM, GIVE_UP, LAST_ON_BENCH, WHISK_LINES, GOODBYE, IN_THE_SNOW } from './saunaTalk.js';
+import { DOOR_LINES, WOOD_FROM_BARN, WELCOMES, CHATS, AFTER_STEAM, GIVE_UP, LAST_ON_BENCH, WHISK_LINES, GOODBYE, IN_THE_SNOW, TANKARD } from './saunaTalk.js';
 
 const NAME = ['Rannasaun', 'The beach sauna'];
 const INTO_THE_SNOW = ['Lumme!', 'Into the snow!'];
@@ -15,13 +15,16 @@ const ENDURES_FOR = 2.2;
 const OUT_OF_THE_DOOR = 2.6;
 const STEAMS_FOR = 14;
 const EVERY_PUFF = 0.09;
+const HENS_ALONE_FOR = 1.6;
+const PEEPS_FOR = 4.2;
+const COIN = 50;
 
 const barn = houses.find(({ type }) => type === 'barn');
 
 // An evening on the bench of the beach sauna. Whoever brings firewood once is welcome from then on.
 export class SaunaVisit extends Venue {
   constructor(village) {
-    super(village, { house: sauna, entrance: sauna.doorway.middle, name: NAME, storedAs: 'sauna', memory: { isWelcome: false, visits: 0, chats: 0, whiskings: 0 }, atDoor: AT_DOOR, viewOf: VIEW_OF });
+    super(village, { house: sauna, entrance: sauna.doorway.middle, name: NAME, storedAs: 'sauna', memory: { isWelcome: false, visits: 0, chats: 0, whiskings: 0, spells: 0 }, atDoor: AT_DOOR, viewOf: VIEW_OF });
     this.reset();
   }
 
@@ -32,6 +35,8 @@ export class SaunaVisit extends Venue {
     this.atStackFor = 0;
     this.steamsFor = 0;
     this.puffAt = 0;
+    this.beers = 0;
+    this.peeping = null;
   }
 
   save() {
@@ -93,14 +98,19 @@ export class SaunaVisit extends Venue {
   arrive(room) {
     this.company = room.company;
     for (const id of Object.keys(this.company.guests)) this.company.setAbsent(id, false);
+    this.company.tidyUp();
+    this.room.showPeeper(0);
     this.degrees = DEGREES.atRest;
     this.throws = 0;
+    this.beers = 0;
+    this.hadHens = false;
     const { visits } = this.memory;
     this.keepInMind({ visits: visits + 1 });
     this.sound.creak();
     this.after(LOOKS_AROUND, () => {
       this.surprises.found.add('sauna bench');
-      this.tell(visits ? WELCOMES.again[(visits - 1) % WELCOMES.again.length] : WELCOMES.first, () => this.onBench());
+      const welcome = visits ? WELCOMES.again[(visits - 1) % WELCOMES.again.length] : WELCOMES.first;
+      this.tell(this.purse.hasTankard ? [...welcome, TANKARD.noticed] : welcome, () => this.onBench());
     });
   }
 
@@ -110,7 +120,7 @@ export class SaunaVisit extends Venue {
     this.ask([
       { text: ['Leili!', 'More steam'], does: () => this.throwWater() },
       { text: ['Vihta!', 'The birch whisk'], does: () => this.whisk() },
-      { text: ['Räägi midagi', 'Say something'], does: () => this.chat() },
+      this.purse.hasTankard ? { text: ['Kapp ringi!', 'Pass the tankard round'], does: () => this.offerRound() } : { text: ['Räägi midagi', 'Say something'], does: () => this.chat() },
       { text: INTO_THE_SNOW, does: () => this.tell([GOODBYE], () => this.runOut()) },
     ]);
   }
@@ -174,6 +184,99 @@ export class SaunaVisit extends Venue {
     this.tell(told[chats % told.length], () => this.onBench());
   }
 
+  // Whoever has seen the hens once knows whom the first sip is for.
+  offerRound() {
+    if (!this.memory.spells) {
+      this.passRound(() => this.oddFeeling());
+      return;
+    }
+    this.ask([
+      { text: ['Esimene lonks kerisele', 'The first sip for the stones'], does: () => this.honourOldOnes() },
+      { text: ['Kohe ringi', 'Straight round'], does: () => this.passRound(() => this.oddFeeling()) },
+    ]);
+  }
+
+  passRound(then) {
+    this.purse.takeTankard();
+    this.village.indoors.lookAt('company');
+    this.company.passRound({
+      onSip: (id) => {
+        this.sound.swallow();
+        if (id === 'you') this.beers = 1;
+        else this.game.say(...TANKARD.sips[id], 4);
+      },
+      onDone: () => this.after(1.2, then),
+    });
+  }
+
+  oddFeeling() {
+    const drinkers = this.company.present;
+    this.tell(drinkers.map((by) => ({ by, says: TANKARD.oddFeeling[by] })), () => {
+      this.village.indoors.lookAt('hens');
+      this.after(0.7, () => this.company.change(drinkers, true, () => this.after(HENS_ALONE_FOR, () => this.asHens(drinkers))));
+    });
+  }
+
+  asHens(drinkers) {
+    this.hadHens = true;
+    this.surprises.found.add('sauna hens');
+    const lines = drinkers.map((by) => ({ by, says: TANKARD.asHens[by], does: () => this.cackle(by) }));
+    this.tell(lines, () => this.somebodyPeeps(TANKARD.atWindow, () => this.cockCrows(drinkers)));
+  }
+
+  cackle(by) {
+    this.village.indoors.lookAt('hens');
+    this.company.hens.flap(by);
+  }
+
+  somebodyPeeps(line, then) {
+    this.village.indoors.lookAt('window');
+    this.peeping = { since: this.game.clock };
+    this.game.say(...line, PEEPS_FOR + 1);
+    this.after(PEEPS_FOR + 1, () => {
+      this.peeping.until = this.game.clock;
+      then();
+    });
+  }
+
+  // No spell outlasts the first cock-crow.
+  cockCrows(drinkers) {
+    this.sound.crow();
+    this.game.say(...TANKARD.cockCrow, 4);
+    this.after(2, () => {
+      this.village.indoors.lookAt('hens');
+      this.after(1.2, () => this.company.change(drinkers, false, () => this.wonder(drinkers)));
+    });
+  }
+
+  wonder(drinkers) {
+    this.keepInMind({ spells: this.memory.spells + 1 });
+    if (drinkers.includes('pekka')) this.company.hens.layEgg('ants');
+    this.village.indoors.lookAt('bench');
+    this.game.say(...TANKARD.wondering, 6.5);
+    this.after(6.5, () => {
+      const remarks = ['kaja', 'ants', 'pekka'].filter((by) => drinkers.includes(by)).map((by) => ({ by, says: TANKARD.afterwards[by] }));
+      this.tell([...remarks, ...TANKARD.explanation], () => this.onBench());
+    });
+  }
+
+  honourOldOnes() {
+    this.village.indoors.lookAt('stove');
+    this.game.say(...TANKARD.firstSip, 5);
+    this.company.throwWater(() => this.after(1.5, () => this.passRound(() => this.somebodyPeeps(TANKARD.thanks, () => {
+      this.purse.earn(COIN, 'from Vanapagan');
+      this.onBench();
+    }))));
+  }
+
+  showPeeper() {
+    if (!this.peeping) return;
+    const { since, until = Infinity } = this.peeping;
+    const share = Math.min(1, (this.game.clock - since) / 1.4) * Math.max(0, 1 - Math.max(0, this.game.clock - until) / 0.35);
+    this.room.showPeeper(share);
+    if (share === 0 && this.game.clock > until) this.peeping = null;
+  }
+
   runOut() {
     this.village.indoors.leave(INTO_THE_SNOW);
   }
@@ -184,7 +287,10 @@ export class SaunaVisit extends Venue {
     this.sound.plunge();
     this.sound.yell(0.35);
     this.steamsFor = STEAMS_FOR;
-    this.game.say(...IN_THE_SNOW[(this.memory.visits - 1) % IN_THE_SNOW.length], 6);
+    this.peeping = null;
+    if (this.beers) this.village.chauffeur.takeHome(this.beers);
+    this.beers = 0;
+    this.game.say(...(this.hadHens ? TANKARD.inTheSnow : IN_THE_SNOW[(this.memory.visits - 1) % IN_THE_SNOW.length]), 6);
   }
 
   // The driver is still hot, and the car shows it.
@@ -203,5 +309,6 @@ export class SaunaVisit extends Venue {
     super.updateIndoors();
     this.degrees = Math.max(DEGREES.atRest, this.degrees - DEGREES.coolsBy * dt);
     this.room.showDegrees(this.degrees);
+    this.showPeeper();
   }
 }

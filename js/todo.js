@@ -70,7 +70,7 @@ export class TodoList {
   button(extra) {
     const button = Object.assign(document.createElement('button'), { type: 'button' });
     button.addEventListener('click', () => {
-      if (extra.name === 'paint') this.paints[this.car.car.id] = this.paintOf(this.car.car) + 1;
+      if (extra.name === 'paint') this.paints[this.car.car.id] = this.colourOf(this.car.car) + 1;
       else this.worn[extra.name] = !this.worn[extra.name];
       this.dress();
     });
@@ -82,6 +82,15 @@ export class TodoList {
     return this.isUnlocked(EXTRAS.find(({ name }) => name === 'paint')) ? this.paints[id] ?? 0 : 0;
   }
 
+  // Counts round and round, so 0 is always the colour the car came in.
+  colourOf(car) {
+    return this.paintOf(car) % car.paints.length;
+  }
+
+  isOn({ name }) {
+    return name === 'paint' ? this.colourOf(this.car.car) > 0 : Boolean(this.worn[name]);
+  }
+
   isUnlocked({ after }) {
     return this.done.size >= after;
   }
@@ -89,7 +98,7 @@ export class TodoList {
   dress() {
     const allowed = Object.fromEntries(EXTRAS.filter((extra) => this.isUnlocked(extra)).map(({ name }) => [name, this.worn[name]]));
     this.extras.wear(allowed);
-    this.extras.repaint(this.paintOf(this.car.car));
+    this.extras.repaint(this.colourOf(this.car.car));
     remember('extras', this.worn);
     remember('paints', this.paints);
     for (const [find, entry] of this.entries) {
@@ -101,7 +110,7 @@ export class TodoList {
       const unlocked = this.isUnlocked(extra);
       button.disabled = !unlocked;
       button.textContent = unlocked ? extra.label : `After ${extra.after}`;
-      button.setAttribute('aria-pressed', unlocked && extra.name !== 'paint' && Boolean(this.worn[extra.name]));
+      button.setAttribute('aria-pressed', unlocked && this.isOn(extra));
     }
     $('todo-count').textContent = `${this.done.size} of ${TASKS.length}`;
   }

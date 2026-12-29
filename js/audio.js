@@ -286,8 +286,8 @@ export class SoundScape {
     this.voice([[0, 330, 0.1], [0.45, 560, 0.8], [1.3, 610, 1], [2.0, 520, 0.7], [2.5, 400, 0.0001]], { filter: ['bandpass', 760, 1.6], gain: 0.42, vibrato: 7, wet: true });
   }
 
-  horn({ delay = 0, strength = 1, far = false } = {}) {
-    for (const pitch of this.carVoice.horn) this.voice([[0, pitch, 1], [0.26, pitch, 1], [0.31, pitch * 0.98, 0.0001]], { type: 'square', filter: ['lowpass', far ? 700 : 1700, 1.2], gain: 0.10 * strength, wet: far, delay });
+  horn({ delay = 0, strength = 1, far = false, lower = 1 } = {}) {
+    for (const pitch of this.carVoice.horn.map((note) => note / lower)) this.voice([[0, pitch, 1], [0.26, pitch, 1], [0.31, pitch * 0.98, 0.0001]], { type: 'square', filter: ['lowpass', far ? 700 : 1700, 1.2], gain: 0.10 * strength, wet: far, delay });
   }
 
   gruffBark(delay = 0) {
@@ -395,6 +395,12 @@ export class SoundScape {
       this.voice([[0, flat * 0.94, 0.3], [0.08, flat, 1], [seconds, flat * 0.985, 0.0001]], { filter: ['bandpass', 520, 0.9], gain: 0.5, vibrato: 6, delay: at });
       at += seconds;
     }
+  }
+
+  // Something small falls a long way into deep water.
+  dropDeep(delay = 0) {
+    this.voice([[0, 520, 0.8], [0.05, 300, 1], [0.20, 880, 0.0001]], { type: 'sine', gain: 0.30, wet: true, delay });
+    this.voice([[0, 760, 0.5], [0.10, 1250, 0.0001]], { type: 'sine', gain: 0.12, wet: true, delay: delay + 0.17 });
   }
 
   plunge() {

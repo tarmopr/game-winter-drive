@@ -116,9 +116,13 @@ export class Indoors {
     this.film(dt);
   }
 
+  // Returns whether the key did something here.
   press(code) {
-    if (!this.room || this.host.press(code)) return;
-    if (['Enter', 'Space'].includes(code)) this.host.hurry();
+    if (!this.room) return false;
+    if (this.host.press(code)) return true;
+    const hurries = ['Enter', 'Space'].includes(code);
+    if (hurries) this.host.hurry();
+    return hurries;
   }
 
   pressWithPad() {

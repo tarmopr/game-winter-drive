@@ -64,6 +64,7 @@ export class Album {
     const [estonian, english] = PICTURES.get(find).caption;
     card.classList.toggle('found', isFound);
     card.ariaLabel = isFound ? null : 'Not found yet';
+    card.tabIndex = isFound ? 0 : -1;
     card.lastChild.replaceChildren(...(isFound ? [Object.assign(document.createElement('b'), { lang: 'et', textContent: estonian }), english] : []));
     const photo = isFound ? recall(pictureName(find)) : null;
     if (photo) card.firstChild.replaceChildren(Object.assign(document.createElement('img'), { src: photo, alt: english }));
@@ -168,6 +169,22 @@ export class Album {
     this.enlarge(null);
     document.body.classList.remove('leafing');
     $('open-album').focus();
+  }
+
+  // While a picture is large, the arrow keys leaf through the others, and escape puts it back.
+  press(code) {
+    const pictures = [...this.cards.values()].filter((card) => card.classList.contains('found'));
+    const at = pictures.findIndex((card) => card.classList.contains('large'));
+    const step = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[code];
+    if (at < 0 || (!step && code !== 'Escape')) return false;
+    if (!step) {
+      this.enlarge(null);
+      return true;
+    }
+    const next = pictures.at((at + step) % pictures.length);
+    this.enlarge(next);
+    next.focus();
+    return true;
   }
 
   enlarge(card) {

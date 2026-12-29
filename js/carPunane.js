@@ -1,4 +1,5 @@
 import { CarShape } from './carShape.js';
+import { Dynamics, REAR_DRIVE } from './carDynamics.js';
 import { chromeBumper, roundLamps, grilleBars, doorHandles, doorMirrors, sideStrip, sillStrip, aerial, commonFittings } from './carFittings.js';
 
 const LAMPS = { x: 0.545, y: 0.618, halfWidth: 0.092, halfHeight: 0.092 };
@@ -9,7 +10,8 @@ export const PUNANE = {
   id: 'punane',
   name: 'Punane',
   english: 'The red one',
-  temper: { pull: 1, topSpeed: 21 },
+  dynamics: new Dynamics({ drive: REAR_DRIVE, mass: 820, balance: 0.4934, wheelbase: 2.29, pull: 2700, power: 27000, topSpeed: 21 }),
+  advice: ['Tagavedu: annad gaasi, saba tuleb kaasa.', 'Rear-wheel drive: give it gas, and the tail comes along.'],
   voice: { pitch: 1, brightness: 1, loudness: 1, horn: [392, 494] },
   about: ['Sinu oma. Käivitub alati, välja arvatud esmaspäeviti.', 'Your own. It always starts, except on Mondays.'],
   paints: [0x9e2016, 0x1d3f7a, 0x1f4a2c, 0xc9b27a, 0x4a2350, 0x2b2d31],

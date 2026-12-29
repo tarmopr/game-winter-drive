@@ -26,6 +26,11 @@ export class Slip {
     if (photo) picture.src = photo;
   }
 
+  hide() {
+    this.until = 0;
+    panel.classList.remove('on');
+  }
+
   update() {
     if (!this.isShown) panel.classList.remove('on');
   }

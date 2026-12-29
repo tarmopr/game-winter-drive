@@ -2,6 +2,23 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.26.0 (2026-12-29)
+
+- Every car drives in its own way now: weight, wheelbase, power, brakes and driven wheels all count. **Punane**, **Mossu**, **Taatsun** and **Sirje** push from the back and swing their tails. **Sapakas** carries its engine behind. **Simmanibuss** and **KÄRT** pull with the front wheels. The garage shows the figures.
+- A new car: **Metsis**, the forest ranger's 4x4, which walks through deep snow. Somebody has to find a moose first.
+- One beer in the pub makes the road a little soft. Muri drives, a countdown shows how long, and then it clears.
+- Urmo also sells a tankard to take along. Share it on the sauna bench and see who is still a person afterwards.
+- Something lives in the wells. Stop beside one.
+- Urmo has dressed for the occasion: folk costume from the shirt to the brooch.
+- The pub invites you in again when you stop at the door. It used to change its mind while you were braking.
+- The pastor walks into the pub through the door, not through the wall.
+- Benches give way too, if you insist.
+- **New evening** in the pause menu goes back to the start screen, where you can pick another evening or another day in the calendar.
+- A new version can also be fetched from the pause menu, and the version number opens this list.
+- Menus work from the keyboard: arrows to move, Enter to choose, Esc to go back.
+- After a refresh, things already collected stay collected.
+- The chosen colour of the car shows on its button.
+
 ## 1.25.2 (2026-12-29)
 
 - The bus stop has a street lamp across the road, so you can see who is waiting there. He even looks up for a moment while you think of what to say.

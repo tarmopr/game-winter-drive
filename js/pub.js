@@ -7,14 +7,13 @@ import { CARD_LINES, REMARKS } from './cardTalk.js';
 
 const LOOKS_AROUND = 2.2;
 const NAME = ['Kirikukõrts', 'The Church Pub'];
-const PRICES = { beer: 120, kvass: 40 };
+const PRICES = { beer: 120, toGo: 150, kvass: 40 };
 const BEERS_AT_MOST = 2;
-const SOBERS_UP_IN = 70;
 const SIP = 0.24;
 const ASIDE_EVERY = 2;
 const VIEW_OF = { urmo: 'bar', uno: 'corner', kalju: 'guests', leida: 'guests', pastor: 'guests' };
 
-const LOCKED = ['Kõrtsi uks on lukus. Õpetajat veel ei ole, ja ilma temata ei alustata.', 'The pub is locked. The pastor is not here yet, and nobody starts without him.'];
+const LOCKED = ['Kõrtsi uks on lukus. Õpetajata ei alustata, ja tema ootab kiriku juures küüti.', 'The pub is locked. Nobody starts without the pastor, and he is by the church, waiting for a lift.'];
 const INVITE = ['Kõrtsi aknast paistab valgus.', 'There is light in the pub window.'];
 const AT_DOOR = [['Astun sisse', 'Step inside'], ['Teine kord', 'Some other time']];
 
@@ -69,7 +68,7 @@ export class Pub extends Venue {
     this.cards.stop();
     super.leave();
     if (!this.beers) return;
-    this.village.chauffeur.takeHome(SOBERS_UP_IN * this.beers);
+    this.village.chauffeur.takeHome(this.beers);
     this.beers = 0;
   }
 
@@ -98,6 +97,7 @@ export class Pub extends Venue {
     this.ask([
       { text: isFree ? ['Õlu, maja poolt', 'A beer, on the house'] : [`Õlu, ${inEuros(PRICES.beer)}`, `A beer, ${inEuros(PRICES.beer)} €`], does: () => this.orderBeer(isFree ? 0 : PRICES.beer) },
       { text: [`Kali, ${inEuros(PRICES.kvass)}`, `Kvass, ${inEuros(PRICES.kvass)} € (bread drink, fine for drivers)`], does: () => this.order('kvass', PRICES.kvass, BAR_LINES.kvass) },
+      { text: [`Õlu kaasa, ${inEuros(PRICES.toGo)}`, `A beer to go, ${inEuros(PRICES.toGo)} € (to share, not to drive on)`], does: () => this.orderToGo() },
       { text: ['Praegu mitte', 'Nothing just now'], does: () => this.atBar() },
     ]);
   }
@@ -114,20 +114,37 @@ export class Pub extends Venue {
     this.order('beer', cents, this.beers ? BAR_LINES.secondBeer : BAR_LINES.beer);
   }
 
-  order(kind, cents, line) {
-    if (!this.purse.pay(cents)) {
-      if (this.memory.debt) {
-        this.say('urmo', BAR_LINES.tooPoor);
-        return;
-      }
-      this.keepInMind({ debt: cents });
-      line = BAR_LINES.onTheWall;
+  // The tankard is on loan, and one at a time.
+  orderToGo() {
+    if (this.purse.hasTankard) {
+      this.say('urmo', BAR_LINES.oneTankard);
+      return;
     }
+    const isPaid = this.purse.pay(PRICES.toGo);
+    if (!isPaid && !this.canOwe(PRICES.toGo)) return;
+    this.purse.addTankard();
+    this.sound.glass();
+    this.tell([...(isPaid ? [] : [BAR_LINES.onTheWall]), BAR_LINES.toGo, BAR_LINES.whereToGo].map((says) => ({ by: 'urmo', says })), () => this.atBar());
+  }
+
+  // One debt fits on the wall.
+  canOwe(cents) {
+    if (this.memory.debt) {
+      this.say('urmo', BAR_LINES.tooPoor);
+      return false;
+    }
+    this.keepInMind({ debt: cents });
+    return true;
+  }
+
+  order(kind, cents, line) {
+    const isPaid = this.purse.pay(cents);
+    if (!isPaid && !this.canOwe(cents)) return;
     if (kind === 'beer') {
       this.beers++;
       this.keepInMind({ hadFreeBeer: true });
     }
-    this.say('urmo', line, () => {
+    this.say('urmo', isPaid ? line : BAR_LINES.onTheWall, () => {
       this.village.indoors.lookAt('taps');
       this.company.serve(kind, () => this.raiseGlasses(kind));
     });

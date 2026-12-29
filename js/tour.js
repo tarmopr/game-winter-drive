@@ -112,6 +112,10 @@ export class Tour {
     if (drive) Object.assign(physics, { vx: Math.sin(heading) * drive.speed, vz: Math.cos(heading) * drive.speed });
   }
 
+  waitFromNow() {
+    this.waited = this.untouched = 0;
+  }
+
   leaveView() {
     this.view?.tidy?.(this.application);
     this.application.wildlife.sendAway();

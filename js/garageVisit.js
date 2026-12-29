@@ -134,6 +134,9 @@ export class GarageVisit {
     $('garage-english').textContent = subtitle;
     $('garage-et').textContent = estonian;
     $('garage-en').textContent = english;
+    const { drive, horses, mass } = car.dynamics;
+    $('garage-drive-et').textContent = drive.name[0];
+    $('garage-drive-en').textContent = `${drive.name[1]}, ${horses} hp, ${mass} kg`;
     $('garage-take').hidden = !isEarned;
     $('garage').classList.toggle('locked', !isEarned);
     [...$('garage-places').children].forEach((place, i) => {

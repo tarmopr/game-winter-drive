@@ -98,6 +98,7 @@ export const PAGES = [
     beer: ['Terviseks!', 'Cheers!'],
     turakas: { caption: ['Turaka partii', 'A game of Turakas'], outline: CARDS },
     'sauna bench': { caption: ['Tere lavale!', 'Welcome to the bench'], outline: STEAM },
+    'sauna hens': { caption: ['Kolm kana laval', 'Three hens on the bench'], outline: STEAM },
     'last on the bench': { caption: ['Viimane laval', 'Last one on the bench'], outline: STEAM },
   } },
   { title: ['Õhtutööd', 'Evening jobs'], outline: PARCEL, pictures: {
@@ -128,6 +129,7 @@ export const PAGES = [
     counting: ['Loeb helbeid', 'Counting snowflakes'],
     'lost count': ['Läks sassi', 'Lost count'],
     eksitaja: ['Eksitaja', 'The one who leads astray'],
+    nakk: ['Näkk kaevus', 'The näkk in the well'],
     slipper: { caption: ['Suss aknal', 'A slipper on the sill'], outline: BOOT },
     elf: ['Päkapikk', 'An elf at work'],
     santa: ['Jõuluvana', 'Santa'],

@@ -21,7 +21,7 @@ import { Game, ChaseCamera } from './game.js';
 import { Wildlife } from './wildlife.js';
 import { Passenger } from './passenger.js';
 import { Surprises } from './surprises.js';
-import { offerInstall, keepOfflineCopy } from './install.js';
+import { offerInstall, OfflineCopy } from './install.js';
 import { isTouchScreen, uprightScreen, fillScreen, keepScreenAwake, buzz } from './phone.js';
 import { Horn } from './horn.js';
 import { Sauna } from './sauna.js';
@@ -32,6 +32,8 @@ import { Tour } from './tour.js';
 import { News } from './news.js';
 import { Radio } from './radio.js';
 import { Stereo } from './stereo.js';
+import { Changelog } from './changelog.js';
+import { MenuKeys } from './menuKeys.js';
 import { Chauffeur } from './chauffeur.js';
 import { PhotoMode } from './photo.js';
 import { TouchControls } from './controls.js';
@@ -61,6 +63,8 @@ import { reserveBusPlace } from './lostBus.js';
 import { Slippers } from './slippers.js';
 import { Purse } from './purse.js';
 import { Tips } from './tips.js';
+import { Tipsy } from './tipsy.js';
+import { Wells } from './wells.js';
 import { Treats } from './treats.js';
 import { NightShop } from './nightShop.js';
 import { Hints } from './hints.js';
@@ -73,9 +77,8 @@ import { TodoList } from './todo.js';
 import { Garage, chosenCar } from './garage.js';
 import { GarageVisit } from './garageVisit.js';
 import { KartTalk } from './kartTalk.js';
-import { recall, remember, forget } from './storage.js';
+import { recall, remember } from './storage.js';
 import { makeRandom } from './util.js';
-import { VERSION } from './version.js';
 
 const STEP = 1 / 120;
 const PAD_ANSWERS = [14, 12, 15, 13];
@@ -88,6 +91,8 @@ const QUALITY = {
   medium: { pixelRatio: 1.25, samples: 4, moon: 4096, lamp: 640, head: 1280, flakes: 17000, pixels: 2.4e6 },
   low: { pixelRatio: 1.5, samples: 4, moon: 4096, lamp: 512, head: 1024, flakes: 9000, pixels: 1.3e6 },
 };
+
+const NEW_ROUND = { label: 'Start driving', round: null };
 
 const $ = (id) => document.getElementById(id);
 const progress = async (fraction, text) => {
@@ -122,6 +127,8 @@ class Application {
     this.canvas = $('view');
     this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: false, powerPreference: 'high-performance' });
     this.renderer.autoClear = false;
+    this.offlineCopy = new OfflineCopy();
+    this.offlineCopy.keep();
     this.renderer.toneMapping = THREE.NoToneMapping;
     this.renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
     this.renderer.info.autoReset = false;
@@ -189,7 +196,7 @@ class Application {
     await progress(0.76, 'Raising the moon');
     this.bakedShadows = new BakedShadows(renderer, scene, lights, quality, [this.car.root]);
     await progress(0.84, 'Warming the engine');
-    this.physics = new CarPhysics();
+    this.physics = new CarPhysics(this.car.car.dynamics);
     this.tracks = new TrackPainter();
     this.headShadow = new HeadlightShadow(quality.head);
     this.snowfall = new Snowfall(scene, quality.flakes);
@@ -197,8 +204,8 @@ class Application {
     this.puffs = new Puffs(scene);
     this.sparks = new Sparks(scene);
     this.sound = new SoundScape();
-    this.car.whenChanged(({ temper, voice }) => {
-      this.physics.temper = temper;
+    this.car.whenChanged(({ dynamics, voice }) => {
+      this.physics.dynamics = dynamics;
       this.sound.carVoice = voice;
     });
     this.wildlife = new Wildlife(scene, this.physics.grid, this.puffs, this.tracks, this.sound);
@@ -215,8 +222,7 @@ class Application {
         buzz([30, 60, 30]);
         const isLast = !this.game.remaining;
         this.passenger.perform(isLast ? 'choir' : 'joy');
-        if (isLast) forget('round');
-        else this.saveRound();
+        this.saveRound();
       },
       onRoundFinished: () => {
         this.surprises.found.add(this.evenings.evening.find);
@@ -275,22 +281,26 @@ class Application {
     this.stories.pastor = new Pastor(scene, this);
     this.stories.pub = new Pub(this);
     this.stories.saunaVisit = new SaunaVisit(this);
+    this.stories.wells = new Wells(scene, this);
     this.stories.kartTalk = new KartTalk(this, () => this.chauffeur);
     this.horn.listeners.push(...Object.values(this.stories).filter((story) => story.hearHorn).map((story) => () => story.hearHorn()));
     this.weather = new Weather(this);
     this.tour = new Tour(this);
     this.chauffeur = new Chauffeur(this);
+    this.tipsy = new Tipsy(this);
     this.photo = new PhotoMode(this);
     this.toStart();
     this.resize();
     addEventListener('resize', () => this.resize());
+    this.changelog = new Changelog();
+    this.menuKeys = new MenuKeys(this.menus());
     this.bindInput();
     this.offerSavedRound();
     this.labelRadio();
     await progress(0.93, 'Almost there');
     await this.post.compile(scene, this.camera);
     this.advance(1 / 60);
-    this.compileHidden([this.bus.model.root, ...this.wildlife.herd.map((animal) => animal.root), this.horn.boots[0].mesh, this.sauna.guest.root, this.iceRoad.pike.root, this.errands.hen.root, this.kratt.model.root, this.stories.moose.animal.root, this.stories.lynx.animal.root, this.stories.slippers.parcel, this.stories.santa.person.root, this.stories.santa.sack, this.stories.eksitaja.sign.root, this.stories.eksitaja.wisp, this.stories.shopVan.model.root, this.stories.shopVan.customer.root, ...this.stories.calendar.roots, this.stories.quietStops.things, this.stories.pastor.root, this.stories.pastor.seated.root]);
+    this.compileHidden([this.bus.model.root, ...this.wildlife.herd.map((animal) => animal.root), this.horn.boots[0].mesh, this.sauna.guest.root, this.iceRoad.pike.root, this.errands.hen.root, this.stories.wells.nakk.root, this.kratt.model.root, this.stories.moose.animal.root, this.stories.lynx.animal.root, this.stories.slippers.parcel, this.stories.santa.person.root, this.stories.santa.sack, this.stories.eksitaja.sign.root, this.stories.eksitaja.wisp, this.stories.shopVan.model.root, this.stories.shopVan.customer.root, ...this.stories.calendar.roots, this.stories.quietStops.things, this.stories.pastor.root, this.stories.pastor.seated.root]);
     await progress(1, 'Ready');
   }
 
@@ -354,20 +364,30 @@ class Application {
     if (this.halted) this.render();
   }
 
+  // The one that lies on top comes first.
+  menus() {
+    const { changelog, album, stereo, photo, indoors, game } = this;
+    const { classList } = document.body;
+    const end = $('end');
+    return [
+      { isOpen: () => changelog.isOpen, back: () => changelog.close(), coversGame: true, scrollsByItself: true },
+      { isOpen: () => album.isOpen, root: $('album'), first: $('close-album'), scroller: $('album-pages'), press: (code) => album.press(code), back: () => album.close(), coversGame: true },
+      { isOpen: () => stereo.isOpen, root: $('stereo'), first: $('close-stereo'), scroller: $('stereo'), back: () => stereo.close(), coversGame: true },
+      { isOpen: () => photo.isOpen && photo.photo, root: $('photo-print'), first: $('photo-save'), back: () => photo.putAway(), coversGame: true },
+      { isOpen: () => !photo.isOpen && classList.contains('upright'), root: $('turn'), first: $('stay-upright') },
+      { isOpen: () => !photo.isOpen && this.halted, root: $('halt'), first: $('resume'), scroller: $('halt'), back: () => this.setHalted(false) },
+      { isOpen: () => !photo.isOpen && end.classList.contains('on'), root: end, first: $('end-close'), back: () => end.classList.remove('on') },
+      { isOpen: () => game.state === 'title' && !indoors.isAway, root: $('title'), first: $('start') },
+    ];
+  }
+
   bindInput() {
     const map = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', Space: 'hand', KeyQ: 'lookLeft', KeyE: 'lookRight', KeyX: 'lookBack' };
     addEventListener('keydown', (event) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
+      if (this.menuKeys.press(event)) return;
       if (this.photo.isOpen) {
         this.photo.press(event);
-        return;
-      }
-      if (this.album.isOpen) {
-        if (event.code === 'Escape') this.album.close();
-        return;
-      }
-      if (this.stereo.isOpen) {
-        if (event.code === 'Escape') this.stereo.close();
         return;
       }
       const pressesControl = event.target.matches?.('select') || (event.target.matches?.('button') && ['Enter', 'Space'].includes(event.code));
@@ -377,7 +397,7 @@ class Application {
         this.keys.add(map[event.code]);
       }
       if (event.repeat) return;
-      if (event.code === 'KeyP' || (event.code === 'Escape' && this.halted)) {
+      if (event.code === 'KeyP') {
         this.setHalted(!this.halted);
         return;
       }
@@ -390,7 +410,8 @@ class Application {
       if (/^(Digit|Numpad)[1-4]$/.test(event.code)) this.choice.pick(Number(event.code.at(-1)) - 1);
       if (event.code === 'KeyM') this.toggleSound();
       if (this.indoors.isAway) {
-        this.indoors.press(event.code);
+        if (this.indoors.press(event.code) || this.choice.press(event.code)) return;
+        if (event.code === 'Escape') this.setHalted(true);
         return;
       }
       if (event.code === 'KeyC') this.nextCamera();
@@ -400,15 +421,15 @@ class Application {
       if (event.code === 'KeyN') this.toggleLights();
       if (event.code === 'KeyT') this.radio.chooseNext();
       if (event.code === 'KeyG') this.chauffeur.toggle();
-      if (event.code === 'Escape') $('end').classList.remove('on');
+      if (event.code === 'Escape') this.setHalted(true);
     });
     addEventListener('keyup', (event) => map[event.code] && this.keys.delete(map[event.code]));
     addEventListener('blur', () => this.keys.clear());
     $('start').addEventListener('click', () => this.begin());
-    $('fresh').addEventListener('click', () => {
-      this.savedRound = null;
-      this.begin();
-    });
+    $('fresh').addEventListener('click', () => this.begin(this.offers[1].round));
+    $('new-evening').addEventListener('click', () => this.goToTitle());
+    // Whoever picks another evening wants to play that one, not the one that was left halfway.
+    for (const id of ['evening', 'calendar']) $(id).addEventListener('change', () => this.savedRound && this.offer(NEW_ROUND, this.continued(this.savedRound)));
     $('sound').addEventListener('click', (event) => { this.toggleSound(); event.currentTarget.blur(); });
     $('camera').addEventListener('click', (event) => { this.nextCamera(); event.currentTarget.blur(); });
     $('rescue').addEventListener('click', (event) => { this.rescue(); event.currentTarget.blur(); });
@@ -425,7 +446,7 @@ class Application {
       this.askToTurn();
     });
     uprightScreen.addEventListener('change', () => this.askToTurn());
-    addEventListener('pointerdown', () => this.halted || this.sound.resume());
+    addEventListener('pointerdown', () => this.halted || this.game.state === 'title' || this.sound.resume());
     document.addEventListener('visibilitychange', () => document.hidden && this.setHalted(true));
     addEventListener('pagehide', () => this.saveRound());
     $('end-close').addEventListener('click', () => $('end').classList.remove('on'));
@@ -448,13 +469,13 @@ class Application {
     });
   }
 
-  begin() {
+  begin(saved = this.offers[0].round) {
     if (this.game.state !== 'title') return;
     document.body.classList.add('driving');
-    const cutsToCar = this.tour.view || this.savedRound;
+    const cutsToCar = this.tour.view || saved;
     if (cutsToCar) this.tour.cut();
     this.tour.end();
-    if (this.savedRound) this.resumeRound(this.savedRound);
+    if (saved) this.resumeRound(saved);
     this.sound.start();
     this.game.begin();
     this.titleBlend = cutsToCar ? 0 : 1;
@@ -486,6 +507,7 @@ class Application {
     keepScreenAwake(!halted);
     document.body.classList.toggle('halted', halted);
     if (halted) {
+      this.offlineCopy.lookForNewVersion();
       this.saveRound();
       this.labelRadio();
       cancelAnimationFrame(this.nextFrame);
@@ -504,11 +526,38 @@ class Application {
   }
 
   newRound() {
+    this.tidyUp(this.evenings.next);
+    this.game.begin();
+  }
+
+  // Back to the start screen, where another evening or another day can be picked. The one left behind waits there too.
+  goToTitle() {
+    this.saveRound();
+    const left = this.isWorthSaving ? this.roundSoFar() : recall('round');
+    this.tour.cut();
+    this.halted = this.haltedToTurn = false;
+    keepScreenAwake(false);
+    document.body.classList.remove('halted', 'driving');
+    this.tidyUp(this.evenings.following);
+    this.game.leave();
+    this.slip.hide();
+    this.radio.clearCaption();
+    this.tipsy.clearUp();
+    this.tour.waitFromNow();
+    this.evenings.offerChoice();
+    $('title-options').prepend($('phone-options'));
+    this.offer(NEW_ROUND, ...(left ? [this.continued(left)] : []));
+    this.canvas.focus();
+    this.run();
+  }
+
+  // Puts the village back to how an evening finds it.
+  tidyUp(evening) {
     if (this.chauffeur.isDriving) this.chauffeur.handBack();
     this.news.reset();
-    this.game.delivered.clear();
-    this.evenings.start(this.evenings.next);
-    this.game.restart();
+    this.choice.close();
+    this.game.clear();
+    this.evenings.start(evening);
     this.surprises.relightChurch();
     this.passenger.settle();
     this.horn.reset();
@@ -523,16 +572,38 @@ class Application {
 
   offerSavedRound() {
     const saved = recall('round');
-    if (!saved?.game) return;
-    this.savedRound = saved;
-    $('start').textContent = `Continue, ${saved.game.delivered.length} of ${this.evenings.named(saved.game.evening).stops.length}`;
-    $('fresh').hidden = false;
+    if (!saved?.game) this.offer(NEW_ROUND);
+    else if (this.isFinished(saved)) this.offer(NEW_ROUND, this.continued(saved));
+    else this.offer(this.continued(saved), { ...NEW_ROUND, label: 'New round' });
+  }
+
+  isFinished({ game }) {
+    return game.delivered.length === this.evenings.named(game.evening).stops.length;
+  }
+
+  continued(saved) {
+    const { evening, delivered } = saved.game;
+    const label = this.isFinished(saved) ? 'Keep driving' : `Continue, ${delivered.length} of ${this.evenings.named(evening).stops.length}`;
+    return { label, round: saved };
+  }
+
+  // The first one is what the start button and the keyboard begin.
+  offer(...offers) {
+    this.offers = offers;
+    this.savedRound = offers.find(({ round }) => round)?.round;
+    $('start').textContent = offers[0].label;
+    $('fresh').textContent = offers[1]?.label;
+    $('fresh').hidden = !offers[1];
+  }
+
+  get isWorthSaving() {
+    const { state, elapsed, delivered } = this.game;
+    return state !== 'title' && (elapsed > WORTH_SAVING_AFTER || delivered.size > 0 || this.surprises.found.size > 0);
   }
 
   saveRound() {
     this.savesAt = this.time + SAVES_EVERY;
-    if (this.game.state !== 'driving' || this.game.elapsed < WORTH_SAVING_AFTER) return;
-    remember('round', this.roundSoFar());
+    if (this.isWorthSaving) remember('round', this.roundSoFar());
   }
 
   roundSoFar() {
@@ -708,11 +779,12 @@ class Application {
       this.iceRoad.update(dt, physics);
       for (const story of Object.values(this.stories)) story.update(dt, this.headlights);
       this.todo.update();
-      this.garage.update();
+      this.garage.update(dt);
       this.slip.update();
       this.purse.update();
       this.hints.update(dt);
       this.radio.update(dt);
+      this.tipsy.update(dt);
       this.keepsakes.update(dt, this);
       if (this.time > (this.savesAt ?? 0)) this.saveRound();
     }
@@ -727,6 +799,7 @@ class Application {
     this.game.passTime(dt);
     this.answerWithPad();
     this.indoors.update(dt);
+    this.tipsy.update(dt);
     this.todo.update();
     this.slip.update();
     this.purse.update();
@@ -796,8 +869,9 @@ class Application {
       const locked = physics.isLocked(i);
       const strength = (locked ? 0.9 : 0.55) + 0.35 * physics.offroad + 0.3 * physics.slip;
       this.tracks.stampWheel(i, p.x, p.z, (locked ? 0.19 : 0.165) + physics.slip * 0.05, Math.min(1, strength));
-      if (wheel.front) return;
-      const spray = (physics.slip * 1.2 + physics.wheelSpin * 0.9 + physics.offroad * 0.8 + (locked ? 0.8 : 0)) * Math.min(1, speed / 5 + physics.wheelSpin * 0.4) + (speed > 7 ? 0.22 : 0);
+      const spin = wheel.front ? physics.frontSpin : physics.rearSpin;
+      const trailing = wheel.front ? 0 : physics.slip * 1.2 + physics.offroad * 0.8 + (locked ? 0.8 : 0);
+      const spray = (trailing + spin * 0.9) * Math.min(1, speed / 5 + spin * 0.4) + (speed > 7 && !wheel.front ? 0.22 : 0);
       if (this.random() < spray * dt * 46) {
         const y = groundHeight(p.x, p.z) + 0.1;
         const kick = 0.5 + physics.slip;
@@ -870,9 +944,7 @@ class Application {
 }
 
 offerInstall();
-keepOfflineCopy();
 $('halt-options').before(document.querySelector('#title dl').cloneNode(true));
-for (const label of document.querySelectorAll('.version')) label.textContent = `Version ${VERSION}`;
 const application = new Application();
 globalThis.harmakyla = application;
 try {

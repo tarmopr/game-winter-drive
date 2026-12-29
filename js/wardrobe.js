@@ -3,9 +3,9 @@ import { valueNoise } from './util.js';
 import { Figure, v3, ellipsoid, taperedCapsule, blend, mix3, step01 } from './sculpt.js';
 
 export const FLESH = [0.52, 0.29, 0.20];
-const SHIRT = [0.62, 0.62, 0.62];
-const DOTS = [0.16, 0.22, 0.40];
 const FLAT = 1.28;
+const WAISTCOAT_BLUE = [0.030, 0.085, 0.235];
+const BELT = { red: [0.42, 0.025, 0.028], white: [0.62, 0.58, 0.48], yellow: [0.60, 0.36, 0.04], green: [0.035, 0.16, 0.06], brass: [0.60, 0.40, 0.11], silver: [0.60, 0.61, 0.63] };
 
 // Indoors nobody wears a coat, so the clothes end at the hips and leave the neck bare.
 function torso({ belly = 0, shoulders = 1, chest = 1 }) {
@@ -30,31 +30,73 @@ const row = (points) => (v) => {
 const mirrored = (points) => points.map(([[lx, ly], [rx, ry]]) => [[-rx, ry], [-lx, ly]]);
 const weave = (colour, amount = 0.14) => (p) => colour.map((c) => c * (1 - amount / 2 + amount * valueNoise(p.x * 300 + 40, p.y * 300 + p.z * 200 + 40)));
 
-export function suit({ cloth, trim, skin = FLESH, tie = [0.045, 0.13, 0.33], belly = 0.012 }) {
-  const jacket = torso({ belly, shoulders: 1.10, chest: 1.06 });
-  const darker = weave(cloth.map((c) => c * 0.80));
-  const figure = neck(new Figure(), skin).sculpt(v3(0, 0.26, 0), jacket, weave(cloth), { across: 72, down: 64, reach: 0.6 });
-  const withCollar = blend(0.012, jacket, taperedCapsule(v3(0, 0.50, 0.002), v3(0, 0.605, 0.008), 0.080, 0.071));
-  figure.sculpt(v3(0, 0.585, 0.004), (p) => Math.max(taperedCapsule(v3(0, 0.50, 0), v3(0, 0.62, 0.008), 0.080, 0.070)(p), p.y - 0.612 + p.z * 0.16), SHIRT, { across: 48, down: 20 });
+// Red, white, yellow and green, as belts have been woven here for a few hundred years.
+function wovenBelt(along, across, thread = 0.0042) {
+  const [i, j] = [Math.floor(along / thread), Math.floor(across / thread)];
+  const beat = ((i % 16) + 16) % 16;
+  const distance = Math.abs(beat - 8) + Math.abs(j);
+  if (Math.abs(j) > 6) return BELT.green;
+  if (distance < 2) return BELT.yellow;
+  if (distance < 5) return BELT.red;
+  return distance < 7 || distance === 10 ? BELT.white : BELT.red;
+}
 
-  const dotted = (p) => {
-    const [u, v] = [p.x / 0.0125, p.y / 0.0125];
-    const offset = (Math.floor(v) % 2) * 0.5;
-    const isDot = Math.hypot(((u + offset) % 1 + 1) % 1 - 0.5, ((v % 1) + 1) % 1 - 0.5) < 0.18;
-    return isDot ? mix3(SHIRT, DOTS, 0.55) : SHIRT;
+// Linen shirt, striped waistcoat with two rows of brass buttons, and a woven belt. He could not part with the tie, so somebody wove him one.
+export function folkCostume({ cloth, trim, skin = FLESH, belly = 0.012 }) {
+  const person = torso({ belly, shoulders: 1.10, chest: 1.06 });
+  const shirt = blend(0.012, person, taperedCapsule(v3(0, 0.50, 0.002), v3(0, 0.605, 0.008), 0.080, 0.071));
+  const opening = (p) => (p.z > 0 ? p.y - 0.285 - Math.abs(p.x) * 3.1 : p.y - 0.575);
+  const armhole = (p) => 0.112 - Math.hypot(Math.abs(p.x) - 0.262, (p.y - 0.455) * 0.86, p.z * 0.75);
+  const cut = (p) => Math.max(opening(p) * 0.32, armhole(p));
+  const waistcoat = (p) => Math.max(person(p) - 0.012, cut(p));
+  const striped = (p) => {
+    const at = (Math.abs(Math.atan2(p.x, p.z)) / 0.19 + 0.45) % 1;
+    if (at < 0.10 || (at > 0.20 && at < 0.26)) return BELT.red;
+    if (at > 0.13 && at < 0.17) return BELT.yellow;
+    return weave(WAISTCOAT_BLUE, 0.3)(p);
   };
-  figure.drape(withCollar, row([[[-0.074, 0.595], [0.074, 0.595]], [[-0.080, 0.500], [0.080, 0.500]], [[-0.046, 0.330], [0.046, 0.330]], [[-0.010, 0.180], [0.010, 0.180]]]), 0.003, dotted, { across: 58, down: 100 });
-  figure.drape(withCollar, row([[[-0.015, 0.580], [0.015, 0.580]], [[-0.019, 0.566], [0.019, 0.566]], [[-0.013, 0.540], [0.013, 0.540]], [[-0.022, 0.440], [0.022, 0.440]], [[-0.031, 0.300], [0.031, 0.300]], [[-0.026, 0.165], [0.026, 0.165]]]), 0.010, (p) => weave(tie, 0.25)(p).map((c) => c * (p.y > 0.541 ? 1.12 : 1)), { across: 12, down: 50 });
+  const colorAt = (p) => {
+    if (waistcoat(p) > shirt(p) + 0.001) return weave(cloth, 0.10)(p);
+    if (cut(p) > -0.0065 || (p.z > 0 && Math.abs(p.x) < 0.0045)) return BELT.red;
+    return striped(p);
+  };
+  const figure = neck(new Figure(), skin).sculpt(v3(0, 0.26, 0), (p) => Math.min(shirt(p), waistcoat(p)), colorAt, { across: 230, down: 170, reach: 0.6 });
+  figure.sculpt(v3(0, 0.585, 0.004), (p) => Math.max(taperedCapsule(v3(0, 0.50, 0), v3(0, 0.62, 0.008), 0.080, 0.070)(p), p.y - 0.612 + p.z * 0.16), cloth, { across: 48, down: 20 });
 
-  const wing = [[[0.006, 0.588], [0.050, 0.600]], [[0.017, 0.568], [0.062, 0.580]], [[0.036, 0.543], [0.060, 0.562]], [[0.050, 0.532], [0.052, 0.534]]];
-  const lapel = [[[0.060, 0.590], [0.082, 0.580]], [[0.078, 0.520], [0.122, 0.520]], [[0.076, 0.462], [0.140, 0.474]], [[0.066, 0.400], [0.110, 0.440]], [[0.038, 0.290], [0.070, 0.320]], [[0.004, 0.160], [0.014, 0.175]]];
-  for (const shape of [(points) => points, mirrored]) {
-    figure.drape(withCollar, row(shape(wing)), 0.009, SHIRT, { across: 8, down: 14 });
-    figure.drape(withCollar, row(shape(lapel)), 0.007, darker, { across: 12, down: 44 });
+  const wing = [[[0.006, 0.588], [0.050, 0.600]], [[0.017, 0.562], [0.066, 0.578]], [[0.040, 0.530], [0.064, 0.552]], [[0.054, 0.520], [0.056, 0.522]]];
+  const embroidered = (p) => (Math.abs(p.x) < 0.050 && Math.sin(p.x * 900) * Math.sin(p.y * 900) > 0.35 ? trim : cloth);
+  for (const shape of [(points) => points, mirrored]) figure.drape(shirt, row(shape(wing)), 0.009, embroidered, { across: 22, down: 30 });
+  figure.drape(shirt, row([[[-0.017, 0.580], [0.017, 0.580]], [[-0.021, 0.564], [0.021, 0.564]], [[-0.014, 0.538], [0.014, 0.538]], [[-0.025, 0.440], [0.025, 0.440]], [[-0.034, 0.300], [0.034, 0.300]], [[-0.026, 0.235], [0.026, 0.235]]]), 0.011, (p) => wovenBelt(p.y, p.x), { across: 20, down: 110 });
+  silverBrooch(figure, v3(0, 0.478, frontOf(shirt, 0, 0.478) + 0.018));
+
+  for (const s of [-1, 1]) {
+    for (let i = 0; i < 4; i++) {
+      const [x, y] = [s * (0.040 + i * 0.002), 0.258 - i * 0.043];
+      figure.add(new THREE.SphereGeometry(0.0125, 14, 8).scale(1, 1, 0.45).translate(x, y, frontOf(waistcoat, x, y) + 0.001), BELT.brass);
+    }
   }
-  figure.drape(jacket, row([[[0.098, 0.392], [0.160, 0.408]], [[0.098, 0.382], [0.160, 0.396]]]), 0.006, trim, { across: 10, down: 3 });
-  for (const y of [0.155, 0.075]) figure.sculpt(v3(0.002, y, 0.12 + belly), (p) => Math.max(jacket(p) - 0.006, Math.hypot(p.x - 0.002, p.y - y) - 0.010), [0.012, 0.012, 0.014], { across: 14, down: 10, reach: 0.12 });
+  const waist = (p) => Math.max(person(p) - 0.019, Math.abs(p.y - 0.065) - 0.031);
+  figure.sculpt(v3(0, 0.065, 0), waist, (p) => wovenBelt(Math.atan2(p.x, p.z) * 0.18, p.y - 0.065), { across: 260, down: 30, reach: 0.5 });
+  for (const [x, end] of [[0.092, -0.110], [0.118, -0.080]]) figure.drape((p) => person(p) - 0.018, row([[[x - 0.013, 0.050], [x + 0.013, 0.050]], [[x - 0.013, end], [x + 0.013, end]]]), 0.004, (p) => (p.y < end + 0.022 ? BELT.red : wovenBelt(p.y, p.x - x)), { across: 8, down: 50 });
   return figure;
+}
+
+// How far forward a garment reaches at a height.
+function frontOf(garment, x, y) {
+  let z = 0.3;
+  while (garment(v3(x, y, z)) > 0.0005 && z > 0) z -= 0.0005;
+  return z;
+}
+
+// A sõlg: a shallow cone of silver with a ring of small bosses.
+function silverBrooch(figure, { x, y, z }) {
+  const facing = (radius, height) => new THREE.ConeGeometry(radius, height, 30).rotateX(Math.PI / 2 - 0.22).translate(x, y, z);
+  figure.add(facing(0.031, 0.020), BELT.silver);
+  for (let i = 0; i < 9; i++) {
+    const turn = (i / 9) * Math.PI * 2;
+    figure.add(new THREE.SphereGeometry(0.0034, 8, 6).translate(x + Math.cos(turn) * 0.023, y + Math.sin(turn) * 0.023, z - 0.002 - Math.sin(turn) * 0.005), BELT.brass);
+  }
+  figure.add(new THREE.SphereGeometry(0.0062, 10, 8).translate(x, y + 0.002, z + 0.009), BELT.red);
 }
 
 function skirt(length) {

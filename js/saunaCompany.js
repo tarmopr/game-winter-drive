@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { Company } from './company.js';
 import { SAUNA_PEOPLE } from './saunaPeople.js';
 import { Kit } from './kit.js';
+import { SaunaHens } from './saunaHens.js';
+import { Tankard } from './tankard.js';
 import { bindWhisk } from './whisk.js';
 import { makeRandom, smoothstep } from './util.js';
 
@@ -15,6 +17,11 @@ const POURS_FOR = 0.55;
 const GRIP = 0.075;
 const LADLE_REACH = 0.50;
 const STROKES = 6;
+const ROUND = ['ants', 'pekka', 'kaja'];
+const YOU_REACH_FOR_IT = v3(-1.16, 0.98, 0.30);
+const BESIDE_GUEST = { x: -0.33, y: 0.981, z: -1.02 };
+const EVERYBODY_DRINKS = 0.24;
+const CHANGES_EVERY = 0.7;
 const LEAVES = 24;
 const WHISK_CATCHES_LIGHT = 6;
 
@@ -51,7 +58,12 @@ export class SaunaCompany extends Company {
     this.drops = Array.from({ length: DROPS }, () => ({ mesh: room.add(new THREE.Mesh(new THREE.SphereGeometry(0.011, 6, 5), water)), speed: v3(0, 0, 0) }));
     for (const { mesh } of this.drops) mesh.visible = false;
     this.buildWhisk(room);
+    this.tankard = new Tankard(room.materials);
+    room.add(this.tankard.root);
+    room.castShadowsOf(this.tankard.root);
+    this.hens = new SaunaHens(room, this.guests);
     this.tasks = [];
+    this.tidyUp();
   }
 
   buildWhisk(room) {
@@ -63,6 +75,16 @@ export class SaunaCompany extends Company {
     this.whisk.visible = false;
     this.leaves = Array.from({ length: LEAVES }, () => ({ mesh: room.add(new THREE.Mesh(new THREE.CircleGeometry(0.011, 5).scale(0.7, 1.4, 1), birch)), speed: v3(0, 0, 0), spin: 0 }));
     for (const { mesh } of this.leaves) mesh.visible = false;
+  }
+
+  // As it was before anybody came.
+  tidyUp() {
+    this.tankard.root.visible = false;
+    this.hens.putAway();
+  }
+
+  get present() {
+    return ROUND.filter((id) => this.isPresent(id));
   }
 
   isPresent(id) {
@@ -136,6 +158,87 @@ export class SaunaCompany extends Company {
     for (const { mesh } of this.drops) mesh.visible = false;
   }
 
+  // The tankard goes from you along the bench, and everybody has their share.
+  passRound({ onSip, onDone }) {
+    this.tasks.push(this.goRound(this.present, onSip, onDone));
+  }
+
+  placeBeside(id) {
+    return v3(this.guests[id].root.position.x + BESIDE_GUEST.x, BESIDE_GUEST.y, BESIDE_GUEST.z);
+  }
+
+  *goRound(drinkers, onSip, onDone) {
+    const { tankard } = this;
+    tankard.level = 1;
+    tankard.root.visible = true;
+    tankard.open(1);
+    yield* this.drinkYours(tankard, { share: EVERYBODY_DRINKS, onSwallow: () => onSip('you'), from: YOU_REACH_FOR_IT, to: this.placeBeside(drinkers[0]) });
+    for (const [i, id] of drinkers.entries()) {
+      const next = drinkers[i + 1];
+      const guest = this.guests[id];
+      let isDone = false;
+      guest.do(this.haveSip(guest, next ? this.placeBeside(next) : this.placeBeside(id), () => onSip(id), () => { isDone = true; }));
+      while (!isDone) yield;
+    }
+    tankard.open(0);
+    onDone();
+  }
+
+  *haveSip(guest, passesTo, onSwallow, onDone) {
+    const { tankard } = this;
+    const isPouring = guest === this.guests.kaja;
+    if (isPouring) yield* this.restLadle(guest);
+    yield* guest.take(tankard);
+    const { index } = guest.holding;
+    guest.put(index, () => guest.mouth().add(v3(0, -0.075, 0.015)));
+    yield* guest.wait(0.75);
+    guest.holding.wantedTilt = 0.80;
+    onSwallow();
+    yield* guest.wait(1.2);
+    guest.holding.wantedTilt = 0;
+    tankard.level -= EVERYBODY_DRINKS;
+    yield* guest.wait(0.3);
+    yield* guest.give(tankard, passesTo);
+    if (isPouring) yield* this.pickUpLadle(guest);
+    onDone();
+  }
+
+  // The ladle stands in the bucket while its owner drinks.
+  *restLadle(guest) {
+    guest.put(0, this.bucket.clone().add(v3(-0.06, 0.46, -0.10)));
+    yield* guest.wait(0.5);
+    this.standLadleInBucket();
+    guest.put(0, null);
+  }
+
+  standLadleInBucket() {
+    this.guests.kaja.letGo();
+    this.ladle.root.rotation.set(1.32, 0, 0);
+    this.ladle.root.position.copy(this.bucket).add(v3(0, 0.60, -0.16));
+  }
+
+  *pickUpLadle(guest) {
+    guest.put(0, this.bucket.clone().add(v3(-0.06, 0.46, -0.10)));
+    yield* guest.wait(0.5);
+    guest.hold(this.ladle, 0);
+    guest.put(0, null);
+  }
+
+  // One after another they are hens, or themselves again.
+  change(ids, isHen, onDone) {
+    this.tasks.push(this.changeInTurn(ids, isHen, onDone));
+  }
+
+  *changeInTurn(ids, isHen, onDone) {
+    for (const id of ids) {
+      this.hens.turn(id, isHen);
+      if (id === 'kaja' && isHen) this.standLadleInBucket();
+      else if (id === 'kaja') this.guests.kaja.hold(this.ladle, 0);
+      for (let left = CHANGES_EVERY; left > 0;) left -= yield;
+    }
+    onDone();
+  }
+
   // Everybody bends under the first wave of heat, each for as long as they need.
   endure(seconds) {
     Object.values(this.guests).forEach((guest, i) => {
@@ -192,6 +295,7 @@ export class SaunaCompany extends Company {
 
   update(dt) {
     super.update(dt);
+    this.hens.update(dt);
     this.tasks = this.tasks.filter((task) => !task.next(dt).done);
     for (const { mesh, speed, spin } of this.leaves) {
       if (!mesh.visible) continue;

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { villageMaterial, shared } from './lighting.js';
 import { signTexture } from './buildings.js';
 import { Occupants } from './occupants.js';
-import { WHEELS, WHEEL_RADIUS } from './carShape.js';
+import { WHEELS, WHEEL_RADIUS, ORDINARY_STANCE } from './carShape.js';
 import { commonMaterials, skinMaterials } from './carMaterials.js';
 import { Parts, buildInside, buildOutside, buildRack, buildRackFeet, buildSnow, rackLift } from './carBody.js';
 import { buildWheel } from './carWheels.js';
@@ -11,6 +11,8 @@ import { textureOf } from './coachwork.js';
 
 const REVERSING_LIGHT = new THREE.Color(7, 6.2, 4.8);
 const PLATE = { width: 0.50, height: 0.108 };
+
+const stanceOf = ({ stance = ORDINARY_STANCE }) => stance;
 
 function numberPlate(text) {
   const plate = signTexture([text], { w: 512, h: 112, background: '#eceae2', ink: '#101010', border: false, font: '800 92px "Overpass", "DIN Alternate", Arial, sans-serif' });
@@ -77,7 +79,7 @@ export class CarModel {
     };
     plateAt(plate.rear.y, shape.tail - plate.rear.out, Math.PI);
     plateAt(plate.front.y, shape.nose + plate.front.out, 0);
-    return { root, skin, passengerWindow, plateMaterial, wheel: buildWheel(wheels, new Parts(), this.materials), volume: carVolume(shape) };
+    return { root, skin, passengerWindow, plateMaterial, wheel: buildWheel(wheels, new Parts(), this.materials), volume: carVolume(shape, stanceOf(car)) };
   }
 
   plateMaterial(text) {
@@ -95,7 +97,11 @@ export class CarModel {
     this.coach = this.coachOf(car);
     this.body.add(this.coach.root);
     this.rack.position.y = rackLift(car.shape);
-    for (const { spin } of this.wheels) spin.clear().add(this.coach.wheel.clone());
+    this.stance = stanceOf(car);
+    for (const { spin } of this.wheels) {
+      spin.clear().add(this.coach.wheel.clone());
+      spin.scale.setScalar(this.stance.wheels);
+    }
     shared.uCarVolume.value = this.coach.volume;
     for (const refit of this.fittedAnew) refit(car);
   }
@@ -131,14 +137,14 @@ export class CarModel {
   }
 
   pose(state, passenger) {
-    const { root, body } = this;
+    const { root, body, stance } = this;
     root.position.set(state.x, state.y, state.z);
     root.rotation.set(0, 0, 0);
     root.quaternion.copy(state.orientation);
     body.rotation.set(state.bodyPitch, 0, state.bodyRoll);
-    body.position.y = state.bodyHeave;
+    body.position.y = state.bodyHeave + stance.lift;
     this.wheels.forEach((wheel, i) => {
-      wheel.steer.position.y = WHEEL_RADIUS + state.suspension[i];
+      wheel.steer.position.y = WHEEL_RADIUS * stance.wheels + state.suspension[i];
       wheel.steer.rotation.y = WHEELS[i].front ? state.steer : 0;
       wheel.spin.rotation.x = state.spin[i] * wheel.side;
     });

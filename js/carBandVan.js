@@ -3,6 +3,7 @@ import { lerp } from './util.js';
 import { v3 } from './partMesh.js';
 import { canvasOf } from './coachwork.js';
 import { CarShape } from './carShape.js';
+import { Dynamics, FRONT_DRIVE } from './carDynamics.js';
 import { chromeBumper, roundLamps, doorHandles, doorMirrors, sideStrip, sillStrip, commonFittings } from './carFittings.js';
 
 const BELT = { low: 0.735, high: 0.850 };
@@ -55,7 +56,8 @@ export const SIMMAN = {
   name: 'Simmanibuss',
   english: 'The dance band van',
   key: { opens: ({ album }) => album.found.has('singers evening'), clue: ['Vii terve koor kirikusse. Pillimehed märkavad selliseid asju.', "Take a whole choir to church. Musicians notice such things."] },
-  temper: { pull: 0.90, topSpeed: 18.5 },
+  dynamics: new Dynamics({ drive: FRONT_DRIVE, mass: 1240, balance: 0.56, wheelbase: 2.60, pull: 3500, power: 28000, topSpeed: 18.5, steering: 4.8, softness: 1.8, brakes: 0.80 }),
+  advice: ['Esivedu ja kontrabass: võtab hoogu kaua ja annab ära veel kauem.', 'Front-wheel drive and a double bass: slow to get going, slower to stop.'],
   voice: { pitch: 0.78, brightness: 0.9, loudness: 1.10, horn: [349, 440, 523] },
   about: ['Pulmabändi buss. Lõõts on taga, neljas mees kadunud.', "The wedding band's van. Accordion in the back, fourth man missing."],
   paints: [0x16469a, 0x1f6a3c, 0x7c2230],

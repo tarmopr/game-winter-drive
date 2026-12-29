@@ -5,13 +5,14 @@ const NEWS_STAYS = 5;
 const count = document.getElementById('purse');
 const inEuros = (cents) => `${(cents / 100).toFixed(2)} €`;
 
-// Small change and kohukesed, kept from one evening to the next.
+// Small change, kohukesed and a tankard to share, kept from one evening to the next.
 export class Purse {
   constructor({ game, sound }) {
     Object.assign(this, { game, sound });
-    const { cents = 0, kohukesed = 0 } = recall('purse') ?? {};
+    const { cents = 0, kohukesed = 0, hasTankard = false } = recall('purse') ?? {};
     this.cents = cents;
     this.kohukesed = kohukesed;
+    this.hasTankard = hasTankard;
     this.newsUntil = 0;
     this.show();
   }
@@ -44,6 +45,16 @@ export class Purse {
     return true;
   }
 
+  addTankard() {
+    this.hasTankard = true;
+    this.changed();
+  }
+
+  takeTankard() {
+    this.hasTankard = false;
+    this.changed();
+  }
+
   tell(news) {
     this.news = news.trim();
     this.newsUntil = this.game.clock + NEWS_STAYS;
@@ -51,13 +62,13 @@ export class Purse {
   }
 
   changed() {
-    remember('purse', { cents: this.cents, kohukesed: this.kohukesed });
+    remember('purse', { cents: this.cents, kohukesed: this.kohukesed, hasTankard: this.hasTankard });
     this.show();
   }
 
   show() {
     const isNews = this.game.clock < this.newsUntil;
-    const holding = [this.cents && inEuros(this.cents), this.kohukesed && `${this.kohukesed} kohuke${this.kohukesed > 1 ? 'st' : ''}`].filter(Boolean).join(', ');
+    const holding = [this.cents && inEuros(this.cents), this.kohukesed && `${this.kohukesed} kohuke${this.kohukesed > 1 ? 'st' : ''}`, this.hasTankard && '1 tankard'].filter(Boolean).join(', ');
     count.textContent = isNews ? this.news : holding;
     count.classList.toggle('news', isNews);
   }

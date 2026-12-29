@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { lerp } from './util.js';
 import { v3 } from './partMesh.js';
 import { CarShape } from './carShape.js';
+import { Dynamics, REAR_DRIVE, FRONT_DRIVE } from './carDynamics.js';
 import { chromeBumper, mouldedBumper, squareLamps, roundLamps, doorHandles, doorMirrors, sideStrip, sillStrip, aerial, commonFittings } from './carFittings.js';
 
 // A thin wing on two feet, standing over the tail.
@@ -19,7 +20,8 @@ export const TAATSUN = {
   name: 'Taatsun',
   english: 'The old sport',
   key: { opens: ({ album }) => album.found.has('bus'), clue: ['Bussipeatuses istub mees, kes kaotas midagi suurt.', "The man at the bus stop has lost something large."] },
-  temper: { pull: 1.14, topSpeed: 23 },
+  dynamics: new Dynamics({ drive: REAR_DRIVE, mass: 860, balance: 0.53, wheelbase: 2.30, pull: 3500, power: 38000, topSpeed: 23, tyres: { front: 1.12, rear: 1.12 }, steering: 8, softness: 0.7, wades: 1.15 }),
+  advice: ['Palju jõudu, vähe raskust taga. Gaasi tuleb paluda, mitte käskida.', 'Plenty of power, little weight at the back. Ask the throttle, do not order it.'],
   voice: { pitch: 0.94, brightness: 1.15, loudness: 1.10, horn: [415, 523] },
   about: ['Bussijuht Arvo nooruspatt. Taat ise, aga jalad on noored.', "Bus driver Arvo's youthful sin. A granddad with young legs."],
   paints: [0xd0660c, 0x246b54, 0xd9d4c4],
@@ -85,7 +87,8 @@ export const SIRJE = {
   name: 'Sirje',
   english: 'The company car',
   key: { opens: ({ album }) => album.found.has('turakas'), clue: ['Kõrtsis on kaardilaud ja baarmen, kellel on üks võti üle.', "There is a card table in the pub, and a barman with one key too many."] },
-  temper: { pull: 1.10, topSpeed: 22.5 },
+  dynamics: new Dynamics({ drive: REAR_DRIVE, mass: 960, balance: 0.50, wheelbase: 2.55, pull: 3150, power: 36000, topSpeed: 22.5, tyres: { front: 1.10, rear: 1.24 }, steering: 6.8, softness: 0.8, brakes: 1.08 }),
+  advice: ['Pikk teljevahe: püsib otse ka siis, kui juht enam mitte.', 'A long wheelbase: it keeps straight even when the driver does not.'],
   voice: { pitch: 0.98, brightness: 1.0, loudness: 0.95, horn: [370, 466] },
   about: ['Urmo vana ametiauto. Kaks tiiba, üks võti, null luba.', "Urmo's old company car. Two wings, one key, no permission."],
   paints: [0xa3abb2, 0x23467e, 0x8d1a1c],
@@ -150,7 +153,8 @@ export const KART = {
   name: 'KÄRT',
   english: 'The one that talks',
   key: { opens: ({ todo }) => todo.done.size >= CHORES_FOR_KART, clue: ['Kaheksa rida Muri nimekirjast. Siis me räägime.', "Eight lines on Muri's list. Then we shall talk."] },
-  temper: { pull: 1.18, topSpeed: 24 },
+  dynamics: new Dynamics({ drive: FRONT_DRIVE, mass: 980, balance: 0.62, wheelbase: 2.42, pull: 3400, power: 41000, topSpeed: 24, tyres: { front: 1.16, rear: 1.20 }, steering: 8, softness: 0.6, wades: 1.15, brakes: 1.15 }),
+  advice: ['Esivedu: gaas viib nina otse. Kurvis lase lahti, siis keerab.', 'Front-wheel drive: gas pushes the nose wide. Ease off in the bend, and it turns.'],
   voice: { pitch: 0.70, brightness: 0.75, loudness: 0.60, horn: [262, 392] },
   about: ['Külmakindel, Äärmiselt Rahulik Teekaaslane. Räägib. Enamasti vaikib.', 'Cold-proof, Extremely Calm Travelling Companion. It talks. Mostly it does not.'],
   paints: [0x0e3b40, 0x3a1d4d, 0x8f9499],

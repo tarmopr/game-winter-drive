@@ -1,4 +1,7 @@
+const LOOKS_EVERY = 5 * 60 * 1000;
+
 const $ = (id) => document.getElementById(id);
+const updateButtons = document.querySelectorAll('.update');
 const isInstalled = matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || navigator.standalone === true;
 const isEmbedded = window.top !== window;
 const isAppleTouchDevice = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
@@ -26,25 +29,41 @@ export function offerInstall() {
   if (isAppleTouchDevice) button.hidden = false;
 }
 
-export async function keepOfflineCopy() {
-  if (!navigator.serviceWorker || isEmbedded) return;
-  try {
-    const registration = await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });
-    const offerNewVersion = () => {
-      if (registration.waiting && navigator.serviceWorker.controller) $('update').hidden = false;
-    };
-    offerNewVersion();
-    registration.addEventListener('updatefound', () => registration.installing.addEventListener('statechange', offerNewVersion));
-    $('update').addEventListener('click', () => {
-      // Another tab may already have switched to the new version.
-      if (!registration.waiting) {
-        location.reload();
-        return;
-      }
-      navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true });
-      registration.waiting.postMessage('use-new-version');
-    });
-  } catch (error) {
-    console.info('No offline copy:', error.message);
+// Keeps a copy for playing offline, and offers the next version once that has been fetched.
+export class OfflineCopy {
+  async keep() {
+    if (!navigator.serviceWorker || isEmbedded) return;
+    try {
+      this.registration = await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });
+      this.lookAgainAt = performance.now() + LOOKS_EVERY;
+      this.offerNewVersion();
+      this.registration.addEventListener('updatefound', () => this.registration.installing.addEventListener('statechange', () => this.offerNewVersion()));
+      for (const button of updateButtons) button.addEventListener('click', () => this.switchOver());
+    } catch (error) {
+      console.info('No offline copy:', error.message);
+    }
+  }
+
+  offerNewVersion() {
+    if (!this.registration.waiting || !navigator.serviceWorker.controller) return;
+    for (const button of updateButtons) button.hidden = false;
+  }
+
+  // The browser itself only looks when the page is loaded, and an evening can be long.
+  lookForNewVersion() {
+    if (!this.registration || performance.now() < this.lookAgainAt) return;
+    this.lookAgainAt = performance.now() + LOOKS_EVERY;
+    this.registration.update().catch((error) => console.info('No news about versions:', error.message));
+  }
+
+  switchOver() {
+    const { waiting } = this.registration;
+    // Another tab may already have switched to the new version.
+    if (!waiting) {
+      location.reload();
+      return;
+    }
+    navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true });
+    waiting.postMessage('use-new-version');
   }
 }

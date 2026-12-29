@@ -11,7 +11,7 @@ if ! grep -q "^## $release " RELEASELOG.md; then
 fi
 
 mkdir -p "$site"
-cp -r index.html manifest.webmanifest sw.js css js icons screenshots "$site/"
+cp -r index.html RELEASELOG.md manifest.webmanifest sw.js css js icons screenshots "$site/"
 cd "$site"
-files=$(find index.html manifest.webmanifest css js icons -type f | sort | sed 's/.*/"&"/' | paste -sd, -)
+files=$(find index.html RELEASELOG.md manifest.webmanifest css js icons -type f | sort | sed 's/.*/"&"/' | paste -sd, -)
 echo "self.SITE = { version: '$version', files: [$files] };" > site-files.js

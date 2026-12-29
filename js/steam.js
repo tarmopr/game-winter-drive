@@ -69,13 +69,18 @@ export class Steam {
     this.thickness = Math.min(THICKEST, this.thickness + EACH_THROW);
   }
 
-  emit() {
+  emit(from = this.from) {
     const spread = () => (Math.random() - 0.5) * 0.30;
     this.puffs[this.next] = {
       age: 0, life: 4.2 + Math.random() * 3, size: 0.28 + Math.random() * 0.2, grows: 0.42 + Math.random() * 0.25, seed: Math.random(), spin: Math.random() * 6, alpha: 0.50,
-      at: this.from.clone().add(new THREE.Vector3(spread(), 0, spread())), speed: new THREE.Vector3(-0.10 - Math.random() * 0.34, 1.25 + Math.random() * 0.8, (Math.random() - 0.5) * 0.45),
+      at: from.clone().add(new THREE.Vector3(spread(), 0, spread())), speed: new THREE.Vector3(-0.10 - Math.random() * 0.34, 1.25 + Math.random() * 0.8, (Math.random() - 0.5) * 0.45),
     };
     this.next = (this.next + 1) % PUFFS;
+  }
+
+  // A sudden cloud somewhere else in the room.
+  burst(place, puffs) {
+    for (let i = 0; i < puffs; i++) this.emit(place);
   }
 
   update(dt) {

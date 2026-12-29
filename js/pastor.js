@@ -2,6 +2,7 @@ import { houses } from './layout.js';
 import { villageMaterial } from './lighting.js';
 import { Villager, AT_EASE } from './villager.js';
 import { PUB_PEOPLE } from './pubPeople.js';
+import { PubDoor } from './pubDoor.js';
 import { RoadsideScene, isTakenByOthers } from './roadsides.js';
 import { rearDoor, seatInCar, steppingOut } from './backSeat.js';
 import { clamp, wrapAngle } from './util.js';
@@ -51,6 +52,7 @@ export class Pastor extends RoadsideScene {
     this.seated = seatInCar(village.car, outdoors);
     this.places = this.roadsides.filter((spot) => nearChurch(spot) < STAYS_NEAR_CHURCH).sort((a, b) => nearChurch(a) - nearChurch(b));
     this.heading = 0;
+    this.pubDoor = new PubDoor(scene, pub);
     this.reset();
   }
 
@@ -77,6 +79,11 @@ export class Pastor extends RoadsideScene {
   get attraction() {
     if (this.state === 'inviting') return null;
     return this.choice.isOpen ? super.attraction?.setY(this.root.position.y + LOOKED_AT) ?? null : super.attraction;
+  }
+
+  update(dt) {
+    super.update(dt);
+    this.pubDoor.update(dt);
   }
 
   // Whoever finds the pub without him finds him there already.
@@ -156,18 +163,19 @@ export class Pastor extends RoadsideScene {
       this.state = 'waiting';
       return;
     }
+    if (this.walkTowards(rearDoor(this.car, this.root.position), dt) < 0.25) this.climbIn();
+  }
+
+  // Returns how far there is still to go.
+  walkTowards(goal, dt) {
     const { x, z } = this.root.position;
-    const door = rearDoor(this.car, this.root.position);
-    const left = Math.hypot(door.x - x, door.z - z);
-    if (left < 0.25) {
-      this.climbIn();
-      return;
-    }
+    const left = Math.hypot(goal.x - x, goal.z - z);
     const step = Math.min(left, WALKS * dt);
-    this.heading += wrapAngle(Math.atan2(door.x - x, door.z - z) - this.heading) * (1 - Math.exp(-5 * dt));
-    this.moveTo(x + ((door.x - x) / left) * step, z + ((door.z - z) / left) * step, this.heading);
+    this.heading += wrapAngle(Math.atan2(goal.x - x, goal.z - z) - this.heading) * (1 - Math.exp(-5 * dt));
+    if (left > 0) this.moveTo(x + ((goal.x - x) / left) * step, z + ((goal.z - z) / left) * step, this.heading);
     this.person.wanted = AT_EASE;
     this.person.update(dt, WALKS);
+    return left - step;
   }
 
   sitDown() {
@@ -216,6 +224,7 @@ export class Pastor extends RoadsideScene {
     this.moveTo(at.x, at.z, this.heading);
     this.root.visible = true;
     this.state = 'inviting';
+    this.way = this.pubDoor.wayFrom(at);
     this.village.stories.pub.keepInMind({ isOpen: true });
     this.village.stories.pub.invite(ARRIVED, this.name);
   }
@@ -226,18 +235,18 @@ export class Pastor extends RoadsideScene {
       this.perform(dt);
       return;
     }
-    const { x, z } = this.root.position;
-    const { x: dx, z: dz } = pub.doorstep;
-    const left = Math.hypot(dx - x, dz - z);
-    if (left < 0.6) {
+    const { pubDoor, root: { position }, way } = this;
+    if (this.walkTowards(way[0], dt) < 0.15) way.shift();
+    position.y = pubDoor.heightAt(position);
+    if (!pubDoor.wanted && pubDoor.isNear(position)) {
+      pubDoor.open();
       this.sound.creak();
-      this.leave();
-      return;
     }
-    const step = Math.min(left, WALKS * dt);
-    this.heading += wrapAngle(Math.atan2(dx - x, dz - z) - this.heading) * (1 - Math.exp(-5 * dt));
-    this.moveTo(x + ((dx - x) / left) * step, z + ((dz - z) / left) * step, this.heading);
-    this.person.wanted = AT_EASE;
-    this.person.update(dt, WALKS);
+    if (!way.length) this.leave();
+  }
+
+  leave(state) {
+    this.pubDoor?.close();
+    super.leave(state);
   }
 }

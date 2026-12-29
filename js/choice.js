@@ -37,8 +37,20 @@ export class Choice {
     onPick(index);
   }
 
+  // Indoors the arrow keys walk through the answers, and enter picks one.
+  press(code) {
+    const step = { ArrowUp: -1, ArrowDown: 1 }[code];
+    if (!this.isOpen || !step) return false;
+    const { children } = panel;
+    const from = [...children].indexOf(document.activeElement);
+    const next = from < 0 && step < 0 ? children.length - 1 : (from + step + children.length) % children.length;
+    children[next].focus();
+    return true;
+  }
+
   close() {
     this.answers = [];
+    if (panel.contains(document.activeElement)) document.activeElement.blur();
     panel.classList.remove('on');
   }
 }

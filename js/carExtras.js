@@ -152,6 +152,6 @@ export class CarExtras {
   // Every car has its own tins of paint.
   repaint(index) {
     const { paints } = this.car.car;
-    this.car.paint(paints[index % paints.length]);
+    this.car.paint(paints[index]);
   }
 }

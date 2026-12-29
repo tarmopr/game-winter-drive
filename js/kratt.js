@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { roads, houses, nearestRoad, groundHeight, driveHeight } from './layout.js';
 import { KrattModel, lostTool } from './krattModel.js';
 import { snowbankAt } from './lostThings.js';
+import { recall, remember } from './storage.js';
 import { clamp, damp, smoothstep, wrapAngle } from './util.js';
 
 const HIDING_PLACES = { rake: 128, bucket: 386, whisk: 762 };
@@ -63,6 +64,10 @@ const FIRE = { colour: [9, 2.6, 0.5], reach: 0.5 };
 const crossroads = roads.filter(({ kind }) => kind === 'lane').flatMap(({ samples }) => [samples[0], samples.at(-1)]).filter(({ x, z }) => nearestRoad(x, z, ['main']).distance < 3);
 const progress = ([from, to], clock) => clamp((clock - from) / (to - from), 0, 1);
 
+const STORED_AS = 'kratt';
+const UNBORN = { fetched: [], pranks: 0, state: 'lost', seat: null };
+
+// Whoever has been put together once stays, and so does the job he was given.
 export class Kratt {
   constructor(scene, { physics, game, sound, surprises, passenger, sparks, snowman, post }) {
     Object.assign(this, { car: physics, game, sound, surprises, passenger, sparks, snowman });
@@ -71,14 +76,18 @@ export class Kratt {
     this.position = new THREE.Vector3();
     this.fire = { position: this.position.clone(), color: new THREE.Color(0, 0, 0) };
     post.lamps.push(this.fire);
-    this.clock = 0;
+    this.clock = this.heading = this.speed = 0;
+    Object.assign(this, UNBORN, recall(STORED_AS));
     this.reset();
   }
 
   reset() {
-    this.state = 'lost';
-    this.fetched = [];
-    this.pranks = 0;
+    if (this.state === 'assembling') this.state = 'lost';
+    this.bornAt = this.car;
+    this.nagAt = this.clock + NAGS_EVERY;
+    this.countAt = this.clock + COUNTS_EVERY;
+    this.replyAt = null;
+    if (this.seat) this.position.set(this.seat.x, groundHeight(this.seat.x, this.seat.z), this.seat.z);
     this.prank = null;
     this.nextPrankAt = Infinity;
     this.advises = false;
@@ -98,21 +107,24 @@ export class Kratt {
     }
   }
 
-  save() {
-    const { fetched, pranks, state } = this;
-    return { fetched, pranks, state: state === 'assembling' ? 'lost' : state, x: this.position.x, z: this.position.z, snowman: this.snowman.save() };
+  keepInMind() {
+    const { fetched, pranks, state, seat } = this;
+    remember(STORED_AS, { fetched, pranks, state: state === 'assembling' ? 'lost' : state, seat });
   }
 
-  restore({ fetched, pranks, state, x, z, snowman }) {
-    Object.assign(this, { fetched, pranks, state });
-    this.layOutTools();
+  save() {
+    return { snowman: this.snowman.save() };
+  }
+
+  // Rounds from before he had a memory of his own still carry his life with them.
+  restore({ snowman, fetched, pranks, state, x, z }) {
+    if (fetched?.length && !this.fetched.length) {
+      Object.assign(this, { fetched, pranks, state, seat: state === 'counting' ? { x, z } : null });
+      this.keepInMind();
+    }
+    this.reset();
     this.snowman.moveTo(this.car.grid, snowman);
-    if (state === 'lost') return;
-    this.model.root.visible = true;
-    this.nagAt = this.clock + NAGS_EVERY;
-    this.bornAt = this.car;
-    if (state === 'counting') this.sitDown({ x, z });
-    else this.flyTo(this.besideCar(), 1);
+    if (this.state === 'serving') this.flyTo(this.besideCar(), 1);
   }
 
   get attraction() {
@@ -136,6 +148,7 @@ export class Kratt {
     this.clock += dt;
     this.fire.color.setRGB(0, 0, 0);
     this.speed = Math.hypot(this.car.vx, this.car.vz);
+    this.model.root.visible = this.state !== 'lost';
     this[{ lost: 'lookForTools', assembling: 'assemble', serving: 'serve', counting: 'count' }[this.state]](dt, headlights);
   }
 
@@ -181,7 +194,8 @@ export class Kratt {
     }
     if (distance > FETCHED_WITHIN || this.speed > STANDING_STILL || this.game.isTalking) return;
     lost.takeOff();
-    this.fetched.push(name);
+    this.fetched = [...this.fetched, name];
+    this.keepInMind();
     this.passenger.perform('joy');
     this.game.say(...FOUND[name], 4);
     this.next = { at: this.clock + 4.3, line: COLLECTED[this.fetched.length] };
@@ -222,6 +236,7 @@ export class Kratt {
     }
     if (now < ASSEMBLY.done) return;
     this.state = 'serving';
+    this.keepInMind();
     this.nagAt = this.clock + NAGS_EVERY;
     this.bornAt = { x: this.car.x, z: this.car.z };
     this.nextPrankAt = this.clock + PRANK_AFTER * 2;
@@ -311,6 +326,7 @@ export class Kratt {
     if (name === 'snowman') this.prank.place = this.placeAhead(20);
     if (name === 'lights') this.tryEverySwitch();
     this.pranks++;
+    this.keepInMind();
     this.nagAt = this.clock + NAGS_EVERY;
     this.game.say(...PRANKS[name], PRANK_SECONDS[name] + 0.5);
   }
@@ -372,13 +388,8 @@ export class Kratt {
     this.countAt = this.clock + COUNTS_EVERY + 4;
     const { x: rx, z: rz, tx, tz, road } = nearestRoad(x + Math.sin(yaw) * 6, z + Math.cos(yaw) * 6);
     const side = Math.sign((this.position.x - rx) * tz - (this.position.z - rz) * tx) || 1;
-    this.sitDown({ x: rx + tz * side * (road.halfWidth + 0.7), z: rz - tx * side * (road.halfWidth + 0.7) });
-  }
-
-  sitDown(seat) {
-    this.seat = seat;
-    this.countAt ??= this.clock + COUNTS_EVERY;
-    if (this.position.lengthSq() < 1) this.position.set(seat.x, groundHeight(seat.x, seat.z), seat.z);
+    this.seat = { x: rx + tz * side * (road.halfWidth + 0.7), z: rz - tx * side * (road.halfWidth + 0.7) };
+    this.keepInMind();
   }
 
   count(dt) {

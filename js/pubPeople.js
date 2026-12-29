@@ -1,5 +1,5 @@
 import { bareHand } from './villager.js';
-import { FLESH, suit, cassock, sweater, cardigan, workShirt } from './wardrobe.js';
+import { FLESH, folkCostume, cassock, sweater, cardigan, workShirt } from './wardrobe.js';
 
 const WHITE = [0.62, 0.61, 0.58];
 const indoors = { hat: 'none', hand: bareHand, mitten: FLESH, length: 0 };
@@ -9,7 +9,7 @@ export const PUB_PEOPLE = {
   urmo: {
     name: 'Urmo', pitch: 104, scale: [1.09, 1.03, 1.06],
     outfit: {
-      ...indoors, cloth: [0.040, 0.105, 0.270], trim: WHITE, trousers: [0.030, 0.075, 0.19], wear: suit,
+      ...indoors, cloth: WHITE, trim: [0.42, 0.030, 0.030], trousers: [0.030, 0.075, 0.19], wear: folkCostume,
       looks: { skin: FLESH, hair: [0.030, 0.019, 0.013], cut: 'cropped', whiskers: 'trimmed', whiskerColor: [0.060, 0.032, 0.020], iris: [0.11, 0.17, 0.20], browWeight: 1.0, width: 1.07, jaw: 1.12, nose: 1.05, smile: 1.5, blush: 0.35 },
     },
   },

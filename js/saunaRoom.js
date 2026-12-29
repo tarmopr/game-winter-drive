@@ -24,6 +24,8 @@ const HIP_ABOVE_SEAT = 0.90 - 0.09;
 const DOOR = { x: 0.62, width: 0.72, height: 1.72, opensBy: 1.35 };
 const DIAL = { x: 1.36, y: 1.66, radius: 0.135, coldest: 40, hottest: 140, sweep: 2.35 };
 
+const WINDOW = { y: 1.22, z: -0.86, width: 0.46, height: 0.38 };
+
 const LOGS = color(0xa9774a);
 const ALDER = color(0xc79a68);
 const DARK_WOOD = color(0x5e3a20);
@@ -37,6 +39,8 @@ export const SAUNA_VIEWS = {
   stove: { eye: FROM_BENCH, aim: [1.02, 0.98, -0.25], fov: 46 },
   company: { eye: FROM_BENCH, aim: [0.12, 1.60, -1.05], fov: 48, upright: { eye: FROM_BENCH, aim: [0.18, 1.84, -1.05], fov: 48 }, wide: { eye: FROM_BENCH, aim: [0.12, 1.72, -1.05], fov: 52 } },
   near: { eye: FROM_BENCH, aim: [-0.28, 1.60, -1.10], fov: 46, upright: { eye: FROM_BENCH, aim: [-0.40, 1.84, -1.10], fov: 46 }, wide: { eye: FROM_BENCH, aim: [-0.28, 1.74, -1.10], fov: 52 } },
+  hens: { eye: FROM_BENCH, aim: [0.06, 1.34, -1.10], fov: 46, upright: { eye: FROM_BENCH, aim: [0.10, 1.50, -1.10], fov: 42 } },
+  window: { eye: FROM_BENCH, aim: [RIGHT, 1.27, WINDOW.z], fov: 17 },
   exit: { eye: FROM_BENCH, aim: [0.62, 1.12, 1.62], fov: 58 },
 };
 
@@ -109,6 +113,37 @@ function lakeByNight(c, w, h) {
   for (const x of [0.16, 0.22, 0.47]) c.fillRect(w * x, h * 0.525, 5, 5);
 }
 
+// Horns, a farmer's shoulders and two embers for eyes.
+function somebodyOutside(c, w, h) {
+  const middle = w * 0.5;
+  c.fillStyle = c.strokeStyle = '#05070c';
+  c.beginPath();
+  c.ellipse(middle, h * 1.12, w * 0.46, h * 0.36, 0, 0, 7);
+  c.ellipse(middle, h * 0.60, w * 0.21, h * 0.33, 0, 0, 7);
+  c.fill();
+  c.lineCap = 'round';
+  for (const s of [-1, 1]) {
+    c.strokeStyle = '#05070c';
+    c.lineWidth = 17;
+    c.beginPath();
+    c.moveTo(middle + s * 34, h * 0.38);
+    c.quadraticCurveTo(middle + s * 72, h * 0.32, middle + s * 62, h * 0.10);
+    c.stroke();
+    const [x, y] = [middle + s * 25, h * 0.52];
+    const eye = c.createRadialGradient(x, y, 1, x, y, 21);
+    eye.addColorStop(0, '#fff0b0');
+    eye.addColorStop(0.35, '#ff7a1c');
+    eye.addColorStop(1, 'rgb(255 60 0 / 0)');
+    c.fillStyle = eye;
+    c.fillRect(x - 22, y - 22, 44, 44);
+  }
+  c.strokeStyle = '#ff9a40';
+  c.lineWidth = 6;
+  c.beginPath();
+  c.arc(middle, h * 0.60, 34, 0.35, Math.PI - 0.35);
+  c.stroke();
+}
+
 function snowOutside(c, w, h) {
   const air = c.createLinearGradient(0, 0, 0, h);
   air.addColorStop(0, '#0d1f3c');
@@ -165,13 +200,13 @@ export class SaunaRoom extends Interior {
     this.wall('log', [LEFT, FRONT], [LEFT, BACK], 0, CEILING, LOGS);
     this.wall('log', [RIGHT, FRONT], [LEFT, FRONT], 0, CEILING, LOGS);
     for (const x of [-0.95, 0.35]) kit.box('log', x, CEILING - 0.06, (BACK + FRONT) / 2, 0.14, 0.12, FRONT - BACK, color(0x6e4a2c), { skipBottom: false });
-    this.window(-0.86);
+    this.buildWindow();
   }
 
   // Low and small, so that the warmth stays in.
-  window(z) {
+  buildWindow() {
     const { kit } = this;
-    const [y, w, h] = [1.22, 0.46, 0.38];
+    const { y, z, width: w, height: h } = WINDOW;
     const x = RIGHT - 0.012;
     this.picture(painted(256, 212, lakeByNight), x, y, z, w, h, -Math.PI / 2, { isLit: true, brightness: 0.5 });
     for (const s of [-1, 1]) {
@@ -179,6 +214,9 @@ export class SaunaRoom extends Interior {
       kit.box('varnish', x - 0.02, y + (s * h) / 2, z, 0.05, 0.05, w + 0.10, ALDER, { skipBottom: false });
     }
     kit.box('varnish', x - 0.015, y, z, 0.03, h, 0.025, ALDER);
+    this.peeper = this.picture(painted(256, 212, somebodyOutside), x - 0.004, y, z, w, h, -Math.PI / 2, { isLit: true });
+    this.peeper.material.transparent = true;
+    this.peeper.visible = false;
   }
 
   buildBenches() {
@@ -276,6 +314,12 @@ export class SaunaRoom extends Interior {
     this.add(this.door, x + width / 2, 0.06, FRONT - 0.045);
     this.doorOpenFor = 0;
     this.coldLight = this.pointLight(x, 1.1, FRONT - 0.35, 0x86b4ff, 0, 3);
+  }
+
+  // Somebody looks in from the dark, from 0 for nobody to 1.
+  showPeeper(share) {
+    this.peeper.visible = share > 0;
+    this.peeper.material.opacity = share;
   }
 
   // Somebody goes out: the door swings into the room, lets the cold in, and slams.
