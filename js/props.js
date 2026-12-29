@@ -427,7 +427,7 @@ function buildBusStop(kit, lights, addSign) {
   const sx = hit.x + nx * 4.7 + hit.tx * 4;
   const sz = hit.z + nz * 4.7 + hit.tz * 4;
   roadSign(kit, addSign, sx, sz, -hit.tx, -hit.tz, busStopCanvas(), 0.56, 0.79, 2.35);
-  Object.assign(busStop, { tx: hit.tx, tz: hit.tz, facing: Math.atan2(-nx, -nz), queue: { x: hit.x + nx * 5.1 + hit.tx * 6.9, z: hit.z + nz * 5.1 + hit.tz * 6.9 } });
+  Object.assign(busStop, { direction: side, tx: hit.tx, tz: hit.tz, facing: Math.atan2(-nx, -nz), queue: { x: hit.x + nx * 5.1 + hit.tx * 6.9, z: hit.z + nz * 5.1 + hit.tz * 6.9 } });
 }
 
 function buildMailbox(kit, house) {

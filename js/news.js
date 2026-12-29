@@ -29,6 +29,7 @@ const DEEDS = {
   gossip: ['Loomad rääkisid öösel. Meie sõnu nad ei korda.', 'The animals talked last night. They refuse to repeat it to us.'],
   nod: ['Bussipeatuses noogutati. Küla arutab seda nädalaid.', 'A nod was seen at the bus stop. It will be discussed for weeks.'],
   hello: ['Bussipeatuses öeldi tere. Olukord on kontrolli all.', 'Somebody said hello at the bus stop. The situation is under control.'],
+  bus: ['Buss tuli. Sõiduplaan oli õige, ainult aasta oli vale.', 'The bus has come. The timetable was right, only the year was wrong.'],
   'pastor ride': ['Õpetaja nägi täna kogudust kiirusega nelikümmend.', 'The pastor saw the parish at forty kilometres an hour tonight.'],
   urmo: ['Kirikukõrtsis küsiti parooli. Parool oli „tere“.', 'The Church Pub asked for a password. The password was ‘hello’.'],
   beer: ['Kõrtsis tõsteti klaas. Rooli võttis koer.', 'A glass was raised at the pub. The dog took the wheel.'],

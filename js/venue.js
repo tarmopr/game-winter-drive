@@ -44,8 +44,8 @@ export class Venue {
   }
 
   get hasOtherPlans() {
-    const { evenings, chauffeur, stories } = this.village;
-    return chauffeur.isDriving || stories.quietStops.isResting || stories.pastor.isAboard || stories.santa.state === 'aboard' || (evenings.carriesPeople && this.game.state === 'driving');
+    const { chauffeur, stories, isCarFull } = this.village;
+    return chauffeur.isDriving || stories.quietStops.isResting || isCarFull;
   }
 
   update(dt) {

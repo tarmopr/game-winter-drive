@@ -56,6 +56,8 @@ import { Cassettes } from './cassettes.js';
 import { lightStage } from './choir.js';
 import { ShopVan } from './shopVan.js';
 import { BusStop } from './busStop.js';
+import { Bus } from './bus.js';
+import { reserveBusPlace } from './lostBus.js';
 import { Slippers } from './slippers.js';
 import { Purse } from './purse.js';
 import { Tips } from './tips.js';
@@ -170,6 +172,7 @@ class Application {
     await progress(0.55, 'Lighting the stoves');
     buildHouses(kit, lights, addSign);
     const { lampHeads } = buildProps(scene, kit, lights, this.vegetation, addSign, this.resolution);
+    reserveBusPlace();
     this.keepsakes = new Keepsakes(scene, materials, lights, this.resolution);
     lightStage(lights);
     await progress(0.66, 'Planting the forest');
@@ -240,6 +243,7 @@ class Application {
     this.purse = new Purse(this);
     this.tips = new Tips(this);
     this.treats = new Treats(this);
+    this.bus = new Bus(scene, this);
     this.stories = {
       errands: this.errands,
       kratt: this.kratt,
@@ -248,6 +252,7 @@ class Application {
       slippers: new Slippers(scene, this),
       lynx: new Lynx(scene, this),
       busStop: new BusStop(scene, this),
+      bus: this.bus,
       santa: new Santa(scene, this),
     };
     this.stories.eksitaja = new Eksitaja(scene, this);
@@ -275,7 +280,7 @@ class Application {
     await progress(0.93, 'Almost there');
     await this.post.compile(scene, this.camera);
     this.advance(1 / 60);
-    this.compileHidden([...this.wildlife.herd.map((animal) => animal.root), this.horn.boots[0].mesh, this.sauna.guest.root, this.iceRoad.pike.root, this.errands.hen.root, this.kratt.model.root, this.stories.moose.animal.root, this.stories.lynx.animal.root, this.stories.slippers.parcel, this.stories.santa.person.root, this.stories.santa.sack, this.stories.eksitaja.sign.root, this.stories.eksitaja.wisp, this.stories.shopVan.model.root, this.stories.shopVan.customer.root, ...this.stories.calendar.roots, this.stories.quietStops.things, this.stories.pastor.root, this.stories.pastor.seated.root]);
+    this.compileHidden([this.bus.model.root, ...this.wildlife.herd.map((animal) => animal.root), this.horn.boots[0].mesh, this.sauna.guest.root, this.iceRoad.pike.root, this.errands.hen.root, this.kratt.model.root, this.stories.moose.animal.root, this.stories.lynx.animal.root, this.stories.slippers.parcel, this.stories.santa.person.root, this.stories.santa.sack, this.stories.eksitaja.sign.root, this.stories.eksitaja.wisp, this.stories.shopVan.model.root, this.stories.shopVan.customer.root, ...this.stories.calendar.roots, this.stories.quietStops.things, this.stories.pastor.root, this.stories.pastor.seated.root]);
     await progress(1, 'Ready');
   }
 
@@ -291,9 +296,10 @@ class Application {
   }
 
   compileHidden(objects) {
-    for (const object of objects) object.visible = true;
+    const hidden = objects.filter(({ visible }) => !visible);
+    for (const object of hidden) object.visible = true;
     drawAll(this.scene, () => this.render());
-    for (const object of objects) object.visible = false;
+    for (const object of hidden) object.visible = false;
   }
 
   toStart() {
@@ -714,6 +720,11 @@ class Application {
     this.slip.update();
     this.purse.update();
     this.sound.stayIndoors();
+  }
+
+  // Somebody already sits in the back.
+  get isCarFull() {
+    return Object.values(this.stories).some(({ isAboard }) => isAboard) || (this.evenings.carriesPeople && this.game.state === 'driving');
   }
 
   get storytellers() {

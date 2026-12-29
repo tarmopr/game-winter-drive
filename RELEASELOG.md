@@ -2,6 +2,13 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.24.0 (2026-12-29)
+
+- The man at the bus stop has said the same thing often enough. Stay for a moment and ask him about the bus, offer him a lift or a kohuke, or share the silence.
+- It turns out that he has a reason to wait. Give him a lift down south, to a snowdrift with a tail light.
+- After that the bus runs again, and nobody has to stand at the stop. It drives round the village, stops at its stop and waits if you are in the way. Honk and see what the driver does.
+- He says each of his remarks once only, not every evening.
+
 ## 1.23.0 (2026-12-29)
 
 - Join the sauna by the lake. Kaja lets in anyone who brings firewood: take an armful from the stack at the barn, or drive through a fence. After that you are always welcome.

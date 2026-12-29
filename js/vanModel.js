@@ -2,18 +2,16 @@ import * as THREE from 'three';
 import { villageMaterial } from './lighting.js';
 import { makeSignMaterial } from './kit.js';
 import { Figure, v3, ellipsoid, taperedCapsule } from './sculpt.js';
-import { clamp, valueNoise } from './util.js';
+import { canvasOf, glassAt, glowing, glowMesh, shell, snowCap, speckle, textureOf, wheel } from './coachwork.js';
 
 const LENGTH = 5;
 const HALF_WIDTH = 0.98;
 const ROOF = 2.46;
 const FLOOR = 0.42;
-const BEVEL = 0.09;
 const WHEEL_RADIUS = 0.36;
 const AXLES = [1.55, -1.45];
 const HATCH = { back: -1.78, front: 0.52, bottom: 1.20, top: 2.14 };
 const SHELF_AT = 0.24;
-const CREASE = Math.cos(0.7);
 const CREAM = '#d8ccae';
 const GREEN = '#24524a';
 const RED = '#a8352a';
@@ -24,17 +22,6 @@ export const VAN_BOX = { centre: v3(0, 1.45, 0), half: v3(0.92, 0.98, 2.38) };
 export const HATCH_LAMP = v3(1.02, 2.06, (HATCH.back + HATCH.front) / 2);
 export const KEEPER_AT = v3(0.60, 0.16, -0.42);
 
-const speckle = (x, y) => 0.5 + 0.5 * valueNoise(x, y);
-const canvasOf = (width, height) => Object.assign(document.createElement('canvas'), { width, height });
-
-function textureOf(canvas) {
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 8;
-  return texture;
-}
-
-// Shapes are drawn from the side with the nose to the left, so that extruding them builds towards the hatch.
 function profile() {
   const shape = new THREE.Shape();
   const to = (z, y) => shape.lineTo(-z, y);
@@ -72,55 +59,6 @@ function hatchHole() {
   hole.lineTo(-front, bottom + r);
   hole.absarc(-front + r, bottom + r, r, Math.PI, Math.PI * 1.5, false);
   return hole;
-}
-
-// Rounds the shading over gentle edges and keeps the sharp ones.
-function smoothGentleEdges(geometry) {
-  const { position } = geometry.attributes;
-  const count = position.count;
-  const faces = [];
-  const around = new Map();
-  const keyOf = (i) => [position.getX(i), position.getY(i), position.getZ(i)].map((v) => Math.round(v * 2000)).join();
-  const corner = (i) => v3().fromBufferAttribute(position, i);
-  for (let i = 0; i < count; i += 3) {
-    const a = corner(i);
-    const area = corner(i + 1).sub(a).cross(corner(i + 2).sub(a));
-    const face = { area, direction: area.clone().normalize() };
-    faces.push(face);
-    for (let k = 0; k < 3; k++) {
-      const key = keyOf(i + k);
-      if (!around.has(key)) around.set(key, []);
-      around.get(key).push(face);
-    }
-  }
-  const normals = new Float32Array(count * 3);
-  for (let i = 0; i < count; i++) {
-    const own = faces[Math.floor(i / 3)].direction;
-    const sum = v3();
-    for (const { area, direction } of around.get(keyOf(i))) if (direction.dot(own) > CREASE) sum.add(area);
-    sum.normalize().toArray(normals, i * 3);
-  }
-  geometry.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
-  return geometry;
-}
-
-// The livery holds the hatch side in its upper half and the other side in its lower half.
-function paintUv(geometry) {
-  const { position, uv } = geometry.attributes;
-  for (let i = 0; i < position.count; i += 3) {
-    const isHatchSide = position.getX(i) + position.getX(i + 1) + position.getX(i + 2) > 0;
-    for (let k = i; k < i + 3; k++) {
-      const along = 0.5 + ((isHatchSide ? -1 : 1) * position.getZ(k)) / LENGTH;
-      uv.setXY(k, along, clamp(position.getY(k) / 2.5, 0.002, 0.998) * 0.5 + (isHatchSide ? 0.5 : 0));
-    }
-  }
-  return geometry;
-}
-
-function shell(shape, from, to) {
-  const geometry = new THREE.ExtrudeGeometry(shape, { depth: to - from - BEVEL * 2, bevelThickness: BEVEL, bevelSize: BEVEL, bevelOffset: -BEVEL, bevelSegments: 4, curveSegments: 10 });
-  geometry.translate(0, 0, from + BEVEL).rotateY(Math.PI / 2);
-  return paintUv(smoothGentleEdges(geometry));
 }
 
 function livery() {
@@ -303,20 +241,6 @@ function awning(width) {
   return geometry;
 }
 
-function snowCap() {
-  const geometry = new THREE.PlaneGeometry(1, 1, 26, 54).rotateX(-Math.PI / 2);
-  const { position } = geometry.attributes;
-  for (let i = 0; i < position.count; i++) {
-    const u = position.getX(i) * 2;
-    const v = position.getZ(i) * 2;
-    const edge = Math.max(0, 1 - Math.max(Math.abs(u), Math.abs(v)) ** 7);
-    const lumps = 0.8 + 0.45 * speckle(u * 3 + 11, v * 6 + 11);
-    position.setXYZ(i, u * 0.94, ROOF - 0.03 + 0.15 * Math.sqrt(edge) * lumps, -0.55 + v * 1.86);
-  }
-  geometry.computeVertexNormals();
-  return geometry;
-}
-
 function goods() {
   const figure = new Figure();
   const crust = (p) => [0.20, 0.085, 0.030].map((c) => c * (0.75 + 0.5 * speckle(p.x * 50 + 9, p.z * 50 + 9)));
@@ -347,24 +271,6 @@ function fittings() {
   return figure;
 }
 
-function wheel(material) {
-  const outline = [[0, 0.02], [0.10, 0.035], [0.20, 0.02], [0.215, 0.05], [0.225, 0.075], [0.30, 0.095], [0.345, 0.075], [WHEEL_RADIUS, 0.03], [WHEEL_RADIUS, -0.09], [0.2, -0.10]];
-  const geometry = new THREE.LatheGeometry(outline.map(([radius, x]) => new THREE.Vector2(radius, x)), 30).rotateZ(-Math.PI / 2);
-  const colorAt = (p) => {
-    const radius = Math.hypot(p.y, p.z);
-    if (radius > 0.212) return [0.016, 0.016, 0.017];
-    return radius < 0.06 ? [0.25, 0.26, 0.27] : [0.58, 0.52, 0.40];
-  };
-  return new Figure().add(geometry, colorAt).build(material);
-}
-
-const glassAt = (geometry, material, position, turn) => {
-  const mesh = new THREE.Mesh(geometry, material);
-  mesh.position.copy(position);
-  mesh.rotation.set(...turn);
-  return mesh;
-};
-
 function windows(environment) {
   const glass = villageMaterial({ color: 0x07090c, roughness: 0.08, metalness: 0, envMap: environment, envMapIntensity: 1.3 }, { isVan: true, wrap: 0 });
   const slope = Math.atan2(0.88, 0.30);
@@ -372,15 +278,6 @@ function windows(environment) {
     glassAt(new THREE.PlaneGeometry(1.62, 0.74), glass, v3(0, 1.90, 1.525), [slope - Math.PI / 2, 0, 0]),
     ...[1, -1].map((side) => glassAt(new THREE.PlaneGeometry(0.62, 0.56), glass, v3(side * (HALF_WIDTH + 0.004), 1.82, 1.04), [0, (side * Math.PI) / 2, 0])),
   ];
-}
-
-const glowing = (color) => new THREE.MeshBasicMaterial({ color });
-
-function glowMesh(geometry, material, position) {
-  const mesh = new THREE.Mesh(geometry, material);
-  mesh.position.copy(position);
-  mesh.layers.set(1);
-  return mesh;
 }
 
 // A village shop on wheels: hatch open to its left, over the counter and the shelves.
@@ -394,7 +291,7 @@ export class VanModel {
     const snow = villageMaterial({ color: 0xdfe6ee, roughness: 0.85 }, { isVan: true, wrap: 0.35 });
     const opened = profile();
     opened.holes.push(hatchHole());
-    this.body.add(new THREE.Mesh(shell(opened, SHELF_AT - 0.22, HALF_WIDTH), paint), new THREE.Mesh(shell(profile(), -HALF_WIDTH, SHELF_AT), paint), new THREE.Mesh(snowCap(), snow));
+    this.body.add(new THREE.Mesh(shell(opened, SHELF_AT - 0.22, HALF_WIDTH, LENGTH), paint), new THREE.Mesh(shell(profile(), -HALF_WIDTH, SHELF_AT, LENGTH), paint), new THREE.Mesh(snowCap({ halfWidth: 0.94, roof: ROOF, middle: -0.55, halfLength: 1.86 }), snow));
     this.body.add(fittings().build(matt), goods().build(matt), ...windows(environment));
 
     const shelfTexture = shelves();
@@ -425,7 +322,7 @@ export class VanModel {
       const holder = new THREE.Group();
       holder.position.set(side * 0.86, WHEEL_RADIUS, z);
       if (side < 0) holder.rotation.y = Math.PI;
-      const spin = wheel(matt);
+      const spin = wheel(matt, WHEEL_RADIUS);
       holder.add(spin);
       this.root.add(holder);
       return { spin, side };

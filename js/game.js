@@ -21,6 +21,7 @@ export class Game {
     this.thanksFor = thanksFor;
     this.cargo = null;
     this.misdirection = null;
+    this.landmarks = [];
     this.countSurprises = countSurprises;
     this.onRoundFinished = onRoundFinished;
     this.car = car;
@@ -276,6 +277,18 @@ export class Game {
     return canvas;
   }
 
+  drawBus(ctx, x, y) {
+    ctx.fillStyle = '#e0a03a';
+    ctx.strokeStyle = '#0b1522';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(x - 13, y - 9, 26, 18, 5);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#0b1522';
+    for (const across of [-9, -2.5, 4]) ctx.fillRect(x + across, y - 5, 5, 6);
+  }
+
   drawMap(target) {
     const ctx = this.map;
     const size = ctx.canvas.width;
@@ -297,6 +310,7 @@ export class Game {
       }
       ctx.globalAlpha = 1;
     }
+    for (const { x, z, isShown } of this.landmarks) if (isShown) this.drawBus(ctx, at(x), at(z));
     ctx.save();
     ctx.translate(at(this.car.x), at(this.car.z));
     ctx.rotate(-this.car.yaw);
@@ -340,6 +354,7 @@ const VIEWPOINT_HEIGHT = 1.75;
 const ATTRACTION_HEIGHT = 2.5;
 // The subtitle covers the upper third of a phone held sideways, so the show moves down and back.
 const SHORT_SCREEN = { below: 480, height: 3.5, raisedBy: 0.42 };
+const WIDE_UPRIGHT_VIEW = 78;
 const UPRIGHT_SCREEN = { height: 3.2, raisedBy: 0.50 };
 const ROOMY_SCREEN = { height: ATTRACTION_HEIGHT, raisedBy: 0 };
 
@@ -358,6 +373,7 @@ export class ChaseCamera {
     this.turnedBack = 0;
     this.reversingFor = 0;
     this.watching = 0;
+    this.attractionSize = 1;
     this.risen = 0;
     this.attraction = new THREE.Vector3();
   }
@@ -428,6 +444,7 @@ export class ChaseCamera {
   // While the car stands still, the driver may as well enjoy the show.
   watch(dt, car, pose, attraction, { throttle, brake, steer, look, lookBack }) {
     const free = attraction && Math.hypot(car.vx, car.vz) < 0.8 && !throttle && !brake && !steer && !look && !lookBack;
+    if (attraction) this.attractionSize = attraction.size ?? 1;
     this.watching = damp(this.watching, free ? 1 : 0, free ? 2.2 : 7, dt);
     if (this.watching < 0.002) return;
     if (attraction) this.attraction.lerp(attraction, this.watching < 0.05 ? 1 : 1 - Math.exp(-6 * dt));
@@ -442,7 +459,7 @@ export class ChaseCamera {
     const screen = window.innerHeight < SHORT_SCREEN.below ? SHORT_SCREEN : camera.aspect < 0.8 ? UPRIGHT_SCREEN : ROOMY_SCREEN;
     const target = this.attraction.clone().setY(this.attraction.y + screen.raisedBy);
     camera.lookAt(this.look.clone().lerp(target, share));
-    const closeUp = THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(2 * Math.atan(screen.height / Math.max(distance, COMES_NO_CLOSER))), 12, 45);
+    const closeUp = THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(2 * Math.atan((screen.height * this.attractionSize) / Math.max(distance, COMES_NO_CLOSER))), 12, this.attractionSize > 1 && camera.aspect < 0.8 ? WIDE_UPRIGHT_VIEW : 45);
     camera.fov = this.fov + (closeUp - this.fov) * share;
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();

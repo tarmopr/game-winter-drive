@@ -51,7 +51,7 @@ export const CHATS = [
     { by: 'kaja', says: ['Nii saigi vanaisa terveks. Ta ei saanud ära minna.', 'That is how Grandfather got well. He could not leave.'] },
   ],
   [
-    { by: 'pekka', says: ['Bussipeatuses seisab üks mees. Kutsusin ta sauna.', 'There is a man standing at the bus stop. I invited him to the sauna.'] },
+    { by: 'pekka', says: ['Kutsusin bussipeatuse mehe sauna.', 'I invited the man from the bus stop to the sauna.'] },
     { by: 'pekka', says: ['Ütles, et buss tuleb iga hetk.', 'He said the bus would be here any moment.'] },
     { by: 'ants', says: ['Seda ütles ta ka 1994. aastal.', 'He said that in 1994 too.'] },
   ],

@@ -8,6 +8,7 @@ const FISH = 'M7 16c6-9 18-9 26 0-8 9-20 9-26 0zM33 16l8-6v12zM14 14.5v.1';
 const ICE = 'M5 24h38M10 24l6-8 5 4 7-9 10 13M24 3v6M21 5l6 2M27 5l-6 2';
 const STEAM = 'M12 28h24v-9H12zM18 14c-3-3 3-5 0-9M25 14c-3-3 3-5 0-9M32 14c-3-3 3-5 0-9';
 const STAR = 'M30 6l1.8 4 4.2.5-3 3 .8 4.3-3.8-2.2-3.8 2.2.8-4.3-3-3 4.2-.5zM24 16 8 27M26 19l-9 7';
+const BUS = 'M6 25V9c0-2 1-3 3-3h28c3 0 4 2 5 6l1 6v7zM6 18h37M10 9h7v6h-7zM20 9h7v6h-7zM30 9h7l2 6h-9zM14 25a3.5 3.5 0 1 0 7 0M30 25a3.5 3.5 0 1 0 7 0';
 const PERSON = 'M24 14a5 5 0 1 0-.1 0M14 29c0-8 4-12 10-12s10 4 10 12M18 5c2-4 10-4 12 0';
 const RAKE = 'M24 29V9M15 9h18M15 9v5M20 9v5M28 9v5M33 9v5';
 const PARCEL = 'M11 11h26v17H11zM24 11v17M11 17h26M24 11c-6 0-7-6-3-6 2 0 3 6 3 6s1-6 3-6c4 0 3 6-3 6';
@@ -83,6 +84,7 @@ export const PAGES = [
     sauna: { caption: ['Kiire lahkumine', 'A hurried exit'], outline: STEAM },
     nod: ['Noogutus', 'The nod'],
     hello: ['Tere', 'Hello'],
+    bus: { caption: ['Buss tuli', 'The bus has come'], outline: BUS },
     'shop van': ['Poe-Vello auto', "Vello's shop van"],
     'last kohuke': ['Viimane kohuke', 'The last kohuke'],
     kohuke: ['Päris oma kohuke', 'A kohuke of your own'],

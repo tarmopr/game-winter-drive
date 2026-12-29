@@ -3,7 +3,7 @@ import { villageMaterial } from './lighting.js';
 import { Villager, AT_EASE } from './villager.js';
 import { PUB_PEOPLE } from './pubPeople.js';
 import { RoadsideScene, isTakenByOthers } from './roadsides.js';
-import { v3 } from './sculpt.js';
+import { rearDoor, seatInCar, steppingOut } from './backSeat.js';
 import { clamp, wrapAngle } from './util.js';
 
 const APPEARS_AFTER = 1;
@@ -14,8 +14,6 @@ const HEARS_WITHIN = 11;
 const PASSED_WITHIN = 12;
 const WALKS = 1.35;
 const LOOKED_AT = 1.25;
-const DOOR = { side: 1.1, back: 0.3 };
-const SEAT = v3(0, -0.60, -0.64);
 const ARRIVES_WITHIN = 16;
 const CHATS_EVERY = 11;
 const ASKS_AFTER = 5.4;
@@ -45,13 +43,12 @@ export class Pastor extends RoadsideScene {
     const wool = villageMaterial({ vertexColors: true, roughness: 0.9 }, { wrap: 0.32, ambient: 1.6 });
     const { name, pitch, scale, outfit } = PUB_PEOPLE.pastor;
     Object.assign(this, { name, pitch });
-    this.person = new Villager(wool, { ...outfit, hat: 'ushanka', hatColor: [0.030, 0.028, 0.028], hatBand: [0.075, 0.065, 0.060], length: 0.62 });
+    const outdoors = { ...outfit, hat: 'ushanka', hatColor: [0.030, 0.028, 0.028], hatBand: [0.075, 0.065, 0.060] };
+    this.person = new Villager(wool, { ...outdoors, length: 0.62 });
     this.person.root.scale.set(...scale);
     this.root.add(this.person.root);
     scene.add(this.root);
-    this.seated = new Villager(village.car.materials.figure, { ...outfit, hat: 'ushanka', hatColor: [0.030, 0.028, 0.028], hatBand: [0.075, 0.065, 0.060], length: -0.05, isSeated: true });
-    this.seated.root.position.copy(SEAT);
-    village.car.body.add(this.seated.root);
+    this.seated = seatInCar(village.car, outdoors);
     this.places = this.roadsides.filter((spot) => nearChurch(spot) < STAYS_NEAR_CHURCH).sort((a, b) => nearChurch(a) - nearChurch(b));
     this.heading = 0;
     this.reset();
@@ -118,7 +115,7 @@ export class Pastor extends RoadsideScene {
     if (this.distance > 85) return;
     this.perform(dt);
     const isFree = !this.game.isTalking && !this.choice.isOpen && !this.game.isWrappingUp && !this.game.awaits(church);
-    if (!isFree || this.village.stories.santa.state === 'aboard' || this.village.chauffeur.isDriving) return;
+    if (!isFree || this.village.isCarFull || this.village.chauffeur.isDriving) return;
     if (this.distance < HEARS_WITHIN && this.isCarStill) this.greet();
     else if (this.distance < PASSED_WITHIN && this.car.speed > 7 && !this.hasCalled) {
       this.hasCalled = true;
@@ -159,10 +156,8 @@ export class Pastor extends RoadsideScene {
       this.state = 'waiting';
       return;
     }
-    const { x: cx, z: cz, yaw } = this.car;
     const { x, z } = this.root.position;
-    const side = Math.sign((x - cx) * Math.cos(yaw) - (z - cz) * Math.sin(yaw)) || 1;
-    const door = { x: cx + Math.cos(yaw) * side * DOOR.side - Math.sin(yaw) * DOOR.back, z: cz - Math.sin(yaw) * side * DOOR.side - Math.cos(yaw) * DOOR.back };
+    const door = rearDoor(this.car, this.root.position);
     const left = Math.hypot(door.x - x, door.z - z);
     if (left < 0.25) {
       this.climbIn();
@@ -216,10 +211,8 @@ export class Pastor extends RoadsideScene {
   getOff() {
     this.seated.root.visible = false;
     this.sound.slam();
-    const { x, z, yaw } = this.car;
-    const side = Math.sign((pub.doorstep.x - x) * Math.cos(yaw) - (pub.doorstep.z - z) * Math.sin(yaw)) || 1;
-    const at = { x: x + Math.cos(yaw) * side * 1.8 + Math.sin(yaw) * 2.6, z: z - Math.sin(yaw) * side * 1.8 + Math.cos(yaw) * 2.6 };
-    this.heading = Math.atan2(x - at.x, z - at.z);
+    const at = steppingOut(this.car, pub.doorstep);
+    this.heading = Math.atan2(this.car.x - at.x, this.car.z - at.z);
     this.moveTo(at.x, at.z, this.heading);
     this.root.visible = true;
     this.state = 'inviting';

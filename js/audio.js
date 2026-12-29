@@ -44,6 +44,46 @@ export class SoundScape {
     this.phrase = 0;
   }
 
+  buildBusEngine() {
+    const { context } = this;
+    const firing = context.createOscillator();
+    firing.type = 'sawtooth';
+    const muffler = context.createBiquadFilter();
+    muffler.type = 'lowpass';
+    muffler.frequency.value = 210;
+    muffler.Q.value = 1.6;
+    const gain = context.createGain();
+    gain.gain.value = 0;
+    firing.connect(muffler).connect(gain).connect(this.master);
+    firing.start();
+    return { firing, gain, rattle: this.noiseVoice('bandpass', 190, 1.4) };
+  }
+
+  // nearness from 0 to 1.
+  hearBus(nearness, speed) {
+    if (!this.context || (!this.busEngine && !nearness)) return;
+    this.busEngine ??= this.buildBusEngine();
+    const { firing, gain, rattle } = this.busEngine;
+    const now = this.context.currentTime;
+    firing.frequency.setTargetAtTime(29 + ((speed * 5) % 26) + speed, now, 0.15);
+    gain.gain.setTargetAtTime(0.34 * nearness ** 2, now, 0.12);
+    rattle.gain.gain.setTargetAtTime(0.30 * nearness ** 2, now, 0.12);
+  }
+
+  busCoughs() {
+    for (let i = 0; i < 5; i++) this.voice([[0, 44, 0.5], [0.07, 74, 1], [0.17, 38, 0.0001]], { filter: ['lowpass', 380, 1.6], gain: 0.55, delay: i * 0.21 });
+    this.burst({ filter: 'lowpass', from: 700, to: 120, seconds: 0.35, gain: 0.5, delay: 1.12 });
+  }
+
+  busHorn({ delay = 0, strength = 1 } = {}) {
+    for (const pitch of [233, 294]) this.voice([[0, pitch, 1], [0.5, pitch, 1], [0.58, pitch * 0.97, 0.0001]], { type: 'square', filter: ['lowpass', 900, 1.2], gain: 0.13 * strength, wet: true, delay });
+  }
+
+  airDoor() {
+    this.burst({ filter: 'highpass', from: 4200, to: 1800, seconds: 0.55, attack: 0.02, gain: 0.16 });
+    this.burst({ filter: 'lowpass', from: 420, to: 120, seconds: 0.18, gain: 0.35, delay: 0.42 });
+  }
+
   makeNoise(seconds) {
     const { context } = this;
     const buffer = context.createBuffer(1, context.sampleRate * seconds, context.sampleRate);
@@ -529,6 +569,7 @@ export class SoundScape {
   stayIndoors() {
     if (!this.context) return;
     const now = this.context.currentTime;
+    this.hearBus(0, 0);
     for (const { gain } of [this.engine, this.engine.breath, this.snow, this.crunch, this.slide, this.rush]) gain.gain.setTargetAtTime(0, now, 0.12);
     this.wind.gain.gain.setTargetAtTime(0.010, now, 0.3);
     this.scheduleMusic();

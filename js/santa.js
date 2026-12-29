@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { rearDoor } from './backSeat.js';
 import { groundHeight, sauna } from './layout.js';
 import { villageMaterial } from './lighting.js';
 import { smokeSources } from './buildings.js';
@@ -13,7 +14,6 @@ const HEARS_WITHIN = 11;
 const LEFT_BEHIND = 17;
 const PASSES_WITHIN = 9;
 const WALKS = 1.7;
-const DOOR = { side: 1.15, back: 0.35 };
 const SEAT = v3(0, -0.60, -0.64);
 const GETS_OFF_WITHIN = 30;
 const CHATS_EVERY = 17;
@@ -124,6 +124,10 @@ export class Santa {
     if (onRoad) this.car.grid.add(this.body);
   }
 
+  get isAboard() {
+    return this.state === 'aboard';
+  }
+
   get isOnRoad() {
     return this.person.root.visible;
   }
@@ -193,7 +197,7 @@ export class Santa {
     this.person.wanted = this.thumbOut();
     this.person.update(dt);
     const isBusy = this.game.isTalking;
-    if (this.distance < HEARS_WITHIN && this.isCarStill && !isBusy && !this.village.stories.pastor.isAboard) {
+    if (this.distance < HEARS_WITHIN && this.isCarStill && !isBusy && !this.village.isCarFull) {
       if (this.isApproved) this.state = 'boarding';
       else this.askForPoem();
       return;
@@ -282,13 +286,6 @@ export class Santa {
     this.boardsAt = this.clock + 4.4;
   }
 
-  doorSpot() {
-    const { x, z, yaw } = this.car;
-    const { x: px, z: pz } = this.person.root.position;
-    const side = Math.sign((px - x) * Math.cos(yaw) - (pz - z) * Math.sin(yaw)) || 1;
-    return { x: x + Math.cos(yaw) * side * DOOR.side - Math.sin(yaw) * DOOR.back, z: z - Math.sin(yaw) * side * DOOR.side - Math.cos(yaw) * DOOR.back };
-  }
-
   boarding(dt) {
     if (this.clock < (this.boardsAt ?? 0)) {
       this.person.wanted = this.listeningPose();
@@ -299,7 +296,7 @@ export class Santa {
       this.state = 'waiting';
       return;
     }
-    const door = this.doorSpot();
+    const door = rearDoor(this.car, this.person.root.position);
     const { x, z } = this.person.root.position;
     const left = Math.hypot(door.x - x, door.z - z);
     this.heading += wrapAngle(Math.atan2(door.x - x, door.z - z) - this.heading) * (1 - Math.exp(-5 * dt));
