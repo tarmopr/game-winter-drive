@@ -123,12 +123,7 @@ export class Album {
     const { village } = this;
     const { camera, renderer } = village;
     const { position, quaternion, fov } = camera.clone();
-    const subject = this.subject(find);
-    const distance = camera.position.distanceTo(subject);
-    camera.lookAt(subject);
-    camera.fov = THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(2 * Math.atan(VIEW.subjectHeight / 2 / distance)), VIEW.near, VIEW.wide);
-    camera.updateProjectionMatrix();
-    camera.updateMatrixWorld();
+    if (!village.stories.quietStops.isResting) this.aimAt(this.subject(find));
     village.render();
     const photo = this.develop(renderer.domElement);
     camera.position.copy(position);
@@ -138,6 +133,15 @@ export class Album {
     camera.updateMatrixWorld();
     village.render();
     return photo;
+  }
+
+  aimAt(subject) {
+    const { camera } = this.village;
+    const distance = camera.position.distanceTo(subject);
+    camera.lookAt(subject);
+    camera.fov = THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(2 * Math.atan(VIEW.subjectHeight / 2 / distance)), VIEW.near, VIEW.wide);
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
   }
 
   develop(source) {

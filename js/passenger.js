@@ -49,6 +49,11 @@ export class Passenger {
     else if (!this.act) this.perform('perk');
   }
 
+  // Nobody gets bored over a cup of tea.
+  dozeOff() {
+    this.stopped = Math.max(this.stopped, SINGS_AFTER);
+  }
+
   hit(strength) {
     if (strength > 4) this.sound.yelp();
     if (strength > 1.8 && this.act?.name !== 'choir') this.perform('grumble');

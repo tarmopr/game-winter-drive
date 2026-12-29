@@ -16,6 +16,7 @@ export class SoundScape {
   constructor() {
     this.muted = false;
     this.gale = 0;
+    this.ignition = 1;
     this.random = makeRandom(77);
   }
 
@@ -211,6 +212,29 @@ export class SoundScape {
     const pitch = 0.92 + this.random() * 0.2;
     this.voice([[0, 300 * pitch, 0.6], [0.035, 560 * pitch, 1], [0.10, 400 * pitch, 0.7], [0.17, 210 * pitch, 0.0001]], { filter: ['bandpass', 950, 1.1], gain: 0.55 });
     this.voice([[0, 150 * pitch, 0.8], [0.05, 250 * pitch, 1], [0.15, 120 * pitch, 0.0001]], { type: 'triangle', gain: 0.35 });
+  }
+
+  farDog() {
+    for (const delay of [0, 0.42, 1.5]) this.voice([[0, 310, 0.6], [0.04, 520, 1], [0.12, 380, 0.7], [0.19, 220, 0.0001]], { filter: ['bandpass', 620, 1.4], gain: 0.13, wet: true, delay });
+  }
+
+  farBell() {
+    for (const delay of [0, 2.6, 5.2]) this.bell(delay, 0.22);
+  }
+
+  pourTea() {
+    this.burst({ filter: 'bandpass', from: 520, to: 1500, q: 3.2, seconds: 1.7, attack: 0.12, gain: 0.16 });
+    for (let i = 0; i < 9; i++) this.voice([[0, 420 + i * 45, 0.5], [0.05, 640 + i * 60, 1], [0.09, 700 + i * 60, 0.0001]], { type: 'sine', gain: 0.05, delay: 0.1 + i * 0.16 + this.random() * 0.06 });
+  }
+
+  stopEngine() {
+    this.ignition = 0;
+    this.burst({ filter: 'lowpass', from: 300, to: 60, seconds: 0.35, gain: 0.3 });
+  }
+
+  startEngine() {
+    this.ignition = 1;
+    for (let i = 0; i < 4; i++) this.voice([[0, 70, 0.5], [0.06, 118, 1], [0.13, 66, 0.0001]], { filter: ['lowpass', 520, 1.4], gain: 0.34, delay: i * 0.13 });
   }
 
   yelp() {
@@ -482,9 +506,9 @@ export class SoundScape {
     this.engine.oscillators.forEach(({ osc, detune }) => osc.frequency.setTargetAtTime(firing * 0.5 * detune, now, 0.03));
     this.engine.flutter.frequency.setTargetAtTime(firing * 0.25, now, 0.05);
     this.engine.muffler.frequency.setTargetAtTime(260 + this.engine.rpm * 0.11 + car.throttle * 520, now, 0.06);
-    this.engine.gain.gain.setTargetAtTime(0.085 + car.throttle * 0.10 + within * 0.03, now, 0.08);
+    this.engine.gain.gain.setTargetAtTime(this.ignition * (0.085 + car.throttle * 0.10 + within * 0.03), now, 0.08);
     this.engine.breath.filter.frequency.setTargetAtTime(220 + this.engine.rpm * 0.16, now, 0.06);
-    this.engine.breath.gain.gain.setTargetAtTime(0.012 + car.throttle * 0.03, now, 0.08);
+    this.engine.breath.gain.gain.setTargetAtTime(this.ignition * (0.012 + car.throttle * 0.03), now, 0.08);
     const rolling = clamp(speed / 14, 0, 1);
     this.snow.gain.gain.setTargetAtTime(rolling * (0.10 + car.offroad * 0.22), now, 0.07);
     this.snow.filter.frequency.setTargetAtTime(480 + speed * 55, now, 0.1);

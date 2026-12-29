@@ -6,6 +6,7 @@ import { shared, MAX_GROUPS } from './lighting.js';
 import { addWindow, signTexture, SNOW, color, v3 } from './buildings.js';
 import { makeSignMaterial } from './kit.js';
 import { buildIceHole } from './iceHole.js';
+import { restPlaces } from './restPlaces.js';
 
 const SODIUM = [1.0, 0.50, 0.145];
 const LED = [0.86, 0.92, 1.0];
@@ -331,6 +332,44 @@ function busStopCanvas() {
   ctx.font = '700 40px "Overpass", Arial, sans-serif';
   ctx.fillText('Härma', 128, 292);
   return canvas;
+}
+
+function restPlaceCanvas() {
+  const canvas = signTexture([''], { w: 256, h: 360 });
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(38, 40, 180, 190);
+  ctx.fillStyle = '#111';
+  for (const [top, halfWidth, foot] of [[62, 30, 112], [92, 40, 152], [128, 50, 196]]) {
+    ctx.beginPath();
+    ctx.moveTo(102, top);
+    ctx.lineTo(102 + halfWidth, foot);
+    ctx.lineTo(102 - halfWidth, foot);
+    ctx.fill();
+  }
+  ctx.fillRect(97, 190, 10, 24);
+  ctx.fillRect(140, 178, 66, 9);
+  for (const x of [150, 188]) ctx.fillRect(x, 184, 8, 30);
+  ctx.fillStyle = '#fff';
+  ctx.font = '700 34px "Overpass", Arial, sans-serif';
+  ctx.fillText('Puhkekoht', 128, 292, 200);
+  return canvas;
+}
+
+function buildRestPlace(kit, addSign, { bench, sign, along, outward }) {
+  roadSign(kit, addSign, sign.x, sign.z, -along.x, -along.z, restPlaceCanvas(), 0.56, 0.79, 2.2);
+  kit.setFrame(bench.x, groundHeight(bench.x, bench.z), bench.z, Math.atan2(outward.x, outward.z));
+  const plank = color(0x7a5a38);
+  for (const z of [-0.13, 0.02, 0.17]) kit.box('paint', 0, 0.47, z, 1.7, 0.045, 0.13, plank, { skipBottom: false });
+  for (const y of [0.70, 0.86]) kit.box('paint', 0, y, -0.24, 1.7, 0.12, 0.04, plank, { skipBottom: false });
+  for (const x of [-0.66, 0.66]) {
+    kit.box('paint', x, 0.18, 0, 0.09, 0.56, 0.36, wood);
+    kit.box('paint', x, 0.55, -0.275, 0.07, 0.75, 0.05, wood);
+    kit.mound(x, 0, 0.42, 0.10);
+  }
+  kit.grid('snow', 18, 6, (u, v) => v3((u - 0.5) * 1.66, 0.49 + 0.13 * Math.sqrt(Math.max(0, Math.min(1, Math.min(u, 1 - u) * 14)) * Math.max(0, 1 - (v * 2 - 1) ** 2)) * (0.9 + 0.2 * valueNoise(u * 9, v * 3)), 0.02 - (v - 0.5) * 0.42), SNOW);
+  kit.snowRidge(v3(-0.84, 0.925, -0.24), v3(0.84, 0.925, -0.24), 0.04, 0.05);
+  solidBox(kit, 0, -0.05, 0.88, 0.28, 'fence');
 }
 
 // Filled in when the shelter is built: where the queue starts and which way it faces.
@@ -744,6 +783,7 @@ export function buildProps(scene, kit, lights, vegetation, addSign, resolution) 
   buildLakeside(scene, kit, lights, resolution);
   buildIceHole(scene, kit, lights, vegetation, addSign);
   buildIceRoad(kit, addSign, vegetation);
+  for (const place of restPlaces) buildRestPlace(kit, addSign, place);
   buildDeliveryTrees(scene, lights, vegetation, resolution);
   return { lampHeads };
 }

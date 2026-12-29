@@ -14,6 +14,8 @@ const PARCEL = 'M11 11h26v17H11zM24 11v17M11 17h26M24 11c-6 0-7-6-3-6 2 0 3 6 3 
 const MASK = 'M14 8c6-3 14-3 20 0 1 10-3 19-10 19S13 18 14 8zM19 14h3M26 14h3M20 20c3 2 5 2 8 0';
 const RADIO = 'M9 12h30v16H9zM14 12 30 4M17 20a3 3 0 1 0 .1 0M28 17h7M28 21h7';
 
+const TEA = 'M12 14h18v9c0 4-3 6-7 6h-4c-4 0-7-2-7-6zM30 16c6-1 7 8 0 8M17 10c-3-3 3-4 0-8M24 10c-3-3 3-4 0-8';
+
 export const PAGES = [
   { title: ['Naabrid', 'Neighbours'], outline: HOUSE, pictures: {
     kuuse: ['Leida pakub kohvi', 'Coffee with Leida'],
@@ -57,6 +59,11 @@ export const PAGES = [
     echo: ['Järv vastas', 'The lake answered'],
     'langev täht': { caption: ['Langev täht', 'A falling star'], outline: STAR },
     virmalised: { caption: ['Virmalised', 'Northern lights'], outline: STAR },
+  } },
+  { title: ['Teepausid', 'Tea stops'], outline: TEA, pictures: {
+    'tea by the fields': ['Tee põldude ääres', 'Tea by the fields'],
+    'tea by the church': ['Tee kiriku juures', 'Tea by the church'],
+    'tea by the lake': ['Tee järve ääres', 'Tea by the lake'],
   } },
   { title: ['Külaelu', 'Village life'], outline: PERSON, pictures: {
     kirik: { caption: ['Õpetaja uurib', 'The pastor wonders'], outline: CHURCH },

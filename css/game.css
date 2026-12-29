@@ -56,6 +56,7 @@ select { min-height: 32px; margin-left: 6px; padding: 4px 8px 1px; border: 0; bo
 
 #hud { position: fixed; inset: 0; opacity: 0; transition: opacity 1.2s .8s; pointer-events: none; padding: max(20px, env(safe-area-inset-top)) max(22px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(22px, env(safe-area-inset-left)); }
 .driving #hud { opacity: 1; }
+.driving.resting #hud { opacity: 0; }
 #dest { display: inline-flex; align-items: center; gap: 14px; padding: 12px 22px 10px 16px; border-radius: 9px; background: var(--sign); box-shadow: inset 0 0 0 3px var(--sign), inset 0 0 0 5px #fff; }
 #dest svg { width: 34px; height: 34px; fill: #fff; flex: none; }
 #dest b { display: block; font-size: 21px; line-height: 1.15; font-weight: 700; }

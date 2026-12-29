@@ -48,6 +48,7 @@ import { ShopVan } from './shopVan.js';
 import { BusStop } from './busStop.js';
 import { Slippers } from './slippers.js';
 import { Hints } from './hints.js';
+import { QuietStops } from './quietStops.js';
 import { ResolutionGuide } from './resolution.js';
 import { Album } from './album.js';
 import { Slip } from './slip.js';
@@ -223,6 +224,7 @@ class Application {
     this.stories.eksitaja = new Eksitaja(scene, this);
     this.stories.shopVan = new ShopVan(scene, this);
     this.stories.calendar = new Calendar(scene, this);
+    this.stories.quietStops = new QuietStops(this);
     this.horn.listeners.push(...Object.values(this.stories).filter((story) => story.hearHorn).map((story) => () => story.hearHorn()));
     this.weather = new Weather(this);
     this.tour = new Tour(this);
@@ -237,7 +239,7 @@ class Application {
     await progress(0.93, 'Almost there');
     await this.post.compile(scene, this.camera);
     this.advance(1 / 60);
-    this.compileHidden([...this.wildlife.herd.map((animal) => animal.root), this.horn.boots[0].mesh, this.sauna.guest.root, this.iceRoad.pike.root, this.errands.hen.root, this.kratt.model.root, this.stories.moose.animal.root, this.stories.lynx.animal.root, this.stories.slippers.parcel, this.stories.santa.person.root, this.stories.santa.sack, this.stories.eksitaja.sign.root, this.stories.eksitaja.wisp, this.stories.shopVan.model.root, this.stories.shopVan.customer.root, ...this.stories.calendar.roots]);
+    this.compileHidden([...this.wildlife.herd.map((animal) => animal.root), this.horn.boots[0].mesh, this.sauna.guest.root, this.iceRoad.pike.root, this.errands.hen.root, this.kratt.model.root, this.stories.moose.animal.root, this.stories.lynx.animal.root, this.stories.slippers.parcel, this.stories.santa.person.root, this.stories.santa.sack, this.stories.eksitaja.sign.root, this.stories.eksitaja.wisp, this.stories.shopVan.model.root, this.stories.shopVan.customer.root, ...this.stories.calendar.roots, this.stories.quietStops.things]);
     await progress(1, 'Ready');
   }
 
@@ -587,6 +589,7 @@ class Application {
     if (idle) this.tour.update(dt);
     const input = idle ? this.tour.input : this.chauffeur.overrule(this.readInput(), dt);
     const physics = this.physics;
+    this.input = input;
     this.accumulator += dt;
     while (this.accumulator >= STEP) {
       physics.step(input, STEP);
@@ -657,6 +660,7 @@ class Application {
     this.chase.update(dt, this.physics, this.pose, input);
     this.chase.watch(dt, this.physics, this.pose, this.attraction, input);
     if (!input.look && !input.lookBack && this.chauffeur.movie.film(dt, this.pose, this.viewport)) return;
+    this.stories.quietStops.film(dt, this.camera, this.viewport);
     const blend = this.game.state === 'title' ? 1 : (this.titleBlend = Math.max(0, (this.titleBlend ?? 0) - dt / 2.4));
     if (blend <= 0) return;
     const k = blend * blend * (3 - 2 * blend);
@@ -699,7 +703,7 @@ class Application {
       }
     });
     this.exhaustClock = (this.exhaustClock ?? 0) + dt * (1 + physics.throttle * 1.4);
-    if (this.exhaustClock > 0.10) {
+    if (this.exhaustClock > 0.10 && !this.stories.quietStops.isResting) {
       this.exhaustClock = 0;
       const pipe = this.car.body.localToWorld(new THREE.Vector3(-0.42, 0.24, -1.92));
       const back = shared.uTailBackward.value;

@@ -37,6 +37,10 @@ export class NightSky {
     if (!this.lights) this.lights = { clock: RISE, stay: between(LIGHTS_STAY), strength: 1.1 };
   }
 
+  expectLights(delay) {
+    this.lightsIn = Math.min(this.lightsIn, delay);
+  }
+
   shootStar(delay) {
     this.starIn = delay;
   }
