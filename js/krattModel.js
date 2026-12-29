@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { villageMaterial } from './lighting.js';
-import { makeFlare } from './flare.js';
-import { valueNoise, smoothstep } from './util.js';
+import { LostThing } from './lostThings.js';
+import { valueNoise } from './util.js';
 import { Figure, v3, ellipsoid, mix3 } from './sculpt.js';
 
 const WOOD = [0.34, 0.24, 0.14];
@@ -12,7 +12,6 @@ const DRY_LEAVES = [0.20, 0.19, 0.06];
 const TWINE = [0.55, 0.46, 0.30];
 const JAM = [0.42, 0.008, 0.03];
 const EMBER = new THREE.Color(16, 5.2, 0.9);
-const REFLECTED = new THREE.Color(13, 14, 15);
 const SIZE = 1.35;
 const NECK = 1.34;
 const SHOULDER = 1.10;
@@ -58,43 +57,15 @@ function whisk() {
 }
 
 const TOOLS = { rake, bucket, whisk };
-
-function reflector() {
-  const disc = new THREE.Mesh(new THREE.CircleGeometry(0.045, 6), new THREE.MeshBasicMaterial({ color: 0x000000, side: THREE.DoubleSide }));
-  disc.layers.set(1);
-  return disc;
-}
-
 const toolMaterial = villageMaterial({ vertexColors: true, roughness: 0.72, side: THREE.DoubleSide }, { wrap: 0.2, ambient: 1.25 });
+const STANDS = {
+  rake: { rotation: [Math.PI, 0, 0.16], y: 1.38, tag: [0, 0.62, -0.03], size: 1.15 },
+  bucket: { rotation: [Math.PI, 0, 0.22], y: 0.30, tag: [0.03, 0.09, -0.185], size: 1.5 },
+  whisk: { rotation: [0.12, 0, -0.18], y: 0.10, tag: [0, 0.17, 0.04], size: 1.5 },
+};
 
 // A tool forgotten in the snowbank, with a pedestrian reflector tied to it.
-export class LostTool {
-  constructor(scene, name) {
-    this.name = name;
-    this.root = new THREE.Group();
-    this.tool = TOOLS[name]().build(toolMaterial);
-    this.reflector = reflector();
-    this.flare = makeFlare();
-    const stands = { rake: { rotation: [Math.PI, 0, 0.16], y: 1.38, tag: [0, 0.62, -0.03] }, bucket: { rotation: [Math.PI, 0, 0.22], y: 0.30, tag: [0.03, 0.09, -0.185] }, whisk: { rotation: [0.12, 0, -0.18], y: 0.10, tag: [0, 0.17, 0.04] } }[name];
-    this.tool.rotation.set(...stands.rotation);
-    this.tool.position.y = stands.y;
-    this.reflector.position.set(...stands.tag);
-    this.flare.position.set(...stands.tag);
-    this.tool.add(this.reflector, this.flare);
-    this.root.add(this.tool);
-    this.root.scale.setScalar(name === 'rake' ? 1.15 : 1.5);
-    this.root.visible = false;
-    scene.add(this.root);
-  }
-
-  glint(strength, distance, clock) {
-    const swinging = 0.6 + 0.4 * Math.sin(clock * 3.8);
-    this.reflector.rotation.y = 0.5 * Math.sin(clock * 1.9);
-    this.reflector.material.color.copy(REFLECTED).multiplyScalar(strength * swinging * 0.5 + 0.01);
-    this.flare.scale.setScalar(0.22 + distance * 0.022);
-    this.flare.material.color.copy(REFLECTED).multiplyScalar(strength * swinging * smoothstep(5, 22, distance) * 0.35);
-  }
-}
+export const lostTool = (scene, name) => new LostThing(scene, TOOLS[name]().build(toolMaterial), STANDS[name]);
 
 function eyeHoles() {
   const material = new THREE.MeshBasicMaterial({ color: 0x000000 });

@@ -15,6 +15,7 @@ const MASK = 'M14 8c6-3 14-3 20 0 1 10-3 19-10 19S13 18 14 8zM19 14h3M26 14h3M20
 const RADIO = 'M9 12h30v16H9zM14 12 30 4M17 20a3 3 0 1 0 .1 0M28 17h7M28 21h7';
 
 const LANTERN = 'M14 26h20l-3-15H17zM24 20c-3 0-3-4 0-7 3 3 3 7 0 7M24 7V3M31 8l3-3M17 8l-3-3';
+const CASSETTE = 'M8 7h32v19H8zM12 10h24v9H12zM18 14.5a2 2 0 1 0 .1 0M30 14.5a2 2 0 1 0 .1 0M16 26l2-4h12l2 4';
 const LETTER = 'M9 8h30v18H9zM9 9l15 10L39 9M31 21h5';
 const FLAMES = 'M24 28c-7 0-10-4-9-10 1-4 4-5 4-10 4 2 6 5 6 8 1-1 2-2 2-4 4 3 7 7 6 10-1 4-4 6-9 6zM24 28c-3-1-4-4-1-8 3 3 4 6 1 8z';
 const NOTES = 'M18 25a4 3 0 1 1-.1-1.6V8l15-3v16M33 21.5a4 3 0 1 1-.1-1.5M18 12.5l15-3';
@@ -90,6 +91,13 @@ export const PAGES = [
     'post evening': { caption: ['Postiõhtu', 'The post evening'], outline: LETTER },
     'firewood evening': { caption: ['Soojad ahjud', 'Warm stoves'], outline: FLAMES },
     'singers evening': { caption: ['Koor kiriku ees', 'The choir at church'], outline: NOTES },
+  } },
+  { title: ['Kassetid', 'Lost cassettes'], outline: CASSETTE, pictures: {
+    'fiddle tape': ['Viiul ja lumelabidas', 'Fiddle and snow shovel'],
+    'jaw harp tape': ['Parmupill külma käes', 'Jaw harp in the cold'],
+    'choir tape': ['Kooriproov keldris', 'Choir practice in the cellar'],
+    'disco tape': ['Talvedisko 1986', 'Winter disco 1986'],
+    'bagpipe tape': ['Torupillilugu hülgele', 'A bagpipe tune for a seal'],
   } },
   { title: ['Küla mäletab', 'The village remembers'], outline: LANTERN, pictures: {
     'lanterns by the sign': ['Laternad külasildi juures', 'Lanterns by the sign'],

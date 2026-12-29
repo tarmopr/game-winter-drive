@@ -1,4 +1,6 @@
 import { recall, remember } from './storage.js';
+import { KANNEL_WALTZ, MURI_POLKA, BARN_WALTZ, barsOf } from './tunes.js';
+import { Band } from './band.js';
 
 const VOLUME = 0.62;
 const DUCKED = 0.22;
@@ -6,26 +8,6 @@ const LOOKS_AHEAD = 0.25;
 const TITLE_STAYS = 4;
 const CAPTION_STAYS = 2.6;
 const KANNEL_AGAIN_AFTER = 6;
-const SEMITONES = { c: -9, d: -7, e: -5, f: -4, g: -2, a: 0, b: 2 };
-const CHORDS = { D: ['d3', 'f#4', 'a4'], A: ['a2', 'e4', 'g4'], G: ['g2', 'd4', 'b3'], C: ['c3', 'e4', 'g3'], Am: ['a2', 'e4', 'c4'], F: ['f2', 'c4', 'a3'], Bb: ['b&2', 'd4', 'b&3'], Gm: ['g2', 'd4', 'b&3'] };
-
-// "." holds the note before it and "-" is a rest. A "&" lowers a note by half a tone.
-const KANNEL_WALTZ = {
-  title: ['Õhtu Härmakülas', 'An evening in Härmaküla'], instrument: 'kannel', beat: 0.37, repeats: 2,
-  melody: 'd5 f#5 a5 | b5 a5 f#5 | g5 e5 g5 | f#5 . . | e5 g5 b5 | a5 g5 e5 | f#5 d5 e5 | d5 . . | a5 . f#5 | g5 . e5 | f#5 . d5 | e5 . a4 | d5 f#5 a5 | b5 g5 e5 | f#5 e5 c#5 | d5 . .',
-  chords: 'D D A D A A D D D A D A D G A D',
-};
-const MURI_POLKA = {
-  title: ['Muri polka', "Muri's polka"], instrument: 'accordion', beat: 0.205, repeats: 2,
-  melody: 'g4 b4 d5 b4 | c5 e5 d5 - | b4 d5 g5 d5 | e5 d5 b4 - | c5 c5 e5 c5 | b4 b4 d5 b4 | a4 c5 b4 a4 | g4 b4 g4 - | d5 g5 g5 f#5 | e5 g5 d5 - | c5 e5 e5 d5 | b4 d5 g4 - | d5 g5 g5 f#5 | e5 a5 g5 e5 | d5 c5 a4 f#4 | g4 g4 g4 -',
-  chords: 'G C G G C G D G G C C G G Am D G',
-};
-const BARN_WALTZ = {
-  title: ['Labajalg kahele saapale', 'A waltz for two boots'], instrument: 'accordion', beat: 0.33, repeats: 2,
-  melody: 'f4 a4 c5 | d5 . c5 | b&4 g4 b&4 | a4 . . | g4 b&4 d5 | c5 . a4 | g4 a4 e4 | f4 . . | c5 . a5 | g5 f5 d5 | b&4 . g5 | f5 e5 c5 | a4 c5 f5 | d5 b&4 g4 | a4 g4 e4 | f4 . .',
-  chords: 'F Bb Gm F Gm F C F F Bb Gm C F Bb C F',
-};
-
 const ANNOUNCER = { pitch: 150, pace: 0.15 };
 const FORECASTER = { pitch: 96, pace: 0.30 };
 const NEWSREADER = { pitch: 205, pace: 0.125 };
@@ -72,24 +54,6 @@ const NEWS_CLOSES = line('Need olid uudised. Helistage, kui midagi juhtub.', 'Th
 const $ = (id) => document.getElementById(id);
 const syllables = (text) => Math.max(1, (text.match(/[aeiouõäöüy]+/gi) ?? []).length);
 
-function frequencyOf(name) {
-  const accidental = name.includes('#') ? 1 : name.includes('&') ? -1 : 0;
-  return 440 * 2 ** ((SEMITONES[name[0]] + accidental) / 12 + Number(name.at(-1)) - 4);
-}
-
-function barsOf({ melody, chords }) {
-  const names = chords.split(' ');
-  return melody.split('|').map((bar, i) => {
-    const beats = bar.trim().split(/\s+/);
-    const notes = beats.flatMap((name, start) => {
-      if (name === '.' || name === '-') return [];
-      const held = beats.slice(start + 1).findIndex((next) => next !== '.');
-      return [{ start, length: 1 + (held < 0 ? beats.length - start - 1 : held), frequency: frequencyOf(name) }];
-    });
-    return { beats: beats.length, notes, chord: CHORDS[names[i]].map(frequencyOf) };
-  });
-}
-
 // An old car radio with one station, which plays from the barn of Härmaküla.
 export class Radio {
   constructor(application) {
@@ -97,15 +61,17 @@ export class Radio {
     Object.assign(this, { application, sound, game, surprises, news });
     this.programme = [
       () => this.talk(STATION),
-      () => this.play(KANNEL_WALTZ),
+      () => this.nextSong(),
       () => this.talk(this.forecast(SLOW_WEATHER)),
-      () => this.play(MURI_POLKA),
+      () => this.nextSong(),
       () => this.talk({ voice: NEWSREADER, lines: [NEWS_OPENS, ...this.news.bulletin(3).map((words) => line(...words, 1.5)), NEWS_CLOSES] }),
       () => this.talk(ADVERTISEMENT),
-      () => this.play(BARN_WALTZ),
+      () => this.nextSong(),
       () => this.talk(this.forecast(SLOWER_WEATHER)),
     ];
     this.next = 0;
+    this.songs = [KANNEL_WALTZ, MURI_POLKA, BARN_WALTZ];
+    this.isGuest = false;
     this.clock = 0;
     this.captionUntil = 0;
     this.isOn = false;
@@ -117,8 +83,27 @@ export class Radio {
     return { ...report, lines: [...lines.slice(0, -1), OUT_OF_THE_WINDOW[this.application.weather.name], lines.at(-1)] };
   }
 
+  addSong(tune) {
+    this.songs.push(tune);
+  }
+
+  *nextSong() {
+    const tune = this.songs.shift();
+    this.songs.push(tune);
+    yield* this.play(tune);
+  }
+
+  // A cassette just found is played at once, even when the radio is off; then it is quiet again.
+  playTape(tune) {
+    this.isGuest ||= !this.isOn && !this.wasLeftOn;
+    this.isOn = true;
+    this.sound.beltClick();
+    this.item = this.play(tune);
+  }
+
   toggle() {
     this.isOn = !this.isOn;
+    this.isGuest = false;
     this.wasLeftOn = false;
     remember('radio', this.isOn);
     this.sound.beltClick();
@@ -138,6 +123,7 @@ export class Radio {
       return stage;
     };
     this.speaker = filter('highpass', 300);
+    this.band = new Band(this.sound, this.speaker);
     this.volume = context.createGain();
     this.volume.gain.value = 0;
     this.speaker.connect(filter('peaking', 1300, 6)).connect(filter('lowpass', 3400)).connect(this.volume).connect(master);
@@ -162,7 +148,15 @@ export class Radio {
     if (this.speaker) this.setVolume(this.game.isTalking ? DUCKED : VOLUME);
     this.sound.hushMusic(KANNEL_AGAIN_AFTER);
     this.item ??= this.programme[this.next++ % this.programme.length]();
-    if (this.item.next().done) this.item = null;
+    if (!this.item.next().done) return;
+    this.item = null;
+    if (this.isGuest) this.ejectTape();
+  }
+
+  ejectTape() {
+    this.isOn = this.isGuest = false;
+    this.sound.beltClick();
+    if (this.speaker) this.setVolume(0, 0.03);
   }
 
   *wait(seconds) {
@@ -177,7 +171,7 @@ export class Radio {
     for (let i = 0; i < bars.length * tune.repeats; i++) {
       while (barAt - this.clock > LOOKS_AHEAD) yield;
       const bar = bars[i % bars.length];
-      if (this.speaker) this[tune.instrument](bar, this.sound.context.currentTime + Math.max(0, barAt - this.clock), tune.beat);
+      if (this.band) this.band[tune.instrument](bar, this.sound.context.currentTime + Math.max(0, barAt - this.clock), tune.beat);
       barAt += bar.beats * tune.beat;
     }
     yield* this.wait(barAt - this.clock + 1.4);
@@ -218,57 +212,6 @@ export class Radio {
     for (let i = 0; i < 4; i++) this.sound.burst({ filter: 'lowpass', from: 420, to: 180, seconds: 0.11, gain: 0.7, delay: after + i * 0.42, into: this.speaker });
     this.sound.voice([[0, 330, 0.4], [0.3, 520, 1], [0.55, 610, 0.0001]], { filter: ['bandpass', 1500, 4], gain: 0.6, vibrato: 11, delay: after + 1.8, into: this.speaker });
     this.sound.burst({ from: 700, to: 1100, seconds: 1.2, attack: 0.4, gain: 0.5, delay: after + 2.1, into: this.speaker });
-  }
-
-  kannel({ notes, chord, beats }, at, beat) {
-    for (const { start, length, frequency } of notes) this.string(frequency, at + start * beat, 0.9, 1.3 + length * 0.5);
-    for (let i = 0; i < beats; i++) this.string(chord[i % chord.length], at + i * beat, i ? 0.34 : 0.7, i ? 1.2 : 2.6);
-  }
-
-  string(frequency, at, level, seconds) {
-    const { context } = this.sound;
-    const out = context.createGain();
-    out.gain.setValueAtTime(0.0001, at);
-    out.gain.exponentialRampToValueAtTime(0.17 * level, at + 0.005);
-    out.gain.exponentialRampToValueAtTime(0.0002, at + seconds);
-    out.connect(this.speaker);
-    for (const [ratio, share] of [[1, 1], [2.002, 0.5], [3.006, 0.26], [4.015, 0.13], [5.03, 0.07]]) this.oscillator('sine', frequency * ratio, at, seconds, share, out);
-  }
-
-  accordion({ notes, chord, beats }, at, beat) {
-    for (const { start, length, frequency } of notes) this.reed(frequency, at + start * beat, length * beat * 0.94, 0.25);
-    const [bass, ...upper] = chord;
-    const strides = beats === 4 ? 2 : 1;
-    for (let i = 0; i < beats; i += strides) {
-      if (beats === 4 || !i) this.reed(bass * 2, at + i * beat, beat * 0.8, 0.17);
-      const offbeat = beats === 4 ? i + 1 : i;
-      if (beats === 4 || i) for (const note of upper) this.reed(note, at + offbeat * beat, beat * 0.5, 0.085);
-    }
-  }
-
-  reed(frequency, at, seconds, level) {
-    const { context } = this.sound;
-    const out = context.createGain();
-    out.gain.setValueAtTime(0.0001, at);
-    out.gain.linearRampToValueAtTime(level, at + 0.03);
-    out.gain.linearRampToValueAtTime(level * 0.82, at + seconds * 0.7);
-    out.gain.linearRampToValueAtTime(0.0001, at + seconds);
-    out.connect(this.speaker);
-    this.oscillator('sawtooth', frequency * 0.9965, at, seconds, 0.55, out);
-    this.oscillator('sawtooth', frequency * 1.0035, at, seconds, 0.55, out);
-    this.oscillator('square', frequency * 2, at, seconds, 0.10, out);
-  }
-
-  oscillator(type, frequency, at, seconds, share, into) {
-    const { context } = this.sound;
-    const source = context.createOscillator();
-    const level = context.createGain();
-    source.type = type;
-    source.frequency.value = frequency;
-    level.gain.value = share;
-    source.connect(level).connect(into);
-    source.start(at);
-    source.stop(at + seconds + 0.02);
   }
 
   show(estonian, english, seconds) {

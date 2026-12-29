@@ -1,15 +1,13 @@
 import * as THREE from 'three';
-import { roads, houses, obstacles, nearestRoad, groundHeight, driveHeight } from './layout.js';
-import { KrattModel, LostTool } from './krattModel.js';
-import { distanceToObstacle } from './colliders.js';
+import { roads, houses, nearestRoad, groundHeight, driveHeight } from './layout.js';
+import { KrattModel, lostTool } from './krattModel.js';
+import { snowbankAt } from './lostThings.js';
 import { clamp, damp, smoothstep, wrapAngle } from './util.js';
 
 const HIDING_PLACES = { rake: 128, bucket: 386, whisk: 762 };
-const TOOL_CLEARANCE = 1.8;
 const NOTICED_WITHIN = 26;
 const MURI_POINTS_FOR = 3.5;
 const FETCHED_WITHIN = 7.5;
-const FETCH_SECONDS = 0.9;
 const STANDING_STILL = 0.8;
 const CROSSROADS_REACH = 10;
 const LEFT_CROSSROADS = 40;
@@ -62,24 +60,14 @@ const ASSEMBLY = { rake: [0, 1.0], arms: [1.0, 1.9], bucket: [1.9, 2.8], drops: 
 const BESIDE_CAR = { aside: 2.7, up: 1.5, ahead: 1.6 };
 const FIRE = { colour: [9, 2.6, 0.5], reach: 0.5 };
 
-const [mainRoad] = roads;
 const crossroads = roads.filter(({ kind }) => kind === 'lane').flatMap(({ samples }) => [samples[0], samples.at(-1)]).filter(({ x, z }) => nearestRoad(x, z, ['main']).distance < 3);
 const progress = ([from, to], clock) => clamp((clock - from) / (to - from), 0, 1);
-
-function snowbankAt(index) {
-  for (let i = index; ; i += 2) {
-    const { x, z, tx, tz } = nearestRoad(mainRoad.samples[i].x, mainRoad.samples[i].z, ['main']);
-    const out = mainRoad.halfWidth + 1.5;
-    const spot = { x: x - tz * out, z: z + tx * out, yaw: Math.atan2(-tx, -tz) };
-    if (obstacles.every((obstacle) => distanceToObstacle(obstacle, spot.x, spot.z) > TOOL_CLEARANCE)) return spot;
-  }
-}
 
 export class Kratt {
   constructor(scene, { physics, game, sound, surprises, passenger, sparks, snowman, post }) {
     Object.assign(this, { car: physics, game, sound, surprises, passenger, sparks, snowman });
     this.model = new KrattModel(scene);
-    this.tools = Object.entries(HIDING_PLACES).map(([name, index]) => ({ name, spot: snowbankAt(index), lost: new LostTool(scene, name) }));
+    this.tools = Object.entries(HIDING_PLACES).map(([name, index]) => ({ name, spot: snowbankAt(0, index), lost: lostTool(scene, name) }));
     this.position = new THREE.Vector3();
     this.fire = { position: this.position.clone(), color: new THREE.Color(0, 0, 0) };
     post.lamps.push(this.fire);
@@ -106,8 +94,7 @@ export class Kratt {
   layOutTools() {
     for (const { name, spot, lost } of this.tools) {
       lost.root.visible = !this.fetched.includes(name);
-      lost.root.position.set(spot.x, groundHeight(spot.x, spot.z) - 0.05, spot.z);
-      lost.root.rotation.y = spot.yaw;
+      lost.lieAt(spot);
     }
   }
 
@@ -181,41 +168,23 @@ export class Kratt {
 
   watchTool(dt, { name, spot, lost }, headlights) {
     if (lost.flight) {
-      this.flyIntoCar(dt, lost);
+      if (lost.fly(dt, this.car)) this.sound.clank();
       return;
     }
-    const dx = spot.x - this.car.x;
-    const dz = spot.z - this.car.z;
-    const distance = Math.hypot(dx, dz);
+    const distance = Math.hypot(spot.x - this.car.x, spot.z - this.car.z);
     if (distance > 120) return;
-    const inBeam = (dx * Math.sin(this.car.yaw) + dz * Math.cos(this.car.yaw)) / Math.max(distance, 0.1);
-    lost.glint(headlights ? smoothstep(0.80, 0.97, inBeam) * (1 - smoothstep(45, 100, distance)) : 0, distance, this.clock);
+    lost.twinkle(this.car, headlights, this.clock);
     if (distance < NOTICED_WITHIN) this.pointedAt[name] = (this.pointedAt[name] ?? 0) + dt;
     if (distance < NOTICED_WITHIN && !this.noticed && !this.fetched.length && !this.game.isTalking) {
       this.noticed = true;
       this.game.say(...GLINT, 3.5);
     }
     if (distance > FETCHED_WITHIN || this.speed > STANDING_STILL || this.game.isTalking) return;
-    lost.flight = { clock: 0, from: lost.root.position.clone() };
+    lost.takeOff();
     this.fetched.push(name);
     this.passenger.perform('joy');
     this.game.say(...FOUND[name], 4);
     this.next = { at: this.clock + 4.3, line: COLLECTED[this.fetched.length] };
-  }
-
-  flyIntoCar(dt, lost) {
-    const { flight, root } = lost;
-    flight.clock += dt;
-    const t = Math.min(1, flight.clock / FETCH_SECONDS);
-    const { x, y, z, yaw } = this.car;
-    root.position.lerpVectors(flight.from, new THREE.Vector3(x - Math.cos(yaw) * 0.8, y + 0.6, z + Math.sin(yaw) * 0.8), t);
-    root.position.y += Math.sin(t * Math.PI) * 1.6;
-    root.rotation.set(t * 5, root.rotation.y, t * 3);
-    if (t < 1) return;
-    lost.flight = null;
-    root.visible = false;
-    root.rotation.set(0, root.rotation.y, 0);
-    this.sound.clank();
   }
 
   nearestCrossroads() {

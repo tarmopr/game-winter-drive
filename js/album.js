@@ -115,7 +115,7 @@ export class Album {
     const { village } = this;
     const { camera, attraction, spectacle, pose } = village;
     const nearest = spectacle.filter(({ distance = 0 }) => distance < FARTHEST_SUBJECT)[0];
-    return homes.get(find) ?? village.keepsakes.placeOf(find) ?? village.evenings.placeOf(find) ?? attraction ?? (nearest ? new THREE.Vector3(nearest.x, groundHeight(nearest.x, nearest.z) + 0.8, nearest.z) : new THREE.Vector3(pose.x, pose.y + 0.9, pose.z).lerp(camera.position, -0.4));
+    return homes.get(find) ?? village.keepsakes.placeOf(find) ?? village.evenings.placeOf(find) ?? village.stories.cassettes.placeOf(find) ?? attraction ?? (nearest ? new THREE.Vector3(nearest.x, groundHeight(nearest.x, nearest.z) + 0.8, nearest.z) : new THREE.Vector3(pose.x, pose.y + 0.9, pose.z).lerp(camera.position, -0.4));
   }
 
   // Turns the camera to the subject for one hidden frame and puts everything back before anyone sees it.

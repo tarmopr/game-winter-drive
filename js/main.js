@@ -45,6 +45,7 @@ import { Santa } from './santa.js';
 import { Eksitaja } from './eksitaja.js';
 import { Calendar } from './calendar.js';
 import { Evenings } from './evenings.js';
+import { Cassettes } from './cassettes.js';
 import { lightStage } from './choir.js';
 import { ShopVan } from './shopVan.js';
 import { BusStop } from './busStop.js';
@@ -236,6 +237,7 @@ class Application {
     this.stories.shopVan = new ShopVan(scene, this);
     this.stories.calendar = new Calendar(scene, this);
     this.stories.quietStops = new QuietStops(this);
+    this.stories.cassettes = new Cassettes(scene, this);
     this.horn.listeners.push(...Object.values(this.stories).filter((story) => story.hearHorn).map((story) => () => story.hearHorn()));
     this.weather = new Weather(this);
     this.tour = new Tour(this);
@@ -438,6 +440,7 @@ class Application {
     document.body.classList.toggle('halted', halted);
     if (halted) {
       this.saveRound();
+      this.labelRadio();
       cancelAnimationFrame(this.nextFrame);
       this.sound.suspend();
       $('resume').focus();
