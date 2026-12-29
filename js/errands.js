@@ -454,6 +454,6 @@ export class Errands {
   }
 
   get spectacle() {
-    return this.runner ? [{ x: this.runner.x, z: this.runner.z, distance: this.runner.distance, seen: true }] : [];
+    return this.runner ? [{ x: this.runner.x, z: this.runner.z, distance: this.runner.distance, height: 0.15, seen: true }] : [];
   }
 }

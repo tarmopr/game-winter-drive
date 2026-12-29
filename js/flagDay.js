@@ -27,11 +27,14 @@ function flagMaterial() {
   });
   const map = new THREE.CanvasTexture(canvas);
   map.colorSpace = THREE.SRGBColorSpace;
+  const waves = {
+    vertexPars: 'uniform float uTime;\nfloat flutter(float u, float t) { return sin(u * 7.5 - t * 5.2) + 0.45 * sin(u * 13.0 - t * 7.9 + 1.3); }',
+    vertexPosition: 'transformed.z += flutter(uv.x, uTime + modelMatrix[3].x) * 0.055 * sqrt(uv.x);\ntransformed.y -= 0.20 * uv.x * uv.x + 0.02 * flutter(uv.x, uTime + modelMatrix[3].x + 2.0) * uv.x;',
+  };
   return villageMaterial({ map, roughness: 0.85, side: THREE.DoubleSide, emissiveMap: map, emissive: 0xffffff, emissiveIntensity: 0.11 }, {
     wrap: 0.5,
-    vertexPars: 'uniform float uTime;\nfloat flutter(float u, float t) { return sin(u * 7.5 - t * 5.2) + 0.45 * sin(u * 13.0 - t * 7.9 + 1.3); }',
+    ...waves, silhouette: waves,
     vertexNormal: 'float slope = (flutter(uv.x + 0.02, uTime + modelMatrix[3].x) - flutter(uv.x - 0.02, uTime + modelMatrix[3].x)) * 2.4 * sqrt(uv.x);\nobjectNormal = normalize(vec3(-slope * 0.62, 0.0, 1.0));',
-    vertexPosition: 'transformed.z += flutter(uv.x, uTime + modelMatrix[3].x) * 0.055 * sqrt(uv.x);\ntransformed.y -= 0.20 * uv.x * uv.x + 0.02 * flutter(uv.x, uTime + modelMatrix[3].x + 2.0) * uv.x;',
   });
 }
 

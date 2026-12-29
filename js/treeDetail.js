@@ -49,13 +49,19 @@ export class TreeDetail {
     this.frusta = [];
   }
 
+  impostorSample() {
+    const geometry = this.impostorGeometry.clone();
+    geometry.setAttribute('tile', new THREE.InstancedBufferAttribute(new Float32Array(2), 2));
+    return geometry;
+  }
+
   add(geometry, material, matrix, impostor) {
     const kind = this.kinds.get(geometry) ?? { geometry, material, count: 0 };
     kind.count++;
     this.kinds.set(geometry, kind);
     const scale = matrix.getMaxScaleOnAxis();
     const sphere = new THREE.Sphere(geometry.boundingSphere.center.clone().applyMatrix4(matrix), geometry.boundingSphere.radius * scale);
-    this.trees.push({ kind, matrix, sphere, impostor, x: matrix.elements[12], z: matrix.elements[14], distance: 0 });
+    this.trees.push({ kind, matrix, sphere, impostor, nearReach: NEAR_REACH * Math.min(1, scale * scale), x: matrix.elements[12], z: matrix.elements[14], distance: 0 });
   }
 
   build(group) {
@@ -93,8 +99,8 @@ export class TreeDetail {
     this.commit();
   }
 
-  place({ kind, matrix, impostor, distance }) {
-    const nearWeight = kind.distant ? weightWithin(NEAR_REACH, distance) : 1;
+  place({ kind, matrix, impostor, nearReach, distance }) {
+    const nearWeight = kind.distant ? weightWithin(nearReach, distance) : 1;
     const meshWeight = impostor ? weightWithin(MESH_REACH, distance) : 1;
     if (meshWeight > 0) {
       if (!kind.distant) kind.near.push(matrix, fadingOut(meshWeight));

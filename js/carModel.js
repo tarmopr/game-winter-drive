@@ -259,7 +259,7 @@ float salt = smoothstep(0.66, 0.16, bodyAt.y + (film - 0.5) * 0.18) * (0.42 + 0.
 float behindWheel = max(smoothstep(0.34, 0.0, abs(bodyAt.z - 0.62)), smoothstep(0.30, 0.0, abs(bodyAt.z + 1.62)));
 salt += behindWheel * smoothstep(0.62, 0.25, bodyAt.y) * 0.22;
 salt += smoothstep(-1.70, -1.82, bodyAt.z) * smoothstep(0.92, 0.40, bodyAt.y) * (0.16 + 0.24 * speckle);
-salt = clamp(salt, 0.0, 0.78) * SALT;
+salt = clamp(salt, 0.0, 0.78) * uSalt;
 diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.30, 0.285, 0.27), salt);
 `;
 const shutLines = /* glsl */ `
@@ -379,7 +379,8 @@ function carMaterials() {
     const material = villageMaterial(parameters, {
       isCar: true, wrap: 0, ...options,
       vertexPars: partPars, vertexAfter: 'vPart = uv;',
-      fragmentPars: `${partPars}\n${shutLinePars}\n#define SALT ${salt.toFixed(2)}`,
+      fragmentPars: `${partPars}\n${shutLinePars}\nuniform float uSalt;`,
+      uniforms: { uSalt: { value: salt } },
       fragmentColor: paintColor + (options.fragmentColor ?? ''), fragmentSurface: paintSurface,
     });
     return material;
@@ -692,9 +693,23 @@ function buildInterior(materials, root) {
   root.add(dark.build(materials.dashboard), seat.build(materials.seat));
 }
 
+function numberPlate() {
+  const plate = signTexture(['572 HRM'], { w: 512, h: 112, background: '#eceae2', ink: '#101010', border: false, font: '800 92px "Overpass", "DIN Alternate", Arial, sans-serif' });
+  const ctx = plate.getContext('2d');
+  ctx.fillStyle = '#1d3f94';
+  ctx.fillRect(0, 0, 50, 112);
+  ctx.fillStyle = '#ffd83a';
+  for (let i = 0; i < 12; i++) ctx.fillRect(23 + Math.cos(i * Math.PI / 6) * 14, 34 + Math.sin(i * Math.PI / 6) * 14, 4, 4);
+  ctx.fillStyle = '#fff';
+  ctx.font = '700 20px Arial';
+  ctx.fillText('EST', 25, 90);
+  return plate;
+}
+
 export class CarModel {
-  constructor(scene) {
+  constructor(scene, environment, fontsReady) {
     this.materials = carMaterials();
+    for (const key of ['paint', 'chrome', 'glass', 'rim', 'amber']) this.materials[key].envMap = environment;
     this.root = new THREE.Group();
     this.body = new THREE.Group();
     this.root.add(this.body);
@@ -702,18 +717,13 @@ export class CarModel {
     buildInterior(this.materials, this.body);
     this.occupants = new Occupants(this.materials.figure, this.body);
     this.parcels = buildSnowAndRack(this.materials, this.body);
-    const plate = signTexture(['572 HRM'], { w: 512, h: 112, background: '#eceae2', ink: '#101010', border: false, font: '800 92px "Overpass", "DIN Alternate", Arial, sans-serif' });
-    const ctx = plate.getContext('2d');
-    ctx.fillStyle = '#1d3f94';
-    ctx.fillRect(0, 0, 50, 112);
-    ctx.fillStyle = '#ffd83a';
-    for (let i = 0; i < 12; i++) ctx.fillRect(23 + Math.cos(i * Math.PI / 6) * 14, 34 + Math.sin(i * Math.PI / 6) * 14, 4, 4);
-    ctx.fillStyle = '#fff';
-    ctx.font = '700 20px Arial';
-    ctx.fillText('EST', 25, 90);
-    const texture = new THREE.CanvasTexture(plate);
+    const texture = new THREE.CanvasTexture(numberPlate());
     texture.colorSpace = THREE.SRGBColorSpace;
     texture.anisotropy = 8;
+    fontsReady.then(() => {
+      texture.image = numberPlate();
+      texture.needsUpdate = true;
+    });
     const plateMaterial = villageMaterial({ map: texture, roughness: 0.5, emissive: 0xffe2b0, emissiveMap: texture, emissiveIntensity: 0.05 }, { isCar: true });
     this.plateMaterial = plateMaterial;
     const rearPlate = new THREE.Mesh(new THREE.PlaneGeometry(0.50, 0.108), plateMaterial);
@@ -736,10 +746,6 @@ export class CarModel {
       return { steer, spin, side: Math.sign(x) };
     });
     scene.add(this.root);
-  }
-
-  setEnvironment(texture) {
-    for (const key of ['paint', 'chrome', 'glass', 'rim', 'amber']) this.materials[key].envMap = texture;
   }
 
   setLamps({ low, high, brake, reversing }) {

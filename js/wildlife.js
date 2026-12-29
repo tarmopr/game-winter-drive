@@ -10,6 +10,7 @@ const WAIT_BETWEEN = [20, 42];
 const BODY_RADIUS = 0.5;
 const SEEN_UP_TO = 85;
 const SAFE_GAP = 2.1;
+const LOOK_FOR_AT = { deer: 0.55, fox: 0.25, hare: 0.12 };
 const CRUISE = { deer: 9.5, fox: 5.2, hare: 8 };
 const SPRINT = { deer: 14, fox: 12, hare: 16 };
 // How each animal takes the horn: straight up, legs running, before it bolts back the way it came.
@@ -29,8 +30,7 @@ export class Wildlife {
     this.tracks = tracks;
     this.random = makeRandom(Math.floor(Math.random() * 1e9));
     this.herd = Object.entries(HERD).flatMap(([kind, count]) => Array.from({ length: count }, () => {
-      const animal = new Animal(kind);
-      animal.active = false;
+      const animal = Object.assign(new Animal(kind), { active: false, height: LOOK_FOR_AT[kind] });
       animal.root.visible = false;
       scene.add(animal.root);
       return animal;

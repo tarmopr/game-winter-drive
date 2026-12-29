@@ -9,6 +9,8 @@ export const cells = {
   pine: [0, 1024, 512, 512],
   pad: [512, 1024, 1024, 256],
   grass: [512, 1280, 512, 512],
+  spray: [0, 1536, 512, 256],
+  snowySpray: [0, 1792, 512, 256],
   shrub: [1024, 1280, 512, 768],
   spruceBark: [1536, 1024, 256, 512],
   pineBark: [1792, 1024, 256, 512],
@@ -67,26 +69,112 @@ function clipTo(ctx, cell, draw) {
   ctx.restore();
 }
 
+const freshNeedleTones = ['#4a6340', '#5a774e', '#3b5234', '#6b875a', '#52704a'];
+const SHADED_NEEDLE = '#24331f';
+
+// Snow settles where the needles are densest and piles up in soft lumps.
+function settleSnow(ctx, cell, seed) {
+  const [ox, oy, w, h] = cells[cell];
+  const image = ctx.getImageData(ox, oy, w, h);
+  const { data } = image;
+  const support = boxBlur(boxBlur(Float32Array.from({ length: w * h }, (_, i) => data[i * 4 + 3] / 255), w, h, 7), w, h, 7);
+  const lumps = tileFbm(512, 6, 4, seed);
+  const crumbs = tileFbm(512, 40, 3, seed + 1);
+  const depth = support.map((cover, i) => {
+    const at = Math.floor(i / w) * 512 + (i % w);
+    return Math.min(cover * 3 - 1.2, (cover - 0.74) * 1.3 + (lumps[at] - 0.5) * 3.2 + (crumbs[at] - 0.5) * 0.9);
+  });
+  const surface = boxBlur(depth.map((d) => Math.sqrt(clamp(d, 0, 1))), w, h, 2);
+  for (let i = 0; i < w * h; i++) {
+    const cover = clamp(0.5 + depth[i] * 7, 0, 1);
+    if (cover === 0) continue;
+    const slope = i >= w ? surface[i] - surface[i - w] : 0;
+    const tone = clamp(0.80 + 0.16 * surface[i] + slope * 1.6, 0.55, 1);
+    [226, 232, 241].forEach((c, k) => { data[i * 4 + k] += (c * tone - data[i * 4 + k]) * cover; });
+    data[i * 4 + 3] = Math.max(data[i * 4 + 3], cover * 255);
+  }
+  ctx.putImageData(image, ox, oy);
+}
+
+function boxBlur(field, w, h, radius) {
+  const span = radius * 2 + 1;
+  const pass = (source, length, lines, step, lineStep) => {
+    const blurred = new Float32Array(source.length);
+    for (let line = 0; line < lines; line++) {
+      const at = (k) => (k < 0 || k >= length ? 0 : source[line * lineStep + k * step]);
+      let sum = 0;
+      for (let k = -radius; k < radius; k++) sum += at(k);
+      for (let k = 0; k < length; k++) {
+        sum += at(k + radius);
+        blurred[line * lineStep + k * step] = sum / span;
+        sum -= at(k - radius);
+      }
+    }
+    return blurred;
+  };
+  return pass(pass(field, w, h, 1, w), h, w, w, 1);
+}
+
+function sprig(ctx, x, y, angle, length, needle, bend) {
+  const steps = Math.max(3, Math.round(length / 3));
+  const spine = [];
+  let px = x;
+  let py = y;
+  for (let i = 0; i <= steps; i++) {
+    const heading = angle + bend * (i / steps);
+    spine.push([px, py, heading]);
+    px += Math.cos(heading) * 3;
+    py += Math.sin(heading) * 3;
+  }
+  const needles = (tones, reach, width) => spine.forEach(([sx, sy, heading], i) => {
+    const size = needle * reach * (1 - 0.4 * (i / steps));
+    for (const side of [-1, 1]) {
+      const lie = heading + side * random.range(0.35, 1.05);
+      const long = size * random.range(0.65, 1.2);
+      stroke(ctx, sx, sy, sx + Math.cos(lie) * long, sy + Math.sin(lie) * long, width, random.pick(tones));
+    }
+  });
+  needles([SHADED_NEEDLE], 1.05, 3);
+  spine.slice(1).forEach(([sx, sy], i) => stroke(ctx, spine[i][0], spine[i][1], sx, sy, 2.8, '#5a4532'));
+  needles(freshNeedleTones, 0.95, 1.7);
+  return spine;
+}
+
+function drawSpray(ctx, cell) {
+  clipTo(ctx, cell, (w, h) => {
+    const mid = h / 2;
+    const stem = Array.from({ length: 40 }, (_, i) => mid + 9 * Math.sin(i * 0.16 + 0.6) - 5);
+    const stemAt = (x) => stem[Math.min(39, Math.floor((x / w) * 40))];
+    let side = 1;
+    for (let x = 10; x < w * 0.86; x += random.range(15, 34)) {
+      side = random() < 0.78 ? -side : side;
+      const t = x / w;
+      const length = h * random.range(0.34, 0.62) * (1 - t * 0.55);
+      const spine = sprig(ctx, x, stemAt(x), side * random.range(0.5, 1.0), length, 18, -side * random.range(0.1, 0.55));
+      const [fx, fy, heading] = spine[Math.floor(spine.length * random.range(0.35, 0.6))];
+      sprig(ctx, fx, fy, heading + random.sign() * random.range(0.5, 0.8), length * random.range(0.3, 0.5), 16, 0);
+    }
+    for (let i = 0; i < 3; i++) sprig(ctx, (i * w) / 3, stemAt((i * w) / 3), random.range(-0.05, 0.05), w * 0.32, 19, random.range(-0.08, 0.08));
+  });
+}
+
 function drawFrond(ctx) {
   clipTo(ctx, 'frond', (w, h) => {
     const mid = h / 2;
-    for (let i = 0; i < 46; i++) {
-      const t = i / 46;
-      const x = 6 + t * (w - 70);
-      const spread = Math.min(1, t * 7 + 0.35) * (1 - t) ** 0.72;
-      for (const side of [-1, 1]) {
-        const length = h * 0.52 * spread * random.range(0.72, 1.08) + 22;
-        const angle = side * random.range(0.72, 1.02);
-        needleTwig(ctx, x, mid, angle, length, 13, -side * 0.35);
-        const forks = Math.floor(length / 62);
-        for (let f = 1; f <= forks; f++) {
-          const d = (f / (forks + 1)) * length;
-          needleTwig(ctx, x + Math.cos(angle) * d, mid + Math.sin(angle) * d, angle - side * 0.62, length * 0.36, 12, 0);
-        }
+    const outline = (t) => Math.min(1, 0.45 + t * 3) * (1 - 0.72 * t);
+    let side = 1;
+    for (let x = 4; x < w * 0.95; x += random.range(9, 19)) {
+      side = random() < 0.8 ? -side : side;
+      const t = x / w;
+      const length = h * 0.5 * outline(t) * random.range(0.62, 1.04);
+      const spine = sprig(ctx, x, mid, side * random.range(0.75, 1.12) * (1 - 0.35 * t), length, 13, -side * random.range(0.1, 0.4));
+      const twigs = Math.round(length / 34);
+      for (let k = 1; k <= twigs; k++) {
+        const [fx, fy, heading] = spine[Math.min(spine.length - 1, Math.floor((spine.length * k) / (twigs + 1)))];
+        sprig(ctx, fx, fy, heading + (k % 2 ? 1 : -1) * random.range(0.45, 0.8), length * random.range(0.2, 0.36), 12, 0);
       }
     }
-    needleTwig(ctx, 0, mid, 0, w - 24, 15);
-    stroke(ctx, 0, mid, w * 0.7, mid, 6, '#3b2d22');
+    for (let i = 0; i < 5; i++) sprig(ctx, (i * w) / 5, mid, random.range(-0.03, 0.03), w * 0.19, 14, 0);
   });
 }
 
@@ -257,9 +345,13 @@ export function makeVegetationAtlas() {
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
   ctx.lineCap = 'round';
   drawFrond(ctx);
+  settleSnow(ctx, 'frond', 561);
   drawCurtain(ctx);
   drawTwigs(ctx);
   drawPine(ctx);
+  drawSpray(ctx, 'spray');
+  drawSpray(ctx, 'snowySpray');
+  settleSnow(ctx, 'snowySpray', 551);
   drawPad(ctx);
   drawGrass(ctx);
   drawBark(ctx, 'spruceBark', [34, 27, 23], [96, 82, 72], 501);

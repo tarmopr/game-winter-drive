@@ -18,10 +18,10 @@ const HARE_COAT = [0.115, 0.078, 0.046];
 const HARE_WHITE = [0.42, 0.40, 0.37];
 const HARE_EAR_TIP = [0.02, 0.02, 0.02];
 
-const MOOSE_COAT = [0.122, 0.089, 0.068];
-const MOOSE_HUMP = [0.200, 0.150, 0.112];
-const MOOSE_MUZZLE = [0.225, 0.185, 0.152];
-const MOOSE_SOCKS = [0.330, 0.290, 0.245];
+const MOOSE_COAT = [0.195, 0.148, 0.114];
+const MOOSE_HUMP = [0.290, 0.226, 0.174];
+const MOOSE_MUZZLE = [0.300, 0.252, 0.210];
+const MOOSE_SOCKS = [0.300, 0.262, 0.220];
 const ANTLER = [0.30, 0.205, 0.120];
 const LYNX_COAT = [0.200, 0.142, 0.095];
 const LYNX_WHITE = [0.40, 0.37, 0.33];

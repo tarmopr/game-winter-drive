@@ -83,7 +83,7 @@ export class Lynx {
 
   get spectacle() {
     const place = this.state ? this.animal : this.trails.find((trail, i) => !this.read.includes(i) && this.awayFromCar(trail) < SCENT_WITHIN);
-    return place ? [{ x: place.x, z: place.z, distance: this.awayFromCar(place), seen: true, isHushed: true }] : [];
+    return place ? [{ x: place.x, z: place.z, distance: this.awayFromCar(place), height: 0.35, seen: true, isHushed: true }] : [];
   }
 
   update(dt) {

@@ -2,12 +2,15 @@ import * as THREE from 'three';
 
 export const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
 
+// Called millions of times at the start, where Math.hypot is several times slower.
+const lengthOf = (x, y, z) => Math.sqrt(x * x + y * y + z * z);
+
 export const ellipsoid = (cx, cy, cz, rx, ry, rz) => (p) => {
   const x = (p.x - cx) / rx;
   const y = (p.y - cy) / ry;
   const z = (p.z - cz) / rz;
-  const k0 = Math.hypot(x, y, z);
-  const k1 = Math.hypot(x / rx, y / ry, z / rz);
+  const k0 = lengthOf(x, y, z);
+  const k1 = lengthOf(x / rx, y / ry, z / rz);
   return k1 < 1e-9 ? -Math.min(rx, ry, rz) : (k0 * (k0 - 1)) / k1;
 };
 
@@ -16,14 +19,19 @@ export const taperedCapsule = (a, b, ra, rb) => {
   const lengthSq = axis.lengthSq();
   return (p) => {
     const along = Math.min(1, Math.max(0, ((p.x - a.x) * axis.x + (p.y - a.y) * axis.y + (p.z - a.z) * axis.z) / lengthSq));
-    return Math.hypot(p.x - a.x - axis.x * along, p.y - a.y - axis.y * along, p.z - a.z - axis.z * along) - (ra + (rb - ra) * along);
+    return lengthOf(p.x - a.x - axis.x * along, p.y - a.y - axis.y * along, p.z - a.z - axis.z * along) - (ra + (rb - ra) * along);
   };
 };
 
-export const blend = (k, ...shapes) => (p) => shapes.map((shape) => shape(p)).reduce((a, b) => {
-  const h = Math.max(k - Math.abs(a - b), 0) / k;
-  return Math.min(a, b) - h * h * k * 0.25;
-});
+export const blend = (k, ...shapes) => (p) => {
+  let nearest = shapes[0](p);
+  for (let i = 1; i < shapes.length; i++) {
+    const other = shapes[i](p);
+    const h = Math.max(k - Math.abs(nearest - other), 0) / k;
+    nearest = Math.min(nearest, other) - h * h * k * 0.25;
+  }
+  return nearest;
+};
 
 // A figure smaller than this share of half the picture's height is drawn with a ninth of its triangles.
 const SEEN_IN_DETAIL = 0.03;
@@ -61,6 +69,7 @@ export class Figure {
   sculpt(centre, distance, colorAt, { across = 44, down = 30, reach = 0.4, pile = 0, comb = NOT_COMBED } = {}) {
     const base = this.position.length / 3;
     const e = 6e-4;
+    const probe = v3(0, 0, 0);
     for (let j = 0; j <= down; j++) {
       const polar = (j / down) * Math.PI;
       for (let i = 0; i <= across; i++) {
@@ -68,12 +77,12 @@ export class Figure {
         const ray = v3(Math.sin(polar) * Math.sin(turn), Math.cos(polar), Math.sin(polar) * Math.cos(turn));
         let t = reach;
         for (let k = 0; k < 40 && t > 0; k++) {
-          const gap = distance(centre.clone().addScaledVector(ray, t));
+          const gap = distance(probe.copy(centre).addScaledVector(ray, t));
           t -= gap * 0.8;
           if (Math.abs(gap) < 1e-4) break;
         }
         const p = centre.clone().addScaledVector(ray, Math.max(t, 0));
-        const slope = (dx, dy, dz) => distance(v3(p.x + dx, p.y + dy, p.z + dz)) - distance(v3(p.x - dx, p.y - dy, p.z - dz));
+        const slope = (dx, dy, dz) => distance(probe.set(p.x + dx, p.y + dy, p.z + dz)) - distance(probe.set(p.x - dx, p.y - dy, p.z - dz));
         const n = v3(slope(e, 0, 0), slope(0, e, 0), slope(0, 0, e)).normalize();
         this.position.push(p.x, p.y, p.z);
         this.normal.push(n.x, n.y, n.z);

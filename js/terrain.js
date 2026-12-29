@@ -254,13 +254,18 @@ export function updateTerrainDetail(x, z) {
   }
 }
 
-export async function buildTerrain(scene, onProgress) {
+export function terrainMaterials(environment) {
   terrainUniforms.uRoadField.value = roadFieldTexture();
   terrainUniforms.uSnowDetail.value = makeSnowDetailTexture();
   terrainUniforms.uCrackMap.value = makeCrackTexture();
-  const material = villageMaterial({ color: 0xffffff }, {
+  const snow = villageMaterial({ color: 0xffffff }, {
     wrap: 0.22, headWrap: 0.05, uniforms: terrainUniforms, fragmentPars: snowPars, fragmentColor: snowColor, fragmentSurface: snowSurface, fragmentFinish: snowFinish,
   });
+  const ice = villageMaterial({ color: 0xffffff, roughness: 0.15, envMap: environment }, { fragmentPars: icePars, fragmentColor: iceColor, fragmentSurface: iceSurface, wrap: 0 });
+  return { snow, ice };
+}
+
+export async function buildTerrain(scene, { snow, ice }, onProgress) {
   const group = new THREE.Group();
   const tiles = [];
   const split = (x, z, size) => {
@@ -281,7 +286,7 @@ export async function buildTerrain(scene, onProgress) {
   let done = 0;
   for (const tile of tiles) {
     const { geometry, levels } = gridGeometry(tile.x, tile.z, tile.size, tile.segments);
-    const mesh = new THREE.Mesh(geometry, material);
+    const mesh = new THREE.Mesh(geometry, snow);
     mesh.matrixAutoUpdate = false;
     detailTiles.push({ x: tile.x + tile.size / 2, z: tile.z + tile.size / 2, reach: tile.size * 0.7, levels, geometry, level: 0 });
     group.add(mesh);
@@ -290,10 +295,9 @@ export async function buildTerrain(scene, onProgress) {
       await new Promise((resolve) => setTimeout(resolve));
     }
   }
-  group.add(buildOuterGround(material));
+  group.add(buildOuterGround(snow));
   scene.add(group);
-  buildIce(scene);
-  return { material, tileCount: tiles.length };
+  scene.add(buildIce(ice));
 }
 
 function buildOuterGround(material) {
@@ -365,16 +369,12 @@ roughnessFactor = mix(0.07 + 0.16 * texture2D(uNoise, icePoint * 0.23).g + skate
 }
 `;
 
-export let iceMaterial = null;
-
-function buildIce(scene) {
-  iceMaterial = villageMaterial({ color: 0xffffff, roughness: 0.15 }, { fragmentPars: icePars, fragmentColor: iceColor, fragmentSurface: iceSurface, wrap: 0 });
-  iceMaterial.envMapIntensity = 1;
+function buildIce(material) {
   const geometry = new THREE.PlaneGeometry(RINK.rx * 2 + 6, RINK.rz * 2 + 6).rotateX(-Math.PI / 2);
-  const ice = new THREE.Mesh(geometry, iceMaterial);
+  const ice = new THREE.Mesh(geometry, material);
   ice.position.set(RINK.x, ICE_LEVEL, RINK.z);
   ice.rotation.y = -RINK.yaw;
-  scene.add(ice);
+  return ice;
 }
 
 const PRINT_SLOT = 4;

@@ -306,6 +306,11 @@ const VIEWS = [
 ];
 const REVERSING_SECONDS = 0.45;
 
+const ROOF = { height: 1.85, ahead: 0.6, halfWidth: 1.15 };
+const HIDDEN_WITHIN = [2.5, 26];
+const STANDING_HEIGHT = 1;
+const HIGHEST_RISE = 1.9;
+
 const VIEWPOINT_AHEAD = 2.6;
 const COMES_NO_CLOSER = 4;
 const BESIDE_CAR = 1.1;
@@ -330,6 +335,7 @@ export class ChaseCamera {
     this.turnedBack = 0;
     this.reversingFor = 0;
     this.watching = 0;
+    this.risen = 0;
     this.attraction = new THREE.Vector3();
   }
 
@@ -343,6 +349,7 @@ export class ChaseCamera {
     this.turnedBack = 0;
     this.reversingFor = 0;
     this.watching = 0;
+    this.risen = 0;
     this.update(0, car, pose, {}, true);
   }
 
@@ -375,6 +382,24 @@ export class ChaseCamera {
     if (car.speed > 0.3 || (car.throttle > 0 && !car.reversing)) this.reversingFor = 0;
     else if (car.speed < -0.5) this.reversingFor += dt;
     return lookBack || this.reversingFor > REVERSING_SECONDS;
+  }
+
+  // The car would hide small animals on the road ahead, so the camera rises until it sees them over the roof.
+  lookOverRoof(dt, pose, spectacle) {
+    const view = VIEWS[this.mode];
+    const angle = this.yaw + this.orbit + this.turnedBack * Math.PI;
+    const [ahead, aside] = [[Math.sin(angle), Math.cos(angle)], [Math.cos(angle), -Math.sin(angle)]];
+    const rises = view.hood ? [] : spectacle.map(({ x, z, height = STANDING_HEIGHT }) => {
+      const [dx, dz] = [x - pose.x, z - pose.z];
+      const distance = dx * ahead[0] + dz * ahead[1];
+      const [nearest, farthest] = HIDDEN_WITHIN;
+      const shadow = ROOF.halfWidth * (1 + distance / view.back) + 0.6;
+      if (distance < nearest || distance > farthest || Math.abs(dx * aside[0] + dz * aside[1]) > shadow) return 0;
+      const slope = (ROOF.height - height) / (distance - ROOF.ahead);
+      return ROOF.height + slope * (view.back + ROOF.ahead) - view.up;
+    });
+    const wanted = THREE.MathUtils.clamp(Math.max(0, ...rises), 0, HIGHEST_RISE);
+    this.risen = damp(this.risen, wanted, wanted > this.risen ? 2.6 : 0.9, dt);
   }
 
   // While the car stands still, the driver may as well enjoy the show.
@@ -427,7 +452,7 @@ export class ChaseCamera {
       const back = Math.min(this.reach, fullBack);
       const x = pose.x - Math.sin(angle) * back;
       const z = pose.z - Math.cos(angle) * back;
-      let y = this.height + view.up + (1 - back / fullBack) * 1.7 + this.turnedBack * 0.8;
+      let y = this.height + view.up + this.risen + (1 - back / fullBack) * 1.7 + this.turnedBack * 0.8;
       const limit = WORLD_HALF - 2;
       for (const t of [0.6, 0.8, 1]) y = Math.max(y, groundHeight(THREE.MathUtils.clamp(pose.x + (x - pose.x) * t, -limit, limit), THREE.MathUtils.clamp(pose.z + (z - pose.z) * t, -limit, limit)) + 0.85);
       this.smoothY = snapped || this.smoothY === undefined ? y : damp(this.smoothY, y, 6, dt);

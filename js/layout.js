@@ -61,17 +61,20 @@ export const roads = [makeRoad('main', mainPoints, MAIN_HALF_WIDTH, true)];
 const mainRoad = roads[0];
 
 export function nearestOnRoad(road, x, z) {
-  let best = { distance: Infinity, index: 0 };
-  road.samples.forEach((s, index) => {
-    const distance = Math.hypot(s.x - x, s.z - z);
-    if (distance < best.distance) best = { distance, index };
-  });
-  const samples = road.samples;
-  const next = samples[road.closed ? (best.index + 1) % samples.length : Math.min(best.index + 1, samples.length - 1)];
-  const previous = samples[road.closed ? (best.index - 1 + samples.length) % samples.length : Math.max(best.index - 1, 0)];
+  const { samples } = road;
+  let index = 0;
+  let nearestSquared = Infinity;
+  for (let i = 0; i < samples.length; i++) {
+    const squared = (samples[i].x - x) ** 2 + (samples[i].z - z) ** 2;
+    if (squared >= nearestSquared) continue;
+    nearestSquared = squared;
+    index = i;
+  }
+  const next = samples[road.closed ? (index + 1) % samples.length : Math.min(index + 1, samples.length - 1)];
+  const previous = samples[road.closed ? (index - 1 + samples.length) % samples.length : Math.max(index - 1, 0)];
   const length = Math.hypot(next.x - previous.x, next.z - previous.z) || 1;
-  const here = samples[best.index];
-  return { ...best, road, x: here.x, z: here.z, tx: (next.x - previous.x) / length, tz: (next.z - previous.z) / length };
+  const here = samples[index];
+  return { distance: Math.sqrt(nearestSquared), index, road, x: here.x, z: here.z, tx: (next.x - previous.x) / length, tz: (next.z - previous.z) / length };
 }
 
 function snapToMain([x, z]) {
@@ -213,7 +216,10 @@ const pads = [];
 function groundWithPads(x, z) {
   let y = hills(x, z);
   for (const pad of pads) {
-    const d = Math.hypot(x - pad.x, z - pad.z);
+    const dx = x - pad.x;
+    const dz = z - pad.z;
+    if (Math.abs(dx) > pad.outer || Math.abs(dz) > pad.outer) continue;
+    const d = Math.hypot(dx, dz);
     if (d < pad.outer) y = lerp(pad.y, y, smoothstep(pad.inner, pad.outer, d));
   }
   return y;

@@ -40,7 +40,6 @@ export const shared = {
   uFog: { value: 0 },
   uOvercast: { value: 0 },
   uDawn: { value: 0 },
-  uDepthOnly: { value: 0 },
   uCapture: { value: 0 },
   uSightline: { value: new THREE.Vector4() },
   uBlueNoise: { value: null },
@@ -83,7 +82,6 @@ export const shared = {
 export const lightingPars = /* glsl */ `
 precision highp sampler2DShadow;
 uniform float uTime;
-uniform float uDepthOnly;
 uniform float uCapture;
 uniform vec4 uSightline;
 uniform sampler2D uBlueNoise;
@@ -106,13 +104,11 @@ uniform vec3 uTailLight;
 uniform mat4 uCarInverse;
 uniform highp sampler3D uCarVolume;
 uniform mat4 uVanInverse;
+uniform float uIsVan;
 uniform vec3 uVanHalf, uVanLampPosition, uVanLampColor;
 
 float vanVisibility(vec3 worldPoint, vec3 toLight, float reach, float penumbra) {
-  #ifdef IS_VAN
-    return 1.0;
-  #endif
-  if (uVanHalf.x == 0.0) return 1.0;
+  if (uIsVan > 0.5 || uVanHalf.x == 0.0) return 1.0;
   vec3 p = (uVanInverse * vec4(worldPoint, 1.0)).xyz;
   if (dot(p, p) > 300.0) return 1.0;
   vec3 inverseDirection = 1.0 / ((uVanInverse * vec4(toLight, 0.0)).xyz + vec3(1e-5));
@@ -125,10 +121,7 @@ float vanVisibility(vec3 worldPoint, vec3 toLight, float reach, float penumbra) 
 }
 
 float vanAmbient(vec3 worldPoint) {
-  #ifdef IS_VAN
-    return 1.0;
-  #endif
-  if (uVanHalf.x == 0.0) return 1.0;
+  if (uIsVan > 0.5 || uVanHalf.x == 0.0) return 1.0;
   vec3 outside = max(abs((uVanInverse * vec4(worldPoint, 1.0)).xyz) - uVanHalf, 0.0);
   return mix(0.22, 1.0, smoothstep(0.1, 1.9, length(outside)));
 }
@@ -251,7 +244,6 @@ ivec4 gridCell(vec3 worldPoint, int slot) {
 
 const vertexPars = /* glsl */ `
 varying vec3 vWorldPoint;
-uniform float uDepthOnly;
 uniform vec4 uBillboardDirection;
 `;
 
@@ -265,6 +257,7 @@ const vertexWorldPoint = /* glsl */ `
 }
 `;
 
+const SNOW_BOUNCE = 0.18;
 const lightingBody = /* glsl */ `
 {
   vec3 worldNormal = normalize((vec4(normal, 0.0) * viewMatrix).xyz);
@@ -277,10 +270,10 @@ const lightingBody = /* glsl */ `
   vec3 ambient = mix(uSkySide, up > 0.0 ? uSkyUp : uGroundBounce, abs(up));
   float sunward = max(0.35 + 0.65 * dot(worldNormal, uSunrise), 0.0);
   ambient += uSunriseGlow * sunward * sunward;
-  irradiance += ambient * PI * AMBIENT_GAIN * ambientVisibility;
+  irradiance += ambient * PI * uAmbientGain * ambientVisibility;
 
   float moonFacing = dot(worldNormal, uMoonDirection);
-  if (moonFacing > -WRAP) {
+  if (moonFacing > -uWrap) {
     float shade = moonVisibility(vWorldPoint, worldNormal) * vanVisibility(vWorldPoint, uMoonDirection, 99.0, 0.45);
     #ifndef IS_CAR
       shade *= mix(0.17, 1.0, carShadow(vWorldPoint, uMoonDirection, 9.0));
@@ -288,10 +281,15 @@ const lightingBody = /* glsl */ `
     villageLight.color = uMoonColor * PI * shade;
     villageLight.direction = (viewMatrix * vec4(uMoonDirection, 0.0)).xyz;
     RE_Direct(villageLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight);
-    reflectedLight.directDiffuse += villageLight.color * BRDF_Lambert(material.diffuseColor) * (max(moonFacing + WRAP, 0.0) / (1.0 + WRAP) - max(moonFacing, 0.0)) * WRAP;
+    reflectedLight.directDiffuse += villageLight.color * BRDF_Lambert(material.diffuseColor) * (max(moonFacing + uWrap, 0.0) / (1.0 + uWrap) - max(moonFacing, 0.0)) * uWrap;
   }
 
   #ifndef IS_CAR
+  // Snow in the beam throws light back up at whatever stands over it.
+  vec3 litSnow = vec3(vWorldPoint.x, min(vWorldPoint.y, uHeadPosition.y - 0.6), vWorldPoint.z);
+  float over = vWorldPoint.y - litSnow.y;
+  irradiance += headIrradiance(litSnow, toLight) * ${SNOW_BOUNCE} * (0.55 - 0.45 * up) / (1.0 + over * over * 0.35) * ambientVisibility;
+
   vec3 beam = headIrradiance(vWorldPoint, toLight);
   if (max(beam.r, beam.g) > 0.0006) {
     float headFacing = dot(worldNormal, toLight);
@@ -299,7 +297,7 @@ const lightingBody = /* glsl */ `
     villageLight.color = beam;
     villageLight.direction = (viewMatrix * vec4(toLight, 0.0)).xyz;
     RE_Direct(villageLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight);
-    reflectedLight.directDiffuse += beam * BRDF_Lambert(material.diffuseColor) * (max(headFacing + HEAD_WRAP, 0.0) / (1.0 + HEAD_WRAP) - max(headFacing, 0.0));
+    reflectedLight.directDiffuse += beam * BRDF_Lambert(material.diffuseColor) * (max(headFacing + uHeadWrap, 0.0) / (1.0 + uHeadWrap) - max(headFacing, 0.0));
   }
   vec3 tail = tailIrradiance(vWorldPoint, toLight);
   if (tail.r > 0.0008) {
@@ -315,7 +313,7 @@ const lightingBody = /* glsl */ `
     float window = clamp(1.0 - d2 / 220.0, 0.0, 1.0);
     toLight = rel / sqrt(d2);
     float facing = dot(worldNormal, toLight);
-    if (window > 0.0 && facing > -WRAP) {
+    if (window > 0.0 && facing > -uWrap) {
       vec3 energy = uVanLampColor * window * window / (d2 + 1.1) * vanVisibility(vWorldPoint, toLight, sqrt(d2), 1.3);
       #ifndef IS_CAR
         energy *= carShadow(vWorldPoint, toLight, 7.0);
@@ -323,7 +321,7 @@ const lightingBody = /* glsl */ `
       villageLight.color = energy;
       villageLight.direction = (viewMatrix * vec4(toLight, 0.0)).xyz;
       RE_Direct(villageLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight);
-      reflectedLight.directDiffuse += energy * BRDF_Lambert(material.diffuseColor) * (max(facing + WRAP, 0.0) / (1.0 + WRAP) - max(facing, 0.0));
+      reflectedLight.directDiffuse += energy * BRDF_Lambert(material.diffuseColor) * (max(facing + uWrap, 0.0) / (1.0 + uWrap) - max(facing, 0.0));
     }
   }
 
@@ -341,7 +339,7 @@ const lightingBody = /* glsl */ `
         float bounce = 0.055 * (0.75 - 0.45 * worldNormal.y) / (1.0 + dot(flat2, flat2) * 0.012);
         irradiance += energy * bounce * ambientVisibility * 3.0;
       }
-      if (facing > -WRAP) {
+      if (facing > -uWrap) {
         if (light.tile >= 0.0) energy *= lampVisibility(vWorldPoint, worldNormal, light.position, light.tile);
         #ifndef IS_CAR
           energy *= carShadow(vWorldPoint, toLight, 7.0);
@@ -350,7 +348,7 @@ const lightingBody = /* glsl */ `
         villageLight.color = energy;
         villageLight.direction = (viewMatrix * vec4(toLight, 0.0)).xyz;
         RE_Direct(villageLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight);
-        reflectedLight.directDiffuse += energy * BRDF_Lambert(material.diffuseColor) * (max(facing + WRAP, 0.0) / (1.0 + WRAP) - max(facing, 0.0));
+        reflectedLight.directDiffuse += energy * BRDF_Lambert(material.diffuseColor) * (max(facing + uWrap, 0.0) / (1.0 + uWrap) - max(facing, 0.0));
       }
     }
   }
@@ -361,15 +359,22 @@ const snowCoverBody = /* glsl */ `
 {
   vec3 worldN = normalize((vec4(mix(nonPerturbedNormal, normal, 0.35), 0.0) * viewMatrix).xyz);
   float grain = texture2D(uNoise, vWorldPoint.xz * 0.9 + vWorldPoint.y * 0.37).r + 0.5 * texture2D(uNoise, vWorldPoint.xz * 4.7 + vWorldPoint.yy * 2.1).g - 0.75;
-  float cover = smoothstep(0.52, 0.74, worldN.y + grain * 0.35) * SNOW_COVER;
-  float rime = smoothstep(0.25, 0.95, grain + 0.35) * 0.16 * SNOW_COVER;
+  float cover = smoothstep(0.52, 0.74, worldN.y + grain * 0.35) * uSnowCover;
+  float rime = smoothstep(0.25, 0.95, grain + 0.35) * 0.16 * uSnowCover;
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.80, 0.84, 0.90), max(cover, rime));
   roughnessFactor = mix(roughnessFactor, 0.82, cover);
   metalnessFactor *= 1.0 - max(cover, rime);
 }
 `;
 
-let materialSerial = 0;
+const programIds = new Map();
+
+// Materials with the same source share one shader program, however much they wrap or glow.
+function sharedProgramKey({ uniforms, wrap, headWrap, ambient, snowCover, isVan, silhouette, ...source }) {
+  const text = JSON.stringify([Boolean(snowCover), Object.entries(source).filter(([, value]) => value).sort()]);
+  if (!programIds.has(text)) programIds.set(text, `village-${programIds.size}`);
+  return programIds.get(text);
+}
 
 export function villageMaterial(parameters, options = {}) {
   const Material = parameters.clearcoat ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial;
@@ -377,18 +382,42 @@ export function villageMaterial(parameters, options = {}) {
   return applyVillageLighting(material, options);
 }
 
-export function applyVillageLighting(material, options = {}) {
-  const key = `village-${materialSerial++}`;
+const silhouettes = new WeakMap();
+const solidSilhouettes = new Map();
+
+// What a material leaves in a shadow map: its outline alone, from a shader a hundred times shorter.
+function makeSilhouette({ map, alphaTest, side }, { uniforms, silhouette }) {
+  const isCutOut = alphaTest > 0 || silhouette;
+  if (!isCutOut && solidSilhouettes.has(side)) return solidSilhouettes.get(side);
+  const { vertexPars = '', vertexPosition = '', fragmentPars = '', fragmentColor = '', ...parameters } = silhouette ?? {};
+  const material = new THREE.MeshBasicMaterial({ side, colorWrite: false, ...(isCutOut && { map, alphaTest }), ...parameters });
+  if (!isCutOut) solidSilhouettes.set(side, material);
+  const key = vertexPars + vertexPosition + fragmentPars + fragmentColor;
+  if (!key) return material;
   material.customProgramCacheKey = () => key;
   material.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, shared, options.uniforms);
+    Object.assign(shader.uniforms, shared, uniforms);
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', `#include <common>\n${vertexPars}`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\n${vertexPosition}`);
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', `#include <common>\n${fragmentPars}`)
+      .replace('#include <alphatest_fragment>', `${fragmentColor}\n#include <alphatest_fragment>`);
+  };
+  return material;
+}
+
+export function applyVillageLighting(material, options = {}) {
+  const key = sharedProgramKey(options);
+  const { wrap = 0.08, headWrap = wrap, ambient = 1, snowCover = 0, isVan = false } = options;
+  const strengths = { uWrap: { value: wrap }, uHeadWrap: { value: headWrap }, uAmbientGain: { value: ambient }, uSnowCover: { value: snowCover }, uIsVan: { value: isVan ? 1 : 0 } };
+  silhouettes.set(material, makeSilhouette(material, options));
+  material.customProgramCacheKey = () => key;
+  material.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, shared, strengths, options.uniforms);
     const defines = `
-#define WRAP ${(options.wrap ?? 0.08).toFixed(3)}
-#define HEAD_WRAP ${(options.headWrap ?? options.wrap ?? 0.08).toFixed(3)}
-#define AMBIENT_GAIN ${(options.ambient ?? 1).toFixed(3)}
-#define SNOW_COVER ${(options.snowCover ?? 0).toFixed(3)}
+uniform float uWrap, uHeadWrap, uAmbientGain, uSnowCover;
 ${options.isCar ? '#define IS_CAR' : ''}
-${options.isVan ? '#define IS_VAN' : ''}
 `;
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>\n${vertexPars}\n${options.vertexPars ?? ''}`)
@@ -397,8 +426,8 @@ ${options.isVan ? '#define IS_VAN' : ''}
       .replace('#include <project_vertex>', `#include <project_vertex>\n${vertexWorldPoint}\n${options.vertexAfter ?? ''}`);
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `${defines}\n#include <common>\nvarying vec3 vWorldPoint;\n${lightingPars}\n${options.fragmentPars ?? ''}`)
-      .replace('#include <alphatest_fragment>', `${options.fragmentColor ?? ''}\n#include <alphatest_fragment>\nif (uDepthOnly > 0.5) { gl_FragColor = vec4(1.0); return; }\nfloat ambientVisibility = 1.0;`)
-      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${options.snowCover ? snowCoverBody : ''}\n${options.fragmentSurface ?? ''}`)
+      .replace('#include <alphatest_fragment>', `${options.fragmentColor ?? ''}\n#include <alphatest_fragment>\nfloat ambientVisibility = 1.0;`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${snowCover ? snowCoverBody : ''}\n${options.fragmentSurface ?? ''}`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${options.fragmentEmissive ?? ''}
         if (uCapture > 0.5) {
           vec3 captureNormal = normalize((vec4(normal, 0.0) * viewMatrix).xyz);
@@ -473,8 +502,20 @@ function dataTexture(array, width, height) {
   return texture;
 }
 
+// Draws with every village material replaced by its silhouette.
+export function asSilhouettes(scene, draw) {
+  const dressed = [];
+  scene.traverseVisible((object) => {
+    const silhouette = object.material && silhouettes.get(object.material);
+    if (!silhouette) return;
+    dressed.push([object, object.material]);
+    object.material = silhouette;
+  });
+  draw();
+  for (const [object, material] of dressed) object.material = material;
+}
+
 function renderDepth(renderer, scene, camera, target, viewport) {
-  shared.uDepthOnly.value = 1;
   renderer.setRenderTarget(target);
   if (viewport) {
     target.viewport.set(...viewport);
@@ -483,9 +524,8 @@ function renderDepth(renderer, scene, camera, target, viewport) {
   }
   renderer.setRenderTarget(target);
   renderer.clear(true, true, false);
-  renderer.render(scene, camera);
+  asSilhouettes(scene, () => renderer.render(scene, camera));
   renderer.setRenderTarget(null);
-  shared.uDepthOnly.value = 0;
 }
 
 const clipToUnit = new THREE.Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1);

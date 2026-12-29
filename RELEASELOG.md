@@ -2,6 +2,14 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.14.0 (2026-12-29)
+
+- The first visit loads about three times faster, and later starts are quicker too.
+- Spruces are rebuilt. Up close each branch has its own twigs, needles and lumps of snow.
+- When a small animal would hide behind the car, the camera rises to look over the roof.
+- Snow in the headlights throws light back up, so the moose in the fog is a brown moose and not a black shape.
+- The start screen and the pause menu say who made the game, and where.
+
 ## 1.13.1 (2026-12-29)
 
 - The first visit, and the first start after an update, loads about a quarter faster.

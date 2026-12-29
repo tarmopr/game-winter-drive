@@ -8,6 +8,7 @@ import { distanceToObstacle } from './colliders.js';
 import { TreeDetail } from './treeDetail.js';
 
 const UP = new THREE.Vector3(0, 1, 0);
+const PAINTED_SNOW = -1;
 
 function rootFlare(path, radii) {
   const foot = path[0];
@@ -119,68 +120,146 @@ class PlantMesh {
   }
 }
 
-function spruceBranch(mesh, random, { base, yaw, length, rise, droop, tip, width, hang, shade, snow, segments, withPad }) {
+const EVERY_PAD_COLUMN = [0, 1, 2, 3];
+const COARSE_PAD_COLUMNS = [0, 1, 3];
+
+// From a distance a branch is one folded sheet of needles with a sheet of snow on it.
+function branchSheet(mesh, branch, segments, addQuad, padColumns) {
+  const { spine, outward, side, width, shade, withPad } = branch;
+  const fold = width * 0.42;
+  let last = null;
+  let lastPad = null;
+  for (let i = 0; i <= segments; i++) {
+    const t = i / segments;
+    const centre = spine(t);
+    const lightness = (0.35 + 0.65 * shade) * (0.55 + 0.45 * t);
+    const lift = new THREE.Vector3(outward.x * 0.35, 0.95, outward.z * 0.35);
+    const edge = (k) => centre.clone().addScaledVector(side, k * width * 0.5).add(new THREE.Vector3(0, -fold * (0.6 + 0.4 * t), 0));
+    const row = [
+      mesh.vertex(edge(1), lift.clone().addScaledVector(side, 0.55), atlasUv('frond', t, 0), lightness * 0.9, PAINTED_SNOW),
+      mesh.vertex(centre, lift, atlasUv('frond', t, 0.5), lightness, PAINTED_SNOW),
+      mesh.vertex(edge(-1), lift.clone().addScaledVector(side, -0.55), atlasUv('frond', t, 1), lightness * 0.9, PAINTED_SNOW),
+    ];
+    if (last) {
+      addQuad.call(mesh, last[0], row[0], last[1], row[1]);
+      addQuad.call(mesh, last[1], row[1], last[2], row[2]);
+    }
+    last = row;
+    if (!withPad) continue;
+    const lifted = centre.clone().add(new THREE.Vector3(0, 0.03 + 0.05 * Math.sin(Math.PI * clamp(t, 0.05, 0.95)), 0));
+    const pad = padColumns.map((j) => {
+      const k = [-1, -0.42, 0.42, 1][j];
+      const p = lifted.clone().addScaledVector(side, k * width * 0.24).add(new THREE.Vector3(0, (1 - k * k) * 0.055 - fold * 0.42 * Math.abs(k), 0));
+      return mesh.vertex(p, new THREE.Vector3(side.x * k * 0.9, 0.85, side.z * k * 0.9).addScaledVector(outward, 0.25), atlasUv('pad', 0.02 + t * 0.96, j / 3), 1, 2);
+    });
+    if (lastPad) for (let j = 1; j < pad.length; j++) addQuad.call(mesh, lastPad[j], pad[j], lastPad[j - 1], pad[j - 1]);
+    lastPad = pad;
+  }
+}
+
+function needleSpray(mesh, root, direction, { cell, length, width, sag, roll, shade, flipped }) {
+  const along = direction.clone().normalize();
+  const level = new THREE.Vector3(-along.z, 0, along.x);
+  if (level.lengthSq() < 1e-4) level.set(1, 0, 0);
+  level.normalize();
+  const across = level.applyAxisAngle(along, roll);
+  const facing = new THREE.Vector3().crossVectors(across, along);
+  const normal = facing.clone().add(new THREE.Vector3(along.x * 0.35, 0.45, along.z * 0.35));
+  let last = null;
+  for (const t of [0, 0.5, 1]) {
+    const centre = root.clone().addScaledVector(along, length * t);
+    centre.y -= sag * length * t * t;
+    const row = [0.5, -0.5].map((k) => mesh.vertex(centre.clone().addScaledVector(across, k * width), normal, atlasUv(cell, t, flipped ? 0.5 + k : 0.5 - k), shade * (0.68 + 0.32 * t), PAINTED_SNOW));
+    if (last) mesh.nearQuad(last[0], row[0], last[1], row[1]);
+    last = row;
+  }
+}
+
+function snowClump(mesh, at, side, width, height, flipped) {
+  let last = null;
+  for (let i = 0; i <= 3; i++) {
+    const t = i / 3;
+    const bulge = Math.sin(Math.PI * (0.14 + 0.72 * t));
+    const centre = at(t);
+    const row = [-1, 0, 1].map((k) => {
+      const p = centre.clone().addScaledVector(side, k * width * 0.5);
+      p.y += k === 0 ? height * bulge : -height * 0.55;
+      return mesh.vertex(p, new THREE.Vector3(side.x * k * 1.1, 0.75, side.z * k * 1.1).addScaledVector(centre.clone().sub(at(0.5)).normalize(), i === 0 || i === 3 ? 0.6 : 0), atlasUv('pad', flipped ? 0.96 - t * 0.92 : 0.04 + t * 0.92, (k + 1) / 2), 1, 2);
+    });
+    if (last) for (let j = 1; j < 3; j++) mesh.nearQuad(last[j], row[j], last[j - 1], row[j - 1]);
+    last = row;
+  }
+}
+
+// Up close every branch carries its own side sprays, hanging twigs and lumps of snow.
+function branchSprays(mesh, random, branch) {
+  const { spine, outward, side, length, width, hang, shade, snow, lower, height } = branch;
+  const outOfReach = height > 5.5;
+  const spray = (root, direction, size, options) => needleSpray(mesh, root, direction, {
+    cell: random() < snow * 0.75 ? 'snowySpray' : 'spray', length: size, width: Math.max(0.15, size * 0.52), sag: random.range(0.12, 0.34), roll: random.range(-0.55, 0.55), shade: (0.35 + 0.65 * shade) * random.range(0.85, 1.15), flipped: random() < 0.5, ...options,
+  });
+
+  const perSide = Math.round(clamp(length / (outOfReach ? 0.34 : 0.2), 2, 9));
+  for (let i = 0; i < perSide; i++) {
+    for (const k of [-1, 1]) {
+      const t = 0.08 + 0.86 * ((i + random.range(0.1, 0.9)) / perSide);
+      const size = (width * 0.66 * Math.min(1, 0.45 + t * 3) * (1 - 0.62 * t) + 0.10) * random.range(0.82, 1.18);
+      const splay = random.range(0.85, 1.12) - 0.4 * t;
+      const direction = outward.clone().multiplyScalar(Math.cos(splay)).addScaledVector(side, k * Math.sin(splay));
+      direction.y = -random.range(0.18, 0.5) - 0.22 * lower;
+      const root = spine(t);
+      spray(root, direction, size, { roll: k * random.range(-0.1, 0.65) });
+      if (random() > snow * (outOfReach ? 0.3 : 0.62)) continue;
+      const heading = direction.normalize();
+      const start = random.range(0.12, 0.4);
+      const reach = random.range(0.45, 0.65);
+      const across = new THREE.Vector3(-heading.z, 0, heading.x).normalize();
+      snowClump(mesh, (u) => root.clone().addScaledVector(heading, size * (start + reach * u)).add(new THREE.Vector3(0, 0.02 - 0.2 * size * (start + reach * u) ** 2, 0)), across, size * random.range(0.34, 0.52), random.range(0.04, 0.08), random() < 0.5);
+    }
+  }
+
+  const overlap = 1.35;
+  const links = Math.round(clamp(length / (outOfReach ? 0.9 : 0.5), 2, 5));
+  for (let i = 0; i < links; i++) {
+    const from = spine(i / links);
+    const to = spine(Math.min(1, (i + overlap) / links));
+    const direction = to.clone().sub(from);
+    spray(from, direction, direction.length(), { width: Math.min(0.36, width * 0.5), sag: 0, roll: random.range(-0.4, 0.4) });
+  }
+
+  if (hang > 0) {
+    const tassels = Math.round(clamp(length / (outOfReach ? 0.6 : 0.3), 1, 6));
+    for (let i = 0; i < tassels; i++) {
+      const t = 0.1 + 0.75 * ((i + random()) / tassels);
+      const direction = outward.clone().multiplyScalar(random.range(0.1, 0.5)).addScaledVector(side, random.range(-0.5, 0.5)).setY(-1);
+      spray(spine(t), direction, hang * random.range(0.65, 1.15) * (1 - t * 0.4), { cell: 'spray', sag: 0, roll: random.range(-1.4, 1.4), shade: 0.35 + 0.35 * shade });
+    }
+  }
+
+  const clumps = Math.round(clamp(length / 0.5, 1, 5));
+  for (let i = 0; i < clumps; i++) {
+    if (random() > 0.5 + snow * 0.5) continue;
+    const from = 0.04 + 0.86 * ((i + random.range(0, 0.25)) / clumps);
+    const span = (0.86 / clumps) * random.range(0.7, 1.12);
+    snowClump(mesh, (u) => spine(from + span * u).add(new THREE.Vector3(0, 0.03, 0)), side, Math.min(0.75, width * random.range(0.42, 0.68)) * (1 - 0.4 * from), random.range(0.07, 0.14), random() < 0.5);
+  }
+}
+
+function spruceBranch(mesh, random, { base, yaw, rise, droop, tip, ...rest }, spraysRandom) {
+  const { length } = rest;
   const outward = new THREE.Vector3(Math.cos(yaw), 0, Math.sin(yaw));
   const side = new THREE.Vector3(-outward.z, 0, outward.x);
   const swing = random.range(-0.16, 0.16);
   const spine = (t) => base.clone().addScaledVector(outward, length * t).addScaledVector(side, swing * length * t * t).add(new THREE.Vector3(0, length * (rise * t - droop * t * t + tip * t ** 4), 0));
   mesh.branchEnds.push(spine(0.86).add(new THREE.Vector3(0, 0.035, 0)));
-  const fold = width * 0.42;
-  const rows = [];
-  const pads = [];
-  let lastCurtain = null;
-  for (let i = 0; i <= segments; i++) {
-    const t = i / segments;
-    const centre = spine(t);
-    const lightness = shade * (0.42 + 0.58 * t);
-    const lift = new THREE.Vector3(outward.x * 0.35, 0.95, outward.z * 0.35);
-    const half = width * 0.5;
-    const left = centre.clone().addScaledVector(side, half).add(new THREE.Vector3(0, -fold * (0.6 + 0.4 * t), 0));
-    const right = centre.clone().addScaledVector(side, -half).add(new THREE.Vector3(0, -fold * (0.6 + 0.4 * t), 0));
-    const row = [
-      mesh.vertex(left, lift.clone().addScaledVector(side, 0.55), atlasUv('frond', t, 0), lightness * 0.9, snow),
-      mesh.vertex(centre, lift, atlasUv('frond', t, 0.5), lightness, snow),
-      mesh.vertex(right, lift.clone().addScaledVector(side, -0.55), atlasUv('frond', t, 1), lightness * 0.9, snow),
-    ];
-    const last = rows.at(-1);
-    if (last) {
-      mesh.nearQuad(last[0], row[0], last[1], row[1]);
-      mesh.nearQuad(last[1], row[1], last[2], row[2]);
-    }
-    rows.push(row);
-    if (hang > 0) {
-      const facing = new THREE.Vector3(side.x, 0.25, side.z);
-      const curtain = [
-        mesh.vertex(centre, facing, atlasUv('curtain', t, 0), lightness * 0.7, snow * 0.25),
-        mesh.vertex(centre.clone().add(new THREE.Vector3(0, -hang, 0)), facing, atlasUv('curtain', t, 1), lightness * 0.5, 0),
-      ];
-      if (lastCurtain) mesh.nearQuad(lastCurtain[0], lastCurtain[1], curtain[0], curtain[1]);
-      lastCurtain = curtain;
-    }
-    if (withPad) {
-      const lifted = centre.clone().add(new THREE.Vector3(0, 0.03 + 0.05 * Math.sin(Math.PI * clamp(t, 0.05, 0.95)), 0));
-      const spread = width * 0.34;
-      const drop = fold * 0.42;
-      const pad = [];
-      [-1, -0.42, 0.42, 1].forEach((k, j) => {
-        const high = 1 - k * k;
-        const p = lifted.clone().addScaledVector(side, k * spread).add(new THREE.Vector3(0, high * 0.055 - drop * Math.abs(k), 0));
-        pad.push(mesh.vertex(p, new THREE.Vector3(side.x * k * 0.9, 0.85, side.z * k * 0.9).addScaledVector(outward, 0.25), atlasUv('pad', 0.02 + t * 0.96, j / 3), 1, 2));
-      });
-      const lastPad = pads.at(-1);
-      if (lastPad) for (let j = 0; j < 3; j++) mesh.nearQuad(lastPad[j + 1], pad[j + 1], lastPad[j], pad[j]);
-      pads.push(pad);
-    }
+  const branch = { ...rest, spine, outward, side, height: base.y };
+  if (spraysRandom) {
+    branchSprays(mesh, spraysRandom, branch);
+    branchSheet(mesh, branch, 2, mesh.distantQuad, COARSE_PAD_COLUMNS);
+    return;
   }
-  for (let i = 2; i <= segments; i += 2) {
-    const [from, to] = [rows[i - 2], rows[i]];
-    mesh.distantQuad(from[0], to[0], from[1], to[1]);
-    mesh.distantQuad(from[1], to[1], from[2], to[2]);
-    if (!withPad) continue;
-    const [padFrom, padTo] = [pads[i - 2], pads[i]];
-    mesh.distantQuad(padFrom[1], padTo[1], padFrom[0], padTo[0]);
-    mesh.distantQuad(padFrom[3], padTo[3], padFrom[1], padTo[1]);
-  }
+  branchSheet(mesh, branch, 2, mesh.nearQuad, EVERY_PAD_COLUMN);
+  branchSheet(mesh, branch, 1, mesh.distantQuad, COARSE_PAD_COLUMNS);
 }
 
 function innerNeedles(mesh, random, trunkAt, y, radius, drop) {
@@ -204,13 +283,14 @@ function leader(mesh, trunkAt, height) {
   const half = height * 0.014 + 0.03;
   for (const yaw of [0.3, 0.3 + Math.PI / 2]) {
     const across = new THREE.Vector3(Math.cos(yaw), 0, Math.sin(yaw));
-    const corner = (a, t) => mesh.vertex(trunkAt(low + span * t).addScaledVector(across, a * half), new THREE.Vector3(across.x * a, 0.7, across.z * a), atlasUv('frond', 0.45 + t * 0.55, a * 0.5 + 0.5), 0.95, 0.5);
+    const corner = (a, t) => mesh.vertex(trunkAt(low + span * t).addScaledVector(across, a * half), new THREE.Vector3(across.x * a, 0.7, across.z * a), atlasUv('frond', 0.45 + t * 0.55, a * 0.5 + 0.5), 0.95, PAINTED_SNOW);
     mesh.quad(corner(-1, 0), corner(1, 0), corner(-1, 1), corner(1, 1));
   }
 }
 
-function buildSpruce(seed, { height, whorls, perWhorl, segments, withPads, curtains, slender = 1 }) {
+function buildSpruce(seed, { height, whorls, perWhorl, withSprays, slender = 1 }) {
   const random = makeRandom(seed);
+  const spraysRandom = withSprays ? makeRandom(seed + 700) : null;
   const mesh = new PlantMesh();
   const lean = random.range(-0.012, 0.012);
   const trunkAt = (y) => new THREE.Vector3(y * lean, y, y * lean * 0.6);
@@ -236,12 +316,12 @@ function buildSpruce(seed, { height, whorls, perWhorl, segments, withPads, curta
         droop: 0.42 + 0.34 * lower + random.range(-0.14, 0.18),
         tip: 0.20 + 0.14 * lower,
         width: Math.max(height * 0.028, length * random.range(0.52, 0.74)),
-        hang: curtains && length > 0.7 ? Math.min(0.62, length * 0.30) * random.range(0.7, 1.1) : 0,
+        hang: withSprays && length > 0.7 ? Math.min(0.62, length * 0.30) * random.range(0.7, 1.1) : 0,
         shade: random.range(0.66, 1.12),
         snow: random.range(0.35, 1),
-        segments: length < 0.8 ? 2 : segments,
-        withPad: withPads && random() < 0.9,
-      });
+        withPad: random() < 0.4,
+        lower,
+      }, spraysRandom);
     }
   }
   leader(mesh, trunkAt, height);
@@ -385,13 +465,13 @@ function buildCards(cell, count, size, seed, squash = 1) {
 
 const foliageVertexPars = 'attribute vec2 tint; attribute float presence; varying vec2 vTint; varying float vPresence;';
 const grainPars = 'float screenGrain() { return texelFetch(uBlueNoise, ivec2(gl_FragCoord.xy) & 63, 0).r; }';
-const foliagePars = grainPars + 'varying vec2 vTint; varying float vPresence; float plantSnow = 0.0;';
+const foliagePars = grainPars + 'varying vec2 vTint; varying float vPresence;';
 const crossFade = /* glsl */ `
-if (uDepthOnly < 0.5 && (vPresence > 0.0 ? screenGrain() >= vPresence : screenGrain() < -vPresence)) discard;
+if (vPresence > 0.0 ? screenGrain() >= vPresence : screenGrain() < -vPresence) discard;
 `;
 // Branches melt away in front of the lens and between it and the car.
 const foliageFinish = /* glsl */ `
-if (uDepthOnly < 0.5 && uCapture < 0.5) {
+if (uCapture < 0.5) {
   float clear = smoothstep(0.9, 3.2, distance(vWorldPoint, cameraPosition));
   if (uSightline.w > 0.5) {
     vec3 sight = uSightline.xyz - cameraPosition;
@@ -410,8 +490,12 @@ ${crossFade}
   float top = mix(gl_FrontFacing ? 1.0 : 0.22, 0.62, distant * 0.8);
   float soft = 0.10 + 0.16 * distant;
   float settled = vTint.y > 1.5 ? 1.0 : smoothstep(1.12 - soft - vTint.y * 0.62, 1.12 + soft - vTint.y * 0.62, dust * 1.15 + 0.08) * top;
-  plantSnow = settled;
   vec3 leaf = diffuseColor.rgb * vTint.x;
+  if (vTint.y < 0.0) {
+    settled = 0.0;
+    leaf = mix(leaf, diffuseColor.rgb * (0.85 + 0.35 * vTint.x), smoothstep(0.18, 0.45, diffuseColor.b));
+    if (!gl_FrontFacing) leaf = min(leaf, vec3(0.030, 0.045, 0.026) * vTint.x);
+  }
   float crevice = vTint.y > 1.5 ? 0.90 + 0.16 * dust : 1.0;
   diffuseColor.rgb = mix(leaf, vec3(0.80, 0.84, 0.90) * crevice * (0.55 + 0.45 * min(vTint.x, 1.0)), settled);
 }
@@ -423,7 +507,7 @@ ambientVisibility *= clamp(vTint.x, 0.25, 1.0);
 
 const twigCoverage = /* glsl */ `
 float ditheredCoverage = floor(min(diffuseColor.a * 1.02, 1.0) * uCoverageSamples + screenGrain()) / uCoverageSamples;
-float twigAlpha = uCapture > 0.5 ? diffuseColor.a : uDepthOnly > 0.5 ? step(0.3, diffuseColor.a) : ditheredCoverage;
+float twigAlpha = uCapture > 0.5 ? diffuseColor.a : ditheredCoverage;
 `;
 const bareColor = /* glsl */ `
 ${foliageColor}
@@ -451,29 +535,31 @@ const BARE_TILE = 5;
 const TRUNK_KINDS = new Set(['spruce', 'birch', 'linden', 'apple', 'pine']);
 
 export class Vegetation {
-  constructor(renderer) {
+  constructor() {
     const atlas = makeVegetationAtlas();
     this.material = villageMaterial({ map: atlas.texture, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.92 }, {
       wrap: 0.42, headWrap: 0.35, vertexPars: foliageVertexPars, vertexPosition: 'vTint = tint; vPresence = presence;', fragmentPars: foliagePars, fragmentColor: foliageColor, fragmentSurface: foliageSurface, fragmentFinish: foliageFinish,
     });
     this.material.alphaToCoverage = true;
     this.bareMaterial = villageMaterial({ map: atlas.texture, side: THREE.DoubleSide, roughness: 0.92 }, {
-      wrap: 0.42, headWrap: 0.35, vertexPars: foliageVertexPars, vertexPosition: 'vTint = tint; vPresence = presence;', fragmentPars: foliagePars, fragmentColor: bareColor, fragmentSurface: foliageSurface, fragmentFinish: foliageFinish, captureAlpha: 'diffuseColor.a',
+      wrap: 0.42, headWrap: 0.35, vertexPars: foliageVertexPars, vertexPosition: 'vTint = tint; vPresence = presence;', fragmentPars: foliagePars, fragmentColor: bareColor, fragmentSurface: foliageSurface, fragmentFinish: foliageFinish, captureAlpha: 'diffuseColor.a', silhouette: { alphaTest: 0.3 },
     });
     this.bareMaterial.alphaToCoverage = true;
-    const near = { segments: 4, withPads: true, curtains: true };
-    const middle = { segments: 2, withPads: true, curtains: false };
+    this.blendedTwigs = this.bareMaterial.clone();
+    this.blendedTwigs.onBeforeCompile = this.bareMaterial.onBeforeCompile;
+    this.blendedTwigs.customProgramCacheKey = this.bareMaterial.customProgramCacheKey;
+    Object.assign(this.blendedTwigs, { alphaToCoverage: false, transparent: true, depthWrite: false });
     this.models = {
       spruce: [
-        buildSpruce(1, { height: 14, whorls: 38, perWhorl: 6.5, ...near }),
-        buildSpruce(2, { height: 11, whorls: 32, perWhorl: 6.5, slender: 1.12, ...near }),
-        buildSpruce(3, { height: 16.5, whorls: 42, perWhorl: 6.5, slender: 0.86, ...near }),
-        buildSpruce(4, { height: 5, whorls: 23, perWhorl: 7, slender: 1.3, ...near }),
+        buildSpruce(1, { height: 14, whorls: 38, perWhorl: 6.5, withSprays: true }),
+        buildSpruce(2, { height: 11, whorls: 32, perWhorl: 6.5, slender: 1.12, withSprays: true }),
+        buildSpruce(3, { height: 16.5, whorls: 42, perWhorl: 6.5, slender: 0.86, withSprays: true }),
+        buildSpruce(4, { height: 5, whorls: 23, perWhorl: 7, slender: 1.3, withSprays: true }),
       ],
       spruceMid: [
-        buildSpruce(1, { height: 14, whorls: 27, perWhorl: 5.4, ...middle }),
-        buildSpruce(2, { height: 11, whorls: 23, perWhorl: 5.4, slender: 1.12, ...middle }),
-        buildSpruce(3, { height: 16.5, whorls: 29, perWhorl: 5.4, slender: 0.86, ...middle }),
+        buildSpruce(1, { height: 14, whorls: 27, perWhorl: 5.4 }),
+        buildSpruce(2, { height: 11, whorls: 23, perWhorl: 5.4, slender: 1.12 }),
+        buildSpruce(3, { height: 16.5, whorls: 29, perWhorl: 5.4, slender: 0.86 }),
       ],
       birch: [
         buildBroadleaf(21, { height: 13, bark: 'birchBark', spread: 0.72, upright: 0.9, twig: { length: 1.7, width: 1.15, sag: 0.62 }, density: 1, sides: 7, crookedness: 0.10, weep: 1 }),
@@ -493,12 +579,13 @@ export class Vegetation {
     this.batches = new Map();
     this.trunkFeet = [];
     this.far = new Map();
-    this.captureImpostors(renderer);
     this.quad = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
+    this.farMaterial = this.makeFarMaterial();
     this.detail = new TreeDetail(this.farMaterial, this.quad);
   }
 
-  captureImpostors(renderer) {
+  // Distant trees are pictures of the near ones.
+  photographTrees(renderer) {
     const sources = [...this.models.spruce.slice(0, 3), ...this.models.pine, ...this.models.birch, this.models.linden[0]];
     this.impostorTiles = new Map(sources.map((geometry, tile) => [geometry, tile]));
     this.models.spruceMid.forEach((geometry, i) => this.impostorTiles.set(geometry, this.impostorTiles.get(this.models.spruce[i])));
@@ -511,10 +598,6 @@ export class Vegetation {
     const tileH = 512;
     const width = tileW * 8;
     const height = tileH * 2;
-    const blendedTwigs = this.bareMaterial.clone();
-    blendedTwigs.onBeforeCompile = this.bareMaterial.onBeforeCompile;
-    blendedTwigs.customProgramCacheKey = () => 'captured-twigs';
-    Object.assign(blendedTwigs, { alphaToCoverage: false, transparent: true, depthWrite: false });
     const capture = (mode, background) => {
       const target = new THREE.WebGLRenderTarget(width, height, { samples: 4 });
       renderer.setClearColor(background, 0);
@@ -524,8 +607,8 @@ export class Vegetation {
       sources.forEach((geometry, i) => {
         const { half, height: tall } = this.impostorSizes[i];
         for (let view = 0; view < 2; view++) {
-          const mesh = new THREE.Mesh(geometry, i < BARE_TILE ? this.material : blendedTwigs);
-          mesh.rotation.y = view * 1.9;
+          const mesh = new THREE.InstancedMesh(geometry, i < BARE_TILE ? this.material : this.blendedTwigs, 1);
+          mesh.setMatrixAt(0, new THREE.Matrix4().makeRotationY(view * 1.9));
           const scene = new THREE.Scene().add(mesh);
           const camera = new THREE.OrthographicCamera(-half, half, tall, 0, 0.1, 100);
           camera.position.set(0, 0, 50);
@@ -545,7 +628,6 @@ export class Vegetation {
     };
     const color = capture(1, 0x000000);
     const normals = capture(2, 0x000000);
-    blendedTwigs.dispose();
     const bareRects = [[BARE_TILE / 8, 0, 1 - BARE_TILE / 8, 1]];
     const isBareTexel = (i) => (i >> 2) % width >= BARE_TILE * tileW;
     for (let i = 0; i < color.length; i += 4) {
@@ -563,11 +645,20 @@ export class Vegetation {
       canvas.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(pixels.buffer), width, height), 0, 0);
       return canvas;
     };
-    const colorTexture = cutoutTexture(canvasFrom(color), 0.4, false, bareRects);
-    const normalTexture = cutoutTexture(canvasFrom(normals), 0.4, false, bareRects);
-    this.farMaterial = villageMaterial({ roughness: 0.95, side: THREE.DoubleSide }, {
+    this.photographs.uImpostor.value = cutoutTexture(canvasFrom(color), 0.4, false, bareRects);
+    this.photographs.uImpostorNormal.value = cutoutTexture(canvasFrom(normals), 0.4, false, bareRects);
+  }
+
+  makeFarMaterial() {
+    this.photographs = { uImpostor: { value: null }, uImpostorNormal: { value: null } };
+    const material = villageMaterial({ roughness: 0.95, side: THREE.DoubleSide }, {
       wrap: 0.45, headWrap: 0.4,
-      uniforms: { uImpostor: { value: colorTexture }, uImpostorNormal: { value: normalTexture } },
+      uniforms: this.photographs,
+      silhouette: {
+        vertexPars: `uniform vec4 uBillboardDirection; ${billboardVertexPars}`, vertexPosition: billboardPosition,
+        fragmentPars: 'uniform sampler2D uImpostor; varying vec2 vTileUv;',
+        fragmentColor: `if (texture2D(uImpostor, vTileUv).a < (vTileUv.x * 8.0 > ${BARE_TILE.toFixed(1)} ? 0.3 : 0.4)) discard;`,
+      },
       vertexPars: billboardVertexPars, vertexPosition: billboardPosition,
       fragmentPars: grainPars + 'varying float vPresence; uniform sampler2D uImpostor, uImpostorNormal; varying vec2 vTileUv; varying vec3 vSide; varying vec3 vToward;',
       fragmentColor: `
@@ -584,7 +675,8 @@ export class Vegetation {
         normal = normalize((viewMatrix * vec4(farN, 0.0)).xyz);
         ambientVisibility *= 0.8;`,
     });
-    this.farMaterial.alphaToCoverage = true;
+    material.alphaToCoverage = true;
+    return material;
   }
 
   place(kind, variant, x, z, scale, options = {}) {
@@ -609,6 +701,12 @@ export class Vegetation {
     const batch = this.batches.get(key) ?? { geometry, material, matrices: [] };
     batch.matrices.push(matrix);
     this.batches.set(key, batch);
+  }
+
+  // One of each kind of plant, for the shaders to be tried on.
+  samples() {
+    const { spruce, birch } = this.models;
+    return [[spruce[0], this.material], [birch[0], this.bareMaterial], [birch[0], this.blendedTwigs], [this.detail.impostorSample(), this.farMaterial]].map(([geometry, material]) => new THREE.InstancedMesh(geometry, material, 1));
   }
 
   impostorFor(geometry, x, y, z, scale, stretch) {

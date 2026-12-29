@@ -26,9 +26,9 @@ float stipple(vec2 p) {
 `;
 
 export class PostPipeline {
-  constructor(renderer, lamps) {
+  constructor(renderer, samples) {
     this.renderer = renderer;
-    this.lamps = lamps;
+    this.lamps = [];
     this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2));
     this.quad.frustumCulled = false;
     this.quadScene = new THREE.Scene().add(this.quad);
@@ -233,6 +233,7 @@ export class PostPipeline {
         color += grain * (0.0045 + 0.007 * (1.0 - luma));
         gl_FragColor = vec4(color * uFade, 1.0);
       }`);
+    this.resize(16, 16, samples);
   }
 
   makeMaterial(uniforms, fragmentShader, extra = {}) {
@@ -276,10 +277,21 @@ export class PostPipeline {
     this.renderer.render(this.quadScene, this.quadCamera);
   }
 
-  // Starts every shader at once. Left to the first frame, they would be built one after another.
+  // Starts every shader at once and waits until all are ready. Left to the first frame, they would be built one after another.
   async compile(scene, camera) {
-    this.renderer.setRenderTarget(this.sceneTarget);
-    await this.renderer.compileAsync(scene, camera);
+    const { renderer, quad, quadScene, quadCamera } = this;
+    renderer.setRenderTarget(this.airTarget);
+    for (const material of [this.airMaterial, this.blurMaterial, this.compositeMaterial, this.downMaterial, this.upMaterial]) {
+      quad.material = material;
+      renderer.compile(quadScene, quadCamera);
+    }
+    renderer.setRenderTarget(null);
+    quad.material = this.finalMaterial;
+    renderer.compile(quadScene, quadCamera);
+    renderer.setRenderTarget(this.sceneTarget);
+    await renderer.compileAsync(scene, camera);
+    // Asked now, the driver answers at once. Between two draw calls it would first finish the work of the earlier one.
+    for (const program of renderer.info.programs) program.getUniforms();
   }
 
   gatherLamps(camera) {

@@ -183,7 +183,7 @@ function switchableGlow() {
   return material;
 }
 
-export function makeMaterials() {
+export function makeMaterials(environment) {
   const board = (vertical) => surfaces.makeBoardSurface(vertical);
   const plain = { map: null, normalMap: null };
   const textured = (surface, parameters = {}, options = {}) => villageMaterial({ ...surface, vertexColors: true, roughness: 0.88, ...parameters }, { snowCover: 1, wrap: 0.05, ...options });
@@ -208,21 +208,23 @@ export function makeMaterials() {
     eternit: textured(surfaces.makeEternitSurface()),
     paint: textured(plain, { roughness: 0.62 }),
     logEnds: textured(logEndSurface(), {}, { snowCover: 0.6 }),
-    metal: textured(plain, { roughness: 0.42, metalness: 0.7 }),
+    metal: textured(plain, { roughness: 0.42, metalness: 0.7, envMap: environment }),
     snow: textured(plain, { color: new THREE.Color(0.80, 0.838, 0.895), roughness: 0.85 }, { snowCover: 0, wrap: 0.25, fragmentSurface: snowGrain }),
-    ice: villageMaterial({ vertexColors: true, color: new THREE.Color(0.55, 0.66, 0.78), roughness: 0.12 }, { snowCover: 0, wrap: 0.6 }),
+    ice: villageMaterial({ vertexColors: true, color: new THREE.Color(0.55, 0.66, 0.78), roughness: 0.12, envMap: environment }, { snowCover: 0, wrap: 0.6 }),
     glow: switchableGlow(),
-    window: villageMaterial({ vertexColors: true, color: 0xffffff, roughness: 0.06 }, {
+    window: villageMaterial({ vertexColors: true, color: 0xffffff, roughness: 0.06, envMap: environment }, {
       snowCover: 0, vertexPars: windowVertexPars, vertexPosition: 'vRoom = room; vPane = pane; vWindowUv = uv; vOut = mat3(modelMatrix) * normal;', fragmentPars: windowPars, fragmentEmissive: windowEmissive,
     }),
   };
 }
 
-export function applyEnvironment(materials, texture) {
-  for (const key of ['window', 'metal', 'ice']) {
-    materials[key].envMap = texture;
-    materials[key].needsUpdate = true;
-  }
+// A piece of everything, for the shaders to be tried on.
+export function sampleOf(materials) {
+  const kit = new Kit().setFrame(0, 0, 0, 0);
+  const color = new THREE.Color();
+  for (const material of Object.keys(materials).filter((name) => name !== 'window')) kit.triangle(material, v3(0, 0, 0), v3(1, 0, 0), v3(0, 1, 0), color);
+  kit.pane(0, 0, 0, v3(0, 0, 1), 1, 1, { seed: 0, level: 0, type: 0, group: 0, tint: color });
+  return kit.finish(new THREE.Group(), materials);
 }
 
 export function makeSignMaterial(canvas, reflective) {

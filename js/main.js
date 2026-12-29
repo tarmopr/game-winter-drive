@@ -2,9 +2,9 @@ import * as THREE from 'three';
 import { groundHeight, roads, deliveries } from './layout.js';
 import { shared, prepareShadows, LightRegistry, bakeMoonShadow, bakeLampShadows, HeadlightShadow } from './lighting.js';
 import { makeNoiseTexture, makeBlueNoiseTexture } from './textures.js';
-import { buildTerrain, updateTerrainDetail, TrackPainter, iceMaterial } from './terrain.js';
+import { terrainMaterials, buildTerrain, updateTerrainDetail, TrackPainter } from './terrain.js';
 import { Vegetation, plantVegetation } from './trees.js';
-import { Kit, makeMaterials, applyEnvironment } from './kit.js';
+import { Kit, makeMaterials, sampleOf } from './kit.js';
 import { buildHouses, smokeSources } from './buildings.js';
 import { scatterSnowDebris, updateClods } from './snowDebris.js';
 import { buildCarVolume } from './carVolume.js';
@@ -82,6 +82,17 @@ function signFontReady() {
   return Promise.race([loaded, patience]);
 }
 
+// Draws even what is out of view.
+function drawAll(root, draw) {
+  const culled = [];
+  root.traverse((part) => {
+    if (part.frustumCulled) culled.push(part);
+    part.frustumCulled = false;
+  });
+  draw();
+  for (const part of culled) part.frustumCulled = true;
+}
+
 class Application {
   constructor() {
     this.canvas = $('view');
@@ -113,20 +124,30 @@ class Application {
   async load() {
     const { renderer, scene, quality } = this;
     await progress(0.03, 'Letting it snow');
-    await signFontReady();
+    const fontsReady = signFontReady();
     prepareShadows(renderer);
     shared.uNoise.value = makeNoiseTexture();
     shared.uBlueNoise.value = makeBlueNoiseTexture();
     shared.uCarVolume.value = buildCarVolume();
-    await buildTerrain(scene, (f) => progress(0.05 + f * 0.35, 'Ploughing the road'));
+    const { texture: environment, relight } = buildEnvironment(renderer, scene);
+    Object.assign(this, { environment, relightReflections: relight });
+    waterMaterial.envMap = environment;
+    const ground = terrainMaterials(environment);
+    const materials = makeMaterials(environment);
+    this.vegetation = new Vegetation();
+    this.car = new CarModel(scene, environment, fontsReady);
+    this.post = new PostPipeline(renderer, quality.samples);
+    buildSky(scene);
+    const shadersReady = this.tryShadersOn([...this.vegetation.samples(), sampleOf(materials)]);
+    await buildTerrain(scene, ground, (f) => progress(0.05 + f * 0.35, 'Ploughing the road'));
     await progress(0.42, 'Growing spruces');
-    this.vegetation = new Vegetation(renderer);
+    await shadersReady;
     const kit = new Kit();
-    const materials = makeMaterials();
     const lights = new LightRegistry();
     const addSign = addSignFactory(scene);
     this.resolution = { value: new THREE.Vector2(1, 1) };
     reserveDeliveryTrees();
+    await fontsReady;
     await progress(0.55, 'Lighting the stoves');
     buildHouses(kit, lights, addSign);
     const { lampHeads } = buildProps(scene, kit, lights, this.vegetation, addSign, this.resolution);
@@ -142,14 +163,7 @@ class Application {
     await progress(0.76, 'Raising the moon');
     bakeMoonShadow(renderer, scene, Math.min(quality.moon, renderer.capabilities.maxTextureSize));
     bakeLampShadows(renderer, scene, lights, quality.lamp);
-    const { texture: environment, relight } = buildEnvironment(renderer, scene);
-    Object.assign(this, { environment, relightReflections: relight });
-    applyEnvironment(materials, environment);
-    iceMaterial.envMap = waterMaterial.envMap = environment;
-    buildSky(scene);
     await progress(0.84, 'Warming the engine');
-    this.car = new CarModel(scene);
-    this.car.setEnvironment(environment);
     this.physics = new CarPhysics();
     this.tracks = new TrackPainter();
     this.headShadow = new HeadlightShadow(quality.head);
@@ -159,7 +173,7 @@ class Application {
     this.sparks = new Sparks(scene);
     this.sound = new SoundScape();
     this.wildlife = new Wildlife(scene, this.physics.grid, this.puffs, this.tracks, this.sound);
-    this.post = new PostPipeline(renderer, lampHeads);
+    this.post.lamps.push(...lampHeads);
     this.passenger = new Passenger(this.sound, { onHonk: () => this.game.state === 'title' || this.horn.ring(this.physics) });
     this.game = new Game(this.physics, this.sound, {
       thanksFor: (house) => this.errands.arriveAt(house),
@@ -220,17 +234,21 @@ class Application {
     await progress(1, 'Ready');
   }
 
+  // The shaders finish side by side while the village is being built. Then each draws something out of sight, which takes the graphics card a while.
+  async tryShadersOn(samples) {
+    const { scene, post, renderer } = this;
+    const stage = new THREE.Group().add(...samples);
+    scene.add(stage);
+    await post.compile(scene, this.camera);
+    this.vegetation.photographTrees(renderer);
+    drawAll(scene, () => post.render(scene, this.camera));
+    stage.removeFromParent();
+  }
+
   compileHidden(objects) {
-    for (const object of objects) {
-      object.visible = true;
-      object.position.copy(this.pose);
-      object.traverse((part) => { part.frustumCulled = false; });
-    }
-    this.render();
-    for (const object of objects) {
-      object.visible = false;
-      object.traverse((part) => { part.frustumCulled = true; });
-    }
+    for (const object of objects) object.visible = true;
+    drawAll(this.scene, () => this.render());
+    for (const object of objects) object.visible = false;
   }
 
   toStart() {
@@ -620,6 +638,7 @@ class Application {
       this.chase.velocity.set(0, 0, 0);
       return;
     }
+    this.chase.lookOverRoof(dt, this.pose, this.spectacle);
     this.chase.update(dt, this.physics, this.pose, input);
     this.chase.watch(dt, this.physics, this.pose, this.attraction, input);
     if (!input.look && !input.lookBack && this.chauffeur.movie.film(dt, this.pose, this.viewport)) return;
