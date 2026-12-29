@@ -1,6 +1,6 @@
 # Härmaküla
 
-A small Three.js driving game: deliver gingerbread around a snowy Estonian village at night.
+A small Three.js driving game: deliver gingerbread, post, firewood and a choir around a snowy Estonian village at night.
 
 **Play:** https://tarmopr.github.io/game-winter-drive/
 
@@ -39,11 +39,17 @@ The village reacts to where you stop, what you light up and when you honk, and t
 
 The pause menu holds Muri's list: twelve things to do in the village. Tap one for a gentle hint. Crossing them off unlocks dressing for the car.
 
+Everything you find leaves a photo in Muri's album, which opens from the pause menu. Finished rounds leave lasting marks on the village.
+
+The first round is gingerbread. After it the evenings take turns: post, firewood, singers for the church, then gingerbread again. **Evening** on the start screen picks one.
+
+Rest places have a sign by the road. Stop there, switch the headlights off and wait.
+
 An ice road crosses the lake in winter. Read the sign before you drive onto it.
 
 Some neighbours send you on with something odd for the next house. Brake gently, keep the horn quiet, and if the hen leaves, stop and wait for her.
 
-The weather follows the round: the more doors you have knocked on, the later the night. Things that glint in the snowbanks are worth stopping for. Three of them and a crossroads make a kratt.
+The weather follows the round: the more doors you have knocked on, the later the night. Things that glint in the snowbanks are worth stopping for. Three of them and a crossroads make a kratt. Five others are cassettes with a song for the car radio.
 
 The pause menu also holds a camera, the car radio and a button that lets Muri drive. A photo can be saved or shared as a postcard, a snapshot or a newspaper page.
 

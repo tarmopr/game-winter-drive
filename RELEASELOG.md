@@ -2,6 +2,17 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.17.0 (2026-12-29)
+
+- Muri's album: every surprise you meet leaves a photo in it. Open it from the pause menu.
+- Three rest places. Stop, switch the headlights off and stay a while: there is tea in the flask.
+- The village remembers. Each finished round leaves something behind, and it is still there next time.
+- Other evenings: after gingerbread come the post, firewood for cold stoves, and singers who need a lift to the church. Later rounds take turns, or choose one with **Evening** on the start screen.
+- Five lost cassettes lie in the snowbanks. Each adds a song to the car radio.
+- Spruces keep their twigs twice as far away, and the moose carries snow on its back, so it shows better in the fog.
+- The game draws about a sixth less per picture. A slow phone first gets simpler trees and only then a softer picture.
+- The pause menu fits most phones without scrolling. A hint opens over the bottom of the list instead of making it longer.
+
 ## 1.16.0 (2026-12-29)
 
 - A parked car stays parked. Turning the steering wheel no longer makes it creep or turn, not even on a slope.
