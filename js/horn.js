@@ -87,8 +87,6 @@ const FOREST = [
 ];
 const TUNE = ['Tuut-tuut!', 'Someone across the village finished the tune.'];
 
-export const HORN_SURPRISES = ['leap', 'boot', 'returned boot', 'hymn', 'echo', 'snowman', 'tune'].length;
-
 const church = houses.find((house) => house.type === 'church');
 const answering = houses.filter((house) => FIRST_HONK[house.id] || house.type === 'sauna');
 const doorstep = ({ x, z, groundY, front, depth }) => v3(x + front.x * (depth / 2 + 0.8), groundY + 1.7, z + front.z * (depth / 2 + 0.8));

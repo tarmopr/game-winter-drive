@@ -45,8 +45,6 @@ const LAUGHS = {
 };
 const FREE = ['Mets lasi lahti. Silt näitab jälle õigesti.', 'The forest has let go, and the sign is right again.'];
 
-export const EKSITAJA_SURPRISES = ['eksitaja'].length;
-
 const [mainRoad] = roads;
 const said = ([estonian, english]) => [`Eksitaja: „${estonian}“`, `“${english}”`];
 

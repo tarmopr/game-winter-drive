@@ -62,8 +62,6 @@ const ASSEMBLY = { rake: [0, 1.0], arms: [1.0, 1.9], bucket: [1.9, 2.8], drops: 
 const BESIDE_CAR = { aside: 2.7, up: 1.5, ahead: 1.6 };
 const FIRE = { colour: [9, 2.6, 0.5], reach: 0.5 };
 
-export const KRATT_SURPRISES = ['kratt', 'counting', 'lost count'].length;
-
 const [mainRoad] = roads;
 const crossroads = roads.filter(({ kind }) => kind === 'lane').flatMap(({ samples }) => [samples[0], samples.at(-1)]).filter(({ x, z }) => nearestRoad(x, z, ['main']).distance < 3);
 const progress = ([from, to], clock) => clamp((clock - from) / (to - from), 0, 1);

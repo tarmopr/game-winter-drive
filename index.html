@@ -62,7 +62,7 @@
 
 <div id="choice" role="group" aria-label="Your answer"></div>
 
-<div id="slip" role="status"><b id="slip-clue"></b><span id="slip-count"></span></div>
+<div id="slip" role="status"><img alt="" hidden><b></b><span></span></div>
 
 <main id="title">
   <h1>Härmaküla</h1>
@@ -119,6 +119,7 @@
       <button id="take-photo" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h3.2l1.5-2.4h6.6l1.5 2.4H20v10H4z"/><circle cx="12" cy="13.2" r="3.2"/></svg><span>Photo</span></button>
       <button id="radio" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="9" width="17" height="10.5" rx="2"/><path d="M6.5 9 16 4.5"/><circle cx="8.6" cy="14.2" r="2.4"/><path d="M14 12.6h4M14 15.8h4"/></svg><span>Radio off</span></button>
       <button id="muri-drives" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="16" rx="4.2" ry="3.4"/><circle cx="6" cy="11.5" r="1.7"/><circle cx="9.7" cy="7.8" r="1.8"/><circle cx="14.3" cy="7.8" r="1.8"/><circle cx="18" cy="11.5" r="1.7"/></svg><span>Let Muri drive</span></button>
+      <button id="open-album" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="6.5" width="13" height="10" rx="1" transform="rotate(-8 10 11.5)"/><rect x="8" y="9" width="12.5" height="10" rx="1"/><path d="m9.5 17 3.4-3.6 2.4 2.2 1.6-1.4 2.4 2.8"/></svg><span>Album</span></button>
     </div>
     <div id="halt-options"></div>
     <footer class="credit"><span>Made in Estonia with Joy by tarmopr</span> <span class="version"></span></footer>
@@ -128,6 +129,11 @@
     <ul id="todo-list"></ul>
     <div id="todo-extras"></div>
   </section>
+</div>
+
+<div id="album" role="dialog" aria-labelledby="album-title">
+  <header><h2 id="album-title"><span lang="et">Muri album</span> <small id="album-count"></small></h2><button id="close-album" type="button">Close</button></header>
+  <div id="album-pages"></div>
 </div>
 
 <div id="photo" role="dialog" aria-label="Photo">

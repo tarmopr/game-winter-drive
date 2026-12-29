@@ -34,8 +34,6 @@ const FILLED = {
 };
 const ALL_FILLED = ['Kõik sussid on täis. Päkapikud pakuvad sulle tööd.', 'Every slipper is full. The elves are offering you a job.'];
 
-export const SLIPPER_SURPRISES = ['slipper', 'elf'].length;
-
 const homes = houses.filter(({ id }) => SLIPPER_HOUSES.includes(id));
 
 function sillOf({ x, z, right, front, length, depth, driveSide, groundY }) {

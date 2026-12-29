@@ -27,8 +27,6 @@ const HELLO = [
   ['Mütsi alt kostis ohe.', 'There was a sigh from under the hat.'],
 ];
 
-export const BUS_STOP_SURPRISES = ['nod', 'hello'].length;
-
 const isFree = (x, z) => obstacles.every((o) => distanceToObstacle(o, x, z) > 0.45);
 
 export class BusStop {

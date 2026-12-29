@@ -16,8 +16,6 @@ const LOWEST_STAR = 0.13;
 const WISH = ['Langev täht! Soovi midagi, aga ära ütle kellelegi.', "A falling star! Make a wish, but don't tell anyone."];
 const LIGHTS = ['Virmalised!', 'The northern lights! Even Muri has gone quiet.'];
 
-export const SKY_SURPRISES = 2;
-
 const between = ([lo, hi]) => lerp(lo, hi, Math.random());
 
 export class NightSky {

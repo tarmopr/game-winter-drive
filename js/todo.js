@@ -27,14 +27,13 @@ const SLIP_STAYS = 5.5;
 const $ = (id) => document.getElementById(id);
 
 export class TodoList {
-  constructor({ game, surprises, sound, passenger, car }, environment) {
-    Object.assign(this, { game, surprises, sound, passenger });
+  constructor({ game, surprises, sound, passenger, car, slip }, environment) {
+    Object.assign(this, { game, surprises, sound, passenger, slip });
     const stored = recall('todo');
     this.done = new Set(Array.isArray(stored) ? stored.filter((find) => TASKS.some((task) => task.find === find)) : []);
     this.worn = { ...recall('extras') };
     this.extras = new CarExtras(car, environment);
     this.presents = [];
-    this.slipUntil = 0;
     this.entries = new Map(TASKS.map((task) => [task.find, this.entry(task)]));
     $('todo-list').append(...this.entries.values());
     this.buttons = new Map(EXTRAS.map((extra) => [extra.name, this.button(extra)]));
@@ -101,7 +100,6 @@ export class TodoList {
   update() {
     const finished = TASKS.find(({ find }) => this.surprises.found.has(find) && !this.done.has(find));
     if (finished) this.tick(finished);
-    if (this.game.clock > this.slipUntil) $('slip').classList.remove('on');
     if (!this.presents.length || this.game.isTalking || this.game.state === 'title') return;
     const { line } = this.presents.shift();
     this.passenger.perform('joy');
@@ -119,10 +117,7 @@ export class TodoList {
     }
     this.dress();
     this.unfold(null);
-    $('slip-clue').textContent = clue;
-    $('slip-count').textContent = `${this.done.size} of ${TASKS.length} on Muri's list`;
-    $('slip').classList.add('on');
-    this.slipUntil = this.game.clock + SLIP_STAYS;
+    this.slip.show({ text: clue, remark: `${this.done.size} of ${TASKS.length} on Muri's list`, isCrossed: true, seconds: SLIP_STAYS });
     this.sound.pencil();
   }
 }

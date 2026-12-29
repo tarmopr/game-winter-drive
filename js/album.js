@@ -1,0 +1,173 @@
+import * as THREE from 'three';
+import { houses, groundHeight } from './layout.js';
+import { PAGES, PICTURES } from './albumPages.js';
+import { recall, remember } from './storage.js';
+
+const WIDTH = 330;
+const HEIGHT = 220;
+const JPEG_QUALITY = 0.74;
+const WAITS = 0.7;
+const SLIP_STAYS = 4;
+const FARTHEST_SUBJECT = 70;
+const VIEW = { near: 26, wide: 46, subjectHeight: 7 };
+
+const $ = (id) => document.getElementById(id);
+const pictureName = (find) => `picture-${find.replaceAll(' ', '-')}`;
+const homes = new Map(houses.map((house) => [house.id, new THREE.Vector3(house.x, groundHeight(house.x, house.z) + (house.type === 'church' ? 7 : 2.2), house.z)]));
+
+// Muri takes a picture whenever something turns up for the first time. The album outlives the round.
+export class Album {
+  constructor(village) {
+    const { surprises, game, slip } = village;
+    Object.assign(this, { game, slip, village });
+    const stored = recall('album');
+    this.found = new Set(Array.isArray(stored) ? stored.filter((find) => PICTURES.has(find)) : []);
+    this.waiting = [];
+    this.cards = new Map();
+    $('album-pages').append(...PAGES.map((page) => this.page(page)));
+    surprises.found.onAdd = (find) => this.notice(find);
+    $('open-album').addEventListener('click', () => this.open());
+    $('close-album').addEventListener('click', () => this.close());
+    $('album-pages').addEventListener('click', ({ target }) => this.enlarge(target.closest('figure')));
+    this.count();
+  }
+
+  get size() {
+    return this.found.size;
+  }
+
+  get tally() {
+    return `${this.found.size} of ${PICTURES.size}`;
+  }
+
+  page({ title: [estonian, english], pictures }) {
+    const page = document.createElement('section');
+    page.innerHTML = '<h3><span lang="et"></span> <small></small></h3><div></div>';
+    page.querySelector('span').textContent = estonian;
+    page.querySelector('small').textContent = english;
+    page.lastChild.append(...Object.keys(pictures).map((find) => this.card(find)));
+    return page;
+  }
+
+  card(find) {
+    const { outline } = PICTURES.get(find);
+    const card = document.createElement('figure');
+    card.innerHTML = `<div><svg viewBox="0 -2 48 36" aria-hidden="true"><path d="${outline}"/></svg></div><figcaption></figcaption>`;
+    this.cards.set(find, card);
+    this.fill(find);
+    return card;
+  }
+
+  fill(find) {
+    const card = this.cards.get(find);
+    const isFound = this.found.has(find);
+    const [estonian, english] = PICTURES.get(find).caption;
+    card.classList.toggle('found', isFound);
+    card.ariaLabel = isFound ? null : 'Not found yet';
+    card.lastChild.replaceChildren(...(isFound ? [Object.assign(document.createElement('b'), { lang: 'et', textContent: estonian }), english] : []));
+    const photo = isFound ? recall(pictureName(find)) : null;
+    if (photo) card.firstChild.replaceChildren(Object.assign(document.createElement('img'), { src: photo, alt: english }));
+  }
+
+  count() {
+    $('album-count').textContent = this.tally;
+  }
+
+  // Takes in finds from before there was an album.
+  admit(finds) {
+    for (const find of finds) {
+      if (!PICTURES.has(find) || this.found.has(find)) continue;
+      this.found.add(find);
+      this.fill(find);
+    }
+    this.count();
+  }
+
+  // A find without a picture gets one the next time it turns up.
+  notice(find) {
+    if (!PICTURES.has(find) || this.waiting.some((shot) => shot.find === find)) return;
+    const isNew = !this.found.has(find);
+    if (!isNew && recall(pictureName(find))) return;
+    this.found.add(find);
+    remember('album', [...this.found]);
+    this.waiting.push({ find, isNew, at: this.game.clock + WAITS });
+    this.fill(find);
+    this.count();
+  }
+
+  // Called right after the game has drawn, while the canvas still holds the picture.
+  afterDrawing() {
+    if (this.game.state === 'title' || !this.waiting.length || this.waiting[0].at > this.game.clock) return;
+    const { find, isNew } = this.waiting.shift();
+    const photo = this.takePicture(find);
+    remember(pictureName(find), photo);
+    this.fill(find);
+    if (!isNew) return;
+    if (this.slip.isShown) {
+      this.slip.attach(photo);
+      return;
+    }
+    const [estonian, english] = PICTURES.get(find).caption;
+    this.slip.show({ text: estonian, remark: `${english}. New in Muri's album.`, photo, seconds: SLIP_STAYS });
+  }
+
+  subject(find) {
+    const { village } = this;
+    const { camera, attraction, spectacle, pose } = village;
+    const nearest = spectacle.filter(({ distance = 0 }) => distance < FARTHEST_SUBJECT)[0];
+    return homes.get(find) ?? attraction ?? (nearest ? new THREE.Vector3(nearest.x, groundHeight(nearest.x, nearest.z) + 0.8, nearest.z) : new THREE.Vector3(pose.x, pose.y + 0.9, pose.z).lerp(camera.position, -0.4));
+  }
+
+  // Turns the camera to the subject for one hidden frame and puts everything back before anyone sees it.
+  takePicture(find) {
+    const { village } = this;
+    const { camera, renderer } = village;
+    const { position, quaternion, fov } = camera.clone();
+    const subject = this.subject(find);
+    const distance = camera.position.distanceTo(subject);
+    camera.lookAt(subject);
+    camera.fov = THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(2 * Math.atan(VIEW.subjectHeight / 2 / distance)), VIEW.near, VIEW.wide);
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
+    village.render();
+    const photo = this.develop(renderer.domElement);
+    camera.position.copy(position);
+    camera.quaternion.copy(quaternion);
+    camera.fov = fov;
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
+    village.render();
+    return photo;
+  }
+
+  develop(source) {
+    const paper = Object.assign(document.createElement('canvas'), { width: WIDTH, height: HEIGHT });
+    const share = Math.min(source.width / WIDTH, source.height / HEIGHT);
+    const [width, height] = [WIDTH * share, HEIGHT * share];
+    const ctx = paper.getContext('2d');
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(source, (source.width - width) / 2, (source.height - height) / 2, width, height, 0, 0, WIDTH, HEIGHT);
+    return paper.toDataURL('image/jpeg', JPEG_QUALITY);
+  }
+
+  get isOpen() {
+    return document.body.classList.contains('leafing');
+  }
+
+  open() {
+    document.body.classList.add('leafing');
+    $('close-album').focus();
+  }
+
+  close() {
+    this.enlarge(null);
+    document.body.classList.remove('leafing');
+    $('open-album').focus();
+  }
+
+  enlarge(card) {
+    const wasLarge = card?.classList.contains('large');
+    for (const other of this.cards.values()) other.classList.remove('large');
+    if (card?.classList.contains('found') && !wasLarge) card.classList.add('large');
+  }
+}

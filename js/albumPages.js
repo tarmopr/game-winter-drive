@@ -1,0 +1,96 @@
+// Outlines for pictures nobody has taken yet, drawn in a box of 48 by 32.
+const HOUSE = 'M10 27V15l14-9 14 9v12zM21 27v-7h6v7M32 10V6h3v6';
+const CHURCH = 'M8 28V17h20v11zM28 28V12l5-9 5 9v16zM33 3V0M31.5 1.2h3M13 28v-5h4v5';
+const PAW = 'M24 26c-5 0-7-2-6-5s3-5 6-5 5 2 6 5-1 5-6 5zM15 17a2 2.6 0 1 0 .1 0M20 11a2 2.8 0 1 0 .1 0M28 11a2 2.8 0 1 0 .1 0M33 17a2 2.6 0 1 0 .1 0';
+const ANTLERS = 'M24 28v-8M24 20c-7 0-10-4-11-13M24 20c7 0 10-4 11-13M14 12l-6-2M16 16l-8 1M34 12l6-2M32 16l8 1';
+const BOOT = 'M18 5h10v13l9 4c2 1 2 5 1 6H18zM18 10h10M18 25h20';
+const FISH = 'M7 16c6-9 18-9 26 0-8 9-20 9-26 0zM33 16l8-6v12zM14 14.5v.1';
+const ICE = 'M5 24h38M10 24l6-8 5 4 7-9 10 13M24 3v6M21 5l6 2M27 5l-6 2';
+const STEAM = 'M12 28h24v-9H12zM18 14c-3-3 3-5 0-9M25 14c-3-3 3-5 0-9M32 14c-3-3 3-5 0-9';
+const STAR = 'M30 6l1.8 4 4.2.5-3 3 .8 4.3-3.8-2.2-3.8 2.2.8-4.3-3-3 4.2-.5zM24 16 8 27M26 19l-9 7';
+const PERSON = 'M24 14a5 5 0 1 0-.1 0M14 29c0-8 4-12 10-12s10 4 10 12M18 5c2-4 10-4 12 0';
+const RAKE = 'M24 29V9M15 9h18M15 9v5M20 9v5M28 9v5M33 9v5';
+const PARCEL = 'M11 11h26v17H11zM24 11v17M11 17h26M24 11c-6 0-7-6-3-6 2 0 3 6 3 6s1-6 3-6c4 0 3 6-3 6';
+const MASK = 'M14 8c6-3 14-3 20 0 1 10-3 19-10 19S13 18 14 8zM19 14h3M26 14h3M20 20c3 2 5 2 8 0';
+const RADIO = 'M9 12h30v16H9zM14 12 30 4M17 20a3 3 0 1 0 .1 0M28 17h7M28 21h7';
+
+export const PAGES = [
+  { title: ['Naabrid', 'Neighbours'], outline: HOUSE, pictures: {
+    kuuse: ['Leida pakub kohvi', 'Coffee with Leida'],
+    kase: ['Aino uks', "Aino's door"],
+    tamme: ['Jaani lumelabidas', "Jaan's snow shovel"],
+    kauplus: ['Hapukoor on otsas', 'Out of sour cream'],
+    saare: ['Helgi kass teab kõike', "Helgi's cat knows everything"],
+    nurme: ['Kalju on noorem', 'Kalju is younger'],
+    mae: ['Kanad magasid', 'The hens were asleep'],
+    poldu: ['Antsul on kolm', 'Ants has three'],
+    kuur: ['Muu', 'Moo'],
+    oja: ['Tiiu ja tema hambad', 'Tiiu and her teeth'],
+    metsa: ['Uno teine külaline', "Uno's second visitor"],
+    ranna: ['Leil läks välja', 'There goes the steam'],
+    lounatalu: ['Reinu parkla', "Rein's car park"],
+    jarve: ['Malle kass ootas kala', "Mall's cat expected fish"],
+    pihla: ['Sirje ummistunud korsten', "Sirje's blocked chimney"],
+    lepa: ['Heino ei maga', 'Heino is not asleep'],
+    soo: ['Urmas ja soo', 'Urmas and the bog'],
+    kivi: ['Linda lapsed', "Linda's children"],
+    ait: ['Huu-huu', 'Hoo-hoo'],
+    vana: ['Õie ootas 1987. aastast', 'Õie, waiting since 1987'],
+  } },
+  { title: ['Loomad', 'Animals'], outline: PAW, pictures: {
+    deer: ['Metskitsed', 'Roe deer'],
+    fox: ['Rebane', 'A fox on business'],
+    hare: ['Halljänes', 'The brown hare'],
+    leap: ['Kukerpall', 'A somersault'],
+    moose: { caption: ['Põder', 'The moose'], outline: ANTLERS },
+    'moose sat': { caption: ['Põder istus', 'The moose sat down'], outline: ANTLERS },
+    'lynx tracks': ['Kelle jäljed?', 'Whose tracks?'],
+    lynx: ['Ilves', 'The lynx'],
+    midnight: ['Muri räägib', 'Muri talks'],
+    gossip: ['Loomade arvamus', 'What animals think'],
+    egg: ['Muna istmel', 'An egg on the seat'],
+  } },
+  { title: ['Jää ja taevas', 'Ice and sky'], outline: ICE, pictures: {
+    'ice road': ['Vaikselt üle järve', 'Quietly across the lake'],
+    pike: { caption: ['Prillidega haug', 'The pike in glasses'], outline: FISH },
+    doughnut: ['Sõõrik', 'A doughnut'],
+    echo: ['Järv vastas', 'The lake answered'],
+    'langev täht': { caption: ['Langev täht', 'A falling star'], outline: STAR },
+    virmalised: { caption: ['Virmalised', 'Northern lights'], outline: STAR },
+  } },
+  { title: ['Külaelu', 'Village life'], outline: PERSON, pictures: {
+    kirik: { caption: ['Õpetaja uurib', 'The pastor wonders'], outline: CHURCH },
+    pastor: { caption: ['Siis juba kellad ka', 'With bells on'], outline: CHURCH },
+    hymn: { caption: ['Kirik laulab kaasa', 'The church sings along'], outline: CHURCH },
+    snowman: ['Lumememm', 'The snowman'],
+    tune: ['Terve küla koputas', 'The whole village knocked'],
+    boot: { caption: ['Lendav saabas', 'A flying boot'], outline: BOOT },
+    'returned boot': { caption: ['Saabas kodus', 'The boot came home'], outline: BOOT },
+    sauna: { caption: ['Kiire lahkumine', 'A hurried exit'], outline: STEAM },
+    nod: ['Noogutus', 'The nod'],
+    hello: ['Tere', 'Hello'],
+    'shop van': ['Poe-Vello auto', "Vello's shop van"],
+    'last kohuke': ['Viimane kohuke', 'The last kohuke'],
+    errands: { caption: ['Neli kummalist asja', 'Four odd things'], outline: PARCEL },
+    'weather report': { caption: ['Ilm on lõppenud', 'The weather has ended'], outline: RADIO },
+  } },
+  { title: ['Imelikud asjad', 'Odd things'], outline: RAKE, pictures: {
+    kratt: ['Kratt', 'The kratt'],
+    counting: ['Loeb helbeid', 'Counting snowflakes'],
+    'lost count': ['Läks sassi', 'Lost count'],
+    eksitaja: ['Eksitaja', 'The one who leads astray'],
+    slipper: { caption: ['Suss aknal', 'A slipper on the sill'], outline: BOOT },
+    elf: ['Päkapikk', 'An elf at work'],
+    santa: ['Jõuluvana', 'Santa'],
+    'santa in the sauna': { caption: ['Jõuluvana leilis', 'Santa in the sauna'], outline: STEAM },
+  } },
+  { title: ['Tähtpäevad', 'Special days'], outline: MASK, pictures: {
+    mardid: ['Mardid', 'St Martin’s mummers'],
+    kadrid: ['Kadrid', 'St Catherine’s mummers'],
+    näärisokk: ['Näärisokk', 'The New Year goat'],
+    'longest ride': ['Pikk liug', 'A long slide'],
+    'flag day': ['Lipp vardasse', 'Flag day'],
+  } },
+];
+
+export const PICTURES = new Map(PAGES.flatMap(({ outline, pictures }) => Object.entries(pictures).map(([find, entry]) => [find, Array.isArray(entry) ? { caption: entry, outline } : entry])));

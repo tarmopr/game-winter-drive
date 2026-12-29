@@ -25,8 +25,6 @@ const TRAIL_LINES = [
 const SEEN = ['Ilves. Ära hinga.', 'A lynx. Do not breathe.'];
 const GONE = ['Läinud. Nagu polekski olnud.', 'Gone, as if it had never been there.'];
 
-export const LYNX_SURPRISES = ['lynx tracks', 'lynx'].length;
-
 const [mainRoad] = roads;
 const isFree = (x, z, radius) => obstacles.every((o) => o.kind === 'brush' || distanceToObstacle(o, x, z) > radius);
 

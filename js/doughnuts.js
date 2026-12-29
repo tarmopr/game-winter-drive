@@ -8,8 +8,6 @@ const PATIENCE = 0.9;
 const IMPRESSES_MURI = 3;
 const COUNTED = [['Üks', 'One'], ['Kaks', 'Two'], ['Kolm', 'Three'], ['Neli', 'Four'], ['Viis', 'Five'], ['Kuus', 'Six'], ['Seitse', 'Seven'], ['Kaheksa', 'Eight'], ['Üheksa', 'Nine'], ['Kümme', 'Ten']];
 
-export const ICE_SURPRISES = 1;
-
 const wordsFor = (count) => COUNTED[count - 1] ?? [String(count), String(count)];
 
 export class Doughnuts {

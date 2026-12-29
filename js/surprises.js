@@ -45,14 +45,25 @@ const SIGHTINGS = {
 
 const visitable = houses.filter((house) => GREETINGS[house.id]);
 const church = houses.find((house) => house.type === 'church');
-export const SURPRISES = visitable.length + ['kirik', 'pastor'].length + Object.keys(SIGHTINGS).length;
+// Tells the album about each find, except those of a round picked up again.
+class Finds extends Set {
+  add(find) {
+    super.add(find);
+    this.onAdd?.(find);
+    return this;
+  }
+
+  restore(finds) {
+    for (const find of finds) super.add(find);
+  }
+}
 
 export class Surprises {
   constructor(game, sound, puffs) {
     this.game = game;
     this.sound = sound;
     this.puffs = puffs;
-    this.found = new Set();
+    this.found = new Finds();
     this.visits = new Map();
     this.still = 0;
     this.host = null;

@@ -18,37 +18,39 @@ import { SoundScape } from './audio.js';
 import { Game, ChaseCamera } from './game.js';
 import { Wildlife } from './wildlife.js';
 import { Passenger } from './passenger.js';
-import { Surprises, SURPRISES } from './surprises.js';
+import { Surprises } from './surprises.js';
 import { offerInstall, keepOfflineCopy } from './install.js';
 import { isTouchScreen, uprightScreen, fillScreen, keepScreenAwake, buzz } from './phone.js';
-import { Horn, HORN_SURPRISES } from './horn.js';
-import { Sauna, SAUNA_SURPRISES } from './sauna.js';
+import { Horn } from './horn.js';
+import { Sauna } from './sauna.js';
 import { waterMaterial } from './iceHole.js';
-import { NightSky, SKY_SURPRISES } from './nightSky.js';
+import { NightSky } from './nightSky.js';
 import { Weather } from './weather.js';
 import { Tour } from './tour.js';
 import { News } from './news.js';
-import { Radio, RADIO_SURPRISES } from './radio.js';
+import { Radio } from './radio.js';
 import { Chauffeur } from './chauffeur.js';
 import { PhotoMode } from './photo.js';
 import { TouchControls } from './controls.js';
-import { Doughnuts, ICE_SURPRISES } from './doughnuts.js';
-import { IceRoad, ICE_ROAD_SURPRISES } from './iceRoad.js';
-import { Errands, ERRAND_SURPRISES } from './errands.js';
+import { Doughnuts } from './doughnuts.js';
+import { IceRoad } from './iceRoad.js';
+import { Errands } from './errands.js';
 import { Snowman } from './snowman.js';
-import { Kratt, KRATT_SURPRISES } from './kratt.js';
-import { Midnight, MIDNIGHT_SURPRISES } from './midnight.js';
-import { Moose, MOOSE_SURPRISES } from './moose.js';
-import { Lynx, LYNX_SURPRISES } from './lynx.js';
+import { Kratt } from './kratt.js';
+import { Midnight } from './midnight.js';
+import { Moose } from './moose.js';
+import { Lynx } from './lynx.js';
 import { Choice } from './choice.js';
-import { Santa, SANTA_SURPRISES } from './santa.js';
-import { Eksitaja, EKSITAJA_SURPRISES } from './eksitaja.js';
+import { Santa } from './santa.js';
+import { Eksitaja } from './eksitaja.js';
 import { Calendar } from './calendar.js';
-import { ShopVan, SHOP_VAN_SURPRISES } from './shopVan.js';
-import { BusStop, BUS_STOP_SURPRISES } from './busStop.js';
-import { Slippers, SLIPPER_SURPRISES } from './slippers.js';
+import { ShopVan } from './shopVan.js';
+import { BusStop } from './busStop.js';
+import { Slippers } from './slippers.js';
 import { Hints } from './hints.js';
 import { ResolutionGuide } from './resolution.js';
+import { Album } from './album.js';
+import { Slip } from './slip.js';
 import { TodoList } from './todo.js';
 import { recall, remember, forget } from './storage.js';
 import { makeRandom } from './util.js';
@@ -56,7 +58,6 @@ import { VERSION } from './version.js';
 
 const STEP = 1 / 120;
 const PAD_ANSWERS = [14, 12, 15];
-const VILLAGE_SURPRISES = [SURPRISES, HORN_SURPRISES, SAUNA_SURPRISES, SKY_SURPRISES, ICE_SURPRISES, ICE_ROAD_SURPRISES, ERRAND_SURPRISES, KRATT_SURPRISES, MIDNIGHT_SURPRISES, MOOSE_SURPRISES, LYNX_SURPRISES, BUS_STOP_SURPRISES, SLIPPER_SURPRISES, SANTA_SURPRISES, EKSITAJA_SURPRISES, SHOP_VAN_SURPRISES].reduce((sum, count) => sum + count) + RADIO_SURPRISES;
 const TITLE_TEXT_WIDTH = 500;
 const CAR_VIEW_WIDTH = 4.6;
 const SAVES_EVERY = 10;
@@ -189,7 +190,7 @@ class Application {
         if (isLast) forget('round');
         else this.saveRound();
       },
-      countSurprises: () => (this.surprises.found.size ? `You also found ${this.surprises.found.size} of ${VILLAGE_SURPRISES + this.stories.calendar.surprises} village surprises.` : 'The village still keeps a few surprises. Try stopping in a driveway.'),
+      countSurprises: () => (this.album.size ? `Muri's album has ${this.album.tally} pictures.` : 'The village still keeps a few surprises. Try stopping in a driveway.'),
     });
     this.surprises = new Surprises(this.game, this.sound, this.puffs);
     this.news = new News(this);
@@ -204,7 +205,10 @@ class Application {
     this.errands = new Errands(scene, this);
     this.kratt = new Kratt(scene, this);
     this.midnight = new Midnight(this);
+    this.slip = new Slip(this.game);
+    this.album = new Album(this);
     this.todo = new TodoList(this, environment);
+    this.album.admit(this.todo.done);
     this.hints = new Hints(this);
     this.stories = {
       errands: this.errands,
@@ -302,6 +306,10 @@ class Application {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       if (this.photo.isOpen) {
         this.photo.press(event);
+        return;
+      }
+      if (this.album.isOpen) {
+        if (event.code === 'Escape') this.album.close();
         return;
       }
       const pressesControl = event.target.matches?.('select') || (event.target.matches?.('button') && ['Enter', 'Space'].includes(event.code));
@@ -469,7 +477,8 @@ class Application {
 
   resumeRound(saved) {
     this.game.restore(saved.game);
-    for (const surprise of saved.found ?? []) this.surprises.found.add(surprise);
+    this.surprises.found.restore(saved.found ?? []);
+    this.album.admit(saved.found ?? []);
     this.placeCar(saved.x, saved.z, saved.yaw);
     for (const [name, story] of Object.entries(this.stories)) if (saved[name]) story.restore(saved[name]);
     this.weather.settle();
@@ -613,6 +622,7 @@ class Application {
       this.iceRoad.update(dt, physics);
       for (const story of Object.values(this.stories)) story.update(dt, this.headlights);
       this.todo.update();
+      this.slip.update();
       this.hints.update(dt);
       this.radio.update(dt);
       if (this.time > (this.savesAt ?? 0)) this.saveRound();
@@ -740,6 +750,7 @@ class Application {
       this.advance(Math.min(elapsed / 1000, 0.05));
       this.render();
       if (this.game.state === 'title') this.tour.afterDrawing();
+      this.album.afterDrawing();
       if (elapsed < 200) this.adaptResolution(elapsed);
     };
     this.nextFrame = requestAnimationFrame(loop);

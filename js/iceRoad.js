@@ -37,8 +37,6 @@ const PIKE_LINES = [
 const CROSSED_QUIETLY = ['Üle jää nagu kord ja kohus. Haug magas edasi.', 'Across by the book. The pike slept right through it.'];
 const CROSSED_LOUDLY = ['Üle jää! Haug kirjutab kaebust.', 'Made it across! The pike is writing a complaint.'];
 
-export const ICE_ROAD_SURPRISES = ['ice road', 'pike'].length;
-
 const lastIndex = iceRoad.samples.length - 1;
 
 export class IceRoad {

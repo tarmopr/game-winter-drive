@@ -34,8 +34,6 @@ const ON_THE_ROAD = {
 };
 const SNOWMAN = { speaker: 'Lumememm', pitch: 120, lines: [['Mina ei ole loom. Mina ei räägi.', 'I am not an animal. I do not speak.']] };
 
-export const MIDNIGHT_SURPRISES = ['midnight', 'gossip'].length;
-
 const animalHomes = houses.filter(({ id }) => AT_HOME[id]);
 
 export class Midnight {

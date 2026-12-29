@@ -56,8 +56,6 @@ const HEARS_HORN_OUTSIDE = [
 ];
 const CAR_IN_THE_WAY = ['Sõida edasi! Siin seisab väga paljas inimene!', 'Drive on! There is a very bare person standing here!'];
 
-export const SAUNA_SURPRISES = 1;
-
 const pathLengths = saunaPath.reduce((lengths, p, i) => {
   lengths.push(i ? lengths[i - 1] + Math.hypot(p.x - saunaPath[i - 1].x, p.z - saunaPath[i - 1].z) : 0);
   return lengths;

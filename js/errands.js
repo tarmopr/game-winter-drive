@@ -70,8 +70,6 @@ const PARCEL_ARRIVES = {
   awake: ['Onu Ülo on ärkvel. Nüüd ta räägib hommikuni.', 'Uncle Ülo is awake. Now he will talk until morning.'],
 };
 
-export const ERRAND_SURPRISES = ['errands', 'egg'].length;
-
 const KINDS = Object.keys(REQUESTS);
 const CARRY = { soup: 'carrySoup', hen: 'carryHen', ladder: 'carryLadder', parcel: 'carryParcel' };
 const HEN_MOVES = { jumping: 'henInFlight', running: 'henRuns', returning: 'henReturns', hopping: 'henInFlight', home: 'henPecks' };

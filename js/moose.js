@@ -27,8 +27,6 @@ const STAYS = [
 const BUMPED = ['Põder ei märganud midagi.', 'The moose did not notice a thing.'];
 const LEAVES = ['Põder läks. Omal soovil.', 'The moose has left. By its own choice.'];
 
-export const MOOSE_SURPRISES = ['moose', 'moose sat'].length;
-
 const [mainRoad] = roads;
 
 // Places where a moose can walk straight across the road without meeting a tree.

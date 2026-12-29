@@ -282,5 +282,3 @@ export class Radio {
     $('radio-caption').classList.remove('on');
   }
 }
-
-export const RADIO_SURPRISES = 1;

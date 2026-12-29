@@ -56,8 +56,6 @@ const REMARKS = {
 const FAREWELL = ['Aitäh! Kuljused jäävad sulle. Ust pole vaja.', 'Thank you! Keep the sleigh bells. I will not need the door.'];
 const VANISHED = ['Korstnast. Harjumuse asi.', 'Through the chimney. Force of habit.'];
 
-export const SANTA_SURPRISES = ['santa', 'santa in the sauna'].length;
-
 const said = ([estonian, english]) => [`Jõuluvana: „${estonian}“`, `“${english}”`];
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 const fromSauna = ({ x, z }) => Math.hypot(x - sauna.x, z - sauna.z);

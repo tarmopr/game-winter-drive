@@ -64,8 +64,6 @@ const HONKED = [
 const COUNTING = 1;
 const BLOCKED = ['Sa seisad mul ees. Tuttav tunne, eks?', 'You are in my way. Now you know how that feels.'];
 
-export const SHOP_VAN_SURPRISES = ['shop van', 'last kohuke'].length;
-
 const [mainRoad] = roads;
 const count = mainRoad.samples.length;
 const keeperSays = ([estonian, english]) => [`Poe-Vello: „${estonian}“`, `“${english}”`];

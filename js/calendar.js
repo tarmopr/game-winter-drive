@@ -60,10 +60,6 @@ export class Calendar {
     this.clock = 0;
   }
 
-  get surprises() {
-    return this.festivities.length;
-  }
-
   get roots() {
     return this.festivities.filter(({ root }) => !root.visible).map(({ root }) => root);
   }
