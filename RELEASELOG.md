@@ -2,6 +2,12 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.19.0 (2026-12-29)
+
+- The car stereo has three stations now: Raadio Härmaküla, Öökulli raadio for the small hours, and Üle lahe, which comes and goes from across the gulf. Each has its own announcer and new music.
+- Change the station with **T**, or open the stereo from the pause menu.
+- Cassettes you have found stay on the shelf, and you can play any of them again.
+
 ## 1.18.0 (2026-12-29)
 
 - Mailboxes, wooden fences and road signs now give way when you drive into them. The bits fly, land and stay in the snow, and the shadow goes too.

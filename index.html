@@ -85,7 +85,7 @@
     <div><dt>Camera</dt><dd>C</dd></div>
     <div><dt>Back to road</dt><dd>R</dd></div>
     <div><dt>Photo</dt><dd>F</dd></div>
-    <div><dt>Radio</dt><dd>T</dd></div>
+    <div><dt>Next station</dt><dd>T</dd></div>
     <div><dt>Let Muri drive</dt><dd>G</dd></div>
     <div><dt>Pause</dt><dd>P</dd></div>
   </dl>
@@ -136,6 +136,16 @@
 <div id="album" role="dialog" aria-labelledby="album-title">
   <header><h2 id="album-title"><span lang="et">Muri album</span> <small id="album-count"></small></h2><button id="close-album" type="button">Close</button></header>
   <div id="album-pages"></div>
+</div>
+
+<div id="stereo" role="dialog" aria-labelledby="stereo-title">
+  <div>
+    <header><h2 id="stereo-title" lang="et">Autoraadio</h2><button id="close-stereo" type="button">Done</button></header>
+    <div id="stereo-scale" aria-hidden="true"><i id="stereo-needle"></i></div>
+    <div id="stereo-stations"></div>
+    <h3>Cassettes</h3>
+    <div id="stereo-tapes"></div>
+  </div>
 </div>
 
 <div id="photo" role="dialog" aria-label="Photo">

@@ -32,6 +32,17 @@ export class Band {
     }
   }
 
+  // The tune is squeezed out slowly over short, stern chords.
+  tango({ notes, chord, beats }, at, beat) {
+    for (const { start, length, frequency } of notes) this.reed(frequency, at + start * beat, length * beat * 0.97, 0.21);
+    const [bass, ...upper] = chord;
+    for (let i = 0; i < beats; i += 2) {
+      this.reed(bass * 2, at + i * beat, beat * 0.7, i % 4 ? 0.12 : 0.18);
+      for (const note of upper) this.string(note * 2, at + i * beat, 0.32, 0.22);
+    }
+    for (const note of upper) this.string(note * 2, at + (beats - 1) * beat, 0.24, 0.18);
+  }
+
   reed(frequency, at, seconds, level) {
     const { context } = this;
     const out = context.createGain();

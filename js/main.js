@@ -31,6 +31,7 @@ import { Weather } from './weather.js';
 import { Tour } from './tour.js';
 import { News } from './news.js';
 import { Radio } from './radio.js';
+import { Stereo } from './stereo.js';
 import { Chauffeur } from './chauffeur.js';
 import { PhotoMode } from './photo.js';
 import { TouchControls } from './controls.js';
@@ -209,6 +210,7 @@ class Application {
     this.surprises = new Surprises(this.game, this.sound, this.puffs);
     this.news = new News(this);
     this.radio = new Radio(this);
+    this.stereo = new Stereo(this.radio, { onClose: () => this.leaveStereo() });
     this.sauna = new Sauna(scene, this);
     this.horn = new Horn(scene, this);
     this.nightSky = new NightSky(this);
@@ -330,6 +332,10 @@ class Application {
         if (event.code === 'Escape') this.album.close();
         return;
       }
+      if (this.stereo.isOpen) {
+        if (event.code === 'Escape') this.stereo.close();
+        return;
+      }
       const pressesControl = event.target.matches?.('select') || (event.target.matches?.('button') && ['Enter', 'Space'].includes(event.code));
       if (pressesControl) return;
       if (map[event.code]) {
@@ -354,7 +360,7 @@ class Application {
       if (event.code === 'KeyH') this.honk();
       if (event.code === 'KeyN') this.toggleLights();
       if (event.code === 'KeyM') this.toggleSound();
-      if (event.code === 'KeyT') this.toggleRadio();
+      if (event.code === 'KeyT') this.radio.chooseNext();
       if (event.code === 'KeyG') this.chauffeur.toggle();
       if (event.code === 'Escape') $('end').classList.remove('on');
     });
@@ -371,7 +377,7 @@ class Application {
     $('pause').addEventListener('click', (event) => { this.setHalted(true); event.currentTarget.blur(); });
     $('resume').addEventListener('click', () => this.driveOn());
     $('take-photo').addEventListener('click', () => this.photo.open());
-    $('radio').addEventListener('click', () => this.toggleRadio());
+    $('radio').addEventListener('click', () => this.stereo.open());
     $('muri-drives').addEventListener('click', () => {
       this.driveOn();
       this.chauffeur.toggle();
@@ -563,13 +569,13 @@ class Application {
     $('sound').classList.toggle('muted', muted);
   }
 
-  toggleRadio() {
-    this.radio.toggle();
+  leaveStereo() {
     this.labelRadio();
+    $('radio').focus();
   }
 
   labelRadio() {
-    const isOn = this.radio.isOn || this.radio.wasLeftOn;
+    const isOn = Boolean(this.radio.chosen);
     $('radio').querySelector('span').textContent = isOn ? 'Radio on' : 'Radio off';
     $('radio').classList.toggle('is-off', !isOn);
   }

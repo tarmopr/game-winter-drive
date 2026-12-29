@@ -52,7 +52,7 @@ export class Cassettes {
       thing.root.visible = true;
       return { ...tape, spot, thing, distance: Infinity, pointedAt: 0 };
     });
-    for (const { find, tune } of TAPES) if (this.owned.has(find)) radio.addSong(tune);
+    for (const { find } of TAPES) if (this.owned.has(find)) radio.addTape(find);
   }
 
   save() {
@@ -111,10 +111,10 @@ export class Cassettes {
     this.game.say(...tape.says, 4.5);
   }
 
-  insert({ tune }) {
+  insert({ find }) {
     this.sound.clack();
-    this.radio.addSong(tune);
-    this.radio.playTape(tune);
+    this.radio.addTape(find);
+    this.radio.playTape(find);
     if (this.owned.size === TAPES.length) this.game.say(...ALL_FOUND, 5.5);
   }
 }

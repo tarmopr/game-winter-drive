@@ -18,6 +18,27 @@ export const BARN_WALTZ = {
   chords: 'F Bb Gm F Gm F C F F Bb Gm C F Bb C F',
 };
 
+export const SLOW_SNOW = {
+  title: ['Lumi ei kiirusta', 'The snow is in no hurry'], instrument: 'kannel', beat: 0.55, repeats: 2,
+  melody: 'e5 . g5 | a5 . g5 | e5 . d5 | c5 . . | d5 . e5 | g5 . e5 | d5 . . | d5 . - | e5 . g5 | c6 . b5 | a5 . g5 | e5 . . | f5 . e5 | d5 . g4 | c5 . . | c5 . -',
+  chords: 'C F C C G C G G C Am F C F G C C',
+};
+export const OWL_WALTZ = {
+  title: ['Öökulli valss', "The owl's waltz"], instrument: 'kannel', beat: 0.48, repeats: 2,
+  melody: 'a4 . e5 | d5 . c5 | b4 . d5 | c5 . a4 | f4 . a4 | c5 . b4 | a4 . g#4 | a4 . . | c5 . e5 | a5 . g5 | f5 . d5 | e5 . . | d5 . f5 | e5 . c5 | b4 . g#4 | a4 . .',
+  chords: 'Am Dm G Am F F E Am C Am Dm C Dm Am E Am',
+};
+export const SNOW_TANGO = {
+  title: ['Lumitango', 'Snow tango'], instrument: 'tango', beat: 0.25, repeats: 2,
+  melody: 'd5 . . c#5 d5 . f5 . | e5 . . d5 c5 . . . | b&4 . . a4 b&4 . d5 . | a4 . . . . . - - | g4 . . a4 b&4 . d5 . | c5 . . b&4 a4 . f4 . | e4 . . f4 g4 . c#5 . | d5 . . . . . - -',
+  chords: 'Dm C Gm Dm Gm F A Dm',
+};
+export const OTHER_TANGO = {
+  title: ['Se toinen tango', 'The other tango'], instrument: 'tango', beat: 0.24, repeats: 2,
+  melody: 'e5 . e5 f5 e5 . c5 . | d5 . . c5 b4 . . . | d5 . d5 e5 d5 . b4 . | c5 . . b4 a4 . . . | a5 . . g5 f5 . e5 . | d5 . f5 . e5 . . . | d5 . c5 . b4 . g#4 . | a4 . . . . . - -',
+  chords: 'Am G G Am F C E Am',
+};
+
 const FIDDLE_REINLENDER = {
   title: ['Viiul ja lumelabidas', 'Fiddle and snow shovel'], instrument: 'fiddle', beat: 0.225, repeats: 2,
   melody: 'a4 . c5 e5 | d5 c5 b4 . | g4 . b4 d5 | c5 b4 a4 . | a4 c5 e5 a5 | g5 e5 d5 e5 | d5 b4 g4 b4 | a4 . a4 - | e5 . e5 a5 | g5 e5 c5 . | d5 . d5 g5 | e5 d5 c5 . | f5 . e5 d5 | c5 d5 e5 c5 | b4 c5 b4 g#4 | a4 . a4 -',
