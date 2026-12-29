@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { groundHeight } from './layout.js';
 import { villageMaterial, shared, MAX_GROUPS } from './lighting.js';
 import * as surfaces from './textures.js';
 
@@ -388,19 +389,23 @@ export class Kit {
     const length = along.length();
     const side = v3(-along.z, 0, along.x).normalize();
     this.grid('snow', Math.max(4, Math.round(length / 0.22)), 5, (u, v) => {
-      const end = Math.min(1, Math.min(u, 1 - u) * length / 0.10);
+      const end = Math.min(1, Math.min(u, 1 - u) * length / 0.10 + 0.05);
       const lump = 0.72 + 0.5 * Math.abs(Math.sin(u * length * 2.9 + from.x * 5)) * Math.abs(Math.cos(u * length * 1.3 + from.z));
       const angle = v * Math.PI;
       return from.clone().addScaledVector(along, u).addScaledVector(side, Math.cos(angle) * width * 0.5 * end).add(v3(0, Math.sin(angle) * height * lump * Math.sqrt(end), 0));
     }, SNOW_WHITE);
   }
 
-  mound(x, y, z, radius, height) {
+  // Follows the ground and runs out level with it.
+  mound(x, z, radius, height) {
     const turn = x * 3.1 + z * 1.7;
-    this.grid('snow', 12, 5, (u, v) => {
+    this.grid('snow', 16, 7, (u, v) => {
       const theta = u * Math.PI * 2;
       const lobed = radius * (1 + 0.16 * Math.sin(theta * 2 + turn) + 0.10 * Math.sin(theta * 3 + turn * 2));
-      return v3(x + Math.cos(theta) * lobed * v, y + height * Math.exp(-((v * 1.9) ** 2)) - 0.12 * v ** 3, z + Math.sin(theta) * lobed * v);
+      const across = x + Math.cos(theta) * lobed * v;
+      const along = z + Math.sin(theta) * lobed * v;
+      const under = this.toWorld(across, 0, along);
+      return v3(across, groundHeight(under.x, under.z) - under.y + height * (1 - v * v) ** 2 - 0.012 * v, along);
     }, SNOW_WHITE);
   }
 

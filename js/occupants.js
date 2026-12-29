@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { valueNoise } from './util.js';
+import { growCoat, makeStrands } from './fur.js';
 import { Figure, v3, ellipsoid, taperedCapsule, blend, mix3, step01 } from './sculpt.js';
 
 const SKIN = [0.50, 0.27, 0.17];
@@ -9,6 +10,8 @@ const PATTERN = [0.36, 0.035, 0.03];
 const COAT = [0.050, 0.085, 0.10];
 const TONGUE = [0.52, 0.10, 0.11];
 const EYE = [0.006, 0.005, 0.005];
+const DOG_IRIS = [0.16, 0.070, 0.022];
+const EYE_GLINT = [1.6, 1.6, 1.7];
 const BLACK_FUR = [0.020, 0.017, 0.016];
 const TAN_FUR = [0.30, 0.125, 0.045];
 const WHITE_FUR = [0.62, 0.57, 0.50];
@@ -86,6 +89,15 @@ function dogFur(p) {
   return mix3(mix3(BLACK_FUR, TAN_FUR, Math.max(cheek, brow)), WHITE_FUR, Math.max(blaze, muzzle));
 }
 
+const DOG_EYE = v3(0.030, 0.018, 0.052);
+const BACKWARD = v3(0, -0.2, -1);
+const DOWNWARD = v3(0, -1, -0.1);
+
+function headPile(p) {
+  const toEye = Math.hypot(Math.abs(p.x) - DOG_EYE.x, p.y - DOG_EYE.y, p.z - DOG_EYE.z);
+  return 0.0065 * step01(0.012, 0.026, toEye) * step01(0.150, 0.085, p.z);
+}
+
 function dogHead() {
   const figure = new Figure();
   const coat = (p) => valueNoise(p.x * 260 + 50, p.y * 200 + p.z * 90 + 50) * 0.0025;
@@ -93,9 +105,15 @@ function dogHead() {
     ellipsoid(0, 0.012, -0.004, 0.056, 0.052, 0.066),
     ellipsoid(0, -0.018, 0.030, 0.044, 0.032, 0.044),
     taperedCapsule(v3(0, -0.010, 0.052), v3(0, -0.018, 0.122), 0.029, 0.021));
-  figure.sculpt(v3(0, 0, 0.012), (p) => skull(p) - coat(p), dogFur, { across: 72, down: 48 });
+  figure.sculpt(v3(0, 0, 0.012), (p) => skull(p) - coat(p), dogFur, { across: 72, down: 48, pile: headPile, comb: BACKWARD });
   figure.sculpt(v3(0, -0.004, 0.140), ellipsoid(0, -0.004, 0.140, 0.012, 0.009, 0.009), EYE, { across: 14, down: 10 });
-  for (const s of [-1, 1]) figure.sculpt(v3(s * 0.028, 0.018, 0.050), ellipsoid(s * 0.028, 0.018, 0.050, 0.0085, 0.0085, 0.0075), EYE, { across: 12, down: 10 });
+  for (const s of [-1, 1]) {
+    const eye = DOG_EYE.clone().setX(s * DOG_EYE.x);
+    const pupil = (p) => mix3(DOG_IRIS, EYE, step01(0.0062, 0.0052, Math.hypot(p.x - eye.x - s * 0.0022, p.y - eye.y)));
+    figure.sculpt(eye, ellipsoid(eye.x, eye.y, eye.z, 0.0115, 0.0105, 0.0105), pupil, { across: 24, down: 20 });
+    const glint = v3(eye.x + s * 0.0040, eye.y + 0.0042, eye.z + 0.0088);
+    figure.sculpt(glint, ellipsoid(glint.x, glint.y, glint.z, 0.0022, 0.0022, 0.0018), EYE_GLINT, { across: 8, down: 6 });
+  }
   return figure;
 }
 
@@ -107,7 +125,7 @@ function dogEar(s) {
   const ear = blend(0.02,
     taperedCapsule(at(0.045, 0.040, -0.012), at(0.064, 0.018, -0.004), 0.014, 0.017),
     ellipsoid(lobe.x, lobe.y, lobe.z, 0.0095, 0.052, 0.031));
-  return new Figure().sculpt(at(0.066, -0.006, 0), ear, (p) => mix3(TAN_FUR, BLACK_FUR, step01(-0.081, -0.016, p.y) * 0.75), { across: 34, down: 34 });
+  return new Figure().sculpt(at(0.066, -0.006, 0), ear, (p) => mix3(TAN_FUR, BLACK_FUR, step01(-0.081, -0.016, p.y) * 0.75), { across: 34, down: 34, pile: 0.0045, comb: DOWNWARD });
 }
 
 function dogJaw() {
@@ -125,7 +143,7 @@ function dogBody() {
     ellipsoid(0, 0.915, -0.095, 0.092, 0.120, 0.100),
     ellipsoid(0, 0.950, -0.045, 0.066, 0.080, 0.062),
     taperedCapsule(v3(0, 0.975, -0.070), v3(0, 1.075, -0.040), 0.060, 0.046));
-  figure.sculpt(v3(0, 0.96, -0.075), (p) => chest(p) - coat(p), (p) => mix3(BLACK_FUR, WHITE_FUR, step01(0.050, 0.036, Math.abs(p.x)) * step01(-0.03, -0.005, p.z)), { across: 56, down: 48 });
+  figure.sculpt(v3(0, 0.96, -0.075), (p) => chest(p) - coat(p), (p) => mix3(BLACK_FUR, WHITE_FUR, step01(0.050, 0.036, Math.abs(p.x)) * step01(-0.03, -0.005, p.z)), { across: 56, down: 48, pile: 0.011, comb: DOWNWARD });
   figure.add(new THREE.TorusGeometry(0.0535, 0.0085, 10, 40).rotateX(Math.PI / 2 + 0.28).translate(0, 1.036, -0.054), PATTERN);
   figure.sculpt(v3(0, 1.006, 0.006), ellipsoid(0, 1.006, 0.006, 0.010, 0.011, 0.004), [0.55, 0.36, 0.10], { across: 14, down: 10 });
   return figure;
@@ -142,8 +160,8 @@ function pawsOnWheel() {
   const figure = new Figure();
   for (const s of [-1, 1]) {
     const paw = v3(DOG_SEAT + s * 0.100, 1.052, 0.246);
-    figure.sculpt(v3(DOG_SEAT + s * 0.08, 1.02, 0.12), taperedCapsule(v3(DOG_SEAT + s * 0.055, 0.965, -0.02), paw, 0.034, 0.021), (p) => mix3(TAN_FUR, WHITE_FUR, step01(0.13, 0.17, p.z)), { across: 20, down: 26 });
-    figure.sculpt(paw, ellipsoid(paw.x, paw.y + 0.006, paw.z + 0.006, 0.026, 0.022, 0.030), WHITE_FUR, { across: 20, down: 14 });
+    figure.sculpt(v3(DOG_SEAT + s * 0.08, 1.02, 0.12), taperedCapsule(v3(DOG_SEAT + s * 0.055, 0.965, -0.02), paw, 0.034, 0.021), (p) => mix3(TAN_FUR, WHITE_FUR, step01(0.13, 0.17, p.z)), { across: 20, down: 26, pile: 0.006, comb: v3(0, 0, 1) });
+    figure.sculpt(paw, ellipsoid(paw.x, paw.y + 0.006, paw.z + 0.006, 0.026, 0.022, 0.030), WHITE_FUR, { across: 20, down: 14, pile: 0.004 });
   }
   return figure;
 }
@@ -164,10 +182,12 @@ function newspaper() {
 
 export class Occupants {
   constructor(material, root) {
+    const strands = makeStrands({ isCar: true, ambient: 1 });
     const part = (figure, position, parent) => {
       const pivot = new THREE.Group();
+      const mesh = figure.build(material);
       pivot.position.copy(position);
-      pivot.add(figure.build(material));
+      pivot.add(figure.isFurry ? growCoat(mesh, strands) : mesh);
       parent.add(pivot);
       return pivot;
     };

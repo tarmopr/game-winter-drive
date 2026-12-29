@@ -221,27 +221,27 @@ function drawBark(ctx, cell, dark, light, seed, birch = false) {
 
 function drawPineBark(ctx) {
   const [ox, oy, w, h] = cells.pineBark;
-  const columns = 8;
-  const rows = 7;
+  const columns = 11;
+  const rows = 6;
   const seeds = Array.from({ length: columns * rows }, () => ({ dx: random.range(0.1, 0.9), dy: random.range(0.1, 0.9), tone: random.range(0.72, 1.0) }));
   const grain = tileFbm(256, 12, 4, 511);
   const image = ctx.createImageData(w, h);
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       const rough = grain[(y % 256) * 256 + x];
-      const u = (x / w) * columns + (rough - 0.5) * 0.9;
-      const v = (y / h) * rows + (rough - 0.5) * 0.4;
+      const u = (x / w) * columns + (rough - 0.5) * 1.5;
+      const v = (y / h) * rows + (rough - 0.5) * 0.9;
       let nearest = 9;
       let second = 9;
       let tone = 1;
       for (let j = Math.floor(v) - 1; j <= Math.floor(v) + 1; j++) {
         for (let i = Math.floor(u) - 1; i <= Math.floor(u) + 1; i++) {
           const plate = seeds[((j + rows * 2) % rows) * columns + ((i + columns * 2) % columns)];
-          const d = Math.hypot(i + plate.dx - u, j + plate.dy - v);
+          const d = Math.hypot(i + plate.dx - u, (j + plate.dy - v) * 0.62);
           if (d < nearest) { second = nearest; nearest = d; tone = plate.tone; } else if (d < second) second = d;
         }
       }
-      const ridge = clamp((second - nearest - 0.05) / 0.22, 0, 1);
+      const ridge = clamp((second - nearest - 0.02) / 0.30, 0, 1);
       const level = (0.48 + 0.52 * ridge) * tone * (0.62 + 0.76 * rough);
       const i = (y * w + x) * 4;
       [138, 100, 78].forEach((c, k) => { image.data[i + k] = c * level; });

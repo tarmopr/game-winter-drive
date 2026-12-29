@@ -121,13 +121,17 @@ export class Figure {
     return this;
   }
 
+  get isFurry() {
+    return this.pile.some(Boolean);
+  }
+
   build(material) {
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(this.position, 3));
     geometry.setAttribute('normal', new THREE.Float32BufferAttribute(this.normal, 3));
     geometry.setAttribute('color', new THREE.Float32BufferAttribute(this.color, 3));
     geometry.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2));
-    if (this.pile.some(Boolean)) {
+    if (this.isFurry) {
       geometry.setAttribute('pile', new THREE.Float32BufferAttribute(this.pile, 1));
       geometry.setAttribute('lie', new THREE.Float32BufferAttribute(this.lie, 3));
     }

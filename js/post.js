@@ -134,7 +134,8 @@ export class PostPipeline {
       ${depthTools}
       ${atmosphereGlsl}
       void main() {
-        vec3 color = texture2D(uScene, vUv).rgb;
+        vec4 seen = texture2D(uScene, vUv);
+        vec3 color = seen.rgb;
         float depth = linearDepth(vUv);
         vec3 p = viewPoint(vUv, depth);
         vec4 air = vec4(0.0);
@@ -166,7 +167,7 @@ export class PostPipeline {
           float fogAbove = uFog * exp(-height * 0.105) / (0.105 * max(dir.y, 0.02));
           color = mix(color, veil, 1.0 - exp(-uHaze * 90.0 - fogAbove));
         }
-        gl_FragColor = vec4(max(color + air.rgb, 0.0), 1.0);
+        gl_FragColor = vec4(max(color + air.rgb, 0.0), min(seen.a, 1.0));
       }`);
 
     this.downMaterial = this.makeMaterial({ uSource: { value: null }, uTexel: { value: new THREE.Vector2() }, uFirst: { value: 0 } }, /* glsl */ `
@@ -203,13 +204,22 @@ export class PostPipeline {
         return clamp(toScreen * v, 0.0, 1.0);
       }
       float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
-      vec3 graded(vec2 uv) {
-        vec3 color = texture2D(uScene, uv).rgb;
-        color = color * uExposure;
-        return color;
+      // Twigs and fur are dithered and leave their coverage in alpha. Only there are the dots melted together.
+      vec3 resolved(vec2 uv) {
+        vec4 here = texture2D(uScene, uv);
+        vec4 sum = vec4(0.0);
+        float total = 0.0;
+        for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+          vec4 near = texture2D(uScene, uv + vec2(x, y) * uTexel);
+          float share = float((2 - abs(x)) * (2 - abs(y))) / (1.0 + max(near.r, max(near.g, near.b)));
+          sum += near * share;
+          total += share;
+        }
+        sum /= total;
+        return mix(here.rgb, sum.rgb, smoothstep(0.0, 0.16, 1.0 - sum.a));
       }
       void main() {
-        vec3 color = graded(vUv);
+        vec3 color = resolved(vUv) * uExposure;
         vec3 bloom = texture2D(uBloom, vUv).rgb * uExposure;
         color = mix(color, bloom, 0.085);
         vec2 centred = vUv - 0.5;

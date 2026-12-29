@@ -105,7 +105,7 @@ function buildPowerLine(kit, lights, wires, spec, lampHeads) {
     kit.box('paint', lean * 4, POLE_HEIGHT - 0.35, 0, 1.7, 0.11, 0.11, wood, { skipBottom: false });
     kit.box('snow', lean * 4, POLE_HEIGHT - 0.27, 0, 1.66, 0.06, 0.10, SNOW);
     kit.blob('snow', lean * 4, POLE_HEIGHT + 0.02, 0, 0.12, 0.09, 0.12, SNOW, 8);
-    kit.mound(0, 0, 0, 0.75, 0.17);
+    kit.mound(0, 0, 0.75, 0.17);
     const insulators = [-0.72, 0, 0.72].map((a) => {
       kit.cylinder('paint', v3(lean * 4 + a, POLE_HEIGHT - 0.30, 0), v3(lean * 4 + a, POLE_HEIGHT - 0.14, 0), 0.035, 0.03, 6, color(0xb8b4aa));
       return kit.toWorld(lean * 4 + a, POLE_HEIGHT - 0.13, 0);
@@ -254,13 +254,14 @@ function buildFence(kit, house, style, random) {
         for (const x of postsAt) {
           kit.cylinder('paint', v3(x, yAt(x) - 0.4, 0), v3(x, yAt(x) + 1.12, 0), 0.055, 0.05, 7, wood);
           kit.blob('snow', x, yAt(x) + 1.13, 0, 0.075, 0.06, 0.075, SNOW, 8);
-          kit.mound(x, yAt(x), 0, 0.36, 0.09);
+          kit.mound(x, 0, 0.36, 0.09);
         }
         for (const h of [0.35, 0.68, 0.99]) {
-          const from = v3(-length / 2 - 0.12, yAt(-length / 2) + h + random.range(-0.03, 0.03), 0.05);
-          const to = v3(length / 2 + 0.12, yAt(length / 2) + h + random.range(-0.03, 0.03), 0.05);
+          const from = v3(-length / 2 - 0.05, yAt(-length / 2) + h + random.range(-0.03, 0.03), 0.05);
+          const to = v3(length / 2 + 0.05, yAt(length / 2) + h + random.range(-0.03, 0.03), 0.05);
+          const beyond = to.clone().sub(from).setLength(0.05);
           kit.cylinder('paint', from, to, 0.036, 0.03, 6, wood.clone().multiplyScalar(random.range(0.85, 1.2)));
-          kit.snowRidge(from.add(v3(0, 0.022, 0)), to.add(v3(0, 0.018, 0)), 0.068, 0.062);
+          kit.snowRidge(from.sub(beyond).add(v3(0, 0.022, 0)), to.add(beyond).add(v3(0, 0.018, 0)), 0.068, 0.062);
         }
       } else if (style === 'stone') {
         fieldstoneWall(kit, random, length, yAt, { start: isFirstOfRun, end: isLastOfRun, travelled });
@@ -301,7 +302,7 @@ function roadSign(kit, addSign, x, z, facingX, facingZ, canvas, w, h, height) {
   const y = groundHeight(x, z);
   kit.setFrame(x, y, z, Math.atan2(facingX, facingZ));
   for (const s of w > 1 ? [-1, 1] : [0]) kit.cylinder('metal', v3(s * w * 0.32, -0.4, -0.05), v3(s * w * 0.32, height + h * 0.42, -0.05), 0.032, 0.032, 8, color(0x8d9092));
-  for (const s of w > 1 ? [-1, 1] : [0]) kit.mound(s * w * 0.32, 0, -0.05, 0.4, 0.08);
+  for (const s of w > 1 ? [-1, 1] : [0]) kit.mound(s * w * 0.32, -0.05, 0.4, 0.08);
   kit.box('metal', 0, height, -0.022, w + 0.02, h + 0.02, 0.02, color(0x74787a), { skipBottom: false });
   addSign(canvas, kit, 0, height, 0, w, h);
   kit.grid('snow', 10, 4, (u, v) => v3((u - 0.5) * w, height + h / 2 + 0.075 * Math.sqrt(Math.max(0, Math.min(1, Math.min(u, 1 - u) * 8)) * Math.max(0, 1 - (v * 2 - 1) ** 2)), -0.012 - (v - 0.5) * 0.07), SNOW);
@@ -383,7 +384,7 @@ function buildMailbox(kit, house) {
   if (roadEdge(mx, mz) < 0.8) return;
   kit.setFrame(mx, groundHeight(mx, mz), mz, Math.atan2(tz * side, -tx * side));
   kit.box('paint', 0, 0.45, 0, 0.09, 1.3, 0.09, wood);
-  kit.mound(0, 0, 0, 0.45, 0.10);
+  kit.mound(0, 0, 0.45, 0.10);
   const tint = color([0x2f6b47, 0x2c4f7c, 0x8c2f24][Math.abs(Math.round(house.x)) % 3]);
   kit.box('paint', 0, 1.22, 0.02, 0.36, 0.42, 0.22, tint, { skipBottom: false });
   kit.box('paint', 0, 1.30, 0.135, 0.24, 0.03, 0.01, color(0x111111));
@@ -421,7 +422,7 @@ function buildBales(kit, random) {
 }
 
 export function modelSnowman(kit) {
-  kit.mound(0, 0, 0, 0.95, 0.12);
+  kit.mound(0, 0, 0.95, 0.12);
   kit.blob('snow', 0, 0.38, 0, 0.50, 0.46, 0.50, SNOW, 26);
   kit.blob('snow', 0.02, 1.02, 0, 0.36, 0.33, 0.36, SNOW, 24);
   kit.blob('snow', 0, 1.50, 0, 0.24, 0.23, 0.24, SNOW, 22);

@@ -12,8 +12,9 @@ const UP = new THREE.Vector3(0, 1, 0);
 function rootFlare(path, radii) {
   const foot = path[0];
   const radius = radii[0];
-  const at = (y) => new THREE.Vector3(foot.x, y, foot.z);
-  return [[at(-0.5), at(0.0), at(0.16), at(0.5), ...path.slice(1)], [radius * 1.75, radius * 1.62, radius * 1.24, radius, ...radii.slice(1)]];
+  const top = Math.min(0.5, path[1].y * 0.7);
+  const at = (y) => foot.clone().lerp(path[1], Math.max(0, y - foot.y) / (path[1].y - foot.y)).setY(y);
+  return [[at(-0.5), at(0.0), at(top * 0.32), at(top), ...path.slice(1)], [radius * 1.75, radius * 1.62, radius * 1.24, radius, ...radii.slice(1)]];
 }
 
 function withRingsAtMirrorSeams(corners, cornerRadii, repeat) {
@@ -78,12 +79,13 @@ class PlantMesh {
       const side = Math.abs(direction.y) > 0.95 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3().crossVectors(UP, direction).normalize();
       const other = new THREE.Vector3().crossVectors(direction, side);
       if (k > 0) travelled += p.distanceTo(behind);
+      const blownSnow = 1.45 * clamp(1 - p.y / 0.36, 0, 1);
       const ring = [];
       for (let s = 0; s <= sides; s++) {
         const angle = (s / sides) * Math.PI * 2;
         const n = side.clone().multiplyScalar(Math.cos(angle)).addScaledVector(other, Math.sin(angle));
         const v = Math.abs(((travelled / repeat) % 2) - 1);
-        ring.push(this.vertex(p.clone().addScaledVector(n, radii[k]), n, atlasUv(cell, s / sides, v), shade, 0));
+        ring.push(this.vertex(p.clone().addScaledVector(n, radii[k]), n, atlasUv(cell, s / sides, v), shade, blownSnow));
       }
       rings.push(ring);
     });
@@ -387,17 +389,21 @@ const foliagePars = grainPars + 'varying vec2 vTint; varying float vPresence; fl
 const crossFade = /* glsl */ `
 if (uDepthOnly < 0.5 && (vPresence > 0.0 ? screenGrain() >= vPresence : screenGrain() < -vPresence)) discard;
 `;
-const clearView = /* glsl */ `
-if (uSightline.w > 0.5 && uDepthOnly < 0.5 && uCapture < 0.5) {
-  vec3 sight = uSightline.xyz - cameraPosition;
-  float along = clamp(dot(vWorldPoint - cameraPosition, sight) / dot(sight, sight), 0.0, 0.72);
-  float aside = distance(vWorldPoint, cameraPosition + sight * along);
-  if (smoothstep(0.7, 1.7, aside) < screenGrain()) discard;
+// Branches melt away in front of the lens and between it and the car.
+const foliageFinish = /* glsl */ `
+if (uDepthOnly < 0.5 && uCapture < 0.5) {
+  float clear = smoothstep(0.9, 3.2, distance(vWorldPoint, cameraPosition));
+  if (uSightline.w > 0.5) {
+    vec3 sight = uSightline.xyz - cameraPosition;
+    float along = clamp(dot(vWorldPoint - cameraPosition, sight) / dot(sight, sight), 0.0, 0.72);
+    clear *= smoothstep(0.7, 1.7, distance(vWorldPoint, cameraPosition + sight * along));
+  }
+  if (clear < 1.0) diffuseColor.a = floor(diffuseColor.a * clear * uCoverageSamples + screenGrain()) / uCoverageSamples;
+  if (diffuseColor.a < 0.02) discard;
 }
 `;
 const foliageColor = /* glsl */ `
 ${crossFade}
-${clearView}
 {
   float dust = texture2D(uNoise, vWorldPoint.xz * 1.3 + vWorldPoint.y * 0.7).g;
   float distant = smoothstep(0.012, 0.07, length(fwidth(vWorldPoint)));
@@ -448,11 +454,11 @@ export class Vegetation {
   constructor(renderer) {
     const atlas = makeVegetationAtlas();
     this.material = villageMaterial({ map: atlas.texture, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.92 }, {
-      wrap: 0.42, headWrap: 0.35, vertexPars: foliageVertexPars, vertexPosition: 'vTint = tint; vPresence = presence;', fragmentPars: foliagePars, fragmentColor: foliageColor, fragmentSurface: foliageSurface,
+      wrap: 0.42, headWrap: 0.35, vertexPars: foliageVertexPars, vertexPosition: 'vTint = tint; vPresence = presence;', fragmentPars: foliagePars, fragmentColor: foliageColor, fragmentSurface: foliageSurface, fragmentFinish: foliageFinish,
     });
     this.material.alphaToCoverage = true;
     this.bareMaterial = villageMaterial({ map: atlas.texture, side: THREE.DoubleSide, roughness: 0.92 }, {
-      wrap: 0.42, headWrap: 0.35, vertexPars: foliageVertexPars, vertexPosition: 'vTint = tint; vPresence = presence;', fragmentPars: foliagePars, fragmentColor: bareColor, fragmentSurface: foliageSurface, captureAlpha: 'diffuseColor.a',
+      wrap: 0.42, headWrap: 0.35, vertexPars: foliageVertexPars, vertexPosition: 'vTint = tint; vPresence = presence;', fragmentPars: foliagePars, fragmentColor: bareColor, fragmentSurface: foliageSurface, fragmentFinish: foliageFinish, captureAlpha: 'diffuseColor.a',
     });
     this.bareMaterial.alphaToCoverage = true;
     const near = { segments: 4, withPads: true, curtains: true };
@@ -694,7 +700,9 @@ export function plantVegetation(vegetation) {
   }
 
   const placeTuft = (variant, x, z, scale) => {
-    if (saunaPathDistance(x, z) > 1) vegetation.place('grass', variant, x, z, scale);
+    const patch = valueNoise(x / 11 + 40, z / 11);
+    if (patch < 0 || saunaPathDistance(x, z) <= 1) return;
+    vegetation.place('grass', variant, x, z, scale * (0.55 + 0.7 * patch), { tilt: 0.25 * valueNoise(x * 3, z * 3) });
   };
 
   for (let i = 0; i < 2600; i++) {

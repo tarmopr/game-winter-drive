@@ -56,7 +56,7 @@ export class Snowfall {
           float distance = a.w;
           float size = (0.013 + 0.022 * seed.w * seed.w) * uFlakes.y;
           float pixels = size * projectionMatrix[1][1] * uViewport.y * 0.5 / max(distance, 0.05);
-          float drawn = max(pixels, 1.15);
+          float drawn = clamp(pixels, 1.15, uViewport.y * 0.011);
           vec2 sa = a.xy / a.w * uViewport * 0.5;
           vec2 sb = b.xy / max(b.w, 0.01) * uViewport * 0.5;
           vec2 streak = sb - sa;
@@ -68,7 +68,7 @@ export class Snowfall {
           vQuad = position.xy * 2.0;
           vLight = airLight(p, 1.0) * (0.45 + 0.55 * uFlakes.y);
           float edge = 1.0 - smoothstep(12.0, 17.0, max(abs(p.x - cameraPosition.x), abs(p.z - cameraPosition.z)));
-          vAlpha = min(1.0, (pixels * pixels) / (drawn * drawn)) * (drawn / (drawn + reach * 0.75)) * edge * smoothstep(0.35, 1.6, distance) * 0.9 * clamp((uFlakes.x - float(gl_InstanceID) / uFlakes.z) * 24.0, 0.0, 1.0);
+          vAlpha = min(1.0, (pixels * pixels) / (drawn * drawn)) * smoothstep(4.0, 1.5, pixels / drawn) * (drawn / (drawn + reach * 0.75)) * edge * smoothstep(0.35, 1.6, distance) * 0.9 * clamp((uFlakes.x - float(gl_InstanceID) / uFlakes.z) * 24.0, 0.0, 1.0);
         }`,
       fragmentShader: 'varying vec2 vQuad; varying vec3 vLight; varying float vAlpha; void main() { float a = smoothstep(1.0, 0.25, length(vQuad)) * vAlpha; if (a < 0.004) discard; gl_FragColor = vec4(vLight, a); }',
     });

@@ -3,6 +3,7 @@ import { roads, groundHeight, nearestRoad } from './layout.js';
 import { shared, villageMaterial } from './lighting.js';
 import { signTexture } from './buildings.js';
 import { makeSignMaterial } from './kit.js';
+import { makeFlare } from './flare.js';
 import { clamp, damp, wrapAngle, valueNoise } from './util.js';
 import { Figure } from './sculpt.js';
 
@@ -121,8 +122,7 @@ export class Eksitaja {
     Object.assign(this, { car: physics, game, sound, surprises, passenger, puffs, sparks, tracks, chase, stories });
     this.sign = new Guidepost(scene);
     this.signBody = { x: 0, z: 0, r: 0.12, kind: 'post' };
-    this.wisp = new THREE.Mesh(new THREE.SphereGeometry(0.075, 14, 10), new THREE.MeshBasicMaterial({ color: WISP_COLOR.clone().multiplyScalar(9) }));
-    this.wisp.layers.set(1);
+    this.wisp = makeFlare();
     this.glow = { position: new THREE.Vector3(0, -99, 0), color: new THREE.Color(0, 0, 0) };
     post.lamps.push(this.glow);
     scene.add(this.wisp);
@@ -375,7 +375,8 @@ export class Eksitaja {
     wisp.position.lerp(goal, 1 - Math.exp(-1.9 * dt));
     const flicker = 0.75 + 0.25 * Math.sin(t * 13) * Math.sin(t * 7.1);
     const level = flicker * clamp(1 - (leaving - 3) / 2, 0, 1);
-    wisp.scale.setScalar(0.6 + 0.5 * level);
+    wisp.scale.setScalar(0.55 + 0.35 * level);
+    wisp.material.color.copy(WISP_COLOR).multiplyScalar(7 * level);
     wisp.visible = level > 0.02;
     glow.position.copy(wisp.position);
     glow.color.copy(WISP_COLOR).multiplyScalar(5 * level);

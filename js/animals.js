@@ -6,6 +6,7 @@ import { Figure, v3, ellipsoid, taperedCapsule, blend, mix3, step01 } from './sc
 
 const EYE_BASE = [0.01, 0.009, 0.008];
 const HOOF = [0.03, 0.026, 0.024];
+const LIPS = [0.016, 0.012, 0.011];
 const DEER_COAT = [0.118, 0.086, 0.063];
 const DEER_BELLY = [0.150, 0.122, 0.095];
 const DEER_RUMP = [0.60, 0.58, 0.53];
@@ -17,9 +18,9 @@ const HARE_COAT = [0.115, 0.078, 0.046];
 const HARE_WHITE = [0.42, 0.40, 0.37];
 const HARE_EAR_TIP = [0.02, 0.02, 0.02];
 
-const MOOSE_COAT = [0.092, 0.066, 0.050];
-const MOOSE_HUMP = [0.150, 0.110, 0.080];
-const MOOSE_MUZZLE = [0.185, 0.150, 0.122];
+const MOOSE_COAT = [0.122, 0.089, 0.068];
+const MOOSE_HUMP = [0.200, 0.150, 0.112];
+const MOOSE_MUZZLE = [0.225, 0.185, 0.152];
 const MOOSE_SOCKS = [0.330, 0.290, 0.245];
 const ANTLER = [0.30, 0.205, 0.120];
 const LYNX_COAT = [0.200, 0.142, 0.095];
@@ -76,11 +77,12 @@ const SPECIES = {
     skull: { at: v3(0, 0.15, 0.32), scale: 1 },
     head: [
       { centre: v3(0, -0.05, 0.22), shape: blend(0.07, ellipsoid(0, 0.02, 0.05, 0.112, 0.125, 0.170), taperedCapsule(v3(0, -0.02, 0.14), v3(0, -0.155, 0.46), 0.098, 0.082), ellipsoid(0, -0.205, 0.50, 0.088, 0.100, 0.115), ellipsoid(0, -0.215, 0.34, 0.052, 0.050, 0.140)), color: mooseHead, across: 44, down: 40, pile: (p) => mix(0.022, 0.006, step01(0.10, 0.42, p.z)) },
-      ...[-1, 1].map((s) => ({ centre: v3(s * 0.047, -0.165, 0.600), shape: ellipsoid(s * 0.047, -0.165, 0.600, 0.020, 0.028, 0.016), color: HOOF, across: 14, down: 10 })),
+      ...[-1, 1].map((s) => ({ centre: v3(s * 0.047, -0.165, 0.582), shape: ellipsoid(s * 0.047, -0.165, 0.582, 0.017, 0.025, 0.012), color: HOOF, across: 14, down: 10 })),
       ...[-1, 1].map((s) => ({ centre: v3(s * 0.185, 0.165, -0.04), shape: blend(0.02, taperedCapsule(v3(s * 0.085, 0.085, -0.01), v3(s * 0.190, 0.170, -0.04), 0.030, 0.062), taperedCapsule(v3(s * 0.190, 0.170, -0.04), v3(s * 0.285, 0.245, -0.06), 0.060, 0.012)), color: MOOSE_COAT, pile: 0.012 })),
       { centre: v3(0, -0.29, 0.08), shape: blend(0.04, taperedCapsule(v3(0, -0.14, 0.10), v3(0, -0.30, 0.08), 0.060, 0.042), taperedCapsule(v3(0, -0.30, 0.08), v3(0.012, -0.44, 0.07), 0.040, 0.012)), color: MOOSE_COAT, pile: 0.035, comb: DOWNWARD },
       ...LAST_ANTLER,
     ],
+    mouth: { radius: 0.004, line: [v3(0, -0.262, 0.594), v3(0.040, -0.256, 0.580), v3(0.070, -0.246, 0.545), v3(0.083, -0.236, 0.500)] },
     eyes: { x: 0.098, y: 0.045, z: 0.135, radius: 0.019 },
     tail: { at: v3(0, 1.52, -0.86), centre: v3(0, -0.05, -0.02), shape: taperedCapsule(v3(0, 0.02, 0), v3(0, -0.10, -0.03), 0.035, 0.018), color: MOOSE_COAT, pile: 0.02, comb: DOWNWARD },
     legs: { front: { x: 0.155, y: 1.24, z: 0.46, upper: 0.60, lower: 0.62, radii: [0.120, 0.058, 0.042] }, hind: { x: 0.165, y: 1.28, z: -0.54, upper: 0.62, lower: 0.64, radii: [0.185, 0.064, 0.044] }, color: MOOSE_COAT, sock: MOOSE_SOCKS, foot: HOOF, pile: [0.026, 0.009] },
@@ -97,8 +99,9 @@ const SPECIES = {
       { centre: v3(0, 0, 0.02), shape: blend(0.025, ellipsoid(0, 0.008, 0, 0.072, 0.066, 0.070), ellipsoid(0, -0.024, 0.056, 0.036, 0.029, 0.036), ellipsoid(0.056, -0.038, 0.000, 0.026, 0.046, 0.024), ellipsoid(-0.056, -0.038, 0.000, 0.026, 0.046, 0.024)), color: lynxHead, across: 44, down: 36, pile: (p) => mix(0.008, 0.022, step01(0.050, 0.072, Math.abs(p.x)) * step01(0.01, -0.03, p.y)) * step01(0.085, 0.045, p.z), comb: v3(0, -0.8, -0.6) },
       ...[-1, 1].map((s) => ({ centre: v3(s * 0.050, 0.075, -0.010), shape: taperedCapsule(v3(s * 0.044, 0.045, -0.004), v3(s * 0.060, 0.115, -0.016), 0.026, 0.005), color: (p) => mix3(LYNX_COAT, LYNX_TUFT, step01(0.075, 0.100, p.y)), pile: 0.006 })),
       ...[-1, 1].map((s) => ({ centre: v3(s * 0.063, 0.135, -0.019), shape: taperedCapsule(v3(s * 0.060, 0.110, -0.016), v3(s * 0.066, 0.162, -0.024), 0.006, 0.0025), color: LYNX_TUFT, across: 10, down: 12 })),
-      { centre: v3(0, -0.012, 0.096), shape: ellipsoid(0, -0.012, 0.096, 0.012, 0.009, 0.007), color: [0.095, 0.050, 0.045], across: 12, down: 8 },
+      { centre: v3(0, -0.012, 0.0895), shape: blend(0.006, ellipsoid(0, -0.010, 0.0895, 0.0125, 0.0055, 0.0060), ellipsoid(0, -0.015, 0.0900, 0.0055, 0.0060, 0.0050)), color: [0.095, 0.050, 0.045], across: 20, down: 14 },
     ],
+    mouth: { radius: 0.0011, line: [v3(0, -0.018, 0.0932), v3(0, -0.029, 0.0920), v3(0.008, -0.036, 0.0885), v3(0.020, -0.037, 0.0815)] },
     eyes: { x: 0.029, y: 0.014, z: 0.062, radius: 0.0105 },
     tail: { at: v3(0, 0.56, -0.36), centre: v3(0, -0.02, -0.06), shape: taperedCapsule(v3(0, 0, 0), v3(0, -0.070, -0.070), 0.031, 0.029), color: (p) => mix3(LYNX_COAT, LYNX_TUFT, step01(-0.052, -0.066, p.y)), pile: 0.018, comb: DOWNWARD },
     legs: { front: { x: 0.056, y: 0.44, z: 0.21, upper: 0.21, lower: 0.23, radii: [0.050, 0.031, 0.030] }, hind: { x: 0.064, y: 0.47, z: -0.23, upper: 0.23, lower: 0.24, radii: [0.080, 0.034, 0.030] }, color: LYNX_COAT, sock: LYNX_COAT, foot: LYNX_WHITE, pile: [0.018, 0.013] },
@@ -112,8 +115,10 @@ const SPECIES = {
     skull: { at: v3(0, -0.150, -0.055), scale: 1.16 },
     head: [
       { centre: v3(0, 0.325, 0.19), shape: blend(0.03, ellipsoid(0, 0.335, 0.17, 0.045, 0.052, 0.070), taperedCapsule(v3(0, 0.325, 0.20), v3(0, 0.285, 0.305), 0.036, 0.022)), color: deerHead, across: 40, down: 36, pile: (p) => mix(0.010, 0.002, step01(0.19, 0.27, p.z)) },
+      ...[-1, 1].map((s) => ({ centre: v3(s * 0.0105, 0.291, 0.3225), shape: ellipsoid(s * 0.0105, 0.291, 0.3225, 0.0045, 0.0035, 0.0030), color: LIPS, across: 12, down: 8 })),
       ...[-1, 1].map((s) => ({ centre: v3(s * 0.066, 0.415, 0.13), shape: blend(0.01, taperedCapsule(v3(s * 0.036, 0.375, 0.14), v3(s * 0.066, 0.415, 0.13), 0.013, 0.024), taperedCapsule(v3(s * 0.066, 0.415, 0.13), v3(s * 0.092, 0.470, 0.12), 0.024, 0.006)), color: DEER_COAT, pile: 0.007 })),
     ],
+    mouth: { radius: 0.0011, line: [v3(0, 0.2735, 0.3235), v3(0.011, 0.274, 0.3205), v3(0.021, 0.280, 0.300), v3(0.0258, 0.290, 0.262)] },
     eyes: { x: 0.040, y: 0.348, z: 0.200, radius: 0.011 },
     legs: { front: { x: 0.070, y: 0.56, z: 0.27, upper: 0.27, lower: 0.29, radii: [0.050, 0.021, 0.013] }, hind: { x: 0.078, y: 0.62, z: -0.30, upper: 0.30, lower: 0.32, radii: [0.082, 0.024, 0.013] }, color: DEER_COAT, foot: HOOF, pile: [0.014, 0.004] },
     gait: { style: 'bound', stride: 2.9, swing: 0.85, flex: 1.5, hop: 0.30, pitch: 0.17 },
@@ -126,8 +131,9 @@ const SPECIES = {
     head: [
       { centre: v3(0, 0.092, 0.13), shape: blend(0.025, ellipsoid(0, 0.100, 0.115, 0.054, 0.046, 0.058), taperedCapsule(v3(0, 0.088, 0.15), v3(0, 0.070, 0.238), 0.029, 0.012)), color: foxHead, across: 40, down: 36, pile: (p) => mix(0.013 + 0.014 * step01(0.030, 0.050, Math.abs(p.x)) * step01(0.13, 0.10, p.z), 0.002, step01(0.13, 0.20, p.z)) },
       ...[-1, 1].map((s) => ({ centre: v3(s * 0.038, 0.158, 0.092), shape: taperedCapsule(v3(s * 0.032, 0.130, 0.095), v3(s * 0.046, 0.200, 0.088), 0.021, 0.004), color: (p) => mix3(FOX_COAT, FOX_SOCKS, step01(0.155, 0.175, p.y)), pile: 0.006 })),
-      { centre: v3(0, 0.074, 0.247), shape: ellipsoid(0, 0.074, 0.247, 0.010, 0.009, 0.009), color: HOOF },
+      { centre: v3(0, 0.0745, 0.2445), shape: ellipsoid(0, 0.0745, 0.2445, 0.0085, 0.0068, 0.0070), color: LIPS, across: 18, down: 12 },
     ],
+    mouth: { radius: 0.0010, line: [v3(0, 0.066, 0.2495), v3(0, 0.0605, 0.2455), v3(0.011, 0.0640, 0.228), v3(0.0190, 0.0705, 0.190)] },
     eyes: { x: 0.026, y: 0.110, z: 0.162, radius: 0.0085 },
     tail: { at: v3(0, 0.375, -0.28), centre: v3(0, -0.02, -0.20), shape: blend(0.04, taperedCapsule(v3(0, 0, 0), v3(0, -0.02, -0.16), 0.026, 0.055), taperedCapsule(v3(0, -0.02, -0.16), v3(0, 0.0, -0.40), 0.056, 0.012)), color: (p) => mix3(FOX_COAT, FOX_WHITE, step01(-0.30, -0.33, p.z)), pile: 0.044, comb: v3(0, 0, -0.9), rest: -0.50 },
     legs: { front: { x: 0.045, y: 0.29, z: 0.19, upper: 0.14, lower: 0.15, radii: [0.032, 0.013, 0.010] }, hind: { x: 0.044, y: 0.325, z: -0.19, upper: 0.165, lower: 0.16, radii: [0.050, 0.015, 0.010] }, color: FOX_COAT, sock: FOX_SOCKS, foot: FOX_SOCKS, pile: [0.014, 0.003] },
@@ -140,9 +146,11 @@ const SPECIES = {
     neck: { at: v3(0, 0.22, 0.16), from: v3(0, -0.02, -0.03), to: v3(0, 0.035, 0.03), radii: [0.050, 0.038], color: HARE_COAT, pile: 0.016 },
     skull: { at: v3(0, 0, 0), scale: 1.05 },
     head: [
-      { centre: v3(0, 0.055, 0.06), shape: blend(0.02, ellipsoid(0, 0.060, 0.050, 0.038, 0.041, 0.052), ellipsoid(0, 0.048, 0.090, 0.024, 0.024, 0.030)), color: HARE_COAT, across: 36, down: 30, pile: (p) => mix(0.009, 0.004, step01(0.07, 0.11, p.z)) },
+      { centre: v3(0, 0.055, 0.06), shape: blend(0.02, ellipsoid(0, 0.060, 0.050, 0.038, 0.041, 0.052), ellipsoid(0, 0.048, 0.090, 0.024, 0.024, 0.030)), color: HARE_COAT, across: 36, down: 30, pile: (p) => mix(0.009, 0.0012, step01(0.07, 0.11, p.z)) },
+      { centre: v3(0, 0.0535, 0.1180), shape: ellipsoid(0, 0.0535, 0.1180, 0.0058, 0.0040, 0.0040), color: [0.10, 0.055, 0.050], across: 14, down: 10 },
       ...[-1, 1].map((s) => ({ centre: v3(s * 0.022, 0.15, 0.020), shape: blend(0.01, taperedCapsule(v3(s * 0.015, 0.09, 0.035), v3(s * 0.022, 0.15, 0.020), 0.012, 0.018), taperedCapsule(v3(s * 0.022, 0.15, 0.020), v3(s * 0.030, 0.215, 0.000), 0.018, 0.007)), color: (p) => mix3(HARE_COAT, HARE_EAR_TIP, step01(0.185, 0.195, p.y)), pile: 0.003 })),
     ],
+    mouth: { radius: 0.0008, line: [v3(0, 0.0500, 0.1205), v3(0, 0.0400, 0.1190), v3(0.005, 0.0365, 0.1160), v3(0.011, 0.0365, 0.1115)] },
     eyes: { x: 0.032, y: 0.068, z: 0.066, radius: 0.0085 },
     tail: { at: v3(0, 0.21, -0.215), centre: v3(0, 0, 0), shape: ellipsoid(0, 0, 0, 0.032, 0.034, 0.030), color: HARE_WHITE, pile: 0.016 },
     legs: { front: { x: 0.034, y: 0.15, z: 0.12, upper: 0.07, lower: 0.08, radii: [0.024, 0.014, 0.011] }, hind: { x: 0.056, y: 0.17, z: -0.10, upper: 0.09, lower: 0.09, radii: [0.050, 0.020, 0.014] }, color: HARE_COAT, foot: HARE_COAT, pile: [0.012, 0.007] },
@@ -170,6 +178,8 @@ const animalMaterials = () => {
   };
   return materials;
 };
+
+const lipLine = ({ line, radius }, side) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(line.map(({ x, y, z }) => v3(side * x, y, z))), 14, radius, 5);
 
 function sittingPose({ body, legs: { front, hind }, sitting: { hips, footAhead, splay } }) {
   const pivotY = body.centre.y;
@@ -207,8 +217,9 @@ export class Animal {
     inner.position.y = -this.pivotY;
     this.torso.add(inner);
 
-    const sculpted = (parts) => {
+    const sculpted = (parts, mouth) => {
       const figure = new Figure();
+      if (mouth) for (const s of [-1, 1]) figure.add(lipLine(mouth, s), LIPS);
       for (const { centre, shape, color, pile, comb, across = 30, down = 24 } of parts) figure.sculpt(centre, shape, color, { across, down, pile, comb, reach: 0.75 });
       return growCoat(figure.build(furMaterials().undercoat));
     };
@@ -226,11 +237,11 @@ export class Animal {
       const toEye = Math.hypot(Math.abs(p.x) - x, p.y - y, p.z - z);
       return (typeof pile === 'function' ? pile(p) : pile) * step01(radius * 1.1, radius * 3.2, toEye);
     };
-    skull.add(sculpted(spec.head.map(({ pile, ...part }) => ({ comb: BACKWARD, ...part, pile: pile && bareAroundEyes(pile) }))));
+    skull.add(sculpted(spec.head.map(({ pile, ...part }) => ({ comb: BACKWARD, ...part, pile: pile && bareAroundEyes(pile) })), spec.mouth));
     this.neck.add(skull);
     this.eyes = [-1, 1].map((s) => {
       const { x, y, z, radius } = spec.eyes;
-      const ball = new Figure().sculpt(v3(0, 0, 0), ellipsoid(0, 0, 0, radius, radius, radius), EYE_BASE, { across: 8, down: 6 }).build(eye);
+      const ball = new Figure().sculpt(v3(0, 0, 0), ellipsoid(0, 0, 0, radius, radius, radius), EYE_BASE, { across: 18, down: 12 }).build(eye);
       ball.position.set(s * x, y, z);
       skull.add(ball);
       return ball;

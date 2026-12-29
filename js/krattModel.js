@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { villageMaterial } from './lighting.js';
+import { makeFlare } from './flare.js';
 import { valueNoise, smoothstep } from './util.js';
 import { Figure, v3, ellipsoid, mix3 } from './sculpt.js';
 
@@ -64,26 +65,6 @@ function reflector() {
   return disc;
 }
 
-function makeFlareTexture() {
-  const canvas = Object.assign(document.createElement('canvas'), { width: 64, height: 64 });
-  const ctx = canvas.getContext('2d');
-  const soft = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
-  soft.addColorStop(0, 'rgba(255,255,255,1)');
-  soft.addColorStop(0.18, 'rgba(255,255,255,0.35)');
-  soft.addColorStop(1, 'rgba(255,255,255,0)');
-  ctx.fillStyle = soft;
-  ctx.fillRect(0, 0, 64, 64);
-  return new THREE.CanvasTexture(canvas);
-}
-
-function flare(texture) {
-  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, color: 0x000000, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
-  sprite.layers.set(1);
-  return sprite;
-}
-
-let flareTexture;
-
 const toolMaterial = villageMaterial({ vertexColors: true, roughness: 0.72, side: THREE.DoubleSide }, { wrap: 0.2, ambient: 1.25 });
 
 // A tool forgotten in the snowbank, with a pedestrian reflector tied to it.
@@ -93,8 +74,7 @@ export class LostTool {
     this.root = new THREE.Group();
     this.tool = TOOLS[name]().build(toolMaterial);
     this.reflector = reflector();
-    flareTexture ??= makeFlareTexture();
-    this.flare = flare(flareTexture);
+    this.flare = makeFlare();
     const stands = { rake: { rotation: [Math.PI, 0, 0.16], y: 1.38, tag: [0, 0.62, -0.03] }, bucket: { rotation: [Math.PI, 0, 0.22], y: 0.30, tag: [0.03, 0.09, -0.185] }, whisk: { rotation: [0.12, 0, -0.18], y: 0.10, tag: [0, 0.17, 0.04] } }[name];
     this.tool.rotation.set(...stands.rotation);
     this.tool.position.y = stands.y;

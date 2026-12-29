@@ -133,7 +133,7 @@ class Application {
     await progress(0.66, 'Planting the forest');
     plantVegetation(this.vegetation);
     this.vegetation.finish(scene);
-    for (const { x, y, z, radius } of this.vegetation.trunkFeet) kit.setFrame(x, y, z, 0).mound(0, 0, 0, radius, 0.13);
+    for (const { x, y, z, radius } of this.vegetation.trunkFeet) kit.setFrame(x, y, z, 0).mound(0, 0, radius, 0.13);
     kit.finish(scene, materials);
     this.snowman = new Snowman(scene, materials);
     scatterSnowDebris(scene, materials.snow);

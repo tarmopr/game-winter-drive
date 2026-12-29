@@ -1,7 +1,5 @@
 import * as THREE from 'three';
-import { shared } from './lighting.js';
-
-const SUNRISE = new THREE.Vector3(0.64, 0, 0.77);
+import { shared, SUNRISE } from './lighting.js';
 
 export const atmosphereUniforms = { uMoonDirection: shared.uMoonDirection, uOvercast: shared.uOvercast, uDawn: shared.uDawn };
 export const atmosphereGlsl = /* glsl */ `
@@ -18,7 +16,7 @@ vec3 atmosphere(vec3 dir) {
   color = mix(color, zenith, smoothstep(0.14, 0.95, h));
   vec3 level = normalize(vec3(dir.x, 0.0, dir.z) + 1e-5);
   float sunward = 0.5 + 0.5 * dot(level, vec3(${SUNRISE.toArray().map((v) => v.toFixed(3)).join(', ')}));
-  color += pow(uDawn, 4.0) * (vec3(0.62, 0.27, 0.10) * pow(sunward, 7.0) * exp(-h * 9.0) + vec3(0.17, 0.075, 0.10) * pow(sunward, 2.0) * exp(-h * 4.0));
+  color += pow(uDawn, 4.0) * (vec3(1.05, 0.44, 0.14) * pow(sunward, 6.0) * exp(-h * 9.0) + vec3(0.24, 0.10, 0.10) * pow(sunward, 2.0) * exp(-h * 4.0));
   color = mix(color, vec3(0.030, 0.036, 0.052) * (1.0 + 0.35 * (1.0 - h)), uOvercast * 0.92);
   float town = pow(max(dot(level, normalize(vec3(0.75, 0.0, 0.66))), 0.0), 5.0) * (1.0 + 0.6 * uOvercast) * (1.0 - uDawn);
   color += vec3(0.052, 0.028, 0.011) * town * exp(-h * 8.0);
@@ -155,7 +153,7 @@ export function buildEnvironment(renderer, village) {
     fragmentShader: `varying vec3 vDir; ${atmosphereGlsl}
       void main() {
         vec3 dir = normalize(vDir);
-        vec3 color = atmosphere(dir) * 1.5;
+        vec3 color = atmosphere(dir) * mix(1.5, 0.75, uDawn);
         float azimuth = atan(dir.x, dir.z);
         float ridge = 0.13 + 0.05 * sin(azimuth * 7.0) + 0.03 * sin(azimuth * 17.0 + 1.0);
         color = mix(vec3(0.006, 0.009, 0.014), color, smoothstep(ridge - 0.02, ridge + 0.03, dir.y));

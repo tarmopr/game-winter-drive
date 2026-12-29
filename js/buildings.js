@@ -514,7 +514,7 @@ function church(kit, lights, house) {
     const local = v3(x, p.y - house.groundY, z);
     kit.box('paint', local.x, local.y - 0.12, local.z, 0.34, 0.28, 0.24, color(0x1c1c1c));
     kit.cylinder('metal', v3(local.x, local.y - 1.1, local.z), v3(local.x, local.y - 0.22, local.z), 0.03, 0.03, 7, color(0x3a3c3e));
-    kit.mound(local.x, local.y - 0.55, local.z, 0.55, 0.2);
+    kit.mound(local.x, local.z, 0.55, 0.2);
     solidPost(kit, local.x, local.z, 0.2);
     kit.box('glow', local.x - Math.sign(x) * 0.05, local.y + 0.05, local.z - 0.1, 0.22, 0.03, 0.16, new THREE.Color(6, 4.4, 2.6));
   }

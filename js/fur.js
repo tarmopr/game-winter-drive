@@ -71,21 +71,25 @@ export function furMaterials() {
       vertexPosition: 'vRoot = position; vLie = lie; vShell = 0.0; vPile = pile; vNearness = coatNearness(position);',
       fragmentPars: strandsGlsl, fragmentColor: undercoatColor,
     }),
-    strands: Object.assign(villageMaterial({ vertexColors: true, roughness: 0.82 }, {
-      wrap: 0.42, headWrap: 0.36, ambient: 1.3,
-      vertexPars: strandPars + coatVisibility,
-      vertexPosition: `vRoot = position; vLie = lie; vShell = shell; vPile = pile; vNearness = coatNearness(position);
-        transformed += (normalize(objectNormal) * pile * shell + lie * shell * shell) * vNearness;`,
-      fragmentPars: strandsGlsl, fragmentColor: strandColor, fragmentSurface: strandSurface,
-    }), { alphaToCoverage: true }),
+    strands: makeStrands(),
   };
   return materials;
+}
+
+export function makeStrands(options = {}) {
+  return Object.assign(villageMaterial({ vertexColors: true, roughness: 0.82 }, {
+    wrap: 0.42, headWrap: 0.36, ambient: 1.3, ...options,
+    vertexPars: strandPars + coatVisibility,
+    vertexPosition: `vRoot = position; vLie = lie; vShell = shell; vPile = pile; vNearness = coatNearness(position);
+      transformed += (normalize(objectNormal) * pile * shell + lie * shell * shell) * vNearness;`,
+    fragmentPars: strandsGlsl, fragmentColor: strandColor, fragmentSurface: strandSurface,
+  }), { alphaToCoverage: true });
 }
 
 const outermostFirst = new Float32Array(SHELLS).map((_, i) => 1 - i / SHELLS);
 const scratch = new THREE.Vector3();
 
-export function growCoat(mesh) {
+export function growCoat(mesh, strands = furMaterials().strands) {
   const { geometry } = mesh;
   const layered = new THREE.InstancedBufferGeometry();
   Object.assign(layered, { index: geometry.index, boundingSphere: geometry.boundingSphere });
@@ -93,7 +97,7 @@ export function growCoat(mesh) {
   layered.setAttribute('shell', new THREE.InstancedBufferAttribute(outermostFirst, 1));
   layered.instanceCount = SHELLS;
   layered.setDrawRange(0, geometry.drawRange.count);
-  const coat = new THREE.Mesh(layered, furMaterials().strands);
+  const coat = new THREE.Mesh(layered, strands);
   // The second layer stays out of the shadow maps.
   coat.layers.set(1);
   coat.onBeforeRender = (renderer, scene, camera) => {

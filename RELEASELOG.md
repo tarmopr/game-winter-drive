@@ -2,6 +2,15 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.13.0 (2026-12-29)
+
+- The last morning has a proper sunrise: a warm glow low in the forest and peach light on the snowbanks.
+- Muri has a short hound's coat and brown eyes. The wild animals have noses and mouths, and their eyes shine round in the headlights.
+- Bare trees, twigs and fur are smooth instead of grainy, and branches fade softly before they reach the camera.
+- The light in the forest that leads people astray is now a glow, not a ball.
+- Pine bark, dry grass and the snow at the feet of trees, posts and poles look more like the real thing.
+- Fixed: black ends on the snowy fence rails, a straight-edged shadow under the car, a step at the foot of garden trees, and snowflakes as big as snowballs.
+
 ## 1.12.0 (2026-12-29)
 
 - The weather turns as the round goes on: broad flakes, a clear midnight, fog like pea soup, and a blue dawn on the way to the last house. Deliver that one and the sky goes pink.

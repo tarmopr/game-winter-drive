@@ -98,6 +98,8 @@ float carOcclusion(vec3 worldPoint) {
   if (any(greaterThan(abs(local - ${vec3Of(CENTRE)}), ${vec3Of(HALF_EXTENT)} + vec3(-0.02, 0.4, -0.02)))) return 1.0;
   float low = clamp(carDistance(local + vec3(0.0, 0.07, 0.0)) / 0.16, 0.0, 1.0);
   float high = clamp(carDistance(local + vec3(0.0, 0.26, 0.0)) / 0.52, 0.0, 1.0);
-  return (0.35 + 0.65 * low) * (0.12 + 0.88 * high);
+  vec2 toEdge = ${vec3Of(HALF_EXTENT)}.xz - abs(local.xz - ${vec3Of(CENTRE)}.xz);
+  float reach = smoothstep(0.02, 0.42, min(toEdge.x, toEdge.y));
+  return mix(1.0, (0.35 + 0.65 * low) * (0.12 + 0.88 * high), reach);
 }
 `;

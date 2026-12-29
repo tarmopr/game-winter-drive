@@ -30,6 +30,8 @@ export function prepareShadows(renderer) {
   renderer.setRenderTarget(null);
 }
 
+export const SUNRISE = new THREE.Vector3(0.64, 0, 0.77);
+
 export const shared = {
   uTime: { value: 0 },
   // Extra snow in the air, as the share of light lost per metre.
@@ -48,6 +50,8 @@ export const shared = {
   uSkyUp: { value: new THREE.Color(0.040, 0.061, 0.108) },
   uSkySide: { value: new THREE.Color(0.036, 0.047, 0.076) },
   uGroundBounce: { value: new THREE.Color(0.034, 0.047, 0.078) },
+  uSunrise: { value: SUNRISE },
+  uSunriseGlow: { value: new THREE.Color(0, 0, 0) },
   uMoonDirection: { value: new THREE.Vector3(-0.52, 0.62, -0.42).normalize() },
   uMoonColor: { value: new THREE.Color(0.175, 0.235, 0.37) },
   uMoonMatrix: { value: new THREE.Matrix4() },
@@ -85,7 +89,7 @@ uniform vec4 uSightline;
 uniform sampler2D uBlueNoise;
 uniform float uCoverageSamples;
 uniform sampler2D uNoise;
-uniform vec3 uSkyUp, uSkySide, uGroundBounce;
+uniform vec3 uSkyUp, uSkySide, uGroundBounce, uSunrise, uSunriseGlow;
 uniform vec3 uMoonDirection, uMoonColor;
 uniform mat4 uMoonMatrix;
 uniform sampler2DShadow uMoonShadow;
@@ -271,6 +275,8 @@ const lightingBody = /* glsl */ `
   float up = worldNormal.y;
   ambientVisibility *= vanAmbient(vWorldPoint);
   vec3 ambient = mix(uSkySide, up > 0.0 ? uSkyUp : uGroundBounce, abs(up));
+  float sunward = max(0.35 + 0.65 * dot(worldNormal, uSunrise), 0.0);
+  ambient += uSunriseGlow * sunward * sunward;
   irradiance += ambient * PI * AMBIENT_GAIN * ambientVisibility;
 
   float moonFacing = dot(worldNormal, uMoonDirection);
