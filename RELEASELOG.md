@@ -2,6 +2,13 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.9.0 (2026-12-29)
+
+- Santa is hitchhiking. He wants a poem before he gets in: you pick the rhymes, he judges them.
+- Something in the forest leads people astray. If the road starts to repeat itself, do something silly.
+- Poe-Vello's shop van is parked exactly where you need to be, again. There is no kohuke. Ask anyway.
+- You can now answer people: tap a line, press 1 to 3, or use the pad's left, up and right.
+
 ## 1.8.0 (2026-12-29)
 
 - A moose may be standing on the road. It is in no hurry, and the horn has the opposite effect.

@@ -35,6 +35,10 @@ import { Kratt, KRATT_SURPRISES } from './kratt.js';
 import { Midnight, MIDNIGHT_SURPRISES } from './midnight.js';
 import { Moose, MOOSE_SURPRISES } from './moose.js';
 import { Lynx, LYNX_SURPRISES } from './lynx.js';
+import { Choice } from './choice.js';
+import { Santa, SANTA_SURPRISES } from './santa.js';
+import { Eksitaja, EKSITAJA_SURPRISES } from './eksitaja.js';
+import { ShopVan, SHOP_VAN_SURPRISES } from './shopVan.js';
 import { BusStop, BUS_STOP_SURPRISES } from './busStop.js';
 import { Slippers, SLIPPER_SURPRISES } from './slippers.js';
 import { TodoList } from './todo.js';
@@ -43,7 +47,8 @@ import { makeRandom } from './util.js';
 import { VERSION } from './version.js';
 
 const STEP = 1 / 120;
-const VILLAGE_SURPRISES = [SURPRISES, HORN_SURPRISES, SAUNA_SURPRISES, SKY_SURPRISES, ICE_SURPRISES, ICE_ROAD_SURPRISES, ERRAND_SURPRISES, KRATT_SURPRISES, MIDNIGHT_SURPRISES, MOOSE_SURPRISES, LYNX_SURPRISES, BUS_STOP_SURPRISES, SLIPPER_SURPRISES].reduce((sum, count) => sum + count);
+const PAD_ANSWERS = [14, 12, 15];
+const VILLAGE_SURPRISES = [SURPRISES, HORN_SURPRISES, SAUNA_SURPRISES, SKY_SURPRISES, ICE_SURPRISES, ICE_ROAD_SURPRISES, ERRAND_SURPRISES, KRATT_SURPRISES, MIDNIGHT_SURPRISES, MOOSE_SURPRISES, LYNX_SURPRISES, BUS_STOP_SURPRISES, SLIPPER_SURPRISES, SANTA_SURPRISES, EKSITAJA_SURPRISES, SHOP_VAN_SURPRISES].reduce((sum, count) => sum + count);
 const TITLE_TEXT_WIDTH = 500;
 const CAR_VIEW_WIDTH = 4.6;
 const SAVES_EVERY = 10;
@@ -132,6 +137,7 @@ class Application {
     bakeMoonShadow(renderer, scene, Math.min(quality.moon, renderer.capabilities.maxTextureSize));
     bakeLampShadows(renderer, scene, lights, quality.lamp);
     const environment = buildEnvironment(renderer);
+    this.environment = environment;
     applyEnvironment(materials, environment);
     iceMaterial.envMap = waterMaterial.envMap = environment;
     buildSky(scene);
@@ -168,6 +174,7 @@ class Application {
     this.nightSky = new NightSky(this);
     this.doughnuts = new Doughnuts(this);
     this.chase = new ChaseCamera(this.camera);
+    this.choice = new Choice();
     this.iceRoad = new IceRoad(scene, this);
     this.errands = new Errands(scene, this);
     this.kratt = new Kratt(scene, this);
@@ -181,7 +188,10 @@ class Application {
       slippers: new Slippers(scene, this),
       lynx: new Lynx(scene, this),
       busStop: new BusStop(scene, this),
+      santa: new Santa(scene, this),
     };
+    this.stories.eksitaja = new Eksitaja(scene, this);
+    this.stories.shopVan = new ShopVan(scene, this);
     this.horn.listeners.push(...Object.values(this.stories).filter((story) => story.hearHorn).map((story) => () => story.hearHorn()));
     this.tour = new Tour(this);
     this.toStart();
@@ -191,7 +201,7 @@ class Application {
     this.offerSavedRound();
     await progress(0.93, 'Almost there');
     this.advance(1 / 60);
-    this.compileHidden([...this.wildlife.herd.map((animal) => animal.root), this.horn.boots[0].mesh, this.sauna.guest.root, this.iceRoad.pike.root, this.errands.hen.root, this.kratt.model.root, this.stories.moose.animal.root, this.stories.lynx.animal.root, this.stories.slippers.parcel]);
+    this.compileHidden([...this.wildlife.herd.map((animal) => animal.root), this.horn.boots[0].mesh, this.sauna.guest.root, this.iceRoad.pike.root, this.errands.hen.root, this.kratt.model.root, this.stories.moose.animal.root, this.stories.lynx.animal.root, this.stories.slippers.parcel, this.stories.santa.person.root, this.stories.santa.sack, this.stories.eksitaja.sign.root, this.stories.eksitaja.wisp, this.stories.shopVan.model.root, this.stories.shopVan.customer.root]);
     await progress(1, 'Ready');
   }
 
@@ -265,6 +275,7 @@ class Application {
         this.begin();
         return;
       }
+      if (/^(Digit|Numpad)[1-3]$/.test(event.code)) this.choice.pick(Number(event.code.at(-1)) - 1);
       if (event.code === 'KeyC') this.chase.next();
       if (event.code === 'KeyR') this.rescue();
       if (event.code === 'KeyL') this.toggleBeam();
@@ -479,6 +490,7 @@ class Application {
       input.lookBack ||= pad.buttons[3].pressed;
       if (pad.buttons[1].pressed && !this.padHorn) this.honk();
       this.padHorn = pad.buttons[1].pressed;
+      PAD_ANSWERS.forEach((button, i) => pad.buttons[button].pressed && this.choice.pick(i));
     }
     return input;
   }
@@ -504,7 +516,7 @@ class Application {
       this.chase.shake = Math.min(1.2, physics.impact * 0.25);
       this.shedSnow(physics.impact);
       this.passenger.hit(physics.impact);
-      this.errands.hit(physics.impact);
+      for (const story of Object.values(this.stories)) story.hit?.(physics.impact);
     }
     physics.impact = 0;
     this.shakeShrub(physics.brush);

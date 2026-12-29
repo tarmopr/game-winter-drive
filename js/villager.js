@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { valueNoise, damp } from './util.js';
+import { valueNoise, damp, lerp } from './util.js';
 import { shavenFace, beardedFace } from './occupants.js';
 import { Figure, v3, ellipsoid, taperedCapsule, blend, mix3, step01 } from './sculpt.js';
 
@@ -16,7 +16,7 @@ const FOREARM = 0.25;
 const STRIDE = 1.1;
 export const AT_EASE = { lean: 0, nod: 0, turn: 0, tilt: 0, arms: [{ forward: 0.06, out: 0.10, bend: 0.22 }, { forward: 0.06, out: 0.10, bend: 0.22 }] };
 
-function coat({ cloth, trim, belly = 0, length = 0.34, isStriped = false }) {
+function coat({ cloth, trim, belly = 0, length = 0.34, isStriped = false, isFurTrimmed = false }) {
   const flat = 1.28;
   const body = blend(0.09,
     ellipsoid(0, 0.40, 0, 0.205, 0.180, 0.170),
@@ -27,9 +27,40 @@ function coat({ cloth, trim, belly = 0, length = 0.34, isStriped = false }) {
     taperedCapsule(v3(0, 0.52, 0), v3(0, 0.620, 0.01), 0.085, 0.070));
   const folds = (p) => 0.004 * Math.sin(Math.atan2(p.x, p.z) * 9) * step01(0.05, -length, p.y);
   const shape = (p) => Math.max(body(v3(p.x, p.y, p.z * flat)) / flat - folds(p), -length - p.y);
-  const isTrim = (p) => p.y < -length + 0.075 || (Math.abs(p.x) < 0.030 && p.z > 0.05 && p.y < 0.52);
+  const isTrim = (p) => !isFurTrimmed && (p.y < -length + 0.075 || (Math.abs(p.x) < 0.030 && p.z > 0.05 && p.y < 0.52));
   const stripes = (p) => (Math.sin(p.y * 62) > 0.55 ? trim : cloth);
-  return new Figure().sculpt(v3(0, 0.12, 0), shape, (p) => (isStriped ? stripes(p) : isTrim(p) ? trim : cloth), { across: 72, down: 76, reach: 0.9 });
+  const figure = new Figure().sculpt(v3(0, 0.12, 0), shape, (p) => (isStriped ? stripes(p) : isTrim(p) ? trim : cloth), { across: 72, down: 76, reach: 0.9 });
+  return isFurTrimmed ? trimWithFur(figure, shape, trim, length) : figure;
+}
+
+// Fur runs round the hem and up the front, and a belt holds the belly.
+function trimWithFur(figure, shape, fur, length) {
+  const fluff = (p) => valueNoise(p.x * 75 + 40, p.y * 75 + p.z * 75 + 40) * 0.016;
+  const surfaceAt = (turn, y) => {
+    const ray = v3(Math.sin(turn), 0, Math.cos(turn));
+    let out = 0.5;
+    for (let i = 0; i < 24; i++) out -= shape(v3(ray.x * out, y, ray.z * out)) * 0.8;
+    return ray.multiplyScalar(out).setY(y);
+  };
+  const beads = 26;
+  if (length > 0) {
+    const hem = Array.from({ length: beads }, (_, i) => surfaceAt((i / beads) * Math.PI * 2, -length + 0.03));
+    hem.forEach((at, i) => {
+      const next = hem[(i + 1) % beads];
+      const roll = taperedCapsule(at, next, 0.034, 0.034);
+      figure.sculpt(at.clone().lerp(next, 0.5), (p) => roll(p) - fluff(p), fur, { across: 14, down: 12, reach: 0.12 });
+    });
+  }
+  const front = Array.from({ length: 12 }, (_, i) => surfaceAt(0, lerp(Math.max(-length + 0.04, 0.10), 0.54, i / 11)));
+  const band = blend(0.03, ...front.slice(1).map((at, i) => taperedCapsule(front[i], at, 0.030, 0.030)));
+  const middle = front[6];
+  figure.sculpt(middle.clone().setZ(middle.z - 0.02), (p) => band(p) - fluff(p) * 0.7, fur, { across: 26, down: 60, reach: 0.6 });
+
+  const waist = 0.17;
+  const strap = (p) => Math.max(shape(p) - 0.011, Math.abs(p.y - waist) - 0.026);
+  figure.sculpt(v3(0, waist, 0), strap, [0.012, 0.011, 0.011], { across: 60, down: 40, reach: 0.5 });
+  const buckle = surfaceAt(0, waist);
+  return figure.add(new THREE.TorusGeometry(0.036, 0.008, 6, 4).rotateZ(Math.PI / 4).translate(0, waist, buckle.z + 0.036), [0.70, 0.48, 0.12]);
 }
 
 const HATS = {
@@ -64,14 +95,21 @@ const HATS = {
   },
 };
 
+function longBeard(figure, colour) {
+  const flow = blend(0.05, ellipsoid(0, -0.085, 0.050, 0.074, 0.060, 0.050), ellipsoid(0, -0.155, 0.075, 0.078, 0.080, 0.046), taperedCapsule(v3(0, -0.17, 0.085), v3(0.012, -0.300, 0.118), 0.058, 0.014));
+  const strands = (p) => valueNoise(p.x * 95 + 40, p.y * 22 + p.z * 40 + 40) * 0.016;
+  return figure.sculpt(v3(0, -0.145, 0.072), (p) => flow(p) - strands(p), colour, { across: 64, down: 44 });
+}
+
 const sleeve = (length, from, to, colour) => new Figure().sculpt(v3(0, -length / 2, 0), taperedCapsule(v3(0, 0, 0), v3(0, -length, 0), from, to), colour, { across: 20, down: 28, reach: 0.4 });
 
 export class Villager {
-  constructor(material, { cloth, trim = cloth, scarf = null, trousers = [0.035, 0.036, 0.042], mitten = trim, hat = 'beanie', hatColor = [0.1, 0.1, 0.1], hatBand = hatColor, beard = null, hair = GREY_HAIR, belly = 0, length, isStriped = false }) {
+  constructor(material, { cloth, trim = cloth, scarf = null, trousers = [0.035, 0.036, 0.042], mitten = trim, hat = 'beanie', hatColor = [0.1, 0.1, 0.1], hatBand = hatColor, beard = null, hair = GREY_HAIR, belly = 0, length, isStriped = false, isFurTrimmed = false, isLongBearded = false, isSeated = false }) {
     this.material = material;
     this.root = new THREE.Group();
-    this.body = this.joint(this.root, v3(0, HIP_HEIGHT, 0), this.dress(coat({ cloth, trim, belly, length, isStriped }), scarf));
+    this.body = this.joint(this.root, v3(0, HIP_HEIGHT, 0), this.dress(coat({ cloth, trim, belly, length, isStriped, isFurTrimmed }), scarf));
     const face = beard ? beardedFace(new Figure(), SKIN, beard) : shavenFace(new Figure(), SKIN, hair);
+    if (isLongBearded) longBeard(face, beard);
     this.head = this.joint(this.body, HEAD_AT, HATS[hat](face, { hat: hatColor, hatBand }));
     this.arms = [1, -1].map((side) => {
       const shoulder = this.joint(this.body, SHOULDER.clone().setX(side * SHOULDER.x), sleeve(UPPER_ARM, 0.070, 0.058, cloth));
@@ -79,7 +117,7 @@ export class Villager {
       const elbow = this.joint(shoulder, v3(0, -UPPER_ARM, 0), sleeve(FOREARM, 0.057, 0.050, (p) => (p.y < -FOREARM + 0.035 ? trim : cloth)).sculpt(v3(0, -FOREARM - 0.040, 0.004), hand, mitten, { across: 26, down: 20 }));
       return { side, shoulder, elbow, now: { ...AT_EASE.arms[0] } };
     });
-    this.legs = [1, -1].map((side) => {
+    this.legs = (isSeated ? [] : [1, -1]).map((side) => {
       const hip = this.joint(this.body, v3(side * 0.092, 0, 0), sleeve(THIGH, 0.095, 0.072, trousers));
       const boot = blend(0.03, taperedCapsule(v3(0, -0.10, 0), v3(0, -SHIN + 0.02, 0), 0.075, 0.062), ellipsoid(0, -SHIN - 0.005, 0.060, 0.058, 0.052, 0.120));
       const knee = this.joint(hip, v3(0, -THIGH, 0), new Figure().sculpt(v3(0, -0.30, 0.012), (p) => Math.max(boot(p), -SHIN - 0.052 - p.y), RUBBER, { across: 30, down: 40, reach: 0.5 }));

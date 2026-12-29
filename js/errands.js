@@ -142,7 +142,10 @@ export class Errands {
   takeOver({ host }) {
     const recipient = this.game.target?.marker.house;
     if (!recipient) return;
-    const kind = this.waiting.shift();
+    const isRoofFree = !this.car.hasRoofGuest;
+    const kind = this.waiting.find((candidate) => candidate !== 'ladder' || isRoofFree);
+    if (!kind) return;
+    this.waiting.splice(this.waiting.indexOf(kind), 1);
     this.load(kind, recipient.id, { level: 1, knocks: 0, awake: false, where: 'aboard' });
     this.sound.thump(1.3);
     this.passenger.perform('perk');

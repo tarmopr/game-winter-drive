@@ -30,6 +30,7 @@ export class Game {
     this.onDelivery = onDelivery;
     this.thanksFor = thanksFor;
     this.cargo = null;
+    this.misdirection = null;
     this.countSurprises = countSurprises;
     this.car = car;
     this.sound = sound;
@@ -169,7 +170,9 @@ export class Game {
       }
       $('dest-name').textContent = house.name;
       $('dest-info').textContent = near ? (speed < 1.2 ? 'Handing it over' : 'Stop here') : `${Math.max(10, Math.round(target.distance / 10) * 10)} m${this.cargo ? `, ${this.cargo.note}` : ''}`;
-      const bearing = wrapAngle(Math.atan2(target.marker.x - this.car.x, target.marker.z - this.car.z) - this.car.yaw);
+      const misled = this.misdirection;
+      if (misled) $('dest-info').textContent = misled.info;
+      const bearing = misled ? wrapAngle(misled.turn) : wrapAngle(Math.atan2(target.marker.x - this.car.x, target.marker.z - this.car.z) - this.car.yaw);
       this.arrow = this.arrow === undefined ? bearing : this.arrow + wrapAngle(bearing - this.arrow) * (1 - Math.exp(-8 * dt));
       $('dest-arrow').style.transform = `rotate(${-this.arrow}rad)`;
       this.placeFlag(target, camera, viewport, near);
@@ -208,7 +211,7 @@ export class Game {
   placeFlag(target, camera, viewport, near) {
     const flag = $('flag');
     this.point.set(target.marker.house.tree.x, target.marker.y + 3.1, target.marker.house.tree.z).project(camera);
-    const visible = this.point.z < 1 && Math.abs(this.point.x) < 1.05 && target.distance < 130 && !(this.clock < this.messageUntil && Math.min(viewport.x, viewport.y) < 600);
+    const visible = this.point.z < 1 && Math.abs(this.point.x) < 1.05 && target.distance < 130 && !this.misdirection && !(this.clock < this.messageUntil && Math.min(viewport.x, viewport.y) < 600);
     flag.classList.toggle('on', visible);
     if (!visible) return;
     flag.style.transform = `translate(${((this.point.x * 0.5 + 0.5) * viewport.x).toFixed(1)}px, ${((-this.point.y * 0.5 + 0.5) * viewport.y).toFixed(1)}px) translate(-50%, -100%)`;
@@ -304,6 +307,9 @@ const VIEWS = [
 const REVERSING_SECONDS = 0.45;
 
 const VIEWPOINT_AHEAD = 2.6;
+const COMES_NO_CLOSER = 4;
+const BESIDE_CAR = 1.1;
+const ABOVE_ROOF = 2.15;
 const VIEWPOINT_HEIGHT = 1.75;
 const ATTRACTION_HEIGHT = 2.5;
 // The subtitle covers the upper third of a phone held sideways, so the show moves down and back.
@@ -359,6 +365,12 @@ export class ChaseCamera {
     return CLOSEST_VIEW;
   }
 
+  follow(turn, rise) {
+    this.yaw += turn;
+    this.height += rise;
+    this.smoothY += rise;
+  }
+
   wantsRearView(dt, car, lookBack) {
     if (car.speed > 0.3 || (car.throttle > 0 && !car.reversing)) this.reversingFor = 0;
     else if (car.speed < -0.5) this.reversingFor += dt;
@@ -374,14 +386,15 @@ export class ChaseCamera {
     const { camera } = this;
     const away = this.attraction.clone().sub(new THREE.Vector3(pose.x, this.attraction.y, pose.z));
     const distance = away.length();
-    const eye = away.normalize().multiplyScalar(VIEWPOINT_AHEAD).add(new THREE.Vector3(pose.x, 0, pose.z));
-    eye.y = Math.max(pose.y, groundHeight(eye.x, eye.z)) + VIEWPOINT_HEIGHT;
+    const ahead = Math.min(VIEWPOINT_AHEAD, distance - COMES_NO_CLOSER);
+    const eye = away.normalize().multiplyScalar(ahead).add(new THREE.Vector3(pose.x, 0, pose.z));
+    eye.y = Math.max(pose.y, groundHeight(eye.x, eye.z)) + (ahead < BESIDE_CAR ? ABOVE_ROOF : VIEWPOINT_HEIGHT);
     const share = this.watching * this.watching * (3 - 2 * this.watching);
     camera.position.lerp(eye, share);
     const isShort = window.innerHeight < SHORT_SCREEN.below;
     const target = this.attraction.clone().setY(this.attraction.y + (isShort ? SHORT_SCREEN.raisedBy : 0));
     camera.lookAt(this.look.clone().lerp(target, share));
-    const closeUp = THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(2 * Math.atan((isShort ? SHORT_SCREEN.height : ATTRACTION_HEIGHT) / distance)), 12, 45);
+    const closeUp = THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(2 * Math.atan((isShort ? SHORT_SCREEN.height : ATTRACTION_HEIGHT) / Math.max(distance, COMES_NO_CLOSER))), 12, 45);
     camera.fov = this.fov + (closeUp - this.fov) * share;
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();

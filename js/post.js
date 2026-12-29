@@ -44,6 +44,7 @@ export class PostPipeline {
       ${lightingPars}
       ${depthTools}
       uniform vec2 uTexel;
+      uniform float uHaze;
       uniform vec4 uGlowPosition[${GLOW_LAMPS}];
       uniform vec3 uGlowColor[${GLOW_LAMPS}];
       void main() {
@@ -89,7 +90,8 @@ export class PostPipeline {
           float below = smoothstep(0.55, -0.35, closest.y / (length(closest) + 0.4));
           air += uGlowColor[i] * integral * uGlowPosition[i].w * (0.30 + 0.70 * below) * (0.18 + 0.82 * exp(-h * 0.085));
         }
-        air *= 0.00115;
+        float thickness = 1.0 + 40.0 * min(uHaze, 0.04);
+        air *= 0.00115 * thickness;
         vec3 beam = vec3(0.0);
         float reach = min(travel, 46.0);
         vec3 unused;
@@ -106,7 +108,7 @@ export class PostPipeline {
             beam += min(light, vec3(30.0)) * open * 2.0 * t * reach / float(STEPS);
           }
         }
-        air += beam * 0.0011;
+        air += beam * 0.0011 * (1.0 + 2.0 * (thickness - 1.0));
         gl_FragColor = vec4(air, 1.0 - occlusion);
       }`);
 
@@ -126,8 +128,8 @@ export class PostPipeline {
         gl_FragColor = sum / max(total, 1e-4);
       }`);
 
-    this.compositeMaterial = this.makeMaterial({ ...this.camera, uScene: { value: null }, uAir: { value: null }, uAirTexel: { value: new THREE.Vector2() }, uMoonDirection: shared.uMoonDirection, uNoise: shared.uNoise, uTime: shared.uTime }, /* glsl */ `
-      varying vec2 vUv; uniform sampler2D uScene, uAir, uNoise; uniform vec2 uAirTexel; uniform vec3 uMoonDirection; uniform float uTime;
+    this.compositeMaterial = this.makeMaterial({ ...this.camera, uScene: { value: null }, uAir: { value: null }, uAirTexel: { value: new THREE.Vector2() }, uMoonDirection: shared.uMoonDirection, uNoise: shared.uNoise, uTime: shared.uTime, uHaze: shared.uHaze }, /* glsl */ `
+      varying vec2 vUv; uniform sampler2D uScene, uAir, uNoise; uniform vec2 uAirTexel; uniform vec3 uMoonDirection; uniform float uTime, uHaze;
       ${depthTools}
       ${atmosphereGlsl}
       void main() {
@@ -155,9 +157,11 @@ export class PostPipeline {
           float lift = dir.y * travel * fall;
           float column = abs(lift) < 0.01 ? 1.0 : (1.0 - exp(-lift)) / lift;
           float ground = 0.0072 * exp(-max(origin.y - 2.0, -2.0) * fall) * column;
-          float amount = 1.0 - exp(-(0.0016 + ground) * travel);
-          vec3 veil = atmosphere(normalize(vec3(dir.x, max(dir.y, 0.035), dir.z)), uMoonDirection) * 1.05;
+          float amount = 1.0 - exp(-(0.0016 + ground + uHaze) * travel);
+          vec3 veil = atmosphere(normalize(vec3(dir.x, max(dir.y, 0.035), dir.z)), uMoonDirection) * (1.05 + 1.6 * uHaze);
           color = mix(color, veil, amount);
+        } else if (uHaze > 0.0) {
+          color = mix(color, atmosphere(normalize(vec3(dir.x, max(dir.y, 0.035), dir.z)), uMoonDirection) * (1.05 + 1.6 * uHaze), 1.0 - exp(-uHaze * 90.0));
         }
         gl_FragColor = vec4(max(color + air.rgb, 0.0), 1.0);
       }`);

@@ -100,6 +100,17 @@ export class CarPhysics {
     this.previous = this.snapshot();
   }
 
+  // Keeps the speed and the slide, so the driver does not feel the change of place.
+  moveTo(x, z, yaw) {
+    const turn = yaw - this.yaw;
+    const { vx, vz } = this;
+    const lift = this.y - driveHeight(this.x, this.z);
+    this.vx = vx * Math.cos(turn) + vz * Math.sin(turn);
+    this.vz = vz * Math.cos(turn) - vx * Math.sin(turn);
+    Object.assign(this, { x, z, yaw, y: driveHeight(x, z) + lift });
+    this.previous = this.snapshot();
+  }
+
   rescue() {
     const hit = nearestRoad(this.x, this.z, ['main', 'lane', 'ice']);
     const facing = Math.sin(this.yaw) * hit.tx + Math.cos(this.yaw) * hit.tz >= 0 ? 1 : -1;

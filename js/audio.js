@@ -419,6 +419,28 @@ export class SoundScape {
     for (const [i, note] of [1568, 2093, 2637].entries()) this.voice([[0, note, 1], [0.35, note, 0.0001]], { type: 'sine', gain: 0.07, wet: true, delay: 0.06 + i * 0.09 });
   }
 
+  giggle(delay = 0) {
+    for (let i = 0; i < 6; i++) {
+      const note = 1250 - i * 85 + this.random() * 120;
+      this.voice([[0, note, 0.3], [0.04, note * 1.28, 1], [0.11, note * 0.9, 0.0001]], { type: 'triangle', filter: ['bandpass', 1900, 0.8], gain: 0.20, wet: true, delay: delay + i * 0.13 });
+    }
+  }
+
+  whisper(delay = 0) {
+    for (let i = 0; i < 4; i++) this.burst({ from: 2300 - i * 260, to: 1500, q: 2.2, seconds: 0.26, attack: 0.08, gain: 0.10, delay: delay + i * 0.24 });
+  }
+
+  santaLaughs(delay = 0) {
+    for (let i = 0; i < 3; i++) this.voice([[0, 96 - i * 7, 0.3], [0.07, 122 - i * 9, 1], [0.24, 92 - i * 8, 0.0001]], { filter: ['bandpass', 520, 1.1], gain: 0.85, delay: delay + i * 0.30 });
+  }
+
+  sleighBells(strength = 1) {
+    for (let i = 0; i < 5; i++) {
+      const note = 2350 + this.random() * 1500;
+      this.voice([[0, note, 1], [0.05, note, 0.35], [0.22, note, 0.0001]], { type: 'sine', filter: ['highpass', 1200, 0.5], gain: (0.035 + this.random() * 0.03) * strength, wet: true, delay: this.random() * 0.13 });
+    }
+  }
+
   slosh() {
     this.burst({ from: 700, to: 300, q: 1.6, seconds: 0.28, attack: 0.05, gain: 0.35 });
     this.burst({ from: 1500, to: 900, q: 2.5, seconds: 0.12, gain: 0.16, delay: 0.14 });

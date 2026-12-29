@@ -32,6 +32,8 @@ export function prepareShadows(renderer) {
 
 export const shared = {
   uTime: { value: 0 },
+  // Extra snow in the air, as the share of light lost per metre.
+  uHaze: { value: 0 },
   uDepthOnly: { value: 0 },
   uCapture: { value: 0 },
   uSightline: { value: new THREE.Vector4() },
@@ -63,6 +65,11 @@ export const shared = {
   uTailLight: { value: new THREE.Color(0.3, 0.008, 0.004) },
   uCarInverse: { value: new THREE.Matrix4() },
   uCarVolume: { value: null },
+  // The shop van: a box that blocks light (no width means it is not here) and the lamp it carries.
+  uVanInverse: { value: new THREE.Matrix4() },
+  uVanHalf: { value: new THREE.Vector3() },
+  uVanLampPosition: { value: new THREE.Vector3() },
+  uVanLampColor: { value: new THREE.Color(0, 0, 0) },
 };
 
 export const lightingPars = /* glsl */ `
@@ -90,6 +97,33 @@ uniform vec3 uTailPosition, uTailBackward;
 uniform vec3 uTailLight;
 uniform mat4 uCarInverse;
 uniform highp sampler3D uCarVolume;
+uniform mat4 uVanInverse;
+uniform vec3 uVanHalf, uVanLampPosition, uVanLampColor;
+
+float vanVisibility(vec3 worldPoint, vec3 toLight, float reach, float penumbra) {
+  #ifdef IS_VAN
+    return 1.0;
+  #endif
+  if (uVanHalf.x == 0.0) return 1.0;
+  vec3 p = (uVanInverse * vec4(worldPoint, 1.0)).xyz;
+  if (dot(p, p) > 300.0) return 1.0;
+  vec3 inverseDirection = 1.0 / ((uVanInverse * vec4(toLight, 0.0)).xyz + vec3(1e-5));
+  vec3 a = (-uVanHalf - p) * inverseDirection;
+  vec3 b = (uVanHalf - p) * inverseDirection;
+  vec3 enters = min(a, b);
+  vec3 leaves = max(a, b);
+  float inside = min(min(leaves.x, leaves.y), min(leaves.z, reach)) - max(max(enters.x, enters.y), max(enters.z, 0.0));
+  return 1.0 - smoothstep(0.0, penumbra, inside);
+}
+
+float vanAmbient(vec3 worldPoint) {
+  #ifdef IS_VAN
+    return 1.0;
+  #endif
+  if (uVanHalf.x == 0.0) return 1.0;
+  vec3 outside = max(abs((uVanInverse * vec4(worldPoint, 1.0)).xyz) - uVanHalf, 0.0);
+  return mix(0.22, 1.0, smoothstep(0.1, 1.9, length(outside)));
+}
 
 // Night vision loses colour in dim light; without this, faint sodium light turns snow brown.
 vec3 dimAdapted(vec3 energy) {
@@ -231,12 +265,13 @@ const lightingBody = /* glsl */ `
   vec3 toLight;
 
   float up = worldNormal.y;
+  ambientVisibility *= vanAmbient(vWorldPoint);
   vec3 ambient = mix(uSkySide, up > 0.0 ? uSkyUp : uGroundBounce, abs(up));
   irradiance += ambient * PI * AMBIENT_GAIN * ambientVisibility;
 
   float moonFacing = dot(worldNormal, uMoonDirection);
   if (moonFacing > -WRAP) {
-    float shade = moonVisibility(vWorldPoint, worldNormal);
+    float shade = moonVisibility(vWorldPoint, worldNormal) * vanVisibility(vWorldPoint, uMoonDirection, 99.0, 0.45);
     #ifndef IS_CAR
       shade *= mix(0.17, 1.0, carShadow(vWorldPoint, uMoonDirection, 9.0));
     #endif
@@ -264,6 +299,24 @@ const lightingBody = /* glsl */ `
   }
   #endif
 
+  if (uVanLampColor.r > 0.0) {
+    vec3 rel = uVanLampPosition - vWorldPoint;
+    float d2 = dot(rel, rel);
+    float window = clamp(1.0 - d2 / 220.0, 0.0, 1.0);
+    toLight = rel / sqrt(d2);
+    float facing = dot(worldNormal, toLight);
+    if (window > 0.0 && facing > -WRAP) {
+      vec3 energy = uVanLampColor * window * window / (d2 + 1.1) * vanVisibility(vWorldPoint, toLight, sqrt(d2), 1.3);
+      #ifndef IS_CAR
+        energy *= carShadow(vWorldPoint, toLight, 7.0);
+      #endif
+      villageLight.color = energy;
+      villageLight.direction = (viewMatrix * vec4(toLight, 0.0)).xyz;
+      RE_Direct(villageLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight);
+      reflectedLight.directDiffuse += energy * BRDF_Lambert(material.diffuseColor) * (max(facing + WRAP, 0.0) / (1.0 + WRAP) - max(facing, 0.0));
+    }
+  }
+
   for (int slot = 0; slot < 3; slot++) {
     ivec4 members = gridCell(vWorldPoint, slot);
     for (int k = 0; k < 4; k++) {
@@ -283,6 +336,7 @@ const lightingBody = /* glsl */ `
         #ifndef IS_CAR
           energy *= carShadow(vWorldPoint, toLight, 7.0);
         #endif
+        energy *= vanVisibility(vWorldPoint, toLight, 99.0, 0.45);
         villageLight.color = energy;
         villageLight.direction = (viewMatrix * vec4(toLight, 0.0)).xyz;
         RE_Direct(villageLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight);
@@ -324,6 +378,7 @@ export function applyVillageLighting(material, options = {}) {
 #define AMBIENT_GAIN ${(options.ambient ?? 1).toFixed(3)}
 #define SNOW_COVER ${(options.snowCover ?? 0).toFixed(3)}
 ${options.isCar ? '#define IS_CAR' : ''}
+${options.isVan ? '#define IS_VAN' : ''}
 `;
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>\n${vertexPars}\n${options.vertexPars ?? ''}`)

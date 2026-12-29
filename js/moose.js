@@ -112,7 +112,7 @@ export class Moose {
 
   lookForMeeting() {
     const { car, game } = this;
-    const isTime = !this.hasMet && game.state === 'driving' && game.elapsed > AFTER_SECONDS && game.delivered.size && car.speed > DRIVING_FASTER_THAN && !game.isTalking && !this.wildlife.active.length;
+    const isTime = !this.hasMet && !game.misdirection && game.state === 'driving' && game.elapsed > AFTER_SECONDS && game.delivered.size && car.speed > DRIVING_FASTER_THAN && !game.isTalking && !this.wildlife.active.length;
     if (!isTime) return;
     const hit = nearestRoad(car.x, car.z);
     if (hit.road !== mainRoad || hit.distance > mainRoad.halfWidth) return;

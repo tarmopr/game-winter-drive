@@ -15,6 +15,7 @@ A small Three.js driving game: deliver gingerbread around a snowy Estonian villa
 | Headlights off | N |
 | Camera | C |
 | Back to road | R |
+| Answer | 1, 2, 3 |
 | Pause | P |
 | Sound | M |
 
