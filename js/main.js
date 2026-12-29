@@ -49,6 +49,7 @@ import { BusStop } from './busStop.js';
 import { Slippers } from './slippers.js';
 import { Hints } from './hints.js';
 import { QuietStops } from './quietStops.js';
+import { Keepsakes } from './keepsakes.js';
 import { ResolutionGuide } from './resolution.js';
 import { Album } from './album.js';
 import { Slip } from './slip.js';
@@ -155,6 +156,7 @@ class Application {
     await progress(0.55, 'Lighting the stoves');
     buildHouses(kit, lights, addSign);
     const { lampHeads } = buildProps(scene, kit, lights, this.vegetation, addSign, this.resolution);
+    this.keepsakes = new Keepsakes(scene, materials, lights, this.resolution);
     await progress(0.66, 'Planting the forest');
     plantVegetation(this.vegetation);
     this.vegetation.finish(scene);
@@ -191,6 +193,7 @@ class Application {
         if (isLast) forget('round');
         else this.saveRound();
       },
+      onRoundFinished: () => this.keepsakes.roundFinished(),
       countSurprises: () => (this.album.size ? `Muri's album has ${this.album.tally} pictures.` : 'The village still keeps a few surprises. Try stopping in a driveway.'),
     });
     this.surprises = new Surprises(this.game, this.sound, this.puffs);
@@ -454,6 +457,7 @@ class Application {
     this.iceRoad.reset();
     for (const story of Object.values(this.stories)) story.reset();
     this.weather.settle();
+    this.keepsakes.finishBuilding(this.physics.grid);
     this.toStart();
   }
 
@@ -628,6 +632,7 @@ class Application {
       this.slip.update();
       this.hints.update(dt);
       this.radio.update(dt);
+      this.keepsakes.update(dt, this);
       if (this.time > (this.savesAt ?? 0)) this.saveRound();
     }
     if (!idle || this.tour.view) this.nightSky.update(dt, this.camera);

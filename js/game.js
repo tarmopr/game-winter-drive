@@ -26,12 +26,13 @@ const COUNT_WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven'
 const $ = (id) => document.getElementById(id);
 
 export class Game {
-  constructor(car, sound, { onDelivery, thanksFor, countSurprises }) {
+  constructor(car, sound, { onDelivery, thanksFor, onRoundFinished, countSurprises }) {
     this.onDelivery = onDelivery;
     this.thanksFor = thanksFor;
     this.cargo = null;
     this.misdirection = null;
     this.countSurprises = countSurprises;
+    this.onRoundFinished = onRoundFinished;
     this.car = car;
     this.sound = sound;
     this.state = 'title';
@@ -138,6 +139,7 @@ export class Game {
     if (!best || this.elapsed < best) remember('best', this.elapsed);
     $('end-time').textContent = time;
     $('end-best').textContent = best && best < this.elapsed ? `Your best is ${Math.floor(best / 60)}:${String(Math.floor(best % 60)).padStart(2, '0')}.` : best ? 'That is your fastest round yet.' : '';
+    $('end-new').textContent = this.onRoundFinished() ?? '';
     $('end-found').textContent = this.countSurprises();
     this.showEndAt = this.clock + 6.5;
   }

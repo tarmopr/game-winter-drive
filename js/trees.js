@@ -3,7 +3,7 @@ import { makeRandom, clamp, smoothstep, valueNoise } from './util.js';
 import { villageMaterial, shared, grainPars } from './lighting.js';
 import { makeVegetationAtlas, atlasUv } from './vegetationAtlas.js';
 import { cutoutTexture } from './textures.js';
-import { WORLD_HALF, groundHeight, roadEdge, lakeDistance, forestDensity, isClearOfHouses, nearestRoad, obstacles, houses, saunaPathDistance } from './layout.js';
+import { WORLD_HALF, groundHeight, roadEdge, lakeDistance, forestDensity, isClearOfHouses, nearestRoad, obstacles, clearings, houses, saunaPathDistance } from './layout.js';
 import { distanceToObstacle } from './colliders.js';
 import { TreeDetail } from './treeDetail.js';
 
@@ -744,7 +744,7 @@ export function plantVegetation(vegetation) {
   const random = makeRandom(5150);
   const farTile = { spruce: [0, 1, 2], pine: [3, 4], birch: [5, 6], linden: [7] };
 
-  const fences = obstacles.filter((o) => o.kind === 'fence');
+  const fences = [...obstacles.filter((o) => o.kind === 'fence'), ...clearings];
   const plant = (species, x, z, scale, distance) => {
     if (distance < 13) {
       const variants = vegetation.models[species].length;

@@ -132,6 +132,14 @@ function towelRail(kit) {
 }
 
 // Water frozen in a bucket with a candle inside: the usual way to light a path to the sauna.
+export function iceLantern(kit, lights, group) {
+  kit.cylinder('glow', v3(0, -0.05, 0), v3(0, 0.15, 0), 0.115, 0.125, 14, new THREE.Color(1.15, 0.60, 0.26));
+  kit.cylinder('glow', v3(0, 0.15, 0), v3(0, 0.27, 0), 0.125, 0.132, 14, new THREE.Color(0.55, 0.36, 0.24));
+  kit.blob('glow', 0, 0.27, 0, 0.022, 0.045, 0.022, new THREE.Color(11, 6.2, 2.2), 7);
+  lights.add({ position: kit.toWorld(0, 0.55, 0).toArray(), color: [3.0, 1.75, 0.70], radius: 7, group });
+  solidPost(kit, 0, 0, 0.14, 'soft');
+}
+
 function iceLanterns(kit, lights) {
   for (const [index, side] of ICE_LANTERNS) {
     const here = saunaPath[index];
@@ -140,11 +148,7 @@ function iceLanterns(kit, lights) {
     const x = here.x + ((next.z - here.z) / step) * side * 0.85;
     const z = here.z - ((next.x - here.x) / step) * side * 0.85;
     kit.setFrame(x, groundHeight(x, z), z, index);
-    kit.cylinder('glow', v3(0, -0.05, 0), v3(0, 0.15, 0), 0.115, 0.125, 14, new THREE.Color(1.15, 0.60, 0.26));
-    kit.cylinder('glow', v3(0, 0.15, 0), v3(0, 0.27, 0), 0.125, 0.132, 14, new THREE.Color(0.55, 0.36, 0.24));
-    kit.blob('glow', 0, 0.27, 0, 0.022, 0.045, 0.022, new THREE.Color(11, 6.2, 2.2), 7);
-    lights.add({ position: kit.toWorld(0, 0.55, 0).toArray(), color: [3.0, 1.75, 0.70], radius: 7 });
-    solidPost(kit, 0, 0, 0.14, 'soft');
+    iceLantern(kit, lights);
   }
 }
 

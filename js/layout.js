@@ -433,6 +433,8 @@ export function forestDensity(x, z) {
 }
 
 export const obstacles = [];
+// Kept free of trees for what the village may build one day.
+export const clearings = [];
 
 export function isClearOfHouses(x, z, margin) {
   for (const house of houses) {

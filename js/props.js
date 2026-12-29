@@ -27,7 +27,7 @@ function roadPoint(road, index) {
   return { x: s.x, z: s.z, tx: (b.x - a.x) / length, tz: (b.z - a.z) / length };
 }
 
-class WireSet {
+export class WireSet {
   constructor(thickness = 0.022) {
     this.thickness = thickness;
     this.position = [];
@@ -299,7 +299,7 @@ export function addSignFactory(scene) {
   };
 }
 
-function roadSign(kit, addSign, x, z, facingX, facingZ, canvas, w, h, height) {
+export function roadSign(kit, addSign, x, z, facingX, facingZ, canvas, w, h, height) {
   const y = groundHeight(x, z);
   kit.setFrame(x, y, z, Math.atan2(facingX, facingZ));
   for (const s of w > 1 ? [-1, 1] : [0]) kit.cylinder('metal', v3(s * w * 0.32, -0.4, -0.05), v3(s * w * 0.32, height + h * 0.42, -0.05), 0.032, 0.032, 8, color(0x8d9092));

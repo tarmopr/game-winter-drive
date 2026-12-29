@@ -13,7 +13,9 @@ const MOON_REACH = 250;
 export const HEAD_FAR = 70;
 const HEAD_NEAR = 0.4;
 export const SAUNA_DOOR_GROUP = houses.length + deliveries.length;
-export const MAX_GROUPS = SAUNA_DOOR_GROUP + 1;
+export const KEEPSAKE_GROUP = SAUNA_DOOR_GROUP + 1;
+const KEEPSAKES = 8;
+export const MAX_GROUPS = KEEPSAKE_GROUP + KEEPSAKES;
 
 function makeShadowTarget(width, height) {
   const depth = new THREE.DepthTexture(width, height, THREE.UnsignedIntType);

@@ -14,6 +14,7 @@ const PARCEL = 'M11 11h26v17H11zM24 11v17M11 17h26M24 11c-6 0-7-6-3-6 2 0 3 6 3 
 const MASK = 'M14 8c6-3 14-3 20 0 1 10-3 19-10 19S13 18 14 8zM19 14h3M26 14h3M20 20c3 2 5 2 8 0';
 const RADIO = 'M9 12h30v16H9zM14 12 30 4M17 20a3 3 0 1 0 .1 0M28 17h7M28 21h7';
 
+const LANTERN = 'M14 26h20l-3-15H17zM24 20c-3 0-3-4 0-7 3 3 3 7 0 7M24 7V3M31 8l3-3M17 8l-3-3';
 const TEA = 'M12 14h18v9c0 4-3 6-7 6h-4c-4 0-7-2-7-6zM30 16c6-1 7 8 0 8M17 10c-3-3 3-4 0-8M24 10c-3-3 3-4 0-8';
 
 export const PAGES = [
@@ -80,6 +81,16 @@ export const PAGES = [
     'last kohuke': ['Viimane kohuke', 'The last kohuke'],
     errands: { caption: ['Neli kummalist asja', 'Four odd things'], outline: PARCEL },
     'weather report': { caption: ['Ilm on lõppenud', 'The weather has ended'], outline: RADIO },
+  } },
+  { title: ['Küla mäletab', 'The village remembers'], outline: LANTERN, pictures: {
+    'lanterns by the sign': ['Laternad külasildi juures', 'Lanterns by the sign'],
+    'snow hound': { caption: ['Lumekoer', 'The snow hound'], outline: PAW },
+    'street lights': ['Tuled poe juures', 'Lights by the shop'],
+    'bird table': { caption: ['Leevikeste söökla', 'The bullfinch canteen'], outline: HOUSE },
+    'muri road': { caption: ['Muri tee', 'Muri Road'], outline: PAW },
+    'snow castle': ['Lumekindlus', 'The snow castle'],
+    'lanterns by the lake': ['Valgus jääni', 'Lights to the ice'],
+    'village swing': ['Külakiik', 'The village swing'],
   } },
   { title: ['Imelikud asjad', 'Odd things'], outline: RAKE, pictures: {
     kratt: ['Kratt', 'The kratt'],
