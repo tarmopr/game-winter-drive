@@ -149,6 +149,11 @@ export class SoundScape {
     this.nextPhraseAt = at + BEAT * 8 + (this.phrase % PHRASES.length === 0 ? 7 + this.random() * 6 : 0);
   }
 
+  // Keeps the night's own kannel quiet while the radio plays.
+  hushMusic(seconds) {
+    if (this.context) this.nextPhraseAt = Math.max(this.nextPhraseAt, this.context.currentTime + seconds);
+  }
+
   chime() {
     if (!this.context) return;
     const t = this.context.currentTime + 0.03;
@@ -172,7 +177,7 @@ export class SoundScape {
     });
   }
 
-  voice(notes, { type = 'sawtooth', filter = ['lowpass', 1200, 0.8], gain = 0.2, vibrato = 0, wet = false, delay = 0 }) {
+  voice(notes, { type = 'sawtooth', filter = ['lowpass', 1200, 0.8], gain = 0.2, vibrato = 0, wet = false, delay = 0, into = wet ? this.music : this.master }) {
     if (!this.context) return;
     const { context } = this;
     const start = context.currentTime + 0.02 + delay;
@@ -196,7 +201,7 @@ export class SoundScape {
       wobble.start(start);
       wobble.stop(end);
     }
-    osc.connect(tone).connect(envelope).connect(wet ? this.music : this.master);
+    osc.connect(tone).connect(envelope).connect(into);
     osc.start(start);
     osc.stop(end);
   }
@@ -259,7 +264,7 @@ export class SoundScape {
     this.burst({ filter: 'lowpass', from: 900, to: 90, seconds: 0.3, gain: clamp(strength * 0.22, 0.05, 0.9) });
   }
 
-  burst({ filter = 'bandpass', from, to = from, q = 0.7, seconds, attack = 0.002, gain, delay = 0 }) {
+  burst({ filter = 'bandpass', from, to = from, q = 0.7, seconds, attack = 0.002, gain, delay = 0, into = this.master }) {
     if (!this.context) return;
     const { context } = this;
     const t = context.currentTime + delay;
@@ -275,7 +280,7 @@ export class SoundScape {
     envelope.gain.setValueAtTime(0.0001, t);
     envelope.gain.exponentialRampToValueAtTime(gain, t + attack);
     envelope.gain.exponentialRampToValueAtTime(0.0005, t + seconds);
-    source.connect(tone).connect(envelope).connect(this.master);
+    source.connect(tone).connect(envelope).connect(into);
     source.start(t, this.random() * 2);
     source.stop(t + seconds + 0.05);
   }

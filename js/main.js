@@ -26,6 +26,10 @@ import { Sauna, SAUNA_SURPRISES } from './sauna.js';
 import { waterMaterial } from './iceHole.js';
 import { NightSky, SKY_SURPRISES } from './nightSky.js';
 import { Tour } from './tour.js';
+import { News } from './news.js';
+import { Radio, RADIO_SURPRISES } from './radio.js';
+import { Chauffeur } from './chauffeur.js';
+import { PhotoMode } from './photo.js';
 import { TouchControls } from './controls.js';
 import { Doughnuts, ICE_SURPRISES } from './doughnuts.js';
 import { IceRoad, ICE_ROAD_SURPRISES } from './iceRoad.js';
@@ -49,7 +53,7 @@ import { VERSION } from './version.js';
 
 const STEP = 1 / 120;
 const PAD_ANSWERS = [14, 12, 15];
-const VILLAGE_SURPRISES = [SURPRISES, HORN_SURPRISES, SAUNA_SURPRISES, SKY_SURPRISES, ICE_SURPRISES, ICE_ROAD_SURPRISES, ERRAND_SURPRISES, KRATT_SURPRISES, MIDNIGHT_SURPRISES, MOOSE_SURPRISES, LYNX_SURPRISES, BUS_STOP_SURPRISES, SLIPPER_SURPRISES, SANTA_SURPRISES, EKSITAJA_SURPRISES, SHOP_VAN_SURPRISES].reduce((sum, count) => sum + count);
+const VILLAGE_SURPRISES = [SURPRISES, HORN_SURPRISES, SAUNA_SURPRISES, SKY_SURPRISES, ICE_SURPRISES, ICE_ROAD_SURPRISES, ERRAND_SURPRISES, KRATT_SURPRISES, MIDNIGHT_SURPRISES, MOOSE_SURPRISES, LYNX_SURPRISES, BUS_STOP_SURPRISES, SLIPPER_SURPRISES, SANTA_SURPRISES, EKSITAJA_SURPRISES, SHOP_VAN_SURPRISES].reduce((sum, count) => sum + count) + RADIO_SURPRISES;
 const TITLE_TEXT_WIDTH = 500;
 const CAR_VIEW_WIDTH = 4.6;
 const SAVES_EVERY = 10;
@@ -161,6 +165,7 @@ class Application {
       onDelivery: (house) => {
         this.errands.delivered(house);
         this.kratt.delivered();
+        this.news.count('deliveries');
         buzz([30, 60, 30]);
         const isLast = this.game.delivered.size === deliveries.length;
         this.passenger.perform(isLast ? 'choir' : 'joy');
@@ -170,6 +175,8 @@ class Application {
       countSurprises: () => (this.surprises.found.size ? `You also found ${this.surprises.found.size} of ${VILLAGE_SURPRISES + this.stories.calendar.surprises} village surprises.` : 'The village still keeps a few surprises. Try stopping in a driveway.'),
     });
     this.surprises = new Surprises(this.game, this.sound, this.puffs);
+    this.news = new News(this);
+    this.radio = new Radio(this);
     this.sauna = new Sauna(scene, this);
     this.horn = new Horn(scene, this);
     this.nightSky = new NightSky(this);
@@ -196,11 +203,14 @@ class Application {
     this.stories.calendar = new Calendar(scene, this);
     this.horn.listeners.push(...Object.values(this.stories).filter((story) => story.hearHorn).map((story) => () => story.hearHorn()));
     this.tour = new Tour(this);
+    this.chauffeur = new Chauffeur(this);
+    this.photo = new PhotoMode(this);
     this.toStart();
     this.resize();
     addEventListener('resize', () => this.resize());
     this.bindInput();
     this.offerSavedRound();
+    this.labelRadio();
     await progress(0.93, 'Almost there');
     this.advance(1 / 60);
     this.compileHidden([...this.wildlife.herd.map((animal) => animal.root), this.horn.boots[0].mesh, this.sauna.guest.root, this.iceRoad.pike.root, this.errands.hen.root, this.kratt.model.root, this.stories.moose.animal.root, this.stories.lynx.animal.root, this.stories.slippers.parcel, this.stories.santa.person.root, this.stories.santa.sack, this.stories.eksitaja.sign.root, this.stories.eksitaja.wisp, this.stories.shopVan.model.root, this.stories.shopVan.customer.root, ...this.stories.calendar.roots]);
@@ -238,12 +248,16 @@ class Application {
     this.chase.snap(this.physics, this.pose);
   }
 
-  resize() {
-    const width = this.canvas.clientWidth || innerWidth;
-    const height = this.canvas.clientHeight || innerHeight;
+  playingRatio(width, height) {
     const wanted = Math.min(devicePixelRatio || 1, this.quality.pixelRatio);
     const limit = Math.sqrt(this.quality.pixels / Math.max(1, width * height));
-    const ratio = Math.min(wanted, limit) * this.scale;
+    return Math.min(wanted, limit) * this.scale;
+  }
+
+  resize(photoRatio) {
+    const width = this.canvas.clientWidth || innerWidth;
+    const height = this.canvas.clientHeight || innerHeight;
+    const ratio = photoRatio ?? this.playingRatio(width, height);
     this.renderer.setPixelRatio(ratio);
     this.renderer.setSize(width, height, false);
     const pixels = this.renderer.getDrawingBufferSize(new THREE.Vector2());
@@ -261,6 +275,10 @@ class Application {
     const map = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', Space: 'hand', KeyQ: 'lookLeft', KeyE: 'lookRight', KeyX: 'lookBack' };
     addEventListener('keydown', (event) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
+      if (this.photo.isOpen) {
+        this.photo.press(event);
+        return;
+      }
       const pressesControl = event.target.matches?.('select') || (event.target.matches?.('button') && ['Enter', 'Space'].includes(event.code));
       if (pressesControl) return;
       if (map[event.code]) {
@@ -272,18 +290,21 @@ class Application {
         this.setHalted(!this.halted);
         return;
       }
+      if (event.code === 'KeyF') this.photo.open();
       if (this.halted) return;
       if (this.game.state === 'title' && (event.code === 'Enter' || event.code === 'Space' || map[event.code])) {
         this.begin();
         return;
       }
       if (/^(Digit|Numpad)[1-3]$/.test(event.code)) this.choice.pick(Number(event.code.at(-1)) - 1);
-      if (event.code === 'KeyC') this.chase.next();
+      if (event.code === 'KeyC') this.nextCamera();
       if (event.code === 'KeyR') this.rescue();
       if (event.code === 'KeyL') this.toggleBeam();
       if (event.code === 'KeyH') this.honk();
       if (event.code === 'KeyN') this.toggleLights();
       if (event.code === 'KeyM') this.toggleSound();
+      if (event.code === 'KeyT') this.toggleRadio();
+      if (event.code === 'KeyG') this.chauffeur.toggle();
       if (event.code === 'Escape') $('end').classList.remove('on');
     });
     addEventListener('keyup', (event) => map[event.code] && this.keys.delete(map[event.code]));
@@ -294,12 +315,15 @@ class Application {
       this.begin();
     });
     $('sound').addEventListener('click', (event) => { this.toggleSound(); event.currentTarget.blur(); });
-    $('camera').addEventListener('click', (event) => { this.chase.next(); event.currentTarget.blur(); });
+    $('camera').addEventListener('click', (event) => { this.nextCamera(); event.currentTarget.blur(); });
     $('rescue').addEventListener('click', (event) => { this.rescue(); event.currentTarget.blur(); });
     $('pause').addEventListener('click', (event) => { this.setHalted(true); event.currentTarget.blur(); });
-    $('resume').addEventListener('click', () => {
-      this.fillScreen();
-      this.setHalted(false);
+    $('resume').addEventListener('click', () => this.driveOn());
+    $('take-photo').addEventListener('click', () => this.photo.open());
+    $('radio').addEventListener('click', () => this.toggleRadio());
+    $('muri-drives').addEventListener('click', () => {
+      this.driveOn();
+      this.chauffeur.toggle();
     });
     $('stay-upright').addEventListener('click', () => {
       this.playsUpright = true;
@@ -378,7 +402,14 @@ class Application {
     this.run();
   }
 
+  driveOn() {
+    this.fillScreen();
+    this.setHalted(false);
+  }
+
   newRound() {
+    if (this.chauffeur.isDriving) this.chauffeur.handBack();
+    this.news.reset();
     this.game.restart();
     this.surprises.relightChurch();
     this.passenger.settle();
@@ -432,6 +463,7 @@ class Application {
   }
 
   rescue() {
+    this.news.count('rescues');
     this.physics.rescue();
     this.game.freed();
     this.chase.snap(this.physics, this.physics.snapshot());
@@ -439,6 +471,7 @@ class Application {
 
   honk() {
     if (this.halted || this.game.state === 'title') return;
+    this.news.count('honks');
     this.horn.press(this.physics);
   }
 
@@ -468,6 +501,20 @@ class Application {
     const muted = this.sound.toggleMute();
     $('sound-label').textContent = muted ? 'Sound off' : 'Sound on';
     $('sound').classList.toggle('muted', muted);
+  }
+
+  toggleRadio() {
+    this.radio.toggle();
+    this.labelRadio();
+  }
+
+  labelRadio() {
+    $('radio').querySelector('span').textContent = this.radio.isOn || this.radio.wasLeftOn ? 'Radio on' : 'Radio off';
+  }
+
+  nextCamera() {
+    if (this.chauffeur.movie.isRolling) this.chauffeur.movie.end();
+    else this.chase.next();
   }
 
   readInput() {
@@ -502,7 +549,7 @@ class Application {
     shared.uTime.value = this.time;
     const idle = this.game.state === 'title';
     if (idle) this.tour.update(dt);
-    const input = idle ? this.tour.input : this.readInput();
+    const input = idle ? this.tour.input : this.chauffeur.overrule(this.readInput(), dt);
     const physics = this.physics;
     this.accumulator += dt;
     while (this.accumulator >= STEP) {
@@ -514,6 +561,7 @@ class Application {
     this.car.setLamps({ low: this.headlights, high: this.highBeam, brake: input.brake > 0 && !physics.reversing, reversing: physics.reversing });
     if (physics.impact > 1.2) {
       this.sound.thump(physics.impact);
+      this.news.count('bumps');
       buzz(Math.min(90, 14 * physics.impact));
       this.chase.shake = Math.min(1.2, physics.impact * 0.25);
       this.shedSnow(physics.impact);
@@ -538,6 +586,7 @@ class Application {
       this.iceRoad.update(dt, physics);
       for (const story of Object.values(this.stories)) story.update(dt, this.headlights);
       this.todo.update();
+      this.radio.update(dt);
       if (this.time > (this.savesAt ?? 0)) this.saveRound();
     }
     if (!idle || this.tour.view) this.nightSky.update(dt, this.camera);
@@ -567,6 +616,7 @@ class Application {
     }
     this.chase.update(dt, this.physics, this.pose, input);
     this.chase.watch(dt, this.physics, this.pose, this.attraction, input);
+    if (!input.look && !input.lookBack && this.chauffeur.movie.film(dt, this.pose, this.viewport)) return;
     const blend = this.game.state === 'title' ? 1 : (this.titleBlend = Math.max(0, (this.titleBlend ?? 0) - dt / 2.4));
     if (blend <= 0) return;
     const k = blend * blend * (3 - 2 * blend);

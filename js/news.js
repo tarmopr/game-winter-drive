@@ -1,0 +1,92 @@
+const DEEDS = {
+  kirik: ['Kirikus vilkusid tuled. Õpetaja eitab kõike.', 'The church lights flickered. The pastor denies everything.'],
+  pastor: ['Kirikukellad helisesid öösel. Süüdlane sõidab ringi.', 'Church bells rang at night. The culprit is still driving.'],
+  hymn: ['Kirikus kõlas uus psalm: pasunale ja mootorile.', 'A new hymn was heard at church, for horn and engine.'],
+  deer: ['Metskitsed nägid autot. Autol oli piinlik.', 'Roe deer have seen a car. The car was embarrassed.'],
+  fox: ['Rebane ületas teed. Kanadel palutakse valvsad olla.', 'A fox has crossed the road. Hens are asked to stay alert.'],
+  hare: ['Jänes võitis auto. Auto nõuab kordusjooksu.', 'Hare beats car. The car demands a rematch.'],
+  leap: ['Metsas tehti salto. Hinne: üheksa ja pool.', 'A somersault was performed in the forest. Score: nine and a half.'],
+  moose: ['Põder seisis teel. Põder ei kommenteeri.', 'A moose stood on the road. The moose has no comment.'],
+  'lynx tracks': ['Lumelt leiti suured jäljed. Kass ütleb, et tema.', 'Large tracks found in the snow. The cat takes the credit.'],
+  lynx: ['Ilves lasi end näha. Ilves kahetseb.', 'A lynx let itself be seen. The lynx regrets it.'],
+  boot: ['Üle küla lendas saabas. Paariline jäi koju.', 'A boot has flown across the village. Its other half stayed home.'],
+  'returned boot': ['Saabas jõudis koju. Mõlemad jalad on soojas.', 'The boot is home. Both feet are warm.'],
+  snowman: ['Lumememmelt küsiti teed. Lumememm mõtleb veel.', 'The snowman was asked for directions. It is still thinking.'],
+  echo: ['Järv vastas signaalile. Järvel on viimane sõna.', 'The lake answered the horn. The lake has the last word.'],
+  tune: ['Küla lõpetas ühe loo. Loo algust otsitakse.', 'The village has finished a tune. Its beginning is being looked for.'],
+  virmalised: ['Taevas põlesid tuled. Elektriarvet pole tulnud.', 'There were lights in the sky. No electricity bill so far.'],
+  'langev täht': ['Kukkus täht. Tamme Jaan otsib seda lumest.', 'A star has fallen. Jaan at Tamme is looking for it in the snow.'],
+  sauna: ['Saunast jooksis keegi lumme. Hanged on kohkunud.', 'Somebody ran out of the sauna. The snowdrifts are shocked.'],
+  doughnut: ['Järvele ilmusid suured ringid. Süüdistatakse ufosid.', 'Large rings have appeared on the lake. UFOs are blamed.'],
+  'ice road': ['Jääteel peeti kinni nii vahest kui kiirusest.', 'On the ice road, both the gap and the speed were kept.'],
+  pike: ['Haug tõstis pea jääst ja küsis vaikust. Prille kandis ta ise.', 'A pike looked out of the ice and asked for quiet. The glasses were its own.'],
+  errands: ['Neli imelikku pakki jõudsid kohale. Keegi ei küsi midagi.', 'Four odd parcels have arrived. Nobody is asking anything.'],
+  egg: ['Muna sõitis läbi küla ja jäi terveks. Kana on uhke.', 'An egg crossed the village in one piece. The hen is proud.'],
+  kratt: ['Ristteel nähti kratti. Kellelgi on reha puudu.', 'A kratt was seen at the crossroads. Somebody is missing a rake.'],
+  'lost count': ['Kratt läks numbritega sassi ja alustab uuesti.', 'The kratt has lost count and is starting again.'],
+  counting: ['Kratt sai püsiva töö: loeb lumehelbeid.', 'The kratt has found steady work, counting snowflakes.'],
+  midnight: ['Kesköö jõudis kohale õigel ajal.', 'Midnight has arrived on time.'],
+  gossip: ['Loomad rääkisid öösel. Meie sõnu nad ei korda.', 'The animals talked last night. They refuse to repeat it to us.'],
+  nod: ['Bussipeatuses noogutati. Küla arutab seda nädalaid.', 'A nod was seen at the bus stop. It will be discussed for weeks.'],
+  hello: ['Bussipeatuses öeldi tere. Olukord on kontrolli all.', 'Somebody said hello at the bus stop. The situation is under control.'],
+  slipper: ['Sussi ilmus piparkook. Päkapikud ei vasta kõnedele.', 'Gingerbread was found in a slipper. The elves are not taking calls.'],
+  elf: ['Päkapiku töö tehti ära vaikselt ja pimedas.', "The elf's work was done, quietly and in the dark."],
+  eksitaja: ['Metsatee oli eile pikem kui tavaliselt.', 'The forest road was longer than usual yesterday.'],
+  santa: ['Jõuluvana sõitis küüdiga. Põhjapõdrad on streigis.', 'Santa got a lift. The reindeer are on strike.'],
+  'santa in the sauna': ['Jõuluvana käis saunas. Habe kuivab nädala.', 'Santa has been to the sauna. The beard needs a week to dry.'],
+  'shop van': ['Poe-Vello oli jälle ees. Tee oli jälle taga.', "Vello's shop van was in the way again. So was the road."],
+  'last kohuke': ['Viimane kohuke on müüdud. Küla leinab.', 'The last kohuke has been sold. The village is in mourning.'],
+  mardid: ['Mardid käisid ära. Vilja saab hea aasta.', 'The mummers have been. It will be a good year for grain.'],
+  kadrid: ['Kadrid käisid ära. Lammastele tuleb hea aasta.', 'The kadrid have been. It will be a good year for sheep.'],
+  näärisokk: ['Näärisokk puksis autot. Seis on üks null.', 'The New Year goat butted a car. The score is one nil.'],
+  'weather report': ['Ilmateade jõudis lõpuni. Kuulajaid oli üks.', 'The weather report has reached its end. It had one listener.'],
+  'flag day': ['Lipud heisati. Isegi lumi oli sinimustvalge.', 'The flags are up. Even the snow was blue, black and white.'],
+  'longest ride': ['Kivi Linda lina kasvab tänavu pikk.', "Linda's flax will grow tall this year."],
+};
+const TALLIES = [
+  { count: 'honks', from: 12, line: ['Autosignaali kuuldi kaheteistkümnes majas. Keegi ei maganud niikuinii.', 'The horn was heard in twelve houses. Nobody was asleep anyway.'] },
+  { count: 'bumps', from: 4, line: ['Üks punane auto otsib teed. Tee on teises kohas.', 'A car is looking for the road. The road is elsewhere.'] },
+  { count: 'rescues', from: 1, line: ['Auto käis kraavis. Kraavis oli rahulik.', 'A car visited the ditch. The ditch was peaceful.'] },
+  { count: 'deliveries', from: 1, line: ['Külas lõhnab piparkookide järele. Ametlikku põhjust pole.', 'The village smells of gingerbread. No official reason is given.'] },
+  { count: 'dogDrives', from: 1, line: ['Autot juhtis koer. Tunnistajate sõnul paremini kui omanik.', 'A dog was driving. Better than the owner, say witnesses.'] },
+];
+const QUIET_NIGHTS = [
+  ['Külas ei juhtunud midagi. Arutelu jätkub homme.', 'Nothing happened in the village. The discussion continues tomorrow.'],
+  ['Kuuse Leida keetis kohvi. Keegi ei tulnud.', 'Leida at Kuuse made coffee. Nobody came.'],
+  ['Saare Helgi kass vaatas aknast välja. Vaatab siiani.', "Helgi's cat looked out of the window. It still does."],
+];
+
+// What the village has noticed tonight, newest first. The radio reads it out and the newspaper prints it.
+export class News {
+  constructor({ surprises }) {
+    this.surprises = surprises;
+    this.reset();
+  }
+
+  reset() {
+    this.counts = { honks: 0, bumps: 0, rescues: 0, deliveries: 0, dogDrives: 0 };
+    this.readOut = new Set();
+    this.quietNights = 0;
+  }
+
+  count(what) {
+    this.counts[what]++;
+  }
+
+  get lines() {
+    const deeds = [...this.surprises.found].reverse().map((find) => DEEDS[find]).filter(Boolean);
+    const tallies = TALLIES.filter(({ count, from }) => this.counts[count] >= from).map(({ line }) => line);
+    return [...deeds, ...tallies];
+  }
+
+  get headline() {
+    return this.lines[0] ?? QUIET_NIGHTS[0];
+  }
+
+  // Each piece of news is read out once; after that nothing ever happens here.
+  bulletin(length) {
+    const fresh = this.lines.filter((line) => !this.readOut.has(line)).slice(0, length);
+    for (const line of fresh) this.readOut.add(line);
+    return fresh.length ? fresh : [QUIET_NIGHTS[this.quietNights++ % QUIET_NIGHTS.length]];
+  }
+}

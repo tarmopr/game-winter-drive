@@ -132,7 +132,35 @@ function dogBody() {
 }
 
 const DOG_SEAT = -0.31;
+const DRIVER_SEAT = 0.32;
+const SITS_TALLER = 0.045;
+const PAPER = [0.52, 0.50, 0.44];
+const INK = [0.07, 0.07, 0.075];
 const DOG_HIP = v3(0, 0.80, -0.09);
+
+function pawsOnWheel() {
+  const figure = new Figure();
+  for (const s of [-1, 1]) {
+    const paw = v3(DOG_SEAT + s * 0.100, 1.052, 0.246);
+    figure.sculpt(v3(DOG_SEAT + s * 0.08, 1.02, 0.12), taperedCapsule(v3(DOG_SEAT + s * 0.055, 0.965, -0.02), paw, 0.034, 0.021), (p) => mix3(TAN_FUR, WHITE_FUR, step01(0.13, 0.17, p.z)), { across: 20, down: 26 });
+    figure.sculpt(paw, ellipsoid(paw.x, paw.y + 0.006, paw.z + 0.006, 0.026, 0.022, 0.030), WHITE_FUR, { across: 20, down: 14 });
+  }
+  return figure;
+}
+
+// Printed on both sides, so that people outside can read the back page.
+function newspaper() {
+  const figure = new Figure();
+  const print = (p) => {
+    const row = ((p.y + 1) * 62) % 1;
+    const isColumn = Math.abs(Math.abs(p.x) % 0.062 - 0.031) < 0.024;
+    const isHeading = p.y > 0.085 && p.y < 0.108 && Math.abs(p.x) < 0.13;
+    const isPicture = p.y > 0.005 && p.y < 0.062 && p.x > 0.02 && p.x < 0.125;
+    return isHeading || isPicture || (p.y < 0.07 && row < 0.42 && isColumn) ? INK : PAPER;
+  };
+  for (const s of [-1, 1]) figure.add(new THREE.BoxGeometry(0.155, 0.25, 0.002, 60, 120, 1).translate(s * 0.0775, 0, 0).rotateY(s * 0.24), print);
+  return figure;
+}
 
 export class Occupants {
   constructor(material, root) {
@@ -143,33 +171,52 @@ export class Occupants {
       parent.add(pivot);
       return pivot;
     };
-    const driver = part(driverBody(), v3(0.32, 0, 0), root);
-    this.driverHead = part(driverHead(), v3(0, 1.120, -0.045), driver);
+    this.driver = part(driverBody(), v3(DRIVER_SEAT, 0, 0), root);
+    this.driverHead = part(driverHead(), v3(0, 1.120, -0.045), this.driver);
+    this.newspaper = part(newspaper(), v3(0, 0.985, 0.300), this.driver);
+    this.newspaper.rotation.x = -0.30;
 
+    this.dogSide = new THREE.Group();
+    root.add(this.dogSide);
+    this.paws = part(pawsOnWheel(), v3(0, 0, 0), this.dogSide);
     this.dog = new THREE.Group();
     this.dog.position.copy(DOG_HIP).setX(DOG_SEAT);
-    root.add(this.dog);
+    this.dogSide.add(this.dog);
     const torso = part(dogBody(), DOG_HIP.clone().negate(), this.dog);
     this.dogHead = part(dogHead(), v3(0, 1.118, -0.022), torso);
     this.dogEars = [1, -1].map((s) => ({ side: s, pivot: part(dogEar(s), v3(s * EAR_ROOT.x, EAR_ROOT.y, EAR_ROOT.z), this.dogHead) }));
     this.dogJaw = part(dogJaw(), v3(0, -0.030, 0.052), this.dogHead);
+    this.changeSeats(false);
+  }
+
+  changeSeats(dogDrives) {
+    this.dogDrives = dogDrives;
+    this.driver.position.x = dogDrives ? -DRIVER_SEAT : DRIVER_SEAT;
+    this.dogSide.scale.x = dogDrives ? -1 : 1;
+    this.paws.visible = this.newspaper.visible = dogDrives;
   }
 
   pose({ steer, bodyRoll }, dog) {
-    const { clock, out, sleep } = dog;
-    this.driverHead.rotation.set(0.02, steer * 0.55 - dog.driverGlance * 0.95 + dog.driverShake * 0.22 * Math.sin(clock * 11), bodyRoll * 1.6);
+    const { clock, out, sleep, isDriving = false } = dog;
+    if (isDriving !== this.dogDrives) this.changeSeats(isDriving);
+    const shakes = dog.driverShake * 0.22 * Math.sin(clock * 11);
+    if (isDriving) this.driverHead.rotation.set(0.30 - dog.driverGlance * 0.28, 0.10 * Math.sin(clock * 0.9) + dog.driverGlance * 0.95 + shakes, bodyRoll * 1.6);
+    else this.driverHead.rotation.set(0.02, steer * 0.55 - dog.driverGlance * 0.95 + shakes, bodyRoll * 1.6);
 
+    const mirrored = isDriving ? -1 : 1;
+    const lean = dog.lean * mirrored;
+    const roll = bodyRoll * mirrored;
     const bounce = dog.bounce * Math.abs(Math.sin(clock * 9)) * 0.022;
     const breath = Math.sin(clock * (dog.jaw > 0.1 ? 13 : 2.2)) * 0.003;
-    this.dog.position.set(DOG_SEAT - out * 0.25 + dog.toDriver * 0.16 + dog.lean, DOG_HIP.y + out * 0.05 + bounce + breath - sleep * 0.035, DOG_HIP.z + out * 0.20 + dog.toDriver * 0.10 + dog.surge);
-    this.dog.rotation.set(dog.surge * 2.2 + dog.toDriver * 0.25 + sleep * 0.12, out * -0.25, -dog.lean * 3.2 + out * 0.78 - dog.toDriver * 0.42 + bodyRoll);
+    this.dog.position.set(DOG_SEAT - out * 0.25 + dog.toDriver * 0.16 + lean, DOG_HIP.y + (isDriving ? SITS_TALLER : 0) + out * 0.05 + bounce + breath - sleep * 0.035, DOG_HIP.z + out * 0.20 + dog.toDriver * 0.10 + dog.surge);
+    this.dog.rotation.set(dog.surge * 2.2 + dog.toDriver * 0.25 + sleep * 0.12, out * -0.25, -lean * 3.2 + out * 0.78 - dog.toDriver * 0.42 + roll);
 
     const nod = dog.snap * 0.32;
-    this.dogHead.rotation.set(dog.pitch - nod, dog.yaw, dog.roll - out * 0.70 + dog.toDriver * 0.2 - dog.lean * 2);
+    this.dogHead.rotation.set(dog.pitch - nod, dog.yaw, dog.roll - out * 0.70 + dog.toDriver * 0.2 - lean * 2);
     this.dogJaw.rotation.x = dog.jaw + dog.snap * 0.5;
     const flutter = dog.flap * (0.75 + 0.22 * Math.sin(clock * 19) + 0.12 * Math.sin(clock * 31));
     for (const { side, pivot } of this.dogEars) {
-      pivot.rotation.set(flutter * 1.5, 0, side * (dog.ears * 0.5 + flutter * 0.45 + 0.10 * Math.abs(dog.lean) * 10 + bounce * 14));
+      pivot.rotation.set(flutter * 1.5, 0, side * (dog.ears * 0.5 + flutter * 0.45 + 0.10 * Math.abs(lean) * 10 + bounce * 14));
     }
   }
 }

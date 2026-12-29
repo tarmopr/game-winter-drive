@@ -58,6 +58,8 @@
 
 <div id="say" role="status"><p id="say-et" lang="et"></p><p id="say-en"></p></div>
 
+<div id="radio-caption" role="status"><b id="radio-et" lang="et"></b><span id="radio-en"></span></div>
+
 <div id="choice" role="group" aria-label="Your answer"></div>
 
 <div id="slip" role="status"><b id="slip-clue"></b><span id="slip-count"></span></div>
@@ -76,13 +78,15 @@
   <dl>
     <div><dt>Drive</dt><dd>W A S D or arrows</dd></div>
     <div><dt>Handbrake</dt><dd>Space</dd></div>
-    <div><dt>Look aside</dt><dd>Q, E</dd></div>
-    <div><dt>Look back</dt><dd>X</dd></div>
+    <div><dt>Look around</dt><dd>Q, E, X</dd></div>
     <div><dt>High beam</dt><dd>L</dd></div>
     <div><dt>Horn</dt><dd>H</dd></div>
     <div><dt>Headlights off</dt><dd>N</dd></div>
     <div><dt>Camera</dt><dd>C</dd></div>
     <div><dt>Back to road</dt><dd>R</dd></div>
+    <div><dt>Photo</dt><dd>F</dd></div>
+    <div><dt>Radio</dt><dd>T</dd></div>
+    <div><dt>Let Muri drive</dt><dd>G</dd></div>
     <div><dt>Pause</dt><dd>P</dd></div>
   </dl>
   <div class="options">
@@ -111,6 +115,11 @@
     <h2 id="halt-title">Paus</h2>
     <p>The village holds its breath.</p>
     <button id="resume" type="button">Keep driving</button>
+    <div id="halt-extras">
+      <button id="take-photo" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h3.2l1.5-2.4h6.6l1.5 2.4H20v10H4z"/><circle cx="12" cy="13.2" r="3.2"/></svg><span>Photo</span></button>
+      <button id="radio" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="9" width="17" height="10.5" rx="2"/><path d="M6.5 9 16 4.5"/><circle cx="8.6" cy="14.2" r="2.4"/><path d="M14 12.6h4M14 15.8h4"/></svg><span>Radio off</span></button>
+      <button id="muri-drives" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="16" rx="4.2" ry="3.4"/><circle cx="6" cy="11.5" r="1.7"/><circle cx="9.7" cy="7.8" r="1.8"/><circle cx="14.3" cy="7.8" r="1.8"/><circle cx="18" cy="11.5" r="1.7"/></svg><span>Let Muri drive</span></button>
+    </div>
     <div id="halt-options"></div>
     <span class="version"></span>
   </div>
@@ -119,6 +128,24 @@
     <ul id="todo-list"></ul>
     <div id="todo-extras"></div>
   </section>
+</div>
+
+<div id="photo" role="dialog" aria-label="Photo">
+  <canvas id="photo-view" tabindex="0" aria-label="Drag to look around, pinch or scroll to move closer, W A S D to walk"></canvas>
+  <div id="photo-tools">
+    <button id="photo-frame" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="1.5"/><rect x="6.5" y="7.5" width="11" height="7.5"/></svg><span id="photo-frame-name">Plain</span></button>
+    <button id="photo-shoot" type="button" aria-label="Take the photo"></button>
+    <label id="photo-zoom"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5M8 10.5h5M10.5 8v5"/></svg><span>Lens</span><input id="photo-lens" type="range" min="16" max="100" step="1"></label>
+    <button id="photo-done" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg><span>Done</span></button>
+  </div>
+  <div id="photo-print">
+    <img id="photo-result" alt="Your photo">
+    <div>
+      <button id="photo-share" type="button">Share</button>
+      <button id="photo-save" type="button">Save</button>
+      <button id="photo-again" type="button">Another one</button>
+    </div>
+  </div>
 </div>
 
 <div id="turn" role="dialog" aria-labelledby="turn-title">

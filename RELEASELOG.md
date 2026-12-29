@@ -2,6 +2,12 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.11.0 (2026-12-29)
+
+- Photo mode (F, or Photo in the pause menu): the village stands still while you walk around it with a camera. Prints come plain, wide, or as a postcard, a snapshot and the front page of the local paper, which has heard what you did.
+- The car has a radio (T): kannel, accordion, village news about you, and a weather report for patient people.
+- Let Muri drive (G): lean back while the hound takes the car round the village, filmed like a road movie. Touch the controls to get the wheel back. Muri does not do deliveries.
+
 ## 1.10.0 (2026-12-29)
 
 - The village keeps the calendar. Five times a year somebody comes round: mummers on St Martin's and St Catherine's days, a goat at New Year, the longest sledge ride at Shrovetide, and flags in every yard on 24 February.

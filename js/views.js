@@ -25,10 +25,10 @@ const overHole = (height, across, along) => above(height, ...besideIceHole(acros
 const glide = (from, to) => (share) => from.clone().lerp(to, share);
 const still = (point) => () => point;
 
-const fromCar = (pose, x, y, z) => new THREE.Vector3(x, y, z).applyQuaternion(pose.orientation).add(new THREE.Vector3(pose.x, pose.y, pose.z));
+export const fromCar = (pose, x, y, z) => new THREE.Vector3(x, y, z).applyQuaternion(pose.orientation).add(new THREE.Vector3(pose.x, pose.y, pose.z));
 
 // Rides along without the car's own bouncing, so the background stays calm.
-function alongside(pose, x, y, z) {
+export function alongside(pose, x, y, z) {
   const forward = new THREE.Vector3(0, 0, 1).applyQuaternion(pose.orientation).setY(0).normalize();
   const ground = [-6, -3, 0, 3, 6].reduce((sum, ahead) => sum + groundHeight(pose.x + forward.x * ahead, pose.z + forward.z * ahead), 0) / 5;
   return new THREE.Vector3(pose.x + forward.z * x + forward.x * z, ground + y, pose.z - forward.x * x + forward.z * z);

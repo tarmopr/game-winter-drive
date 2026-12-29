@@ -16,6 +16,9 @@ A small Three.js driving game: deliver gingerbread around a snowy Estonian villa
 | Camera | C |
 | Back to road | R |
 | Answer | 1, 2, 3 |
+| Photo | F |
+| Radio | T |
+| Let Muri drive | G |
 | Pause | P |
 | Sound | M |
 
@@ -41,6 +44,8 @@ An ice road crosses the lake in winter. Read the sign before you drive onto it.
 Some neighbours send you on with something odd for the next house. Brake gently, keep the horn quiet, and if the hen leaves, stop and wait for her.
 
 Things that glint in the snowbanks are worth stopping for. Three of them and a crossroads make a kratt.
+
+The pause menu also holds a camera, the car radio and a button that lets Muri drive. A photo can be saved or shared as a postcard, a snapshot or a newspaper page.
 
 The village follows the real calendar: different visitors come round on St Martin's and St Catherine's days, at New Year, at Shrovetide and on 24 February. **Calendar** on the start screen picks one of those days.
 

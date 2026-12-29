@@ -23,6 +23,7 @@ export class Passenger {
     this.onHonk = onHonk;
     this.clock = 0;
     this.act = null;
+    this.isDriving = false;
     this.stopped = 0;
     this.cruising = 0;
     this.barkAt = 0;
@@ -109,7 +110,8 @@ export class Passenger {
     this.playAct(dt);
     this.snap = Math.max(0, (this.snap ?? 0) - dt * 5);
 
-    const wish = this.act ? this.actingOut() : this.wishes(car, speed, spotted);
+    const wish = this.act ? this.actingOut() : this.isDriving ? this.mindsTheRoad(car, spotted) : this.wishes(car, speed, spotted);
+    if (this.isDriving) wish.out = wish.toDriver = 0;
     const { pose } = this;
     const follow = (key, target, rate) => { pose[key] = damp(pose[key], target ?? 0, rate, dt); };
     follow('window', wish.out ? 1 : 0, 5);
@@ -125,6 +127,7 @@ export class Passenger {
     pose.surge = this.surge.value;
     pose.snap = this.snap;
     pose.clock = this.clock;
+    pose.isDriving = this.isDriving;
     return pose;
   }
 
@@ -140,6 +143,15 @@ export class Passenger {
     if (name === 'talk') return { yaw: 1.15 + 0.08 * Math.sin(clock * 5), pitch: 0.05 * Math.sin(clock * 9), jaw: 0.22 + 0.24 * Math.sin(clock * 19), ears: 0.5, driverGlance: clock > 0.4 ? 1 : 0 };
     if (name === 'startle') return { yaw: 0.5 * Math.sin(clock * 9), pitch: -0.25, ears: 1 };
     return { out: name === 'sing' ? 1 : 0.8, yaw: -0.3, pitch: -0.95, jaw: 0.5, ears: -0.2, driverGlance: 0.6 };
+  }
+
+  mindsTheRoad(car, spotted) {
+    if (spotted) {
+      const { yaw, ...rest } = this.pointAt(car, spotted);
+      return { ...rest, yaw: -yaw };
+    }
+    const glancesAcross = Math.sin(this.clock * 0.7) > 0.86;
+    return { yaw: glancesAcross ? 1.0 : -car.steer * 0.9, pitch: glancesAcross ? 0.02 : -0.08 + 0.03 * Math.sin(this.clock * 1.3), jaw: 0.30, ears: 0.35, bounce: 0.12, driverGlance: glancesAcross ? 1 : 0 };
   }
 
   wishes(car, speed, spotted) {
