@@ -756,6 +756,7 @@ class Application {
 
 offerInstall();
 keepOfflineCopy();
+$('halt-options').before(document.querySelector('#title dl').cloneNode(true));
 for (const label of document.querySelectorAll('.version')) label.textContent = `Version ${VERSION}`;
 const application = new Application();
 globalThis.harmakyla = application;

@@ -2,6 +2,10 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.15.0 (2026-12-29)
+
+- The pause menu shows the keyboard keys, the same list as on the start screen.
+
 ## 1.14.0 (2026-12-29)
 
 - The first visit loads about three times faster, and later starts are quicker too.
