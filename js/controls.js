@@ -36,6 +36,7 @@ export class TouchControls {
     $('t-lights').addEventListener('click', onBeam);
     this.bindSlide();
     this.readTilt = this.readTilt.bind(this);
+    this.listenForTilt = this.listenForTilt.bind(this);
     this.offerChoice('steering', STEERINGS, (steering) => this.steerWith(steering));
     this.offerChoice('pedals', THUMBS, (thumb) => document.body.classList.toggle('left-handed', thumb === 'left'));
   }
@@ -92,7 +93,7 @@ export class TouchControls {
     menu.addEventListener('change', () => {
       remember(name, menu.value);
       apply(menu.value);
-      this.listenForTilt();
+      this.listenForTiltWhenAllowed();
     });
   }
 
@@ -102,8 +103,14 @@ export class TouchControls {
     for (const choice of STEERINGS) document.body.classList.toggle(`steers-with-${choice}`, choice === steering);
   }
 
-  // iPhones share their tilt only after a tap, so this has to run inside one.
+  // An iPhone asks its owner about motion only inside a tap, and picking from a menu does not count as one.
+  listenForTiltWhenAllowed() {
+    if (globalThis.DeviceOrientationEvent?.requestPermission) addEventListener('click', this.listenForTilt);
+    else this.listenForTilt();
+  }
+
   async listenForTilt() {
+    removeEventListener('click', this.listenForTilt);
     if (this.steering !== 'tilt') return;
     const answer = await globalThis.DeviceOrientationEvent?.requestPermission?.().catch(() => 'denied');
     if (answer === 'denied') {

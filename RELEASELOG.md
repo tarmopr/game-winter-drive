@@ -2,6 +2,11 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.17.1 (2026-12-29)
+
+- Tilt steering on iPhone: the phone now asks for permission when you tap **Start driving** or **Keep driving**. Before, it could quietly go back to the buttons without asking.
+- On a phone held sideways with browser tabs open, the title, the pause menu and the map fit the screen.
+
 ## 1.17.0 (2026-12-29)
 
 - Muri's album: every surprise you meet leaves a photo in it. Open it from the pause menu.
