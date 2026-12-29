@@ -42,6 +42,8 @@ Some neighbours send you on with something odd for the next house. Brake gently,
 
 Things that glint in the snowbanks are worth stopping for. Three of them and a crossroads make a kratt.
 
+The village follows the real calendar: different visitors come round on St Martin's and St Catherine's days, at New Year, at Shrovetide and on 24 February. **Calendar** on the start screen picks one of those days.
+
 Leave the start screen alone for half a minute and it tours the village by itself.
 
 ## Unfinished rounds

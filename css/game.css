@@ -34,6 +34,8 @@ button:focus-visible, select:focus-visible { outline: 3px solid var(--lamp); out
 h1 { margin: 0; font-size: clamp(44px, 7vw, 76px); font-weight: 800; line-height: 1; letter-spacing: -.02em; text-shadow: 0 2px 30px rgb(4 10 20 / .7); }
 #title p { margin: 14px 0 24px; max-width: 34ch; font-size: 19px; line-height: 1.4; text-shadow: 0 1px 14px rgb(4 10 20 / .9); }
 #title .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+#title #holiday { margin: -14px 0 22px; font-size: 16px; color: var(--lamp); }
+#title #holiday:empty { display: none; }
 #title #install-how { margin: 14px 0 0; font-size: 16px; }
 #title .actions button, #end button, #halt button, #turn button { min-height: 52px; padding: 6px 26px 2px; border-radius: 8px; background: var(--snow); color: #10233a; font-weight: 700; font-size: 18px; transition: background .15s; }
 #title .actions button:hover, #end button:hover, #halt button:hover, #turn button:hover { background: var(--lamp); }

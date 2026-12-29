@@ -441,6 +441,21 @@ export class SoundScape {
     }
   }
 
+  regilaul(pitch = 1, delay = 0) {
+    const tune = [294, 294, 330, 349, 330, 294, 262, 294, 349, 349, 330, 294, 330, 262, 294, 294];
+    tune.forEach((note, i) => {
+      for (const singer of [0.994, 1, 1.009, 0.5]) this.voice([[0, note * pitch * singer, 0.3], [0.05, note * pitch * singer, 1], [0.20, note * pitch * singer, 0.7], [0.27, note * pitch * singer, 0.0001]], { filter: ['bandpass', 720 * pitch, 1.1], gain: 0.10, vibrato: 3, delay: delay + i * 0.27 + this.random() * 0.02 });
+    });
+  }
+
+  bleat(delay = 0) {
+    this.voice([[0, 300, 0.3], [0.08, 410, 1], [0.55, 385, 0.9], [0.75, 300, 0.0001]], { filter: ['bandpass', 1050, 1.3], gain: 0.5, vibrato: 38, delay });
+  }
+
+  clack() {
+    this.burst({ from: 1500, to: 850, q: 3.5, seconds: 0.045, gain: 0.35 });
+  }
+
   slosh() {
     this.burst({ from: 700, to: 300, q: 1.6, seconds: 0.28, attack: 0.05, gain: 0.35 });
     this.burst({ from: 1500, to: 900, q: 2.5, seconds: 0.12, gain: 0.16, delay: 0.14 });

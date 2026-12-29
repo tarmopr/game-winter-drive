@@ -38,6 +38,7 @@ import { Lynx, LYNX_SURPRISES } from './lynx.js';
 import { Choice } from './choice.js';
 import { Santa, SANTA_SURPRISES } from './santa.js';
 import { Eksitaja, EKSITAJA_SURPRISES } from './eksitaja.js';
+import { Calendar } from './calendar.js';
 import { ShopVan, SHOP_VAN_SURPRISES } from './shopVan.js';
 import { BusStop, BUS_STOP_SURPRISES } from './busStop.js';
 import { Slippers, SLIPPER_SURPRISES } from './slippers.js';
@@ -166,7 +167,7 @@ class Application {
         if (isLast) forget('round');
         else this.saveRound();
       },
-      countSurprises: () => (this.surprises.found.size ? `You also found ${this.surprises.found.size} of ${VILLAGE_SURPRISES} village surprises.` : 'The village still keeps a few surprises. Try stopping in a driveway.'),
+      countSurprises: () => (this.surprises.found.size ? `You also found ${this.surprises.found.size} of ${VILLAGE_SURPRISES + this.stories.calendar.surprises} village surprises.` : 'The village still keeps a few surprises. Try stopping in a driveway.'),
     });
     this.surprises = new Surprises(this.game, this.sound, this.puffs);
     this.sauna = new Sauna(scene, this);
@@ -192,6 +193,7 @@ class Application {
     };
     this.stories.eksitaja = new Eksitaja(scene, this);
     this.stories.shopVan = new ShopVan(scene, this);
+    this.stories.calendar = new Calendar(scene, this);
     this.horn.listeners.push(...Object.values(this.stories).filter((story) => story.hearHorn).map((story) => () => story.hearHorn()));
     this.tour = new Tour(this);
     this.toStart();
@@ -201,7 +203,7 @@ class Application {
     this.offerSavedRound();
     await progress(0.93, 'Almost there');
     this.advance(1 / 60);
-    this.compileHidden([...this.wildlife.herd.map((animal) => animal.root), this.horn.boots[0].mesh, this.sauna.guest.root, this.iceRoad.pike.root, this.errands.hen.root, this.kratt.model.root, this.stories.moose.animal.root, this.stories.lynx.animal.root, this.stories.slippers.parcel, this.stories.santa.person.root, this.stories.santa.sack, this.stories.eksitaja.sign.root, this.stories.eksitaja.wisp, this.stories.shopVan.model.root, this.stories.shopVan.customer.root]);
+    this.compileHidden([...this.wildlife.herd.map((animal) => animal.root), this.horn.boots[0].mesh, this.sauna.guest.root, this.iceRoad.pike.root, this.errands.hen.root, this.kratt.model.root, this.stories.moose.animal.root, this.stories.lynx.animal.root, this.stories.slippers.parcel, this.stories.santa.person.root, this.stories.santa.sack, this.stories.eksitaja.sign.root, this.stories.eksitaja.wisp, this.stories.shopVan.model.root, this.stories.shopVan.customer.root, ...this.stories.calendar.roots]);
     await progress(1, 'Ready');
   }
 

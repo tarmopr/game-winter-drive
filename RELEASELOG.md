@@ -2,6 +2,11 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.10.0 (2026-12-29)
+
+- The village keeps the calendar. Five times a year somebody comes round: mummers on St Martin's and St Catherine's days, a goat at New Year, the longest sledge ride at Shrovetide, and flags in every yard on 24 February.
+- Too impatient to wait for February? Pick the day under "Calendar" on the start screen.
+
 ## 1.9.0 (2026-12-29)
 
 - Santa is hitchhiking. He wants a poem before he gets in: you pick the rhymes, he judges them.

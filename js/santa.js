@@ -1,24 +1,18 @@
 import * as THREE from 'three';
-import { roads, obstacles, groundHeight, isClearOfHouses, lakeDistance, sauna } from './layout.js';
+import { groundHeight, sauna } from './layout.js';
 import { villageMaterial } from './lighting.js';
 import { smokeSources } from './buildings.js';
-import { busStop } from './props.js';
-import { distanceToObstacle } from './colliders.js';
 import { Villager, AT_EASE } from './villager.js';
 import { Figure, v3, ellipsoid, taperedCapsule, blend } from './sculpt.js';
 import { clamp, damp, valueNoise, wrapAngle } from './util.js';
+import { findRoadsides, roadsideAhead } from './roadsides.js';
 import { OPENINGS, CLOSINGS, RHYMES } from './poems.js';
 
 const APPEARS_AFTER = 2;
-const PLACED_BEYOND = 95;
-const STANDS_OFF_ROAD = 2.1;
-const LAMP_REACH = 7;
 const HEARS_WITHIN = 11;
 const LEFT_BEHIND = 17;
 const PASSES_WITHIN = 9;
 const WALKS = 1.7;
-const FAR_FROM_BUS_STOP = 34;
-const FAR_FROM_SHOP_VAN = 45;
 const DOOR = { side: 1.15, back: 0.35 };
 const SEAT = v3(0, -0.60, -0.64);
 const GETS_OFF_WITHIN = 30;
@@ -64,30 +58,9 @@ const VANISHED = ['Korstnast. Harjumuse asi.', 'Through the chimney. Force of ha
 
 export const SANTA_SURPRISES = ['santa', 'santa in the sauna'].length;
 
-const [mainRoad] = roads;
 const said = ([estonian, english]) => [`Jõuluvana: „${estonian}“`, `“${english}”`];
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 const fromSauna = ({ x, z }) => Math.hypot(x - sauna.x, z - sauna.z);
-
-// Places beside the main road, in the light of a street lamp, with room for a man and his sack.
-function findRoadsides(streetLamps) {
-  const { samples, halfWidth } = mainRoad;
-  const spots = [];
-  for (let i = 0; i < samples.length; i += 7) {
-    const { x, z } = samples[i];
-    const next = samples[(i + 2) % samples.length];
-    const length = Math.hypot(next.x - x, next.z - z);
-    for (const side of [-1, 1]) {
-      const out = { x: (-(next.z - z) / length) * side, z: ((next.x - x) / length) * side };
-      const spot = { x: x + out.x * (halfWidth + STANDS_OFF_ROAD), z: z + out.z * (halfWidth + STANDS_OFF_ROAD), out };
-      const isLit = streetLamps.some(({ position }) => Math.hypot(position.x - spot.x, position.z - spot.z) < LAMP_REACH);
-      const isAlone = Math.hypot(busStop.queue.x - spot.x, busStop.queue.z - spot.z) > FAR_FROM_BUS_STOP;
-      const isFree = isLit && isAlone && isClearOfHouses(spot.x, spot.z, 15) && lakeDistance(spot.x, spot.z) > 5 && obstacles.every((o) => distanceToObstacle(o, spot.x, spot.z) > 1.1);
-      if (isFree) spots.push(spot);
-    }
-  }
-  return spots;
-}
 
 function sackFigure() {
   const bag = blend(0.10, ellipsoid(0, 0.24, 0, 0.25, 0.25, 0.22), ellipsoid(0.07, 0.17, 0.04, 0.20, 0.18, 0.20), taperedCapsule(v3(0, 0.40, 0), v3(0.02, 0.54, -0.01), 0.10, 0.045));
@@ -197,13 +170,9 @@ export class Santa {
 
   away() {
     const { game } = this;
-    if (game.state !== 'driving' || game.delivered.size < APPEARS_AFTER || !game.target) return;
-    const { marker } = game.target;
-    const detour = ({ x, z }) => Math.hypot(x - this.car.x, z - this.car.z) + Math.hypot(x - marker.x, z - marker.z);
-    const { shopVan } = this.village.stories;
-    const candidates = this.roadsides.filter(({ x, z }) => Math.hypot(x - this.car.x, z - this.car.z) > PLACED_BEYOND && !shopVan.isWithin(FAR_FROM_SHOP_VAN, x, z));
-    if (!candidates.length) return;
-    this.standAt(candidates.reduce((best, spot) => (detour(spot) < detour(best) ? spot : best)));
+    if (game.state !== 'driving' || game.delivered.size < APPEARS_AFTER) return;
+    const spot = roadsideAhead(this.roadsides, this.village, this);
+    if (spot) this.standAt(spot);
   }
 
   standAt(spot) {

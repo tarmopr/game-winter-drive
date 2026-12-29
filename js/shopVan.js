@@ -5,6 +5,7 @@ import { distanceToObstacle } from './colliders.js';
 import { busStop } from './props.js';
 import { VanModel, VAN_BOX, HATCH_LAMP, KEEPER_AT } from './vanModel.js';
 import { Villager, AT_EASE } from './villager.js';
+import { isTakenByOthers } from './roadsides.js';
 import { clamp, damp, lerp, smoothstep, wrapAngle } from './util.js';
 
 const APPEARS_AFTER = 1;
@@ -24,7 +25,6 @@ const PULLS_AWAY = 1.9;
 const BRAKES = 6;
 const KEEPS_CLEAR = 4.2;
 const FAR_FROM_BUS_STOP = 34;
-const FAR_FROM_SANTA = 45;
 const HOOK_POINTS = [-2.2, -1.1, 0, 1.1, 2.2];
 const HATCH_COLOR = new THREE.Color(10, 6.4, 3.0);
 const HEADLAMP_COLOR = new THREE.Color(5.2, 4.4, 3.2);
@@ -193,8 +193,7 @@ export class ShopVan {
     const { target } = game;
     if (!target || target.distance < PLACED_BEYOND) return;
     const parking = this.parkings.find(({ house }) => house === target.marker.house);
-    const { santa, moose } = village.stories;
-    if (!parking || moose.isHere || santa.isWithin(FAR_FROM_SANTA, target.marker.x, target.marker.z)) return;
+    if (!parking || village.stories.moose.isHere || isTakenByOthers(village, this, target.marker.x, target.marker.z)) return;
     this.park(parking);
   }
 
