@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Interior } from './interior.js';
+import { WHEELS } from './carShape.js';
 import { drapeSheet } from './dustSheet.js';
 import { makeRandom, smoothstep } from './util.js';
 
@@ -15,11 +16,32 @@ const STOVE = { x: 3.45, z: -2.85 };
 const [WOOD, DARK_WOOD, OLD_WOOD] = [color(0x9a7650), color(0x4f3522), color(0x7d6a55)];
 const [STEEL, RUST, RUBBER, RED, BLUE, GREEN, CREAM] = [0x9aa0a6, 0x7a3e20, 0x16171a, 0x9a2418, 0x24508a, 0x3c6b46, 0xd9cdb0].map(color);
 const SHEET = 0x8b8474;
+const SHADE = { halfWidth: 1.25, halfLength: 2.55, above: 0.006, underBody: 0.74, underWheel: 0.45 };
 const BOARDS_IN_TEXTURE = 8;
 const TEXTURE_LENGTH = 1.5;
 const PULLED_UP_IN = 1.4;
 const CLEARS_ROOF = 0.45;
 const FONT = '"Overpass", Arial, sans-serif';
+
+// What a car keeps from the lamps, for screens that draw no shadows, and for the crevices on those that do.
+function shadeUnderCar() {
+  const [across, along] = [96, 192];
+  const texture = new THREE.CanvasTexture(painted(across, along, (ctx) => {
+    const picture = ctx.createImageData(across, along);
+    for (let i = 0; i < across * along; i++) {
+      const x = (((i % across) + 0.5) / across * 2 - 1) * SHADE.halfWidth;
+      const z = ((Math.floor(i / across) + 0.5) / along * 2 - 1) * SHADE.halfLength;
+      const body = smoothstep(0.46, -0.06, Math.hypot(Math.max(0, Math.abs(x) - 0.68), Math.max(0, Math.abs(z) - 1.80)));
+      const wheels = WHEELS.map((wheel) => smoothstep(1, 0, Math.hypot((x - wheel.x) / 0.26, (z + wheel.z) / 0.38)));
+      picture.data[i * 4 + 3] = 255 * Math.min(0.94, body * SHADE.underBody + Math.max(...wheels) * SHADE.underWheel);
+    }
+    ctx.putImageData(picture, 0, 0);
+  }));
+  const shade = new THREE.Mesh(new THREE.PlaneGeometry(SHADE.halfWidth * 2, SHADE.halfLength * 2), new THREE.MeshBasicMaterial({ map: texture, color: 0x000000, transparent: true, depthWrite: false }));
+  shade.rotation.x = -Math.PI / 2;
+  shade.position.y = SHADE.above;
+  return shade;
+}
 
 export const GARAGE_VIEWS = {
   car: { eye: [0, 1.62, 5.9], aim: [0, 0.48, 0], fov: 40, wide: { eye: [-1.35, 1.55, 6.1], aim: [-1.35, 0.72, 0], fov: 40 }, upright: { eye: [0, 1.95, 7.4], aim: [0, 0.30, 0], fov: 38 } },
@@ -168,7 +190,7 @@ export class GarageRoom extends Interior {
       plank.receiveShadow = true;
       this.turning.add(plank);
     }
-    this.stage.add(this.turning);
+    this.stage.add(this.turning, shadeUnderCar());
   }
 
   // Each plank shows one board of the texture, along its whole length.

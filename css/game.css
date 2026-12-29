@@ -460,6 +460,8 @@ h2 { margin: 0 0 10px; font-size: 32px; line-height: 1.1; }
   #todo li { line-height: 1.52; }
 }
 @media (orientation: portrait) and (max-height: 700px) {
+  #tonight:has(+ #holiday:not(:empty)) { display: none; }
+  #title #holiday { margin: 10px 0 18px; }
   #halt { gap: 8px; }
   #halt h2 { margin-bottom: 4px; font-size: 27px; }
   #halt .credit { margin-top: 8px; }

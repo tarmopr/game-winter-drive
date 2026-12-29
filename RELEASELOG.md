@@ -2,6 +2,12 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.25.1 (2026-12-29)
+
+- Urmo went back to the barber for a little less off the top.
+- The cars in the garage stand firmly on the turntable on Low graphics too. They seemed to hover.
+- On small phones the name of the game stays on the screen when all the buttons show at once.
+
 ## 1.25.0 (2026-12-29)
 
 - The village garage is open. Seven cars stand there, six of them under dust sheets, and each comes with a deed: finish an evening, take the pastor to the pub, get the bus running, play Turakas, sing at the church, or work through Muri's list. A hint lies on every sheet.

@@ -34,11 +34,11 @@ const CUTS = {
   bald: () => ({ cover: 0, thick: 0 }),
   cropped: (p) => {
     const aside = Math.abs(p.x);
-    const forehead = 0.082 - 0.050 * step01(0.030, 0.072, aside);
+    const forehead = 0.075 - 0.046 * step01(0.030, 0.072, aside);
     const line = mixed(-0.034, forehead, step01(-0.030, 0.040, p.z));
     const cover = step01(line - 0.004, line + 0.013, p.y + 0.004 * bristles(p, 150));
-    const fade = step01(0.004, 0.074, p.y);
-    return { cover: cover * (0.24 + 0.76 * fade), thick: cover * (0.0005 + 0.0085 * fade * fade), smooth: 0.75 };
+    const fade = step01(-0.004, 0.056, p.y);
+    return { cover: cover * (0.42 + 0.58 * fade), thick: cover * (0.0010 + 0.0085 * fade * fade), smooth: 0.75 };
   },
   thinning: (p) => {
     const cover = step01(0.020, -0.012, p.z) * step01(-0.055, -0.040, p.y) * step01(0.066, 0.050, p.y);
