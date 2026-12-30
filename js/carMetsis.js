@@ -67,7 +67,7 @@ export const METSIS = {
   name: 'Metsis',
   english: "The forest ranger's 4x4",
   key: { opens: ({ album }) => album.found.has('moose'), clue: ['Metsavaht otsib üht põtra. Sõida vaikselt ja vaata metsa poole.', 'The forest ranger is looking for a moose. Drive slowly and keep an eye on the woods.'] },
-  dynamics: new Dynamics({ drive: ALL_WHEEL_DRIVE, mass: 1120, balance: 0.54, wheelbase: 2.20, pull: 4300, power: 32000, topSpeed: 20, tyres: { front: 1.10, rear: 1.17 }, steering: 5.8, softness: 1.5, wades: 0.42, brakes: 0.95 }),
+  dynamics: new Dynamics({ drive: ALL_WHEEL_DRIVE, mass: 1120, balance: 0.54, wheelbase: 2.20, height: 0.66, pull: 4300, power: 32000, topSpeed: 20, tyres: { front: 1.04, rear: 1.17 }, steering: 5.8, softness: 1.3, wades: 0.42, brakes: 0.95 }),
   advice: ['Nelikvedu: läheb hangest läbi. Pidurdada tuleb ikka ise.', 'Four-wheel drive: it goes through drifts. Braking is still up to you.'],
   voice: { pitch: 0.84, brightness: 1.25, loudness: 1.15, horn: [311, 415] },
   about: ['Teab kõiki seenekohti ja ei ütle kellelegi.', 'It knows every mushroom spot, and tells nobody.'],

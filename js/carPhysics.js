@@ -20,6 +20,11 @@ const TRACTION = 0.94;
 const HILL_HOLDS = 0.187;
 const HILL_PULLS = 0.55;
 const ROLLING_DRAG = 0.05;
+// The hardest push along and across that still moves the body and its weight, in m/s².
+const MOST_ALONG = 5.3;
+const MOST_ACROSS = 4.8;
+// Two wheels sharing a load hold better than one carrying most of it.
+const LOST_BY_LEANING = 0.45;
 const HULL = [{ z: 1.12, r: 0.76 }, { z: 0, r: 0.78 }, { z: -1.10, r: 0.76 }];
 
 class ObstacleGrid {
@@ -137,7 +142,7 @@ export class CarPhysics {
 
   step(input, dt) {
     this.previous = this.snapshot();
-    const { mass, weight, inertia, toFrontAxle, toRearAxle, wheelbase, frontLoad, rearLoad, tyres, brakes, steering, pull, power, topSpeed, drive: { toFront } } = this.dynamics;
+    const { mass, weight, inertia, toFrontAxle, toRearAxle, wheelbase, tyres, brakes, steering, pull, power, topSpeed, drive: { toFront } } = this.dynamics;
     const sin = Math.sin(this.yaw);
     const cos = Math.cos(this.yaw);
     let forward = this.vx * sin + this.vz * cos;
@@ -168,8 +173,9 @@ export class CarPhysics {
     this.handbrakePull = clamp(this.cablePull + unloadedInnerWheel, -1, 1);
     this.handbrake = input.handbrake;
 
-    const maxFront = frontLoad * grip * tyres.front;
-    const maxRear = rearLoad * grip * tyres.rear;
+    const { frontLoad, rearLoad, evenness } = this.loads();
+    const maxFront = frontLoad * grip * tyres.front * evenness;
+    const maxRear = rearLoad * grip * tyres.rear * evenness;
     const [frontDrive, rearDrive] = [drive * toFront, drive * (1 - toFront)];
     const spinning = (force, most) => clamp((Math.abs(force) - most * 0.92) / most, 0, 1);
     this.frontSpin = spinning(frontDrive, maxFront);
@@ -240,7 +246,8 @@ export class CarPhysics {
     this.stuckTime = input.throttle > 0.5 && Math.abs(forward) < 0.3 ? this.stuckTime + dt : 0;
 
     this.settle(1 - Math.exp(-22 * dt));
-    this.sway(acceleration, sideAcceleration, dt);
+    // A slope pulls at the body itself, so the tyres push harder than the car speeds up.
+    this.sway(acceleration + uphill / mass, sideAcceleration, dt);
     const turned = (spin) => ((forward + Math.sign(drive) * spin * 5) / WHEEL_RADIUS) * dt;
     const free = turned(0);
     this.spin = this.spin.map((angle, i) => {
@@ -334,14 +341,21 @@ export class CarPhysics {
     });
   }
 
+  // Weight reaches the tyres through the springs: as fast as the body leans, and as far.
+  loads() {
+    const { weight, frontLoad, rearLoad, pitches, rolls, shiftsAlong, shiftsAcross } = this.dynamics;
+    const along = clamp(-this.bodyPitch / pitches, -MOST_ALONG, MOST_ALONG);
+    const across = clamp(this.bodyRoll / rolls, -MOST_ACROSS, MOST_ACROSS);
+    const toRear = weight * along * shiftsAlong;
+    return { frontLoad: frontLoad - toRear, rearLoad: rearLoad + toRear, evenness: 1 - LOST_BY_LEANING * (across * shiftsAcross) ** 2 };
+  }
+
   sway(acceleration, sideAcceleration, dt) {
-    const { softness } = this.dynamics;
-    const stiffness = 95 / softness;
-    const damping = 11 / softness;
-    const pitchTarget = softness * clamp(-acceleration * 0.0085, -0.045, 0.045);
-    const rollTarget = softness * clamp(sideAcceleration * 0.0125, -0.06, 0.06);
-    this.pitchRate += ((pitchTarget - this.bodyPitch) * stiffness - this.pitchRate * damping) * dt;
-    this.rollRate += ((rollTarget - this.bodyRoll) * stiffness - this.rollRate * damping) * dt;
+    const { pitches, rolls, springs, dampers } = this.dynamics;
+    const pitchTarget = pitches * clamp(-acceleration, -MOST_ALONG, MOST_ALONG);
+    const rollTarget = rolls * clamp(sideAcceleration, -MOST_ACROSS, MOST_ACROSS);
+    this.pitchRate += ((pitchTarget - this.bodyPitch) * springs - this.pitchRate * dampers) * dt;
+    this.rollRate += ((rollTarget - this.bodyRoll) * springs - this.rollRate * dampers) * dt;
     this.bodyPitch += this.pitchRate * dt;
     this.bodyRoll += this.rollRate * dt;
     const jolt = this.offroad * Math.sin(this.x * 5.1) * Math.sin(this.z * 4.7) * Math.min(1, Math.abs(this.speed) / 5) * 0.03;

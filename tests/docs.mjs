@@ -25,8 +25,8 @@ report('cars', cars.length ? cars.filter((id) => !accomplishments.includes(`| \`
 const makers = await import(path.join(GAME, 'js/carDynamics.js'));
 const dynamics = carFiles.flatMap((file) => [...read(`js/${file}`).matchAll(/^  dynamics: (new Dynamics\(.+\)),$/gm)].map(([, source]) => new Function(...Object.keys(makers), `return ${source}`)(...Object.values(makers))));
 const DRIVES = new Map([[makers.REAR_DRIVE, 'Rear'], [makers.FRONT_DRIVE, 'Front'], [makers.ALL_WHEEL_DRIVE, 'All four']]);
-const figures = dynamics.flatMap(({ drive, mass, frontLoad, weight, wheelbase, pull, horses, topSpeed, tyres, steering, softness, wades, brakes, inertia }, i) => [
-  [`**${carNames[i]}**`, DRIVES.get(drive), mass, `${Math.round((100 * frontLoad) / weight)} %`, wheelbase.toFixed(2), pull, horses, Math.round(topSpeed * 3.6)],
+const figures = dynamics.flatMap(({ drive, mass, frontLoad, weight, wheelbase, height, pull, horses, topSpeed, tyres, steering, softness, wades, brakes, inertia }, i) => [
+  [`**${carNames[i]}**`, DRIVES.get(drive), mass, `${Math.round((100 * frontLoad) / weight)} %`, wheelbase.toFixed(2), height.toFixed(2), pull, horses, Math.round(topSpeed * 3.6)],
   [`**${carNames[i]}**`, `${tyres.front.toFixed(2)} / ${tyres.rear.toFixed(2)}`, ...[steering, softness, wades, brakes].map((share) => share.toFixed(2)), Math.round(inertia)],
 ]).map((row) => `| ${row.join(' | ')} |`);
 const carBook = read('docs/CARS.md');

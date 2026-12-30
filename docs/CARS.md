@@ -31,6 +31,7 @@ Who owns which car and how it is earned is also in [VILLAGE.md](VILLAGE.md#cars-
   - *Rear-wheel drive*: gas in a bend uses up the rear grip, and the tail comes round.
   - *Front-wheel drive*: gas uses up the front grip, and the nose runs wide. Ease off, and it turns.
   - *Four-wheel drive*: the work is shared, so neither end lets go early. It does not brake any better.
+- **Weight moves.** Braking presses the front wheels down and lifts the rear ones, gas does the opposite, and a bend leans on the outer wheels. The taller and shorter the car, the more. So the front grips best while you brake, which is the moment to turn, and the tail is lightest then. Weight travels through the springs: it arrives as the body leans, not before. What you see is what you feel.
 - **The engine** pushes with `pull` when slow and with `power` ÷ speed when fast, and fades out near `topSpeed`. If the driven wheels cannot hold it, they spin.
 - **The handbrake** locks the rear wheels. This is how a front-wheel drive car is made to slide.
 - **The surface** decides how much of this is noticed:
@@ -61,18 +62,21 @@ All of them are arguments of `Dynamics` in `js/carDynamics.js`.
 | Gearing and drag | `topSpeed` (m/s) | Runs out of breath later. The engine fades from 86 % of it, so the car never quite gets there. |
 | Tyres | `tyres` (front, rear) | Holds better at that end. More at the rear is stable, equal is playful. |
 | Steering rack | `steering` | Answers the wheel faster |
-| Height, springs and dampers | `softness` | Leans, dives and rocks more. **Only to look at**: it changes nothing about the grip. |
+| Height of the centre of gravity | `height` (m) | Moves more weight and leans more. Turns in harder on the brakes. With rear-wheel drive it starts better, with front-wheel drive worse. About 0.45 for a low coupé, 0.50 to 0.55 for a saloon, 0.65 to 0.70 for a van or an off-roader. |
+| Springs and dampers | `softness` | Leans, dives and rocks more, and its weight arrives later |
 | Ground clearance and tread | `wades` | Is held *more* by deep snow. Low is good. |
 | Brakes | `brakes` | Stops in less distance |
 
-A tall car also gets a `stance`: `lift` raises the body and `wheels` makes the wheels larger. That is only what you see. How it drives comes from `wades`, `steering`, `brakes` and `mass`.
+A tall car also gets a `stance`: `lift` raises the body and `wheels` makes the wheels larger. That is only what you see. How it drives comes from `height`, `wades`, `steering`, `brakes` and `mass`.
 
 ## What is simplified
 
 Know these before you promise a behaviour:
 
-- **There is no height of the centre of gravity.** A tall van leans more because of its `softness`, and that is only to look at. It feels tall because its `steering` is slow and its `brakes` are weak. Its height takes no grip from any wheel, and no car can roll over.
-- **Weight does not move between the axles.** Braking dips the nose for the eye, but the front tyres do not gain grip from it.
+- **Leaning costs little.** Two wheels that share a load hold better than one that carries most of it, but on snow this takes only one to three per cent of the grip, from both axles alike. Height is felt when you brake and when you give gas, hardly in a steady bend.
+- **No car can roll over.** Snow cannot push hard enough for that: even the tallest one would need half as much grip again.
+- **Brakes do not follow the weight.** A tall car stops in the distance its `brakes` say.
+- **The heights are estimates** from the class of the car (saloons, vans, off-roaders), because nobody seems to have published them for these old types.
 - **There is no left and right,** except for the handbrake, whose cable bites on one side first. Otherwise each axle is one wheel, and there is no differential.
 - **On the rink, spinning wheels swing the car harder** than they would in life. Otherwise a doughnut would take ten seconds.
 - **All cars have the same drawn axles and the same outline for collisions.** `wheelbase` is a figure for handling, not for the drawing.
@@ -84,44 +88,44 @@ Removing one of these is a change of the physics of all eight cars: measure befo
 
 The check `docs` compares these two tables with the code.
 
-| Car | Drive | Mass, kg | Weight in front | Wheelbase, m | Pull, N | Power, hp | Engine fades out at, km/h |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| **Punane** | Rear | 820 | 49 % | 2.29 | 2700 | 60 | 76 |
-| **Mossu** | Rear | 940 | 51 % | 2.45 | 2650 | 56 | 70 |
-| **Sapakas** | Rear | 690 | 38 % | 2.08 | 2250 | 41 | 65 |
-| **Taatsun** | Rear | 860 | 53 % | 2.30 | 3500 | 84 | 83 |
-| **Sirje** | Rear | 960 | 50 % | 2.55 | 3150 | 80 | 81 |
-| **Simmanibuss** | Front | 1240 | 56 % | 2.60 | 3500 | 62 | 67 |
-| **Metsis** | All four | 1120 | 54 % | 2.20 | 4300 | 71 | 72 |
-| **KÄRT** | Front | 980 | 62 % | 2.42 | 3400 | 91 | 86 |
+| Car | Drive | Mass, kg | Weight in front | Wheelbase, m | Height, m | Pull, N | Power, hp | Engine fades out at, km/h |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **Punane** | Rear | 820 | 49 % | 2.29 | 0.50 | 2700 | 60 | 76 |
+| **Mossu** | Rear | 940 | 51 % | 2.45 | 0.55 | 2650 | 56 | 70 |
+| **Sapakas** | Rear | 690 | 38 % | 2.08 | 0.50 | 2250 | 41 | 65 |
+| **Taatsun** | Rear | 860 | 53 % | 2.30 | 0.47 | 3500 | 84 | 83 |
+| **Sirje** | Rear | 960 | 50 % | 2.55 | 0.52 | 3150 | 80 | 81 |
+| **Simmanibuss** | Front | 1240 | 56 % | 2.60 | 0.68 | 3500 | 62 | 67 |
+| **Metsis** | All four | 1120 | 54 % | 2.20 | 0.66 | 4300 | 71 | 72 |
+| **KÄRT** | Front | 980 | 62 % | 2.42 | 0.45 | 3400 | 91 | 86 |
 
 | Car | Tyres, front / rear | Steering | Softness | Deep snow | Brakes | Unwillingness to turn, kg·m² |
 | --- | --- | --- | --- | --- | --- | --- |
-| **Punane** | 1.06 / 1.18 | 6.50 | 1.00 | 1.00 | 1.00 | 1049 |
-| **Mossu** | 1.06 / 1.18 | 5.20 | 1.50 | 1.00 | 0.88 | 1377 |
-| **Sapakas** | 1.08 / 1.10 | 8.50 | 1.20 | 0.90 | 0.95 | 910 |
-| **Taatsun** | 1.12 / 1.12 | 8.00 | 0.70 | 1.15 | 1.00 | 1110 |
-| **Sirje** | 1.10 / 1.24 | 6.80 | 0.80 | 1.00 | 1.08 | 1523 |
-| **Simmanibuss** | 1.06 / 1.18 | 4.80 | 1.80 | 1.00 | 0.80 | 2045 |
-| **Metsis** | 1.10 / 1.17 | 5.80 | 1.50 | 0.42 | 0.95 | 1323 |
-| **KÄRT** | 1.16 / 1.20 | 8.00 | 0.60 | 1.15 | 1.15 | 1400 |
+| **Punane** | 1.01 / 1.08 | 6.50 | 1.00 | 1.00 | 1.00 | 1049 |
+| **Mossu** | 1.02 / 1.06 | 5.20 | 1.50 | 1.00 | 0.88 | 1377 |
+| **Sapakas** | 1.06 / 1.00 | 8.50 | 1.20 | 0.90 | 0.95 | 910 |
+| **Taatsun** | 1.08 / 1.08 | 8.00 | 0.70 | 1.15 | 1.00 | 1110 |
+| **Sirje** | 1.10 / 1.18 | 6.80 | 0.80 | 1.00 | 1.08 | 1523 |
+| **Simmanibuss** | 1.06 / 1.18 | 4.80 | 1.40 | 1.00 | 0.80 | 2045 |
+| **Metsis** | 1.04 / 1.17 | 5.80 | 1.30 | 0.42 | 0.95 | 1323 |
+| **KÄRT** | 1.22 / 1.24 | 8.00 | 0.60 | 1.15 | 1.15 | 1400 |
 
 The last column is worked out from mass, wheelbase and `swing`.
 
 ## What comes out of them
 
-Measured with the real physics by the check `car-dynamics`, on a ploughed road unless it says otherwise. Bends begin at 32 km/h with full lock. The slide is the largest within four seconds, and the speed in deep snow is the one after twelve. Run `npm test car-dynamics` in `tests/`, and copy the lines that begin with `measured` in `tests/out/car-dynamics.txt`.
+Measured with the real physics by the check `car-dynamics`, on a ploughed road unless it says otherwise. Bends begin at 32 km/h with full lock. The slide is the largest within four seconds, light braking begins at 65 km/h, and the speed in deep snow is the one after twelve. Run `npm test car-dynamics` in `tests/`, and copy the lines that begin with `measured` in `tests/out/car-dynamics.txt`.
 
-| Car | 0–36 km/h | 0–54 km/h | Fastest | Stops from 43 km/h | Turns in 1.6 s, coasting → full gas | Slides at most, full gas in a bend | Full gas in deep snow | Turns on ice in 10 s |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Punane | 3.9 s | 6.6 s | 69 km/h | 15.1 m | 42° → 59° | 82° | 11 km/h | 1.8 |
-| Mossu | 4.0 s | 7.6 s | 64 km/h | 16.9 m | 41° → 49° | 60° | 11 km/h | 1.8 |
-| Sapakas | 3.4 s | 7.1 s | 60 km/h | 15.8 m | 39° → 40° | 7° | 14 km/h | 1.9 |
-| Taatsun | 4.4 s | 7.2 s | 76 km/h | 15.1 m | 45° → 64° | 81° | 9 km/h | 1.8 |
-| Sirje | 3.7 s | 6.0 s | 74 km/h | 14.1 m | 42° → 55° | 78° | 11 km/h | 1.8 |
-| Simmanibuss | 4.0 s | 8.7 s | 61 km/h | 18.5 m | 40° → 33° | 2° | 11 km/h | 1.9 |
-| Metsis | 3.0 s | 6.2 s | 66 km/h | 15.8 m | 44° → 42° | 3° | 33 km/h | 2.3 |
-| KÄRT | 3.1 s | 5.1 s | 79 km/h | 13.3 m | 46° → 33° | 2° | 12 km/h | 2.1 |
+| Car | 0–36 km/h | 0–54 km/h | Fastest | Stops from 43 km/h | Turns in 1.6 s, coasting → full gas | Slides at most, full gas in a bend | Tail steps out, light braking in a fast bend | Full gas in deep snow | Turns on ice in 10 s |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Punane | 3.8 s | 6.5 s | 69 km/h | 15.1 m | 42° → 51° | 64° | 8° | 10 km/h | 1.8 |
+| Mossu | 4.0 s | 7.6 s | 64 km/h | 16.9 m | 41° → 48° | 59° | 8° | 10 km/h | 1.8 |
+| Sapakas | 3.4 s | 7.1 s | 60 km/h | 15.8 m | 42° → 36° | 7° | 12° | 13 km/h | 1.9 |
+| Taatsun | 4.1 s | 6.7 s | 76 km/h | 15.1 m | 46° → 57° | 79° | 10° | 8 km/h | 1.8 |
+| Sirje | 3.5 s | 5.7 s | 74 km/h | 14.1 m | 44° → 50° | 57° | 7° | 11 km/h | 1.8 |
+| Simmanibuss | 4.4 s | 9.1 s | 61 km/h | 18.5 m | 42° → 29° | 1° | 6° | 11 km/h | 1.9 |
+| Metsis | 3.0 s | 6.2 s | 66 km/h | 15.8 m | 45° → 34° | 2° | 10° | 33 km/h | 2.3 |
+| KÄRT | 3.3 s | 5.3 s | 79 km/h | 13.3 m | 51° → 32° | 2° | 7° | 12 km/h | 2.1 |
 
 How to read it: with rear-wheel drive the second number of the turn is larger, with front-wheel drive it is smaller. Metsis is alone in deep snow. Sapakas hardly slides, because the engine presses on the driven wheels and there is little power to break them loose.
 
@@ -133,7 +137,7 @@ How to read it: with rear-wheel drive the second number of the turn is larger, w
 - **Whose:** yours, from the start. Always starts, except on Mondays.
 - **Drives:** the measure for all the others. Light, honest and willing. The tail comes along with the gas and is easy to catch.
 - **Advice:** *Rear-wheel drive: give it gas, and the tail comes along.*
-- **Keep:** its figures do not change, because players know this car by heart. The check `handling` compares how it pulls, stops and turns with version 1.26.0.
+- **Keep:** the way it drives does not change, because players know this car by heart. The check `handling` compares how it pulls, stops and turns with version 1.26.0. When the physics changed in 1.27.0, its tyres were chosen anew so that it still drives like itself. In a long slide under full gas it is a little calmer than it was.
 
 ### Mossu, "The barn find"
 
@@ -147,7 +151,7 @@ How to read it: with rear-wheel drive the second number of the turn is larger, w
 
 - **Type:** a tiny car with an air-cooled engine behind the rear axle.
 - **Whose:** the pastor's. Earned by the lift to the pub.
-- **Drives:** the lightest and shortest, with quick steering. Weight on the driven wheels gives it a good start and keeps it out of trouble in snow better than any other car with two driven wheels. The heavy tail (`swing`) makes it slow to start turning for so small a car. Gas alone does not swing it round; the handbrake does.
+- **Drives:** the lightest and shortest, with quick steering. Weight on the driven wheels gives it a good start and keeps it out of trouble in snow better than any other car with two driven wheels. The heavy tail (`swing`) makes it slow to start turning for so small a car. Gas alone does not swing it round. The handbrake does, and braking in a fast bend lets the tail step out more than in any other car.
 - **Advice:** *The engine is in the back: good grip, but a heavy tail.*
 - **Sounds:** high and bright, with a small horn.
 
@@ -155,7 +159,7 @@ How to read it: with rear-wheel drive the second number of the turn is larger, w
 
 - **Type:** a long-bonnet, short-tail coupé from Japan, early seventies.
 - **Whose:** Arvo's, from his youth. Earned with the bus.
-- **Drives:** strong and light with the same tyres at both ends, so the rear lets go first and fast. Quick steering, stiff springs. The wheels spin so much that it is the slowest of all to 36 km/h, and two thirds of the gas is as fast as all of it. After that it flies. Worst in deep snow.
+- **Drives:** strong, light and low, with the same tyres at both ends, so the rear lets go first and fast. Quick steering, stiff springs, hardly any lean. The wheels spin so much at the start that Punane is quicker to 36 km/h. After that it flies. Worst in deep snow.
 - **Advice:** *Plenty of power, little weight at the back. Ask the throttle, do not order it.*
 - **Sounds:** bright and loud.
 
@@ -171,7 +175,7 @@ How to read it: with rear-wheel drive the second number of the turn is larger, w
 
 - **Type:** a round-nosed van of the seventies, with front-wheel drive in this village.
 - **Whose:** the village band's. Earned with the choir.
-- **Drives:** the heaviest and softest. Slow to start, slowest to stop, leans like a ship. Gas pushes it straight on. Plan ahead.
+- **Drives:** the heaviest and the tallest. Slowest to start and slowest to stop, dives when it brakes and leans like a ship. Gas lifts weight off the wheels that pull, and pushes it straight on. Plan ahead.
 - **Advice:** *Front-wheel drive and a double bass: slow to get going, slower to stop.*
 - **Sounds:** low, with a horn of three notes.
 
@@ -179,7 +183,7 @@ How to read it: with rear-wheel drive the second number of the turn is larger, w
 
 - **Type:** a short, tall, square off-roader of the late seventies.
 - **Whose:** the forest ranger's. Earned with the moose.
-- **Drives:** goes through deep snow more than twice as fast as any other. Stands higher on larger wheels, leans, and spins fastest on the ice. Stops no better than the rest, which is the lesson of it.
+- **Drives:** goes through deep snow more than twice as fast as any other. Stands higher on larger wheels. Tall and short, so it lurches: it leans, dives, and tucks its nose in when you brake into a bend. Spins fastest on the ice. Stops no better than the rest, which is the lesson of it.
 - **Advice:** *Four-wheel drive: it goes through drifts. Braking is still up to you.*
 - **Sounds:** rough and loud.
 
@@ -187,7 +191,7 @@ How to read it: with rear-wheel drive the second number of the turn is larger, w
 
 - **Type:** a wedge-shaped coupé of the eighties, as somebody imagined the future.
 - **Whose:** its own. Earned with eight lines of Muri's list.
-- **Drives:** the quickest, the best brakes and the flattest in a bend, with most of the weight in front. Front-wheel drive: too much gas runs wide, easing off tucks it in. It is low (`wades`), but the weight on its driven wheels makes up for that in deep snow.
+- **Drives:** the lowest and the quickest, the best brakes and the flattest in a bend, with most of the weight in front. Front-wheel drive: too much gas runs wide, easing off tucks it in. It has little ground clearance (`wades`), but the weight on its driven wheels makes up for that in deep snow.
 - **Advice:** *Front-wheel drive: gas pushes the nose wide. Ease off in the bend, and it turns.*
 - **Sounds:** the lowest and quietest. It has nothing to prove. What it says is in `js/kartTalk.js`.
 

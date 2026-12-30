@@ -10,7 +10,7 @@ export const PUNANE = {
   id: 'punane',
   name: 'Punane',
   english: 'The red one',
-  dynamics: new Dynamics({ drive: REAR_DRIVE, mass: 820, balance: 0.4934, wheelbase: 2.29, pull: 2700, power: 27000, topSpeed: 21 }),
+  dynamics: new Dynamics({ drive: REAR_DRIVE, mass: 820, balance: 0.4934, wheelbase: 2.29, height: 0.50, pull: 2700, power: 27000, topSpeed: 21, tyres: { front: 1.01, rear: 1.08 } }),
   advice: ['Tagavedu: annad gaasi, saba tuleb kaasa.', 'Rear-wheel drive: give it gas, and the tail comes along.'],
   voice: { pitch: 1, brightness: 1, loudness: 1, horn: [392, 494] },
   about: ['Sinu oma. Käivitub alati, välja arvatud esmaspäeviti.', 'Your own. It always starts, except on Mondays.'],

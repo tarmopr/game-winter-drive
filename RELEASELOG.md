@@ -2,6 +2,14 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.27.0 (2026-12-30)
+
+- Every car has a height now, and its weight moves. Brake, and it leans on its front wheels: that is the moment to turn. Give it gas, and it sits down at the back.
+- The tall ones, **Simmanibuss** and **Metsis**, heel over and tuck their noses in when you brake into a bend. **KÄRT** and **Taatsun** stay flat.
+- **Sapakas** carries its engine behind, and now you notice it when you brake in a bend.
+- With front-wheel drive, weight leaves the wheels that pull. **Simmanibuss** and **KÄRT** take a little longer to get going.
+- **Punane** starts, stops and turns as before. In a long slide it is a little calmer.
+
 ## 1.26.0 (2026-12-29)
 
 - Every car drives in its own way now: weight, wheelbase, power, brakes and driven wheels all count. **Punane**, **Mossu**, **Taatsun** and **Sirje** push from the back and swing their tails. **Sapakas** carries its engine behind. **Simmanibuss** and **KÄRT** pull with the front wheels. The garage shows the figures.

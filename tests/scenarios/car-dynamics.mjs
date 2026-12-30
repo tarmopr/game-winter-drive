@@ -73,6 +73,10 @@ export default async (page, shot) => {
       p = turn(11, { handbrake: true }, 1.0);
       p.go({ steer: 0, throttle: 0.6 }, 2);
       o.hand = deg(p.turned) + '/' + deg(p.maxDrift);
+      p = make(car, road);
+      p.vz = 18;
+      p.go({ steer: 1, brake: 0.25 }, 2);
+      o.dab = deg(p.maxDrift);
       p = make(car, deep);
       p.go({ throttle: 1 }, 12);
       o.deep = +(p.speed * 3.6).toFixed(1);
@@ -107,6 +111,38 @@ export default async (page, shot) => {
     'the 4x4 wades',
     of.metsis.deep > 2 * Math.max(...rows.filter((r) => r.id !== 'metsis').map((r) => r.deep)),
     rows.map((r) => r.id + ' ' + r.deep).join(', '),
+  );
+  say(
+    'light braking in a fast bend stays calm',
+    rows.every((r) => r.dab < 16),
+    rows.map((r) => `${r.id} ${r.dab}`).join(', '),
+  );
+  const heights = await page.evaluate(async () => {
+    const { REAR_DRIVE, Dynamics } = await import('/js/carDynamics.js');
+    const { CarPhysics } = await import('/js/carPhysics.js');
+    const { LAKE } = await import('/js/layout.js');
+    return [0.4, 0.7].map((height) => {
+      const p = new CarPhysics(new Dynamics({ drive: REAR_DRIVE, mass: 820, balance: 0.5, wheelbase: 2.29, height, pull: 2700, power: 27000, topSpeed: 21 }));
+      p.surface = () => ({ grip: 0.52, drag: 0.05, edge: -1, deep: 0, steadiness: 1 });
+      p.collide = () => {};
+      p.placeAt(LAKE.x, LAKE.z, 0);
+      p.vz = 12;
+      let turned = 0;
+      let mostInFront = 0;
+      for (let i = 0; i < 144; i++) {
+        p.step({ steer: 1, throttle: 0, brake: 0.5, handbrake: false }, 1 / 120);
+        Object.assign(p, { x: LAKE.x, z: LAKE.z });
+        turned += p.yawRate * 0.4775;
+        mostInFront = Math.max(mostInFront, p.loads().frontLoad / p.dynamics.weight);
+      }
+      return { height, turned: +turned.toFixed(1), inFront: +mostInFront.toFixed(3), leans: +(p.bodyRoll * 57.3).toFixed(1) };
+    });
+  });
+  const [low, tall] = heights;
+  say(
+    'a taller car leans more, dives onto its front wheels and turns in harder',
+    tall.leans > low.leans * 1.4 && tall.inFront > low.inFront + 0.02 && low.inFront > 0.5 && tall.turned > low.turned + 2,
+    JSON.stringify(heights),
   );
   say(
     'every car gets out of deep snow',

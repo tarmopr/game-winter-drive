@@ -23,7 +23,7 @@ Read what the task needs before you change anything:
 3. **It is Estonian.** Folklore, food, manners and weather come first, with dry humour. See [docs/DESIGN.md](docs/DESIGN.md).
 4. **Every spoken line has two languages:** Estonian first, then English that is funny in its own right.
 5. **All content is original.** No brands, logos or quoted songs. The cars are nods to old ones, under village names.
-6. **Every car has its own character, and it comes from physics:** weight, power, wheelbase, driven axle, and where the engine sits. Height, too, has to be felt in how it drives. Figures, never a special case. See [docs/CARS.md](docs/CARS.md).
+6. **Every car has its own character, and it comes from physics:** weight, power, wheelbase, driven axle, where the engine sits, and how tall it is. Figures, never a special case. See [docs/CARS.md](docs/CARS.md).
 7. **People are treated kindly.** Sauna guests are comic and covered. Urmo is a warm, stylised figure. Photographs of real people never go into the repository.
 
 ## Decisions already made
@@ -113,5 +113,5 @@ When you upgrade Three.js, change the version in `index.html`, `sw.js` and `test
 - Never measured on an old, slow phone.
 - Sounds are synthesised and were judged mostly from their code. The owner said they are good; new ones need an ear.
 - How a car feels in the hands. The checks only compare figures.
-- The physics knows no height of the centre of gravity and moves no weight between the axles. A tall car leans more, which is only to look at, and otherwise feels tall through slow steering and weak brakes. See [docs/CARS.md](docs/CARS.md#what-is-simplified).
-- Sirje's advice says it keeps straight. With full gas in a bend it comes round like Punane, only later.
+- The heights of the cars are estimates, and ground clearance and wheel size are only to look at. See [docs/CARS.md](docs/CARS.md#what-is-simplified).
+- Sirje's advice says it keeps straight. With full gas in a bend it comes round too, only later and less than Punane.
