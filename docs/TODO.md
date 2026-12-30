@@ -12,11 +12,12 @@ Others learn to drive: stage one of the living village. Races need it.
 
 - [ ] **18** Traffic: a few cars drive on the village road, at random or to some house, and stop in the driveways (parked): people visiting other villagers.
 - [ ] **21** Traffic: the cars can be new ones, and cars from the garage that the player is not using at the moment. The people are the villagers, with the personality and humour they already have.
-- [ ] **19** Traffic: somebody rides an old bicycle.
+
+Decided: nobody pops up out of nowhere. Everybody who drives has a home, a car and errands, and the village knows at any time where they are, also when nobody sees them. Five drivers: Ants (three Sigulis, one after another), Sirje (in a Sirje), Heino (Mossu, on his way to the pub without lights), Helgi (Taatsun, slowly, to see everything) and the forest ranger (Metsis, looking for the moose). They stop beside whoever stands on the road and talk through the window. Whoever is out has left a note on the door. They stay in their cars for now; getting out is the next release. Modules: `roadNet.js` (the way from gate to gate), `limelight.js` (who gets the one spare lamp and shadow), `traveller.js`, `villageTraffic.js`.
 
 Steps: [ ] references and causes [ ] rough version [ ] look and improve [ ] frames, keyboard, phone [ ] critic and second pass [ ] documents and checks [ ] released
 
-Where it stands: not begun.
+Where it stands: the limelight is in the working tree, nothing else.
 
 <!-- The one release in work, moved here from Next:
 
@@ -32,6 +33,18 @@ Where it stands: what is finished, what is in the working tree but not committed
 ## Next
 
 In this order. The first one is the next release.
+
+### The bicycle
+
+- [ ] **19** Traffic: somebody rides an old bicycle.
+
+Idea for it: it is the postman, who has a cold and has only been talked about so far. He has a letter for Õie that has been on its way since 1987. It is from Uno, and it says „…“.
+
+### More that gives way
+
+Small, and the breakable things are there already. Began as an idea of the agent, and the owner said yes on 2026-12-30.
+
+- [ ] **35** More that gives way: stones from a stone wall, boards of the bus shelter, the woodpile by the sauna, a garden swing.
 
 ### Neighbours on a visit
 
@@ -78,7 +91,7 @@ None.
 
 Suggested by an agent or left over from earlier work. **Not to be built before the owner says yes.** Then an idea gets a number and moves into a release.
 
-- More that gives way: stones from a stone wall, boards of the bus shelter, the woodpile by the sauna, a garden swing.
+None.
 
 ## Done
 
