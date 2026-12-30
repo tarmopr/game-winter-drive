@@ -85,7 +85,11 @@ export class VillageMap {
     this.marks = new Map();
     $('close-map').addEventListener('click', () => this.close());
     this.sheet.addEventListener('focusin', ({ target }) => this.choose(target.closest('button')?.dataset.place));
-    this.sheet.addEventListener('click', ({ target }) => this.choose(target.closest('button')?.dataset.place));
+    this.sheet.addEventListener('click', ({ target }) => {
+      const id = target.closest('button')?.dataset.place;
+      if (id) this.pointTo(id);
+    });
+    $('point-arrow').addEventListener('click', () => this.pointTo(this.goalId === this.chosen ? null : this.chosen));
     $('map-key').append(...Object.entries(STATES).map(([state, meaning]) => {
       const entry = label('li', '', { className: state });
       entry.innerHTML = `${glyph('cottage')}<i>${BADGES[state]}</i><span>${meaning}</span>`;
@@ -95,6 +99,16 @@ export class VillageMap {
 
   get isOpen() {
     return document.body.classList.contains('mapping');
+  }
+
+  get goalId() {
+    return this.village.game.wayfinder.goal?.id ?? null;
+  }
+
+  // The arrow on the road goes on pointing there until the car arrives.
+  pointTo(id) {
+    this.village.game.wayfinder.setGoal(id);
+    this.choose(id ?? this.chosen);
   }
 
   has(find) {
@@ -118,8 +132,9 @@ export class VillageMap {
     document.body.classList.add('mapping');
     const { x, z } = this.village.physics;
     const nearest = this.places.reduce((a, b) => (Math.hypot(b.x - x, b.z - z) < Math.hypot(a.x - x, a.z - z) ? b : a));
-    this.marks.get(nearest.id).focus();
-    this.choose(nearest.id);
+    const first = this.goalId ?? nearest.id;
+    this.marks.get(first).focus();
+    this.choose(first);
   }
 
   close() {
@@ -168,7 +183,14 @@ export class VillageMap {
   choose(id) {
     const place = this.places.find((other) => other.id === id);
     if (!place) return;
-    for (const [other, mark] of this.marks) mark.classList.toggle('chosen', other === id);
+    this.chosen = id;
+    for (const [other, mark] of this.marks) {
+      mark.classList.toggle('chosen', other === id);
+      mark.classList.toggle('goal', other === this.goalId);
+    }
+    const isGoal = id === this.goalId;
+    $('point-arrow').setAttribute('aria-pressed', isGoal);
+    $('point-arrow').textContent = isGoal ? 'The arrow points here' : 'Point the arrow here';
     const [estonian, english] = place.name;
     $('map-name').replaceChildren(label('b', estonian, { lang: 'et' }), label('small', english));
     const found = place.finds.filter((find) => this.has(find)).map((find) => {

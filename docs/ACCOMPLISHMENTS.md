@@ -42,7 +42,7 @@ A **sample** is a point along a road, roughly one per metre: `(await import('./j
 
 A picture is taken when something turns up for the first time. The album outlives the round.
 
-The big map (**N**, or a click on the small one) marks every house, corner, bench and well: not seen yet, something still to find, or nothing left there. It counts the houses you have looked in on, a red flag marks where a delivery is waiting, and for what is still missing it repeats the clue from Muri's list.
+The big map (**N**, or a click on the small one) marks every house, corner, bench and well: not seen yet, something still to find, or nothing left there. It counts the houses you have looked in on, a red flag marks where a delivery is waiting, and for what is still missing it repeats the clue from Muri's list. Picking a place points the arrow of the sign there and rings it on the small map, until the car arrives or the button lets it go. Deliveries on the way still count.
 
 ### Neighbours (Naabrid, 20)
 

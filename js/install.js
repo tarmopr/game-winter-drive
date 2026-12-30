@@ -1,4 +1,4 @@
-const LOOKS_EVERY = 5 * 60 * 1000;
+const LOOKS_EVERY = 60 * 1000;
 
 const $ = (id) => document.getElementById(id);
 const updateButtons = document.querySelectorAll('.update');
@@ -35,8 +35,9 @@ export class OfflineCopy {
     if (!navigator.serviceWorker || isEmbedded) return;
     try {
       this.registration = await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });
-      this.lookAgainAt = performance.now() + LOOKS_EVERY;
+      this.lookAgainAt = Date.now() + LOOKS_EVERY;
       this.offerNewVersion();
+      document.addEventListener('visibilitychange', () => document.hidden || this.lookForNewVersion());
       this.registration.addEventListener('updatefound', () => this.registration.installing.addEventListener('statechange', () => this.offerNewVersion()));
       for (const button of updateButtons) button.addEventListener('click', () => this.switchOver());
     } catch (error) {
@@ -49,10 +50,10 @@ export class OfflineCopy {
     for (const button of updateButtons) button.hidden = false;
   }
 
-  // The browser itself only looks when the page is loaded, and an evening can be long.
+  // The browser itself only looks when the page is loaded, and an installed game may stay open for days.
   lookForNewVersion() {
-    if (!this.registration || performance.now() < this.lookAgainAt) return;
-    this.lookAgainAt = performance.now() + LOOKS_EVERY;
+    if (!this.registration || Date.now() < this.lookAgainAt) return;
+    this.lookAgainAt = Date.now() + LOOKS_EVERY;
     this.registration.update().catch((error) => console.info('No news about versions:', error.message));
   }
 

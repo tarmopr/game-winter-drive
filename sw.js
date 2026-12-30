@@ -44,7 +44,8 @@ async function answer(request) {
 }
 
 addEventListener('install', (event) => event.waitUntil(storeEverything()));
-addEventListener('activate', (event) => event.waitUntil(dropOldVersions()));
+// Without the claim, the very first visit would never hear of a newer version.
+addEventListener('activate', (event) => event.waitUntil(dropOldVersions().then(() => clients.claim())));
 addEventListener('message', ({ data }) => data === 'use-new-version' && skipWaiting());
 addEventListener('fetch', (event) => {
   const { hostname } = new URL(event.request.url);

@@ -1,22 +1,17 @@
 import * as THREE from 'three';
 import { driveHeight } from './layout.js';
 import { villageMaterial, shared } from './lighting.js';
-import { contact } from './carPhysics.js';
+import { DRAWBAR, Towing } from './towing.js';
 import { numberPlate, PLATE } from './carModel.js';
 import { textureOf } from './coachwork.js';
-import { clamp, damp, wrapAngle, valueNoise } from './util.js';
+import { clamp, damp, valueNoise } from './util.js';
 import { Figure, v3, mix3 } from './sculpt.js';
 import { LOADS } from './trailerLoads.js';
 import { fromCar } from './views.js';
 
 const BALL = { height: 0.42, behind: 0.13 };
-const DRAWBAR = 1.95;
 const BED = { floor: 0.53, halfWidth: 0.62, front: 0.90, back: -0.92, side: 0.32 };
 const WHEEL = { radius: 0.27, width: 0.145, x: 0.735 };
-const REACHES = 0.70;
-const PASSES_UNDER = ['fence', 'brush', 'soft'];
-// Any sharper, and the drawbar would touch the bumper.
-const SHARPEST = 1.2;
 const JUMPED = 3;
 const TRACK_SLOTS = [8, 9];
 const SPRING = { stiffness: 190, damping: 9 };
@@ -69,7 +64,7 @@ function cartWheel() {
   return new Figure().add(new THREE.LatheGeometry(outline.map(([out, x]) => new THREE.Vector2(out, x)), 34).rotateZ(-Math.PI / 2), (p) => (Math.hypot(p.y, p.z) > 0.182 ? RUBBER : RIM));
 }
 
-// Follows the car by its drawbar, cuts the corners a little, and folds up when somebody reverses without thinking.
+// How the thing on the hook looks. Where it goes is worked out in towing.js.
 export class Trailer {
   constructor(scene, village) {
     this.village = village;
@@ -107,18 +102,23 @@ export class Trailer {
 
   // worn: the names of everything the car wears, of which at most one is a load.
   load(worn) {
+    const { physics, car: { car: { shape } } } = this.village;
     const name = Object.keys(LOADS).find((load) => worn.has(load));
-    if (name === this.name) return;
+    const hookAt = shape.tail - BALL.behind;
+    if (name === this.name && hookAt === this.hookAt) return;
+    this.hookAt = hookAt;
     this.name = name;
     this.cargo = LOADS[name];
     this.bed.clear();
     this.root.visible = Boolean(name);
     if (name) this.bed.add((this.loads[name] ??= this.cargo.build(this.material)).root);
     else shared.uVanHalf.value.setScalar(0);
-    this.village.physics.towed = this.cargo?.mass ?? 0;
+    physics.hitch(name ? new Towing(physics, { mass: this.cargo.mass, hookAt }) : null);
     this.village.chase.tow(name ? { back: FARTHER_BACK, up: this.cargo.rises } : { back: 0, up: 0 });
     this.axle = null;
-    if (name) this.follow(0, this.village.pose);
+    if (!name) return;
+    this.village.pose = physics.snapshot();
+    this.follow(0, this.village.pose);
   }
 
   // Where something may be tied to the back.
@@ -127,34 +127,21 @@ export class Trailer {
   }
 
   follow(dt, pose) {
-    const { physics, car: { car: { shape } } } = this.village;
-    const ball = fromCar(pose, 0, BALL.height, shape.tail - BALL.behind);
-    const ahead = new THREE.Vector3(0, 0, 1).applyQuaternion(pose.orientation);
-    const carHeading = Math.atan2(ahead.x, ahead.z);
-    if (!this.axle || Math.hypot(ball.x - this.ball.x, ball.z - this.ball.z) > JUMPED) this.straighten(ball, carHeading);
-    const before = this.axle;
-    const swingTo = ({ x, z }) => {
-      const pulled = Math.atan2(ball.x - x, ball.z - z);
-      this.heading = carHeading + clamp(wrapAngle(pulled - carHeading), -SHARPEST, SHARPEST);
-      this.axle = { x: ball.x - Math.sin(this.heading) * DRAWBAR, z: ball.z - Math.cos(this.heading) * DRAWBAR };
-    };
-    swingTo(before);
-    const wall = physics.grid.near(this.axle.x, this.axle.z).filter(({ kind }) => !PASSES_UNDER.includes(kind)).map((o) => contact(o, this.axle.x, this.axle.z, REACHES)).find(Boolean);
-    if (wall) swingTo({ x: this.axle.x + wall.nx * wall.depth, z: this.axle.z + wall.nz * wall.depth });
-    this.ball = ball;
+    const ball = fromCar(pose, 0, BALL.height, this.hookAt);
+    this.heading = pose.towedYaw;
     const [sin, cos] = [Math.sin(this.heading), Math.cos(this.heading)];
-    const rolled = (this.axle.x - before.x) * sin + (this.axle.z - before.z) * cos;
+    const axle = { x: ball.x - sin * DRAWBAR, z: ball.z - cos * DRAWBAR };
+    const hasJumped = !this.axle || Math.hypot(ball.x - this.ball.x, ball.z - this.ball.z) > JUMPED;
+    const before = hasJumped ? axle : this.axle;
+    Object.assign(this, { ball, axle });
+    if (hasJumped) {
+      this.speed = 0;
+      this.height = null;
+    }
+    const rolled = (axle.x - before.x) * sin + (axle.z - before.z) * cos;
     this.travelled += rolled;
     this.speed = dt > 0 ? damp(this.speed, rolled / dt, 8, dt) : 0;
     this.stand(dt, sin, cos);
-  }
-
-  straighten(ball, heading) {
-    this.ball = ball;
-    this.heading = heading;
-    this.axle = { x: ball.x - Math.sin(heading) * DRAWBAR, z: ball.z - Math.cos(heading) * DRAWBAR };
-    this.speed = 0;
-    this.height = null;
   }
 
   stand(dt, sin, cos) {

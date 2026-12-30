@@ -4,6 +4,7 @@ const SIZE = 460;
 const VILLAGE = 500;
 const NOT_VISITED = '#8fa5bc';
 const VISITED = '#ffdf9e';
+const GOAL = '#7fd4ff';
 
 const at = (v) => ((v + VILLAGE / 2) / VILLAGE) * SIZE;
 
@@ -92,6 +93,24 @@ export class Chart {
     ctx.stroke();
   }
 
+  drawGoal({ at: { x, z } }, clock) {
+    const { ctx } = this;
+    const wave = (clock * 0.7) % 1;
+    ctx.lineWidth = 11;
+    ctx.strokeStyle = '#0b1522';
+    ctx.beginPath();
+    ctx.arc(at(x), at(z), 20, 0, 7);
+    ctx.stroke();
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = GOAL;
+    ctx.stroke();
+    ctx.globalAlpha = 1 - wave;
+    ctx.beginPath();
+    ctx.arc(at(x), at(z), 20 + wave * 26, 0, 7);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+
   drawCar({ x, z, yaw }) {
     const { ctx } = this;
     ctx.save();
@@ -111,13 +130,14 @@ export class Chart {
     ctx.restore();
   }
 
-  draw({ car, clock, gateMarkers, delivered, landmarks }, target) {
+  draw({ car, clock, gateMarkers, delivered, landmarks, wayfinder: { goal } }, target) {
     const { ctx } = this;
     ctx.clearRect(0, 0, SIZE, SIZE);
     ctx.drawImage(this.land, 0, 0);
     for (const house of houses) this.drawHouse(house);
     for (const marker of gateMarkers) this.drawGate(marker, delivered.has(marker.house.id), target?.marker === marker, clock);
     for (const { x, z, isShown } of landmarks) if (isShown) this.drawBus(at(x), at(z));
+    if (goal) this.drawGoal(goal, clock);
     this.drawCar(car);
   }
 }

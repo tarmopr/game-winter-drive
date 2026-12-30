@@ -85,11 +85,11 @@ Two base classes save work:
 | The round | `game` (deliveries, speech, chase camera), `evenings`, `roofLoad`, `carpool` (neighbours who ride along), `choir`, `saunaGoers`, `weather`, `tips`, `purse`, `news` |
 | Land | `layout` (houses, roads, lake, wells: the map), `terrain`, `textures`, `trees`, `treeDetail`, `vegetationAtlas`, `snowDebris` |
 | Buildings and things | `kit`, `buildings`, `props`, `coachwork`, `partMesh`, `colliders`, `breakables`, `strengths` (how much each thing takes), `shattering` (what goes to pieces), `toppling` (what falls over), `wires` (they hang, snap and lie on the snow), `looseThings`, `lostThings`, `restPlaces`, `keepsakes`, `iceHole` |
-| Map | `chart` (the drawing, shared by both), `villageMap` (the big one), `villagePlaces` |
+| Map | `chart` (the drawing, shared by both), `villageMap` (the big one), `villagePlaces`, `wayfinder` (the picked place the arrow points to) |
 | Light and picture | `lighting`, `bakedShadows`, `sky`, `nightSky`, `post`, `flare`, `particles`, `resolution` |
 | The car | `carPhysics`, `carDynamics`, `carModel`, `carShape`, `carBody`, `carFittings`, `carWheels`, `carMaterials`, `carVolume`, `windscreen` (snow on the glass), `wipers`, `stance` (where the wheels stand), `backSeat`, `cargo`; one car or two each in `carSiguli`, `carSedans`, `carEighties`, `carBandVan`, `carMetsis`, `carPaasik`; `cars` lists them |
 | Driver's seat | `driversSeat` (when it is shown), `cockpit`, `cockpits` (one entry for each car), `cockpitRoom`, `cockpitTrim`, `cockpitArms`, `rearView` (what every mirror shows, also the ones on the doors), `cockpitNewspaper`, `instruments`, `gearbox` |
-| What the car wears | `outfit` (what is earned and worn), `dressing` (the wardrobe), `carExtras`, `carOrnaments`, `carCoats`, `mittenPattern`, `trailer`, `trailerLoads` |
+| What the car wears | `outfit` (what is earned and worn), `dressing` (the wardrobe), `carExtras`, `carOrnaments`, `carCoats`, `mittenPattern`, `trailer` (how it looks), `towing` (where it goes, and what it gets caught on), `trailerLoads` |
 | Garage | `garage` (what is earned), `garageVisit`, `garageRoom`, `dustSheet`, `kartTalk` |
 | People | `sculpt` (soft shapes), `villager`, `wardrobe`, `portraits`, `occupants`, `guest`, `company`, `talk`, `choice`, `poems`, `stroll` (the walk from the car to a door), `way` |
 | Muri | `passenger`, `chauffeur`, `roadMovie`, `fur`, `hints`, `midnight` |

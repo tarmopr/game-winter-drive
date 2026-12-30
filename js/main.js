@@ -38,6 +38,7 @@ import { Wipers } from './wipers.js';
 import { Deeds } from './deeds.js';
 import { Stroll } from './stroll.js';
 import { VillageMap } from './villageMap.js';
+import { Wayfinder } from './wayfinder.js';
 import { visitedHouses } from './villagePlaces.js';
 import { Chauffeur } from './chauffeur.js';
 import { PhotoMode } from './photo.js';
@@ -297,6 +298,7 @@ class Application {
     this.stories.quietStops = new QuietStops(this);
     this.stories.cassettes = new Cassettes(scene, this);
     this.stories.breakables = this.breakables;
+    this.stories.wayfinder = this.game.wayfinder = new Wayfinder(this);
     this.stories.looseThings = new LooseThings(looseThings, this);
     this.stories.treats = this.treats;
     this.stories.nightShop = new NightShop(scene, this);
@@ -818,7 +820,10 @@ class Application {
       return;
     }
     const idle = this.game.state === 'title';
-    if (idle) this.tour.update(dt);
+    if (idle) {
+      this.tour.update(dt);
+      this.offlineCopy.lookForNewVersion();
+    }
     const input = idle ? this.tour.input : this.stroll.isGoing ? PARKED : this.chauffeur.overrule(this.readInput(), dt);
     const physics = this.physics;
     this.input = input;

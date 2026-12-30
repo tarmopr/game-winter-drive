@@ -53,6 +53,10 @@ class ObstacleGrid {
     this.keysOf.delete(o);
   }
 
+  has(o) {
+    return this.keysOf.has(o);
+  }
+
   near(x, z) {
     return this.cells.get(`${Math.floor(x / CELL)}:${Math.floor(z / CELL)}`) ?? [];
   }
@@ -105,10 +109,20 @@ export class CarPhysics {
     // Load that sticks out beyond the car, high enough to pass over fences and shrubs.
     this.overhang = [];
     this.overhangImpact = 0;
-    // What hangs on the hook, in kilograms.
-    this.towed = 0;
+    this.towing = null;
     this.random = makeRandom(41);
     this.placeAt(70, 205, 0);
+  }
+
+  // What hangs on the hook, in kilograms.
+  get towed() {
+    return this.towing?.mass ?? 0;
+  }
+
+  // towing: whatever follows the car from now on, or null.
+  hitch(towing) {
+    this.towing = towing;
+    this.previous = this.snapshot();
   }
 
   placeAt(x, z, yaw) {
@@ -116,6 +130,7 @@ export class CarPhysics {
     this.y = driveHeight(x, z);
     this.up.set(0, 1, 0);
     this.settle(1);
+    this.towing?.lineUp();
     this.previous = this.snapshot();
   }
 
@@ -127,6 +142,7 @@ export class CarPhysics {
     this.vx = vx * Math.cos(turn) + vz * Math.sin(turn);
     this.vz = vz * Math.cos(turn) - vx * Math.sin(turn);
     Object.assign(this, { x, z, yaw, y: driveHeight(x, z) + lift });
+    this.towing?.lineUp();
     this.previous = this.snapshot();
   }
 
@@ -138,7 +154,7 @@ export class CarPhysics {
   }
 
   snapshot() {
-    return { x: this.x, y: this.y, z: this.z, orientation: this.orientation.clone(), bodyPitch: this.bodyPitch, bodyRoll: this.bodyRoll, bodyHeave: this.bodyHeave, steer: this.steer, suspension: [...this.suspension], spin: [...this.spin] };
+    return { x: this.x, y: this.y, z: this.z, orientation: this.orientation.clone(), bodyPitch: this.bodyPitch, bodyRoll: this.bodyRoll, bodyHeave: this.bodyHeave, steer: this.steer, suspension: [...this.suspension], spin: [...this.spin], towedYaw: this.towing?.heading };
   }
 
   surface() {
@@ -249,6 +265,7 @@ export class CarPhysics {
     this.x = clamp(this.x + this.vx * dt, -WORLD_HALF + 12, WORLD_HALF - 12);
     this.z = clamp(this.z + this.vz * dt, -WORLD_HALF + 12, WORLD_HALF - 12);
     this.collide(dt);
+    this.towing?.follow(dt);
     this.speed = forward;
     this.lateral = side;
     this.wheelSpeed = forward + Math.sign(drive) * this.wheelSpin * 5;
@@ -276,39 +293,33 @@ export class CarPhysics {
     this.brush = null;
     const sin = Math.sin(this.yaw);
     const cos = Math.cos(this.yaw);
+    const own = mass + this.towed;
     for (const part of [...stance.hull, ...this.overhang]) {
       const sticksOut = this.overhang.includes(part);
-      const px = this.x + sin * part.z;
-      const pz = this.z + cos * part.z;
-      for (const o of this.grid.near(px, pz)) {
-        const hit = contact(o, px, pz, part.r);
+      const [rx, rz] = [sin * part.z, cos * part.z];
+      const [x, z] = [this.x + rx, this.z + rz];
+      for (const o of this.grid.near(x, z)) {
+        const hit = contact(o, x, z, part.r);
         if (!hit || (sticksOut && PASSES_UNDER_LOAD.includes(o.kind))) continue;
-        const rx = sin * part.z;
-        const rz = cos * part.z;
-        const contactVx = this.vx + this.yawRate * rz;
-        const contactVz = this.vz - this.yawRate * rx;
-        const closing = contactVx * hit.nx + contactVz * hit.nz;
-        const arm = rz * hit.nx - rx * hit.nz;
-        if (o.breaks && -closing > HITS_FROM && this.smash(o, { ...hit, arm, x: px, z: pz }, -closing)) continue;
-        if (o.kind === 'brush') {
-          this.brush = o;
-          continue;
-        }
-        if (o.load) {
-          this.shove(o.load, hit, arm, { vx: contactVx, vz: contactVz });
-          continue;
-        }
-        this.x += hit.nx * hit.depth;
-        this.z += hit.nz * hit.depth;
-        if (closing >= 0) continue;
-        const effective = 1 / (1 / mass + (arm * arm) / inertia);
-        const bounce = o.kind === 'fence' || o.kind === 'soft' ? 0.05 : 0.22;
-        const impulse = -(1 + bounce) * closing * effective;
-        this.vx += (impulse * hit.nx) / mass;
-        this.vz += (impulse * hit.nz) / mass;
-        this.yawRate += (impulse * arm) / inertia;
-        this.impact = Math.max(this.impact, -closing);
-        if (sticksOut) this.overhangImpact = Math.max(this.overhangImpact, -closing);
+        const { nx, nz } = hit;
+        const arm = rz * nx - rx * nz;
+        const bump = this.meet(o, hit, {
+          x, z,
+          vx: this.vx + this.yawRate * rz,
+          vz: this.vz - this.yawRate * rx,
+          lightness: 1 / own + (arm * arm) / inertia,
+          shift: (metres) => {
+            this.x += nx * metres;
+            this.z += nz * metres;
+          },
+          push: (impulse) => {
+            this.vx += (impulse * nx) / own;
+            this.vz += (impulse * nz) / own;
+            this.yawRate += (impulse * arm) / inertia;
+          },
+        });
+        if (o.kind === 'brush' && this.grid.has(o)) this.brush = o;
+        if (sticksOut) this.overhangImpact = Math.max(this.overhangImpact, bump);
       }
     }
     if (!this.brush) return;
@@ -317,11 +328,27 @@ export class CarPhysics {
     this.vz *= slowing;
   }
 
+  // body: the part of the car or of what it pulls that touches the thing, how lightly it moves along the normal, and how
+  // it is moved by metres or by an impulse. Returns how fast it ran into something that stayed.
+  meet(o, hit, body) {
+    const closing = body.vx * hit.nx + body.vz * hit.nz;
+    if (o.breaks && -closing > HITS_FROM && this.smash(o.breaks, body, -closing)) return 0;
+    if (o.kind === 'brush') return 0;
+    if (o.load) {
+      this.shove(o.load, hit, body, closing);
+      return 0;
+    }
+    body.shift(hit.depth);
+    if (closing >= 0) return 0;
+    const bounce = o.kind === 'fence' || o.kind === 'soft' ? 0.05 : 0.22;
+    body.push((-(1 + bounce) * closing) / body.lightness);
+    this.impact = Math.max(this.impact, -closing);
+    return -closing;
+  }
+
   // It gives way if the car brings more energy along than it takes, and keeps that much of it.
-  smash({ breaks: piece }, { nx, nz, arm, x, z }, closing) {
-    const { mass, inertia } = this.dynamics;
-    const effective = 1 / (1 / (mass + this.towed) + (arm * arm) / inertia);
-    const left = closing * closing - (2 * piece.strength) / effective;
+  smash(piece, { x, z, lightness, push }, closing) {
+    const left = closing * closing - 2 * piece.strength * lightness;
     const blow = { piece, x, z, vx: this.vx, vz: this.vz };
     if (left <= 0) {
       this.withstood.push(blow);
@@ -330,28 +357,21 @@ export class CarPhysics {
     for (const solid of piece.solids) this.grid.remove(solid);
     this.smashed.push(blow);
     const lost = closing - Math.sqrt(left);
-    const impulse = lost * effective;
-    this.vx += (impulse * nx) / (mass + this.towed);
-    this.vz += (impulse * nz) / (mass + this.towed);
-    this.yawRate += (impulse * arm) / inertia;
+    push(lost / lightness);
     this.impact = Math.max(this.impact, closing * JOLTS_FROM_BREAKING, lost);
     return true;
   }
 
   // A loose thing is pushed along, and takes as much of the car's swing as its weight asks for.
-  shove(load, { nx, nz, depth }, arm, { vx, vz }) {
-    const { mass, inertia } = this.dynamics;
-    const own = mass + this.towed;
+  shove(load, { nx, nz, depth }, { lightness, shift, push }, closingOnGround) {
+    const own = this.dynamics.mass + this.towed;
     const heavier = own / (own + load.mass);
     load.moveBy(-nx * depth * heavier, -nz * depth * heavier);
-    this.x += nx * depth * (1 - heavier);
-    this.z += nz * depth * (1 - heavier);
-    const closing = (vx - load.vx) * nx + (vz - load.vz) * nz;
+    shift(depth * (1 - heavier));
+    const closing = closingOnGround - load.vx * nx - load.vz * nz;
     if (closing >= 0) return;
-    const impulse = (-(1 + BOUNCES_OFF_LOOSE) * closing) / (1 / own + (arm * arm) / inertia + 1 / load.mass);
-    this.vx += (impulse * nx) / own;
-    this.vz += (impulse * nz) / own;
-    this.yawRate += (impulse * arm) / inertia;
+    const impulse = (-(1 + BOUNCES_OFF_LOOSE) * closing) / (lightness + 1 / load.mass);
+    push(impulse);
     load.push((-impulse * nx) / load.mass, (-impulse * nz) / load.mass);
     this.impact = Math.max(this.impact, (impulse / own) * 0.8, -closing * JOLTS_FROM_BREAKING * 0.6);
   }
@@ -419,5 +439,6 @@ export function blendStates(a, b, t) {
     orientation: a.orientation.clone().slerp(b.orientation, t),
     bodyPitch: lerp(a.bodyPitch, b.bodyPitch, t), bodyRoll: lerp(a.bodyRoll, b.bodyRoll, t), bodyHeave: lerp(a.bodyHeave, b.bodyHeave, t), steer: lerp(a.steer, b.steer, t),
     suspension: a.suspension.map((v, i) => lerp(v, b.suspension[i], t)), spin: a.spin.map((v, i) => lerp(v, b.spin[i], t)),
+    towedYaw: a.towedYaw + wrapAngle(b.towedYaw - a.towedYaw) * t,
   };
 }

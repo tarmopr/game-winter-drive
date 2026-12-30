@@ -16,6 +16,7 @@ const PENNED_SECONDS = 9;
 const COUNT_WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
 
 const $ = (id) => document.getElementById(id);
+const roughly = (metres) => `${Math.max(10, Math.round(metres / 10) * 10)} m`;
 
 export class Game {
   constructor(car, sound, { onDelivery, thanksFor, onRoundFinished, onEndCard, countSurprises, listProgress }) {
@@ -24,6 +25,7 @@ export class Game {
     this.cargo = null;
     this.misdirection = null;
     this.landmarks = [];
+    this.wayfinder = null;
     this.onEndCard = onEndCard;
     this.countSurprises = countSurprises;
     this.listProgress = listProgress;
@@ -86,7 +88,6 @@ export class Game {
     this.cargo = null;
     this.showEndAt = Infinity;
     $('end').classList.remove('on');
-    $('dest-arrow').style.display = '';
     document.body.classList.remove('finished');
   }
 
@@ -192,23 +193,12 @@ export class Game {
     const speed = Math.hypot(this.car.vx, this.car.vz);
     $('speed').textContent = Math.round(speed * 3.6);
     const target = this.state === 'driving' ? this.target : null;
-    if (target) {
-      const { house } = target.marker;
-      const near = target.distance < STOP_RADIUS;
-      this.hold = near && speed < 1.2 ? this.hold + dt : 0;
-      if (this.hold > 0.45) {
-        this.hold = 0;
-        this.deliver(house);
-      }
-      $('dest-name').textContent = house.name;
-      $('dest-info').textContent = near ? (speed < 1.2 ? this.evening.handing : 'Stop here') : `${Math.max(10, Math.round(target.distance / 10) * 10)} m${this.cargo ? `, ${this.cargo.note}` : ''}`;
-      const misled = this.misdirection;
-      if (misled) $('dest-info').textContent = misled.info;
-      const bearing = misled ? wrapAngle(misled.turn) : wrapAngle(Math.atan2(target.marker.x - this.car.x, target.marker.z - this.car.z) - this.car.yaw);
-      this.arrow = this.arrow === undefined ? bearing : this.arrow + wrapAngle(bearing - this.arrow) * (1 - Math.exp(-8 * dt));
-      $('dest-arrow').style.transform = `rotate(${-this.arrow}rad)`;
-      this.placeFlag(target, camera, viewport, near);
-    } else {
+    const isAtGate = target !== null && target.distance < STOP_RADIUS;
+    if (target) this.waitAt(target.marker.house, isAtGate && speed < 1.2, dt);
+    const { goal } = this.wayfinder;
+    if (goal && !isAtGate) this.signTo(this.signOfGoal(), dt, camera, viewport);
+    else if (target) this.signTo(this.signOfDelivery(target, isAtGate, speed), dt, camera, viewport);
+    else {
       $('flag').classList.remove('on');
       $('dest-name').textContent = 'Kõik käidud';
       $('dest-info').textContent = 'The road is yours';
@@ -220,6 +210,34 @@ export class Game {
       this.noticeStuck = this.clock + 14;
       this.say('Kinni jäid?', 'Stuck? Reverse out, or use “Back to road” (R).', 5);
     }
+  }
+
+  waitAt(house, isStill, dt) {
+    this.hold = isStill ? this.hold + dt : 0;
+    if (this.hold <= 0.45) return;
+    this.hold = 0;
+    this.deliver(house);
+  }
+
+  signOfDelivery({ marker: { house, x, z, y, flag }, distance }, isNear, speed) {
+    const info = isNear ? (speed < 1.2 ? this.evening.handing : 'Stop here') : `${roughly(distance)}${this.cargo ? `, ${this.cargo.note}` : ''}`;
+    return { name: house.name, info, x, z, distance, flag: { ...flag, y, says: isNear ? `${house.person || 'The pastor'} is waiting` : house.name } };
+  }
+
+  signOfGoal() {
+    const { goal: { name, x, z, at }, distance, hasArrived } = this.wayfinder;
+    return { name, info: hasArrived ? 'Kohal. Here it is' : roughly(distance), x, z, distance, flag: { ...at, y: groundHeight(at.x, at.z), says: name } };
+  }
+
+  signTo({ name, info, x, z, distance, flag }, dt, camera, viewport) {
+    const { car, misdirection: misled } = this;
+    $('dest-arrow').style.display = '';
+    $('dest-name').textContent = name;
+    $('dest-info').textContent = misled ? misled.info : info;
+    const bearing = wrapAngle(misled ? misled.turn : Math.atan2(x - car.x, z - car.z) - car.yaw);
+    this.arrow = this.arrow === undefined ? bearing : this.arrow + wrapAngle(bearing - this.arrow) * (1 - Math.exp(-8 * dt));
+    $('dest-arrow').style.transform = `rotate(${-this.arrow}rad)`;
+    this.placeFlag(flag, distance, camera, viewport);
   }
 
   get isWrappingUp() {
@@ -248,14 +266,14 @@ export class Game {
     return this.pen.trying > PENNED_SECONDS;
   }
 
-  placeFlag(target, camera, viewport, near) {
+  placeFlag({ x, y, z, says }, distance, camera, viewport) {
     const flag = $('flag');
-    this.point.set(target.marker.flag.x, target.marker.y + 3.1, target.marker.flag.z).project(camera);
-    const visible = this.point.z < 1 && Math.abs(this.point.x) < 1.05 && target.distance < 130 && !this.misdirection && !(this.clock < this.messageUntil && Math.min(viewport.x, viewport.y) < 600);
+    this.point.set(x, y + 3.1, z).project(camera);
+    const visible = this.point.z < 1 && Math.abs(this.point.x) < 1.05 && distance < 130 && !this.misdirection && !(this.clock < this.messageUntil && Math.min(viewport.x, viewport.y) < 600);
     flag.classList.toggle('on', visible);
     if (!visible) return;
     flag.style.transform = `translate(${((this.point.x * 0.5 + 0.5) * viewport.x).toFixed(1)}px, ${((-this.point.y * 0.5 + 0.5) * viewport.y).toFixed(1)}px) translate(-50%, -100%)`;
-    flag.textContent = near ? `${target.marker.house.person || 'The pastor'} is waiting` : target.marker.house.name;
+    flag.textContent = says;
   }
 }
 

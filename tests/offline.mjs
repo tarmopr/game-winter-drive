@@ -42,19 +42,25 @@ console.log(
   JSON.stringify((await cdp.send('Page.getInstallabilityErrors')).installabilityErrors),
 );
 console.log('install button hidden', await page.evaluate(() => document.getElementById('install').hidden));
-// new version while the old one is running
-await page.reload();
-await ready();
+// A new version comes out during the very first visit, and nothing is loaded again.
+await page.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 5000 }).catch(() => console.log('NOT CONTROLLED'));
 console.log(
   'controlled',
   await page.evaluate(() => !!navigator.serviceWorker.controller),
   'update hidden',
   await page.evaluate(() => document.getElementById('update').hidden),
 );
+await page.click('#start');
+await page.waitForTimeout(500);
 stamp('two');
-await page.reload();
-await ready();
-await page.waitForFunction(() => !document.getElementById('update').hidden, null, { timeout: 15000 }).catch(() => console.log('NO UPDATE OFFER'));
+await page.evaluate(() => {
+  harmakyla.goToTitle();
+  harmakyla.offlineCopy.lookAgainAt = 0;
+});
+await page
+  .waitForFunction(() => !document.getElementById('update').hidden && document.getElementById('update').getClientRects().length > 0, null, { timeout: 15000 })
+  .then(() => console.log('OFFERED on the title screen after a game, without loading again'))
+  .catch(() => console.log('NO UPDATE OFFER'));
 console.log('update offered; caches', await c());
 await Promise.all([page.waitForEvent('load'), page.click('#update')]);
 await ready();

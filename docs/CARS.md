@@ -101,7 +101,8 @@ Kalju's trailer can be hitched to any car. Its load is a figure like the others:
 | Barrel sauna | 520 | 24 km/h | 35 km/h | 26 km/h |
 
 - **It is felt in the pull and in the brakes,** and only there: the car has more to move and more to stop.
-- **It follows and never leads.** The trailer cuts the corners, hops over ridges and folds up to 70° when somebody reverses without thinking. It does not push the car round and bumps into nothing. Muri can still drive, Linda's sledge ties on behind it, and nobody has to learn to reverse with it.
+- **It follows and never leads.** The trailer cuts the corners, hops over ridges and folds up to 70° when somebody reverses without thinking. It does not push the car round in a bend. Muri can still drive, Linda's sledge ties on behind it, and nobody has to learn to reverse with it.
+- **It is as solid as the car** (`js/towing.js`). A blow from the side swings it round the hook; one along the drawbar stops the car. It breaks fences by the same energy as a bumper does. Where there is no room behind the car, it starts at an angle, and what it stands in anyway lets it out.
 - **It goes back in the shed** in the wardrobe, at any time.
 
 ## What gives way

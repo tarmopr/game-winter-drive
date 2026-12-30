@@ -6,21 +6,18 @@ What the owner has asked for, cut into releases, and how far each one is. The ru
 
 ## Now
 
-### The trailer, the map and the new version
+### Inside the car
 
-Bugs first, and the map belongs to finding the way with them.
+Small things in the cabins, and a passenger who has had enough.
 
-- [ ] **6** Bug: the trailer goes through objects, it is not solid like the car.
-- [ ] **7** Map: when a location is selected on the big map, highlight it on the small map, point the arrow towards it and show its name with the arrow.
-- [ ] **8** Map: on arrival the location is de-selected by itself: no arrow, no highlight.
-- [ ] **9** New version: the installed game does not seem to notice a new version on the title screen ("Get the new version"). I had to refresh the page or close and open the app. Check that it works on the title screen, also when I come back there from a started game without a restart or refresh.
+- [ ] **14** Passengers: after three loops on the ice (donuts) the passenger gets out, throws up, and does not want to come back to the car for 2 minutes.
+- [ ] **2** Muri always sits the same way, forelegs stiff.
+- [ ] **3** Dashboards of dark cars are dim.
+- [ ] **1** Mirrors show a painted road, not a real reflection.
 
-Steps: [x] references and causes [ ] rough version [ ] look and improve [ ] frames, keyboard, phone [ ] critic and second pass [ ] documents and checks [ ] released
+Steps: [ ] references and causes [ ] rough version [ ] look and improve [ ] frames, keyboard, phone [ ] critic and second pass [ ] documents and checks [ ] released
 
-Where it stands:
-- Trailer: it is only drawn behind the car (`js/trailer.js`), has one circle against walls, passes through fences and soft things, and never holds the car back. It has to become a part of `js/carPhysics.js`.
-- New version: `lookForNewVersion` (`js/install.js`) is called only when the game is paused, and at most every five minutes. Never on the title screen, never when the app comes back from the background.
-- Map: choosing a place on the big map only shows its clues. The sign with the arrow knows deliveries only.
+Where it stands: not begun.
 
 <!-- The one release in work, moved here from Next:
 
@@ -36,15 +33,6 @@ Where it stands: what is finished, what is in the working tree but not committed
 ## Next
 
 In this order. The first one is the next release.
-
-### Inside the car
-
-Small things in the cabins, and a passenger who has had enough.
-
-- [ ] **14** Passengers: after three loops on the ice (donuts) the passenger gets out, throws up, and does not want to come back to the car for 2 minutes.
-- [ ] **2** Muri always sits the same way, forelegs stiff.
-- [ ] **3** Dashboards of dark cars are dim.
-- [ ] **1** Mirrors show a painted road, not a real reflection.
 
 ### The pub
 
@@ -128,5 +116,12 @@ Suggested by an agent or left over from earlier work. **Not to be built before t
 ## Done
 
 Newest first, each with its version. Items keep their numbers.
+
+### The trailer, the map and the new version: 1.32.0 (2026-12-30)
+
+- [x] **6** Bug: the trailer goes through objects, it is not solid like the car.
+- [x] **7** Map: when a location is selected on the big map, highlight it on the small map, point the arrow towards it and show its name with the arrow.
+- [x] **8** Map: on arrival the location is de-selected by itself: no arrow, no highlight.
+- [x] **9** New version: the installed game does not seem to notice a new version on the title screen ("Get the new version"). I had to refresh the page or close and open the app. Check that it works on the title screen, also when I come back there from a started game without a restart or refresh.
 
 Everything up to 1.31.0 was built before this list began. See [RELEASELOG.md](../RELEASELOG.md).

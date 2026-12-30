@@ -2,6 +2,12 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.32.0 (2026-12-30)
+
+- **The trailer is solid.** It no longer drives through houses, trees and fences: it swings aside, gets caught, or takes the fence along. The pig has noticed.
+- **Pick a place on the big map** and the arrow points there, with its name and how far it is. The small map rings it. When you arrive, the arrow goes back to work. Deliveries on the way still count.
+- **A new version is noticed** on the start screen as well, also when you come back to it from a game or to an app that has been open since yesterday.
+
 ## 1.31.0 (2026-12-30)
 
 - **The driver's seat:** a fourth camera on **C**. Your mittens are on the wheel, Muri sits beside you, and the dials work. **Q** and **E**, or dragging the scene, look around. The simple view from inside is still there.

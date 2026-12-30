@@ -47,4 +47,53 @@ export default async (page, shot) => {
   await shot('open');
   await k.press('Escape');
   say('from the pause menu it returns there', !/mapping/.test(await body()) && /halted/.test(await body()) && (await ev(() => document.activeElement.id)) === 'open-map');
+
+  const sign = () => ev(() => ({ name: document.querySelector('#dest-name').textContent, info: document.querySelector('#dest-info').textContent, goal: harmakyla.game.wayfinder.goal?.id ?? null }));
+  say('a click on a place points the arrow there', (await sign()).goal === 'korts');
+  await ev(() => {
+    harmakyla.setHalted(false);
+    at(0, 0);
+    adv(0.3);
+  });
+  const guided = await sign();
+  say('the sign names it and tells how far', guided.name === (await ev(() => harmakyla.map.places.find(({ id }) => id === 'korts').name[0])) && /^\d+ m$/.test(guided.info), JSON.stringify(guided));
+  await ev(() => harmakyla.render());
+  await shot('guided');
+  const kept = await ev(() => harmakyla.roundSoFar().wayfinder.id);
+  say('it is remembered with the round', kept === 'korts', kept);
+  const delivery = await ev(() => {
+    const { gate } = harmakyla.game.target.marker.house;
+    harmakyla.physics.placeAt(gate.x, gate.z, 0);
+    adv(0.2);
+    const near = document.querySelector('#dest-info').textContent;
+    adv(1);
+    return { near, delivered: harmakyla.game.delivered.size, goal: harmakyla.game.wayfinder.goal?.id };
+  });
+  say('a delivery on the way still works', delivery.delivered === 1 && delivery.goal === 'korts', JSON.stringify(delivery));
+  const arrived = await ev(async () => {
+    const { houses } = await import('/js/layout.js');
+    const { gate } = houses.find(({ id }) => id === 'korts');
+    harmakyla.physics.placeAt(gate.x, gate.z, 0);
+    adv(0.3);
+    const info = document.querySelector('#dest-info').textContent;
+    adv(4);
+    return { info, goal: harmakyla.game.wayfinder.goal, sign: document.querySelector('#dest-name').textContent };
+  });
+  say('on arrival the arrow lets it go', /^Kohal/.test(arrived.info) && arrived.goal === null, JSON.stringify(arrived));
+  await page.click('#chart-button');
+  await page.click('#point-arrow');
+  const pressed = await ev(() => [document.querySelector('#point-arrow').getAttribute('aria-pressed'), harmakyla.game.wayfinder.goal?.id, document.querySelectorAll('#map-sheet .goal').length]);
+  await page.click('#point-arrow');
+  say('the button points it and lets it go', pressed[0] === 'true' && pressed[1] && pressed[2] === 1 && (await sign()).goal === null, pressed.join());
+  await page.click('[data-place="lake"]');
+  await shot('goal');
+  await k.press('Escape');
+  const lake = await ev(async () => {
+    const { iceRoad } = await import('/js/layout.js');
+    const { x, z } = iceRoad.samples[4];
+    harmakyla.physics.placeAt(x, z, 0);
+    adv(4);
+    return harmakyla.game.wayfinder.goal;
+  });
+  say('the lake is reached at its shore', lake === null);
 };
