@@ -143,6 +143,11 @@ export default async (page, shot) => {
     return isBurning && !sparkler.isInHand && harmakyla.surprises.found.has('sparkler');
   });
 
+  await check('every car of the garage opens somewhere', async () => {
+    const { CARS } = await import('/js/cars.js');
+    return CARS.every((car) => harmakyla.bootVisit.roomOf(car).fittings.size === 3);
+  });
+
   await page.evaluate(() => { at(0, 300); harmakyla.purse.add('mandarin', 2); });
   await settled();
   await page.reload();

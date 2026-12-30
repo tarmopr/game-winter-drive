@@ -113,9 +113,10 @@ export class Bus extends RoadVehicle {
     this.park();
   }
 
-  // There is only one bus, and now somebody else is driving it.
+  // There is only one bus, and now somebody else is driving it. And it does not queue behind a tractor.
   makeRoom() {
-    if (this.isOnTheRoad && this.village.stories.borrowedBus.isOut) this.goAway();
+    const { borrowedBus, tractor } = this.village.stories;
+    if (this.isOnTheRoad && (borrowedBus.isOut || tractor.isOut)) this.goAway();
   }
 
   goAway(returnsIn = COMES_EVERY) {
@@ -409,7 +410,7 @@ export class Bus extends RoadVehicle {
 
   get isRoadTaken() {
     const { stories, evenings, game } = this.village;
-    return stories.borrowedBus.isOut || !['driving', 'finished'].includes(game.state) || stories.moose.isHere || stories.shopVan.isHere || Boolean(evenings.stage) || Boolean(game.misdirection);
+    return stories.borrowedBus.isOut || stories.tractor.isOut || !['driving', 'finished'].includes(game.state) || stories.moose.isHere || stories.shopVan.isHere || Boolean(evenings.stage) || Boolean(game.misdirection);
   }
 
   appear(along) {

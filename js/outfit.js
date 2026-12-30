@@ -19,7 +19,7 @@ export const PIECES = [
   { name: 'wheel', after: 42, takes: ['hitch'], seenFrom: 2.0, label: 'Spinning wheel', line: ['Kuuse Leida pani voki kärru. Sina sõidad, lõng valmib.', 'Leida at Kuuse has put her spinning wheel on the trailer. You drive, it spins.'] },
   { name: 'mittens', after: 46, takes: ['skin', 'bonnet'], seenFrom: 0.9, label: 'Mitten pattern', line: ['Muri ei osanud kudumist lõpetada. Nüüd on terve auto kinnas.', 'Muri did not know how to stop knitting. The whole car is a mitten now.'] },
   { name: 'barrel', after: 50, takes: ['hitch'], seenFrom: 2.4, label: 'Sauna', line: ['Ranna Kaja pani sauna ratastele. Leili saab sõidu ajal.', 'Kaja at Ranna has put a sauna on wheels. It steams as you go.'] },
-  { name: 'gold', after: 58, takes: ['skin'], seenFrom: 0.8, label: 'Gold', line: ['Nimekiri täis, auto kullast. Muri lihvis ise.', 'The list is full and the car is made of gold. Muri polished it himself.'] },
+  { name: 'gold', after: 58, takes: ['skin'], seenFrom: 0.8, label: 'Gold', line: ['Auto on nüüd kullast. Muri lihvis ise, käpaga.', 'The car is made of gold now. Muri polished it himself, by paw.'] },
 ];
 // The last thing there was to earn before the car had a wardrobe.
 const EARNED_BEFORE_WARDROBE = 12;

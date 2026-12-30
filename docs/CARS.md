@@ -1,6 +1,6 @@
 # The cars
 
-Nine cars, nine characters. A car's character comes from the same things as in a real one: how heavy it is, how strong, how long, which wheels pull, and where the weight sits. It is never scripted: no line of code says "this car drifts".
+Ten cars, ten characters. One of them is a tractor. A car's character comes from the same things as in a real one: how heavy it is, how strong, how long, which wheels pull, and where the weight sits. It is never scripted: no line of code says "this car drifts".
 
 Who owns which car and how it is earned is also in [VILLAGE.md](VILLAGE.md#cars-and-their-owners) and [ACCOMPLISHMENTS.md](ACCOMPLISHMENTS.md). How to add one to the code is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
@@ -80,7 +80,7 @@ All of them are arguments of `Dynamics` in `js/carDynamics.js`.
 | Height of the centre of gravity | `height` (m) | Moves more weight and leans more. Turns in harder on the brakes. With rear-wheel drive it starts better, with front-wheel drive worse. About 0.45 for a low coupé, 0.50 to 0.55 for a saloon, 0.65 to 0.70 for a van or an off-roader. |
 | Springs and dampers | `softness` | Leans, dives and rocks more, and its weight arrives later |
 | Ground clearance, under the axles | `clearance` (m) | Stands higher and goes through deep snow more easily. About 0.16 for a sporty car, 0.17 to 0.19 for a saloon, 0.22 to 0.24 for an off-roader. |
-| Wheel | `wheels.radius` (m, with the tyre) | Has larger wheels, which turn more slowly and roll over snow a little better. About 0.29 to 0.30 for a 13-inch wheel, 0.33 to 0.34 for a 16-inch one. |
+| Wheel | `wheels.radius` (m, with the tyre) | Has larger wheels, which turn more slowly and roll over snow a little better. About 0.29 to 0.30 for a 13-inch wheel, 0.33 to 0.34 for a 16-inch one. `frontWheels` is for whoever has other ones in front. |
 | Tyre width | `wheels.width` (m) | Has wider tyres and leaves wider tracks. Deep snow holds it a little more. How well they grip is `tyres`. |
 | Brakes | `brakes` | Stops in less distance |
 
@@ -102,7 +102,7 @@ Kalju's trailer can be hitched to any car. Its load is a figure like the others:
 
 - **It is felt in the pull and in the brakes,** and only there: the car has more to move and more to stop.
 - **It follows and never leads.** The trailer cuts the corners, hops over ridges and folds up to 70° when somebody reverses without thinking. It does not push the car round in a bend. Muri can still drive, Linda's sledge ties on behind it, and nobody has to learn to reverse with it.
-- **It is as solid as the car** (`js/towing.js`). A blow from the side swings it round the hook; one along the drawbar stops the car. It breaks fences by the same energy as a bumper does. Where there is no room behind the car, it starts at an angle, and what it stands in anyway lets it out.
+- **It is as solid as the car** (`js/towing.js`, which also pulls the tractor on its pole: what differs is mass, length and outline). A blow from the side swings it round the hook; one along the drawbar stops the car. It breaks fences by the same energy as a bumper does. Where there is no room behind the car, it starts at an angle, and what it stands in anyway lets it out.
 - **It goes back in the shed** in the wardrobe, at any time.
 
 ## What gives way
@@ -141,14 +141,15 @@ Know these before you promise a behaviour:
 - **The heights are estimates** from the class of the car (saloons, vans, off-roaders), because nobody seems to have published them for these old types.
 - **There is no left and right,** except for the handbrake, whose cable bites on one side first. Otherwise each axle is one wheel, and there is no differential.
 - **On the rink, spinning wheels swing the car harder** than they would in life. Otherwise a doughnut would take ten seconds.
-- **All cars but the bus have the same drawn axles and the same outline for collisions,** and their `wheelbase` is a figure for handling, not for the drawing. `js/stance.js` holds both outlines. The bus has its own: 3.45 m between the axles, and five circles along its sides instead of three.
+- **All cars but the bus and the tractor have the same drawn axles and the same outline for collisions,** and their `wheelbase` is a figure for handling, not for the drawing. `js/stance.js` holds the outlines. The bus has 3.45 m between the axles and five circles along its sides instead of three. The tractor has 1.70 m, and a wider track behind than in front.
+- **The tractor is twice as fast as in life.** Its kind did 15 to 18 km/h in top gear. A lap round the village would take a quarter of an hour, so here it runs out of breath at 35.
 - **The bus stands lower than in life** (21 cm instead of about 30), because it would wade through deep snow nearly like Metsis otherwise. In life it would dig itself in with its narrow driven wheels, and here nobody gets stuck.
 - **Wheel size does not change the pull or the top speed.** In a real car the gearing makes up for it, and here it is in `pull` and `topSpeed` already. Nor does width change the grip on the road: narrow tyres cut through snow and wide ones float, and which is better depends on the snow, so `tyres` says it.
 - **Deep snow is equally deep everywhere,** every car sinks equally far, and nobody gets stuck on their belly. In life a heavy car on narrow tyres sinks deeper, and wide tyres sometimes float on top.
 - **Clearance and wheel sizes** follow the class of the car. They were found for the small saloon, the car with its engine in the rear and the off-roader, which stands 2 cm higher here than in life. The others are estimates. Taatsun's and KÄRT's kind stood lower or on larger wheels than the shared arches allow.
 - **There are no gears,** neither to choose nor in the pull. You only hear them, and see them on a rev counter (`js/gearbox.js`).
 
-Removing one of these is a change of the physics of all nine cars: measure before and after, and drive each of them.
+Removing one of these is a change of the physics of all ten cars: measure before and after, and drive each of them.
 
 ## The figures
 
@@ -165,6 +166,7 @@ The check `docs` compares these three tables with the code.
 | **Metsis** | All four | 1120 | 54 % | 2.20 | 0.66 | 4300 | 71 | 72 |
 | **KÄRT** | Front | 980 | 62 % | 2.42 | 0.45 | 3400 | 91 | 86 |
 | **Paasik** | Rear | 4000 | 42 % | 3.45 | 0.95 | 8200 | 115 | 63 |
+| **Jonnipunn** | Rear | 1560 | 38 % | 1.70 | 0.80 | 7600 | 20 | 40 |
 
 | Car | Tyres, front / rear | Steering | Softness | Brakes | Unwillingness to turn, kg·m² |
 | --- | --- | --- | --- | --- | --- |
@@ -177,6 +179,7 @@ The check `docs` compares these three tables with the code.
 | **Metsis** | 1.04 / 1.17 | 5.80 | 1.30 | 0.95 | 1323 |
 | **KÄRT** | 1.22 / 1.24 | 8.00 | 0.60 | 1.15 | 1400 |
 | **Paasik** | 1.00 / 1.12 | 4.40 | 1.15 | 0.80 | 14521 |
+| **Jonnipunn** | 1.05 / 1.25 | 5.00 | 0.55 | 0.80 | 1045 |
 
 The last column is worked out from mass, wheelbase and `swing`.
 
@@ -191,8 +194,9 @@ The last column is worked out from mass, wheelbase and `swing`.
 | **Metsis** | 240 mm | 333 mm | 175 mm | 0.44 |
 | **KÄRT** | 150 mm | 292 mm | 195 mm | 1.24 |
 | **Paasik** | 210 mm | 450 mm | 220 mm | 0.64 |
+| **Jonnipunn** | 400 mm | 610 mm | 210 mm | 0.14 |
 
-The last column is worked out from the others: 1 is Siguli, and less is better.
+The last column is worked out from the others: 1 is Siguli, and less is better. Jonnipunn's front wheels are smaller, 330 mm and 150 mm wide.
 
 ## What comes out of them
 
@@ -209,8 +213,9 @@ Measured with the real physics by the check `car-dynamics`, on a ploughed road u
 | Metsis | 3.0 s | 6.2 s | 66 km/h | 15.8 m | 45° → 34° | 2° | 10° | 33 km/h | 2.3 |
 | KÄRT | 3.3 s | 5.3 s | 79 km/h | 13.3 m | 51° → 32° | 2° | 7° | 11 km/h | 2.1 |
 | Paasik | 6.6 s | 23.5 s | 55 km/h | 18.6 m | 31° → 27° | 2° | 4° | 15 km/h | 1.9 |
+| Jonnipunn | never | never | 35 km/h | 18.5 m | 49° → 44° | 2° | 6° | 22 km/h | 1.5 |
 
-How to read it: with rear-wheel drive the second number of the turn is larger, with front-wheel drive it is smaller. Metsis is alone in deep snow. Sapakas hardly slides, because the engine presses on the driven wheels and there is little power to break them loose. Paasik does not slide at all under gas: 115 horsepower have four tonnes to move.
+How to read it: with rear-wheel drive the second number of the turn is larger, with front-wheel drive it is smaller. Metsis is alone in deep snow. Sapakas hardly slides, because the engine presses on the driven wheels and there is little power to break them loose. Paasik does not slide at all under gas: 115 horsepower have four tonnes to move. Jonnipunn loses a third of its speed in deep snow where Siguli loses six sevenths, and turns on a saucer.
 
 ## Car by car
 
@@ -297,15 +302,26 @@ How to read it: with rear-wheel drive the second number of the turn is larger, w
 - **Aboard:** Arvo on the first bench with a remark now and then (`js/borrowedBus.js`), and Heino asleep behind him. His own bus stays away meanwhile, because it is this one. At the bus stop the door opens. Singers, the pastor and Santa get a bench each.
 - **How it is made:** `js/busShape.js` is the body, `js/busCoach.js` everything on and in it, `js/busSkin.js` the paint and the lettering. `js/busModel.js` puts the same metal on Arvo's bus.
 
+### Jonnipunn, "Old Stubborn"
+
+- **Type:** a small farm tractor of the late fifties with one upright cylinder. The cab is home-made, with a window from the old sauna and a kitchen curtain, and so is the box behind.
+- **Whose:** Jaan's, behind Tamme. He has been about to get it started since 1987. Earned with `tractor`, by pulling it until it runs.
+- **Drives:** twenty horses, and not in a hurry: 35 km/h, and that is that. But it stands 40 cm above the road on wheels as tall as a kitchen table, so deep snow is a road like any other. A wheelbase shorter than any car's turns it on the spot. A tall seat, stiff everything, and brakes for a field.
+- **Inside:** no doors and no side windows. A sauna window with a bar across it, dials on the bonnet's end, a big thin wheel, two round mirrors on sticks. Muri has a cushion on the fender.
+- **Advice:** *No need to hurry. He is not going to either.*
+- **Sounds:** one stroke at a time. The lid on the exhaust jumps with each one, and a puff goes up.
+- **Aboard:** three look where it is going, three look where it has been, and one sits on the fender. The boot is the box behind, and its tailboard drops down.
+- **How it is made:** `js/tractorShape.js` is the outline, `js/tractorCoach.js` the metal and the boards, `js/cockpitTractor.js` the driver's place. `js/jaansTractor.js` is the same tractor in Jaan's hands.
+
 ## Adding or tuning a car
 
 Follow [QUALITY.md](QUALITY.md). For a car it means:
 
-1. **Study the real type first.** Find its weight, weight distribution, wheelbase, driven axle, power, torque, tyre size, ground clearance and height, and read what owners and testers of the time said about driving it. Look at photographs from the front, side, rear and three-quarters. Ordinary cars are drawn on axles 2.29 m apart. Anything much shorter or longer needs its own `Stance` and its own `coachwork`, as Paasik has. What a car does not say itself comes from `ORDINARY` in `js/cars.js`. For the sound, listen to one. Numbers and facts may be used; pictures, badges and texts stay out.
+1. **Study the real type first.** Find its weight, weight distribution, wheelbase, driven axle, power, torque, tyre size, ground clearance and height, and read what owners and testers of the time said about driving it. Look at photographs from the front, side, rear and three-quarters. Ordinary cars are drawn on axles 2.29 m apart. Anything much shorter or longer needs its own `Stance` and its own `coachwork`, as Paasik and Jonnipunn have. What a car does not say itself comes from `ORDINARY` in `js/cars.js`. For the sound, listen to one. Numbers and facts may be used; pictures, badges and texts stay out.
 2. **Say its character in one sentence** before you choose figures. If an existing car already fits the sentence, choose another type.
 3. **Fill in the figures** from the real ones (`dynamics` stays on one line, because the check `docs` reads it), then exaggerate a little: the difference has to be felt on snow at 40 km/h.
-4. **Measure:** `npm test car-dynamics handling garage garage-drive`. The first one has rules about what each driven axle does. Sapakas and Paasik are the exceptions by name; if a new car breaks a rule for a good physical reason, change the rule and say why. Compare the `measured` lines with the table above and with what the real car is known for.
+4. **Measure:** `npm test car-dynamics handling garage garage-drive`. The first one has rules about what each driven axle does. Sapakas, Paasik and Jonnipunn are the exceptions by name; if a new car breaks a rule for a good physical reason, change the rule and say why. Compare the `measured` lines with the table above and with what the real car is known for.
 5. **Drive it by hand,** straight after Siguli: a start, a bend with and without gas, a stop, the handbrake, a drift, deep snow and the lake. On a keyboard and in a phone's shape.
 6. **Look at it** from all sides, by night and in the garage, beside your photographs. Snow, lamps, plate, passengers and things on the roof belong to it too.
-7. **Write its name, clue, description and advice** in both languages, and give it a `voice`.
-8. **Update** this document, [VILLAGE.md](VILLAGE.md), [ACCOMPLISHMENTS.md](ACCOMPLISHMENTS.md), [DESIGN.md](DESIGN.md), the modules in [ARCHITECTURE.md](ARCHITECTURE.md), and the number of cars wherever it is counted: `grep -rniE "nine cars|Cars \(9\)|=== 9" docs tests --include='*.md' --include='*.mjs' --exclude-dir=node_modules`. A new deed goes into `tests/scenarios/garage.mjs`.
+7. **Write its name, clue, description and advice** in both languages, and give it a `voice`. It also needs a boot: an entry in `BOOTS` (`js/bootRoom.js`).
+8. **Update** this document, [VILLAGE.md](VILLAGE.md), [ACCOMPLISHMENTS.md](ACCOMPLISHMENTS.md), [DESIGN.md](DESIGN.md), the modules in [ARCHITECTURE.md](ARCHITECTURE.md), and the number of cars wherever it is counted: `grep -rniE "ten cars|Cars \(10\)|=== 10" docs tests --include='*.md' --include='*.mjs' --exclude-dir=node_modules`. A new deed goes into `tests/scenarios/garage.mjs`.

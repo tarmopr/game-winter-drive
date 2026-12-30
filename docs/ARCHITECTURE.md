@@ -67,7 +67,8 @@ Two base classes save work:
 | A place on the big map | `js/villagePlaces.js`, with the finds that can turn up there. `DRAWN_ASIDE` moves a sign that would sit on a road or on another one |
 | A special day | An entry in `HOLIDAYS` (`js/calendar.js`), an option in `#calendar` in `index.html` |
 | A lasting mark on the village | An entry in `KEEPSAKES` (`js/keepsakes.js`), and raise `KEEPSAKES` in `js/lighting.js` |
-| A line on Muri's list | An entry in `TODO_PAGES` (`js/todoPages.js`) with its clue and its hint. A page has room for twelve. |
+| Something to find | `surprises.found.add('name')`, a caption in `js/albumPages.js`, its place in `js/villagePlaces.js` or `js/villageMap.js`, a play in `tests/shortcuts.js`. Then its type: [main or side](../AGENTS.md#every-accomplishment-gets-its-place). |
+| A line on Muri's list | For a main accomplishment. An entry in `TODO_PAGES` (`js/todoPages.js`) with its clue and its hint. A page has room for twelve. |
 | A car | An object in a `car*.js`, listed in `js/cars.js`. Take the one most like it as a pattern: it needs everything Mossu has, from `id` and `key` to `shape` and `fit`. [CARS.md](CARS.md) tells what each figure does. The check `car-dynamics` measures them. |
 | A radio station or cassette | `STATIONS` in `js/stations.js`, `TAPES` and the tunes in `js/tunes.js`; `js/cassettes.js` decides where a cassette lies |
 | Something from the well | `GIFTS` or `CALLS` in `js/wellTalk.js` |
@@ -81,6 +82,7 @@ Two base classes save work:
 | The inside of a car | An entry in `COCKPITS` (`js/cockpits.js`): finishes, wheel, seats, and `fit(cabin)` for the dashboard |
 | Somebody else who rides along | A host for `js/queasy.js`, in its `hosts`: `isAboard`, `isUnwell`, `feelSick()`, `patient`, `stand(x, z, heading)`, `voice`, `regret` and `feelBetter()`. Otherwise doughnuts leave them cold. |
 | Something Muri does in his seat | A pose in `js/passenger.js`, and in `PASTIMES` when it is a habit |
+| Something that changes places while nobody looks | `indoors.behindCurtain(words, rearrange)`: the curtain falls, the words stand on it, and `rearrange` runs behind it |
 | A menu | List it in `menus()` in `main.js`, so that the keyboard works in it |
 
 ## Where things are
@@ -93,9 +95,9 @@ Two base classes save work:
 | Buildings and things | `kit`, `buildings`, `props`, `coachwork`, `partMesh`, `colliders`, `breakables`, `strengths` (how much each thing takes), `shattering` (what goes to pieces), `toppling` (what falls over), `wires` (they hang, snap and lie on the snow), `looseThings`, `lostThings`, `restPlaces`, `keepsakes`, `iceHole` |
 | Map | `chart` (the drawing, shared by both), `villageMap` (the big one), `villagePlaces`, `wayfinder` (the picked place the arrow points to) |
 | Light and picture | `lighting`, `bakedShadows`, `sky`, `nightSky`, `post`, `flare`, `particles`, `resolution` |
-| The car | `carPhysics`, `carDynamics`, `carModel`, `carShape`, `carBody`, `carFittings`, `carWheels`, `carMaterials`, `carVolume`, `windscreen` (snow on the glass), `wipers`, `stance` (where the wheels stand), `backSeat`, `cargo`; one car or two each in `carSiguli`, `carSedans`, `carEighties`, `carBandVan`, `carMetsis`, `carPaasik`; `cars` lists them |
-| Driver's seat | `driversSeat` (when it is shown), `cockpit`, `cockpits` (one entry for each car), `cockpitRoom`, `cockpitTrim`, `cockpitArms`, `rearView` (what every mirror shows, also the ones on the doors), `cockpitNewspaper`, `instruments`, `gearbox` |
-| What the car wears | `outfit` (what is earned and worn), `dressing` (the wardrobe), `carExtras`, `carOrnaments`, `carCoats`, `mittenPattern`, `trailer` (how it looks), `towing` (where it goes, and what it gets caught on), `trailerLoads` |
+| The car | `carPhysics`, `carDynamics`, `carModel`, `carShape`, `carBody`, `carFittings`, `carWheels`, `carMaterials`, `carVolume`, `windscreen` (snow on the glass), `wipers`, `stance` (where the wheels stand), `backSeat`, `cargo`; one car or two each in `carSiguli`, `carSedans`, `carEighties`, `carBandVan`, `carMetsis`, `carPaasik`, `carJonnipunn`; `vehicleModel` (any of them with somebody else at the wheel); `cars` lists them |
+| Driver's seat | `driversSeat` (when it is shown), `cockpit`, `cockpits` (one entry for each car), `cockpitRoom`, `cockpitTrim`, `cockpitGauges` (dials), `cockpitTractor`, `cockpitArms`, `rearView` (what every mirror shows, also the ones on the doors), `cockpitNewspaper`, `instruments`, `gearbox` |
+| What the car wears | `outfit` (what is earned and worn), `dressing` (the wardrobe), `carExtras`, `carOrnaments`, `carCoats`, `mittenPattern`, `trailer` (how it looks), `towing` (where anything on the hook goes, and what it gets caught on), `trailerLoads` |
 | Garage | `garage` (what is earned), `garageVisit`, `garageRoom`, `dustSheet`, `kartTalk` |
 | People | `sculpt` (soft shapes), `villager`, `wardrobe`, `portraits`, `occupants`, `guest`, `company`, `talk`, `choice`, `poems`, `stroll` (the walk from the car to a door), `way` |
 | Muri | `muri` (his body in the seat), `passenger` (what he does there), `chauffeur`, `roadMovie`, `fur`, `hints`, `midnight` |
@@ -105,6 +107,7 @@ Two base classes save work:
 | The boot and the shop's hatch | `things` (what there is, what it costs, what can be done with it), `thingModels` (how each one looks), `browsing` (going through them one by one, shared by both places), `thingsCard` (the card with the buttons), `showroom` (what both rooms share), `bootVisit`, `bootRoom`, `shopVisit`, `shopRoom`, `lamplight` (the light of one lamp) |
 | What comes out of the boot | `gifts` (who takes a present, and what they say), `snowSupper` (a table for a hare or a fox), `snowLanterns`, `sparklerRide`, `snowySpot` (a free patch of snow beside the road), `gateLights` (spruces and lights over a gate, which wait out of sight from the start), `stringLights` (bulbs along a line, shared with the delivery trees) |
 | Bus | `busStop`, `busRide`, `bus` (Arvo's rounds), `busModel` (his bus), `busShape`, `busSkin`, `busCoach` (the metal, shared with Paasik), `busPeople`, `borrowedBus` (who rides along when you drive it), `lostBus`, `snowdrift` |
+| Tractor | `tractorShape`, `tractorCoach` (the metal and the boards), `jaansTractor` (Jaan and his tractor, in the yard and on the pole), `tractorChore` (how it gets started, and who gets it) |
 | Rooms | `venue`, `indoors`, `interior` |
 | Pub | `pastor`, `pub`, `ageCheck`, `pubDoor`, `pubRoom`, `pubCompany`, `pubPeople`, `pubTales`, `drinks` (what there is, and how strong), `drinksMenu`, `drinkPictures`, `beerMats`, `vessels` (the shapes, shared by the pictures and the glasses), `beer` (the glass and the mat on the bar), `tankard`, `tipsy` |
 | Card table | The rules, which know nothing of the screen: `deck`, `turakas`, `blackPig`, `bluff`. The evening: `cardGame` (what all games share: dealing, waiting for you, remarks) with `turakasGame`, `pigGame` and `bluffGame`. What is seen: `cardTable` (where the cards lie), `playingCards`, `cardHand` and `cardRow` (on the screen), `cardFaces`. What is said: `cardTalk`, `cardNames`, `cardTells` (what gives somebody away). A new game is its rules, a subclass of `CardGame` and an entry in `GAMES` and `PLAYED_BY` |

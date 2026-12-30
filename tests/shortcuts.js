@@ -478,6 +478,20 @@ async function towSledge() {
   }
 }
 
+const curtain = async () => { while (indoors.isMoving) await new Promise((resolve) => setTimeout(resolve, 50)); };
+
+async function pullTractor() {
+  const { tractor } = stories;
+  village.album.found.delete('tractor');
+  tractor.reset();
+  inYard(homeOf('tamme'));
+  await answer(0);
+  await curtain();
+  const { index } = nearestOnRoad(roads[VILLAGE_ROAD], car.x, car.z);
+  await follow(roads[VILLAGE_ROAD], { from: index, speed: 7 }, () => tractor.state === 'running');
+  await until(() => tractor.isAsking, { input: { ...HANDS_OFF, brake: car.speed > 0.3 ? 1 : 0, handbrake: true } });
+}
+
 const neighbours = ['kuuse', 'kase', 'tamme', 'saare', 'nurme', 'mae', 'poldu', 'kuur', 'oja', 'metsa', 'ranna', 'lounatalu', 'jarve', 'pihla', 'lepa', 'soo', 'kivi', 'ait', 'vana'];
 const tapes = ['fiddle tape', 'jaw harp tape', 'choir tape', 'disco tape', 'bagpipe tape'];
 const keepsakes = ['lanterns by the sign', 'snow hound', 'street lights', 'bird table', 'muri road', 'snow castle', 'lanterns by the lake', 'village swing'];
@@ -528,6 +542,8 @@ const PLAYS = {
   'shared kohuke': () => fromBoot('kohuke', 'Pool Murile'),
   errands: carryErrands,
   'weather report': () => village.radio.choose('harmakyla'),
+
+  tractor: pullTractor,
 
   'three cones': () => fromBoot('cone', 'Viskan Murile'),
   present: async () => { inYard(homeOf('kuuse')); await until(() => surprises.host); hush(); await fromBoot('kohuke', 'Leidale'); },

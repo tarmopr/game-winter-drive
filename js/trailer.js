@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { driveHeight } from './layout.js';
 import { villageMaterial, shared } from './lighting.js';
-import { DRAWBAR, Towing } from './towing.js';
+import { Towing } from './towing.js';
 import { numberPlate, PLATE } from './carModel.js';
 import { textureOf } from './coachwork.js';
 import { clamp, damp, valueNoise } from './util.js';
@@ -9,6 +9,8 @@ import { Figure, v3, mix3 } from './sculpt.js';
 import { LOADS } from './trailerLoads.js';
 import { fromCar } from './views.js';
 
+const DRAWBAR = 1.95;
+const CART = { drawbar: DRAWBAR, sharpest: 1.2, hull: [{ z: 0.30, r: 0.74 }, { z: -0.30, r: 0.74 }, { z: 1.35, r: 0.12 }] };
 const BALL = { height: 0.42, behind: 0.13 };
 const BED = { floor: 0.53, halfWidth: 0.62, front: 0.90, back: -0.92, side: 0.32 };
 const WHEEL = { radius: 0.27, width: 0.145, x: 0.735 };
@@ -113,7 +115,7 @@ export class Trailer {
     this.root.visible = Boolean(name);
     if (name) this.bed.add((this.loads[name] ??= this.cargo.build(this.material)).root);
     else shared.uVanHalf.value.setScalar(0);
-    physics.hitch(name ? new Towing(physics, { mass: this.cargo.mass, hookAt }) : null);
+    physics.hitch(name ? new Towing(physics, { ...CART, mass: this.cargo.mass, hookAt }) : null);
     this.village.chase.tow(name ? { back: FARTHER_BACK, up: this.cargo.rises } : { back: 0, up: 0 });
     this.axle = null;
     if (!name) return;

@@ -74,7 +74,7 @@ export default async (page, shot) => {
       p.go({ steer: 0, throttle: 0.6 }, 2);
       o.hand = deg(p.turned) + '/' + deg(p.maxDrift);
       p = make(car, road);
-      p.vz = 18;
+      p.vz = Math.min(18, car.dynamics.topSpeed);
       p.go({ steer: 1, brake: 0.25 }, 2);
       o.dab = deg(p.maxDrift);
       p = make(car, deep);
@@ -94,9 +94,9 @@ export default async (page, shot) => {
     drift = (r) => +r.gas4.split('/')[1].split('@')[0],
     turned = (s) => +s.split('/')[0];
   for (const row of rows) console.log(`measured ${JSON.stringify(row)}`);
-  say('nine cars', rows.length === 9);
-  // An engine at the back or four tonnes of bus keep the driven wheels where they are.
-  const HOLDS_ITS_TAIL = ['sapakas', 'paasik'];
+  say('ten cars', rows.length === 10);
+  // An engine at the back, four tonnes of bus or the pace of a tractor keep the driven wheels where they are.
+  const HOLDS_ITS_TAIL = ['sapakas', 'paasik', 'jonnipunn'];
   say(
     'rear drive swings its tail, front and four wheel drive do not',
     rows.filter((r) => !HOLDS_ITS_TAIL.includes(r.id)).every((r) => (r.toFront ? drift(r) < 15 : drift(r) > 45)),
@@ -111,8 +111,13 @@ export default async (page, shot) => {
   );
   say(
     'the 4x4 wades',
-    of.metsis.deep > 2 * Math.max(...rows.filter((r) => r.id !== 'metsis').map((r) => r.deep)),
+    of.metsis.deep > 2 * Math.max(...rows.filter((r) => !['metsis', 'jonnipunn'].includes(r.id)).map((r) => r.deep)),
     rows.map((r) => r.id + ' ' + r.deep).join(', '),
+  );
+  say(
+    'a tractor hardly notices deep snow',
+    of.jonnipunn.deep > 0.6 * of.jonnipunn.top && rows.every((r) => r.id === 'jonnipunn' || r.deep < 0.55 * r.top),
+    rows.map((r) => `${r.id} ${(r.deep / r.top).toFixed(2)}`).join(', '),
   );
   say(
     'light braking in a fast bend stays calm',
@@ -166,10 +171,20 @@ export default async (page, shot) => {
     const sizes = CARS.map((car) => {
       model.change(car);
       model.pose(level, { window: 0, ...passenger });
-      const belly = new THREE.Box3().setFromObject(model.coach.root, true).min.y;
-      const wheel = new THREE.Box3().setFromObject(model.wheels[0].spin, true);
-      const { clearance, wheels } = car.dynamics;
-      const off = [belly - clearance, (wheel.max.y - wheel.min.y) / 2 - wheels.radius, wheel.max.x - wheel.min.x - wheels.width].map((metres) => Math.round(metres * 1000));
+      const { clearance, stance } = car.dynamics;
+      const betweenTheWheels = stance.halfTrack * 0.7;
+      let belly = Infinity;
+      const at = new THREE.Vector3();
+      model.coach.root.traverse(({ geometry, matrixWorld }) => {
+        const spots = geometry?.attributes.position;
+        for (let i = 0; i < (spots?.count ?? 0); i++) if (Math.abs(at.fromBufferAttribute(spots, i).applyMatrix4(matrixWorld).x) < betweenTheWheels) belly = Math.min(belly, at.y);
+      });
+      const drawn = [0, 2].flatMap((i) => {
+        const { min, max } = new THREE.Box3().setFromObject(model.wheels[i].spin, true);
+        const { radius, width } = car.dynamics.tyreOf(stance.wheels[i]);
+        return [(max.y - min.y) / 2 - radius, max.x - min.x - width];
+      });
+      const off = [belly - clearance, ...drawn].map((metres) => Math.round(metres * 1000));
       return { id: car.id, off };
     });
     model.change(own);
@@ -199,7 +214,7 @@ export default async (page, shot) => {
   );
   say(
     'no two alike',
-    new Set(rows.map((r) => [r.to54, r.top, r.stop, r.coast, r.gas].join())).size === 9 &&
+    new Set(rows.map((r) => [r.to54, r.top, r.stop, r.coast, r.gas].join())).size === rows.length &&
       Math.max(...rows.map((r) => r.to54)) > 1.4 * Math.min(...rows.map((r) => r.to54)),
     rows.map((r) => `${r.id} ${r.to54}s ${r.stop}m`).join(', '),
   );

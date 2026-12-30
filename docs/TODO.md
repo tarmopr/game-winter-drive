@@ -6,12 +6,13 @@ What the owner has asked for, cut into releases, and how far each one is. The ru
 
 ## Now
 
-### The tractor
+### Traffic on the road
 
-A vehicle of its own, with a story. First, because it is also the test for how extreme a vehicle may be.
+Others learn to drive: stage one of the living village. Races need it.
 
-- [ ] **16** Tractor: an old tractor in the backyard of one of the houses.
-- [ ] **17** Tractor: the player can drive it after unlocking it with a chore or an accomplishment that has to do with the tractor. Then it can be chosen in the garage as well.
+- [ ] **18** Traffic: a few cars drive on the village road, at random or to some house, and stop in the driveways (parked): people visiting other villagers.
+- [ ] **21** Traffic: the cars can be new ones, and cars from the garage that the player is not using at the moment. The people are the villagers, with the personality and humour they already have.
+- [ ] **19** Traffic: somebody rides an old bicycle.
 
 Steps: [ ] references and causes [ ] rough version [ ] look and improve [ ] frames, keyboard, phone [ ] critic and second pass [ ] documents and checks [ ] released
 
@@ -31,14 +32,6 @@ Where it stands: what is finished, what is in the working tree but not committed
 ## Next
 
 In this order. The first one is the next release.
-
-### Traffic on the road
-
-Others learn to drive: stage one of the living village. Races need it.
-
-- [ ] **18** Traffic: a few cars drive on the village road, at random or to some house, and stop in the driveways (parked): people visiting other villagers.
-- [ ] **21** Traffic: the cars can be new ones, and cars from the garage that the player is not using at the moment. The people are the villagers, with the personality and humour they already have.
-- [ ] **19** Traffic: somebody rides an old bicycle.
 
 ### Neighbours on a visit
 
@@ -90,6 +83,13 @@ Suggested by an agent or left over from earlier work. **Not to be built before t
 ## Done
 
 Newest first, each with its version. Items keep their numbers.
+
+### The tractor: 1.38.0 (2026-12-30)
+
+- [x] **16** Tractor: an old tractor in the backyard of one of the houses.
+- [x] **17** Tractor: the player can drive it after unlocking it with a chore or an accomplishment that has to do with the tractor. Then it can be chosen in the garage as well.
+- [x] **33** Accomplishments: are the new ones also in Muri's list and/or the album? If not, add them.
+- [x] **34** Instructions: for every accomplishment, check what type it is (main or side) and add it to Muri's list and/or the album.
 
 ### The big spending: 1.37.0 (2026-12-30)
 

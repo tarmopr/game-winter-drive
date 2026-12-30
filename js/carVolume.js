@@ -10,9 +10,11 @@ function roundedBox(p, centre, half, radius) {
   return length3(Math.max(q[0], 0), Math.max(q[1], 0), Math.max(q[2], 0)) + Math.min(Math.max(...q), 0) - radius;
 }
 
-function wheel([x, y, z], side, axle, { clearance, stance, wheels: { radius, width } }) {
+function wheel([x, y, z], side, { x: out, z: axle, ...place }, dynamics) {
+  const { clearance } = dynamics;
+  const { radius, width } = dynamics.tyreOf(place);
   const radial = Math.hypot(y - radius + clearance - DRAWN_CLEARANCE, z - axle) - radius;
-  const across = Math.abs(x - side * stance.halfTrack) - width / 2;
+  const across = Math.abs(x - side * Math.abs(out)) - width / 2;
   return Math.hypot(Math.max(radial, 0), Math.max(across, 0)) + Math.min(Math.max(radial, across), 0);
 }
 
@@ -28,7 +30,7 @@ function cabin([x, y, z], { front, rear, frontRun, rearRun, foot, roof, crown, h
   );
 }
 
-const toWheels = (p, dynamics) => Math.min(...[-1, 1].flatMap((side) => dynamics.stance.axles.map((axle) => wheel(p, side, axle, dynamics))));
+const toWheels = (p, dynamics) => Math.min(...[-1, 1].flatMap((side) => [0, 2].map((i) => wheel(p, side, dynamics.stance.wheels[i], dynamics))));
 const toParcels = (p, roof) => roundedBox(p, [0, roof + 0.22, -0.24], [0.43, 0.10, 0.41], 0.02);
 
 function carDistance(p, { nose, tail, deck, cabin: upper }) {
@@ -43,9 +45,20 @@ function carDistance(p, { nose, tail, deck, cabin: upper }) {
 
 const busDistance = (p, { nose }) => Math.min(roundedBox(p, [0, 1.27, 0], [1.12, 0.83, nose], 0.32), roundedBox(p, [0, 1.95, 0], [1.02, 0.79, nose - 0.32], 0.55));
 
+const TRACTOR_BOXES = [
+  { at: [0, 0.77, 0.75], half: [0.21, 0.30, 0.67] },
+  { at: [0, 0.62, -0.45], half: [0.25, 0.45, 0.35] },
+  { at: [0, 0.63, -1.80], half: [0.66, 0.16, 0.46] },
+  { at: [0, 1.77, -0.39], half: [0.65, 0.03, 0.73] },
+  ...[-1, 1].map((side) => ({ at: [side * 0.70, 0.77, -0.65], half: [0.14, 0.29, 0.60] })),
+];
+const tractorDistance = (p) => Math.min(...TRACTOR_BOXES.map(({ at, half }) => roundedBox(p, at, half, 0.02)));
+
 // The box in which distances are measured, and how far a point is from the metal.
 export const CAR_SOLID = { centre: [0, 0.95, 0], half: [1.25, 1.05, 2.40], distance: carDistance };
 export const BUS_SOLID = { centre: [0, 1.55, 0], half: [1.70, 1.70, 4.0], distance: busDistance };
+
+export const TRACTOR_SOLID = { centre: [0, 1.05, -0.40], half: [1.30, 1.20, 2.40], distance: tractorDistance };
 
 // How far every point around the car is from its surface, for soft shadows that turn with it.
 export function carVolume({ shape, dynamics, coachwork: { solid } }) {

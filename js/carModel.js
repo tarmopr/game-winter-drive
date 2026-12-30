@@ -65,7 +65,7 @@ export class CarModel {
   }
 
   buildCoach(car) {
-    const { shape, plate, wheels, coachwork } = car;
+    const { shape, plate, wheels, frontWheels, coachwork } = car;
     const skin = coachwork.materials(car, this.environment, this.bodywork);
     const materials = { ...this.materials, ...skin };
     const root = new THREE.Group();
@@ -79,7 +79,7 @@ export class CarModel {
     };
     plateAt(plate.rear.y, shape.tail - plate.rear.out, Math.PI);
     plateAt(plate.front.y, shape.nose + plate.front.out, 0);
-    return { ...parts, root, skin, plateMaterial, wheel: buildWheel(wheels, new Parts(this.bodywork), materials), volume: carVolume(car) };
+    return { ...parts, root, skin, plateMaterial, wheel: buildWheel(wheels, new Parts(this.bodywork), materials), frontWheel: frontWheels && buildWheel(frontWheels, new Parts(this.bodywork), materials), volume: carVolume(car) };
   }
 
   // Kept once it has been built, like the coach around it.
@@ -91,6 +91,11 @@ export class CarModel {
       coach.root.add(coach.cockpit.root);
     }
     return coach.cockpit;
+  }
+
+  // share: 1 right after a puff of the exhaust, 0 just before the next one.
+  breatheOut(share) {
+    this.coach.openPipe?.(THREE.MathUtils.clamp(share, 0, 1));
   }
 
   get wheelSeenFromStreet() {
@@ -138,11 +143,14 @@ export class CarModel {
   }
 
   // The outer face stays flush with the body, whatever the width.
-  fitWheels({ stance, wheels: { radius, width } }) {
+  fitWheels(dynamics) {
+    const { wheel, frontWheel = wheel } = this.coach;
     this.wheels.forEach(({ steer, spin, side }, i) => {
-      spin.clear().add(this.coach.wheel.clone());
+      const place = dynamics.stance.wheels[i];
+      const { radius, width } = dynamics.tyreOf(place);
+      spin.clear().add((place.front ? frontWheel : wheel).clone());
       spin.scale.set(width / DRAWN.width, radius / DRAWN.radius, radius / DRAWN.radius);
-      const { x, z } = stance.wheels[i];
+      const { x, z } = place;
       steer.position.set(x + side * (DRAWN.width - width) / 2, radius, z);
     });
   }
@@ -191,14 +199,15 @@ export class CarModel {
   }
 
   pose(state, passenger) {
-    const { root, body, coach, car: { dynamics: { clearance, wheels, stance } } } = this;
+    const { root, body, coach, car: { dynamics } } = this;
+    const { clearance, stance } = dynamics;
     root.position.set(state.x, state.y, state.z);
     root.rotation.set(0, 0, 0);
     root.quaternion.copy(state.orientation);
     body.rotation.set(state.bodyPitch, 0, state.bodyRoll);
     body.position.y = state.bodyHeave + clearance - DRAWN.clearance;
     this.wheels.forEach((wheel, i) => {
-      wheel.steer.position.y = wheels.radius + state.suspension[i];
+      wheel.steer.position.y = dynamics.tyreOf(stance.wheels[i]).radius + state.suspension[i];
       wheel.steer.rotation.y = stance.wheels[i].front ? state.steer : 0;
       wheel.spin.rotation.x = state.spin[i] * wheel.side;
     });

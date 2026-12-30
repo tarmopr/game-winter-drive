@@ -1,22 +1,19 @@
 import { contact } from './carPhysics.js';
 import { clamp, wrapAngle } from './util.js';
 
-export const DRAWBAR = 1.95;
-// Any sharper, and the drawbar would touch the bumper.
-const SHARPEST = 1.2;
 const JUMPED = 3;
 const KICK_FADES = 5;
 const SPREADS_MASS = 0.6;
-const HULL = [{ z: 0.30, r: 0.74 }, { z: -0.30, r: 0.74 }, { z: 1.35, r: 0.12 }];
 const LINES_UP_AT = [0, 0.35, -0.35, 0.7, -0.7, 1.1, -1.1];
 
 // What hangs on the hook: it follows by its drawbar, cuts the corners a little, folds up when somebody reverses
 // without thinking, and gets caught on whatever it does not pass.
 export class Towing {
-  // hookAt: how far behind the middle of the car the hook is, as a negative number.
-  constructor(car, { mass, hookAt }) {
-    Object.assign(this, { car, mass, hookAt });
-    this.turnsLike = mass * (DRAWBAR * DRAWBAR + SPREADS_MASS);
+  // hookAt: how far behind the middle of the car the hook is, as a negative number. drawbar: from the hook to the axle it
+  // rolls on. sharpest: the bend at which it touches the car. hull: its circles, measured forward from that axle.
+  constructor(car, { mass, hookAt, drawbar, sharpest, hull }) {
+    Object.assign(this, { car, mass, hookAt, drawbar, sharpest, hull });
+    this.turnsLike = mass * (drawbar * drawbar + SPREADS_MASS);
     this.lineUp();
   }
 
@@ -35,13 +32,13 @@ export class Towing {
   }
 
   placeOf(part, heading) {
-    const reach = part.z - DRAWBAR;
+    const reach = part.z - this.drawbar;
     return { rx: Math.sin(heading) * reach, rz: Math.cos(heading) * reach };
   }
 
   touching(heading) {
     const { x, z } = this.hook;
-    return HULL.flatMap((part) => {
+    return this.hull.flatMap((part) => {
       const { rx, rz } = this.placeOf(part, heading);
       return this.car.grid.near(x + rx, z + rz).filter((o) => o.kind !== 'brush' && contact(o, x + rx, z + rz, part.r));
     });
@@ -50,7 +47,7 @@ export class Towing {
   follow(dt) {
     const { x, z } = this.hook;
     if (Math.hypot(x - this.ball.x, z - this.ball.z) > JUMPED) this.lineUp();
-    const pulled = Math.atan2(x - this.ball.x + Math.sin(this.heading) * DRAWBAR, z - this.ball.z + Math.cos(this.heading) * DRAWBAR);
+    const pulled = Math.atan2(x - this.ball.x + Math.sin(this.heading) * this.drawbar, z - this.ball.z + Math.cos(this.heading) * this.drawbar);
     this.turning = wrapAngle(pulled - this.heading) / dt + this.kick;
     this.kick *= Math.exp(-KICK_FADES * dt);
     this.turnTo(this.heading + this.turning * dt);
@@ -60,7 +57,7 @@ export class Towing {
   }
 
   turnTo(heading) {
-    this.heading = this.car.yaw + clamp(wrapAngle(heading - this.car.yaw), -SHARPEST, SHARPEST);
+    this.heading = this.car.yaw + clamp(wrapAngle(heading - this.car.yaw), -this.sharpest, this.sharpest);
   }
 
   leaveBehind() {
@@ -70,7 +67,7 @@ export class Towing {
 
   collide() {
     const { car } = this;
-    for (const part of HULL) {
+    for (const part of this.hull) {
       const start = this.placeOf(part, this.heading);
       for (const o of car.grid.near(this.hook.x + start.rx, this.hook.z + start.rz)) {
         if (this.letsOut.has(o)) continue;
@@ -90,7 +87,7 @@ export class Towing {
     const [dx, dz] = [Math.sin(this.heading), Math.cos(this.heading)];
     const [hx, hz] = [at.x - rx - car.x, at.z - rz - car.z];
     const swings = rz * nx - rx * nz;
-    const isFolded = Math.abs(wrapAngle(this.heading - car.yaw)) > SHARPEST - 0.01 && Math.sign(swings) === Math.sign(wrapAngle(this.heading - car.yaw));
+    const isFolded = Math.abs(wrapAngle(this.heading - car.yaw)) > this.sharpest - 0.01 && Math.sign(swings) === Math.sign(wrapAngle(this.heading - car.yaw));
     const [px, pz] = isFolded ? [nx, nz] : [dx * (nx * dx + nz * dz), dz * (nx * dx + nz * dz)];
     const arm = hz * px - hx * pz;
     const share = px * px + pz * pz;

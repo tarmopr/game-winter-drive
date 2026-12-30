@@ -29,10 +29,11 @@ export const ALL_WHEEL_DRIVE = { toFront: 0.5, name: ['Nelikvedu', 'Four-wheel d
 // balance: share of the weight on the front wheels. swing: how much of it sits out at the ends.
 // height: of the centre of gravity. softness: how far and how slowly the body leans, and the weight with it.
 // tyres: grip of each axle. brakes: share of an ordinary car's. steering: how quickly the wheels turn.
-// clearance: from the road to the lowest thing under the car. wheels: the size of a tyre. stance: where they stand.
+// clearance: from the road to the lowest thing under the car. wheels: the size of a tyre, and frontWheels where those are
+// smaller ones. stance: where they stand.
 export class Dynamics {
-  constructor({ drive, mass, balance, wheelbase, height, pull, power, topSpeed, swing = 1, tyres = { front: 1.06, rear: 1.18 }, steering = 6.5, softness = 1, clearance, wheels, brakes = 1, stance = CAR_STANCE }) {
-    Object.assign(this, { drive, mass, pull, power, topSpeed, tyres, steering, height, softness, clearance, wheels, brakes, stance });
+  constructor({ drive, mass, balance, wheelbase, height, pull, power, topSpeed, swing = 1, tyres = { front: 1.06, rear: 1.18 }, steering = 6.5, softness = 1, clearance, wheels, frontWheels = wheels, brakes = 1, stance = CAR_STANCE }) {
+    Object.assign(this, { drive, mass, pull, power, topSpeed, tyres, steering, height, softness, clearance, wheels, frontWheels, brakes, stance });
     this.weight = mass * GRAVITY;
     this.toFrontAxle = wheelbase * (1 - balance);
     this.toRearAxle = wheelbase * balance;
@@ -44,8 +45,13 @@ export class Dynamics {
     this.dampers = DAMPERS / softness;
     this.shiftsAlong = height / (wheelbase * GRAVITY);
     this.shiftsAcross = height / (stance.track * GRAVITY);
-    this.heldBySnow = heldBySnow(clearance, wheels);
+    this.heldBySnow = (heldBySnow(clearance, wheels) + heldBySnow(clearance, frontWheels)) / 2;
     this.inertia = mass * wheelbase ** 2 * WEIGHT_AT_THE_ENDS * swing;
+  }
+
+  // The size of the tyre that stands in one of the four places.
+  tyreOf({ front }) {
+    return front ? this.frontWheels : this.wheels;
   }
 
   get wheelbase() {

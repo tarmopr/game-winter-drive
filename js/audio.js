@@ -79,6 +79,12 @@ export class SoundScape {
     this.burst({ filter: 'lowpass', from: 700, to: 120, seconds: 0.35, gain: 0.5, delay: 1.12 });
   }
 
+  // One cylinder, once.
+  oneStroke(strength) {
+    this.voice([[0, 58, 1], [0.05, 41, 0.7], [0.15, 30, 0.0001]], { filter: ['lowpass', 300, 1.8], gain: 0.85 * strength });
+    this.burst({ filter: 'bandpass', from: 520, to: 170, q: 1.4, seconds: 0.09, gain: 0.42 * strength, delay: 0.012 });
+  }
+
   busHorn({ delay = 0, strength = 1 } = {}) {
     for (const pitch of [233, 294]) this.voice([[0, pitch, 1], [0.5, pitch, 1], [0.58, pitch * 0.97, 0.0001]], { type: 'square', filter: ['lowpass', 900, 1.2], gain: 0.13 * strength, wet: true, delay });
   }

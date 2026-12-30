@@ -64,6 +64,8 @@ export class BusShape {
   cabin = { front: 0, rear: 0, roof: SHOULDER + DOME.height, halfWidths: [HALF_WIDTH, 0.56] };
   // Where a knitted cover lies when there is no bonnet.
   bonnet = { from: 1.55, to: 2.60 };
+  // Where a hand is that reaches out of the driver's window.
+  handOut = v3(1.42, 1.62, 2.38);
   eyes = { x: 0.50, height: 1.86, front: 2.76, rear: -3.62 };
 
   get screen() {

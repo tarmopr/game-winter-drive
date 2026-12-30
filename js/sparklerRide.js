@@ -28,8 +28,8 @@ const LIT = ['Aknast välja, muidu Muri nuusutab. Sõida, siis on ilusam.', 'Out
 const BURNT_OUT = ['Kustus. Traat on veel soe. Olemine ka.', 'Burnt out. The wire is still warm. So is everybody.'];
 
 // How far out of the driver's window a hand reaches.
-function handOf({ shape, seats }) {
-  if (!shape.cabinX) return v3(1.42, 1.62, seats.ahead - 0.02);
+function handOf({ shape }) {
+  if (shape.handOut) return shape.handOut;
   const { front, frontRun, foot } = shape.cabin;
   const [y, z] = [foot + 0.30, front - frontRun - 0.22];
   return v3(shape.cabinX(z, y) + 0.20, y, z);

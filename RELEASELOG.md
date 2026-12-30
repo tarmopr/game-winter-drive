@@ -2,6 +2,15 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.38.0 (2026-12-30)
+
+- **Jaan's tractor stands behind Tamme.** He has been about to get it started since 1987. Stop beside him: he needs no advice, only somebody to pull.
+- **Pull it until it runs.** It is tied to your car with a pole, because it has no brakes, and it has something to say on the way.
+- **Then it is yours: Jonnipunn, Old Stubborn.** One cylinder, twenty horses, 35 km/h. No fence of snow stops it, and it turns on a saucer. Climb on at once, or find it in the garage.
+- It has a place for everybody: Muri on the fender, the choir in the box behind, and presents under the tailboard.
+- **Muri's list has a sixth page and seven new lines:** the tractor, all three card games, a round for the pub, presents, guests on the snow, a snow lantern and lights over a gate. What you have done already is crossed off.
+- On a phone held sideways, Muri's note no longer covers what somebody is saying.
+
 ## 1.37.0 (2026-12-30)
 
 - **Something worth your money: a string of lights** from Poe-Maire's counter. Stop at a neighbour's gate, open the boot, and two spruces and a cable full of bulbs go up over the drive. They stay for good, and every neighbour has something to say about it. Eighteen gates are waiting in the dark.

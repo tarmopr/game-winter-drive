@@ -18,15 +18,19 @@ const [SEAL, MAT, DUST, STEEL, BULB] = [color(0x0c0c0d), color(0x141416), color(
 const GREY_PRIMER = color(0x55504a);
 const CARDBOARD = color(0x54422e);
 const CRATE = color(0xa57c4c);
+const WEATHERED = color(0x8a7254);
 const LOW_SCREEN = 400;
 const OPENS_IN = 0.9;
 const WIDE_OPEN = -1.72;
 const DOOR_OPEN = 1.95;
+const FALLS_DOWN = 1.52;
 const STANDS_UP = 1.1;
 
-// How the boot of a car opens, and how big it is. A lid swings up on the far side; doors swing out to the sides.
+// How the boot of a car opens, and how big it is. A lid swings up on the far side; doors swing out to the sides; a tailboard drops towards you.
 const LID = { opens: 'lid', lamp: 20, muri: { x: 0.08, up: 0.28, z: 0.02, facing: -Math.PI / 2 - 0.15 }, width: 1.22, depth: 0.80, rug: 0 };
 const DOORS = { opens: 'doors', lamp: 12, muri: { x: -0.27, up: 0.34, z: 0.64, facing: Math.PI + 0.45 }, width: 1.30, depth: 0.84, rug: 1 };
+const BED = { opens: 'tailboard', lamp: 24, muri: { ...LID.muri, x: 0.12 }, width: 1.26, depth: 0.84, rug: 0 };
+const BED_RIM = 0.32;
 const BOOTS = {
   punane: LID,
   mossu: { ...LID, width: 1.28, depth: 0.84, rug: 1 },
@@ -37,6 +41,7 @@ const BOOTS = {
   simman: DOORS,
   metsis: { ...DOORS, width: 1.24, rug: 2 },
   paasik: { ...DOORS, width: 1.40, rug: 0 },
+  jonnipunn: BED,
 };
 const RUGS = [
   ['#7d2622', '#d8c9a4', '#2d4468', '#c0843a', '#42633f'],
@@ -105,7 +110,7 @@ const rugCloth = (colours) => painted(512, 1024, (ctx, w, h) => {
   }
 });
 
-const noteInLid = () => painted(512, 360, (ctx, w, h) => {
+const packingList = () => painted(512, 360, (ctx, w, h) => {
   ctx.fillStyle = '#e8dfc6';
   ctx.fillRect(0, 0, w, h);
   ctx.fillStyle = '#23324f';
@@ -131,9 +136,13 @@ export class BootRoom extends Showroom {
       tub: new THREE.MeshStandardMaterial({ roughness: 0.62, vertexColors: true }),
       rubber: new THREE.MeshStandardMaterial({ roughness: 0.7, vertexColors: true }),
     });
-    this.buildTub();
+    this.layRug();
     this.buildBehind(car.plate.text);
-    this.boot.opens === 'lid' ? this.buildLid() : this.buildDoors();
+    ({
+      lid: () => this.buildTrunk(),
+      doors: () => this.buildVan(),
+      tailboard: () => this.buildBed(),
+    })[this.boot.opens]();
     this.layFittings();
     this.light();
     this.muri = new Animal('hound');
@@ -165,7 +174,7 @@ export class BootRoom extends Showroom {
   get views() {
     const lid = { eye: [0, 1.16, 0.90], aim: [0, 0.03, 0.06], fov: 49, wide: { eye: [-0.66, 1.16, 0.92], aim: [-0.66, 0.02, 0.06], fov: 59, below: LOW_SCREEN }, upright: { eye: [0, 1.36, 1.06], aim: [0, -0.08, 0.20], fov: 40 } };
     const doors = { eye: [0, 1.10, 0.96], aim: [0, 0.00, 0.08], fov: 50, wide: { eye: [-0.66, 1.10, 0.98], aim: [-0.66, 0.00, 0.06], fov: 60, below: LOW_SCREEN }, upright: { eye: [0, 1.30, 1.10], aim: [0, -0.08, 0.20], fov: 40 } };
-    return { boot: this.boot.opens === 'lid' ? lid : doors };
+    return { boot: this.boot.opens === 'doors' ? doors : lid };
   }
 
   // Sweeps a section, given as [outwards, up], round the opening.
@@ -181,21 +190,78 @@ export class BootRoom extends Showroom {
   }
 
   buildTub() {
-    const { kit, boot: { width, depth, opens, rug } } = this;
+    const { kit, boot: { width, depth } } = this;
     const floor = (inset, y, material, tint, nu = 1, nv = 1, rise = () => 0) => kit.grid(material, nu, nv, (u, v) => {
       const [x, z] = [(u - 0.5) * (width - inset), (v - 0.5) * (depth - inset)];
       return v3(x, y + rise(x, z), z);
     }, tint, { flip: true });
     floor(0, -0.006, 'tub', DUST);
     floor(0.05, 0, 'rubber', MAT, 260, 2, (x) => 0.0022 * Math.sign(Math.sin(x * 300)));
-    const isTall = opens === 'doors';
-    const wall = isTall ? [[-0.05, 0], [-0.012, 0.03], [0, 0.10], [0, 0.42], [0.004, 0.62], [0.010, 0.95], [0.02, 1.30]] : [[-0.055, 0], [-0.014, 0.028], [0, 0.09], [0, 0.16], [-0.012, 0.18], [-0.012, 0.21], [0, 0.23], [0.002, RIM - 0.05], [0.004, RIM]];
-    if (isTall) this.threeWalls(wall);
-    else {
-      this.sweep('tub', wall, new THREE.Color(0.86, 0.85, 0.82));
-      this.sweep('lacquer', [[0.004, RIM], [0.010, RIM + 0.012], [0.018, RIM + 0.012], [0.024, RIM - 0.004], [0.036, RIM - 0.006], [0.043, RIM + 0.004], [0.050, RIM + 0.010], [0.075, RIM + 0.012], [0.100, RIM + 0.004], [0.122, RIM - 0.020], [0.134, RIM - 0.060], [0.138, RIM - 0.20], [0.130, RIM - 0.42], [0.10, GROUND + 0.20]], SNOW, { uvScale: 3 });
-      this.sweep('rubber', Array.from({ length: 9 }, (_, i) => [0.013 + 0.010 * Math.cos(i / 8 * Math.PI * 2), RIM + 0.014 - 0.010 * Math.sin(i / 8 * Math.PI * 2)]), SEAL);
+  }
+
+  buildTrunk() {
+    this.buildTub();
+    this.buildBumper();
+    this.sweep('tub', [[-0.055, 0], [-0.014, 0.028], [0, 0.09], [0, 0.16], [-0.012, 0.18], [-0.012, 0.21], [0, 0.23], [0.002, RIM - 0.05], [0.004, RIM]], new THREE.Color(0.86, 0.85, 0.82));
+    this.sweep('lacquer', [[0.004, RIM], [0.010, RIM + 0.012], [0.018, RIM + 0.012], [0.024, RIM - 0.004], [0.036, RIM - 0.006], [0.043, RIM + 0.004], [0.050, RIM + 0.010], [0.075, RIM + 0.012], [0.100, RIM + 0.004], [0.122, RIM - 0.020], [0.134, RIM - 0.060], [0.138, RIM - 0.20], [0.130, RIM - 0.42], [0.10, GROUND + 0.20]], SNOW, { uvScale: 3 });
+    this.sweep('rubber', Array.from({ length: 9 }, (_, i) => [0.013 + 0.010 * Math.cos(i / 8 * Math.PI * 2), RIM + 0.014 - 0.010 * Math.sin(i / 8 * Math.PI * 2)]), SEAL);
+    this.buildLid();
+  }
+
+  buildVan() {
+    this.buildTub();
+    this.buildBumper();
+    this.threeWalls([[-0.05, 0], [-0.012, 0.03], [0, 0.10], [0, 0.42], [0.004, 0.62], [0.010, 0.95], [0.02, 1.30]]);
+    this.buildDoors();
+  }
+
+  // The box behind the seat of a tractor: planks, a few bolts, and the sky for a lid.
+  buildBed() {
+    const { kit, boot: { width, depth } } = this;
+    const [w, d] = [width / 2, depth / 2];
+    const plank = (...at) => kit.box('boardH', ...at, { skipBottom: false });
+    const planks = 7;
+    for (let i = 0; i < planks; i++) {
+      const wide = depth / planks;
+      plank(0, -0.014 + 0.0015 * Math.sin(i * 5.1), -d + (i + 0.5) * wide, width, 0.024, wide - 0.005, WEATHERED.clone().multiplyScalar(0.72 + 0.10 * Math.sin(i * 2.7)));
     }
+    const high = BED_RIM / 3;
+    for (let i = 0; i < 3; i++) {
+      const y = (i + 0.5) * high;
+      const tint = WEATHERED.clone().multiplyScalar(0.98 + 0.08 * Math.sin(i * 4.1));
+      plank(0, y, -d - 0.013, width + 0.05, high - 0.005, 0.026, tint);
+      for (const side of [-1, 1]) plank(side * (w + 0.013), y, 0, 0.026, high - 0.005, depth, tint);
+    }
+    for (const side of [-1, 1]) for (const z of [-d + 0.05, d - 0.05]) {
+      kit.box('metal', side * (w - 0.004), BED_RIM / 2, z, 0.008, BED_RIM, 0.045, SEAL, { skipBottom: false });
+      for (const y of [0.05, 0.16, 0.27]) kit.cylinder('metal', v3(side * (w - 0.008), y, z), v3(side * (w - 0.015), y, z), 0.010, 0.008, 10, STEEL);
+    }
+    kit.box('metal', 0, -0.03, d + 0.012, width, 0.03, 0.020, SEAL, { skipBottom: false });
+    this.buildTailboard();
+  }
+
+  buildTailboard() {
+    const { width, depth } = this.boot;
+    this.tailboard = new THREE.Group();
+    this.tailboard.position.set(0, -0.008, depth / 2 + 0.014);
+    const kit = new Kit().setFrame(0, 0, 0, 0);
+    const high = BED_RIM / 3;
+    for (let i = 0; i < 3; i++) kit.box('boardH', 0, (i + 0.5) * high + 0.008, 0.013, width + 0.04, high - 0.005, 0.026, WEATHERED.clone().multiplyScalar(1 + 0.08 * Math.sin(i * 3.3)), { skipBottom: false });
+    for (const x of [-0.46, 0.46]) {
+      kit.box('metal', x, BED_RIM / 2, -0.004, 0.045, BED_RIM - 0.02, 0.008, SEAL, { skipBottom: false });
+      for (const y of [0.05, 0.16, 0.27]) kit.cylinder('metal', v3(x, y, -0.008), v3(x, y, -0.015), 0.010, 0.008, 10, STEEL);
+    }
+    kit.finish(this.tailboard, this.materials);
+    const note = new THREE.Mesh(new THREE.PlaneGeometry(0.17, 0.12), new THREE.MeshStandardMaterial({ map: packingList(), roughness: 0.9 }));
+    note.rotation.set(Math.PI, 0, 0.06);
+    note.position.set(-0.22, 0.17, -0.003);
+    this.plate.position.set(0, 0.12, 0.030);
+    this.tailboard.add(note, this.plate);
+    this.root.add(this.tailboard);
+  }
+
+  layRug() {
+    const { kit, boot: { rug } } = this;
     const cloth = rugCloth(RUGS[rug]);
     const [w, d] = [0.86, 0.62];
     const geometry = new THREE.PlaneGeometry(w, d, 60, 44).rotateX(-Math.PI / 2);
@@ -233,14 +299,22 @@ export class BootRoom extends Showroom {
     kit.box('lacquer', 0, -0.20, d + 0.05, width + 0.14, 0.28, 0.06, SNOW, { skipBottom: false });
   }
 
+  // Where the car ends and the snow begins.
+  get back() {
+    const { depth, opens } = this.boot;
+    return depth / 2 + (opens === 'lid' ? 0.140 : 0.085);
+  }
+
+  buildBumper() {
+    const { kit, back, boot: { width } } = this;
+    kit.cylinder('metal', v3(-width / 2 - 0.10, -0.12, back + 0.07), v3(width / 2 + 0.10, -0.12, back + 0.07), 0.045, 0.045, 18, STEEL);
+  }
+
   buildBehind(plateText) {
-    const { kit, boot: { width, depth, opens } } = this;
-    const back = depth / 2 + (opens === 'lid' ? 0.140 : 0.085);
+    const { kit, back } = this;
     const plate = painted(512, 112, () => {});
     plate.image = numberPlate(plateText);
     this.plate = new THREE.Mesh(new THREE.PlaneGeometry(0.44, 0.095), new THREE.MeshStandardMaterial({ map: plate, roughness: 0.5 }));
-    if (opens === 'doors') this.add(this.plate, 0, -0.15, back + 0.012).rotation.x = -0.10;
-    kit.cylinder('metal', v3(-width / 2 - 0.10, -0.12, back + 0.07), v3(width / 2 + 0.10, -0.12, back + 0.07), 0.045, 0.045, 18, STEEL);
     kit.grid('cloth', 110, 90, (u, v) => {
       const [x, z] = [(u - 0.5) * 5.2, back - 0.6 + v * 3.4];
       const steps = [[-0.20, 0.42, 0.15], [0.02, 0.50, -0.1], [-0.17, 0.98, 0.1], [0.07, 1.10, -0.1]];
@@ -306,7 +380,7 @@ export class BootRoom extends Showroom {
     kit.box('paint', 0, -0.014, near + 0.052, 0.090, 0.020, 0.036, color(0xd8d2c0), { skipBottom: false });
     kit.box('glow', 0, -0.026, near + 0.052, 0.066, 0.008, 0.022, BULB, { skipBottom: false });
     kit.finish(this.lid, this.materials);
-    const note = new THREE.Mesh(new THREE.PlaneGeometry(0.17, 0.12), new THREE.MeshStandardMaterial({ map: noteInLid(), roughness: 0.9 }));
+    const note = new THREE.Mesh(new THREE.PlaneGeometry(0.17, 0.12), new THREE.MeshStandardMaterial({ map: packingList(), roughness: 0.9 }));
     note.rotation.set(Math.PI / 2, 0, 0.06);
     note.position.set(-0.33, -0.004, 0.42);
     this.plate.position.set(0, -(RIM - SILL) / 2, d + 0.004);
@@ -316,6 +390,7 @@ export class BootRoom extends Showroom {
 
   buildDoors() {
     const { width, depth } = this.boot;
+    this.add(this.plate, 0, -0.15, this.back + 0.012).rotation.x = -0.10;
     const w = width / 2 + 0.03;
     this.doors = [-1, 1].map((side) => {
       const kit = new Kit().setFrame(0, 0, 0, 0);
@@ -338,7 +413,7 @@ export class BootRoom extends Showroom {
   layFittings() {
     const { kit, boot: { width, depth, opens } } = this;
     const [right, tankWidth] = [width / 2, 0.155];
-    const height = opens === 'lid' ? 0.235 : 0.30;
+    const height = opens === 'doors' ? 0.30 : 0.235;
     const corner = 0.035;
     kit.grid('boardH', 8, 12, (u, v) => {
       const z = (v - 0.5) * (depth - 0.10);
@@ -374,8 +449,7 @@ export class BootRoom extends Showroom {
   }
 
   light() {
-    const isLid = this.boot.opens === 'lid';
-    const lampAt = isLid ? [0.05, 1.70, -0.26] : [0, 1.24, -0.26];
+    const lampAt = this.boot.opens === 'doors' ? [0, 1.24, -0.26] : [0.05, 1.70, -0.26];
     this.lamp = this.shadowLight(...lampAt, [0, 0, 0.08], 0xffc98a, 0, { angle: 0.95, softness: 4, distance: 5, size: 2048 });
     this.lamp.shadow.camera.near = 0.08;
     this.fill = this.pointLight(-0.55, 1.70, 1.30, 0xffdcb4, 0, 5);
@@ -406,6 +480,7 @@ export class BootRoom extends Showroom {
     this.opened += Math.sign(wanted - this.opened) * Math.min(dt / OPENS_IN, Math.abs(wanted - this.opened));
     const k = smoothstep(0, 1, this.opened);
     if (this.lid) this.lid.rotation.x = WIDE_OPEN * k;
+    if (this.tailboard) this.tailboard.rotation.x = FALLS_DOWN * k;
     for (const { door, side } of this.doors ?? []) door.rotation.y = side * DOOR_OPEN * k;
     this.lamp.intensity = this.boot.lamp * smoothstep(0.25, 0.5, this.opened);
     this.fill.intensity = 1.4 + 2.8 * smoothstep(0.25, 0.8, this.opened);

@@ -18,7 +18,7 @@ They stay indoors and speak from behind their windows and doors: when you stop i
 | --- | --- | --- | --- |
 | **Leida** | Kuuse | Hospitable at any hour: offers coffee at three in the morning. Buys all twenty kohukesed. Knits. | At the card table in the pub (`turakas`, `must notsu`, `usun ei usu`), where she hums when she has something to hide. Her spinning wheel likes to travel on your trailer. |
 | **Aino** | Kase | Gentle, calls you *kullake*, "dear". Bakes, gives wool socks. Sings alto, sometimes even the tune. | Newspaper advertisement about a lost boot |
-| **Jaan** | Tamme | Practical. Snow shovel, tractor, advice instead of a tip. Sings bass. | Looks for the fallen star in the snow (news). Found the paint for your car, and turned his garden bench into its spoiler. |
+| **Jaan** | Tamme | Practical. Snow shovel, tractor, advice instead of a tip. Sings bass. Has been about to get his tractor started since 1987, and gives it away once it runs, because there is nothing left to argue about. | Looks for the fallen star in the snow (news). Found the paint for your car, and turned his garden bench into its spoiler. |
 | **Helgi** | Saare | Watches everything through the curtain, together with her cat | The "zero trust" of Urmo's tale. Made the spruce wreath without looking away from her window. |
 | **Kalju** | Nurme | An old man for whom everything was better in his day. Says he is younger than your car. Keeps his comments to himself, and says so. | Plays cards in the pub (`turakas`, `must notsu`, `usun ei usu`): believes nobody, and strokes his moustache when he bluffs. His tab is on the wall. Lends you his trailer, potatoes and all. |
 | **Evi** | Mäe | Lives for her hens. Pays with an egg. | Wants to swap a rooster for an alarm clock (newspaper) |
@@ -111,7 +111,7 @@ The column **Evenings** shows whose round stops here. *Slipper* marks the eight 
 | --- | --- | --- | --- | --- | --- | --- |
 | **Kuuse talu** | `kuuse` | Leida | Yellow farm in the south-west | -39, 140 | Post, firewood, spruces, sauna, slipper | `kuuse` |
 | **Kase talu** | `kase` | Aino | Red cottage | -46, 100 | Gingerbread, spruces, choir | `kase` |
-| **Tamme talu** | `tamme` | Jaan | Log farm with a tractor that takes a while to start | -43, 38 | Post, spruces, choir, slipper | `tamme` |
+| **Tamme talu** | `tamme` | Jaan | Log farm with a tractor that takes a while to start. It stands behind the house, with a storm lantern on its bonnet and Jaan bent over the engine, until somebody pulls it | -43, 38 | Post, spruces, choir, slipper | `tamme`, `tractor` |
 | **Saare talu** | `saare` | Helgi | Green cottage with a curtain that moves | -39, -30 | Firewood, sauerkraut, choir, slipper | `saare` |
 | **Nurme talu** | `nurme` | Kalju | Brown farm | -45, -64 | Post, sauerkraut, spruces, sauna, slipper | `nurme` |
 | **Mäe talu** | `mae` | Evi | Blue cottage with the hens | 4, 124 | Post, sauerkraut, sauna | `mae`, `gossip` |
@@ -188,3 +188,4 @@ How each of them drives, and why: [CARS.md](CARS.md).
 | **Metsis** | The forest ranger | Knows every mushroom spot and tells nobody | `moose` |
 | **KÄRT** | Itself | Cold-proof, Extremely Calm Travelling Companion. It talks. Mostly it does not. | Eight lines of Muri's list |
 | **Paasik** | Arvo, and the county | Line 94, seven metres of patience. Arvo rides along and does not interfere. Heino sleeps and has not noticed that the driver changed. | `spare key` |
+| **Jonnipunn** | Jaan | One cylinder, twenty horses and an opinion. *Käib küll* (it runs all right) is written on the tailboard, and for years it was not true. | `tractor` |

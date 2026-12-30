@@ -16,6 +16,11 @@ report('pictures', pictures.filter(([find, { caption: [estonian, english] }]) =>
 
 report('list', TODO_TASKS.filter(({ clue }) => !accomplishments.includes(`| ${clue} |`)).map(({ id }) => id));
 
+const onList = new Set(TODO_TASKS.flatMap(({ id, finds = [id] }) => finds));
+const asides = accomplishments.split('### Side accomplishments')[1]?.split('\n#')[0] ?? '';
+const isAside = (find) => asides.includes(`\n| \`${find}\` |`);
+report('main or side', pictures.map(([find]) => find).filter((find) => onList.has(find) === isAside(find)));
+
 const carFiles = fs.readdirSync(path.join(GAME, 'js')).filter((file) => /^car[A-Z]/.test(file));
 const inCars = (key) => carFiles.flatMap((file) => [...read(`js/${file}`).matchAll(new RegExp(`^  ${key}: '(.+)',$`, 'gm'))].map(([, value]) => value));
 const cars = inCars('id');

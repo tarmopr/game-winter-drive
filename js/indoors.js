@@ -3,6 +3,7 @@ import { ABOVE_VILLAGE } from './interior.js';
 import { damp } from './util.js';
 
 const CLOSES_IN = 450;
+const STAYS_CLOSED = 900;
 const REFERENCE_ASPECT = 1.45;
 const WIDEST = 78;
 const PAD_KEYS = { 0: 'Enter', 13: 'ArrowDown', 14: 'ArrowLeft', 15: 'ArrowRight' };
@@ -79,6 +80,18 @@ export class Indoors {
     this.isMoving = false;
     this.curtain.classList.remove('on');
     village.saveRound();
+  }
+
+  // Something heavy changes places while nobody can see it.
+  async behindCurtain(words, rearrange) {
+    if (this.isAway || this.isMoving) return;
+    this.isMoving = true;
+    await this.drawCurtain(words);
+    rearrange();
+    this.village.chase.snap(this.village.physics, this.village.pose);
+    await new Promise((resolve) => setTimeout(resolve, STAYS_CLOSED));
+    this.isMoving = false;
+    this.curtain.classList.remove('on');
   }
 
   drawCurtain(words) {

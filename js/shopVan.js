@@ -150,7 +150,7 @@ export class ShopVan extends RoadVehicle {
     const { target } = game;
     if (!target || target.distance < PLACED_BEYOND) return;
     const parking = this.parkings.find(({ house }) => house === target.marker.house);
-    if (!parking || village.stories.moose.isHere || village.stories.bus.isOnTheRoad || isTakenByOthers(village, this, target.marker.x, target.marker.z)) return;
+    if (!parking || village.stories.moose.isHere || village.stories.bus.isOnTheRoad || village.stories.tractor.isOut || isTakenByOthers(village, this, target.marker.x, target.marker.z)) return;
     this.park(parking);
   }
 

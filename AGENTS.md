@@ -79,12 +79,27 @@ The aim is that somebody who does this for a living would be impressed. The owne
 
 Code that runs is not yet a thing that looks right. Passing checks do not replace any of these steps.
 
+### Every accomplishment gets its place
+
+For each new thing that can be found or earned, decide **what type it is** before you build it, and put it where it belongs:
+
+| Type | What it is | Muri's album | Muri's list |
+| --- | --- | --- | --- |
+| **Main** | A goal of its own that everybody should have a chance to hear about: a story, a game, a helper, a whole set such as all cars or all races | A picture | A line with a clue and a hint |
+| **Side** | One of a set, a first step, luck, a mishap, or a long way on from a main one | A picture | No line, or a part of the line for its set |
+
+1. **Every one gets a picture** in the album (`js/albumPages.js`).
+2. **A main one also gets a line** on the list (`js/todoPages.js`). Several that belong together share one line, with `finds`.
+3. **A side one goes under** [Side accomplishments](docs/ACCOMPLISHMENTS.md#side-accomplishments-7), with the reason.
+4. **Before a release, go through all new finds once more.** The check `docs` fails when a find is neither on the list nor under the side ones, or is in both. It cannot tell whether the type is right.
+
 ### Keep the documents true
 
 **Every change to the game includes a look at the documents, in the same commit.** A change is not finished while a document still describes the old game. This goes for fixes and changed numbers too, not only for new things.
 
 | When you change | Check |
 | --- | --- |
+| An accomplishment, new or changed | Its type: [Every accomplishment gets its place](#every-accomplishment-gets-its-place) |
 | How something is found or earned, a price, a distance, a time, a place | [docs/ACCOMPLISHMENTS.md](docs/ACCOMPLISHMENTS.md), and its play in `tests/shortcuts.js` |
 | A person, an animal, a house, a road, a car, or what happens there | [docs/VILLAGE.md](docs/VILLAGE.md) |
 | A car's figures, its character, or the physics of driving | [docs/CARS.md](docs/CARS.md), with new measurements |

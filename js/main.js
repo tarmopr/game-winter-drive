@@ -98,6 +98,7 @@ import { BootVisit } from './bootVisit.js';
 import { ShopVisit } from './shopVisit.js';
 import { GarageVisit } from './garageVisit.js';
 import { KartTalk } from './kartTalk.js';
+import { TractorChore } from './tractorChore.js';
 import { recall, remember } from './storage.js';
 import { makeRandom } from './util.js';
 
@@ -106,6 +107,7 @@ const PAD_ANSWERS = [14, 12, 15, 13];
 const TITLE_TEXT_WIDTH = 500;
 const CAR_VIEW_WIDTH = 4.6;
 const SAVES_EVERY = 10;
+const PUFF_EVERY = 0.10;
 const WORTH_SAVING_AFTER = 30;
 // Nobody sees that a mirror is a frame or two late, and the frames between are spared a second picture.
 const QUALITY = {
@@ -326,6 +328,7 @@ class Application {
     this.stories.lanterns = new SnowLanterns(scene, this);
     this.stories.sparkler = new SparklerRide(scene, this);
     this.stories.gateLights = new GateLights(scene, this);
+    this.stories.tractor = new TractorChore(scene, this);
     this.stories.kartTalk = new KartTalk(this, () => this.chauffeur);
     this.horn.listeners.push(...Object.values(this.stories).filter((story) => story.hearHorn).map((story) => () => story.hearHorn()));
     this.deeds = new Deeds(this);
@@ -347,7 +350,7 @@ class Application {
     await progress(0.93, 'Almost there');
     await this.post.compile(scene, this.camera);
     this.advance(1 / 60);
-    this.compileHidden([this.bus.model.root, this.bus.model.driver.root, ...this.wildlife.herd.map((animal) => animal.root), this.horn.boots[0].mesh, this.sauna.guest.root, this.iceRoad.pike.root, this.errands.hen.root, this.stories.wells.nakk.root, this.kratt.model.root, this.stories.moose.animal.root, this.stories.lynx.animal.root, this.stories.slippers.parcel, this.stories.santa.person.root, this.stories.santa.sack, this.stories.eksitaja.sign.root, this.stories.eksitaja.wisp, this.stories.shopVan.model.root, this.stories.shopVan.customer.root, ...this.stories.calendar.roots, this.stories.quietStops.things, this.stories.pastor.root, this.stories.pastor.seated.root, this.stories.queasy.spill, ...this.stroll.roots, this.trailer.root, ...this.outfit.extras.everything]);
+    this.compileHidden([this.bus.model.root, this.bus.model.driver.root, ...this.wildlife.herd.map((animal) => animal.root), this.horn.boots[0].mesh, this.sauna.guest.root, this.iceRoad.pike.root, this.errands.hen.root, this.stories.wells.nakk.root, this.kratt.model.root, this.stories.moose.animal.root, this.stories.lynx.animal.root, this.stories.slippers.parcel, this.stories.santa.person.root, this.stories.santa.sack, this.stories.eksitaja.sign.root, this.stories.eksitaja.wisp, this.stories.shopVan.model.root, this.stories.shopVan.customer.root, ...this.stories.calendar.roots, this.stories.quietStops.things, this.stories.pastor.root, this.stories.pastor.seated.root, this.stories.queasy.spill, ...this.stroll.roots, this.stories.tractor.tractor.root, this.trailer.root, ...this.outfit.extras.everything]);
     await progress(1, 'Ready');
   }
 
@@ -1002,7 +1005,7 @@ class Application {
       const p = physics.wheelWorld(i);
       const locked = physics.isLocked(i);
       const strength = (locked ? 0.9 : 0.55) + 0.35 * physics.offroad + 0.3 * physics.slip;
-      this.tracks.stampWheel(i, p.x, p.z, physics.dynamics.wheels.width + (locked ? 0.025 : 0) + physics.slip * 0.05, Math.min(1, strength));
+      this.tracks.stampWheel(i, p.x, p.z, physics.dynamics.tyreOf(wheel).width + (locked ? 0.025 : 0) + physics.slip * 0.05, Math.min(1, strength));
       const spin = wheel.front ? physics.frontSpin : physics.rearSpin;
       const trailing = wheel.front ? 0 : physics.slip * 1.2 + physics.offroad * 0.8 + (locked ? 0.8 : 0);
       const spray = (trailing + spin * 0.9) * Math.min(1, speed / 5 + spin * 0.4) + (speed > 7 && !wheel.front ? 0.22 : 0);
@@ -1012,13 +1015,18 @@ class Application {
         this.puffs.emit({ x: p.x, y, z: p.z }, { x: physics.vx * 0.35 + this.random.range(-1, 1) * kick, y: this.random.range(0.4, 1.5) * (0.6 + physics.slip), z: physics.vz * 0.35 + this.random.range(-1, 1) * kick }, { size: this.random.range(0.22, 0.42), growth: 1.3, life: this.random.range(0.5, 1.15), alpha: 0.20 + 0.18 * Math.min(1, physics.slip + physics.offroad), gravity: 1.5 });
       }
     });
+    if (this.stories.quietStops.isResting) {
+      this.car.breatheOut(0);
+      return;
+    }
     this.exhaustClock = (this.exhaustClock ?? 0) + dt * (1 + physics.throttle * 1.4);
-    if (this.exhaustClock > 0.10 && !this.stories.quietStops.isResting) {
+    this.car.breatheOut(1 - this.exhaustClock / PUFF_EVERY);
+    if (this.exhaustClock > PUFF_EVERY) {
       this.exhaustClock = 0;
-      const { pipe: { x, y }, shape } = this.car.car;
-      const pipe = this.car.body.localToWorld(new THREE.Vector3(x, y, shape.tail - 0.12));
+      const { shape, pipe: { x, y, z = shape.tail - 0.12, rises = 0.22, smoke = 0.17, thins = 0.12 } } = this.car.car;
+      const pipe = this.car.body.localToWorld(new THREE.Vector3(x, y, z));
       const back = shared.uTailBackward.value;
-      this.puffs.emit(pipe, { x: back.x * 0.9 + physics.vx * 0.55 + 0.1, y: 0.22, z: back.z * 0.9 + physics.vz * 0.55 }, { size: 0.10, growth: 0.62, life: 1.5, alpha: 0.17 / (1 + speed * 0.12), gravity: -0.25 });
+      this.puffs.emit(pipe, { x: back.x * 0.9 + physics.vx * 0.55 + 0.1, y: rises, z: back.z * 0.9 + physics.vz * 0.55 }, { size: 0.10, growth: 0.62, life: 1.5, alpha: smoke / (1 + speed * thins), gravity: -0.25 });
     }
   }
 

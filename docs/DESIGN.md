@@ -91,7 +91,7 @@ Everything is synthesised in the browser; there are no sound files. The music is
 
 ## The cars
 
-Nine cars, each a nod to something that stood in Estonian yards, always under a village name and without badges. Each is earned by a deed that fits it, is described by a dry sentence, and drives differently. A new car must differ in how it drives, not only in how it looks. Its character comes from weight, power, wheelbase, height, driven axle and where the engine sits: [CARS.md](CARS.md) explains the physics and describes each car.
+Ten cars, one of them a tractor, each a nod to something that stood in Estonian yards, always under a village name and without badges. Each is earned by a deed that fits it, is described by a dry sentence, and drives differently. A new car must differ in how it drives, not only in how it looks. Its character comes from weight, power, wheelbase, height, driven axle and where the engine sits: [CARS.md](CARS.md) explains the physics and describes each car.
 
 ## What the car wears
 
@@ -104,5 +104,6 @@ Study the real thing first, and work as [QUALITY.md](QUALITY.md) describes. Then
 - Can it be found by accident, and does it make sense afterwards?
 - Is it funny or warm the third time too?
 - What happens if the player ignores it, honks at it, or drives through it?
+- Is it a main accomplishment or a side one? Main ones get a line on Muri's list, all of them a picture in the album. See [AGENTS.md](../AGENTS.md#every-accomplishment-gets-its-place).
 - Does it stay out of the way of the delivery?
 - Would somebody from Võru nod at it?

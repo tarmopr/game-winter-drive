@@ -24,6 +24,7 @@ const SPRUCE = 'M24 3l6 8h-3l6 7h-4l7 8H12l7-8h-4l6-7h-3zM24 26v4';
 const NOTES = 'M18 25a4 3 0 1 1-.1-1.6V8l15-3v16M33 21.5a4 3 0 1 1-.1-1.5M18 12.5l15-3';
 const MUG = 'M13 10h17v18H13zM30 14h5c3 0 3 9 0 9h-5M13 10c-2-5 5-6 6-4 2-3 8-2 8 1 3-1 5 1 3 3M18 14v10M22 14v10M26 14v10';
 const CARDS = 'M12 9l12-4 7 19-12 4zM27 6l9 2-4 19-3-.6M20 13c-2-2-5 0-3 3l4 2 2-4c1-3-2-4-3-1z';
+const TRACTOR = 'M20 21V6h15v15M18 6h19M6 14h14v8H6zM10 14V8M9 26a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0M24 23a8 8 0 1 0 16 0a8 8 0 1 0-16 0M29 23a3 3 0 1 0 6 0a3 3 0 1 0-6 0';
 const LID = 'M7 15l5-9h24l5 9M7 15h34v11H7zM11 20h5M32 20h5M20 21h8v5h-8z';
 const SPARKS = 'M12 30 26 14M31 4v5M31 15v5M23 12h-4M43 12h-4M25 6l2.5 2.5M37 6l-2.5 2.5M37 18l-2.5-2.5M31 12v.1';
 const GATE = 'M9 8l4 6h-2l4 6h-3l4 7H2l4-7H3l4-6H5zM39 8l4 6h-2l4 6h-3l4 7H32l4-7h-3l4-6h-2zM9 8c8 7 22 7 30 0M16 15v.1M21 16v.1M27 16v.1M32 15v.1';
@@ -92,6 +93,7 @@ export const PAGES = [
     hello: ['Tere', 'Hello'],
     bus: { caption: ['Buss tuli', 'The bus has come'], outline: BUS },
     'spare key': { caption: ['Kolmkümmend aastat taskus', 'Thirty years in a pocket'], outline: BUS },
+    tractor: { caption: ['Jonnipunn läks käima', 'Old Stubborn gave in'], outline: TRACTOR },
     'shop van': ['Poe-Vello auto', "Vello's shop van"],
     'last kohuke': ['Viimane kohuke', 'The last kohuke'],
     kohuke: ['Päris oma kohuke', 'A kohuke of your own'],

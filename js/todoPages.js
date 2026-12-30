@@ -3,6 +3,7 @@ import { WELLS, houses, iceRoad, nearestOnRoad, rinkDistance, sauna } from './la
 
 const [NEIGHBOURS] = ALBUM_PAGES;
 const church = houses.find((house) => house.type === 'church');
+const tamme = houses.find(({ id }) => id === 'tamme');
 const isWithin = (reach, ...places) => ({ physics }) => places.some(({ x, z }) => Math.hypot(physics.x - x, physics.z - z) < reach);
 const isByIceRoad = ({ physics }) => nearestOnRoad(iceRoad, physics.x, physics.z).distance < 30;
 const isByLake = ({ physics }) => rinkDistance(physics.x, physics.z) < 60;
@@ -68,7 +69,16 @@ export const TODO_PAGES = [
     { id: 'evenings', finds: ['gingerbread evening', 'post evening', 'firewood evening', 'sauerkraut evening', 'spruce evening', 'sauna evening', 'singers evening'], clue: 'Live through a whole week.', hint: ['Nädalas on seitse õhtut ja igal oma töö. Pühapäeval lauldakse.', 'A week has seven evenings, and each has its own job. On Sunday there is singing.'] },
     { id: 'cassettes', finds: ['fiddle tape', 'jaw harp tape', 'choir tape', 'disco tape', 'bagpipe tape'], clue: 'Find five lost songs.', hint: ['Hangedes läigib midagi kahe ümmarguse auguga. Raadio teab, mis sellega teha.', 'Something with two round holes glints in the snowbanks. The radio knows what to do with it.'] },
     { id: 'memories', finds: ['lanterns by the sign', 'snow hound', 'street lights', 'bird table', 'muri road', 'snow castle', 'lanterns by the lake', 'village swing'], clue: 'Give the village a memory.', hint: ['Iga lõpetatud ring jätab külla midagi uut. Sõida mööda ja vaata.', 'Every finished round leaves something new in the village. Drive past and look.'] },
+    { id: 'card games', finds: ['turakas', 'must notsu', 'usun ei usu'], clue: 'Win or lose at everything there is.', hint: ['Kaardilauas osatakse kolme mängu. Kaotada saab igaühes isemoodi.', 'They know three games at the card table. Each has its own way of losing.'] },
+    { id: 'round', clue: 'Pay for everybody.', hint: ['Kui rahakott on raske, aitab Urmo seda kergendada. Tal on selle jaoks kell.', 'When a purse gets heavy, Urmo can help. He has a bell for it.'] },
     { id: 'garage', tally: ({ garage }) => garage.tally, clue: 'Fill the garage.', hint: ['Iga lina all on auto ja iga sildi peal vihje.', 'There is a car under every sheet, and a hint on every label.'] },
+  ] },
+  { title: ['Abiks ikka', 'Every little helps'], tasks: [
+    { id: 'tractor', clue: 'Pull somebody out of a long argument.', hint: ['Tamme Jaan ja tema traktor ei räägi omavahel juba aastaid. Keegi peaks sikutama.', 'Jaan at Tamme and his tractor have not been on speaking terms for years. Somebody ought to give a pull.'], suits: isWithin(70, tamme) },
+    { id: 'present', clue: 'Give something away.', hint: ['Peatu kellegi juures ja tee pagasnik lahti. Edasi teab käsi ise.', 'Stop beside somebody and open the boot. Your hand will know the rest.'] },
+    { id: 'snow supper', finds: ['hare supper', 'fox supper'], clue: 'Feed two guests who never say thanks.', hint: ['Pane kohuke või vorstiots lumele, kustuta tuled ja ole tasa. Üks armastab magusat, teine mitte.', 'Lay a kohuke or the end of a sausage on the snow, lights off, and hush. One of them has a sweet tooth, the other has not.'] },
+    { id: 'own lantern', clue: 'Leave a light on for somebody.', hint: ['Küünal ja sületäis lumepalle. Rohkem üks latern ei vajagi.', 'A candle and an armful of snowballs. A lantern needs nothing more.'] },
+    { id: 'gate lights', clue: 'Hang something bright over a dark gate.', hint: ['Poe-Mairel on letil terve pesa tulukesi. Pimedaid väravaid on külas küll.', 'Maire has a whole nest of little lights on her counter. There is no shortage of dark gates.'] },
   ] },
   { title: ['Imed ja pühad', 'Wonders and feasts'], tasks: [
     { id: 'slipper', clue: 'Leave something on a windowsill.', hint: ['Kui aknalaual seisab suss, tule hiilides. Ilma tuledeta.', 'Where a slipper stands on the windowsill, creep up. Without lights.'] },

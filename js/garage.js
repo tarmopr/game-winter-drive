@@ -53,6 +53,13 @@ export class Garage {
     this.keepInMind({ chosen: car.id });
   }
 
+  // Straight from its owner's hands, without a sheet over it.
+  handOver(car) {
+    this.keepInMind({ told: [...this.memory.told, car.id] });
+    this.hasShown(car);
+    this.choose(car);
+  }
+
   showNews() {
     const { earned } = this;
     document.body.classList.toggle('new-car', earned.some((car) => this.isNew(car)));

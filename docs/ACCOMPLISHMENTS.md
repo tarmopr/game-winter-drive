@@ -39,7 +39,7 @@ To play one by hand on the live site, use the **How** column and these from the 
 
 A **sample** is a point along a road, roughly one per metre: `(await import('./js/layout.js')).roads[0].samples[762]` gives its `x` and `z`. Road 0 is the main road, road 1 the lane in the west.
 
-## Muri's album (113)
+## Muri's album (114)
 
 A picture is taken when something turns up for the first time. The album outlives the round.
 
@@ -110,7 +110,7 @@ Each place has a sign and a bench.
 | `tea by the church` | Tee kiriku juures<br>Tea by the church | The same at the bench by the church (main road, sample 392). |
 | `tea by the lake` | Tee järve ääres<br>Tea by the lake | The same at the bench by the lake (main road, sample 795). |
 
-### Village life (Külaelu, 18)
+### Village life (Külaelu, 19)
 
 | Find | In the album | How |
 | --- | --- | --- |
@@ -157,6 +157,7 @@ Everything you are given or buy lies in the boot. It opens with **I**, with **Bo
 | `own lantern` | Tuli koduteele<br>A light for the way home | Build a snow lantern with a candle. It stays for good, on every evening to come. There is room for ten; the oldest gives way to the eleventh. |
 | `sparkler` | Minut sära<br>A minute of sparkle | Light a sparkler and let it burn out, 52 s. It also burns while you drive. |
 | `gate lights` | Auvärav<br>A gate of honour | Buy a string of lights from Maire, stop within 14 m of a neighbour's gate or yard, open the boot and choose **Panen väravale**. Two spruces, a cable and a word from the neighbour. The nearest dark gate gets it, for good, and shows as a light on the small map. Not the flats, whose association has to meet first, and not while the car stands where a spruce goes. |
+| `tractor` | Jonnipunn läks käima<br>Old Stubborn gave in | Stop within 11 m of the tractor behind Tamme. Jaan says his line; choose **Tõmban ta käima** (Enter does too). With a trailer on the hook he sends you home first. Behind the curtain the tractor is tied to your car with a pole. Drive faster than 8 km/h: something happens after 40, 75 and 105 m, and it starts after 135 m. It pushes a little; stop when Jaan asks, and he gives it away. Climb on at once, or let him take it to the garage. Leave the pole behind (Back to road, a jump) and he drives home, and you can ask again. |
 | `every gate` | Küla paistab Soome<br>You can see it from Finland | All 18 gates, over as many evenings as it takes: 54 € in strings of lights. |
 
 ### Pub and sauna (Kõrts ja saun, 11)
@@ -243,9 +244,11 @@ They follow the real date. **Calendar** on the start screen picks one of them at
 | `longest ride` | Pikk liug<br>A long slide | Shrovetide: stop beside Linda, tow her sledge, get up speed on a straight and let go of the rope (Enter, the button, or the horn). It takes 40 m. |
 | `flag day` | Lipp vardasse<br>Flag day | Independence Day (24 February): honk near a house with its flag out. |
 
-## Muri's list (58)
+## Muri's list (65)
 
-In the pause menu, on 5 pages, and in the picture of the last house. The arrows turn the pages, and the menu opens on the page of the newest line. A tap on a line shows its hint. A line with several finds is done when all of them have turned up. Muri says a hint aloud after about two minutes of driving without any discovery.
+The list holds the **main** accomplishments, the album holds every one. What only stands in the album is under [Side accomplishments](#side-accomplishments-7).
+
+In the pause menu, on 6 pages, and in the picture of the last house. The arrows turn the pages, and the menu opens on the page of the newest line. A tap on a line shows its hint. A line with several finds is done when all of them have turned up. Muri says a hint aloud after about two minutes of driving without any discovery.
 
 Once every delivery of the evening is made, the end card and the road show how many lines are done, and the end card names three that are still open.
 
@@ -300,7 +303,7 @@ Once every delivery of the evening is made, the end card and the road show how m
 | Drink tea in three quiet places. | `tea by the fields`, `tea by the church`, `tea by the lake` |
 | Meet somebody who lives in a well. | `nakk` |
 
-### In the warm (Soojas, 10)
+### In the warm (Soojas, 12)
 
 | Line | Find |
 | --- | --- |
@@ -313,7 +316,19 @@ Once every delivery of the evening is made, the end card and the road show how m
 | Live through a whole week. | `gingerbread evening`, `post evening`, `firewood evening`, `sauerkraut evening`, `spruce evening`, `sauna evening`, `singers evening` |
 | Find five lost songs. | `fiddle tape`, `jaw harp tape`, `choir tape`, `disco tape`, `bagpipe tape` |
 | Give the village a memory. | `lanterns by the sign`, `snow hound`, `street lights`, `bird table`, `muri road`, `snow castle`, `lanterns by the lake`, `village swing` |
+| Win or lose at everything there is. | `turakas`, `must notsu`, `usun ei usu` |
+| Pay for everybody. | `round` |
 | Fill the garage. | `garage` |
+
+### Every little helps (Abiks ikka, 5)
+
+| Line | Find |
+| --- | --- |
+| Pull somebody out of a long argument. | `tractor` |
+| Give something away. | `present` |
+| Feed two guests who never say thanks. | `hare supper`, `fox supper` |
+| Leave a light on for somebody. | `own lantern` |
+| Hang something bright over a dark gate. | `gate lights` |
 
 ### Wonders and feasts (Imed ja pühad, 12)
 
@@ -331,6 +346,20 @@ Once every delivery of the evening is made, the end card and the road show how m
 | Make peace with a goat. | `näärisokk` |
 | Send a sledge farther than it should go. | `longest ride` |
 | Salute the flag. | `flag day` |
+
+### Side accomplishments (7)
+
+These are in the album only, each for a reason. The check `docs` fails when a find is neither on the list nor here.
+
+| Find | Why it is not on the list |
+| --- | --- |
+| `kirik` | The first step to `pastor` |
+| `boot` | The first step to `returned boot` |
+| `three cones` | One of the answers to a present, and only luck brings it |
+| `sparkler` | Bought and lit, nothing more |
+| `every gate` | The long way on from `gate lights`: eighteen times three euros is nobody's duty |
+| `koera karv` | One of the drinks |
+| `queasy` | A mishap |
 
 ### What the car can wear (15)
 
@@ -358,7 +387,7 @@ What rides on the trailer answers every other honk. How it drives: [CARS.md](CAR
 
 To test them: `harmakyla.outfit.earn(58)`, then press O. The next line that gets done, or a reload, puts the true number back.
 
-## Cars (9)
+## Cars (10)
 
 In **Garage**, from the pause menu, and from the start screen once there is a choice. A car that has not been earned stands under a sheet with its hint.
 
@@ -373,6 +402,7 @@ In **Garage**, from the pause menu, and from the start screen once there is a ch
 | Metsis | `metsis` | `moose` | All four |
 | KÄRT | `kärt` | Eight lines of Muri’s list | Front |
 | Paasik | `paasik` | `spare key` | Rear |
+| Jonnipunn | `jonnipunn` | `tractor` | Rear, on tall wheels |
 
 To test the garage itself, play the deed with `find`, or set the storage (`harmakyla-rounds`, `harmakyla-todo`) and reload.
 

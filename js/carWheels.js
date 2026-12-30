@@ -17,6 +17,8 @@ function spokes(parts, material, count, width, twist = 0) {
   parts.of(material).add(new THREE.CylinderGeometry(0.050, 0.056, 0.055, 24).rotateZ(-Math.PI / 2), new THREE.Matrix4().setPosition(0.026, 0, 0));
 }
 
+const backOfWheel = (parts) => parts.of('wheelPaint').add(profile([[0, -0.045], [0.040, -0.045], [0.046, -0.020], [0.110, -0.012], [0.160, -0.004], [0.176, -0.040], [0.194, -0.062], [0.194, -0.050]]));
+
 // Each pattern fills the rim of a wheel that looks towards +x.
 export const WHEEL_PATTERNS = {
   steel(parts) {
@@ -45,6 +47,21 @@ export const WHEEL_PATTERNS = {
     parts.of('chrome').add(profile([[0.187, 0.072], [0.176, 0.076], [0.166, 0.060]]));
     spokes(parts, 'chrome', 14, 0.016, 0.5);
   },
+  // A dished disc held to the rim by lugs, and a hub that sticks out. Nothing hides the back of it.
+  tractorRear(parts) {
+    backOfWheel(parts);
+    parts.of('wheelPaint').add(profile([[0.190, -0.05], [0.192, 0.062], [0.182, 0.064], [0.176, 0.030], [0.160, 0.012], [0.120, -0.004], [0.070, -0.010], [0.064, 0.010], [0.044, 0.014], [0.040, 0.046], [0, 0.046]]));
+    for (let i = 0; i < 6; i++) {
+      parts.of('wheelPaint').add(new THREE.BoxGeometry(0.030, 0.030, 0.022), facing((i / 6) * TAU, 0.168, 0.024));
+      parts.of('chrome').add(new THREE.CylinderGeometry(0.006, 0.006, 0.018, 6).rotateZ(Math.PI / 2), facing((i / 6) * TAU, 0.168, 0.042));
+      parts.of('chrome').add(new THREE.CylinderGeometry(0.0065, 0.0065, 0.020, 6).rotateZ(Math.PI / 2), facing(((i + 0.5) / 6) * TAU, 0.054, 0.016));
+    }
+  },
+  tractorFront(parts) {
+    backOfWheel(parts);
+    parts.of('wheelPaint').add(profile([[0.190, -0.05], [0.193, 0.064], [0.180, 0.066], [0.172, 0.030], [0.140, 0.010], [0.095, 0.022], [0.085, 0.050], [0.060, 0.056], [0.056, 0.088], [0, 0.090]]));
+    for (let i = 0; i < 5; i++) parts.of('chrome').add(new THREE.CylinderGeometry(0.010, 0.010, 0.018, 6).rotateZ(Math.PI / 2), facing((i / 5) * TAU, 0.110, 0.022));
+  },
   lorry(parts) {
     parts.of('cream').add(profile([[0.187, -0.05], [0.190, 0.070], [0.178, 0.072], [0.170, 0.040], [0.150, 0.006], [0.112, 0.000], [0.098, 0.022], [0.062, 0.026], [0, 0.026]]));
     parts.of('dark').add(new THREE.CylinderGeometry(0.044, 0.052, 0.050, 24).rotateZ(-Math.PI / 2), new THREE.Matrix4().setPosition(0.045, 0, 0));
@@ -52,6 +69,28 @@ export const WHEEL_PATTERNS = {
     for (let i = 0; i < 6; i++) parts.of('dark').add(new THREE.CylinderGeometry(0.019, 0.019, 0.012, 14).rotateZ(Math.PI / 2), facing(((i + 0.5) / 6) * TAU, 0.131, 0.002));
   },
 };
+
+const spun = (angle, radius, x, slant) => facing(angle, radius, x).multiply(new THREE.Matrix4().makeRotationY(slant));
+
+// Bars that meet in the middle like the ribs of a herring, and pack themselves with snow.
+function luggedTyre(rubber, slush) {
+  rubber.add(profile([[0.180, -0.066], [0.215, -0.080], [0.258, -0.083], [0.275, -0.074], [0.279, -0.045], [0.279, 0.045], [0.275, 0.074], [0.258, 0.083], [0.215, 0.080], [0.180, 0.066]]));
+  for (let i = 0; i < 40; i++) {
+    const s = i % 2 ? 1 : -1;
+    rubber.add(new THREE.BoxGeometry(0.104, 0.024, 0.0125), spun((i / 40) * TAU, 0.282, s * 0.040, s * 0.62));
+    rubber.add(new THREE.BoxGeometry(0.012, 0.042, 0.0125), spun((i / 40) * TAU + 0.115, 0.268, s * 0.080, 0));
+  }
+  for (let i = 0; i < 40; i++) {
+    if (i % 5 === 3) continue;
+    slush.add(new THREE.BoxGeometry(0.050 + 0.012 * (i % 3), 0.012, 0.020 + 0.004 * (i % 4)), spun(((i + 0.5) / 40) * TAU, 0.2765, 0.012 * ((i % 7) - 3), (i % 2 ? 1 : -1) * 0.5));
+  }
+}
+
+// Three ribs all the way round, so that it goes where it is pointed.
+function ribbedTyre(rubber, slush) {
+  rubber.add(profile([[0.180, -0.066], [0.222, -0.082], [0.262, -0.080], [0.279, -0.066], [0.282, -0.040], [0.274, -0.034], [0.274, -0.018], [0.292, -0.013], [0.292, 0.013], [0.274, 0.018], [0.274, 0.034], [0.282, 0.040], [0.279, 0.066], [0.262, 0.080], [0.222, 0.082], [0.180, 0.066]]));
+  slush.add(profile([[0.272, -0.036], [0.277, -0.026], [0.272, -0.016]])).add(profile([[0.272, 0.016], [0.277, 0.026], [0.272, 0.036]]));
+}
 
 function tyre(rubber, slush) {
   rubber.add(profile([[0.175, -0.072], [0.215, -0.083], [0.262, -0.082], [0.284, -0.070], [0.292, -0.045], [0.292, 0.045], [0.284, 0.070], [0.262, 0.082], [0.215, 0.083], [0.175, 0.072]]));
@@ -61,9 +100,11 @@ function tyre(rubber, slush) {
   slush.add(profile([[0.284, -0.058], [0.2945, -0.050], [0.2945, 0.050], [0.284, 0.058]]));
 }
 
+const TREADS = { tractorRear: luggedTyre, tractorFront: ribbedTyre };
+
 export function buildWheel(pattern, parts, materials) {
   const group = new THREE.Group();
-  tyre(parts.of('rubber'), parts.of('slush'));
+  (TREADS[pattern] ?? tyre)(parts.of('rubber'), parts.of('slush'));
   WHEEL_PATTERNS[pattern](parts);
   parts.build(materials, group);
   return group;

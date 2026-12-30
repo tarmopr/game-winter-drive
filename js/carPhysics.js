@@ -167,7 +167,7 @@ export class CarPhysics {
 
   step(input, dt) {
     this.previous = this.snapshot();
-    const { mass, weight, inertia, toFrontAxle, toRearAxle, wheelbase, tyres, brakes, steering, pull, power, topSpeed, wheels, stance, drive: { toFront } } = this.dynamics;
+    const { mass, weight, inertia, toFrontAxle, toRearAxle, wheelbase, tyres, brakes, steering, pull, power, topSpeed, stance, drive: { toFront } } = this.dynamics;
     const sin = Math.sin(this.yaw);
     const cos = Math.cos(this.yaw);
     let forward = this.vx * sin + this.vz * cos;
@@ -274,12 +274,12 @@ export class CarPhysics {
     this.settle(1 - Math.exp(-22 * dt));
     // A slope pulls at the body itself, so the tyres push harder than the car speeds up.
     this.sway(acceleration + uphill / mass, sideAcceleration, dt);
-    const turned = (spin) => ((forward + Math.sign(drive) * spin * 5) / wheels.radius) * dt;
-    const free = turned(0);
     this.spin = this.spin.map((angle, i) => {
+      const { radius } = this.dynamics.tyreOf(stance.wheels[i]);
+      const turned = (spin) => ((forward + Math.sign(drive) * spin * 5) / radius) * dt;
       if (stance.wheels[i].front) return angle + turned(this.frontSpin);
       if (!input.handbrake || speed < 0.4) return angle + turned(this.rearSpin);
-      return this.isLocked(i) ? angle : angle + free * 0.35;
+      return this.isLocked(i) ? angle : angle + turned(0) * 0.35;
     });
   }
 
