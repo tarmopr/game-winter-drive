@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { makeRandom, clamp, valueNoise } from './util.js';
 import { roads, houses, deliveries, groundHeight, roadEdge, nearestRoad, obstacles, isClearOfHouses, lakeDistance, iceRoad, LAKE, RINK, ICE_ROAD_HALF_WIDTH, WELLS } from './layout.js';
 import { solidBox, solidPost, distanceToObstacle, breakable, addBreakable } from './colliders.js';
-import { shared, MAX_GROUPS } from './lighting.js';
+import { shared } from './lighting.js';
 import { addWindow, signTexture, SNOW, color, v3 } from './buildings.js';
 import { makeSignMaterial } from './kit.js';
 import { buildIceHole } from './iceHole.js';
@@ -11,6 +11,7 @@ import { STRENGTHS } from './strengths.js';
 import { TopplingPole, BREAKS_OFF_AT } from './toppling.js';
 import { growSmallTree } from './trees.js';
 import { WireSet } from './wires.js';
+import { lightString, bulbMaterial, groupGlowMaterial } from './stringLights.js';
 
 const SODIUM = [1.0, 0.50, 0.145];
 const LED = [0.86, 0.92, 1.0];
@@ -669,52 +670,6 @@ export function reserveDeliveryTrees() {
   }
 }
 
-function lightString(ends, height) {
-  const turns = 8;
-  const steps = 150;
-  const free = new Set(ends);
-  const string = [];
-  for (let i = 0; i < steps; i++) {
-    const t = i / (steps - 1);
-    const h = height * (0.94 - 0.80 * t ** 0.82);
-    const angle = t * turns * Math.PI * 2;
-    let best = null;
-    let bestMiss = 0.5;
-    for (const p of free) {
-      const turn = Math.atan2(p.z, p.x) - angle;
-      const miss = Math.abs(p.y - h) + Math.abs(Math.atan2(Math.sin(turn), Math.cos(turn))) * Math.hypot(p.x, p.z) * 0.8;
-      if (miss < bestMiss) {
-        bestMiss = miss;
-        best = p;
-      }
-    }
-    if (!best) continue;
-    free.delete(best);
-    string.push(best);
-  }
-  return string;
-}
-
-const groupGlowVertex = /* glsl */ `
-attribute vec3 bulb; varying vec3 vGlow; varying vec3 vFacing; uniform float uGroupLevel[${MAX_GROUPS}];
-void main() {
-  float level = uGroupLevel[int(bulb.x)];
-  float on = smoothstep(bulb.y * 0.8, bulb.y * 0.8 + 0.2, level);
-  vec4 centre = viewMatrix * vec4(instanceMatrix[3].xyz, 1.0);
-  float grow = max(1.0, -centre.z * GROW);
-  vGlow = vec3(1.0, 0.63, 0.27) * bulb.z * (UNLIT + on) / (grow * grow * 0.6 + 0.4);
-  vFacing = normalize((viewMatrix * instanceMatrix * vec4(normal, 0.0)).xyz);
-  vec3 offset = (viewMatrix * instanceMatrix * vec4(position, 0.0)).xyz;
-  gl_Position = projectionMatrix * vec4(centre.xyz + offset * grow * max(on, SHOWN_OFF), 1.0);
-}`;
-
-function groupGlowMaterial(defines) {
-  return new THREE.ShaderMaterial({
-    defines, uniforms: { uGroupLevel: shared.uGroupLevel }, vertexShader: groupGlowVertex,
-    fragmentShader: 'varying vec3 vGlow; varying vec3 vFacing; void main() { float core = CORE * pow(max(vFacing.z, 0.0), 4.0); gl_FragColor = vec4(vGlow * (0.5 + core) + vGlow.r * vec3(0.0, 0.18, 0.30) * core, 1.0); }',
-  });
-}
-
 function treeStar() {
   const shape = new THREE.Shape();
   for (let i = 0; i < 10; i++) {
@@ -749,8 +704,8 @@ function buildDeliveryTrees(scene, lights, vegetation, resolution) {
   });
   const sphere = new THREE.SphereGeometry(0.0165, 8, 6);
   for (const [geometry, material, items] of [
-    [sphere, groupGlowMaterial({ GROW: '0.075', UNLIT: '0.0', SHOWN_OFF: '0.0', CORE: '1.6' }), bulbs],
-    [treeStar(), groupGlowMaterial({ GROW: '0.0', UNLIT: '0.012', SHOWN_OFF: '1.0', CORE: '0.5' }), stars],
+    [sphere, bulbMaterial(shared.uGroupLevel), bulbs],
+    [treeStar(), groupGlowMaterial({ GROW: '0.0', UNLIT: '0.012', SHOWN_OFF: '1.0', CORE: '0.5' }, shared.uGroupLevel), stars],
   ]) {
     geometry.setAttribute('bulb', new THREE.InstancedBufferAttribute(new Float32Array(items.flatMap((item) => item.data)), 3));
     const mesh = new THREE.InstancedMesh(geometry, material, items.length);

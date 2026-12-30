@@ -34,7 +34,7 @@ const turnedTowards = (across) => ({ ...AT_CARDS, upright: { ...AT_CARDS.upright
 
 export const PUB_VIEWS = {
   door: { eye: [0.55, 1.66, 2.75], aim: [-0.35, 1.13, -1.2], fov: 56, upright: { eye: [1.20, 1.66, 2.75], aim: [0.55, 1.20, -2.0], fov: 50 } },
-  bar: { eye: [0.95, 1.58, -0.42], aim: [0.95, 1.50, -2.52], fov: 40 },
+  bar: { eye: [0.95, 1.58, -0.42], aim: [0.95, 1.50, -2.52], fov: 40, upright: { eye: [0.95, 1.58, -0.42], aim: [0.95, 1.72, -2.52], fov: 40 } },
   taps: { eye: [0.86, 1.56, -0.52], aim: [0.52, 1.42, -2.40], fov: 46 },
   table: { eye: [-1.95, 1.50, 1.78], aim: [-1.95, 0.93, 0.10], fov: 56 },
   cards: AT_CARDS,
@@ -43,7 +43,9 @@ export const PUB_VIEWS = {
   'cards of leida': turnedTowards(0.34),
   guests: { eye: [-0.62, 1.50, 1.98], aim: [-2.05, 1.05, 0.10], fov: 50 },
   corner: { eye: [1.45, 1.42, 0.35], aim: [3.75, 1.10, 0.98], fov: 42 },
-  toast: { eye: [0.70, 1.60, 2.10], aim: [-0.75, 1.12, -0.80], fov: 58, upright: { eye: [-0.45, 1.62, 2.65], aim: [-1.95, 1.10, -0.10], fov: 48 } },
+  bell: { eye: [1.02, 1.52, -0.30], aim: [1.16, 2.03, -2.50], fov: 42, upright: { eye: [1.10, 1.52, -0.20], aim: [1.18, 2.24, -2.50], fov: 36 } },
+  plate: { eye: [2.02, 1.27, -2.52], aim: [2.15, 1.115, -3.46], fov: 34, upright: { eye: [2.12, 1.22, -2.62], aim: [2.15, 1.10, -3.46], fov: 28 } },
+  toast: { eye: [-0.35, 1.80, 2.50], aim: [-0.85, 1.05, -0.80], fov: 60, upright: { eye: [-0.45, 1.62, 2.65], aim: [-1.95, 1.10, -0.10], fov: 48 } },
 };
 
 function painted(width, height, draw) {
@@ -130,6 +132,72 @@ const WIFI = slate([
   { text: 'Parool: küsi Urmolt.', size: 30, y: 116 },
   { text: 'Kaks korda.', size: 30, y: 158 },
 ]);
+
+const CLAPPER = 0.09;
+const CORD = 0.29;
+const BELOW_HAND = 0.06;
+const PLATE = { x: 2.15, y: 1.115, width: 0.36, height: 0.18 };
+const MARKS_IN_ROW = 25;
+const MARKS_FIT = 50;
+const FIRST_MARK_AT = 62;
+
+function screw(ctx, x, y) {
+  ctx.fillStyle = '#6d5120';
+  ctx.beginPath();
+  ctx.arc(x, y, 9, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#e6cb85';
+  ctx.beginPath();
+  ctx.arc(x - 1, y - 1, 7, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#4b3510';
+  ctx.save();
+  ctx.translate(x - 1, y - 1);
+  ctx.rotate(x + y);
+  ctx.fillRect(-7, -1.5, 14, 3);
+  ctx.restore();
+}
+
+// Scratched into brass with a nail, in fives.
+function plateWith(rounds) {
+  const marks = Math.min(rounds, MARKS_FIT);
+  return (ctx, w, h) => {
+    const brass = ctx.createLinearGradient(0, 0, w, h);
+    for (const [stop, tone] of [[0, '#8a6a2c'], [0.35, '#d8b765'], [0.55, '#b8923f'], [1, '#80602a']]) brass.addColorStop(stop, tone);
+    ctx.fillStyle = brass;
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = 'rgb(60 40 12 / .7)';
+    ctx.lineWidth = 5;
+    ctx.strokeRect(12, 12, w - 24, h - 24);
+    for (const [x, y] of [[30, 30], [w - 30, 30], [30, h - 30], [w - 30, h - 30]]) screw(ctx, x, y);
+    ctx.fillStyle = '#35240a';
+    ctx.textAlign = 'center';
+    ctx.font = `800 54px ${FONT}`;
+    ctx.fillText('SÕBRA KOHT', w / 2, 82);
+    ctx.font = `500 25px ${FONT}`;
+    ctx.fillText('kes tegi kõigile välja', w / 2, 118);
+    const random = makeRandom(3);
+    const step = Math.min(26, (w - 2 * FIRST_MARK_AT) / (Math.min(marks, MARKS_IN_ROW) * 1.2));
+    ctx.lineWidth = 5;
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#2b1c06';
+    for (let i = 0; i < marks; i++) {
+      const row = Math.floor(i / MARKS_IN_ROW);
+      const inRow = i % MARKS_IN_ROW;
+      const x = FIRST_MARK_AT + (inRow + Math.floor(inRow / 5) * 0.8) * step;
+      const y = (marks > MARKS_IN_ROW ? 138 : 150) + row * 46;
+      ctx.beginPath();
+      if (inRow % 5 === 4) {
+        ctx.moveTo(x - step * 4.4, y + 34);
+        ctx.lineTo(x - step * 0.6, y + 4);
+      } else {
+        ctx.moveTo(x + random.range(-2, 2), y);
+        ctx.lineTo(x + random.range(-3, 3), y + 38);
+      }
+      ctx.stroke();
+    }
+  };
+}
 
 function certificate(ctx, w, h) {
   ctx.fillStyle = '#efe6cf';
@@ -255,6 +323,7 @@ export class PubRoom extends Interior {
     for (let x = BAR.from + 0.2; x < BAR.to; x += 1.4) kit.box('metal', x, 0.20, BAR.z + BAR.depth / 2 + 0.09, 0.03, 0.03, 0.18, color(0xc9a24a));
 
     this.taps(0.16);
+    this.hangBell(1.40, -2.50);
     this.jar(2.02, BAR.top, BAR.z + 0.02);
     this.till(2.62);
     for (const x of [-0.35, 1.72, 3.0]) this.stool(x, BAR.z + 0.80);
@@ -276,6 +345,48 @@ export class PubRoom extends Interior {
     this.picture(painted(360, 260, certificate), -1.52, 1.52, BACK + 0.03, 0.36, 0.26, 0);
     kit.box('varnish', -1.52, 1.52, BACK + 0.015, 0.41, 0.31, 0.02, DARK_WOOD, { skipBottom: false });
     kit.box('varnish', 3.72, 1.62, BACK + 0.015, 0.66, 0.52, 0.02, DARK_WOOD, { skipBottom: false });
+  }
+
+  hangBell(x, z) {
+    const brass = color(0xc9a24a);
+    const at = (up) => v3(x, up, z);
+    this.kit.cylinder('metal', at(2.30), at(CEILING), 0.007, 0.007, 8, brass);
+    this.kit.cylinder('metal', at(CEILING - 0.012), at(CEILING), 0.032, 0.038, 20, brass);
+    const metal = new THREE.MeshStandardMaterial({ color: brass, roughness: 0.28, metalness: 0.9, envMap: this.materials.metal.envMap, side: THREE.DoubleSide });
+    const profile = [[0.006, 0], [0.030, -0.006], [0.043, -0.030], [0.048, -0.070], [0.058, -0.098], [0.072, -0.112], [0.068, -0.114]];
+    this.bell = new THREE.Group().add(new THREE.Mesh(new THREE.LatheGeometry(profile.map(([r, y]) => new THREE.Vector2(r, y)), 32), metal));
+    this.add(this.bell, x, 2.31, z);
+    const red = new THREE.MeshStandardMaterial({ color: 0x9c3328, roughness: 0.9 });
+    this.cord = this.add(new THREE.Mesh(new THREE.CylinderGeometry(0.0035, 0.0035, 1, 6).translate(0, -0.5, 0), red));
+    this.knot = this.add(new THREE.Mesh(new THREE.SphereGeometry(0.014, 12, 10), red));
+    this.bellCord = v3(x, 1.93, z + 0.02);
+    this.pulledBy = null;
+    this.swing = 0;
+  }
+
+  // The cord ends in the hand that pulls it, and hangs free otherwise.
+  hangCord(tilt) {
+    const top = v3(0, -CLAPPER, 0).applyAxisAngle(v3(0, 0, 1), tilt).add(this.bell.position);
+    const end = this.pulledBy?.() ?? top.clone().add(v3(Math.sin(tilt * 0.7), -Math.cos(tilt * 0.7), 0).multiplyScalar(CORD));
+    this.cord.position.copy(top);
+    this.cord.quaternion.setFromUnitVectors(v3(0, -1, 0), end.clone().sub(top).normalize());
+    this.cord.scale.y = end.distanceTo(top) + (this.pulledBy ? BELOW_HAND : 0);
+    this.knot.position.set(0, -this.cord.scale.y, 0).applyQuaternion(this.cord.quaternion).add(top);
+  }
+
+  swingBell() {
+    this.swing = 1;
+    this.swungAt = this.clock;
+  }
+
+  // A plate for whoever has paid for everybody, with a mark for each time.
+  showPlate(rounds) {
+    this.plate?.removeFromParent();
+    if (!rounds) return;
+    const { x, y, width, height } = PLATE;
+    this.plate = this.picture(painted(512, 256, plateWith(rounds)), x, y, BACK + 0.071, width, height, 0);
+    Object.assign(this.plate.material, { roughness: 0.42, metalness: 0.35 });
+    this.plate.add(new THREE.Mesh(new THREE.BoxGeometry(width + 0.004, height + 0.004, 0.008).translate(0, 0, -0.0045), new THREE.MeshStandardMaterial({ color: 0x8a6a2c, roughness: 0.4, metalness: 0.6 })));
   }
 
   taps(x) {
@@ -495,6 +606,9 @@ export class PubRoom extends Interior {
   update(dt) {
     this.clock += dt;
     this.company.update(dt);
+    this.swing *= Math.exp(-1.6 * dt);
+    this.bell.rotation.z = this.swing * 0.42 * Math.sin((this.clock - (this.swungAt ?? 0)) * 13);
+    this.hangCord(this.bell.rotation.z);
     this.fireLight.intensity = 3.2 * (1 + 0.16 * Math.sin(this.clock * 11.3) + 0.12 * Math.sin(this.clock * 17.9 + 1));
     if (this.clock < this.cracklesAt) return;
     this.cracklesAt = this.clock + 0.15 + Math.random() * 1.1;

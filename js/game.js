@@ -25,6 +25,7 @@ export class Game {
     this.cargo = null;
     this.misdirection = null;
     this.landmarks = [];
+    this.litGates = [];
     this.wayfinder = null;
     this.onEndCard = onEndCard;
     this.countSurprises = countSurprises;
@@ -424,22 +425,30 @@ export class ChaseCamera {
     this.risen = damp(this.risen, wanted, wanted > this.risen ? 2.6 : 0.9, dt);
   }
 
+  // Is there already when the curtain opens.
+  startWatching(attraction) {
+    this.watching = 1;
+    this.attraction.copy(attraction);
+  }
+
   // While the car stands still, the driver may as well enjoy the show.
   watch(dt, car, pose, attraction, { throttle, brake, steer, look, lookBack }) {
     const free = attraction && Math.hypot(car.vx, car.vz) < 0.8 && !throttle && !brake && !steer && !look && !lookBack;
     if (attraction) {
       this.attractionSize = attraction.size ?? 1;
       this.seenFrom = attraction.seenFrom ?? -Infinity;
+      this.viewpoint = attraction.viewpoint ?? null;
     }
     this.watching = damp(this.watching, free ? 1 : 0, free ? 2.2 : 7, dt);
     if (this.watching < 0.002) return;
     if (attraction) this.attraction.lerp(attraction, this.watching < 0.05 ? 1 : 1 - Math.exp(-6 * dt));
     const { camera } = this;
     const away = this.attraction.clone().sub(new THREE.Vector3(pose.x, this.attraction.y, pose.z));
-    const distance = away.length();
+    const distance = this.viewpoint?.distanceTo(this.attraction) ?? away.length();
     const ahead = Math.min(VIEWPOINT_AHEAD + this.room.ahead, distance - COMES_NO_CLOSER);
     const eye = away.normalize().multiplyScalar(ahead).add(new THREE.Vector3(pose.x, 0, pose.z));
     eye.y = Math.max(this.seenFrom, Math.max(pose.y, groundHeight(eye.x, eye.z)) + (ahead < BESIDE_CAR + this.room.ahead ? ABOVE_ROOF + this.room.roof : VIEWPOINT_HEIGHT));
+    if (this.viewpoint) eye.copy(this.viewpoint);
     const share = this.watching * this.watching * (3 - 2 * this.watching);
     camera.position.lerp(eye, share);
     const screen = window.innerHeight < SHORT_SCREEN.below ? SHORT_SCREEN : camera.aspect < 0.8 ? UPRIGHT_SCREEN : ROOMY_SCREEN;

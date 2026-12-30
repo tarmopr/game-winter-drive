@@ -72,6 +72,16 @@ export class Chart {
     for (const across of [-9, -2.5, 4]) ctx.fillRect(x + across, y - 5, 5, 6);
   }
 
+  drawLight(x, y) {
+    const { ctx } = this;
+    const glow = ctx.createRadialGradient(x, y, 1, x, y, 13);
+    glow.addColorStop(0, 'rgb(255 226 160 / 1)');
+    glow.addColorStop(0.3, 'rgb(255 195 107 / .75)');
+    glow.addColorStop(1, 'rgb(255 195 107 / 0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(x - 13, y - 13, 26, 26);
+  }
+
   drawGate({ house }, isDone, isNext, clock) {
     const { ctx } = this;
     ctx.beginPath();
@@ -130,12 +140,13 @@ export class Chart {
     ctx.restore();
   }
 
-  draw({ car, clock, gateMarkers, delivered, landmarks, wayfinder: { goal } }, target) {
+  draw({ car, clock, gateMarkers, delivered, landmarks, litGates, wayfinder: { goal } }, target) {
     const { ctx } = this;
     ctx.clearRect(0, 0, SIZE, SIZE);
     ctx.drawImage(this.land, 0, 0);
     for (const house of houses) this.drawHouse(house);
     for (const marker of gateMarkers) this.drawGate(marker, delivered.has(marker.house.id), target?.marker === marker, clock);
+    for (const { gate } of litGates) this.drawLight(at(gate.x), at(gate.z));
     for (const { x, z, isShown } of landmarks) if (isShown) this.drawBus(at(x), at(z));
     if (goal) this.drawGoal(goal, clock);
     this.drawCar(car);

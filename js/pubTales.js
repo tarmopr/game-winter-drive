@@ -119,4 +119,29 @@ export const BAR_LINES = {
   goodbye: ['Tule jälle. Parool on sama.', 'Come again. The password has not changed.'],
   goodbyeToMuri: ['Muri ootab juba rooli taga. Hea koer.', 'Muri is behind the wheel already. Good dog.'],
 };
+// What happens when somebody pays for everybody, and what each of them has to say about it.
+export const ROUND_LINES = {
+  bell: ['Kell! Keegi teeb kõigile välja!', 'The bell! Somebody is buying for everybody!'],
+  tooPoor: ['Kõigile sellest ei jätku. Nemad ei kuulnud. Mina ei räägi.', 'That will not stretch to everybody. They did not hear. I shall not tell.'],
+  oneAnEvening: ['Üks ring õhtus. Õpetaja peab homme rääkima.', 'One round a night. The pastor has to speak tomorrow.'],
+  firstMark: ['Löön seinale sildi. Nüüd on sul siin oma koht.', 'I am putting up a plate. Now you have a place of your own here.'],
+  marks: [['Üks kriips juurde. Logi ei valeta.', 'One more mark. The log does not lie.'], ['Jälle kriips. Varsti on vaja suuremat silti.', 'Another mark. Soon we shall need a bigger plate.']],
+};
+export const ROUND_THANKS = [
+  [
+    { by: 'kalju', says: ['Võtan oma ütlemised tagasi. Homseni.', 'I take back what I said. Until tomorrow.'] },
+    { by: 'leida', says: ['Mina jõin viimati nii suurest klaasist 1988. aastal.', 'The last time I had a glass this big was in 1988.'] },
+    { by: 'uno', says: ['…', '… (He raised his glass by two centimetres. For Uno, that is dancing.)'] },
+  ],
+  [
+    { by: 'pastor', says: ['Vesi veiniks on raske. Raha õlleks oskab iga hea inimene.', 'Water into wine is hard. Money into beer is something any good person can do.'] },
+    { by: 'kalju', says: ['Kirjuta minu võla juurde! … Ei, oota. See on ju makstud.', 'Put it on my tab! … No, wait. It is paid for.'] },
+    { by: 'leida', says: ['Vaata, et ära ei harju. Meie juba harjusime.', 'Mind you do not get used to this. We already have.'] },
+  ],
+  [
+    { by: 'uno', says: ['… aitäh.', '… thanks. (The whole pub has turned round to look.)'] },
+    { by: 'kalju', says: ['Minu ajal tehti ka välja. Üks kord. Sellest räägitakse siiani.', 'People stood a round in my day, too. Once. They still talk about it.'] },
+    { by: 'pastor', says: ['Kui korjandusel ka nii läheks.', 'If only the collection went like this.'] },
+  ],
+];
 export const TOAST = { by: 'pastor', says: ['Terviseks! See on kõige lühem jutlus, mida ma oskan.', 'Cheers! That is the shortest sermon I know.'] };

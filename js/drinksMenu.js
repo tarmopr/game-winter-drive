@@ -7,7 +7,7 @@ const GROUPS = [
   { title: ['Rahulikult', 'Handle with care'], holds: ({ strength }) => strength >= HANDLE_WITH_CARE },
   { title: ['Kes juhib', 'For whoever drives'], holds: ({ strength }) => strength === 0 },
 ];
-const WAYS = ['glass', 'tankard'];
+const WAYS = ['glass', 'round', 'tankard'];
 
 const $ = (id) => document.getElementById(id);
 const inEuros = (cents) => `${(cents / 100).toFixed(2)} €`;

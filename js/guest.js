@@ -74,6 +74,12 @@ export class Guest {
     return this.root.parent.worldToLocal(this.person.body.localToWorld(into.copy(CHEST)));
   }
 
+  palm(index) {
+    const { elbow } = this.person.arms[index];
+    this.root.updateWorldMatrix(true, true);
+    return this.root.parent.worldToLocal(elbow.localToWorld(this.person.palmPoint(v3(0, 0, 0))));
+  }
+
   *wait(seconds) {
     for (let left = seconds; left > 0;) left -= yield;
   }

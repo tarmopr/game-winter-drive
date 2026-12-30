@@ -80,5 +80,25 @@ export default async (page, shot) => {
     until(() => harmakyla.choice.isOpen);
     return harmakyla.surprises.found.has('koera karv') && P.drunk === 9;
   }));
+  const orderRound = (cents) => page.evaluate((cents) => {
+    harmakyla.purse.cents = cents;
+    openMenu();
+    document.querySelector('#drinks-round').click();
+    const price = entries()[0].innerText;
+    harmakyla.drinksMenu.pick(D.drinkOf('kvass'));
+    adv(0.2);
+    return [price, said(), harmakyla.purse.cents];
+  }, cents);
+  const [price, refusal, kept] = await orderRound(100);
+  say('a round costs six glasses, and is never put on the wall', /7\.20 €/.test(price) && /not stretch/.test(refusal) && kept === 100 && !(await page.evaluate(() => P.memory.debt || P.hasStoodRound)), refusal);
+  const [, bell, left] = await orderRound(1000);
+  say('the bell rings', /bell/.test(bell) && left === 1000 - 6 * 40 && await page.evaluate(() => P.company.barman.isBusy), left);
+  say('everybody gets the same, and the plate its first mark', await page.evaluate(() => {
+    until(() => harmakyla.choice.isOpen, 90);
+    return harmakyla.surprises.found.has('round') && P.memory.rounds === 1 && Boolean(P.room.plate) && Object.values(P.company.glasses).every(({ vessel }) => vessel === VESSELS[D.drinkOf('kvass').look.vessel]);
+  }));
+  await shot('plate');
+  const [, second] = await orderRound(1000);
+  say('one round an evening', /One round/.test(second), second);
   say('leaving puts the menu away', await page.evaluate(() => { openMenu(); P.leave(); return !harmakyla.drinksMenu.isOpen && !document.body.classList.contains('at-drinks'); }));
 };

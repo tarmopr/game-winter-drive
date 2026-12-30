@@ -39,7 +39,7 @@ To play one by hand on the live site, use the **How** column and these from the 
 
 A **sample** is a point along a road, roughly one per metre: `(await import('./js/layout.js')).roads[0].samples[762]` gives its `x` and `z`. Road 0 is the main road, road 1 the lane in the west.
 
-## Muri's album (110)
+## Muri's album (113)
 
 A picture is taken when something turns up for the first time. The album outlives the round.
 
@@ -133,7 +133,7 @@ Each place has a sign and a bench.
 | `errands` | Neli kummalist asja<br>Four odd things | Take the soup, the hen, the ladder and the parcel to the right doors in one round. A neighbour hands one over about 5 s after a delivery. Not on the evenings of the sauna guests and the choir. |
 | `weather report` | Ilm on lõppenud<br>The weather has ended | Tune the radio (T) to Raadio Härmaküla and listen to the weather to the end. |
 
-### The boot of the car (Pagasnik, 6)
+### The boot of the car (Pagasnik, 8)
 
 Everything you are given or buy lies in the boot. It opens with **I**, with **Boot** in the pause menu, or with a click on the purse under the small map, whenever the car stands still. Neighbours put things in with their tips: Leida coffee, Aino socks, Evi an egg, Ants a bolt, Uno a cone, Sirje an apple and Õie a kroon. Poe-Maire sells the rest at her hatch: choose **Vaatan, mis sul on** when she asks.
 
@@ -146,6 +146,7 @@ Everything you are given or buy lies in the boot. It opens with **I**, with **Bo
 | Gingerbread | 0.80 € |
 | Candle | 1.20 € |
 | Sparkler | 1.50 € |
+| String of lights | 3.00 € |
 
 | Find | In the album | How |
 | --- | --- | --- |
@@ -155,8 +156,10 @@ Everything you are given or buy lies in the boot. It opens with **I**, with **Bo
 | `fox supper` | Kiire sööja<br>A quick eater | The same with a sausage or an egg. |
 | `own lantern` | Tuli koduteele<br>A light for the way home | Build a snow lantern with a candle. It stays for good, on every evening to come. There is room for ten; the oldest gives way to the eleventh. |
 | `sparkler` | Minut sära<br>A minute of sparkle | Light a sparkler and let it burn out, 52 s. It also burns while you drive. |
+| `gate lights` | Auvärav<br>A gate of honour | Buy a string of lights from Maire, stop within 14 m of a neighbour's gate or yard, open the boot and choose **Panen väravale**. Two spruces, a cable and a word from the neighbour. The nearest dark gate gets it, for good, and shows as a light on the small map. Not the flats, whose association has to meet first, and not while the car stands where a spruce goes. |
+| `every gate` | Küla paistab Soome<br>You can see it from Finland | All 18 gates, over as many evenings as it takes: 54 € in strings of lights. |
 
-### Pub and sauna (Kõrts ja saun, 10)
+### Pub and sauna (Kõrts ja saun, 11)
 
 | Find | In the album | How |
 | --- | --- | --- |
@@ -164,6 +167,7 @@ Everything you are given or buy lies in the boot. It opens with **I**, with **Bo
 | `urmo` | Urmo leti taga<br>Urmo behind the bar | Take the pastor to the pub and go in. After that the pub is open for good. |
 | `beer` | Terviseks!<br>Cheers! | Order a drink at the bar. On the first visit Urmo asks whether you are eighteen, and whoever says yes gets two questions that only somebody who pays bills can answer. Grown-ups choose from nineteen drinks, everybody else from the three without alcohol, and any of them counts. The first glass is free, then they cost from 0.40 € (kvass) to 2.60 €. Muri drives home for six seconds for each per cent, so 25 s after a Pilku and over a minute after the strongest. Urmo stops pouring at 14 per cent an evening, all glasses together. The answer is remembered; the young can try again at the bar. |
 | `koera karv` | Leti alt<br>From under the bar | Taste everything on the menu, over as many visits as it takes; the menu remembers what was tasted. Then one more drink stands at the end of it: Muri's own, 0.30 €. The young get it after their three. |
+| `round` | Kõigile!<br>For everybody! | Choose **Kõigile** on the drinks menu, then a drink. It costs six glasses, from 2.40 €, has to be paid at once, and is possible once an evening. Urmo rings the bell, everybody gets the same, and a brass plate behind the bar gets a mark for each round. |
 | `turakas` | Turaka partii<br>A game of Turakas | Play one game at the card table to the end. Losing counts. Grown-ups with enough in the purse may play for 0.10 € or 0.50 €: whoever is left over pays each of the other three, and so does whoever leaves in the middle. The same goes for the two games below. |
 | `must notsu` | Must notsu<br>The Black Pig | Play one game of it to the end; losing counts. Pairs go down, and you take a card from your neighbour by its back. Touch it first: the owner's face says something, more often when it is the pig (Leida hums, the pastor studies the ceiling, Kalju never tells). Before Kalju takes one of yours you can push a card up: the first time he waits, later about five seconds; he seldom falls for it, the pastor nearly always. Whoever is left with the pig wears soot for the evening. You wear yours until Muri licks it off outside. |
 | `usun ei usu` | Usun, ei usu<br>I believe it, I do not | Play one game of it to the end; losing counts. Lay one to four cards on their faces and say what they are, or doubt what Leida has just said. Liars give themselves away about two times out of three, and the honest one time out of seven. When somebody runs out of cards, whoever holds the most is left over; a tie is a draw. |
@@ -379,6 +383,8 @@ To test the garage itself, play the deed with `find`, or set the storage (`harma
 | Money | Tips for deliveries. None after a broken mailbox, fence, hedge or apple tree, more for soup that arrived hot. | `purse` |
 | Things in the boot | Tips, the shop, the van, the well, the card table. | `purse` |
 | Your snow lanterns | Built with a candle, ten at most. | `lanterns` |
+| Lights over the gates | One string of lights each, 18 gates. | `gates` |
+| Rounds you paid for | Marks on the plate behind the bar. | `pub` |
 | The pub is open | The pastor got his lift. | `pub` |
 | The sauna is open | Kaja got her firewood. | `sauna` |
 | The bus runs | Arvo found his bus. | `bus` |

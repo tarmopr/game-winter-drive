@@ -75,6 +75,7 @@ export class Indoors {
     village.camera.near = this.nearOutdoors;
     village.sound.startEngine();
     village.chase.snap(village.physics, village.pose);
+    if (village.ownWork) village.chase.startWatching(village.ownWork);
     this.isMoving = false;
     this.curtain.classList.remove('on');
     village.saveRound();

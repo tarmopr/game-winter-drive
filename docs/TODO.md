@@ -6,20 +6,16 @@ What the owner has asked for, cut into releases, and how far each one is. The ru
 
 ## Now
 
-### The big spending
+### The tractor
 
-Stage two of the trunk and the purse. Stage one, the boot and Maire's counter, is out as 1.36.0.
+A vehicle of its own, with a story. First, because it is also the test for how extreme a vehicle may be.
 
-- [ ] **5** Money: after several evenings you have more money than you can use (34.06 € now). Add options to spend it.
+- [ ] **16** Tractor: an old tractor in the backyard of one of the houses.
+- [ ] **17** Tractor: the player can drive it after unlocking it with a chore or an accomplishment that has to do with the tractor. Then it can be chosen in the garage as well.
 
-Steps: [x] references [ ] rough version [ ] look and improve [ ] frames, keyboard, phone [ ] critic and second pass [ ] documents and checks [ ] released
+Steps: [ ] references and causes [ ] rough version [ ] look and improve [ ] frames, keyboard, phone [ ] critic and second pass [ ] documents and checks [ ] released
 
-Decided:
-
-- A string of lights from Maire's counter goes over a neighbour's gate and stays there: two young spruces beside the drive, a cable between them, bulbs that come on one by one. Every car must fit under it, the bus too.
-- A round for the whole pub, once an evening, with a brass plate on the bar that keeps count.
-
-Where it stands: nothing built yet.
+Where it stands: not begun.
 
 <!-- The one release in work, moved here from Next:
 
@@ -35,13 +31,6 @@ Where it stands: what is finished, what is in the working tree but not committed
 ## Next
 
 In this order. The first one is the next release.
-
-### The tractor
-
-A vehicle of its own, with a story. First, because it is also the test for how extreme a vehicle may be.
-
-- [ ] **16** Tractor: an old tractor in the backyard of one of the houses.
-- [ ] **17** Tractor: the player can drive it after unlocking it with a chore or an accomplishment that has to do with the tractor. Then it can be chosen in the garage as well.
 
 ### Traffic on the road
 
@@ -101,6 +90,10 @@ Suggested by an agent or left over from earlier work. **Not to be built before t
 ## Done
 
 Newest first, each with its version. Items keep their numbers.
+
+### The big spending: 1.37.0 (2026-12-30)
+
+- [x] **5** Money: after several evenings you have more money than you can use (34.06 € now). Add options to spend it.
 
 ### The trunk and small gifts: 1.36.0 (2026-12-30)
 

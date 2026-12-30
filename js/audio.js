@@ -607,6 +607,15 @@ export class SoundScape {
     this.burst({ filter: 'highpass', from: this.random.range(3200, 7000), seconds: 0.02 + this.random() * 0.03, gain: gain * (0.3 + this.random() * 0.7) });
   }
 
+  // A small one of brass, over a bar.
+  barBell(delay = 0) {
+    for (const [ratio, level, decay] of [[1, 1, 1.5], [2.4, 0.55, 0.9], [3.9, 0.3, 0.5], [5.4, 0.16, 0.25]]) this.voice([[0, 1180 * ratio, level], [decay, 1180 * ratio, 0.0001]], { type: 'sine', filter: ['highpass', 500, 0.5], gain: 0.10, wet: true, delay });
+  }
+
+  scratch() {
+    this.burst({ filter: 'bandpass', from: 3400, to: 5200, q: 3, seconds: 0.26, attack: 0.03, gain: 0.10 });
+  }
+
   glass(delay = 0) {
     for (const [ratio, level] of [[1, 1], [2.32, 0.5], [4.25, 0.25]]) this.voice([[0, 2150 * ratio, level], [0.28 / ratio, 2150 * ratio, 0.0001]], { type: 'sine', filter: ['highpass', 1200, 0.5], gain: 0.07, wet: true, delay: delay + this.random() * 0.02 });
   }

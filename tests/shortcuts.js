@@ -126,6 +126,23 @@ async function fromBoot(thing, estonian) {
   if (indoors.isAway) await bootVisit.goOut();
 }
 
+async function lightGate() {
+  atGate(village.gates.find(({ isLit }) => !isLit).house);
+  await fromBoot('lights', 'Panen väravale');
+}
+
+async function lightEveryGate() {
+  const dark = village.gates.filter(({ isLit }) => !isLit).slice(1);
+  for (const { house } of dark) {
+    village.purse.add('lights');
+    atGate(house);
+    stories.gateLights.begin('lights');
+    stories.gateLights.finishWork();
+  }
+  hush();
+  await lightGate();
+}
+
 async function layOut(food) {
   onRoad(roads[MAIN], FACING_NORTH);
   await fromBoot(food, 'Panen lumele');
@@ -518,12 +535,15 @@ const PLAYS = {
   'fox supper': () => layOut('sausage'),
   'own lantern': async () => { onRoad(roads[MAIN], FACING_NORTH); await fromBoot('candle', 'Ehitan lumelaterna'); },
   sparkler: async () => { onRoad(roads[MAIN], FACING_NORTH); await fromBoot('sparkler', 'Panen põlema'); },
+  'gate lights': lightGate,
+  'every gate': lightEveryGate,
 
   'pastor ride': drivePastor,
   queasy: spinPastor,
   urmo: () => goInto(stories.pub),
   beer: async () => { village.purse.earn(120, ''); await goInto(stories.pub); await answer(1); drinkFromMenu('Pilku'); },
   'koera karv': async () => { stories.pub.keepInMind({ age: 'grown', tasted: DRINKS.map(({ id }) => id) }); village.purse.earn(30, ''); await goInto(stories.pub); await answer(1); drinkFromMenu('Koera karv'); },
+  round: async () => { village.purse.earn(720, ''); await goInto(stories.pub); await answer(1); document.getElementById('drinks-round').click(); drinkFromMenu('Pilku'); },
   turakas: () => playCards('turakas'),
   'must notsu': () => playCards('must notsu'),
   'usun ei usu': () => playCards('usun ei usu'),

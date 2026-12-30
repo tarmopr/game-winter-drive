@@ -80,6 +80,11 @@ export const THINGS = {
     sold: [['Eelmisest aastast. Või järgmisest. Põleb ikka.', 'Last year’s. Or next year’s. It burns all the same.']],
     uses: [{ says: ['Panen põlema', 'Light it'], outside: 'sparkler' }],
   },
+  lights: {
+    name: ['Tuledekett', 'A string of lights'], about: ['Kellegi värava jaoks. Tagasi seda ei saa ja ei tahagi.', 'For somebody’s gate. You will not get it back, and you will not want to.'], cents: 300,
+    sold: [['Lahti harutada tuleb ise. Mina proovisin novembris.', 'You will have to untangle it yourself. I tried in November.'], ['Jälle üks? Küla läheb nii valgeks, et ma pean hakkama pühkima ka taga.', 'Another one? The village is getting so bright that I shall have to sweep the back as well.']],
+    uses: [{ says: ['Panen väravale', 'Put them over the gate'], outside: 'gateLights' }],
+  },
 };
 
 // These always lie in the boot. Nobody has ever taken them out.
@@ -89,5 +94,5 @@ export const FITTINGS = {
   mitten: { name: ['Üks kinnas', 'One mitten'], about: ['Teine on samuti alles. Keegi ei tea, kus.', 'The other one still exists. Nobody knows where.'] },
 };
 
-export const FOR_SALE = ['kohuke', 'sausage', 'carrot', 'mandarin', 'gingerbread', 'candle', 'sparkler'];
+export const FOR_SALE = ['kohuke', 'sausage', 'carrot', 'mandarin', 'gingerbread', 'candle', 'sparkler', 'lights'];
 export const inEuros = (cents) => `${(cents / 100).toFixed(2)} €`;

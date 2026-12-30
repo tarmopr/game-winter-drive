@@ -2,6 +2,14 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.37.0 (2026-12-30)
+
+- **Something worth your money: a string of lights** from Poe-Maire's counter. Stop at a neighbour's gate, open the boot, and two spruces and a cable full of bulbs go up over the drive. They stay for good, and every neighbour has something to say about it. Eighteen gates are waiting in the dark.
+- **Pay for everybody.** The drinks menu in the pub has a third button. Urmo rings the bell, the whole pub gets the same, and a brass plate behind the bar keeps count.
+- The small map shows which gates are lit.
+- When you shut the boot, the camera is already looking at what you are building.
+- At the toast in the pub you can see who is speaking.
+
 ## 1.36.0 (2026-12-30)
 
 - **The boot opens.** What neighbours give you with a tip now really lies in it, and the tankard and the kohukesed too. Press I, tap the purse, or choose Boot in the pause menu.

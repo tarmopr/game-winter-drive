@@ -22,7 +22,7 @@ New things are built from what the driver can already do: **stop, wait, honk, li
 
 **Accidents happen, and are taken with dignity.** What looks as if a car could bring it down, can be brought down, if there is enough speed or weight behind it. Nobody is hurt, nothing is lost: somebody makes a dry remark, the tip may be smaller, and by the next evening it all stands again. Whatever a delivery or a story needs does not fall, and neither does a flag.
 
-**What you own is small, and meant to leave again.** The boot of the car holds what neighbours give and what Maire sells: things to eat, to give away, to put out in the snow. Nothing in it is needed, nothing in it makes the car faster, and the best ones turn into something for others: a light by the road, a full hare. Every present gets an answer that only this person would give.
+**What you own is small, and meant to leave again.** The boot of the car holds what neighbours give and what Maire sells: things to eat, to give away, to put out in the snow. Nothing in it is needed, nothing in it makes the car faster, and the best ones turn into something for others: a light by the road, a full hare. **Money goes the same way.** What costs most is for others and stays to be seen: lights over somebody's gate, a round for the whole pub. Nothing costs so much that anybody has to save up for it, and there is no reward beyond what people say. Every present gets an answer that only this person would give.
 
 The friendly key (Enter) and its button only show up when there is something to do, and say what it is: *say hello*, *knock on the parcel*, *let go of the rope*. The horn is noise, and the village minds.
 

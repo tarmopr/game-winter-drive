@@ -139,8 +139,10 @@ body:not(.finished) #again, body:not(.inside) #wipers { display: none; }
 #drinks header button b { margin-right: 3px; color: #ebe6d8; font-size: 16px; }
 #drinks header button:hover { background: rgb(235 230 216 / .1); }
 #drinks header div { display: flex; }
-#drinks header div button { border-radius: 8px 0 0 8px; }
-#drinks header div button + button { margin-left: -1.5px; border-radius: 0 8px 8px 0; }
+#drinks header div button { border-radius: 0; }
+#drinks header div button + button { margin-left: -1.5px; }
+#drinks header div button:first-child { border-radius: 8px 0 0 8px; }
+#drinks header div button:last-child { border-radius: 0 8px 8px 0; }
 #drinks header [aria-pressed="true"], #drinks header [aria-pressed="true"] b { background: #f0c873; color: #2a2210; }
 #drinks-list { overflow-y: auto; touch-action: pan-y; padding: 2px max(22px, env(safe-area-inset-right)) max(26px, env(safe-area-inset-bottom)) max(22px, env(safe-area-inset-left)); }
 #drinks h3 { margin: 20px 0 10px; font-size: 20px; color: #f0c873; }
@@ -158,8 +160,10 @@ body:not(.finished) #again, body:not(.inside) #wipers { display: none; }
 #drinks section p:last-child b { color: #ebe6d8; font-size: 16px; }
 #drinks section i { margin-left: auto; color: #8fc7e8; font-style: normal; }
 #drinks section p:last-child > * { white-space: nowrap; }
-@media (max-width: 900px) {
+@media (max-width: 1020px) {
   #drinks h2 small { display: block; margin: 0; line-height: 1; }
+  #drinks header { column-gap: 10px; }
+  #drinks header button { padding-inline: 11px; }
 }
 @media (max-width: 600px) {
   #drinks header { column-gap: 8px; padding-inline: 16px; }

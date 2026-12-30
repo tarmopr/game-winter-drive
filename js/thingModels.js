@@ -205,6 +205,8 @@ function sparklerWire(work) {
   work.of('matte').sculpt(v3(0.044, 0.004, 0), coat, (p) => mix3([0.20, 0.20, 0.21], [0.36, 0.36, 0.37], speckle(p, 900)), { across: 20, down: 90, reach: 0.09 });
 }
 
+const CABLE = [0.018, 0.045, 0.026];
+const BULB_GLASS = [0.90, 0.46, 0.13];
 const flatly = (points, y = 0.0125) => points.map(([x, z]) => v3(x, y, -z));
 
 // Everything lies on y = 0, in its own size.
@@ -326,6 +328,26 @@ const MODELS = {
     sparklerWire(work);
     work.of('matte').add(new THREE.BoxGeometry(0.050, 0.0065, 0.024), [0.46, 0.045, 0.05], at(-0.078, 0.0035, 0));
     work.of('matte').add(new THREE.BoxGeometry(0.010, 0.0069, 0.0244), [0.80, 0.62, 0.20], at(-0.062, 0.0035, 0));
+  },
+  // Wound up by somebody who meant well.
+  lights(work) {
+    const random = makeRandom(5);
+    const loops = 4;
+    const around = (t) => {
+      const angle = t * loops * Math.PI * 2;
+      const radius = 0.056 + 0.010 * Math.sin(t * 37) + 0.006 * Math.sin(angle * 2 + t * 9);
+      return v3(Math.cos(angle) * radius * 1.15, 0.006 + 0.020 * t + 0.004 * Math.sin(angle * 3), Math.sin(angle) * radius);
+    };
+    work.of('waxy').add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(Array.from({ length: 90 }, (_, i) => around(i / 89))), 260, 0.0021, 6), CABLE);
+    work.of('waxy').add(tube([around(1), v3(0.088, 0.018, 0.022), v3(0.100, 0.006, 0.048), v3(0.082, 0.004, 0.066)], 0.0021, 6), CABLE);
+    work.of('waxy').add(new THREE.CylinderGeometry(0.0085, 0.0065, 0.022, 16), CABLE, at(0.076, 0.0085, 0.074, turned(Math.PI / 2, 0, 0.9)));
+    for (let i = 0; i < 13; i++) {
+      const foot = around((i + 0.4) / 13);
+      const out = v3(foot.x, 0.012 + random.range(-0.02, 0.05), foot.z).normalize().multiplyScalar(i % 3 ? 1 : -0.8).setY(random.range(0.2, 0.9)).normalize();
+      const upright = new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(v3(0, 1, 0), out));
+      work.of('waxy').add(lathe([[0, 0], [0.0042, 0], [0.0046, 0.011], [0, 0.011]], 14), CABLE, at(foot.x, foot.y, foot.z, upright));
+      work.of('glossy').add(lathe([[0.0038, 0.010], [0.0062, 0.016], [0.0078, 0.023], [0.0066, 0.030], [0.0034, 0.034], [0, 0.0348]], 18), (p) => mix3(BULB_GLASS, [0.95, 0.66, 0.26], step01(0.6, 1, speckle(p, 90))), at(foot.x, foot.y, foot.z, upright));
+    }
   },
   // Out of its packet, in somebody's hand.
   bareSparkler: sparklerWire,

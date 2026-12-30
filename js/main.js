@@ -84,6 +84,7 @@ import { Gifts } from './gifts.js';
 import { SnowSupper } from './snowSupper.js';
 import { SnowLanterns, keepSpareLamps } from './snowLanterns.js';
 import { SparklerRide } from './sparklerRide.js';
+import { GateLights, reserveGates } from './gateLights.js';
 import { ResolutionGuide } from './resolution.js';
 import { Album } from './album.js';
 import { Slip } from './slip.js';
@@ -208,6 +209,7 @@ class Application {
     lightStage(lights);
     await progress(0.66, 'Planting the forest');
     plantVegetation(this.vegetation);
+    this.gates = reserveGates(this.vegetation, lights);
     this.vegetation.finish(scene);
     for (const { x, y, z, radius } of this.vegetation.trunkFeet) kit.setFrame(x, y, z, 0).mound(0, 0, radius, 0.13);
     kit.finish(scene, materials);
@@ -323,6 +325,7 @@ class Application {
     this.stories.supper = new SnowSupper(scene, this);
     this.stories.lanterns = new SnowLanterns(scene, this);
     this.stories.sparkler = new SparklerRide(scene, this);
+    this.stories.gateLights = new GateLights(scene, this);
     this.stories.kartTalk = new KartTalk(this, () => this.chauffeur);
     this.horn.listeners.push(...Object.values(this.stories).filter((story) => story.hearHorn).map((story) => () => story.hearHorn()));
     this.deeds = new Deeds(this);
@@ -931,9 +934,16 @@ class Application {
     return [...this.wildlife.active, ...this.storytellers.flatMap(({ spectacle = [] }) => spectacle)];
   }
 
-  // A show comes first. Otherwise it is whatever is nearest to the car.
+  // What the driver is busy with outside the car.
+  get ownWork() {
+    const { supper, lanterns, gateLights } = this.stories;
+    return supper.attraction ?? lanterns.attraction ?? gateLights.attraction;
+  }
+
+  // A show comes first, then the driver's own work. Otherwise it is whatever is nearest to the car.
   get attraction() {
     for (const { attraction } of this.shows) if (attraction) return attraction;
+    if (this.ownWork) return this.ownWork;
     const { x, z } = this.physics;
     const awayFromCar = (place) => Math.hypot(place.x - x, place.z - z);
     let nearest = null;

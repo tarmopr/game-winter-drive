@@ -25,15 +25,16 @@ const MAIRE = {
 
 // Where the wares lie on the counter, how many of each are on show, and the step from one to the next.
 const WARES = {
-  kohuke: { shown: 1, at: [-0.80, 0.03], turn: 0.25 },
-  sausage: { shown: 3, at: [-0.54, -0.02], turn: 1.35, step: [0, 0.042, 0.033] },
-  carrot: { shown: 5, at: [-0.27, -0.03], turn: 1.45, step: [0, 0.036, 0.026] },
-  mandarin: { shown: 6, at: [0.00, -0.03], turn: 0.4, step: [0.070, 0.02, 0.048] },
-  gingerbread: { shown: 3, at: [0.26, 0.00], turn: -0.1, lean: 0.95, lift: 0.045, step: [0.060, -0.012, 0.010] },
-  candle: { shown: 6, at: [0.53, -0.02], turn: 1.45, step: [0, 0.029, 0.023] },
-  sparkler: { shown: 5, at: [0.80, -0.02], turn: 1.45, step: [0, 0.030, 0.008] },
+  kohuke: { shown: 1, at: [-0.812, 0.03], turn: 0.25 },
+  sausage: { shown: 3, at: [-0.580, -0.02], turn: 1.35, step: [0, 0.042, 0.033] },
+  carrot: { shown: 5, at: [-0.348, -0.03], turn: 1.45, step: [0, 0.036, 0.026] },
+  mandarin: { shown: 6, at: [-0.116, -0.03], turn: 0.4, step: [0.064, 0.02, 0.048] },
+  gingerbread: { shown: 3, at: [0.116, 0.00], turn: -0.1, lean: 0.95, lift: 0.045, step: [0.050, -0.012, 0.010] },
+  candle: { shown: 6, at: [0.348, -0.02], turn: 1.45, step: [0, 0.029, 0.023] },
+  sparkler: { shown: 5, at: [0.580, -0.02], turn: 1.45, step: [0, 0.030, 0.008] },
+  lights: { shown: 2, at: [0.812, -0.01], turn: 0.4, step: [0, 0, 0.030] },
 };
-const TRAY = { width: 0.225, depth: 0.27, height: 0.028 };
+const TRAY = { width: 0.208, depth: 0.27, height: 0.028 };
 
 function painted(width, height, draw) {
   const canvas = Object.assign(document.createElement('canvas'), { width, height });

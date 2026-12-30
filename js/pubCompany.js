@@ -49,6 +49,7 @@ export class PubCompany extends Company {
     glass.level = level;
     this.room.add(glass.root, at.x, at.y, at.z);
     this.room.castShadowsOf(glass.root);
+    glass.standsAt = at.clone();
     return glass;
   }
 
@@ -172,6 +173,37 @@ export class PubCompany extends Company {
     const from = glass.root.position.clone();
     for (let t = 0; t < 1; t += (yield) / 0.55) glass.root.position.lerpVectors(from, to, 1 - (1 - Math.min(1, t)) ** 3);
     glass.root.position.copy(to);
+  }
+
+  // The same for everybody. Nobody has seen how he does it.
+  refill(drink) {
+    for (const [id, { root, standsAt }] of Object.entries(this.glasses)) {
+      const isShown = root.visible;
+      root.removeFromParent();
+      this.glasses[id] = this.place(drink.id, standsAt, 1);
+      this.glasses[id].root.visible = isShown;
+    }
+  }
+
+  ring() {
+    this.barman.do(this.pullCord());
+  }
+
+  *pullCord() {
+    const { barman, room, sound } = this;
+    barman.put(0, room.bellCord.clone());
+    yield* barman.wait(0.55);
+    room.pulledBy = () => barman.palm(0);
+    for (let stroke = 0; stroke < 3; stroke++) {
+      barman.put(0, room.bellCord.clone().add(v3(0, -0.07, 0.02)));
+      sound.barBell();
+      room.swingBell();
+      yield* barman.wait(0.2);
+      barman.put(0, room.bellCord.clone());
+      yield* barman.wait(0.22);
+    }
+    room.pulledBy = null;
+    barman.put(0, null);
   }
 
   // Everybody lifts what they have.
