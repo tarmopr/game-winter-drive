@@ -483,10 +483,16 @@ const ELF_HAS_SPOKEN = 40;
 
 const curtain = async () => { while (indoors.isMoving) await new Promise((resolve) => setTimeout(resolve, 50)); };
 
+function unhitchTrailer() {
+  const { outfit, trailer } = village;
+  if (trailer.isHitched) outfit.toggle(outfit.unlocked.find(({ name }) => name === trailer.name));
+}
+
 async function pullTractor() {
   const { tractor } = stories;
   village.album.found.delete('tractor');
   tractor.reset();
+  unhitchTrailer();
   inYard(homeOf('tamme'));
   await until(() => choice.isOpen, { atMost: ELF_HAS_SPOKEN });
   await answer(0);
@@ -550,7 +556,7 @@ const PLAYS = {
   tractor: pullTractor,
 
   'three cones': () => fromBoot('cone', 'Viskan Murile'),
-  present: async () => { inYard(homeOf('kuuse')); await until(() => surprises.host, { atMost: ELF_HAS_SPOKEN }); hush(); await fromBoot('kohuke', 'Leidale'); },
+  present: async () => { inYard(homeOf('kuuse')); await until(() => surprises.host?.id === 'kuuse', { atMost: ELF_HAS_SPOKEN }); hush(); await fromBoot('kohuke', 'Leidale'); },
   'hare supper': () => layOut('carrot'),
   'fox supper': () => layOut('sausage'),
   'own lantern': async () => { onRoad(roads[MAIN], FACING_NORTH); await fromBoot('candle', 'Ehitan lumelaterna'); },
