@@ -77,9 +77,16 @@ async function follow(road, { from, speed, direction = 1, atMost = 90, headlight
   }
 }
 
+// A sleeping parcel in the car takes the first honk for itself.
+const honksForParcel = () => {
+  const { current } = stories.errands;
+  return current?.kind === 'parcel' && !current.state.awake ? 1 : 0;
+};
+
 async function honk(times = 1, gap = 5) {
   pass(STEP);
-  for (let i = 0; i < times; i++) {
+  const all = times + honksForParcel();
+  for (let i = 0; i < all; i++) {
     hush();
     village.honk();
     pass(gap);
