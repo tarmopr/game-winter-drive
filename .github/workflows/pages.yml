@@ -3,6 +3,16 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+    paths:
+      - index.html
+      - RELEASELOG.md
+      - manifest.webmanifest
+      - sw.js
+      - css/**
+      - js/**
+      - icons/**
+      - screenshots/**
+      - .github/make-site.sh
   workflow_dispatch:
 
 permissions:

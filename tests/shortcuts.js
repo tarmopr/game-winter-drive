@@ -1,0 +1,490 @@
+// Plays any accomplishment in the browser: const { find } = await import('/tests/shortcuts.js'); await find('pike')
+import { WELLS, RINK, houses, iceRoad, nearestOnRoad, roads, sauna } from '../js/layout.js';
+import { PICTURES } from '../js/albumPages.js';
+import { restPlaces } from '../js/restPlaces.js';
+import { busStop } from '../js/props.js';
+import { CARS } from '../js/cars.js';
+
+const STEP = 1 / 60;
+const LONGEST = 240;
+const HANDS_OFF = { steer: 0, throttle: 0, brake: 0, handbrake: false, look: 0 };
+const RIGHT_LANE = 1.2;
+const WITHIN_EARSHOT = 8;
+const MAIN = 0;
+const VILLAGE_ROAD = 1;
+const FACING_NORTH = 300;
+
+const village = globalThis.harmakyla;
+const { game, stories, surprises, physics: car, choice, wildlife, indoors } = village;
+const homeOf = (id) => houses.find((house) => house.id === id);
+const breathe = () => new Promise((resolve) => setTimeout(resolve));
+
+export function pass(seconds, input = HANDS_OFF) {
+  village.override = input;
+  for (let left = seconds; left > 0; left -= STEP) village.advance(STEP);
+  village.override = null;
+}
+
+// Lets the village run, faster than it would, until something is true. Gives the page a moment to draw in between.
+export async function until(isTrue, { atMost = LONGEST, input } = {}) {
+  for (let passed = 0; passed < atMost; passed += 0.25) {
+    if (isTrue()) return true;
+    pass(0.25, input);
+    if (passed % 1 === 0) await breathe();
+  }
+  return isTrue();
+}
+
+const hush = () => { game.messageUntil = 0; };
+const isFound = (find) => surprises.found.has(find);
+const standStillFor = (find) => until(() => isFound(find));
+
+export const park = (x, z, facing = { x, z: z + 1 }) => village.placeCar(x, z, Math.atan2(facing.x - x, facing.z - z));
+
+function onRoad(road, index, direction = 1) {
+  const { samples, closed } = road;
+  const at = (i) => samples[closed ? (i + samples.length) % samples.length : Math.min(Math.max(i, 0), samples.length - 1)];
+  const [from, to] = [at(index - direction), at(index + direction)];
+  const length = Math.hypot(to.x - from.x, to.z - from.z);
+  const along = { x: (to.x - from.x) / length, z: (to.z - from.z) / length };
+  const { x, z } = at(index);
+  const lane = { x: x - along.z * RIGHT_LANE, z: z + along.x * RIGHT_LANE };
+  park(lane.x, lane.z, { x: lane.x + along.x, z: lane.z + along.z });
+}
+
+// On the nearest road, or in the snow beside it when that is too far to hear anybody.
+function stopBeside({ x, z }) {
+  const nearest = roads.filter(({ kind }) => kind !== 'drive').map((road) => nearestOnRoad(road, x, z)).reduce((best, other) => (other.distance < best.distance ? other : best));
+  const share = Math.min(1, WITHIN_EARSHOT / nearest.distance);
+  park(x + (nearest.x - x) * share, z + (nearest.z - z) * share, { x, z });
+}
+
+const inYard = ({ yard, x, z }) => park(yard.x, yard.z, { x, z });
+const atGate = ({ gate, x, z }) => park(gate.x, gate.z, { x, z });
+
+async function follow(road, { from, speed, direction = 1, atMost = 90, headlights = true }, isDone) {
+  onRoad(road, from, direction);
+  village.headlights = headlights;
+  for (let passed = 0; passed < atMost && !isDone(); passed += STEP) {
+    const place = nearestOnRoad(road, car.x, car.z);
+    const { samples, closed } = road;
+    const ahead = place.index + direction * Math.round(5 + car.speed * 0.75);
+    const goal = samples[closed ? (ahead + samples.length) % samples.length : Math.min(Math.max(ahead, 0), samples.length - 1)];
+    const turn = Math.atan2(goal.x - car.x, goal.z - car.z) - car.yaw;
+    const steer = Math.min(1, Math.max(-1, Math.atan2(Math.sin(turn), Math.cos(turn)) * 2.6));
+    pass(STEP / 2, { ...HANDS_OFF, steer, throttle: car.speed < speed ? 0.8 : 0, brake: car.speed > speed + 1.5 ? 0.5 : 0 });
+    if (Math.floor(passed) !== Math.floor(passed - STEP)) await breathe();
+  }
+}
+
+async function honk(times = 1, gap = 5) {
+  pass(STEP);
+  for (let i = 0; i < times; i++) {
+    hush();
+    village.honk();
+    pass(gap);
+    await breathe();
+  }
+}
+
+async function answer(index) {
+  await until(() => choice.isOpen);
+  choice.pick(index);
+}
+
+// The way out opens once whatever goes on inside has come to its end.
+async function leaveRoom() {
+  if (!indoors.isAway) return;
+  await until(() => choice.isOpen || !indoors.isAway);
+  while (indoors.isMoving) await new Promise((resolve) => setTimeout(resolve, 50));
+  await indoors.leave();
+}
+
+async function goInto(venue) {
+  venue.goIn();
+  while (indoors.isMoving) await new Promise((resolve) => setTimeout(resolve, 50));
+}
+
+// A round that has just begun, with the lights on and nobody talking.
+export async function begin(evening = 'gingerbread') {
+  await leaveRoom();
+  if (game.state === 'title') document.getElementById('start').click();
+  village.tidyUp(village.evenings.named(evening));
+  game.begin();
+  village.headlights = true;
+  hush();
+}
+
+export function deliver(count = 1) {
+  for (let i = 0; i < count && game.remaining; i++) game.deliver(game.target.marker.house);
+  hush();
+}
+
+const visit = (id) => async () => {
+  inYard(homeOf(id));
+  await standStillFor(id);
+};
+
+const meet = (kind) => async () => {
+  for (let index = 60; !wildlife.meet(car, kind); index += 25) {
+    onRoad(roads[MAIN], index);
+    wildlife.sendAway();
+  }
+  const { index } = nearestOnRoad(roads[MAIN], car.x, car.z);
+  onRoad(roads[MAIN], index + 20);
+  await standStillFor(kind);
+};
+
+async function meetMoose() {
+  const { moose } = stories;
+  const [crossing] = moose.crossings;
+  onRoad(roads[MAIN], crossing.index - 16);
+  moose.enter(crossing);
+  await until(() => moose.state === 'standing');
+}
+
+async function readTracks(isDone) {
+  for (const trail of stories.lynx.trails) {
+    if (isDone()) return;
+    hush();
+    stopBeside(trail);
+    await until(isDone, { atMost: 8 });
+  }
+}
+
+async function waitForMidnight() {
+  deliver(4);
+  await until(() => village.midnight.clock !== null);
+}
+
+async function haveTea(find) {
+  const place = restPlaces.find((candidate) => candidate.find === find);
+  park(place.x, place.z, place.view);
+  village.headlights = false;
+  await standStillFor(find);
+}
+
+const nearChurch = () => atGate(homeOf('kirik'));
+
+async function flashBeam(times) {
+  nearChurch();
+  for (let i = 0; i < times; i++) {
+    hush();
+    village.toggleBeam();
+    pass(1);
+  }
+}
+
+async function provoke(house) {
+  atGate(house);
+  await honk(3);
+}
+
+async function returnBoot() {
+  const house = homeOf('kuuse');
+  await provoke(house);
+  const boot = village.horn.boots.find(({ whereabouts }) => whereabouts === 'snow');
+  const { x, z } = boot.mesh.position;
+  park(x, z + 1.5, { x, z });
+  await until(() => boot.whereabouts === 'car');
+  inYard(house);
+}
+
+function atBusStop() {
+  const { queue, facing } = busStop;
+  park(queue.x + Math.sin(facing) * 6.4, queue.z + Math.cos(facing) * 6.4, queue);
+}
+
+function bringArvoBack() {
+  Object.assign(village.bus.memory, { isRunning: false, isKnown: false, asked: 0, told: [], hasStopped: false });
+  village.bus.reset();
+  stories.busStop.reset();
+}
+
+const pickFrom = async (estonian) => {
+  await until(() => choice.answers.some(([text]) => text === estonian));
+  choice.pick(choice.answers.findIndex(([text]) => text === estonian));
+};
+
+async function fetchBus() {
+  bringArvoBack();
+  village.purse.addKohuke();
+  atBusStop();
+  await pickFrom('Võta kohuke');
+  await pickFrom('Lähme bussi juurde');
+  await until(() => stories.busStop.isAboard);
+  const { x, z } = village.bus.beside(4.4, 9.5);
+  park(x, z, village.bus.body);
+}
+
+function meetShopVan(visits) {
+  const van = stories.shopVan;
+  van.visits = visits;
+  van.park(van.parkings.find(({ house }) => !village.evenings.evening.stops.includes(house)));
+  const { samples } = roads[MAIN];
+  const { x, z, yaw } = van.body;
+  const behind = { x: x - Math.sin(yaw) * 9, z: z - Math.cos(yaw) * 9 };
+  onRoad(roads[MAIN], nearestOnRoad(roads[MAIN], behind.x, behind.z).index % samples.length);
+}
+
+async function carryErrands() {
+  const { errands } = stories;
+  while (game.remaining) {
+    const waiting = game.evening.stops.find(({ id }) => !game.delivered.has(id) && id !== errands.current?.to);
+    game.deliver(errands.current ? homeOf(errands.current.to) : waiting);
+    hush();
+    await until(() => errands.current || !game.remaining, { atMost: 6 });
+  }
+}
+
+async function driveAwayWithHen() {
+  const { errands } = stories;
+  errands.load('hen', 'lounatalu', { where: 'aboard' });
+  onRoad(roads[MAIN], 300);
+  pass(1);
+  errands.escape(errands.current.state);
+  await until(() => errands.runner.mode === 'running');
+  await honk();
+}
+
+async function drivePastor() {
+  const { pastor } = stories;
+  deliver(1);
+  await until(() => pastor.state === 'waiting');
+  stopBeside(pastor.root.position);
+  await answer(0);
+}
+
+async function playTurakas() {
+  const { pub } = stories;
+  await goInto(pub);
+  await answer(2);
+  if (!pub.memory.games) await answer(0);
+  await until(() => pub.cards.isOn);
+  const { cards } = pub;
+  while (cards.isOn) {
+    if (cards.hand.asked) {
+      const card = cards.rules.advise();
+      if (card) cards.hand.play(cards.hand.cards.indexOf(card));
+      else cards.hand.pass();
+    }
+    pass(0.1);
+    await breathe();
+  }
+}
+
+async function throwWaterUntil(isDone) {
+  while (!isDone()) {
+    await until(() => choice.isOpen || isDone());
+    if (!isDone()) choice.pick(0);
+  }
+}
+
+const spend = (evening) => async () => {
+  while (game.remaining) deliver(1);
+  await standStillFor(`${evening} evening`);
+};
+
+const pickUpTape = (find) => async () => {
+  const tape = stories.cassettes.lost.find((lost) => lost.find === find);
+  if (!tape) throw new Error(`The ${find} is in the car already. localStorage.removeItem('harmakyla-tapes') and a reload put it back.`);
+  stopBeside(tape.spot);
+  await standStillFor(find);
+};
+
+const seeKeepsake = (find) => async () => {
+  const { keepsakes } = village;
+  const item = keepsakes.items.find((candidate) => candidate.find === find);
+  keepsakes.rounds = Math.max(keepsakes.rounds, keepsakes.items.indexOf(item) + 1);
+  village.album.found.delete(find);
+  if (!item.isUp) keepsakes.putUp(item, car.grid);
+  stopBeside(item.at);
+  await standStillFor(find);
+};
+
+const atCrossroads = (road) => onRoad(roads[road], 3);
+
+async function buildKratt() {
+  const { kratt } = stories;
+  Object.assign(kratt, { fetched: [], pranks: 0, state: 'lost', seat: null });
+  kratt.reset();
+  for (const { name, spot } of kratt.tools) {
+    stopBeside(spot);
+    await until(() => kratt.fetched.includes(name));
+  }
+  atCrossroads(VILLAGE_ROAD);
+  await until(() => kratt.state === 'serving');
+}
+
+async function employKratt() {
+  const { kratt } = stories;
+  await buildKratt();
+  onRoad(roads[MAIN], 300);
+  await until(() => kratt.pranks && !kratt.prank);
+  atCrossroads(2);
+  await until(() => kratt.state === 'counting');
+}
+
+async function getLost() {
+  const { eksitaja, moose, shopVan } = stories;
+  deliver(3);
+  moose.hasMet = true;
+  Object.assign(shopVan, { visits: 2 });
+  shopVan.goAway();
+  await follow(roads[MAIN], { from: 456, speed: 11 }, () => eksitaja.laps > 0 || eksitaja.farewell);
+  const { index } = nearestOnRoad(roads[MAIN], car.x, car.z);
+  await follow(roads[MAIN], { from: index, speed: 11, headlights: false }, () => isFound('eksitaja'));
+}
+
+async function throwCoin() {
+  village.purse.earn(10, '');
+  const [{ x, z }] = WELLS;
+  stopBeside({ x, z });
+  await answer(0);
+}
+
+async function fillSlippers(count) {
+  const { slippers } = stories;
+  for (const place of slippers.places.filter((candidate) => slippers.isWaiting(candidate)).slice(0, count)) {
+    hush();
+    const { sill, house } = place;
+    const away = Math.hypot(house.yard.x - sill.x, house.yard.z - sill.z);
+    const share = Math.min(1, 10 / away);
+    park(sill.x + (house.yard.x - sill.x) * share, sill.z + (house.yard.z - sill.z) * share, sill);
+    village.headlights = false;
+    await until(() => slippers.filled.has(house.id));
+  }
+}
+
+async function meetSanta() {
+  const { santa } = stories;
+  deliver(2);
+  await until(() => santa.state === 'waiting');
+  stopBeside(santa.person.root.position);
+  while (!santa.isAboard) {
+    await until(() => choice.isOpen || santa.isAboard);
+    if (choice.isOpen) choice.pick(0);
+  }
+}
+
+async function celebrate(holiday) {
+  stories.calendar.celebrate(holiday);
+  const [festivity] = stories.calendar.festivities;
+  if (holiday === 'flag-day') return festivity;
+  deliver(1);
+  await until(() => festivity.state === 'waiting');
+  stopBeside(festivity.root.position);
+  return festivity;
+}
+
+function isStraightAhead(metres) {
+  const { samples } = roads[MAIN];
+  const { index, x, z, tx, tz } = nearestOnRoad(roads[MAIN], car.x, car.z);
+  return Array.from({ length: metres }, (_, i) => samples[(index + i) % samples.length]).every((at) => Math.abs((at.x - x) * tz - (at.z - z) * tx) < 1.5);
+}
+
+async function towSledge() {
+  const sledge = await celebrate('vastlapaev');
+  while (!isFound('longest ride')) {
+    stopBeside(sledge.root.position);
+    await until(() => sledge.state === 'towed');
+    const { index } = nearestOnRoad(roads[MAIN], car.x, car.z);
+    await follow(roads[MAIN], { from: index, speed: 17 }, () => sledge.speed > 14 && isStraightAhead(60));
+    village.honk();
+    await until(() => sledge.state === 'waiting');
+  }
+}
+
+const neighbours = ['kuuse', 'kase', 'tamme', 'saare', 'nurme', 'mae', 'poldu', 'kuur', 'oja', 'metsa', 'ranna', 'lounatalu', 'jarve', 'pihla', 'lepa', 'soo', 'kivi', 'ait', 'vana'];
+const tapes = ['fiddle tape', 'jaw harp tape', 'choir tape', 'disco tape', 'bagpipe tape'];
+const keepsakes = ['lanterns by the sign', 'snow hound', 'street lights', 'bird table', 'muri road', 'snow castle', 'lanterns by the lake', 'village swing'];
+const evenings = ['gingerbread', 'post', 'firewood', 'singers'];
+const each = (names, play, find = (name) => name) => Object.fromEntries(names.map((name) => [find(name), play(name)]));
+
+const PLAYS = {
+  ...each(neighbours, visit),
+  kauplus: () => stopBeside(stories.nightShop),
+
+  ...each(['deer', 'fox', 'hare'], meet),
+  leap: async () => { await meet('fox')(); await honk(); },
+  moose: meetMoose,
+  'moose sat': async () => { await meetMoose(); await honk(); },
+  'lynx tracks': () => readTracks(() => isFound('lynx tracks')),
+  lynx: () => readTracks(() => isFound('lynx')),
+  midnight: waitForMidnight,
+  gossip: async () => { await waitForMidnight(); atGate(homeOf('ait')); },
+  egg: driveAwayWithHen,
+
+  'ice road': () => follow(iceRoad, { from: 2, speed: 5 }, () => isFound('ice road')),
+  pike: () => follow(iceRoad, { from: 6, speed: 8.6 }, () => isFound('pike')),
+  doughnut: async () => {
+    park(RINK.x - 6, RINK.z, RINK);
+    pass(9, { ...HANDS_OFF, steer: 1, throttle: 1 });
+  },
+  echo: async () => { onRoad(iceRoad, Math.round(iceRoad.samples.length / 2)); await honk(); },
+  'langev täht': () => { onRoad(roads[MAIN], 300); village.nightSky.shootStar(1); },
+  virmalised: () => { onRoad(roads[MAIN], FACING_NORTH); village.nightSky.raiseLights(); },
+
+  ...each(['tea by the fields', 'tea by the church', 'tea by the lake'], (find) => () => haveTea(find)),
+
+  kirik: () => flashBeam(1),
+  pastor: () => flashBeam(5),
+  hymn: async () => { nearChurch(); await honk(); },
+  snowman: async () => { const { x, z } = village.snowman.place; park(x + 7, z - 4, { x, z }); await honk(); },
+  tune: () => { onRoad(roads[MAIN], 300); return honk(5, 0.5); },
+  boot: () => provoke(homeOf('kuuse')),
+  'returned boot': returnBoot,
+  sauna: async () => { inYard(sauna); while (!isFound('sauna')) await honk(1, 7); },
+  nod: async () => { bringArvoBack(); atBusStop(); await pickFrom('Vaikime koos'); },
+  hello: async () => { bringArvoBack(); atBusStop(); await honk(); },
+  bus: fetchBus,
+  'shop van': () => meetShopVan(0),
+  'last kohuke': async () => { meetShopVan(1); await answer(0); },
+  kohuke: async () => { village.treats.receive(); await answer(0); },
+  'shared kohuke': async () => { village.treats.receive(); await answer(1); },
+  errands: carryErrands,
+  'weather report': () => village.radio.choose('harmakyla'),
+
+  'pastor ride': drivePastor,
+  urmo: () => goInto(stories.pub),
+  beer: async () => { village.purse.earn(120, ''); await goInto(stories.pub); await answer(1); await answer(0); },
+  turakas: playTurakas,
+  'sauna bench': () => goInto(stories.saunaVisit),
+  'sauna hens': async () => { village.purse.addTankard(); await goInto(stories.saunaVisit); await pickFrom('Kapp ringi!'); if (stories.saunaVisit.memory.spells) await answer(1); },
+  'last on the bench': async () => { await goInto(stories.saunaVisit); await throwWaterUntil(() => isFound('last on the bench')); },
+
+  ...each(evenings, spend, (evening) => `${evening} evening`),
+  ...each(tapes, pickUpTape),
+  ...each(keepsakes, seeKeepsake),
+
+  kratt: buildKratt,
+  counting: employKratt,
+  'lost count': async () => { await employKratt(); await honk(); },
+  eksitaja: getLost,
+  nakk: throwCoin,
+  slipper: () => fillSlippers(1),
+  elf: () => fillSlippers(5),
+  santa: meetSanta,
+  'santa in the sauna': async () => { await meetSanta(); inYard(sauna); },
+
+  mardid: () => celebrate('mardipaev'),
+  kadrid: () => celebrate('kadripaev'),
+  näärisokk: () => celebrate('naarid'),
+  'longest ride': towSledge,
+  'flag day': async () => { const { masts: [mast] } = await celebrate('flag-day'); stopBeside(mast); await honk(); },
+};
+
+export const shortcuts = Object.keys(PLAYS);
+
+// Starts a fresh evening, plays one accomplishment and says whether it turned up.
+export async function find(name) {
+  if (!PLAYS[name]) throw new Error(`No accomplishment called “${name}”. There are: ${shortcuts.join(', ')}`);
+  await begin(name.endsWith(' evening') ? name.replace(' evening', '') : undefined);
+  surprises.found.delete(name);
+  await PLAYS[name]();
+  return standStillFor(name);
+}
+
+export const drive = (id) => village.car.change(CARS.find((candidate) => candidate.id === id));
+
+export const missing = () => [...PICTURES.keys()].filter((picture) => !PLAYS[picture]);

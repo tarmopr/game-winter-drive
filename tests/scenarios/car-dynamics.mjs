@@ -1,0 +1,170 @@
+import { setup } from '../helpers.mjs';
+export default async (page, shot) => {
+  await setup(page, { hud: true });
+  const say = (name, ok, extra = '') => console.log(`CARS ${ok ? 'ok' : 'BAD'} ${name} ${extra}`);
+  const rows = await page.evaluate(async () => {
+    const { CARS } = await import('/js/cars.js');
+    const { CarPhysics } = await import('/js/carPhysics.js');
+    const L = await import('/js/layout.js');
+    const { x: X, z: Z } = L.LAKE;
+    const dt = 1 / 120;
+    const make = (car, surface) => {
+      const p = new CarPhysics(car.dynamics);
+      p.surface = () => surface(p.dynamics);
+      p.collide = () => {};
+      p.placeAt(X, Z, 0);
+      p.px = p.pz = 0;
+      p.go = (input, s) => {
+        for (let i = 0; i < s / dt; i++) {
+          p.step({ steer: 0, throttle: 0, brake: 0, handbrake: false, ...input }, dt);
+          p.px += p.x - X;
+          p.pz += p.z - Z;
+          p.x = X;
+          p.z = Z;
+          p.turned = (p.turned ?? 0) + p.yawRate * dt;
+          p.maxDrift = Math.max(p.maxDrift ?? 0, Math.abs(Math.atan2(p.lateral, Math.max(1, p.speed))));
+        }
+        return p;
+      };
+      return p;
+    };
+    const road = () => ({ grip: 0.52, drag: 0.05, edge: -1, deep: 0, steadiness: 1 });
+    const deep = (d) => ({ grip: 0.4, drag: 0.05 + (0.41 + 0.26) * d.wades, edge: 9, deep: 1, steadiness: 1 });
+    const ice = () => ({ grip: 0.13, drag: 0.02, edge: 0, deep: 0, steadiness: 0.2 });
+    const deg = (r) => Math.round(r * 57.3);
+    return CARS.map((car) => {
+      const o = { id: car.id, toFront: car.dynamics.drive.toFront };
+      let p = make(car, road);
+      let t = 0;
+      while (p.speed < 10 && t < 20) {
+        p.go({ throttle: 1 }, 0.05);
+        t += 0.05;
+      }
+      o.to36 = +t.toFixed(1);
+      while (p.speed < 15 && t < 40) {
+        p.go({ throttle: 1 }, 0.05);
+        t += 0.05;
+      }
+      o.to54 = +t.toFixed(1);
+      p.go({ throttle: 1 }, 30);
+      o.top = +(p.speed * 3.6).toFixed(0);
+      p = make(car, road);
+      p.vz = 12;
+      p.pz = 0;
+      p.go({ brake: 1 }, 0.01);
+      let b = 0;
+      while (p.speed > 0.3 && b < 20) {
+        p.go({ brake: 1 }, 0.05);
+        b += 0.05;
+      }
+      o.stop = +p.pz.toFixed(1);
+      const turn = (v, input, s) => {
+        const q = make(car, road);
+        q.vz = v;
+        q.go({ steer: 1, ...input }, s);
+        return q;
+      };
+      p = turn(9, {}, 1.6);
+      o.coast = deg(p.turned) + '/' + deg(p.maxDrift);
+      p = turn(9, { throttle: 1 }, 1.6);
+      o.gas = deg(p.turned) + '/' + deg(p.maxDrift);
+      p = turn(9, { throttle: 1 }, 4);
+      o.gas4 = deg(p.turned) + '/' + deg(p.maxDrift) + '@' + (p.speed * 3.6).toFixed(0);
+      p = turn(11, { handbrake: true }, 1.0);
+      p.go({ steer: 0, throttle: 0.6 }, 2);
+      o.hand = deg(p.turned) + '/' + deg(p.maxDrift);
+      p = make(car, deep);
+      p.go({ throttle: 1 }, 12);
+      o.deep = +(p.speed * 3.6).toFixed(1);
+      p = make(car, ice);
+      p.go({ throttle: 1, steer: 1 }, 10);
+      o.ice = +(p.turned / 6.283).toFixed(1);
+      p = make(car, road);
+      p.vz = 4;
+      p.go({ steer: 1, throttle: 0.35 }, 5);
+      o.slow = deg(p.turned);
+      return o;
+    });
+  });
+  const of = Object.fromEntries(rows.map((r) => [r.id, r])),
+    drift = (r) => +r.gas4.split('/')[1].split('@')[0],
+    turned = (s) => +s.split('/')[0];
+  say('eight cars', rows.length === 8);
+  say(
+    'rear drive swings its tail, front and four wheel drive do not',
+    rows.filter((r) => r.id !== 'sapakas').every((r) => (r.toFront ? drift(r) < 15 : drift(r) > 45)),
+    rows.map((r) => r.id + ' ' + drift(r)).join(', '),
+  );
+  say(
+    'gas pushes a front drive car wide',
+    rows.every((r) =>
+      r.toFront === 1 ? turned(r.gas) < turned(r.coast) - 4 : r.toFront ? true : r.id === 'sapakas' || turned(r.gas) > turned(r.coast) + 4,
+    ),
+    rows.map((r) => `${r.id} ${turned(r.coast)}>${turned(r.gas)}`).join(', '),
+  );
+  say(
+    'the 4x4 wades',
+    of.metsis.deep > 2 * Math.max(...rows.filter((r) => r.id !== 'metsis').map((r) => r.deep)),
+    rows.map((r) => r.id + ' ' + r.deep).join(', '),
+  );
+  say(
+    'every car gets out of deep snow',
+    rows.every((r) => r.deep > 7),
+  );
+  say(
+    'no two alike',
+    new Set(rows.map((r) => [r.to54, r.top, r.stop, r.coast, r.gas].join())).size === 8 &&
+      Math.max(...rows.map((r) => r.to54)) > 1.4 * Math.min(...rows.map((r) => r.to54)),
+    rows.map((r) => `${r.id} ${r.to54}s ${r.stop}m`).join(', '),
+  );
+  say(
+    'doughnuts in every car',
+    rows.every((r) => r.ice > 1.2),
+    rows.map((r) => r.ice).join(' '),
+  );
+  await page.evaluate(async () => {
+    globalThis.CARS = (await import('/js/cars.js')).CARS;
+    globalThis.L = await import('/js/layout.js');
+    harmakyla.wildlife.wait = 1e9;
+    harmakyla.todo && 0;
+  });
+  for (const r of rows) {
+    const m = await page.evaluate((id) => {
+      const a = harmakyla;
+      a.car.change(CARS.find((c) => c.id === id));
+      at(0, 40);
+      adv(0.5);
+      a.chauffeur.takeWheel();
+      let far = 0,
+        sum = 0,
+        stuck = 0;
+      for (let i = 0; i < 56; i++) {
+        adv(0.5);
+        far = Math.max(far, L.roadEdge(a.physics.x, a.physics.z));
+        sum += Math.abs(a.physics.speed);
+      }
+      a.chauffeur.handBack();
+      return [+far.toFixed(1), +(sum / 56).toFixed(1)];
+    }, r.id);
+    say('Muri drives ' + r.id, m[0] < 1.5 && m[1] > 4.5, m.join(' m off, m/s '));
+  }
+  say(
+    'advice once',
+    ...(await page.evaluate(() => {
+      const a = harmakyla,
+        G = a.garage;
+      a.car.change(CARS.find((c) => c.id === 'metsis'));
+      G.memory.advised = ['punane'];
+      at(0, 60);
+      let n = 0,
+        last = '';
+      for (let i = 0; i < 60; i++) {
+        autopilot(0.5, 0, 8);
+        const t = document.querySelector('#say-en').textContent;
+        if (/goes through drifts/.test(t) && t !== last) n++;
+        last = t;
+      }
+      return [n === 1 && JSON.parse(localStorage['harmakyla-garage']).advised.includes('metsis'), n];
+    })),
+  );
+};

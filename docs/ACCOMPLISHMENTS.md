@@ -1,0 +1,262 @@
+# Accomplishments
+
+Everything that can be found, earned or unlocked in Härmaküla, how a player gets it, and how to test it. **This page is one big spoiler.**
+
+The names in the first columns are the ones in the code. `tests/docs.mjs` fails when a find, a line of Muri's list or a car is missing here.
+
+## Test one quickly
+
+Serve the repository (`python3 -m http.server 8000`), open http://localhost:8000 in a **private window**, so that your own album stays as it is, and paste this into the browser console:
+
+```js
+const { find, begin, deliver, drive, park, pass, shortcuts } = await import('/tests/shortcuts.js');
+```
+
+| Command | What it does |
+| --- | --- |
+| `await find('pike')` | Starts a fresh round, plays that accomplishment in fast motion and answers `true` when it turned up. Works for every find below. |
+| `shortcuts` | Lists all the names. |
+| `await begin('post')` | A fresh evening: `gingerbread`, `post`, `firewood` or `singers`. |
+| `deliver(4)` | Makes the next four deliveries. |
+| `drive('metsis')` | Puts any car on the road, earned or not. |
+| `park(149, 50)` | Puts the car at a place (x, z). |
+| `pass(30)` | Lets 30 seconds go by. |
+
+The shortcuts only skip the way there. What sets the accomplishment off is the game's own code, so a `true` means that it still works. The folder `tests/` is not deployed, so this needs the local copy.
+
+All of them at once, without a browser window: `npm test accomplishments` in `tests/`.
+
+To play one by hand on the live site, use the **How** column and these from the console:
+
+| Command | What it does |
+| --- | --- |
+| `localStorage.clear()` | Forgets everything: album, list, cars, money. Run `harmakyla.game.state = 'title'` first, or the open round is saved again on reload. |
+| `harmakyla.placeCar(x, z, yaw)` | Moves the car. |
+| `harmakyla.game.deliver(harmakyla.game.target.marker.house)` | Makes the next delivery. |
+| `harmakyla.purse.earn(500, '')` | Five euros. |
+| `harmakyla.stories.calendar.celebrate('mardipaev')` | Another day: `kadripaev`, `naarid`, `flag-day`, `vastlapaev` or `today`. |
+
+A **sample** is a point along a road, roughly one per metre: `(await import('./js/layout.js')).roads[0].samples[762]` gives its `x` and `z`. Road 0 is the main road, road 1 the lane in the west.
+
+## Muri's album (95)
+
+A picture is taken when something turns up for the first time. The album outlives the round.
+
+### Neighbours (Naabrid, 20)
+
+Any evening, any number of times. Keep the headlights on: a dark car in a yard with a slipper is left alone.
+
+| Find | In the album | How |
+| --- | --- | --- |
+| `kuuse` | Leida pakub kohvi<br>Coffee with Leida | Stop in the yard of Leida and wait a moment. |
+| `kase` | Aino uks<br>Aino's door | Stop in the yard of Aino and wait a moment. |
+| `tamme` | Jaani lumelabidas<br>Jaan's snow shovel | Stop in the yard of Jaan and wait a moment. |
+| `kauplus` | Hapukoor on otsas<br>Out of sour cream | Stop in front of the shop, where Poe-Maire sweeps the step. |
+| `saare` | Helgi kass teab kõike<br>Helgi's cat knows everything | Stop in the yard of Helgi and wait a moment. |
+| `nurme` | Kalju on noorem<br>Kalju is younger | Stop in the yard of Kalju and wait a moment. |
+| `mae` | Kanad magasid<br>The hens were asleep | Stop in the yard of Evi and wait a moment. |
+| `poldu` | Antsul on kolm<br>Ants has three | Stop in the yard of Ants and wait a moment. |
+| `kuur` | Muu<br>Moo | Stop in the yard of the cow barn. |
+| `oja` | Tiiu ja tema hambad<br>Tiiu and her teeth | Stop in the yard of Tiiu and wait a moment. |
+| `metsa` | Uno teine külaline<br>Uno's second visitor | Stop in the yard of Uno and wait a moment. |
+| `ranna` | Leil läks välja<br>There goes the steam | Stop in the yard of the beach sauna. |
+| `lounatalu` | Reinu parkla<br>Rein's car park | Stop in the yard of Rein and wait a moment. |
+| `jarve` | Malle kass ootas kala<br>Mall's cat expected fish | Stop in the yard of Mall and wait a moment. |
+| `pihla` | Sirje ummistunud korsten<br>Sirje's blocked chimney | Stop in the yard of Sirje and wait a moment. |
+| `lepa` | Heino ei maga<br>Heino is not asleep | Stop in the yard of Heino and wait a moment. |
+| `soo` | Urmas ja soo<br>Urmas and the bog | Stop in the yard of Urmas and wait a moment. |
+| `kivi` | Linda lapsed<br>Linda's children | Stop in the yard of Linda and wait a moment. |
+| `ait` | Huu-huu<br>Hoo-hoo | Stop in the yard of the hay barn, where the owl lives. |
+| `vana` | Õie ootas 1987. aastast<br>Õie, waiting since 1987 | Stop in the yard of Õie and wait a moment. |
+
+### Animals (Loomad, 11)
+
+| Find | In the album | How |
+| --- | --- | --- |
+| `deer` | Metskitsed<br>Roe deer | Drive until roe deer cross the road ahead. Random. |
+| `fox` | Rebane<br>A fox on business | Drive until a fox crosses. Random. |
+| `hare` | Halljänes<br>The brown hare | Drive until a hare races the car. Random. |
+| `leap` | Kukerpall<br>A somersault | Honk while a deer, fox or hare is in sight. |
+| `moose` | Põder<br>The moose | Once a round, after the first delivery and 75 s of driving, a moose walks onto the main road. Stop within 24 m of it. |
+| `moose sat` | Põder istus<br>The moose sat down | Honk at the moose. To get past it, switch the headlights off (N) and keep quiet. |
+| `lynx tracks` | Kelle jäljed?<br>Whose tracks? | Stop at one of the three lines of prints that cross the main road (samples 452, 598, 868). |
+| `lynx` | Ilves<br>The lynx | Read all three lines of prints in one round and stand still after the third for 4 s. The second sometimes does it too. |
+| `midnight` | Muri räägib<br>Muri talks | Midnight strikes after the fourth delivery. Drive on and let Muri talk. |
+| `gossip` | Loomade arvamus<br>What animals think | During that hour (150 s) stop near animals: the cow barn, Evi, Mall or the hay barn (34 m), a wild animal, or the snowman (12 m). |
+| `egg` | Muna istmel<br>An egg on the seat | Carry the hen (see `errands`). When she jumps off and runs ahead, honk. |
+
+### Ice and sky (Jää ja taevas, 6)
+
+| Find | In the album | How |
+| --- | --- | --- |
+| `ice road` | Vaikselt üle järve<br>Quietly across the lake | Cross the lake from shore to shore at 10–25 or 40–70 km/h, never in between, without a crack in the ice. |
+| `pike` | Prillidega haug<br>The pike in glasses | Drive 25–40 km/h on the ice road for about five seconds. |
+| `doughnut` | Sõõrik<br>A doughnut | Spin the car round once on the swept rink, then steady it. |
+| `echo` | Järv vastas<br>The lake answered | Honk on or beside the lake, away from the houses. |
+| `langev täht` | Langev täht<br>A falling star | Under a clear sky a star falls every minute or two. Look up at the right moment. From the console: `harmakyla.nightSky.shootStar(1)`. |
+| `virmalised` | Virmalised<br>Northern lights | Look north under a clear sky. They come every few minutes, and always at midnight. From the console: `harmakyla.nightSky.raiseLights()`. |
+
+### Tea stops (Teepausid, 3)
+
+Each place has a sign and a bench.
+
+| Find | In the album | How |
+| --- | --- | --- |
+| `tea by the fields` | Tee põldude ääres<br>Tea by the fields | Stop at the bench on the western lane (road 1, sample 150), headlights off, hands off, 7 s. |
+| `tea by the church` | Tee kiriku juures<br>Tea by the church | The same at the bench by the church (main road, sample 392). |
+| `tea by the lake` | Tee järve ääres<br>Tea by the lake | The same at the bench by the lake (main road, sample 795). |
+
+### Village life (Külaelu, 17)
+
+| Find | In the album | How |
+| --- | --- | --- |
+| `kirik` | Õpetaja uurib<br>The pastor wonders | Switch the high beam (L) within 62 m of the church. |
+| `pastor` | Siis juba kellad ka<br>With bells on | Switch the high beam five times there. |
+| `hymn` | Kirik laulab kaasa<br>The church sings along | Honk near the church (58 m), but not beside another house. |
+| `snowman` | Lumememm<br>The snowman | Honk within 11 m of the snowman by the flats. Too close to the bus stop, Arvo answers instead. |
+| `tune` | Terve küla koputas<br>The whole village knocked | Honk five times in a quick, even rhythm (under 0.85 s apart). |
+| `boot` | Lendav saabas<br>A flying boot | Honk three times at the same house, waiting for each answer. |
+| `returned boot` | Saabas kodus<br>The boot came home | Stop right beside the boot in the snow. Muri fetches it and chews it for 3 s. Then stop at the house it came from. |
+| `sauna` | Kiire lahkumine<br>A hurried exit | Honk at the beach sauna again and again. By the sixth time somebody runs out. |
+| `nod` | Noogutus<br>The nod | Stop near the man at the bus stop, not closer than 5 m, and share the silence for 15 s. |
+| `hello` | Tere<br>Hello | Honk at him. Once the bus runs, honk at the bus: that gives both `hello` and `nod`. |
+| `bus` | Buss tuli<br>The bus has come | Wait beside him until he can be asked. Ask three questions, or give him a kohuke. Then offer to go to his bus, drive to the big snowdrift by the main road in the south and stop beside it. |
+| `shop van` | Poe-Vello auto<br>Vello's shop van | After the first delivery Vello's van waits at the gate of the next house on the main road. Stop beside it, or honk three times. |
+| `last kohuke` | Viimane kohuke<br>The last kohuke | Order the kohuke on his second visit of the round, at least three deliveries later. |
+| `kohuke` | Päris oma kohuke<br>A kohuke of your own | Get a kohuke (shop 60 cents, van, card game, well) and eat it at once. |
+| `shared kohuke` | Pool Murile<br>Half for Muri | Get a kohuke and give half to Muri. |
+| `errands` | Neli kummalist asja<br>Four odd things | Take the soup, the hen, the ladder and the parcel to the right doors in one round. A neighbour hands one over about 5 s after a delivery. Not on the choir evening. |
+| `weather report` | Ilm on lõppenud<br>The weather has ended | Tune the radio (T) to Raadio Härmaküla and listen to the weather to the end. |
+
+### Pub and sauna (Kõrts ja saun, 7)
+
+| Find | In the album | How |
+| --- | --- | --- |
+| `pastor ride` | Õpetaja küüdis<br>A lift for the pastor | After the first delivery the pastor waits by the road near the church. Stop, and say yes. |
+| `urmo` | Urmo leti taga<br>Urmo behind the bar | Take the pastor to the pub and go in. After that the pub is open for good. |
+| `beer` | Terviseks!<br>Cheers! | Order a beer. The first is free, then 1.20 €. Muri drives home. |
+| `turakas` | Turaka partii<br>A game of Turakas | Play one game at the card table to the end. Losing counts. |
+| `sauna bench` | Tere lavale!<br>Welcome to the bench | Kaja asks for firewood at the sauna door. Take it from the stack at the cow barn (`kuur`), or deliver the firewood here on the firewood evening. A fence you drove through also counts. Then go in. |
+| `sauna hens` | Kolm kana laval<br>Three hens on the bench | Buy a beer to go at the pub (1.50 €) and pass the tankard round on the bench. |
+| `last on the bench` | Viimane laval<br>Last one on the bench | Keep throwing water on the stones until everybody else has left. |
+
+### Evening jobs (Õhtutööd, 4)
+
+The evenings take turns. Once one round is finished, **Evening** on the start screen picks one.
+
+| Find | In the album | How |
+| --- | --- | --- |
+| `gingerbread evening` | Piparkoogiõhtu<br>The gingerbread evening | Finish the round with the gingerbread. |
+| `post evening` | Postiõhtu<br>The post evening | Finish the round with the post. |
+| `firewood evening` | Soojad ahjud<br>Warm stoves | Finish the round with the firewood. |
+| `singers evening` | Koor kiriku ees<br>The choir at church | Finish the round with the choir (the church comes last). |
+
+### Lost cassettes (Kassetid, 5)
+
+Each adds a song to the radio for good.
+
+| Find | In the album | How |
+| --- | --- | --- |
+| `fiddle tape` | Viiul ja lumelabidas<br>Fiddle and snow shovel | Stop beside the glint in the snowbank (main road, sample 214). |
+| `jaw harp tape` | Parmupill külma käes<br>Jaw harp in the cold | Stop beside the glint in the snowbank (main road, sample 578). |
+| `choir tape` | Kooriproov keldris<br>Choir practice in the cellar | Stop beside the glint in the snowbank (western lane, road 1, sample 262). |
+| `disco tape` | Talvedisko 1986<br>Winter disco 1986 | Stop beside the glint in the snowbank (main road, sample 905). |
+| `bagpipe tape` | Torupillilugu hülgele<br>A bagpipe tune for a seal | Stop beside the glint in the snowbank (western lane, road 1, sample 82). |
+
+### The village remembers (Küla mäletab, 8)
+
+One more thing appears after every finished round, whichever evening it was. To have all eight at once: `localStorage['harmakyla-rounds'] = 8`, then reload.
+
+| Find | In the album | How |
+| --- | --- | --- |
+| `lanterns by the sign` | Laternad külasildi juures<br>Lanterns by the sign | Stands after round 1. Drive past it. |
+| `snow hound` | Lumekoer<br>The snow hound | Stands after round 2. Drive past it. |
+| `street lights` | Tuled poe juures<br>Lights by the shop | Stands after round 3. Drive past it. |
+| `bird table` | Leevikeste söökla<br>The bullfinch canteen | Stands after round 4. Drive past it. |
+| `muri road` | Muri tee<br>Muri Road | Stands after round 5. Drive past it. |
+| `snow castle` | Lumekindlus<br>The snow castle | Stands after round 6. Drive past it. |
+| `lanterns by the lake` | Valgus jääni<br>Lights to the ice | Stands after round 7. Drive past it. |
+| `village swing` | Külakiik<br>The village swing | Stands after round 8. Drive past it. |
+
+### Odd things (Imelikud asjad, 9)
+
+| Find | In the album | How |
+| --- | --- | --- |
+| `kratt` | Kratt<br>The kratt | Stop beside the rake, the bucket and the sauna whisk that glint in the snowbanks of the main road (samples 128, 386, 762). Then stop at a crossroads. |
+| `counting` | Loeb helbeid<br>Counting snowflakes | After a delivery the kratt gets up to something. Then stop at a different crossroads. |
+| `lost count` | Läks sassi<br>Lost count | Honk within 30 m of the counting kratt. |
+| `eksitaja` | Eksitaja<br>The one who leads astray | After the third delivery, drive the lonely forest stretches of the main road (samples 448–532 and 652–738). When the road starts to repeat itself: reverse 7 m, spin round, honk three times, or drive 4 s without lights. |
+| `nakk` | Näkk kaevus<br>The näkk in the well | Stop beside a well and throw in a coin (10 cents), or call down: every third call is answered in person. |
+| `slipper` | Suss aknal<br>A slipper on the sill | Five houses a night have a slipper on the windowsill. Roll up within 12 m with the headlights off and wait, without honking. |
+| `elf` | Päkapikk<br>An elf at work | Fill all five slippers in one round. |
+| `santa` | Jõuluvana<br>Santa | After the second delivery Santa waits under a street lamp. Stop, and finish his poem with two rhymes. Not on the choir evening. |
+| `santa in the sauna` | Jõuluvana leilis<br>Santa in the sauna | Drive him to the beach sauna and stop. |
+
+### Special days (Tähtpäevad, 5)
+
+They follow the real date. **Calendar** on the start screen picks one of them at any time.
+
+| Find | In the album | How |
+| --- | --- | --- |
+| `mardid` | Mardid<br>St Martin’s mummers | St Martin’s day (9–10 November): after the first delivery, stop beside the mummers in the lamplight. |
+| `kadrid` | Kadrid<br>St Catherine’s mummers | St Catherine’s day (24–25 November): the same, dressed in white. |
+| `näärisokk` | Näärisokk<br>The New Year goat | New Year (28 December – 6 January): stop beside the goat. |
+| `longest ride` | Pikk liug<br>A long slide | Shrovetide: stop beside Linda, tow her sledge, get up speed on a straight and honk. It takes 40 m. |
+| `flag day` | Lipp vardasse<br>Flag day | Independence Day (24 February): honk near a house with its flag out. |
+
+## Muri's list (12)
+
+In the pause menu. A tap on a line shows its hint. Muri says a hint aloud after about two minutes of driving without any discovery.
+
+| Line | Find |
+| --- | --- |
+| Make the pastor lose his temper. | `pastor` |
+| Give somebody their boot back. | `returned boot` |
+| Teach an animal to somersault. | `leap` |
+| Let the village finish your tune. | `tune` |
+| Hurry somebody out of the sauna. | `sauna` |
+| Bake something on the lake. | `doughnut` |
+| Cross the lake and wake nobody. | `ice road` |
+| Meet the one who wears glasses. | `pike` |
+| Take four odd things to the right doors. | `errands` |
+| Build a helper out of junk. | `kratt` |
+| Give the helper a job for life. | `counting` |
+| Listen to those who never speak. | `gossip` |
+
+| Lines done | Reward for the car |
+| --- | --- |
+| 3 | Knitted cover for the bonnet |
+| 6 | Antlers and a red nose |
+| 9 | Paint: every car in its own set of colours |
+| 12 | Golden pike on the bonnet |
+
+To test the rewards: `localStorage['harmakyla-todo'] = JSON.stringify(['pastor', 'returned boot', 'leap'])` with as many finds as you need, then reload.
+
+## Cars (8)
+
+In **Garage**, from the pause menu, and from the start screen once there is a choice. A car that has not been earned stands under a sheet with its hint.
+
+| Car | `drive(…)` | Earned by | Driven wheels |
+| --- | --- | --- | --- |
+| Punane | `punane` | Yours from the start | Rear |
+| Mossu | `mossu` | One finished evening | Rear |
+| Sapakas | `sapakas` | `pastor ride` | Rear, engine in the back |
+| Taatsun | `taatsun` | `bus` | Rear |
+| Sirje | `sirje` | `turakas` | Rear |
+| Simmanibuss | `simman` | `singers evening` | Front |
+| Metsis | `metsis` | `moose` | All four |
+| KÄRT | `kärt` | Eight lines of Muri’s list | Front |
+
+To test the garage itself, play the deed with `find`, or set the storage (`harmakyla-rounds`, `harmakyla-todo`) and reload.
+
+## What stays from one evening to the next
+
+| What | How it changes | Stored as `harmakyla-…` |
+| --- | --- | --- |
+| Money | Tips for deliveries. Less for a broken fence, more for soup that arrived hot. | `purse` |
+| The pub is open | The pastor got his lift. | `pub` |
+| The sauna is open | Kaja got her firewood. | `sauna` |
+| The bus runs | Arvo found his bus. | `bus` |
+| The kratt | Stays built, and stays at his job. | `kratt` |
+| Best times | One for each evening. | `best`, `best-post`, `best-firewood`, `best-singers` |
+| Records | Doughnuts in a row, longest slide. | `doughnuts`, `longest-ride` |

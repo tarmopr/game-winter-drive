@@ -1,0 +1,94 @@
+# Design
+
+What Härmaküla is, so that new things fit in.
+
+## The idea
+
+It is evening in a small Estonian village, the snow is fresh, and you have eight stops to make. The hound Muri sits next to you. The deliveries give you a reason to drive. The village gives you reasons to stop.
+
+The game should feel like a drive home on a winter night with the radio on: warm light in a dark, cold place. It is meant to make somebody smile, not to keep them busy.
+
+| Yes | No |
+| --- | --- |
+| Something odd happens if you stop, wait, honk or switch off the lights | A marker that tells you to go and do it |
+| A failure is a funny line, and you drive on | Game over, retry, a countdown |
+| Understatement | Shouting, exclamation marks everywhere, "Awesome!" |
+| A thing with a history: a bus lost in 1994 | A generic fantasy quest |
+| A small reward you can see on the car or in the village | Points, levels, currency to grind |
+
+## The tools of the player
+
+New things are built from what the driver can already do: **stop, wait, honk, light up, go dark, drive fast or slowly, answer**. That keeps the game playable with two thumbs and lets people discover things by accident. Think twice before adding a button.
+
+## Humour
+
+Dry, brief and affectionate. People say less than they mean. The joke is in the last word. Nobody is stupid and nobody is mean.
+
+- Leida: „Kass, kas see olid sina?“ / “Cat, was that you?”
+- Uncle Ülo, a parcel that talks: „Kas me oleme juba kohal?“ / “Are we there yet?”
+- The pike: „Ma tellisin uue lae. Mitte katuseakna.“ / “I ordered a new ceiling. Not a skylight.”
+- A well-known truth: two people who say nothing to each other at a bus stop are having a good conversation.
+
+Running jokes, to be used sparingly: the shop is out of sour cream, the cat knows everything, Kalju did it better in his day, Ants has three of whatever it is, somebody has been waiting since 1987.
+
+## Language
+
+- Each line is a pair: `['Estonian', 'English']`. Estonian comes first and is larger.
+- Estonian must be natural and correct: check cases, compound words and õ, ä, ö, ü. Write the joke in Estonian first.
+- English is not a translation but the same joke told by a dry narrator.
+- Quotation marks: „…“ in Estonian, “…” in English.
+- Short: it is read while driving. Two sentences at most.
+- Some words stay Estonian in English too: *kratt, näkk, eksitaja, kohuke, leil, simman*. The situation explains them.
+- Buttons and menus are in English, in sentence case, without a full stop.
+
+## Folklore
+
+Use real folklore and treat it as an ordinary part of village life. Creatures are neighbours with strange habits, never monsters.
+
+| Who | In the tradition | Here |
+| --- | --- | --- |
+| Kratt | A helper made of junk, brought alive at a crossroads, who must always have work | Made of a rake, a bucket and a sauna whisk. Is given the job of counting snowflakes. |
+| Eksitaja | Leads people in circles in the forest | Loops the road until you do something unexpected |
+| Näkk | Lures people into water | Lives in the wells, collects coins and gives odd things back |
+| Muri at midnight | Animals speak on Christmas night | Has opinions about your driving. All other animals join in, and the wells turn to kvass. |
+| Päkapikk | An elf who fills the slipper on the windowsill in December | That is you, with the headlights off |
+| Mardid and kadrid | Mummers in November, dark and white | Ask to be let into the car, set you a riddle and wish you luck either way |
+| Näärisokk | The New Year goat | Butts the car for luck |
+| Vastlapäev | Shrovetide: whoever slides farthest gets the longest flax | Tow Linda's sledge |
+
+*Vanapagan* is only talked about: his joke turns the sauna guests into hens for a while. Not used yet: *libahunt*, *metsavana*, *hingedeaeg* and *kiigelaulud*.
+
+## The village
+
+Eighteen neighbours, a pastor, an innkeeper, a shopkeeper with a rival, a bus driver without a bus, and everybody who comes round on special days. [VILLAGE.md](VILLAGE.md) lists them all with their character, their homes and what happens there.
+
+Houses, roads, wells and the lake are laid out in `js/layout.js`. Before you invent somebody new, look whether one of them would do. The village is small, and everybody knows everybody.
+
+**Muri** is a hound who sits in the front, looks at whatever is interesting, and can drive. Muri says very little: a word when taking the wheel, a hint now and then, and rather more at midnight.
+
+**Urmo** stands behind the bar with a gentle face, a high, soft hairline and an old folk waistcoat. He is hospitable and tells long stories with short endings. Keep him kind.
+
+## How it looks
+
+- Blue night, warm windows. Warm light always means people.
+- Snow does the work: soft edges, blue shadows, glints. Snow lies on roofs, not on walls.
+- Realistic light and materials, slightly simplified shapes. No outlines, no cartoon colours, no low-poly look.
+- Estonian details over generic Nordic ones: log and vertical board walls, a block of flats, wells with a sweep, birch, spruce and pine. **Birches have no leaves in winter.**
+- Things stand on the ground, and whatever looks solid is solid.
+- The interface is quiet: small, see-through, and gone when it is not needed. The road stays visible.
+
+## How it sounds
+
+Everything is synthesised in the browser; there are no sound files. The music is original: kannel waltzes, accordion polkas, one Finnish tango from across the gulf. The radio has news about what you did tonight.
+
+## The cars
+
+Eight cars, each a nod to something that stood in Estonian yards, always under a village name and without badges. Each is earned by a deed that fits it, is described by a dry sentence, and drives differently. A new car must differ in how it drives, not only in how it looks.
+
+## Before you add something
+
+- Can it be found by accident, and does it make sense afterwards?
+- Is it funny or warm the third time too?
+- What happens if the player ignores it, honks at it, or drives through it?
+- Does it stay out of the way of the delivery?
+- Would somebody from Võru nod at it?

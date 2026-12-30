@@ -1,0 +1,98 @@
+# Testing
+
+The checks play the real game in Google Chrome. They need Node (22 or newer; tried with 26) and an installed Chrome. The one called `webkit` runs on macOS only and needs the Xcode command line tools.
+
+```bash
+cd tests && npm install
+```
+
+## Run the checks
+
+```bash
+npm test
+```
+
+All of them, four at a time, in about five minutes. The last line reads `passed N of N`. What each printed, and every picture it took, is in `tests/out/`.
+
+```bash
+npm test pub wells bus
+```
+
+Only those three. `tests/checks.mjs` lists all checks, each with a sentence about what it proves.
+
+- `AT_ONCE=2 npm test` is kinder to a slow computer. Too many at once make the timing checks fail.
+- A check that fails only in the full run is run again on its own before you believe it. One that fails on its own has found something.
+- `GAME=/some/folder npm test` checks another copy, for example a clean checkout of the commit you are about to release.
+
+## Look at it
+
+Numbers do not tell whether something looks right. Take a picture and open it.
+
+```bash
+node look.mjs scenarios/pub.mjs 1280 720 high
+```
+
+Width, height and graphics quality are optional. `TOUCH=1` makes it a phone, `STRICT=1` fails on shader arithmetic that breaks on phones.
+
+A scenario is a small module that gets the page:
+
+```js
+import { setup } from '../helpers.mjs';
+
+export default async (page, shoot) => {
+  await setup(page);
+  await page.evaluate(() => {
+    at(0, 214);
+    adv(2);
+    harmakyla.render();
+  });
+  await shoot('by-the-shop');
+};
+```
+
+| In the page | What it does |
+| --- | --- |
+| `at(road, sample, off, direction)` | Puts the car on a road |
+| `adv(seconds, input)` | Lets time pass, without drawing |
+| `autopilot(seconds, road, speed)` | Drives along a road |
+| `look(x, y, z, tx, ty, tz)` | Puts the camera somewhere, looking at a point |
+| `harmakyla` | The running game |
+
+Look at whatever you changed the way a player sees it, not only from close by. Try it on Low and in a phone's shape as well.
+
+## Play it by hand
+
+Serve the repository and open http://localhost:8000:
+
+```bash
+python3 -m http.server 8000
+```
+
+[ACCOMPLISHMENTS.md](ACCOMPLISHMENTS.md) tells how to reach anything in the game, either by playing or with one command in the browser console:
+
+```js
+const { find } = await import('/tests/shortcuts.js');
+await find('pike');
+```
+
+Useful on the console as well:
+
+| Command | What it does |
+| --- | --- |
+| `harmakyla.placeCar(x, z, yaw)` | Moves the car |
+| `harmakyla.override = { steer: 0, throttle: 1, brake: 0, handbrake: false, look: 0 }` | Drives. `null` gives the controls back. |
+| `harmakyla.freeCamera = true` | The camera stays where you put it |
+| `harmakyla.advance(1 / 60)` | One step of the game |
+
+## Before a release
+
+1. Commit, and run `npm test` on that commit. Everything has to pass.
+2. Push, and wait for the deployment.
+3. `npm run live` starts the published game, drives for six seconds and prints the version and any problem.
+
+## What the checks cannot tell
+
+- Whether a sound is pleasant. Listen to it.
+- Whether a car is fun to drive. The checks compare its figures.
+- How it runs on a real iPhone or on an old phone. `webkit` uses the engine of Safari on a Mac, and the phone checks emulate the rest.
+- Whether a joke is funny.

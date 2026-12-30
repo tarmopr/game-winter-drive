@@ -83,12 +83,29 @@ Then open http://localhost:8000. The offline copy only exists on the deployed si
 python3 -m http.server 8001 --directory /tmp/harmakyla
 ```
 
+## Develop
+
+| Document | What it holds |
+| --- | --- |
+| [AGENTS.md](AGENTS.md) | The rules of the project, for coding agents and people |
+| [docs/DESIGN.md](docs/DESIGN.md) | The idea, the humour, the village and its folklore |
+| [docs/VILLAGE.md](docs/VILLAGE.md) | Characters and places, and what happens where. Spoilers too. |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | How the code is put together and how to add things |
+| [docs/TESTING.md](docs/TESTING.md) | The checks, and how to look at a change |
+| [docs/ACCOMPLISHMENTS.md](docs/ACCOMPLISHMENTS.md) | Everything that can be found and how to test it. Full of spoilers. |
+
+The checks play the game in Chrome:
+
+```bash
+cd tests && npm install && npm test
+```
+
 ## Release
 
 Raise the version in `js/version.js`, describe the release at the top of [RELEASELOG.md](RELEASELOG.md) and push to `main`. The deployment stops if the log has no entry for the version.
 
 ## Deploy
 
-Every push to `main` publishes the site to GitHub Pages through `.github/workflows/pages.yml`.
+A push to `main` that changes the game publishes the site to GitHub Pages through `.github/workflows/pages.yml`. Changes to the documents and tests alone publish nothing.
 
-The workflow stamps each version with its commit, so an installed game notices a new one and offers **Get the new version** on the start screen. When you upgrade Three.js, change the version in both `index.html` and `sw.js`.
+The workflow stamps each version with its commit, so an installed game notices a new one and offers **Get the new version** on the start screen. When you upgrade Three.js, change the version in `index.html`, `sw.js` and `tests/package.json`.

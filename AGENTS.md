@@ -1,0 +1,77 @@
+# Härmaküla: guide for agents
+
+A small Three.js game about driving a car through a snowy Estonian village at night. Plain HTML, CSS and ES modules, no build step. Live at https://tarmopr.github.io/game-winter-drive/.
+
+Read what the task needs before you change anything:
+
+| Document | Read it when you |
+| --- | --- |
+| [docs/DESIGN.md](docs/DESIGN.md) | Add or change anything a player sees, hears or reads |
+| [docs/VILLAGE.md](docs/VILLAGE.md) | Write a line for somebody, or need to know who lives where |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Touch the code |
+| [docs/TESTING.md](docs/TESTING.md) | Check your work, by script or by looking |
+| [docs/ACCOMPLISHMENTS.md](docs/ACCOMPLISHMENTS.md) | Need to know how something is found, earned or tested |
+| [README.md](README.md) | Want the player's view, or to run it locally |
+| [RELEASELOG.md](RELEASELOG.md) | Want to know what came when |
+
+## What must stay true
+
+1. **It feels good and stays calm.** Nobody can lose, die or run out of time. No scores to chase, no nagging, no daily rewards.
+2. **Everything beyond the eight deliveries is optional and discovered.** Hint, never instruct. A joke is not explained.
+3. **It is Estonian.** Folklore, food, manners and weather come first, with dry humour. See [docs/DESIGN.md](docs/DESIGN.md).
+4. **Every spoken line has two languages:** Estonian first, then English that is funny in its own right.
+5. **All content is original.** No brands, logos or quoted songs. The cars are nods to old ones, under village names.
+6. **People are treated kindly.** Sauna guests are comic and covered. Urmo is a warm, stylised figure. Photographs of real people never go into the repository.
+
+## Decisions already made
+
+Don't reopen these unless the owner asks:
+
+- Phone controls were tried on a real Android phone and approved: where the pedals sit (`--thumb-reach` in `css/game.css`), the slide bar, the tilt strength (`FULL_TILT` in `js/controls.js`), and icons without captions. Buttons need an `aria-label` instead.
+- The car stays parked when it is parked, whatever the steering wheel does.
+- Reversing swings the camera round to look behind.
+- The version stands on the start screen and in the pause menu, next to "Made in Estonia with Joy by tarmopr".
+
+## Working on it
+
+- Run it with `python3 -m http.server 8000`, then open http://localhost:8000.
+- Look at what you made: take a picture with `tests/look.mjs` and open it. Code that runs is not yet a thing that looks right.
+- Report honestly what was not checked. Say which parts you only reasoned about.
+- Keep reports short.
+- Add a check to `tests/checks.mjs` for new behaviour, and update the documents that describe it.
+
+### Code
+
+- Names explain the code. A comment is there only for a reason the code cannot show. No section banners.
+- No dead code and no leftovers from debugging.
+- Return early instead of nesting.
+- Variation is data: a new evening, car, keepsake or joke is an entry in a table, not a branch.
+- No boolean parameters that switch behaviour, and nothing in `js/` that exists only for tests.
+- No new dependencies. Three.js is the only one.
+
+### Commits
+
+- [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), no ticket numbers.
+- The repository is public. Commit with the owner's GitHub `noreply` address, and check `git config user.email` first, because a work address may be set globally. No local paths, names or tokens in files.
+- Ask before you delete something you did not make.
+
+## Releasing
+
+The owner's standing decision: **every finished build of the game is released, without asking first.** It holds until the owner says otherwise, and it does not cover a task for which the owner said "do not release".
+
+1. Raise `js/version.js`: the last number for fixes, the middle one for new things.
+2. Add `## <version> (<date>)` at the top of `RELEASELOG.md`, written for players. The deployment fails without it.
+3. Commit, then run `npm test` in `tests/` on exactly that commit. Push to `main` only when every check has passed.
+4. Watch it: `gh run watch`.
+5. Run `npm run live` in `tests/`. It must print the new version and no problems.
+
+Changes to `docs/`, `tests/`, `README.md` and `AGENTS.md` are **not** releases: no new version, no line in the release log. The deployment only runs for files that belong to the game. This matters, because each deployment offers every installed game a new version.
+
+When you upgrade Three.js, change the version in `index.html`, `sw.js` and `tests/package.json`.
+
+## Known weak spots
+
+- Never tried on a real iPhone. Checked only in desktop WebKit and with an emulated iPhone.
+- Never measured on an old, slow phone.
+- Sounds are synthesised and were judged mostly from their code. The owner said they are good; new ones need an ear.
+- How a car feels in the hands. The checks only compare figures.

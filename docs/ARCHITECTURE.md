@@ -1,0 +1,104 @@
+# Architecture
+
+Plain ES modules in `js/`, one stylesheet in `css/game.css`, the page and its menus in `index.html`. Three.js 0.187.0 comes from jsDelivr through the import map in `index.html`. There is no build step, no framework, and there are no models, textures or sounds in files: everything is generated when the game loads.
+
+## From start to frame
+
+`js/main.js` holds one `Application`, which is also `globalThis.harmakyla`. That makes every part reachable from the browser console and from the tests.
+
+1. **`load()`** builds noise textures, terrain, the car, houses and props, the keepsakes, the forest, the light textures and the baked shadows. Then it creates physics, sound, wildlife, the game and all the stories.
+2. **`advance(dt)`** moves the world. Physics runs in fixed steps of 1/120 s and is blended for drawing. After that come the camera, particles, animals, the game and, outside the start screen, every story.
+3. **`render()`** draws tracks, shadows, terrain and tree detail, and passes the picture through `PostPipeline`.
+
+While somebody is indoors (pub, sauna, garage), the village stands still and only `advanceIndoors` runs.
+
+## Rules that are easy to break
+
+- **Lamps cannot be added later.** Lights are baked into textures during `load()`. Whatever may shine one day is registered up front and switched by its light group (`js/lighting.js`).
+- **Village materials** come from `villageMaterial` or `makeMaterials`. An ordinary Three.js material gets neither the lamps nor the fog of the village.
+- **Things that stand still** go through a `Kit` (`js/kit.js`), which merges geometry by material and area. Whatever moves or appears later is an object of its own.
+- **Heavy hidden models** belong in the list for `compileHidden([...])` in `main.js`. Otherwise the game stutters when they first appear.
+- **Whatever looks solid is an obstacle** (`js/colliders.js`). Whatever takes up room registers a clearing in `js/layout.js`, so that no tree grows there.
+- **One person speaks at a time.** Check `game.isTalking` before `game.say(estonian, english, seconds)`, and `choice.isOpen` before `choice.ask(options, callback)`, which takes up to four options.
+- **Storage may be missing.** Use `recall` and `remember` from `js/storage.js`, and expect junk in what comes back.
+- **Shaders run on phones.** No division by zero, no `pow` of a negative number, no `normalize` of a zero vector: one bad pixel spreads through the bloom. The check `broken-pixels` looks for them.
+- **Time comes from `dt`,** never from the wall clock. Otherwise pausing and the tests break.
+- **`sw.js` serves the installed game offline.** New kinds of files outside `js`, `css` and `icons` must be added to `.github/make-site.sh`.
+
+## Stories
+
+A story is anything that can happen in the village. It is a class that takes `(scene, village)` or `(village)`, sits in `this.stories` in `main.js`, and has:
+
+| Member | Purpose |
+| --- | --- |
+| `update(dt, headlights)` | Called every frame while driving |
+| `reset()` | A new round |
+| `save()`, `restore(saved)` | The unfinished round in the storage |
+| `hearHorn()` | Optional: the driver honked |
+| `hit(impact)` | Optional: the car ran into something |
+| `attraction` | Optional: a point the camera turns to while the car stands still |
+| `spectacle` | Optional: things Muri looks at |
+| `isAboard` | Optional: somebody sits in the back, so nobody else can get in |
+| `isWithin(reach, x, z)` | Optional: keeps others from standing in the same place |
+
+Two base classes save work:
+
+- **`RoadsideScene`** (`js/roadsides.js`): somebody who waits under a street lamp until the car stops. The state is the name of the method called each frame: `away`, `waiting`, `content`, `done`, and your own. You write `greet()` and `perform(dt)`. Used by the pastor, the mummers, the goat and the sledge.
+- **`Venue`** (`js/venue.js`): a house you can walk into. You write `standsAtDoor()`, `openDoor(pause)`, `arrive(room)`, `leave()` and `press(code)`. Used by the pub and the sauna.
+
+## How to add things
+
+**Every new find** needs all of these. The checks `docs` and `accomplishments` fail when one is missing:
+
+1. `surprises.found.add('<find>')` where it happens
+2. A caption in `js/albumPages.js`
+3. A play in `tests/shortcuts.js`
+4. A row in [ACCOMPLISHMENTS.md](ACCOMPLISHMENTS.md), and a mention in [VILLAGE.md](VILLAGE.md) next to the person or place it belongs to
+
+| To add | Change |
+| --- | --- |
+| An evening | An entry in `EVENINGS` (`js/evenings.js`), its load in `js/roofLoad.js` |
+| A special day | An entry in `HOLIDAYS` (`js/calendar.js`), an option in `#calendar` in `index.html` |
+| A lasting mark on the village | An entry in `KEEPSAKES` (`js/keepsakes.js`), and raise `KEEPSAKES` in `js/lighting.js` |
+| A line on Muri's list | An entry in `TASKS` (`js/todo.js`) and in `HINTS` (`js/hints.js`) |
+| A car | An object with `key`, `dynamics`, `advice`, `voice`, `paints`, `about` and `shape` in a `car*.js`, listed in `js/cars.js`. Its figures go into the check `car-dynamics`. |
+| A radio station or cassette | `STATIONS` in `js/stations.js`, `TAPES` and the tunes in `js/tunes.js`; `js/cassettes.js` decides where a cassette lies |
+| Something from the well | `GIFTS` or `CALLS` in `js/wellTalk.js` |
+| A tale in the pub | `TALES` in `js/pubTales.js` |
+| Something a house shouts | `js/surprises.js` for a visit, `js/horn.js` for a honk |
+| Something that can be knocked over | `breakable(...)` from `js/colliders.js` where it is built |
+| A menu | List it in `menus()` in `main.js`, so that the keyboard works in it |
+
+## Where things are
+
+| Area | Modules |
+| --- | --- |
+| Start, page, input | `main`, `controls` (touch, tilt), `menuKeys`, `phone`, `install`, `storage`, `version`, `changelog`, `tour`, `views`, `util` |
+| The round | `game` (deliveries, speech, chase camera), `evenings`, `roofLoad`, `choir`, `weather`, `tips`, `purse`, `news` |
+| Land | `layout` (houses, roads, lake, wells: the map), `terrain`, `textures`, `trees`, `treeDetail`, `vegetationAtlas`, `snowDebris` |
+| Buildings and things | `kit`, `buildings`, `props`, `coachwork`, `partMesh`, `colliders`, `breakables`, `lostThings`, `restPlaces`, `keepsakes`, `iceHole` |
+| Light and picture | `lighting`, `bakedShadows`, `sky`, `nightSky`, `post`, `flare`, `particles`, `resolution` |
+| The car | `carPhysics`, `carDynamics`, `carModel`, `carShape`, `carBody`, `carFittings`, `carWheels`, `carMaterials`, `carVolume`, `carExtras`, `backSeat`, `cargo`; one car or two each in `carPunane`, `carSedans`, `carEighties`, `carBandVan`, `carMetsis`; `cars` lists them |
+| Garage | `garage` (what is earned), `garageVisit`, `garageRoom`, `dustSheet`, `kartTalk` |
+| People | `sculpt` (soft shapes), `villager`, `wardrobe`, `portraits`, `occupants`, `guest`, `company`, `talk`, `choice`, `poems` |
+| Muri | `passenger`, `chauffeur`, `roadMovie`, `fur`, `hints`, `midnight` |
+| Animals | `wildlife`, `animals`, `moose`, `lynx`, `pike` |
+| Folklore | `kratt`, `krattModel`, `eksitaja`, `wells`, `wellTalk`, `slippers`, `santa`, `calendar`, `mummers`, `goat`, `sledgeRide`, `flagDay` |
+| Village life | `surprises`, `horn`, `errands`, `sauna`, `bather`, `snowman`, `doughnuts`, `iceRoad`, `quietStops`, `nightShop`, `treats`, `shopVan`, `vanModel`, `roadsides`, `traffic` |
+| Bus | `busStop`, `busRide`, `bus`, `busModel`, `lostBus`, `snowdrift` |
+| Rooms | `venue`, `indoors`, `interior` |
+| Pub | `pastor`, `pub`, `pubDoor`, `pubRoom`, `pubCompany`, `pubPeople`, `pubTales`, `beer`, `tankard`, `tipsy` |
+| Turakas | `turakas` (the rules), `cardGame`, `cardTable`, `cardHand`, `cardFaces`, `cardTalk`, `playingCards` |
+| Sauna bench | `saunaVisit`, `saunaRoom`, `saunaCompany`, `saunaPeople`, `saunaTalk`, `saunaHens`, `steam`, `whisk` |
+| Sound | `audio` (everything synthesised), `band`, `tunes`, `stations`, `radio`, `stereo`, `cassettes` |
+| Collecting | `album`, `albumPages`, `todo`, `slip`, `photo`, `prints` |
+
+Coordinates are metres. A road is a list of `samples`, roughly one per metre; road 0 is the closed main road and road 1 the lane in the west.
+
+## Quality
+
+**Graphics** has High, Medium and Low; phones start on Low. `js/resolution.js` watches the frame rate, simplifies trees first and only then lowers the sharpness. Every change has to look right on Low too.
+
+## Deployment
+
+`.github/workflows/pages.yml` runs `.github/make-site.sh`, which copies the game files, stamps them with the commit and lists them for the offline copy. The documents and the tests are not part of the site, and a push that changes only them deploys nothing. After a change to the workflow itself, start it by hand with `gh workflow run pages.yml`.
