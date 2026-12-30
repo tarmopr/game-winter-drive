@@ -10,6 +10,7 @@ const WAIT_BETWEEN = [20, 42];
 const BODY_RADIUS = 0.5;
 const SEEN_UP_TO = 85;
 const SAFE_GAP = 2.1;
+const WALL_GAP = 0.25;
 const LOOK_FOR_AT = { deer: 0.55, fox: 0.25, hare: 0.12 };
 const CRUISE = { deer: 9.5, fox: 5.2, hare: 8 };
 const SPRINT = { deer: 14, fox: 12, hare: 16 };
@@ -20,6 +21,8 @@ const LEAPS = {
   hare: { seconds: 1.0, hops: 1, height: 1.5, flips: 0, spins: 3 },
 };
 const HORN_REACH = 48;
+// Ways past a car that squeezes an animal against a wall, the shortest first.
+const SLIPS = [0, 0.1, -0.1, 0.2, -0.2, 0.35, -0.35, 0.5, -0.5, 0.7, -0.7, 0.9, -0.9, 1.1, -1.1];
 const DETOURS = [0, 0.35, -0.35, 0.75, -0.75, 1.2, -1.2, 1.8, -1.8];
 
 export class Wildlife {
@@ -261,9 +264,10 @@ export class Wildlife {
     const pz = animal.z - car.z - cos * along;
     const gap = Math.hypot(px, pz) || 0.01;
     if (gap >= SAFE_GAP) return;
-    animal.x += (px / gap) * (SAFE_GAP - gap);
-    animal.z += (pz / gap) * (SAFE_GAP - gap);
-    if (animal.state === 'waiting') Object.assign(animal, { state: 'vanishing', across: Math.atan2(px, pz), clock: 0 });
+    const away = Math.atan2(px, pz);
+    const pushed = SLIPS.map((turn) => ({ x: animal.x - px + Math.sin(away + turn) * SAFE_GAP, z: animal.z - pz + Math.cos(away + turn) * SAFE_GAP })).find(({ x, z }) => this.isOpen(x, z, WALL_GAP));
+    Object.assign(animal, pushed);
+    if (animal.state === 'waiting') Object.assign(animal, { state: 'vanishing', across: away, clock: 0 });
   }
 
   steer(animal, wanted, speed, dt) {
@@ -276,7 +280,7 @@ export class Wildlife {
   move(animal, dt) {
     const x = animal.x + Math.sin(animal.heading) * animal.speed * dt;
     const z = animal.z + Math.cos(animal.heading) * animal.speed * dt;
-    if (!this.isOpen(x, z, 0.25)) {
+    if (!this.isOpen(x, z, WALL_GAP)) {
       animal.speed *= Math.exp(-8 * dt);
       return;
     }

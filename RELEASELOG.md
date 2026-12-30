@@ -8,6 +8,7 @@ What each version of Härmaküla brought. The version is shown on the start scre
 - **The mirrors are real.** All of them show what is behind the car: the road, the houses, the trailer and the bus that wants to pass.
 - **Muri no longer sits like a statue.** From the driver's seat he watches the road, lies down, rests his chin on the window sill, leans out with his paws on the door, and puts one on your arm when you have been standing for too long.
 - **Brighter dashboards** in the dark cars. You can find the glove box again.
+- **Foxes and hares no longer end up inside a house** when you squeeze past them.
 
 ## 1.32.0 (2026-12-30)
 
