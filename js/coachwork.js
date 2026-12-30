@@ -92,23 +92,6 @@ export function wheel(material, radius) {
   return new Figure().add(geometry, colorAt).build(material);
 }
 
-// Meshes of one material that never move apart become one, to be drawn in one go.
-export function joinStill(group) {
-  const byMaterial = new Map();
-  for (const mesh of group.children.filter(({ isMesh, layers }) => isMesh && layers.isEnabled(0))) byMaterial.set(mesh.material, [...(byMaterial.get(mesh.material) ?? []), mesh]);
-  for (const [material, meshes] of byMaterial) {
-    if (meshes.length < 2) continue;
-    const parts = meshes.map((mesh) => {
-      mesh.updateMatrix();
-      return (mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone()).applyMatrix4(mesh.matrix);
-    });
-    const joined = new THREE.BufferGeometry();
-    for (const [name, size] of [['position', 3], ['normal', 3], ['uv', 2]]) joined.setAttribute(name, new THREE.Float32BufferAttribute(parts.flatMap((part) => [...part.attributes[name].array]), size));
-    group.remove(...meshes);
-    group.add(new THREE.Mesh(joined, material));
-  }
-}
-
 export const glassAt = (geometry, material, position, turn) => {
   const mesh = new THREE.Mesh(geometry, material);
   mesh.position.copy(position);

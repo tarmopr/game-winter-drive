@@ -2,17 +2,18 @@ import * as THREE from 'three';
 import { villageMaterial, shared } from './lighting.js';
 import { signTexture } from './buildings.js';
 import { Occupants } from './occupants.js';
-import { WHEELS, DRAWN } from './carShape.js';
-import { commonMaterials, skinMaterials } from './carMaterials.js';
-import { Parts, buildInside, buildOutside, buildRack, buildRackFeet, buildSnow, rackLift } from './carBody.js';
+import { DRAWN } from './carShape.js';
+import { Bodywork, commonMaterials } from './carMaterials.js';
+import { Parts, buildRack, rackLift } from './carBody.js';
 import { buildWheel } from './carWheels.js';
 import { carVolume } from './carVolume.js';
 import { textureOf } from './coachwork.js';
 
 const REVERSING_LIGHT = new THREE.Color(7, 6.2, 4.8);
-const PLATE = { width: 0.50, height: 0.108 };
+const PAINTED = ['paint', 'cabin', 'paintedTrim'];
+export const PLATE = { width: 0.50, height: 0.108 };
 
-function numberPlate(text) {
+export function numberPlate(text) {
   const plate = signTexture([text], { w: 512, h: 112, background: '#eceae2', ink: '#101010', border: false, font: '800 92px "Overpass", "DIN Alternate", Arial, sans-serif' });
   const ctx = plate.getContext('2d');
   ctx.fillStyle = '#1d3f94';
@@ -30,16 +31,16 @@ export class CarModel {
   constructor(scene, environment, fontsReady, car) {
     this.environment = environment;
     this.fontsReady = fontsReady;
-    this.materials = commonMaterials(environment);
+    this.bodywork = new Bodywork({ isCar: true }, shared.uCarInverse);
+    this.materials = commonMaterials(environment, this.bodywork);
     this.root = new THREE.Group();
     this.body = new THREE.Group();
     this.rack = new THREE.Group();
     this.body.add(this.rack);
     this.root.add(this.body);
-    buildInside(this.materials, this.body);
     this.occupants = new Occupants(this.materials.figure, this.body);
     this.parcels = buildRack(this.materials, this.rack);
-    this.wheels = WHEELS.map(({ x }) => {
+    this.wheels = car.dynamics.stance.wheels.map(({ x }) => {
       const steer = new THREE.Group();
       const spin = new THREE.Group();
       const side = new THREE.Group();
@@ -62,11 +63,11 @@ export class CarModel {
   }
 
   buildCoach(car) {
-    const { shape, plate, wheels, dynamics } = car;
-    const skin = skinMaterials(car, this.environment);
+    const { shape, plate, wheels, coachwork } = car;
+    const skin = coachwork.materials(car, this.environment, this.bodywork);
+    const materials = { ...this.materials, ...skin };
     const root = new THREE.Group();
-    const passengerWindow = buildOutside(car, { ...this.materials, ...skin }, root);
-    root.add(buildSnow(car, this.materials.snow), buildRackFeet(car, this.materials.chrome));
+    const parts = coachwork.assemble(car, materials, root, this.bodywork);
     const plateMaterial = this.plateMaterial(plate.text);
     const plateAt = (y, z, yaw) => {
       const mesh = new THREE.Mesh(new THREE.PlaneGeometry(PLATE.width, PLATE.height), plateMaterial);
@@ -76,7 +77,7 @@ export class CarModel {
     };
     plateAt(plate.rear.y, shape.tail - plate.rear.out, Math.PI);
     plateAt(plate.front.y, shape.nose + plate.front.out, 0);
-    return { root, skin, passengerWindow, plateMaterial, wheel: buildWheel(wheels, new Parts(), this.materials), volume: carVolume(shape, dynamics) };
+    return { ...parts, root, skin, plateMaterial, wheel: buildWheel(wheels, new Parts(this.bodywork), materials), volume: carVolume(car) };
   }
 
   plateMaterial(text) {
@@ -94,17 +95,26 @@ export class CarModel {
     this.coach = this.coachOf(car);
     this.body.add(this.coach.root);
     this.rack.position.y = rackLift(car.shape);
-    this.fitWheels(car.dynamics.wheels);
-    shared.uCarVolume.value = this.coach.volume;
+    this.fitWheels(car.dynamics);
+    this.occupants.sitIn(car.seats);
+    this.castShadow();
     for (const refit of this.fittedAnew) refit(car);
   }
 
+  castShadow() {
+    const { texture, centre, half } = this.coach.volume;
+    shared.uCarVolume.value = texture;
+    shared.uCarVolumeCentre.value.set(...centre);
+    shared.uCarVolumeHalf.value.set(...half);
+  }
+
   // The outer face stays flush with the body, whatever the width.
-  fitWheels({ radius, width }) {
+  fitWheels({ stance, wheels: { radius, width } }) {
     this.wheels.forEach(({ steer, spin, side }, i) => {
       spin.clear().add(this.coach.wheel.clone());
       spin.scale.set(width / DRAWN.width, radius / DRAWN.radius, radius / DRAWN.radius);
-      steer.position.set(WHEELS[i].x + side * (DRAWN.width - width) / 2, radius, WHEELS[i].z);
+      const { x, z } = stance.wheels[i];
+      steer.position.set(x + side * (DRAWN.width - width) / 2, radius, z);
     });
   }
 
@@ -123,7 +133,7 @@ export class CarModel {
   }
 
   paint(color) {
-    for (const part of ['paint', 'cabin', 'paintedTrim']) this.coach.skin[part].color.set(color);
+    for (const part of PAINTED) this.coach.skin[part]?.color.set(color);
   }
 
   setLamps({ low, high, brake, reversing }) {
@@ -132,6 +142,7 @@ export class CarModel {
     skin.tail.uniforms.uLevel.value = brake ? 3.6 : low ? 1.4 : 0;
     this.materials.aurora.uniforms.uLevel.value = low ? 1 : 0.25;
     this.materials.reverse.color.setScalar(reversing ? 6 : 0.10);
+    this.coach.light(low ? 1 : 0);
     plateMaterial.emissiveIntensity = low ? 0.30 : 0.01;
     shared.uHeadLevel.value.set(low ? 1 : 0, low && high ? 1 : 0);
     shared.uTailLight.value.setRGB(1, 0.028, 0.012).multiplyScalar(brake ? 2.8 : low ? 0.42 : 0);
@@ -139,7 +150,7 @@ export class CarModel {
   }
 
   pose(state, passenger) {
-    const { root, body, car: { dynamics: { clearance, wheels } } } = this;
+    const { root, body, coach, car: { dynamics: { clearance, wheels, stance } } } = this;
     root.position.set(state.x, state.y, state.z);
     root.rotation.set(0, 0, 0);
     root.quaternion.copy(state.orientation);
@@ -147,10 +158,10 @@ export class CarModel {
     body.position.y = state.bodyHeave + clearance - DRAWN.clearance;
     this.wheels.forEach((wheel, i) => {
       wheel.steer.position.y = wheels.radius + state.suspension[i];
-      wheel.steer.rotation.y = WHEELS[i].front ? state.steer : 0;
+      wheel.steer.rotation.y = stance.wheels[i].front ? state.steer : 0;
       wheel.spin.rotation.x = state.spin[i] * wheel.side;
     });
-    this.coach.passengerWindow.position.set(passenger.window * 0.045, -passenger.window * 0.39, 0);
+    coach.passengerWindow.position.copy(coach.windsDown).multiplyScalar(passenger.window);
     this.occupants.pose(state, passenger);
     root.updateMatrixWorld(true);
     shared.uCarInverse.value.copy(body.matrixWorld).invert();

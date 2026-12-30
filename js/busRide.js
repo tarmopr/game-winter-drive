@@ -13,8 +13,8 @@ const CHATS_EVERY = 15;
 const TOO_FAST = 18.5;
 const WRONG_WAY_AFTER = 70;
 const EYES = 1.45;
-const PAT_FROM = { left: 0.95, ahead: 4.95 };
-const ROUND_THE_NOSE = [{ left: 0.6, ahead: 6.1 }, { left: -1.9, ahead: 5.6 }, { left: DOORSTEP.x - 0.15, ahead: DOORSTEP.z }];
+const PAT_FROM = { left: 0.95, ahead: 4.05 };
+const ROUND_THE_NOSE = [{ left: 0.6, ahead: 5.1 }, { left: -1.8, ahead: 4.6 }, { left: DOORSTEP.x - 0.15, ahead: DOORSTEP.z }];
 const PATS = [0.9, 1.6];
 const LOOKS_FIRST = 4.2;
 

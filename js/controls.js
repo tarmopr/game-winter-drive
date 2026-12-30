@@ -24,7 +24,7 @@ export function wheelAngle({ beta, gamma }, screenAngle) {
 }
 
 export class TouchControls {
-  constructor({ onHorn, onBeam, onNoTilt }) {
+  constructor({ onHorn, onLights, onNoTilt }) {
     Object.assign(this, { onNoTilt, left: 0, right: 0, slide: 0, tilt: 0, throttle: 0, brake: 0, handbrake: false, lookBack: false });
     this.hold('t-left', (on) => { this.left = on ? 1 : 0; });
     this.hold('t-right', (on) => { this.right = on ? 1 : 0; });
@@ -33,7 +33,7 @@ export class TouchControls {
     this.hold('t-hand', (on) => { this.handbrake = on; });
     this.hold('t-back', (on) => { this.lookBack = on; });
     $('t-horn').addEventListener('pointerdown', onHorn);
-    $('t-lights').addEventListener('click', onBeam);
+    $('t-lights').addEventListener('click', onLights);
     this.bindSlide();
     this.readTilt = this.readTilt.bind(this);
     this.listenForTilt = this.listenForTilt.bind(this);

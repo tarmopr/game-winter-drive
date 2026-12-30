@@ -2,6 +2,19 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.29.0 (2026-12-30)
+
+- The county bus is a real vehicle now: round body, folding door, lit saloon, wheels that steer, brake lights that light up. It leans in bends and dips when it brakes.
+- The people on it are the people of the village. Arvo drives, and some of the others turn their heads to look at you.
+- There is a ninth car under a sheet in the garage: **Paasik**, seven metres of patience. The hint on its label is the usual kind.
+- **Punane** is called **Siguli** from now on, whatever colour it wears.
+- **Muri's list** has grown to 57 lines on five pages. Almost everything there is to find has a line and a hint.
+- When the last delivery is made, the card shows how far Muri's list has come and what could be next. The road shows it as well.
+- One key for the lights: **L** goes from low beam to high beam to off. **N** is gone.
+- New keys: **G** for the garage and **B** for the photo album. Muri drives with **K** now. **T** still turns the radio to the next station or cassette.
+- After taking a photo you can **copy** it straight to the clipboard, or **exit** without going back to the camera first.
+- Beside a well the camera looks at the well, also when there is a slipper on a window sill nearby.
+
 ## 1.28.0 (2026-12-30)
 
 - Ground clearance and wheels are real now: the same figures draw a car and drive it. **KÄRT** lies lower on wide tyres, **Sapakas** stands on narrow ones, and **Metsis** is still the tallest. They leave tracks of their own width.

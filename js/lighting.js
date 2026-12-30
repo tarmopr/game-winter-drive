@@ -78,6 +78,8 @@ export const shared = {
   uTailLight: { value: new THREE.Color(0.3, 0.008, 0.004) },
   uCarInverse: { value: new THREE.Matrix4() },
   uCarVolume: { value: null },
+  uCarVolumeCentre: { value: new THREE.Vector3() },
+  uCarVolumeHalf: { value: new THREE.Vector3(1, 1, 1) },
   // The shop van: a box that blocks light (no width means it is not here) and the lamp it carries.
   uVanInverse: { value: new THREE.Matrix4() },
   uVanHalf: { value: new THREE.Vector3() },
@@ -109,6 +111,7 @@ uniform vec3 uTailPosition, uTailBackward;
 uniform vec3 uTailLight;
 uniform mat4 uCarInverse;
 uniform highp sampler3D uCarVolume;
+uniform vec3 uCarVolumeCentre, uCarVolumeHalf;
 uniform mat4 uVanInverse;
 uniform float uIsVan;
 uniform vec3 uVanHalf, uVanLampPosition, uVanLampColor;

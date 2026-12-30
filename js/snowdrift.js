@@ -10,11 +10,12 @@ const TOP = 3.25;
 const REACHES_BELOW = 0.35;
 const UNDER_GROUND = 0.08;
 const SOFT_BRIM = 0.22;
+const FOOT = 0.18;
 const CELLS = { across: 76, along: 150 };
 // The wind has blown the snow away from a headlight and from a tail light.
 const HOLLOWS = [
-  { x: 1.1, z: 4.75, across: 2.0, along: 2.1, left: 0.06 },
-  { x: 1.3, z: -4.7, across: 1.7, along: 2.0, left: 0.08 },
+  { x: 1.1, z: 4.35, across: 2.0, along: 2.1, left: 0.06 },
+  { x: 1.3, z: -4.3, across: 1.7, along: 2.0, left: 0.08 },
 ];
 
 // The lesser of two heights, with a rounded brim where they meet.
@@ -23,12 +24,15 @@ function softLeast(a, b) {
   return Math.min(a, b) - (near * near * SOFT_BRIM) / 4;
 }
 
+// Runs out into the field instead of ending in a wall.
+const tapered = (height) => ((1 + FOOT) * height * height) / (height + FOOT);
+
 function cover(x, z) {
-  const drifts = 0.26 * (valueNoise(x * 0.55 + 20, z * 0.42 + 20) - 0.25) + 0.05 * valueNoise(x * 2.1 + 7, z * 1.7 + 7);
+  const drifts = 0.26 * (valueNoise(x * 0.55 + 20, z * 0.42 + 20) - 0.25) + 0.05 * valueNoise(x * 2.1 + 7, z * 1.7 + 7) + 0.035 * valueNoise(x * 5.3 + 3, z * 4.7 + 3);
   const reach = (x > 0 ? DRIFT.left : DRIFT.right) * (0.93 + 0.07 * Math.sin(z * 1.1));
   const sides = 1 - Math.min(1, Math.abs(x) / reach) ** 2.3;
   const ends = 1 - Math.min(1, Math.abs(z) / DRIFT.halfLength) ** 4.5;
-  const heap = (sides * ends) ** 0.92 * (0.97 + drifts);
+  const heap = tapered(sides * ends) * (0.97 + drifts);
   return HOLLOWS.reduce((least, hollow) => {
     const away = Math.hypot((x - hollow.x) / hollow.across, (z - hollow.z) / hollow.along);
     return softLeast(least, lerp(hollow.left, 1.2, smoothstep(0.40, 1.5, away)) + 0.10 * drifts);

@@ -110,15 +110,17 @@
     <div><dt>Drive</dt><dd>W A S D or arrows</dd></div>
     <div><dt>Handbrake</dt><dd>Space</dd></div>
     <div><dt>Look around</dt><dd>Q, E, X</dd></div>
-    <div><dt>High beam</dt><dd>L</dd></div>
+    <div><dt>Lights: low, high, off</dt><dd>L</dd></div>
     <div><dt>Horn</dt><dd>H</dd></div>
-    <div><dt>Headlights off</dt><dd>N</dd></div>
     <div><dt>Camera</dt><dd>C</dd></div>
     <div><dt>Back to road</dt><dd>R</dd></div>
     <div><dt>Photo</dt><dd>F</dd></div>
-    <div><dt>Next station</dt><dd>T</dd></div>
-    <div><dt>Let Muri drive</dt><dd>G</dd></div>
-    <div><dt>Pause</dt><dd>P or Esc</dd></div>
+    <div><dt>Next station or tape</dt><dd>T</dd></div>
+    <div><dt>Let Muri drive</dt><dd>K</dd></div>
+    <div><dt>Garage</dt><dd>G</dd></div>
+    <div><dt>Album</dt><dd>B</dd></div>
+    <div><dt>Sound off</dt><dd>M</dd></div>
+    <div><dt>Pause, Muri’s list</dt><dd>P or Esc</dd></div>
   </dl>
   <div id="title-options" class="options">
     <div id="phone-options" class="options">
@@ -137,9 +139,15 @@
   <p><span id="end-text"></span> It took you <b id="end-time"></b>. <span id="end-best"></span></p>
   <p id="end-new"></p>
   <p id="end-found"></p>
+  <section id="end-list" aria-label="Muri’s list">
+    <h3><span lang="et">Muri nimekiri</span> <small id="end-progress"></small></h3>
+    <progress id="end-bar"></progress>
+    <ul id="end-goals"></ul>
+  </section>
   <div>
     <button id="end-again" type="button">New round</button>
     <button id="end-close" type="button">Keep driving</button>
+    <button id="end-todo" type="button">Muri’s list</button>
   </div>
 </div>
 
@@ -162,8 +170,12 @@
     <footer class="credit"><span>Made in Estonia with Joy by tarmopr</span> <button class="version" type="button" title="See what’s new"></button> <button class="update" type="button" hidden>Get the new version</button></footer>
   </div>
   <section id="todo" aria-labelledby="todo-title">
-    <h3 id="todo-title"><span lang="et">Muri nimekiri</span> <small id="todo-count"></small></h3>
-    <ul id="todo-list"></ul>
+    <header>
+      <h3 id="todo-title" lang="et">Muri nimekiri</h3>
+      <small id="todo-count"></small>
+      <nav aria-label="Pages of Muri’s list"><button id="todo-back" type="button" aria-label="Previous page">‹</button><span id="todo-page" aria-live="polite"></span><small id="todo-number"></small><button id="todo-on" type="button" aria-label="Next page">›</button></nav>
+    </header>
+    <div id="todo-lists"></div>
     <div id="todo-extras"></div>
   </section>
 </div>
@@ -201,9 +213,11 @@
   <div id="photo-print">
     <img id="photo-result" alt="Your photo">
     <div>
-      <button id="photo-share" type="button">Share</button>
       <button id="photo-save" type="button">Save</button>
+      <button id="photo-copy" type="button">Copy</button>
+      <button id="photo-share" type="button">Share</button>
       <button id="photo-again" type="button">Another one</button>
+      <button id="photo-exit" type="button">Exit</button>
     </div>
   </div>
 </div>

@@ -10,16 +10,17 @@ A small Three.js driving game: deliver gingerbread, post, firewood and a choir a
 | Handbrake | Space |
 | Look aside | Q, E |
 | Look back | X |
-| High beam | L |
+| Lights: low, high, off | L |
 | Horn | H |
-| Headlights off | N |
 | Camera | C |
 | Back to road | R |
 | Answer | 1, 2, 3 |
 | Photo | F |
-| Radio | T |
-| Let Muri drive | G |
-| Pause | P |
+| Next station or cassette | T |
+| Let Muri drive | K |
+| Garage | G |
+| Album | B |
+| Pause, Muri's list | P or Esc |
 | Sound | M |
 
 Touch controls appear on phones, and standard gamepads are supported. Needs WebGL 2.
@@ -37,7 +38,7 @@ The buttons are see-through icons, so the road stays visible. On the start scree
 
 The village reacts to where you stop, what you light up and when you honk, and the sky has its moments too. The end card counts how many surprises you found.
 
-The pause menu holds Muri's list: twelve things to do in the village. Tap one for a gentle hint. Crossing them off unlocks dressing for the car.
+The pause menu holds Muri's list: 57 things to do in the village, on five pages. Tap one for a gentle hint. Crossing them off unlocks dressing for the car. When the last delivery is made, you see how many are done and what is still open.
 
 Everything you find leaves a photo in Muri's album, which opens from the pause menu. Finished rounds leave lasting marks on the village.
 
@@ -51,11 +52,11 @@ Some neighbours send you on with something odd for the next house. Brake gently,
 
 The weather follows the round: the more doors you have knocked on, the later the night. Things that glint in the snowbanks are worth stopping for. Three of them and a crossroads make a kratt. Five others are cassettes with a song for the car radio.
 
-The pause menu also holds a camera, the car radio and a button that lets Muri drive. A photo can be saved or shared as a postcard, a snapshot or a newspaper page.
+The pause menu also holds a camera, the car radio and a button that lets Muri drive. A photo can be saved, copied or shared as a postcard, a snapshot or a newspaper page.
 
 Neighbours tip for deliveries, and the shop sells kohuke. The pub beside the church opens for whoever brings the pastor, the sauna by the lake for whoever brings firewood, and the man at the bus stop has a reason to wait. The pub has a free seat for a game of Turakas.
 
-Things done in the village earn cars. **Garage** in the pause menu, and on the start screen once there is a choice, shows them all and hints at the ones still under a sheet. They differ in weight, height, ground clearance, wheels, wheelbase, power and in which wheels are driven; one of them drives all four.
+Things done in the village earn cars. **Garage** in the pause menu, and on the start screen once there is a choice, shows them all and hints at the ones still under a sheet. They differ in weight, height, ground clearance, wheels, wheelbase, power and in which wheels are driven; one of them drives all four, and one is seven metres long.
 
 The village follows the real calendar: different visitors come round on St Martin's and St Catherine's days, at New Year, at Shrovetide and on 24 February. **Calendar** on the start screen picks one of those days.
 

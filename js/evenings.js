@@ -25,7 +25,7 @@ export const EVENINGS = [
     begins: (neighbours) => ['Piparkoogid on soojad.', `The gingerbread is warm and ${neighbours} waiting. Stop at each gate.`],
     goesOn: (neighbours) => ['Piparkoogid on veel soojad.', `The gingerbread is still warm and ${neighbours} waiting.`],
     handing: 'Handing it over',
-    count: (left) => (left ? `${left} to deliver` : 'All delivered'),
+    count: (left) => `${left} to deliver`,
     words: {
       kase: ['Tänan, kullake! Astu vahel sisse ka.', 'Thank you, dear! Do drop in sometime.'],
       oja: ['Oi, veel soojad! Aitäh!', 'Oh, still warm! Thank you!'],
@@ -52,7 +52,7 @@ export const EVENINGS = [
     begins: (neighbours) => ['Postiljon on nohus.', `The postman has a cold, and ${neighbours} waiting for the post. Stop at each gate.`],
     goesOn: (neighbours) => ['Kirjad on veel kuivad.', `The letters are still dry and ${neighbours} waiting.`],
     handing: 'Handing it over',
-    count: (left) => (left ? `${left} to deliver` : 'All delivered'),
+    count: (left) => `${left} to deliver`,
     words: {
       kuuse: ['Kiri vennalt! Ta pani selle juunis posti.', 'A letter from my brother! He posted it in June.'],
       mae: ['Seemnekataloog! Kevad on ametlikult väljas.', 'The seed catalogue! Spring is now official.'],
@@ -79,7 +79,7 @@ export const EVENINGS = [
     begins: (neighbours) => ['Pakane tuleb ja ahjud on külmad.', `Hard frost is coming, and ${neighbours} sitting by candlelight. Bring them firewood.`],
     goesOn: (neighbours) => ['Halge veel jätkub.', `There is still wood on the roof and ${neighbours} waiting.`],
     handing: 'Stacking the logs',
-    count: (left) => (left ? `${left} cold ${left === 1 ? 'stove' : 'stoves'}` : 'All warm'),
+    count: (left) => `${left} cold ${left === 1 ? 'stove' : 'stoves'}`,
     words: {
       kuuse: ['Tule sooja! Ei? Võta siis soe kaasa.', 'Come in and get warm! No? Then take some warmth with you.'],
       poldu: ['Kask! Kask põleb nagu laul.', 'Birch! Birch burns like a song.'],
@@ -107,7 +107,7 @@ export const EVENINGS = [
     begins: () => ['Kirikukoor ootab küüti.', 'The church choir needs a lift. Fetch the singers at their gates, then drive them to church.'],
     goesOn: () => ['Koor teeb juba häält lahti.', 'The choir is warming up its voices already.'],
     handing: 'Making room',
-    count: (left) => (left > 1 ? `${left - 1} to fetch` : left ? 'To the church' : 'All singing'),
+    count: (left) => (left > 1 ? `${left - 1} to fetch` : 'To the church'),
     words: {
       kase: ['Mina laulan alti. Vahel ka viisi.', 'I sing alto. Sometimes even the tune.'],
       tamme: ['Bass tuleb! Palun tehke ruumi.', 'Here comes the bass! Make room, please.'],

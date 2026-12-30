@@ -12,7 +12,7 @@ export default async (page, shot) => {
     Object.assign(globalThis, { CARS, shared, V: a.garageVisit, G: a.garage });
     globalThis.lamps = () => ['uMoonColor', 'uSkyUp', 'uSkySide', 'uGroundBounce', 'uVanLampColor'].map((n) => shared[n].value.toArray().join());
     globalThis.to = async (id) => {
-      for (let n = 0; n < 8 && V.car.id !== id; n++) await V.step(1);
+      for (let n = 0; n < CARS.length && V.car.id !== id; n++) await V.step(1);
     };
     globalThis.en = () => document.querySelector('#say-en').textContent;
     globalThis.until = (f, most = 60) => {
@@ -93,10 +93,10 @@ export default async (page, shot) => {
       return harmakyla.indoors.isAway && harmakyla.garage.memory.chosen === 'punane';
     }),
   );
-  await page.keyboard.press('ArrowRight');
-  await page.waitForFunction(() => V.car.id === 'punane' && !V.isSwapping);
-  await page.keyboard.press('ArrowRight');
-  await page.waitForFunction(() => V.car.id === 'mossu' && !V.isSwapping);
+  for (const id of ['paasik', 'punane', 'mossu']) {
+    await page.keyboard.press('ArrowRight');
+    await page.waitForFunction((id) => V.car.id === id && !V.isSwapping, id);
+  }
   say('new one waits under its sheet', await page.evaluate(() => Boolean(V.room.sheet) && !harmakyla.car.root.visible));
   say(
     'sheet comes off',

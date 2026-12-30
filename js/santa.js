@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { rearDoor } from './backSeat.js';
+import { rearDoor, seatInCar } from './backSeat.js';
 import { groundHeight, sauna } from './layout.js';
 import { villageMaterial } from './lighting.js';
 import { smokeSources } from './buildings.js';
@@ -14,7 +14,6 @@ const HEARS_WITHIN = 11;
 const LEFT_BEHIND = 17;
 const PASSES_WITHIN = 9;
 const WALKS = 1.7;
-const SEAT = v3(0, -0.60, -0.64);
 const GETS_OFF_WITHIN = 30;
 const CHATS_EVERY = 17;
 const BELLS_NEED = 2.2;
@@ -79,12 +78,10 @@ export class Santa {
     this.person = new Villager(wool, OUTFIT);
     this.person.root.scale.copy(STOUT);
     this.sack = sackFigure().build(wool);
-    this.seated = new Villager(car.materials.figure, { ...OUTFIT, length: -0.05, isSeated: true });
-    this.seated.root.position.copy(SEAT);
+    this.seated = seatInCar(car, OUTFIT);
     this.sackAboard = sackFigure().build(car.materials.figure);
     this.sackAboard.position.set(0.03, 1.478, -0.50);
     this.sackAboard.scale.setScalar(0.62);
-    car.body.add(this.seated.root);
     car.rack.add(this.sackAboard);
     scene.add(this.person.root, this.sack);
     this.roadsides = findRoadsides(lights.streetLamps);

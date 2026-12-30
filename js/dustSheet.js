@@ -2,7 +2,6 @@ import * as THREE from 'three';
 import { lerp, smoothstep, valueNoise } from './util.js';
 
 const [ALONG, ACROSS] = [84, 44];
-const OVERHANG = 0.30;
 const SETTLES = 90;
 const STIFFNESS = 0.985;
 const HEM = 0.05;
@@ -11,11 +10,7 @@ const CORNER = 0.42;
 // How high the car reaches at one spot seen from above.
 function heightOf(shape, x, z) {
   if (z > shape.nose || z < shape.tail || Math.abs(x) > shape.sideX(z, shape.deckHeight(z) - shape.deck.rounding)) return 0;
-  const { front, rear } = shape.cabin;
-  const deck = shape.deckHeight(z);
-  if (z > front || z < rear) return deck;
-  const top = shape.roofLine(z);
-  return Math.abs(x) < shape.cabinX(z, top) ? Math.max(deck, top) : deck;
+  return shape.heightOver(x, z);
 }
 
 function withRoundCorners(x, z, halfWidth, halfLength) {
@@ -27,17 +22,26 @@ function withRoundCorners(x, z, halfWidth, halfLength) {
 }
 
 // A linen sheet thrown over a car: it hangs from whatever sticks out, and gives away no more than that.
-export function drapeSheet(shape, material) {
-  const halfWidth = shape.plan.halfWidth + OVERHANG;
+// beyond: how far it reaches past the car. props: whatever else holds it up. lift: how much higher than usual the car stands.
+export function drapeSheet(shape, { beyond, props, lift }, material) {
+  const halfWidth = shape.plan.halfWidth + beyond;
   const middle = (shape.tail + shape.nose) / 2;
-  const halfLength = (shape.nose - shape.tail) / 2 + OVERHANG;
+  const halfLength = (shape.nose - shape.tail) / 2 + beyond;
   const at = (i, j) => {
     const [x, z] = withRoundCorners(lerp(-halfWidth, halfWidth, i / ACROSS), lerp(-halfLength, halfLength, j / ALONG), halfWidth, halfLength);
     return [x, z + middle];
   };
   const index = (i, j) => j * (ACROSS + 1) + i;
   const holds = new Float32Array((ACROSS + 1) * (ALONG + 1));
-  for (let j = 0; j <= ALONG; j++) for (let i = 0; i <= ACROSS; i++) holds[index(i, j)] = heightOf(shape, ...at(i, j));
+  for (let j = 0; j <= ALONG; j++) for (let i = 0; i <= ACROSS; i++) {
+    const height = heightOf(shape, ...at(i, j));
+    holds[index(i, j)] = height && height + lift;
+  }
+  for (const [x, y, z] of props) {
+    const i = Math.round(((x + halfWidth) / (2 * halfWidth)) * ACROSS);
+    const j = Math.round(((z - middle + halfLength) / (2 * halfLength)) * ALONG);
+    holds[index(i, j)] = y + lift;
+  }
   let height = holds.slice();
   for (let round = 0; round < SETTLES; round++) {
     const next = height.slice();

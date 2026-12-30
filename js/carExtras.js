@@ -3,10 +3,10 @@ import { villageMaterial } from './lighting.js';
 import { rackLift } from './carBody.js';
 import { Figure, v3, ellipsoid, taperedCapsule, blend, mix3, step01 } from './sculpt.js';
 
-const COVER = { halfWidth: 0.985, beforeCabin: 0.04, behindNose: 0.145, thickness: 0.014 };
+const COVER = { halfWidth: 0.985, thickness: 0.014 };
 const PIKE_BEHIND_NOSE = 0.23;
 const ANTLERS_APART = 0.60;
-const NOSE_AT = { y: 0.655, ahead: 0.09 };
+const NOSE_AT = { aboveLamps: 0.037, ahead: 0.09 };
 const WOOL = { ground: '#20386e', light: '#efe9da', accent: '#a51d22' };
 const STITCHES = { across: 78, along: 52, pixels: 12 };
 const ANTLER = [0.20, 0.115, 0.055];
@@ -58,8 +58,6 @@ function knittedTexture() {
   return texture;
 }
 
-const coverEnds = ({ cabin, nose }) => ({ from: cabin.front + COVER.beforeCabin, to: nose - COVER.behindNose });
-
 class KnittedCover {
   constructor(figureMaterial) {
     this.geometry = new THREE.PlaneGeometry(1, 1, 40, 30);
@@ -70,7 +68,7 @@ class KnittedCover {
   }
 
   layOver(shape) {
-    const { from, to } = coverEnds(shape);
+    const { from, to } = shape.bonnet;
     const { position, uv } = this.geometry.attributes;
     for (let i = 0; i < position.count; i++) {
       const u = uv.getX(i);
@@ -135,11 +133,11 @@ export class CarExtras {
     this.everything = Object.values(this.models).flat();
     for (const model of this.everything) model.visible = false;
     car.body.add(...this.everything);
-    car.whenChanged(({ shape }) => {
+    car.whenChanged(({ shape, lamps }) => {
       cover.layOver(shape);
       horns.position.y = rackLift(shape);
       horns.scale.x = (shape.cabin.halfWidths[1] + 0.055) / ANTLERS_APART;
-      nose.position.set(0, NOSE_AT.y, shape.nose + NOSE_AT.ahead);
+      nose.position.set(0, lamps.y + NOSE_AT.aboveLamps, shape.nose + NOSE_AT.ahead);
       const perch = shape.nose - PIKE_BEHIND_NOSE;
       this.models.pike[0].position.set(0, shape.deckPoint(perch, 0).y + 0.088 + COVER.thickness, perch);
     });

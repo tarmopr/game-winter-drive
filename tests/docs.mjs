@@ -5,16 +5,15 @@ import { GAME } from './browser.mjs';
 
 const read = (file) => fs.readFileSync(path.join(GAME, file), 'utf8');
 const { PICTURES } = await import(path.join(GAME, 'js/albumPages.js'));
+const { TODO_TASKS } = await import(path.join(GAME, 'js/todoPages.js'));
 
 const report = (what, missing) => console.log(missing.length ? `DOCS BAD ${what} lacks: ${missing.join(', ')}` : `DOCS ok ${what}`);
-const valuesOf = (source, key) => [...source.matchAll(new RegExp(`\\b${key}: (?:'([^']+)'|"([^"]+)")`, 'g'))].map(([, single, double]) => single ?? double);
 
 const accomplishments = read('docs/ACCOMPLISHMENTS.md');
 const pictures = [...PICTURES];
 report('pictures', pictures.filter(([find, { caption: [estonian, english] }]) => !accomplishments.includes(`| \`${find}\` | ${estonian}<br>${english} |`)).map(([find]) => find));
 
-const tasks = read('js/todo.js').match(/const TASKS = \[(.*?)\n\];/s)[1];
-report('list', valuesOf(tasks, 'clue').filter((clue) => !accomplishments.includes(`| ${clue} |`)));
+report('list', TODO_TASKS.filter(({ clue }) => !accomplishments.includes(`| ${clue} |`)).map(({ id }) => id));
 
 const carFiles = fs.readdirSync(path.join(GAME, 'js')).filter((file) => /^car[A-Z]/.test(file));
 const inCars = (key) => carFiles.flatMap((file) => [...read(`js/${file}`).matchAll(new RegExp(`^  ${key}: '(.+)',$`, 'gm'))].map(([, value]) => value));
@@ -22,7 +21,7 @@ const cars = inCars('id');
 const carNames = inCars('name');
 report('cars', cars.length ? cars.filter((id) => !accomplishments.includes(`| \`${id}\` |`)) : ['every car']);
 
-const makers = await import(path.join(GAME, 'js/carDynamics.js'));
+const makers = { ...(await import(path.join(GAME, 'js/carDynamics.js'))), ...(await import(path.join(GAME, 'js/stance.js'))) };
 const dynamics = carFiles.flatMap((file) => [...read(`js/${file}`).matchAll(/^  dynamics: (new Dynamics\(.+\)),$/gm)].map(([, source]) => new Function(...Object.keys(makers), `return ${source}`)(...Object.values(makers))));
 const DRIVES = new Map([[makers.REAR_DRIVE, 'Rear'], [makers.FRONT_DRIVE, 'Front'], [makers.ALL_WHEEL_DRIVE, 'All four']]);
 const figures = dynamics.flatMap(({ drive, mass, frontLoad, weight, wheelbase, height, pull, horses, topSpeed, tyres, steering, softness, clearance, wheels, heldBySnow, brakes, inertia }, i) => [

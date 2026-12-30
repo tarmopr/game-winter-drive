@@ -39,13 +39,13 @@ const COARSE_STEP = 3;
 const NOT_COMBED = v3(0, 0, 0);
 const scratch = new THREE.Vector3();
 
-function drawByApparentSize(mesh, detailed, coarse) {
+// size: the radius of what one looks at, which is not all of the mesh when that is a whole person.
+function drawByApparentSize(mesh, detailed, coarse, size = mesh.geometry.boundingSphere.radius) {
   const { geometry } = mesh;
-  geometry.computeBoundingSphere();
-  const { center, radius } = geometry.boundingSphere;
+  const { center } = geometry.boundingSphere;
   const chooseDetail = (renderer, scene, camera) => {
     const distance = scratch.copy(center).applyMatrix4(mesh.matrixWorld).applyMatrix4(camera.matrixWorldInverse).length();
-    const isLarge = radius * camera.projectionMatrix.elements[5] > SEEN_IN_DETAIL * distance;
+    const isLarge = size * camera.projectionMatrix.elements[5] > SEEN_IN_DETAIL * distance;
     if (isLarge) geometry.setDrawRange(0, detailed);
     else geometry.setDrawRange(detailed, coarse);
   };
@@ -182,6 +182,7 @@ export class Figure {
       geometry.setAttribute('lie', new THREE.Float32BufferAttribute(this.lie, 3));
     }
     geometry.setIndex([...this.index, ...this.coarseIndex]);
+    geometry.computeBoundingSphere();
     const mesh = new THREE.Mesh(geometry, material);
     mesh.detailedCount = this.index.length;
     drawByApparentSize(mesh, this.index.length, this.coarseIndex.length);
@@ -191,3 +192,32 @@ export class Figure {
 
 export const mix3 = (a, b, t) => a.map((v, i) => v + (b[i] - v) * Math.min(1, Math.max(0, t)));
 export const step01 = (from, to, v) => Math.min(1, Math.max(0, (v - from) / (to - from)));
+
+// Everything under a root that will not move any more becomes one mesh, in the coordinates of the root's parent.
+export function bakeFigures(root, material) {
+  root.updateMatrixWorld(true);
+  const [position, normal, color, detailed, coarse, sizes] = [[], [], [], [], [], []];
+  const at = v3();
+  root.traverse((mesh) => {
+    if (!mesh.isMesh) return;
+    const { attributes, index, boundingSphere } = mesh.geometry;
+    sizes.push(boundingSphere.radius);
+    const base = position.length / 3;
+    const turned = new THREE.Matrix3().getNormalMatrix(mesh.matrixWorld);
+    for (let i = 0; i < attributes.position.count; i++) {
+      position.push(...at.fromBufferAttribute(attributes.position, i).applyMatrix4(mesh.matrixWorld).toArray());
+      normal.push(...at.fromBufferAttribute(attributes.normal, i).applyMatrix3(turned).normalize().toArray());
+    }
+    color.push(...attributes.color.array);
+    index.array.forEach((vertex, i) => (i < mesh.detailedCount ? detailed : coarse).push(base + vertex));
+  });
+  const geometry = new THREE.BufferGeometry();
+  for (const [name, values] of Object.entries({ position, normal, color })) geometry.setAttribute(name, new THREE.Float32BufferAttribute(values, 3));
+  geometry.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((position.length / 3) * 2), 2));
+  geometry.setIndex([...detailed, ...coarse]);
+  geometry.computeBoundingSphere();
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.detailedCount = detailed.length;
+  drawByApparentSize(mesh, detailed.length, coarse.length, sizes.reduce((sum, size) => sum + size) / sizes.length);
+  return mesh;
+}

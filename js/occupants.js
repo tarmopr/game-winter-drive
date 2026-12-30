@@ -150,7 +150,6 @@ function dogBody() {
 }
 
 const DOG_SEAT = -0.31;
-const DRIVER_SEAT = 0.32;
 const SITS_TALLER = 0.045;
 const PAPER = [0.52, 0.50, 0.44];
 const INK = [0.07, 0.07, 0.075];
@@ -191,13 +190,15 @@ export class Occupants {
       parent.add(pivot);
       return pivot;
     };
-    this.driver = part(driverBody(), v3(DRIVER_SEAT, 0, 0), root);
+    this.cab = new THREE.Group();
+    root.add(this.cab);
+    this.driver = part(driverBody(), v3(0, 0, 0), this.cab);
     this.driverHead = part(driverHead(), v3(0, 1.120, -0.045), this.driver);
     this.newspaper = part(newspaper(), v3(0, 0.985, 0.300), this.driver);
     this.newspaper.rotation.x = -0.30;
 
     this.dogSide = new THREE.Group();
-    root.add(this.dogSide);
+    this.cab.add(this.dogSide);
     this.paws = part(pawsOnWheel(), v3(0, 0, 0), this.dogSide);
     this.dog = new THREE.Group();
     this.dog.position.copy(DOG_HIP).setX(DOG_SEAT);
@@ -206,13 +207,20 @@ export class Occupants {
     this.dogHead = part(dogHead(), v3(0, 1.118, -0.022), torso);
     this.dogEars = [1, -1].map((s) => ({ side: s, pivot: part(dogEar(s), v3(s * EAR_ROOT.x, EAR_ROOT.y, EAR_ROOT.z), this.dogHead) }));
     this.dogJaw = part(dogJaw(), v3(0, -0.030, 0.052), this.dogHead);
-    this.changeSeats(false);
+  }
+
+  sitIn(seats) {
+    this.seats = seats;
+    this.cab.position.set(0, seats.lift, seats.ahead);
+    this.changeSeats(this.dogDrives ?? false);
   }
 
   changeSeats(dogDrives) {
     this.dogDrives = dogDrives;
-    this.driver.position.x = dogDrives ? -DRIVER_SEAT : DRIVER_SEAT;
+    const { driver, dog } = this.seats;
+    this.driver.position.x = dogDrives ? dog : driver;
     this.dogSide.scale.x = dogDrives ? -1 : 1;
+    this.dogSide.position.x = dogDrives ? driver + DOG_SEAT : dog - DOG_SEAT;
     this.paws.visible = this.newspaper.visible = dogDrives;
   }
 

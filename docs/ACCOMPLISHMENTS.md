@@ -38,7 +38,7 @@ To play one by hand on the live site, use the **How** column and these from the 
 
 A **sample** is a point along a road, roughly one per metre: `(await import('./js/layout.js')).roads[0].samples[762]` gives its `x` and `z`. Road 0 is the main road, road 1 the lane in the west.
 
-## Muri's album (95)
+## Muri's album (96)
 
 A picture is taken when something turns up for the first time. The album outlives the round.
 
@@ -78,7 +78,7 @@ Any evening, any number of times. Keep the headlights on: a dark car in a yard w
 | `hare` | Halljänes<br>The brown hare | Drive until a hare races the car. Random. |
 | `leap` | Kukerpall<br>A somersault | Honk while a deer, fox or hare is in sight. |
 | `moose` | Põder<br>The moose | Once a round, after the first delivery and 75 s of driving, a moose walks onto the main road. Stop within 24 m of it. |
-| `moose sat` | Põder istus<br>The moose sat down | Honk at the moose. To get past it, switch the headlights off (N) and keep quiet. |
+| `moose sat` | Põder istus<br>The moose sat down | Honk at the moose. To get past it, switch the headlights off (L goes round low, high and off) and keep quiet. |
 | `lynx tracks` | Kelle jäljed?<br>Whose tracks? | Stop at one of the three lines of prints that cross the main road (samples 452, 598, 868). |
 | `lynx` | Ilves<br>The lynx | Read all three lines of prints in one round and stand still after the third for 4 s. The second sometimes does it too. |
 | `midnight` | Muri räägib<br>Muri talks | Midnight strikes after the fourth delivery. Drive on and let Muri talk. |
@@ -106,7 +106,7 @@ Each place has a sign and a bench.
 | `tea by the church` | Tee kiriku juures<br>Tea by the church | The same at the bench by the church (main road, sample 392). |
 | `tea by the lake` | Tee järve ääres<br>Tea by the lake | The same at the bench by the lake (main road, sample 795). |
 
-### Village life (Külaelu, 17)
+### Village life (Külaelu, 18)
 
 | Find | In the album | How |
 | --- | --- | --- |
@@ -121,6 +121,7 @@ Each place has a sign and a bench.
 | `nod` | Noogutus<br>The nod | Stop near the man at the bus stop, not closer than 5 m, and share the silence for 15 s. |
 | `hello` | Tere<br>Hello | Honk at him. Once the bus runs, honk at the bus: that gives both `hello` and `nod`. |
 | `bus` | Buss tuli<br>The bus has come | Wait beside him until he can be asked. Ask three questions, or give him a kohuke. Then offer to go to his bus, drive to the big snowdrift by the main road in the south and stop beside it. |
+| `spare key` | Kolmkümmend aastat taskus<br>Thirty years in a pocket | Once the bus runs, stop within 24 m of the bus stop and stand still. After 5 s Muri sits down to wait, and the bus sets off for you. After 10 s of waiting Arvo has something for you: two lines, the second one brings the key. |
 | `shop van` | Poe-Vello auto<br>Vello's shop van | After the first delivery Vello's van waits at the gate of the next house on the main road. Stop beside it, or honk three times. |
 | `last kohuke` | Viimane kohuke<br>The last kohuke | Order the kohuke on his second visit of the round, at least three deliveries later. |
 | `kohuke` | Päris oma kohuke<br>A kohuke of your own | Get a kohuke (shop 60 cents, van, card game, well) and eat it at once. |
@@ -204,9 +205,13 @@ They follow the real date. **Calendar** on the start screen picks one of them at
 | `longest ride` | Pikk liug<br>A long slide | Shrovetide: stop beside Linda, tow her sledge, get up speed on a straight and honk. It takes 40 m. |
 | `flag day` | Lipp vardasse<br>Flag day | Independence Day (24 February): honk near a house with its flag out. |
 
-## Muri's list (12)
+## Muri's list (57)
 
-In the pause menu. A tap on a line shows its hint. Muri says a hint aloud after about two minutes of driving without any discovery.
+In the pause menu, on 5 pages, and in the picture of the last house. The arrows turn the pages, and the menu opens on the page of the newest line. A tap on a line shows its hint. A line with several finds is done when all of them have turned up. Muri says a hint aloud after about two minutes of driving without any discovery.
+
+Once every delivery of the evening is made, the end card and the road show how many lines are done, and the end card names three that are still open.
+
+### Muri's ideas (Muri mõtted, 12)
 
 | Line | Find |
 | --- | --- |
@@ -223,6 +228,71 @@ In the pause menu. A tap on a line shows its hint. Muri says a hint aloud after 
 | Give the helper a job for life. | `counting` |
 | Listen to those who never speak. | `gossip` |
 
+### In the village (Külas, 12)
+
+| Line | Find |
+| --- | --- |
+| Look in on all the neighbours. | `kuuse`, `kase`, `tamme`, `kauplus`, `saare`, `nurme`, `mae`, `poldu`, `kuur`, `oja`, `metsa`, `ranna`, `lounatalu`, `jarve`, `pihla`, `lepa`, `soo`, `kivi`, `ait`, `vana` |
+| Give the church the first note. | `hymn` |
+| Greet the quietest man in the village. | `snowman` |
+| Share a silence at the bus stop. | `nod` |
+| Break the silence at the bus stop. | `hello` |
+| Find out what became of the bus. | `bus` |
+| Wait for a bus, like everybody else. | `spare key` |
+| Flag down a shop. | `shop van` |
+| Buy the last one on the shelf. | `last kohuke` |
+| Eat something sweet all by yourself. | `kohuke` |
+| Share something sweet. | `shared kohuke` |
+| Hear the weather out to the end. | `weather report` |
+
+### Woods and ice (Metsas ja jääl, 12)
+
+| Line | Find |
+| --- | --- |
+| Meet three careless pedestrians. | `deer`, `fox`, `hare` |
+| Give way to the biggest one. | `moose` |
+| Make somebody sit down in the road. | `moose sat` |
+| Read what is written in the snow. | `lynx tracks` |
+| Find out who wrote it. | `lynx` |
+| Hear what the dog has to say. | `midnight` |
+| Be paid with something warm. | `egg` |
+| Ask the lake a question. | `echo` |
+| Make a wish. | `langev täht` |
+| See the sky dance. | `virmalised` |
+| Drink tea in three quiet places. | `tea by the fields`, `tea by the church`, `tea by the lake` |
+| Meet somebody who lives in a well. | `nakk` |
+
+### In the warm (Soojas, 10)
+
+| Line | Find |
+| --- | --- |
+| Take a thirsty man to the pub. | `pastor ride`, `urmo` |
+| Let somebody else drive you home. | `beer` |
+| Find out who the fool is. | `turakas` |
+| Earn a seat on the bench. | `sauna bench` |
+| Stand a round in the heat. | `sauna hens` |
+| Be the last one sitting. | `last on the bench` |
+| Finish all four kinds of evening. | `gingerbread evening`, `post evening`, `firewood evening`, `singers evening` |
+| Find five lost songs. | `fiddle tape`, `jaw harp tape`, `choir tape`, `disco tape`, `bagpipe tape` |
+| Give the village a memory. | `lanterns by the sign`, `snow hound`, `street lights`, `bird table`, `muri road`, `snow castle`, `lanterns by the lake`, `village swing` |
+| Fill the garage. | `garage` |
+
+### Wonders and feasts (Imed ja pühad, 11)
+
+| Line | Find |
+| --- | --- |
+| Leave something on a windowsill. | `slipper` |
+| Work an elf's whole night shift. | `elf` |
+| Finish somebody's poem. | `santa` |
+| Give Santa an evening off. | `santa in the sauna` |
+| Get lost on a road you know. | `eksitaja` |
+| Spoil somebody's sums. | `lost count` |
+| Answer a beggar in a fur coat. | `mardid` |
+| Answer a beggar dressed in white. | `kadrid` |
+| Make peace with a goat. | `näärisokk` |
+| Send a sledge farther than it should go. | `longest ride` |
+| Salute the flag. | `flag day` |
+
 | Lines done | Reward for the car |
 | --- | --- |
 | 3 | Knitted cover for the bonnet |
@@ -232,13 +302,13 @@ In the pause menu. A tap on a line shows its hint. Muri says a hint aloud after 
 
 To test the rewards: `localStorage['harmakyla-todo'] = JSON.stringify(['pastor', 'returned boot', 'leap'])` with as many finds as you need, then reload.
 
-## Cars (8)
+## Cars (9)
 
 In **Garage**, from the pause menu, and from the start screen once there is a choice. A car that has not been earned stands under a sheet with its hint.
 
 | Car | `drive(…)` | Earned by | Driven wheels |
 | --- | --- | --- | --- |
-| Punane | `punane` | Yours from the start | Rear |
+| Siguli | `punane` | Yours from the start | Rear |
 | Mossu | `mossu` | One finished evening | Rear |
 | Sapakas | `sapakas` | `pastor ride` | Rear, engine in the back |
 | Taatsun | `taatsun` | `bus` | Rear |
@@ -246,6 +316,7 @@ In **Garage**, from the pause menu, and from the start screen once there is a ch
 | Simmanibuss | `simman` | `singers evening` | Front |
 | Metsis | `metsis` | `moose` | All four |
 | KÄRT | `kärt` | Eight lines of Muri’s list | Front |
+| Paasik | `paasik` | `spare key` | Rear |
 
 To test the garage itself, play the deed with `find`, or set the storage (`harmakyla-rounds`, `harmakyla-todo`) and reload.
 

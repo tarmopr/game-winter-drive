@@ -1,7 +1,32 @@
-import { PUNANE } from './carPunane.js';
+import { SALOON } from './carBody.js';
+import { SIGULI } from './carSiguli.js';
 import { MOSSU, SAPAKAS } from './carSedans.js';
 import { TAATSUN, SIRJE, KART } from './carEighties.js';
 import { SIMMAN } from './carBandVan.js';
 import { METSIS } from './carMetsis.js';
+import { PAASIK } from './carPaasik.js';
 
-export const CARS = [PUNANE, MOSSU, SAPAKAS, TAATSUN, SIRJE, SIMMAN, METSIS, KART];
+const [INSIDE, ON_ROOF] = [-0.455, 0.985];
+
+// What a car is like when its own entry says nothing else.
+const ORDINARY = {
+  coachwork: SALOON,
+  room: { back: 0, up: 0, roof: 0, ahead: 0 },
+  garage: { view: 'car', forward: 0, lamps: 1, sheet: { beyond: 0.30, props: [] } },
+  pipe: { x: -0.42, y: 0.24 },
+  seats: {
+    driver: 0.32, dog: -0.31, lift: 0, ahead: 0, guest: [0, -0.60, -0.64],
+    // The last pair looks back at whoever follows the car.
+    company: [
+      { at: [0.335, INSIDE, -0.63], size: 0.84 },
+      { at: [-0.335, INSIDE, -0.63], size: 0.84 },
+      { at: [0, INSIDE + 0.03, -0.60], size: 0.80 },
+      { at: [0.195, ON_ROOF, -0.06], size: 0.66, isOnRoof: true },
+      { at: [-0.195, ON_ROOF, -0.06], size: 0.66, isOnRoof: true },
+      { at: [0.195, ON_ROOF, -0.40], size: 0.66, turn: Math.PI, isOnRoof: true },
+      { at: [-0.195, ON_ROOF, -0.40], size: 0.66, turn: Math.PI, isOnRoof: true },
+    ],
+  },
+};
+
+export const CARS = [SIGULI, MOSSU, SAPAKAS, TAATSUN, SIRJE, SIMMAN, METSIS, KART, PAASIK].map((car) => ({ ...ORDINARY, ...car }));

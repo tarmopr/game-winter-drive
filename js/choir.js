@@ -5,7 +5,7 @@ import { Villager, AT_EASE } from './villager.js';
 import { Figure, v3 } from './sculpt.js';
 import { clamp, damp } from './util.js';
 
-const SINGERS = {
+export const SINGERS = {
   kase: { cloth: [0.17, 0.045, 0.04], trim: [0.10, 0.03, 0.03], hat: 'kerchief', hatColor: [0.58, 0.54, 0.46], scarf: [[0.50, 0.42, 0.26], [0.18, 0.08, 0.06]], pitch: 1 },
   tamme: { cloth: [0.05, 0.06, 0.075], trim: [0.03, 0.035, 0.045], hat: 'ushanka', hatColor: [0.07, 0.05, 0.04], hatBand: [0.16, 0.11, 0.07], beard: [0.42, 0.40, 0.37], belly: 0.07, pitch: 0.5 },
   saare: { cloth: [0.06, 0.13, 0.085], trim: [0.04, 0.09, 0.06], hat: 'beanie', hatColor: [0.50, 0.44, 0.34], hatBand: [0.30, 0.10, 0.07], scarf: [[0.42, 0.10, 0.08], [0.50, 0.46, 0.38]], pitch: 1.007 },
@@ -14,18 +14,7 @@ const SINGERS = {
   pihla: { cloth: [0.10, 0.15, 0.24], trim: [0.07, 0.10, 0.16], hat: 'kerchief', hatColor: [0.52, 0.36, 0.12], scarf: [[0.12, 0.20, 0.32], [0.55, 0.50, 0.40]], pitch: 0.75 },
   lepa: { cloth: [0.15, 0.11, 0.07], trim: [0.09, 0.065, 0.045], hat: 'ushanka', hatColor: [0.13, 0.08, 0.05], hatBand: [0.24, 0.17, 0.10], beard: [0.20, 0.12, 0.06], belly: 0.04, pitch: 0.503 },
 };
-// The last pair looks back at whoever follows the car.
-const SEATS = [
-  { at: [0.335, -0.455, -0.63], size: 0.84, turn: 0 },
-  { at: [-0.335, -0.455, -0.63], size: 0.84, turn: 0 },
-  { at: [0, -0.425, -0.60], size: 0.80, turn: 0 },
-  { at: [0.195, 0.985, -0.06], size: 0.66, turn: 0 },
-  { at: [-0.195, 0.985, -0.06], size: 0.66, turn: 0 },
-  { at: [0.195, 0.985, -0.40], size: 0.66, turn: Math.PI },
-  { at: [-0.195, 0.985, -0.40], size: 0.66, turn: Math.PI },
-];
 const HANDS_IN_LAP = { forward: 0.35, out: 0.04, bend: 1.0 };
-const ROOF_SEATS_FROM = 3;
 const ROOM_ON_ROOF = 0.55;
 const SONG_SECONDS = 4.6;
 const BEAT = 0.54;
@@ -61,7 +50,15 @@ export class Choir {
     this.bodies = Object.keys(SINGERS).map(() => ({ x: 0, z: 0, r: 0.3, kind: 'soft' }));
     this.clock = 0;
     this.aboard = [];
+    this.stage = null;
+    car.whenChanged(({ seats }) => this.takeSeats(seats.company));
     this.leave();
+  }
+
+  // Whoever is aboard moves over to the new car.
+  takeSeats(seats) {
+    this.seats = seats;
+    if (!this.stage) this.aboard.forEach((id, i) => this.seat(id, i));
   }
 
   // Only an evening with singers pays for sculpting them.
@@ -101,16 +98,20 @@ export class Choir {
   board(id) {
     if (!SINGERS[id]) return;
     const person = this.person(id);
-    const { at, size, turn } = SEATS[this.aboard.length];
     this.dress(person, this.model.materials.figure, false);
-    person.root.position.set(...at);
-    person.root.rotation.set(0, turn, 0);
-    person.root.scale.setScalar(size);
-    const isOnRoof = this.aboard.length >= ROOF_SEATS_FROM;
-    (isOnRoof ? this.model.rack : this.model.body).add(person.root);
     this.aboard.push(id);
-    if (this.aboard.length > ROOF_SEATS_FROM) this.car.roofLoadHeight = ROOM_ON_ROOF;
+    this.seat(id, this.aboard.length - 1);
     this.singsAt = this.clock + SINGS_AFTER;
+  }
+
+  seat(id, i) {
+    const { root } = this.people[id];
+    const { at, size, turn = 0, isOnRoof = false } = this.seats[i];
+    root.position.set(...at);
+    root.rotation.set(0, turn, 0);
+    root.scale.setScalar(size);
+    (isOnRoof ? this.model.rack : this.model.body).add(root);
+    this.car.roofLoadHeight = isOnRoof ? ROOM_ON_ROOF : 0;
   }
 
   performAtChurch() {
@@ -155,7 +156,7 @@ export class Choir {
       const holdsCandle = this.stage ? { forward: 0.45, out: 0.02, bend: 1.22 } : HANDS_IN_LAP;
       this.people[id].wanted = {
         ...AT_EASE,
-        tilt: (this.stage ? 0 : sideways * (SEATS[i].turn ? -1 : 1)) + (isSinging ? 0.14 * swing : 0),
+        tilt: (this.stage ? 0 : sideways * (this.seats[i].turn ? -1 : 1)) + (isSinging ? 0.14 * swing : 0),
         nod: isSinging ? -0.14 + 0.07 * Math.abs(swing) : 0.04,
         turn: isSinging ? 0 : glance,
         arms: [holdsCandle, this.stage ? AT_EASE.arms[1] : HANDS_IN_LAP],

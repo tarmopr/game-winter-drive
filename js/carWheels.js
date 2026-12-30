@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { PartMesh } from './partMesh.js';
 
 const profile = (points) => new THREE.LatheGeometry(points.map(([r, w]) => new THREE.Vector2(r, w)), 44).rotateZ(-Math.PI / 2);
 const facing = (angle, radius, x) => new THREE.Matrix4().makeRotationX(angle).multiply(new THREE.Matrix4().makeTranslation(x, radius, 0));
@@ -45,6 +44,12 @@ export const WHEEL_PATTERNS = {
     parts.of('dark').add(profile(DEEP_RIM));
     parts.of('chrome').add(profile([[0.187, 0.072], [0.176, 0.076], [0.166, 0.060]]));
     spokes(parts, 'chrome', 14, 0.016, 0.5);
+  },
+  lorry(parts) {
+    parts.of('cream').add(profile([[0.187, -0.05], [0.190, 0.070], [0.178, 0.072], [0.170, 0.040], [0.150, 0.006], [0.112, 0.000], [0.098, 0.022], [0.062, 0.026], [0, 0.026]]));
+    parts.of('dark').add(new THREE.CylinderGeometry(0.044, 0.052, 0.050, 24).rotateZ(-Math.PI / 2), new THREE.Matrix4().setPosition(0.045, 0, 0));
+    for (let i = 0; i < 8; i++) parts.of('chrome').add(new THREE.CylinderGeometry(0.0085, 0.0085, 0.022, 6).rotateZ(Math.PI / 2), facing((i / 8) * TAU, 0.080, 0.033));
+    for (let i = 0; i < 6; i++) parts.of('dark').add(new THREE.CylinderGeometry(0.019, 0.019, 0.012, 14).rotateZ(Math.PI / 2), facing(((i + 0.5) / 6) * TAU, 0.131, 0.002));
   },
 };
 

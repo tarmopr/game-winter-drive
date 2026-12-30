@@ -1,10 +1,8 @@
 import { clamp, lerp, smoothstep } from './util.js';
 import { v3 } from './partMesh.js';
+import { CAR_STANCE } from './stance.js';
 
-export const WHEELS = [
-  { x: 0.655, z: 1.16, front: true }, { x: -0.655, z: 1.16, front: true },
-  { x: 0.655, z: -1.13, front: false }, { x: -0.655, z: -1.13, front: false },
-];
+export const WHEELS = CAR_STANCE.wheels;
 export const ARCH_RADIUS = 0.352;
 export const ARCH_Y = 0.30;
 export const SILL = 0.215;
@@ -13,7 +11,9 @@ export const DRAWN = { clearance: 0.17, radius: 0.292, width: 0.166 };
 const BESIDE_ARCH = 1e-4;
 const STEEP = 0.4;
 
-const AXLES = [WHEELS[0].z, WHEELS[2].z];
+const AXLES = CAR_STANCE.axles;
+const DRIVERS_EYES = { upTheGlass: 0.65, behindGlass: 0.095, behindCabin: 0.03 };
+const COVER = { beforeCabin: 0.04, behindNose: 0.145 };
 const glslFloat = (value) => value.toFixed(4);
 const soften = (a, b, k) => {
   const h = clamp(0.5 + (0.5 * (b - a)) / k, 0, 1);
@@ -24,6 +24,26 @@ const soften = (a, b, k) => {
 export class CarShape {
   constructor({ nose, tail, plan, sides, deck, cabin, panes, paneHeights, windscreen, rearScreen, doors, lids }) {
     Object.assign(this, { nose, tail, plan, sides, deck, cabin, panes, paneHeights, windscreen, rearScreen, doors, lids });
+  }
+
+  // Where the driver looks out, and what is seen when looking back.
+  get eyes() {
+    const { upTheGlass, behindGlass, behindCabin } = DRIVERS_EYES;
+    const { front, frontRun, rear, foot, roof } = this.cabin;
+    return { height: foot + (roof - foot) * upTheGlass, front: front - frontRun * upTheGlass - behindGlass, rear: rear - behindCabin };
+  }
+
+  get bonnet() {
+    return { from: this.cabin.front + COVER.beforeCabin, to: this.nose - COVER.behindNose };
+  }
+
+  // How high the metal reaches over a spot seen from above.
+  heightOver(x, z) {
+    const { front, rear } = this.cabin;
+    const deck = this.deckHeight(z);
+    if (z > front || z < rear) return deck;
+    const top = this.roofLine(z);
+    return Math.abs(x) < this.cabinX(z, top) ? Math.max(deck, top) : deck;
   }
 
   planWidth(z) {

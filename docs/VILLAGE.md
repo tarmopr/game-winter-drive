@@ -44,7 +44,7 @@ They stay indoors and speak from behind their windows and doors: when you stop i
 | **Proua Salme** | At the hatch of Vello's van | The one customer ahead of you. Counts out her coins, loses count, starts again. | `shop van` |
 | **The pastor** (Õpetaja) | The church, the roadside, the pub | Patient, or practising. Wants a lift to the pub because the parish would see him walk. | `kirik`, `pastor`, `hymn`, `pastor ride`, `turakas` |
 | **Urmo** | Behind the bar of the Church Pub | Big, gentle, in folk costume. Used to manage access rights in the city, closed his own account by the book and took the bus home. Still thinks in passwords. | `urmo`, `beer`, `turakas`, `sauna hens` |
-| **Arvo** | The bus stop, later behind the wheel of his bus | Has waited at his own bus stop since 1994, because he did not want to be any trouble. Says little and needs five metres of space. | `nod`, `hello`, `bus` |
+| **Arvo** | The bus stop, later behind the wheel of his bus | Has waited at his own bus stop since 1994, because he did not want to be any trouble. Says little and needs five metres of space. Drives with both hands and greets with one finger. Has carried the spare key in his pocket for thirty years. Whoever borrows the bus takes him along, on the first bench. | `nod`, `hello`, `bus`, `spare key` |
 | **Pekka** | The sauna bench | A Finn. In Finland it is hotter. Once stopped visiting a man who had said hello: too talkative. | `sauna bench`, `last on the bench` |
 | **The sauna guest** | Runs out of the beach sauna and into the ice hole | Ginger beard, felt hat and a well-placed birch whisk. Claims that the water is lovely and warm. | `sauna` |
 | **The choir** | Seven gates, then your back seat | Neighbours with candles, who warm up their voices on the way | `singers evening` |
@@ -132,7 +132,7 @@ The column **Evenings** shows whose round stops here. *Slipper* marks the eight 
 | **The church** (Härma kirik) | `kirik` | White, with a tower and bells, in the north | -4, -161 | Reacts to the high beam and the horn. Last stop of the choir evening. | `kirik`, `pastor`, `hymn`, `singers evening` |
 | **The Church Pub** (Kirikukõrts) | `korts` | Log house beside the church, bar, corner table, tab on the wall | -17, -130 | Urmo, beer, kvass, tales, Turakas, a tankard to go. Opens once you bring the pastor. | `urmo`, `beer`, `turakas` |
 | **The beach sauna** (Ranna saun) | `ranna` | Small log sauna on the eastern shore, with a jetty, an ice hole and ice lanterns. Kaja's home ground. | 181, 65 | Stop on the gingerbread and firewood evenings. The bench opens for firewood. Santa's destination. | `ranna`, `sauna`, `sauna bench`, `sauna hens`, `last on the bench`, `santa in the sauna` |
-| **The bus stop** | – | Shelter on the main road, with a street lamp across from it | -15, -22 | Arvo waits. Later the bus stops here. | `nod`, `hello`, `bus` |
+| **The bus stop** | – | Shelter on the main road, with a street lamp across from it | -15, -22 | Arvo waits. Later the bus stops here and opens its door, with Heino asleep, Helgi, Tiiu and Maie aboard. Stop here with the bus yourself, and the door opens too. | `nod`, `hello`, `bus`, `spare key` |
 | **The cow barn** (Kuur) | `kuur` | Log barn with a stack of birch wood | 0, 50 | Firewood for the sauna | `kuur`, `gossip`, `sauna bench` |
 | **The hay barn** (Ait) | `ait` | Red barn on the western lane | -139, 42 | The owl. The car Mossu was found under its hay. | `ait`, `gossip` |
 | **The garage** | – | A plank turntable with one car at a time on it, those you have not earned under a sheet. Not on the map: reached from the menus. | – | Choosing a car | – |
@@ -173,7 +173,7 @@ How each of them drives, and why: [CARS.md](CARS.md).
 
 | Car | Belongs to | Character | Earned by |
 | --- | --- | --- | --- |
-| **Punane** | You | Always starts, except on Mondays | From the start |
+| **Siguli** | You | Always starts, except on Mondays | From the start |
 | **Mossu** | The hay barn, since the collective farm closed | Square-shouldered, still smells of summer | One finished evening |
 | **Sapakas** | The pastor | Engine in the back, boot in the front, heating in summer | `pastor ride` |
 | **Taatsun** | Arvo, from his youth | A granddad with young legs | `bus` |
@@ -181,3 +181,4 @@ How each of them drives, and why: [CARS.md](CARS.md).
 | **Simmanibuss** | The village band | Accordion in the back, fourth man missing | `singers evening` |
 | **Metsis** | The forest ranger | Knows every mushroom spot and tells nobody | `moose` |
 | **KÄRT** | Itself | Cold-proof, Extremely Calm Travelling Companion. It talks. Mostly it does not. | Eight lines of Muri's list |
+| **Paasik** | Arvo, and the county | Line 94, seven metres of patience. Arvo rides along and does not interfere. Heino sleeps and has not noticed that the driver changed. | `spare key` |

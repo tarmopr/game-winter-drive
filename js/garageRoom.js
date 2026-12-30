@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { Interior } from './interior.js';
-import { WHEELS } from './carShape.js';
+import { DRAWN } from './carShape.js';
 import { drapeSheet } from './dustSheet.js';
 import { makeRandom, smoothstep } from './util.js';
 
@@ -9,35 +9,38 @@ const color = (hex) => new THREE.Color(hex);
 const lit = (r, g, b) => new THREE.Color().setRGB(r, g, b);
 const tilted = (x, y, z) => new THREE.Euler(x, y, z);
 
-const [LEFT, RIGHT, BACK, FRONT, CEILING] = [-4.5, 4.5, -3.9, 7.6, 3.1];
+const [LEFT, RIGHT, BACK, FRONT, CEILING] = [-4.5, 4.5, -3.9, 7.6, 3.55];
 const TURNTABLE = { radius: 2.32, top: 0.055 };
 const BENCH = { x: -2.35, z: -3.45, width: 2.7, depth: 0.72, top: 0.90 };
 const STOVE = { x: 3.45, z: -2.85 };
 const [WOOD, DARK_WOOD, OLD_WOOD] = [color(0x9a7650), color(0x4f3522), color(0x7d6a55)];
 const [STEEL, RUST, RUBBER, RED, BLUE, GREEN, CREAM] = [0x9aa0a6, 0x7a3e20, 0x16171a, 0x9a2418, 0x24508a, 0x3c6b46, 0xd9cdb0].map(color);
 const SHEET = 0x8b8474;
-const SHADE = { halfWidth: 1.25, halfLength: 2.55, above: 0.006, underBody: 0.74, underWheel: 0.45 };
+const SHADE = { beyond: 0.5, above: 0.006, underBody: 0.74, underWheel: 0.45, insideSides: 0.07, insideEnds: 0.25 };
 const BOARDS_IN_TEXTURE = 8;
 const TEXTURE_LENGTH = 1.5;
+const LAMP = 104;
 const PULLED_UP_IN = 1.4;
 const CLEARS_ROOF = 0.45;
 const FONT = '"Overpass", Arial, sans-serif';
 
 // What a car keeps from the lamps, for screens that draw no shadows, and for the crevices on those that do.
-function shadeUnderCar() {
+function shadeUnder({ shape, dynamics }) {
+  const [halfWidth, halfLength] = [shape.plan.halfWidth, (shape.nose - shape.tail) / 2];
+  const [reachesAcross, reachesAlong] = [halfWidth + SHADE.beyond, halfLength + SHADE.beyond];
   const [across, along] = [96, 192];
   const texture = new THREE.CanvasTexture(painted(across, along, (ctx) => {
     const picture = ctx.createImageData(across, along);
     for (let i = 0; i < across * along; i++) {
-      const x = (((i % across) + 0.5) / across * 2 - 1) * SHADE.halfWidth;
-      const z = ((Math.floor(i / across) + 0.5) / along * 2 - 1) * SHADE.halfLength;
-      const body = smoothstep(0.46, -0.06, Math.hypot(Math.max(0, Math.abs(x) - 0.68), Math.max(0, Math.abs(z) - 1.80)));
-      const wheels = WHEELS.map((wheel) => smoothstep(1, 0, Math.hypot((x - wheel.x) / 0.26, (z + wheel.z) / 0.38)));
+      const x = (((i % across) + 0.5) / across * 2 - 1) * reachesAcross;
+      const z = ((Math.floor(i / across) + 0.5) / along * 2 - 1) * reachesAlong;
+      const body = smoothstep(0.46, -0.06, Math.hypot(Math.max(0, Math.abs(x) - halfWidth + SHADE.insideSides), Math.max(0, Math.abs(z) - halfLength + SHADE.insideEnds)));
+      const wheels = dynamics.stance.wheels.map((wheel) => smoothstep(1, 0, Math.hypot((x - wheel.x) / 0.26, (z + wheel.z) / 0.38)));
       picture.data[i * 4 + 3] = 255 * Math.min(0.94, body * SHADE.underBody + Math.max(...wheels) * SHADE.underWheel);
     }
     ctx.putImageData(picture, 0, 0);
   }));
-  const shade = new THREE.Mesh(new THREE.PlaneGeometry(SHADE.halfWidth * 2, SHADE.halfLength * 2), new THREE.MeshBasicMaterial({ map: texture, color: 0x000000, transparent: true, depthWrite: false }));
+  const shade = new THREE.Mesh(new THREE.PlaneGeometry(reachesAcross * 2, reachesAlong * 2), new THREE.MeshBasicMaterial({ map: texture, color: 0x000000, transparent: true, depthWrite: false }));
   shade.rotation.x = -Math.PI / 2;
   shade.position.y = SHADE.above;
   return shade;
@@ -45,6 +48,7 @@ function shadeUnderCar() {
 
 export const GARAGE_VIEWS = {
   car: { eye: [0, 1.62, 5.9], aim: [0, 0.48, 0], fov: 40, wide: { eye: [-1.35, 1.55, 6.1], aim: [-1.35, 0.72, 0], fov: 40 }, upright: { eye: [0, 1.95, 7.4], aim: [0, 0.30, 0], fov: 38 } },
+  bus: { eye: [0, 1.85, 7.45], aim: [0, 0.95, 0], fov: 58, wide: { eye: [-1.5, 1.8, 7.45], aim: [-1.5, 1.05, 0], fov: 56 }, upright: { eye: [0, 1.95, 7.45], aim: [0, 0.55, 0], fov: 56 } },
 };
 
 function painted(width, height, draw) {
@@ -142,6 +146,7 @@ export class GarageRoom extends Interior {
     this.views = GARAGE_VIEWS;
     this.stage = new THREE.Group();
     this.sheets = new Map();
+    this.shades = new Map();
     this.sheetCloth = new THREE.MeshStandardMaterial({ color: SHEET, roughness: 0.95, side: THREE.DoubleSide });
     this.pulled = null;
     this.add(this.stage, 0, TURNTABLE.top, 0);
@@ -175,9 +180,10 @@ export class GarageRoom extends Interior {
   }
 
   buildTurntable() {
-    const { kit } = this;
     const { radius, top } = TURNTABLE;
-    kit.cylinder('metal', v3(0, 0, 0), v3(0, top - 0.006, 0), radius + 0.05, radius + 0.03, 72, color(0x55504a));
+    const ring = new THREE.Mesh(new THREE.CylinderGeometry(radius + 0.03, radius + 0.05, top - 0.006, 72), new THREE.MeshStandardMaterial({ roughness: 0.26, metalness: 0.9, color: 0x55504a }));
+    ring.position.y = -top / 2 - 0.003;
+    ring.receiveShadow = true;
     const planks = 18;
     const width = (radius * 2) / planks;
     this.turning = new THREE.Group();
@@ -190,7 +196,7 @@ export class GarageRoom extends Interior {
       plank.receiveShadow = true;
       this.turning.add(plank);
     }
-    this.stage.add(this.turning, shadeUnderCar());
+    this.stage.add(ring, this.turning);
   }
 
   // Each plank shows one board of the texture, along its whole length.
@@ -294,16 +300,27 @@ export class GarageRoom extends Interior {
     for (const s of [-1, 1]) {
       kit.box('metal', s * 1.75, CEILING - 0.20, 1.1, 0.16, 0.05, 2.7, CREAM, { skipBottom: false });
       kit.box('glow', s * 1.75, CEILING - 0.245, 1.1, 0.07, 0.045, 2.55, lit(5.2, 4.9, 4.2), { skipBottom: false });
-      this.pointLight(s * 2.3, CEILING - 0.45, 2.7, 0xfff0d8, 17, 10);
+      this.pointLight(s * 2.3, CEILING - 0.45, 2.7, 0xfff0d8, 21, 10);
     }
-    this.shadowLight(0.7, CEILING - 0.14, 2.9, [0, 0, -0.1], 0xffe6c4, 78, { angle: 1.05, softness: 6, distance: 9, size: 2048 }).shadow.normalBias = 0.035;
+    this.lamp = this.shadowLight(0.7, CEILING - 0.14, 2.9, [0, 0, -0.1], 0xffe6c4, LAMP, { angle: 1.05, softness: 6, distance: 9, size: 2048 });
+    this.lamp.shadow.normalBias = 0.035;
     this.pointLight(BENCH.x + 0.2, 2.1, BENCH.z + 0.55, 0xffc888, 5, 4.5);
     this.halo(1.75, CEILING - 0.24, 1.1, [0.7, 0.66, 0.56]);
     this.halo(-1.75, CEILING - 0.24, 1.1, [0.7, 0.66, 0.56]);
   }
 
+  // A long one stands farther from the bench, and a tall one so close to the lamp that it needs less of it.
+  makeRoomFor(car) {
+    this.lamp.intensity = LAMP * car.garage.lamps;
+    this.stage.position.z = car.garage.forward;
+    this.shade?.removeFromParent();
+    if (!this.shades.has(car.id)) this.shades.set(car.id, shadeUnder(car));
+    this.shade = this.shades.get(car.id);
+    this.stage.add(this.shade);
+  }
+
   sheetOver(car) {
-    if (!this.sheets.has(car.id)) this.sheets.set(car.id, drapeSheet(car.shape, this.sheetCloth));
+    if (!this.sheets.has(car.id)) this.sheets.set(car.id, drapeSheet(car.shape, { ...car.garage.sheet, lift: car.dynamics.clearance - DRAWN.clearance }, this.sheetCloth));
     return this.sheets.get(car.id);
   }
 

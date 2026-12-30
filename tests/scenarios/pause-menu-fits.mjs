@@ -6,7 +6,7 @@ export default async (page, shot) => {
     document.querySelector('#turn button').click();
     a.game.begin();
     for (const f of ['tune', 'leap', 'kratt']) a.surprises.found.add(f);
-    a.todo.unfinished.slice(0, 11).forEach((f) => a.todo.done.add(f));
+    a.todo.unfinished.slice(0, 11).forEach(({ id }) => a.todo.done.add(id));
     a.todo.dress();
     for (let i = 0; i < 30; i++) a.advance(1 / 60);
   });
@@ -24,7 +24,7 @@ export default async (page, shot) => {
     await page.setViewportSize({ width: w, height: h });
     await page.evaluate(() => {
       harmakyla.setHalted(true);
-      harmakyla.todo.unfold(null);
+      harmakyla.todo.turnTo(2);
     });
     await page.waitForTimeout(350);
     const m = () =>
@@ -36,7 +36,7 @@ export default async (page, shot) => {
     const hinted = [];
     for (const n of [12]) {
       await page.evaluate((n) => {
-        const b = document.querySelector(`#todo li:nth-child(${n}) button`);
+        const b = document.querySelector(`#todo ul.on li:nth-child(${n}) button`);
         b.disabled || b.click();
       }, n);
       await page.waitForTimeout(60);

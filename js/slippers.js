@@ -16,6 +16,7 @@ const ZOOMS_WITHIN = 15;
 const FLIGHT = 1.0;
 const STANDING_STILL = 0.8;
 const HOLDS_BREATH = 1.1;
+const ADMIRES_FOR = 5;
 const FELT_COLOURS = [[0.36, 0.030, 0.028], [0.045, 0.105, 0.21], [0.055, 0.15, 0.065], [0.33, 0.17, 0.035], [0.20, 0.055, 0.17]];
 const FLEECE = [0.62, 0.57, 0.48];
 const TWISTS = [[0.62, 0.03, 0.03], [0.62, 0.42, 0.05], [0.05, 0.30, 0.12]];
@@ -97,6 +98,7 @@ export class Slippers {
     this.hasWarned = false;
     this.thanks = null;
     this.clock = 0;
+    this.admiredUntil = 0;
   }
 
   layOut(out, filled) {
@@ -131,7 +133,7 @@ export class Slippers {
 
   get attraction() {
     const place = this.nearest();
-    const isShown = this.distanceTo(place) < ZOOMS_WITHIN && (this.flight || this.still > 0 || this.justFilled === place);
+    const isShown = this.distanceTo(place) < ZOOMS_WITHIN && (this.flight || this.still > 0 || this.clock < this.admiredUntil);
     return isShown ? new THREE.Vector3(place.sill.x, place.sill.y - 0.15, place.sill.z) : null;
   }
 
@@ -156,7 +158,6 @@ export class Slippers {
     }
     const place = this.nearest();
     const distance = this.distanceTo(place);
-    if (distance > LEFT_YARD) this.justFilled = null;
     if (this.spoiltAt && this.distanceTo(this.spoiltAt) > LEFT_YARD) this.spoiltAt = null;
     if (!this.isWaiting(place) || distance > HINTS_WITHIN) {
       this.still = 0;
@@ -187,7 +188,6 @@ export class Slippers {
     this.still += dt;
     if (this.still < HOLDS_BREATH) return;
     this.still = 0;
-    this.justFilled = place;
     const { x, y, z, yaw } = this.car;
     this.flight = { place, clock: 0, from: new THREE.Vector3(x + Math.cos(yaw) * 0.75, y + 1.0, z - Math.sin(yaw) * 0.75) };
     this.parcel.visible = true;
@@ -210,6 +210,7 @@ export class Slippers {
   fill({ house, sill, sweets }) {
     sweets.visible = true;
     this.filled.add(house.id);
+    this.admiredUntil = this.clock + ADMIRES_FOR;
     this.sound.sweetLands();
     this.passenger.perform('joy');
     this.surprises.found.add('slipper');

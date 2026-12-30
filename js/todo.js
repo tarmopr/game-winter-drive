@@ -1,70 +1,113 @@
 import { CarExtras } from './carExtras.js';
-import { HINTS } from './hints.js';
 import { recall, remember } from './storage.js';
+import { TODO_PAGES, TODO_TASKS } from './todoPages.js';
 
-const TASKS = [
-  { find: 'pastor', clue: 'Make the pastor lose his temper.' },
-  { find: 'returned boot', clue: 'Give somebody their boot back.' },
-  { find: 'leap', clue: 'Teach an animal to somersault.' },
-  { find: 'tune', clue: 'Let the village finish your tune.' },
-  { find: 'sauna', clue: 'Hurry somebody out of the sauna.' },
-  { find: 'doughnut', clue: 'Bake something on the lake.' },
-  { find: 'ice road', clue: 'Cross the lake and wake nobody.' },
-  { find: 'pike', clue: 'Meet the one who wears glasses.' },
-  { find: 'errands', clue: 'Take four odd things to the right doors.' },
-  { find: 'kratt', clue: 'Build a helper out of junk.' },
-  { find: 'counting', clue: 'Give the helper a job for life.' },
-  { find: 'gossip', clue: 'Listen to those who never speak.' },
-];
 const EXTRAS = [
   { name: 'cover', after: 3, label: 'Knitted cover', line: ['Muri kudus kapotile sooja katte.', 'Muri has knitted a warm cover for the bonnet.'] },
   { name: 'antlers', after: 6, label: 'Antlers', line: ['Autole kasvasid sarved. Ja nina.', 'The car has grown antlers. And a nose.'] },
   { name: 'paint', after: 9, label: 'Paint', line: ['Tamme Jaan leidis kuurist värvi.', 'Jaan at Tamme found some paint in the shed.'] },
   { name: 'pike', after: 12, label: 'Golden pike', line: ['Haug saatis kuldse sugulase.', 'The pike has sent you a golden relative.'] },
 ];
+const PAGE_DONE = ['Leht täis. Muri keerab teise külje.', 'That page is done. Muri turns it over.'];
+const LIST_DONE = ['Nimekiri sai otsa. Muri läks uut paberit otsima.', 'The list is finished. Muri has gone to look for more paper.'];
 const SLIP_STAYS = 5.5;
+const GOALS_SHOWN = 3;
 
 const $ = (id) => document.getElementById(id);
 
+const elementId = (id) => id.replaceAll(' ', '-');
+
 export class TodoList {
-  constructor({ game, surprises, sound, passenger, car, slip }, environment) {
-    Object.assign(this, { game, surprises, sound, passenger, car, slip });
+  constructor(village, environment) {
+    const { game, surprises, sound, passenger, car, slip, album } = village;
+    Object.assign(this, { village, game, surprises, sound, passenger, car, slip, album });
     const stored = recall('todo');
-    this.done = new Set(Array.isArray(stored) ? stored.filter((find) => TASKS.some((task) => task.find === find)) : []);
+    this.done = new Set(Array.isArray(stored) ? stored.filter((id) => TODO_TASKS.some((task) => task.id === id)) : []);
     this.worn = { ...recall('extras') };
     this.paints = recall('paints') ?? { punane: this.worn.paint ?? 0 };
     this.extras = new CarExtras(car, environment);
     this.presents = [];
-    this.entries = new Map(TASKS.map((task) => [task.find, this.entry(task)]));
-    $('todo-list').append(...this.entries.values());
+    this.entries = new Map(TODO_TASKS.map((task) => [task.id, this.entry(task)]));
+    this.lists = TODO_PAGES.map(({ tasks }) => this.list(tasks));
+    $('todo-lists').append(...this.lists);
     this.buttons = new Map(EXTRAS.map((extra) => [extra.name, this.button(extra)]));
     $('todo-extras').append(...this.buttons.values());
+    $('todo-back').addEventListener('click', () => this.turnTo(this.page - 1));
+    $('todo-on').addEventListener('click', () => this.turnTo(this.page + 1));
+    this.catchUp();
     car.whenChanged(() => this.dress());
-    this.unfold(null);
+    this.turnTo(this.unfinishedPage);
   }
 
-  entry({ find, clue }) {
+  entry({ id, clue, hint: [, english] }) {
     const entry = document.createElement('li');
-    const button = Object.assign(document.createElement('button'), { type: 'button', textContent: clue });
-    const [, english] = HINTS[find].line;
-    const hint = Object.assign(document.createElement('div'), { id: `hint-${find.replace(' ', '-')}`, textContent: english });
+    const button = Object.assign(document.createElement('button'), { type: 'button' });
+    const hint = Object.assign(document.createElement('div'), { id: `hint-${elementId(id)}`, textContent: english });
+    button.append(Object.assign(document.createElement('span'), { textContent: clue }), document.createElement('small'));
     button.setAttribute('aria-controls', hint.id);
-    button.addEventListener('click', () => this.unfold(hint.hidden ? find : null));
+    button.addEventListener('click', () => this.unfold(hint.hidden ? id : null));
     entry.append(button, hint);
     return entry;
   }
 
+  list(tasks) {
+    const list = document.createElement('ul');
+    list.append(...tasks.map(({ id }) => this.entries.get(id)));
+    return list;
+  }
+
   unfold(chosen) {
-    for (const [find, entry] of this.entries) {
+    for (const [id, entry] of this.entries) {
       const [button, hint] = entry.children;
-      hint.hidden = find !== chosen;
-      button.setAttribute('aria-expanded', find === chosen);
-      if (find === chosen) entry.scrollIntoView({ block: 'nearest' });
+      hint.hidden = id !== chosen;
+      button.setAttribute('aria-expanded', id === chosen);
+      if (id === chosen) entry.scrollIntoView({ block: 'nearest' });
     }
   }
 
+  get unfinishedPage() {
+    return Math.max(0, TODO_PAGES.findIndex(({ tasks }) => tasks.some(({ id }) => !this.done.has(id))));
+  }
+
+  turnTo(page) {
+    this.page = (page + TODO_PAGES.length) % TODO_PAGES.length;
+    const { title: [estonian, english], tasks } = TODO_PAGES[this.page];
+    this.lists.forEach((list, i) => list.classList.toggle('on', i === this.page));
+    $('todo-page').replaceChildren(Object.assign(document.createElement('b'), { lang: 'et', textContent: estonian }), Object.assign(document.createElement('span'), { textContent: ` ${english}` }));
+    $('todo-number').textContent = `${this.page + 1}/${TODO_PAGES.length}`;
+    $('todo-number').ariaLabel = `Page ${this.page + 1} of ${TODO_PAGES.length}, ${tasks.filter(({ id }) => this.done.has(id)).length} of ${tasks.length} lines done`;
+    this.unfold(null);
+  }
+
+  tallyOf({ id, finds = [id], tally }) {
+    return tally?.(this.village) ?? [finds.filter((find) => this.album.found.has(find) || this.surprises.found.has(find)).length, finds.length];
+  }
+
+  isFinished(task) {
+    const [reached, wanted] = this.tallyOf(task);
+    return reached >= wanted;
+  }
+
+  // Lines that were added to the list after somebody had already done them.
+  catchUp() {
+    const before = this.done.size;
+    for (const task of TODO_TASKS) if (!task.tally && this.isFinished(task)) this.done.add(task.id);
+    this.unpack(before);
+  }
+
   get unfinished() {
-    return [...this.entries.keys()].filter((find) => !this.done.has(find));
+    return TODO_TASKS.filter(({ id }) => !this.done.has(id));
+  }
+
+  get progress() {
+    return `${this.done.size} of ${TODO_TASKS.length}`;
+  }
+
+  // A few lines to look forward to, from as many pages as possible.
+  get nextGoals() {
+    const pages = TODO_PAGES.map(({ tasks }) => tasks.filter(({ id }) => !this.done.has(id)));
+    const inTurns = TODO_TASKS.flatMap((_, turn) => pages.flatMap((tasks) => tasks[turn] ?? []));
+    return inTurns.slice(0, GOALS_SHOWN).map(({ clue }) => clue);
   }
 
   button(extra) {
@@ -101,10 +144,6 @@ export class TodoList {
     this.extras.repaint(this.colourOf(this.car.car));
     remember('extras', this.worn);
     remember('paints', this.paints);
-    for (const [find, entry] of this.entries) {
-      entry.classList.toggle('done', this.done.has(find));
-      entry.firstChild.disabled = this.done.has(find);
-    }
     for (const extra of EXTRAS) {
       const button = this.buttons.get(extra.name);
       const unlocked = this.isUnlocked(extra);
@@ -112,31 +151,59 @@ export class TodoList {
       button.textContent = unlocked ? extra.label : `After ${extra.after}`;
       button.setAttribute('aria-pressed', unlocked && this.isOn(extra));
     }
-    $('todo-count').textContent = `${this.done.size} of ${TASKS.length}`;
+  }
+
+  // What there is left to do once every door has had its delivery.
+  fillEndCard() {
+    $('end-progress').textContent = this.progress;
+    $('end-bar').value = this.done.size / TODO_TASKS.length;
+    $('end-goals').replaceChildren(...this.nextGoals.map((clue) => Object.assign(document.createElement('li'), { textContent: clue })));
+  }
+
+  // Fills in the list as it stands at the moment somebody looks at it.
+  open() {
+    for (const task of TODO_TASKS) {
+      const entry = this.entries.get(task.id);
+      const isDone = this.done.has(task.id);
+      const [reached, wanted] = this.tallyOf(task);
+      entry.classList.toggle('done', isDone);
+      entry.firstChild.disabled = isDone;
+      entry.firstChild.lastChild.textContent = isDone || wanted === 1 ? '' : `${reached}/${wanted}`;
+    }
+    $('todo-count').textContent = this.progress;
+    this.turnTo(this.lastPage ?? this.page);
+    this.lastPage = null;
   }
 
   update() {
-    const finished = TASKS.find(({ find }) => this.surprises.found.has(find) && !this.done.has(find));
+    const finished = this.unfinished.find((task) => this.isFinished(task));
     if (finished) this.tick(finished);
-    if (!this.presents.length || this.game.isTalking || this.game.state === 'title') return;
-    const { line } = this.presents.shift();
+    if (!this.presents.length || this.game.isTalking || this.game.isWrappingUp || this.game.state === 'title') return;
     this.passenger.perform('joy');
     this.sound.chime();
-    this.game.say(...line, 5.5);
+    this.game.say(...this.presents.shift(), 5.5);
   }
 
-  tick({ find, clue }) {
-    this.done.add(find);
-    remember('todo', [...this.done]);
-    const present = EXTRAS.find(({ after }) => after === this.done.size);
-    if (present) {
-      this.presents.push(present);
-      if (present.name === 'paint') this.paints[this.car.car.id] = 1;
-      else this.worn[present.name] = true;
-    }
+  tick({ id, clue }) {
+    this.done.add(id);
+    this.unpack(this.done.size - 1);
+    this.lastPage = TODO_PAGES.findIndex(({ tasks }) => tasks.some((task) => task.id === id));
+    const isPageDone = TODO_PAGES[this.lastPage].tasks.every((task) => this.done.has(task.id));
+    if (!this.unfinished.length) this.presents.push(LIST_DONE);
+    else if (isPageDone) this.presents.push(PAGE_DONE);
     this.dress();
-    this.unfold(null);
-    this.slip.show({ text: clue, remark: `${this.done.size} of ${TASKS.length} on Muri's list`, isCrossed: true, seconds: SLIP_STAYS });
+    this.slip.show({ text: clue, remark: `${this.progress} on Muri's list`, isCrossed: true, seconds: SLIP_STAYS });
     this.sound.pencil();
+  }
+
+  // Whatever the lines crossed off since then have brought for the car.
+  unpack(before) {
+    if (before === this.done.size) return;
+    remember('todo', [...this.done]);
+    for (const { name, after, line } of EXTRAS.filter((extra) => extra.after > before && this.isUnlocked(extra))) {
+      if (name === 'paint') this.paints[this.car.car.id] = 1;
+      else this.worn[name] = true;
+      this.presents.push(line);
+    }
   }
 }

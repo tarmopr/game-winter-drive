@@ -84,7 +84,7 @@ export default async (page, shot) => {
       const before = a.hints.told.size;
       drive(3000);
       out.push(
-        `NUDGE anywhere: ${before} in 230 s, ${a.hints.told.size} in the end, missing ${a.todo.unfinished.filter((f) => !a.hints.told.has(f))}`,
+        `NUDGE anywhere: ${before} in 230 s, ${a.hints.told.size} in the end, missing ${a.todo.unfinished.map(({ id }) => id).filter((id) => !a.hints.told.has(id))}`,
       );
       fresh();
       drive(200);

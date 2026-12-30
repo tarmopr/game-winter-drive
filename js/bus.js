@@ -5,7 +5,7 @@ import { LOST_OFF_CENTRE, lostBus } from './lostBus.js';
 import { Snowdrift } from './snowdrift.js';
 import { RoadVehicle, LANE_OFF_CENTRE, alongMainRoadAt, poseAt, roadBetween } from './traffic.js';
 import { recall, remember } from './storage.js';
-import { clamp, damp, lerp, smoothstep } from './util.js';
+import { clamp, damp, lerp, smoothstep, wrapAngle } from './util.js';
 
 const CRUISES = 9;
 const LEAVES_SIGHT_AT = 145;
@@ -13,7 +13,7 @@ const APPEARS_BEYOND = 110;
 const COMES_FROM = 130;
 const COMES_EVERY = [70, 130];
 const COMES_AFTER_START = [20, 45];
-const STOP_OFF_CENTRE = 2.9;
+const STOP_OFF_CENTRE = 2.55;
 const SLOWS_WITHIN = 26;
 const PULLS_IN_OVER = [3, 18];
 const STAYS = 7.5;
@@ -34,6 +34,13 @@ const SNOW_SLIDES_FOR = 2.4;
 const DOOR_OPENS_AT = 7;
 const SETS_OFF_AFTER = 5.2;
 const BUS_FILLS = 2.6;
+const GLOWS_AT = 3.7;
+const BRAKES_FROM = 0.6;
+const WAITS_WITHIN = 24;
+const WAITING_AFTER = 5;
+const HAS_WAITED_AFTER = 10;
+const COMES_FOR_WAITER = [6, 9];
+const STOPS_BEHIND_WITHIN = 24;
 const LAMP_COLOR = new THREE.Color(6.4, 5.4, 3.9);
 
 const IS_IT_A_DRIFT = ['Suur lumehang. Sellel on tagatuli.', 'A large snowdrift. It has a tail light.'];
@@ -45,15 +52,21 @@ const LIFTS_FINGER = ['Arvo tõstis ühe sõrme roolilt. Vana sõprus.', 'Arvo l
 const BLOCKED = ['Arvo: „Buss ei oota.“ … Buss ootab.', '“The bus does not wait.” … The bus is waiting.'];
 const TOUCHED = ['Arvo: „Viis meetrit. Palun.“', '“Five metres. Please.”'];
 
+const WAITS_FOR_BUS = ['Muri istub ja ootab ka. Peatuses ei küsita, millal.', 'Muri sits and waits too. At a bus stop you do not ask when.'];
+const HANDS_OVER = [
+  ['Arvo: „Sa ootasid. Ma tean, mis tunne see on.“', '“You waited. I know what that is like.”'],
+  ['Arvo: „Siin on varuvõti. Kolmkümmend aastat taskus. Üle ei ole ma veel jõudnud anda.“', '“Here is the spare key. Thirty years in my pocket. I never got round to handing it over.”'],
+];
+
 const between = ([least, most]) => lerp(least, most, Math.random());
 
 // The last bus of 1994. It sleeps in a snowdrift until its driver comes back, and then runs every evening.
 export class Bus extends RoadVehicle {
   constructor(scene, village) {
-    super(village, new BusModel(village.environment), { box: BUS_BOX, body: BUS_BODY, axles: AXLES, nose: BUS_BODY.hz, exhaust: new THREE.Vector3(0.7, 0.34, -3.95) });
+    super(village, new BusModel(village.environment), { box: BUS_BOX, body: BUS_BODY, axles: AXLES, nose: BUS_BODY.hz, exhaust: new THREE.Vector3(0.7, 0.43, -3.5) });
     this.choice = village.choice;
     this.chase = village.chase;
-    this.memory = { isRunning: false, isKnown: false, asked: 0, told: [], hasStopped: false, wasOnTime: false, hasGreeted: false, ...recall('bus') };
+    this.memory = { isRunning: false, isKnown: false, asked: 0, told: [], hasStopped: false, wasOnTime: false, hasGreeted: false, hasGivenKey: false, ...recall('bus') };
     this.stopAlong = alongMainRoadAt(busStop.queue) - busStop.direction * DOORSTEP.z;
     this.landmark = { x: lostBus.x, z: lostBus.z, isShown: false };
     village.game.landmarks.push(this.landmark);
@@ -65,8 +78,13 @@ export class Bus extends RoadVehicle {
   }
 
   reset() {
-    this.greetsUntil = this.hasGrumbled = this.hasWondered = this.hasComplained = false;
-    this.lamps = this.openness = 0;
+    this.greetsUntil = this.hasGrumbled = this.hasWondered = this.hasComplained = this.hasSatDown = false;
+    this.lamps = this.openness = this.brakes = 0;
+    this.last = null;
+    this.waitedFor = 0;
+    this.handover = [];
+    this.hasServed = false;
+    this.isDriven = false;
     this.drift.settle(this.memory.isRunning ? 0 : 1);
     if (this.memory.isRunning) this.goAway(COMES_AFTER_START);
     else this.fallAsleep();
@@ -93,8 +111,14 @@ export class Bus extends RoadVehicle {
     this.park();
   }
 
+  // There is only one bus, and now somebody else is driving it.
+  makeRoom() {
+    if (this.isOnTheRoad && this.village.stories.borrowedBus.isOut) this.goAway();
+  }
+
   goAway(returnsIn = COMES_EVERY) {
     this.state = 'away';
+    this.handover = [];
     this.returnsAt = this.clock + between(returnsIn);
     Object.assign(this.body, BUS_BODY);
     this.hide();
@@ -114,6 +138,7 @@ export class Bus extends RoadVehicle {
   }
 
   get attraction() {
+    if (this.handover.length || this.isHandingOver) return Object.assign(this.model.root.localToWorld(new THREE.Vector3(0.5, 1.8, 2.4)), { size: BUS_FILLS });
     if (this.state === 'waking') return Object.assign(this.model.root.localToWorld(new THREE.Vector3(0, 1.4, 1)), { size: BUS_FILLS });
     return this.isWonderedAt ? this.model.root.localToWorld(new THREE.Vector3(0.6, 1.2, -3)) : null;
   }
@@ -130,13 +155,43 @@ export class Bus extends RoadVehicle {
 
   update(dt) {
     this.clock += dt;
+    this.makeRoom();
     if (this.isHere) this.distance = Math.hypot(this.body.x - this.car.x, this.body.z - this.car.z);
+    this.noticeWaiting(dt);
     this[this.state](dt);
     this.showOnMap();
     if (!this.isHere) return;
-    this.model.show({ lamps: this.lamps, openness: this.openness, isFull: this.memory.hasStopped, driver: this.isDriven ? (this.clock < this.greetsUntil ? 'greets' : 'drives') : null });
+    this.moveOnSprings(dt);
+    this.model.live(dt, { isGreeting: this.clock < this.greetsUntil, car: this.model.root.worldToLocal(new THREE.Vector3(this.car.x, 0, this.car.z)) });
+    this.model.show({ lamps: this.lamps, brakes: this.brakes, openness: this.openness, isFull: this.memory.hasStopped, isDriven: this.isDriven, elsewhere: this.village.evenings.choir.aboard });
     this.light();
     if (this.isOnTheRoad) this.sound.hearBus(this.lamps * clamp(1 - this.distance / HEARD_WITHIN, 0, 1), this.speed);
+  }
+
+  moveOnSprings(dt) {
+    if (dt <= 0) return;
+    const { yaw } = this.body;
+    const last = this.last ?? { yaw, speed: this.speed };
+    this.last = { yaw, speed: this.speed };
+    const acceleration = (this.speed - last.speed) / dt;
+    this.brakes = damp(this.brakes, acceleration < -BRAKES_FROM || (this.isDriven && this.speed < 0.1) ? this.lamps : 0, 12, dt);
+    this.model.sway(dt, { speed: this.speed, yawRate: wrapAngle(yaw - last.yaw) / dt, acceleration });
+  }
+
+  place(turn) {
+    super.place(turn);
+    this.model.follow();
+  }
+
+  // Somebody who stands still at the stop for no other reason.
+  noticeWaiting(dt) {
+    const { queue } = busStop;
+    const isWaiting = this.memory.isRunning && !this.memory.hasGivenKey && !this.isRoadTaken && this.isCarStill && Math.hypot(this.car.x - queue.x, this.car.z - queue.z) < WAITS_WITHIN;
+    this.waitedFor = isWaiting ? this.waitedFor + dt : 0;
+    if (this.state !== 'away' || this.waitedFor < WAITING_AFTER || this.hasSatDown || this.game.isTalking) return;
+    this.hasSatDown = true;
+    this.returnsAt = Math.min(this.returnsAt, this.clock + between(COMES_FOR_WAITER));
+    this.game.say(...WAITS_FOR_BUS, 5);
   }
 
   showOnMap() {
@@ -148,7 +203,7 @@ export class Bus extends RoadVehicle {
     if (this.state === 'asleep' || this.village.stories.shopVan.isHere) return;
     this.castShadow();
     this.shine(HEADLAMPS_AT, LAMP_COLOR.clone().multiplyScalar(this.lamps));
-    this.glow.position.copy(HEADLAMPS_AT).setZ(4.1).applyMatrix4(this.model.root.matrixWorld);
+    this.glow.position.copy(HEADLAMPS_AT).setZ(GLOWS_AT).applyMatrix4(this.model.root.matrixWorld);
     this.glow.color.copy(LAMP_COLOR).multiplyScalar(0.35 * this.lamps);
   }
 
@@ -193,6 +248,7 @@ export class Bus extends RoadVehicle {
   }
 
   waking(dt) {
+    this.model.passengers.admitNext();
     const before = this.clock - this.wokeAt - dt;
     const since = before + dt;
     const reaches = (moment) => before < moment && since >= moment;
@@ -227,7 +283,7 @@ export class Bus extends RoadVehicle {
     this.drift.settle(left);
     if (left <= 0 || Math.random() > dt * 60) return;
     const side = Math.random() < 0.5 ? 1 : -1;
-    const at = this.model.root.localToWorld(new THREE.Vector3(side * 1.4, 0.6 + 2.1 * left, (Math.random() - 0.5) * 7));
+    const at = this.model.root.localToWorld(new THREE.Vector3(side * 1.4, 0.6 + 2.1 * left, (Math.random() - 0.5) * 6.4));
     this.puffs.emit(at, { x: (Math.random() - 0.5) * 1.4, y: 0.5, z: (Math.random() - 0.5) * 1.4 }, { size: 0.35, growth: 0.9, life: 1.5, alpha: 0.34, gravity: 1.2 });
   }
 
@@ -278,19 +334,42 @@ export class Bus extends RoadVehicle {
     const metres = this.driveOn(dt, wanted);
     const pulledIn = 1 - smoothstep(...PULLS_IN_OVER, Math.min(left, since));
     this.steerTo(lerp(LANE_OFF_CENTRE, STOP_OFF_CENTRE, pulledIn), metres, dt);
-    if (left < 0.4) this.halt();
+    if (since > SLOWS_WITHIN && left > SLOWS_WITHIN) this.hasServed = false;
+    const isStoppedByWaiter = this.waitedFor > 0 && this.blockedFor > 0.6 && left < STOPS_BEHIND_WITHIN;
+    if (!this.hasServed && (left < 0.4 || isStoppedByWaiter)) this.halt();
     else if (this.distance > LEAVES_SIGHT_AT) this.goAway();
   }
 
   halt() {
-    Object.assign(this, { state: 'atStop', stoppedAt: this.clock, speed: 0 });
+    Object.assign(this, { state: 'atStop', stoppedAt: this.clock, speed: 0, hasServed: true });
     this.sound.airDoor();
+    if (this.waitedFor > HAS_WAITED_AFTER) {
+      this.handover = [...HANDS_OVER];
+      this.greetsUntil = this.clock + STAYS;
+    }
     if (this.memory.wasOnTime || this.distance > SEEN_AT_STOP || this.game.isTalking) return;
     this.keepInMind({ wasOnTime: true });
     this.game.say(...ON_TIME, 5.5);
   }
 
+  // The key changes hands with the last word.
+  handOverKey() {
+    if (!this.handover.length || this.game.isTalking || this.clock < this.stoppedAt + 1) return;
+    this.sound.mumble(5, 118);
+    this.game.say(...this.handover.shift(), 5.2);
+    this.stoppedAt = this.clock;
+    if (this.handover.length) return;
+    this.keepInMind({ hasGivenKey: true });
+    this.surprises.found.add('spare key');
+  }
+
+  get isHandingOver() {
+    return this.state === 'atStop' && this.memory.hasGivenKey && this.clock < this.greetsUntil;
+  }
+
   atStop(dt) {
+    if (this.distance > SEEN_AT_STOP) this.handover = [];
+    this.handOverKey();
     const since = this.clock - this.stoppedAt;
     this.openness = damp(this.openness, since < DOOR_CLOSES_AT ? 1 : 0, 5, dt);
     this.tremble(dt);
@@ -302,6 +381,7 @@ export class Bus extends RoadVehicle {
   }
 
   away() {
+    if (this.memory.isRunning) this.model.passengers.admitNext();
     if (this.clock < this.returnsAt || this.isRoadTaken) return;
     const from = alongMainRoadAt(this.car);
     for (let behind = COMES_FROM; behind < COMES_FROM * 2; behind += 10) {
@@ -317,7 +397,7 @@ export class Bus extends RoadVehicle {
 
   get isRoadTaken() {
     const { stories, evenings, game } = this.village;
-    return !['driving', 'finished'].includes(game.state) || stories.moose.isHere || stories.shopVan.isHere || Boolean(evenings.choir.stage) || Boolean(game.misdirection);
+    return stories.borrowedBus.isOut || !['driving', 'finished'].includes(game.state) || stories.moose.isHere || stories.shopVan.isHere || Boolean(evenings.choir.stage) || Boolean(game.misdirection);
   }
 
   appear(along) {

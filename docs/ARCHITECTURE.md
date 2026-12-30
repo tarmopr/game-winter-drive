@@ -60,7 +60,7 @@ Two base classes save work:
 | An evening | An entry in `EVENINGS` (`js/evenings.js`), its load in `js/roofLoad.js` |
 | A special day | An entry in `HOLIDAYS` (`js/calendar.js`), an option in `#calendar` in `index.html` |
 | A lasting mark on the village | An entry in `KEEPSAKES` (`js/keepsakes.js`), and raise `KEEPSAKES` in `js/lighting.js` |
-| A line on Muri's list | An entry in `TASKS` (`js/todo.js`) and in `HINTS` (`js/hints.js`) |
+| A line on Muri's list | An entry in `TODO_PAGES` (`js/todoPages.js`) with its clue and its hint. A page has room for twelve. |
 | A car | An object in a `car*.js`, listed in `js/cars.js`. Take the one most like it as a pattern: it needs everything Mossu has, from `id` and `key` to `shape` and `fit`. [CARS.md](CARS.md) tells what each figure does. The check `car-dynamics` measures them. |
 | A radio station or cassette | `STATIONS` in `js/stations.js`, `TAPES` and the tunes in `js/tunes.js`; `js/cassettes.js` decides where a cassette lies |
 | Something from the well | `GIFTS` or `CALLS` in `js/wellTalk.js` |
@@ -78,20 +78,20 @@ Two base classes save work:
 | Land | `layout` (houses, roads, lake, wells: the map), `terrain`, `textures`, `trees`, `treeDetail`, `vegetationAtlas`, `snowDebris` |
 | Buildings and things | `kit`, `buildings`, `props`, `coachwork`, `partMesh`, `colliders`, `breakables`, `lostThings`, `restPlaces`, `keepsakes`, `iceHole` |
 | Light and picture | `lighting`, `bakedShadows`, `sky`, `nightSky`, `post`, `flare`, `particles`, `resolution` |
-| The car | `carPhysics`, `carDynamics`, `carModel`, `carShape`, `carBody`, `carFittings`, `carWheels`, `carMaterials`, `carVolume`, `carExtras`, `backSeat`, `cargo`; one car or two each in `carPunane`, `carSedans`, `carEighties`, `carBandVan`, `carMetsis`; `cars` lists them |
+| The car | `carPhysics`, `carDynamics`, `carModel`, `carShape`, `carBody`, `carFittings`, `carWheels`, `carMaterials`, `carVolume`, `carExtras`, `stance` (where the wheels stand), `backSeat`, `cargo`; one car or two each in `carSiguli`, `carSedans`, `carEighties`, `carBandVan`, `carMetsis`, `carPaasik`; `cars` lists them |
 | Garage | `garage` (what is earned), `garageVisit`, `garageRoom`, `dustSheet`, `kartTalk` |
 | People | `sculpt` (soft shapes), `villager`, `wardrobe`, `portraits`, `occupants`, `guest`, `company`, `talk`, `choice`, `poems` |
 | Muri | `passenger`, `chauffeur`, `roadMovie`, `fur`, `hints`, `midnight` |
 | Animals | `wildlife`, `animals`, `moose`, `lynx`, `pike` |
 | Folklore | `kratt`, `krattModel`, `eksitaja`, `wells`, `wellTalk`, `slippers`, `santa`, `calendar`, `mummers`, `goat`, `sledgeRide`, `flagDay` |
 | Village life | `surprises`, `horn`, `errands`, `sauna`, `bather`, `snowman`, `doughnuts`, `iceRoad`, `quietStops`, `nightShop`, `treats`, `shopVan`, `vanModel`, `roadsides`, `traffic` |
-| Bus | `busStop`, `busRide`, `bus`, `busModel`, `lostBus`, `snowdrift` |
+| Bus | `busStop`, `busRide`, `bus` (Arvo's rounds), `busModel` (his bus), `busShape`, `busSkin`, `busCoach` (the metal, shared with Paasik), `busPeople`, `borrowedBus` (who rides along when you drive it), `lostBus`, `snowdrift` |
 | Rooms | `venue`, `indoors`, `interior` |
 | Pub | `pastor`, `pub`, `pubDoor`, `pubRoom`, `pubCompany`, `pubPeople`, `pubTales`, `beer`, `tankard`, `tipsy` |
 | Turakas | `turakas` (the rules), `cardGame`, `cardTable`, `cardHand`, `cardFaces`, `cardTalk`, `playingCards` |
 | Sauna bench | `saunaVisit`, `saunaRoom`, `saunaCompany`, `saunaPeople`, `saunaTalk`, `saunaHens`, `steam`, `whisk` |
 | Sound | `audio` (everything synthesised), `band`, `tunes`, `stations`, `radio`, `stereo`, `cassettes` |
-| Collecting | `album`, `albumPages`, `todo`, `slip`, `photo`, `prints` |
+| Collecting | `album`, `albumPages`, `todo`, `todoPages`, `slip`, `photo`, `prints` |
 
 Coordinates are metres. A road is a list of `samples`, roughly one per metre; road 0 is the closed main road and road 1 the lane in the west.
 

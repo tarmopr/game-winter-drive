@@ -114,4 +114,4 @@ When you upgrade Three.js, change the version in `index.html`, `sw.js` and `test
 - Sounds are synthesised and were judged mostly from their code. The owner said they are good; new ones need an ear.
 - How a car feels in the hands. The checks only compare figures.
 - The heights of the cars are estimates, and so are ground clearance and wheel size for half of them. See [docs/CARS.md](docs/CARS.md#what-is-simplified).
-- Sirje's advice says it keeps straight. With full gas in a bend it comes round too, only later and less than Punane.
+- Sirje's advice says it keeps straight. With full gas in a bend it comes round too, only later and less than Siguli.

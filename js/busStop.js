@@ -5,6 +5,7 @@ import { villageMaterial } from './lighting.js';
 import { distanceToObstacle } from './colliders.js';
 import { Villager, AT_EASE } from './villager.js';
 import { BusRide } from './busRide.js';
+import { ARVO } from './busPeople.js';
 import { clamp, damp, wrapAngle } from './util.js';
 
 const CLOSE_ENOUGH = 5;
@@ -20,10 +21,6 @@ const DRIVES_OFF_AT = 2.5;
 const SHOES = 0.62;
 const BUMPER = 0.14;
 const HANDS_IN_POCKETS = [{ forward: -0.05, out: 0.13, bend: 0.55 }, { forward: -0.05, out: 0.13, bend: 0.55 }];
-const OUTFIT = {
-  cloth: [0.105, 0.120, 0.080], trim: [0.070, 0.078, 0.056], scarf: [[0.30, 0.215, 0.075], [0.075, 0.060, 0.045]], mitten: [0.055, 0.050, 0.050],
-  hat: 'ushanka', hatColor: [0.060, 0.055, 0.050], hatBand: [0.115, 0.080, 0.052],
-};
 const MOMENT_LINES = {
   introduced: ['Bussipeatuses seisab mees. Viimane buss käis 1994.', 'A man stands at the bus stop. The last bus was in 1994.'],
   glances: ['Vaatas korraks su rehve. Täna väga jutukas.', 'A quick look at your tyres, not the usual boots. Chatty today.'],
@@ -60,9 +57,9 @@ export class BusStop {
   constructor(scene, village) {
     const { physics, game, sound, surprises, wildlife, choice, purse } = village;
     Object.assign(this, { village, car: physics, game, sound, surprises, wildlife, choice, purse });
-    this.person = new Villager(villageMaterial({ vertexColors: true, roughness: 0.94 }, { wrap: 0.3, ambient: 1.25 }), OUTFIT);
+    this.person = new Villager(villageMaterial({ vertexColors: true, roughness: 0.94 }, { wrap: 0.3, ambient: 1.25 }), ARVO);
     scene.add(this.person.root);
-    this.ride = new BusRide(village, this.person, OUTFIT);
+    this.ride = new BusRide(village, this.person, ARVO);
     this.furthest = this.walkable();
     this.body = { x: 0, z: 0, r: 0.35, kind: 'soft' };
     this.reset();

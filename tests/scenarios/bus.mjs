@@ -159,7 +159,7 @@ export default async (page, shot) => {
       return r && ok.has('nod') && ok.has('hello');
     }),
   );
-  say('goes on with passengers', await page.evaluate(() => until(() => bus.state === 'driving', 12) && bus.model.full.visible));
+  say('goes on with passengers', await page.evaluate(() => until(() => bus.state === 'driving', 12) && [...bus.model.passengers.aboard.values()].some(({ root }) => root.visible)));
   const queue = await page.evaluate(() => {
     const b = bus;
     b.appear(b.stopAlong + 330);

@@ -19,6 +19,7 @@ const BUCKET_X = 0.12;
 const WATER_Y = 0.34;
 const NAKK = { hidden: 0.10, peeping: 0.98, out: 0.27, pitch: 168 };
 const NODS = 0.10;
+const LOOKED_INTO_FROM = 2.5;
 
 const WOOD = new THREE.Color(0x4a3b2f);
 const BUCKET = new THREE.Color(0x6f6250);
@@ -145,7 +146,7 @@ export class Wells {
   get attraction() {
     if (!this.near || !(this.isAsking || this.doing)) return null;
     const { x, y, z } = this.near.root.position;
-    return new THREE.Vector3(x, y + (this.choice.isOpen ? 0.85 : 1.25), z);
+    return Object.assign(new THREE.Vector3(x, y + (this.choice.isOpen ? 0.85 : 1.25), z), { seenFrom: y + LOOKED_INTO_FROM });
   }
 
   get isWelcomeToAsk() {

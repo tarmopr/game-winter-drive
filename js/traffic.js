@@ -69,11 +69,14 @@ export class RoadVehicle {
   place(turn = 0) {
     const { x, z, yaw } = poseAt(this.along, this.direction, this.offCentre);
     const heading = yaw + turn;
-    const heightAt = (ahead) => driveHeight(x + Math.sin(heading) * ahead, z + Math.cos(heading) * ahead);
-    const [front, back] = this.axles.map(heightAt);
+    const [sin, cos] = [Math.sin(heading), Math.cos(heading)];
+    const { hx } = this.body;
+    const heightAt = (ahead, left) => driveHeight(x + sin * ahead + cos * left, z + cos * ahead - sin * left);
+    const [front, back] = this.axles.map((ahead) => (heightAt(ahead, hx) + heightAt(ahead, -hx)) / 2);
+    const [left, right] = [hx, -hx].map((aside) => (heightAt(this.axles[0], aside) + heightAt(this.axles[1], aside)) / 2);
     const { root } = this.model;
     root.position.set(x, (front + back) / 2, z);
-    root.rotation.set(-Math.atan2(front - back, this.axles[0] - this.axles[1]), heading, 0, 'YXZ');
+    root.rotation.set(-Math.atan2(front - back, this.axles[0] - this.axles[1]), heading, Math.atan2(left - right, hx * 2), 'YXZ');
     root.updateMatrixWorld(true);
     Object.assign(this.body, { x, z, yaw: heading });
     this.car.grid.remove(this.body);

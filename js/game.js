@@ -17,13 +17,15 @@ const COUNT_WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven'
 const $ = (id) => document.getElementById(id);
 
 export class Game {
-  constructor(car, sound, { onDelivery, thanksFor, onRoundFinished, countSurprises }) {
+  constructor(car, sound, { onDelivery, thanksFor, onRoundFinished, onEndCard, countSurprises, listProgress }) {
     this.onDelivery = onDelivery;
     this.thanksFor = thanksFor;
     this.cargo = null;
     this.misdirection = null;
     this.landmarks = [];
+    this.onEndCard = onEndCard;
     this.countSurprises = countSurprises;
+    this.listProgress = listProgress;
     this.onRoundFinished = onRoundFinished;
     this.car = car;
     this.sound = sound;
@@ -176,6 +178,7 @@ export class Game {
     this.passTime(dt);
     if (this.clock > this.showEndAt) {
       this.showEndAt = Infinity;
+      this.onEndCard();
       $('end').classList.add('on');
     }
     for (const [change, share] of this.lightUp) {
@@ -211,7 +214,7 @@ export class Game {
       $('dest-info').textContent = 'The road is yours';
       $('dest-arrow').style.display = 'none';
     }
-    $('count').textContent = this.evening.count(this.remaining);
+    $('count').textContent = this.remaining ? this.evening.count(this.remaining) : this.listProgress();
     this.drawMap(target);
     if (!this.isTalking && (this.car.stuckTime > 2.5 || this.isPennedIn(dt, target)) && this.clock > this.noticeStuck) {
       this.noticeStuck = this.clock + 14;
@@ -350,7 +353,6 @@ const VIEWS = [
   { hood: true, fov: 62 },
 ];
 const REVERSING_SECONDS = 0.45;
-const DRIVERS_EYES = { upTheGlass: 0.65, behindGlass: 0.095, behindCabin: 0.03 };
 
 const ROOF = { height: 1.85, ahead: 0.6, halfWidth: 1.15 };
 const HIDDEN_WITHIN = [2.5, 26];
@@ -385,14 +387,15 @@ export class ChaseCamera {
     this.reversingFor = 0;
     this.watching = 0;
     this.attractionSize = 1;
+    this.seenFrom = -Infinity;
     this.risen = 0;
     this.attraction = new THREE.Vector3();
   }
 
-  sitIn({ shape: { cabin }, dynamics: { clearance } }) {
-    const { upTheGlass, behindGlass, behindCabin } = DRIVERS_EYES;
-    const { front, frontRun, rear, foot, roof } = cabin;
-    this.eyes = { height: foot + (roof - foot) * upTheGlass + clearance - DRAWN.clearance, front: front - frontRun * upTheGlass - behindGlass, rear: rear - behindCabin };
+  // room: how much more of everything a larger vehicle needs.
+  sitIn({ shape: { eyes }, dynamics: { clearance }, room }) {
+    this.eyes = { ...eyes, height: eyes.height + clearance - DRAWN.clearance };
+    this.room = room;
   }
 
   next() {
@@ -443,16 +446,17 @@ export class ChaseCamera {
   // The car would hide small animals on the road ahead, so the camera rises until it sees them over the roof.
   lookOverRoof(dt, pose, spectacle, roofLoadHeight) {
     const view = VIEWS[this.mode];
+    const [back, roof] = [view.back + this.room.back, ROOF.height + this.room.roof];
     const angle = this.yaw + this.orbit + this.turnedBack * Math.PI;
     const [ahead, aside] = [[Math.sin(angle), Math.cos(angle)], [Math.cos(angle), -Math.sin(angle)]];
     const rises = view.hood ? [] : spectacle.map(({ x, z, height = STANDING_HEIGHT }) => {
       const [dx, dz] = [x - pose.x, z - pose.z];
       const distance = dx * ahead[0] + dz * ahead[1];
       const [nearest, farthest] = HIDDEN_WITHIN;
-      const shadow = ROOF.halfWidth * (1 + distance / view.back) + 0.6;
+      const shadow = ROOF.halfWidth * (1 + distance / back) + 0.6;
       if (distance < nearest || distance > farthest || Math.abs(dx * aside[0] + dz * aside[1]) > shadow) return 0;
-      const slope = (ROOF.height - height) / (distance - ROOF.ahead);
-      return ROOF.height + slope * (view.back + ROOF.ahead) - view.up;
+      const slope = (roof - height) / (distance - ROOF.ahead);
+      return roof + slope * (back + ROOF.ahead) - view.up - this.room.up;
     });
     const wanted = THREE.MathUtils.clamp(Math.max(view.hood ? 0 : roofLoadHeight, ...rises), 0, HIGHEST_RISE);
     this.risen = damp(this.risen, wanted, wanted > this.risen ? 2.6 : 0.9, dt);
@@ -461,16 +465,19 @@ export class ChaseCamera {
   // While the car stands still, the driver may as well enjoy the show.
   watch(dt, car, pose, attraction, { throttle, brake, steer, look, lookBack }) {
     const free = attraction && Math.hypot(car.vx, car.vz) < 0.8 && !throttle && !brake && !steer && !look && !lookBack;
-    if (attraction) this.attractionSize = attraction.size ?? 1;
+    if (attraction) {
+      this.attractionSize = attraction.size ?? 1;
+      this.seenFrom = attraction.seenFrom ?? -Infinity;
+    }
     this.watching = damp(this.watching, free ? 1 : 0, free ? 2.2 : 7, dt);
     if (this.watching < 0.002) return;
     if (attraction) this.attraction.lerp(attraction, this.watching < 0.05 ? 1 : 1 - Math.exp(-6 * dt));
     const { camera } = this;
     const away = this.attraction.clone().sub(new THREE.Vector3(pose.x, this.attraction.y, pose.z));
     const distance = away.length();
-    const ahead = Math.min(VIEWPOINT_AHEAD, distance - COMES_NO_CLOSER);
+    const ahead = Math.min(VIEWPOINT_AHEAD + this.room.ahead, distance - COMES_NO_CLOSER);
     const eye = away.normalize().multiplyScalar(ahead).add(new THREE.Vector3(pose.x, 0, pose.z));
-    eye.y = Math.max(pose.y, groundHeight(eye.x, eye.z)) + (ahead < BESIDE_CAR ? ABOVE_ROOF : VIEWPOINT_HEIGHT);
+    eye.y = Math.max(this.seenFrom, Math.max(pose.y, groundHeight(eye.x, eye.z)) + (ahead < BESIDE_CAR + this.room.ahead ? ABOVE_ROOF + this.room.roof : VIEWPOINT_HEIGHT));
     const share = this.watching * this.watching * (3 - 2 * this.watching);
     camera.position.lerp(eye, share);
     const screen = window.innerHeight < SHORT_SCREEN.below ? SHORT_SCREEN : camera.aspect < 0.8 ? UPRIGHT_SCREEN : ROOMY_SCREEN;
@@ -503,13 +510,13 @@ export class ChaseCamera {
     } else {
       camera.up.set(0, 1, 0);
       const angle = this.yaw + this.orbit + this.turnedBack * Math.PI;
-      const fullBack = view.back + speed * 0.045;
+      const fullBack = view.back + this.room.back + speed * 0.045;
       const freeBack = this.unobstructed(car.grid, pose, angle, fullBack);
       this.reach = snapped || this.reach === undefined ? freeBack : damp(this.reach, freeBack, freeBack < this.reach ? 14 : 2.2, dt);
       const back = Math.min(this.reach, fullBack);
       const x = pose.x - Math.sin(angle) * back;
       const z = pose.z - Math.cos(angle) * back;
-      let y = this.height + view.up + this.risen + (1 - back / fullBack) * 1.7 + this.turnedBack * 0.8;
+      let y = this.height + view.up + this.room.up + this.risen + (1 - back / fullBack) * 1.7 + this.turnedBack * 0.8;
       const limit = WORLD_HALF - 2;
       for (const t of [0.6, 0.8, 1]) y = Math.max(y, groundHeight(THREE.MathUtils.clamp(pose.x + (x - pose.x) * t, -limit, limit), THREE.MathUtils.clamp(pose.z + (z - pose.z) * t, -limit, limit)) + 0.85);
       this.smoothY = snapped || this.smoothY === undefined ? y : damp(this.smoothY, y, 6, dt);

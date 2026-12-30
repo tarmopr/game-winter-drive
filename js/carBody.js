@@ -2,17 +2,19 @@ import * as THREE from 'three';
 import { clamp, lerp, makeRandom, valueNoise } from './util.js';
 import { PartMesh, v3 } from './partMesh.js';
 import { textureOf } from './coachwork.js';
-import { villageMaterial } from './lighting.js';
 import { WHEELS, ARCH_RADIUS, ARCH_Y, SILL, DRAWN } from './carShape.js';
+import { skinMaterials } from './carMaterials.js';
+import { CAR_SOLID } from './carVolume.js';
 
-const GLOWING_PARTS = ['lens', 'tail', 'reverse', 'aurora'];
+const GLOWING_PARTS = ['lens', 'tail', 'reverse', 'aurora', 'tube', 'marker'];
 const AXLES = [WHEELS[0], WHEELS[2]];
 const RACK_AT = 1.335;
 const CRATE = { x: 0, z: -0.24, w: 0.84, d: 0.80 };
 
 // The pieces of a car that is being put together, one pile for each material.
 export class Parts {
-  constructor() {
+  constructor(bodywork) {
+    this.bodywork = bodywork;
     this.piles = new Map();
     this.pictures = [];
   }
@@ -33,7 +35,7 @@ export class Parts {
       if (GLOWING_PARTS.includes(material)) mesh.layers.set(1);
       root.add(mesh);
     }
-    for (const { canvas, part } of this.pictures) root.add(part.build(villageMaterial({ map: textureOf(canvas), transparent: true, roughness: 0.5 }, { isCar: true, wrap: 0 })));
+    for (const { canvas, part } of this.pictures) root.add(part.build(this.bodywork.picture(textureOf(canvas))));
   }
 }
 
@@ -146,15 +148,15 @@ function underside(dark) {
   dark.box(0, y, 1.02, 0.34, 0.07, 0.42, 0.02).box(0, y, WHEELS[2].z, 0.26, 0.07, 0.24, 0.03);
 }
 
-// Builds the outside of a car and returns the window that Muri looks out of.
-export function buildOutside(car, materials, root) {
+// Returns the window that Muri looks out of.
+function buildOutside(car, materials, root, bodywork) {
   const { shape, windowTrim = 'chrome', archTrim = 'chrome' } = car;
   root.add(sheetMetal(shape).build(materials.paint));
   const cabin = (a, b) => shape.cabinSection(shape.cabinColumn(a), b * 3);
   root.add(new PartMesh().patch(96, 48, cabin, { flip: true }).build(materials.cabin));
   root.add(new PartMesh().patch(96, 48, cabin, { offset: -0.016, flip: true }).build(materials.lining));
 
-  const parts = new Parts();
+  const parts = new Parts(bodywork);
   const passengerGlass = new PartMesh();
   windows(shape, parts, passengerGlass, windowTrim);
   wheelArches(shape, parts, archTrim);
@@ -167,7 +169,7 @@ export function buildOutside(car, materials, root) {
 }
 
 // Snow that has settled on the roof and the lids since yesterday.
-export function buildSnow({ shape, snowOn }, material) {
+function buildSnow({ shape, snowOn }, material) {
   const snow = new PartMesh();
   const sections = { roof: (z, u) => shape.cabinSection(z, u), lid: (z, u) => shape.bodySection(z, u) };
   snowOn.forEach(({ on, from, to, share, depth: thickness }, i) => {
@@ -191,7 +193,7 @@ export function buildSnow({ shape, snowOn }, material) {
 }
 
 // The feet reach from the slats down to whatever roof the car has; the slats stay where the parcels expect them.
-export function buildRackFeet({ shape }, material) {
+function buildRackFeet({ shape }, material) {
   const { roof, halfWidths } = shape.cabin;
   const foot = halfWidths[1];
   const chrome = new PartMesh();
@@ -232,7 +234,7 @@ export function buildRack(materials, rack) {
   });
 }
 
-export function buildInside(materials, root) {
+function buildInside(materials, root) {
   const at = (x, y, z, tilt) => new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(tilt, 0, 0)).setPosition(x, y, z);
   const dark = new PartMesh();
   dark.box(0, 0.914, -0.19, 1.26, 0.02, 1.52, 0.004);
@@ -245,3 +247,15 @@ export function buildInside(materials, root) {
   seat.box(0, 0.94, -0.83, 1.10, 0.14, 0.12, 0.05, [-0.25, 0, 0]);
   root.add(dark.build(materials.dashboard), seat.build(materials.seat));
 }
+
+// How every car is put together that has a bonnet, a cabin and a boot.
+export const SALOON = {
+  solid: CAR_SOLID,
+  materials: skinMaterials,
+  assemble(car, materials, root, bodywork) {
+    const passengerWindow = buildOutside(car, materials, root, bodywork);
+    buildInside(materials, root);
+    root.add(buildSnow(car, materials.snow), buildRackFeet(car, materials.chrome));
+    return { passengerWindow, windsDown: v3(0.045, -0.39, 0), light: () => bodywork.cabinLight.value.setScalar(0) };
+  },
+};

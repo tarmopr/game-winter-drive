@@ -39,9 +39,10 @@ h1 { margin: 0; font-size: clamp(44px, 7vw, 76px); font-weight: 800; line-height
 #title #install-how { margin: 14px 0 0; font-size: 16px; }
 #title .actions button, #end button, #halt button, #turn button { min-height: 52px; padding: 6px 26px 2px; border-radius: 8px; background: var(--snow); color: #10233a; font-weight: 700; font-size: 18px; transition: background .15s; }
 #title .actions button:hover, #end button:hover, #halt button:hover, #turn button:hover { background: var(--lamp); }
-#end div { display: flex; flex-wrap: wrap; gap: 10px; }
-#title #fresh, #title #title-garage, #title #install, #title #update, #end #end-close, #halt #new-evening, #turn button { background: none; color: var(--snow); box-shadow: inset 0 0 0 2px var(--plate-edge); }
-#title #fresh:hover, #title #title-garage:hover, #title #install:hover, #title #update:hover, #end #end-close:hover, #halt #new-evening:hover, #turn button:hover { background: rgb(255 255 255 / .1); }
+#end div { display: flex; flex-wrap: wrap; gap: 8px; }
+#end div button { padding-inline: 17px; }
+#title #fresh, #title #title-garage, #title #install, #title #update, #end :is(#end-close, #end-todo), #halt #new-evening, #turn button { background: none; color: var(--snow); box-shadow: inset 0 0 0 2px var(--plate-edge); }
+#title #fresh:hover, #title #title-garage:hover, #title #install:hover, #title #update:hover, #end :is(#end-close, #end-todo):hover, #halt #new-evening:hover, #turn button:hover { background: rgb(255 255 255 / .1); }
 dl { display: grid; grid-template-columns: repeat(3, auto); gap: 10px 28px; margin: 28px 0 14px; justify-content: start; font-size: 14px; text-shadow: 0 1px 10px rgb(4 10 20 / .9); }
 dt { color: var(--mist); }
 dd { margin: 0; font-weight: 700; }
@@ -186,17 +187,30 @@ body:not(.finished) #again { display: none; }
 #photo-result { max-width: 100%; max-height: 100%; min-height: 0; align-self: center; box-shadow: 0 14px 50px rgb(0 0 0 / .6); animation: develops .5s ease-out; }
 @keyframes develops { from { opacity: 0; transform: translateY(24px) rotate(-1.5deg); } }
 #photo-print div { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+#photo-print #photo-copy { min-width: 118px; }
 #photo-print button { min-height: 48px; padding: 4px 24px 2px; border-radius: 8px; background: var(--snow); color: #10233a; font-size: 17px; font-weight: 700; }
 #photo-print button:hover { background: var(--lamp); }
-#photo-print #photo-again { background: none; color: var(--snow); box-shadow: inset 0 0 0 2px var(--plate-edge); }
+#photo-print :is(#photo-again, #photo-exit) { background: none; color: var(--snow); box-shadow: inset 0 0 0 2px var(--plate-edge); }
+@media (max-width: 600px) { #photo-print div { gap: 8px; } #photo-print button { padding-inline: 14px; font-size: 16px; } #photo-print #photo-copy { min-width: 92px; } }
 
 #todo { padding: 20px 24px 18px; border-radius: 3px; background: #f1e7d0; color: #33271b; text-align: left; transform: rotate(-.8deg); box-shadow: 0 10px 34px rgb(0 0 0 / .4); }
-#todo h3 { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 8px; font-size: 20px; }
+#todo header { display: grid; grid-template-columns: 1fr auto; align-items: baseline; row-gap: 6px; }
+#todo h3 { margin: 0; font-size: 20px; }
 #todo small { color: #756148; font-size: 14px; font-weight: 500; }
-#todo ul { margin: 0; padding: 0; list-style: none; }
+#todo nav { grid-column: 1 / 3; display: flex; align-items: center; gap: 6px; margin: 0 -6px 6px; padding: 2px 0 0; border-top: 1px solid #d3c19b; font-size: 14.5px; }
+#todo nav button { flex: none; width: 44px; min-height: 36px; padding: 0 0 3px; border-radius: 6px; background: none; color: #1c4f9c; font-size: 26px; line-height: 1; }
+#todo nav button:hover { background: #e0d2b3; }
+#todo nav button:focus-visible { outline-color: #1c4f9c; outline-offset: -2px; }
+#todo-page { flex: 1; text-align: center; white-space: nowrap; }
+#todo-lists { display: grid; }
+#todo ul { grid-area: 1 / 1; margin: 0; padding: 0; list-style: none; visibility: hidden; }
+#todo ul.on { visibility: visible; }
 #todo li { position: relative; padding-left: 24px; font-size: 16px; line-height: 1.62; }
 #todo li::before { content: ""; position: absolute; left: 0; top: .24em; width: 12px; height: 12px; border: 1.6px solid #8b765a; border-radius: 2px; }
-#todo li button { display: flex; justify-content: space-between; gap: 10px; width: 100%; min-height: 0; padding: 0; border-radius: 2px; background: none; color: inherit; font-size: inherit; font-weight: inherit; text-align: left; }
+#todo li button { display: flex; gap: 10px; width: 100%; min-height: 0; padding: 0; border-radius: 2px; background: none; color: inherit; font-size: inherit; font-weight: inherit; text-align: left; }
+#todo li button span { flex: 1; }
+#todo li button small { align-self: center; font-size: .84em; font-variant-numeric: tabular-nums; }
+#todo li button small:empty { display: none; }
 #todo li button:enabled::after { content: "?"; flex: none; color: #756148; font-weight: 700; }
 #todo li button:hover { background: none; }
 #todo li button:enabled:hover { color: #1c4f9c; }
@@ -329,9 +343,21 @@ body:has(:is(#choice, #cards, #slip, #end).on) #radio-caption, .halted #radio-ca
 #slip.crossed b { text-decoration: line-through; text-decoration-color: #a51d22; }
 #slip span { color: #756148; font-size: 13px; }
 .halted #slip { visibility: hidden; }
+.in-garage #slip { top: max(20px, env(safe-area-inset-top)); bottom: auto; }
 #halt p, #turn p { max-width: 34ch; margin: 0 0 22px; font-size: 17px; text-wrap: balance; }
 h2 { margin: 0 0 10px; font-size: 32px; line-height: 1.1; }
 #end p { margin: 0 0 22px; font-size: 17px; }
+#end #end-found { margin-bottom: 14px; }
+#end-list { margin: 0 0 22px; padding: 14px 18px 12px; border-radius: 3px; background: #f1e7d0; color: #33271b; transform: rotate(-.5deg); }
+#end-list h3 { display: flex; justify-content: space-between; align-items: baseline; margin: 0; font-size: 18px; }
+#end-list small { color: #756148; font-size: 14px; font-weight: 500; }
+#end-bar { display: block; width: 100%; height: 7px; margin: 4px 0 8px; border: 0; border-radius: 4px; background: #d3c19b; overflow: hidden; appearance: none; }
+#end-bar::-webkit-progress-bar { background: #d3c19b; }
+#end-bar::-webkit-progress-value { background: #1c4f9c; }
+#end-bar::-moz-progress-bar { background: #1c4f9c; }
+#end-goals { margin: 0; padding: 0; list-style: none; }
+#end-goals li { position: relative; padding-left: 23px; font-size: 15.5px; line-height: 1.5; }
+#end-goals li::before { content: ""; position: absolute; left: 0; top: .28em; width: 11px; height: 11px; border: 1.6px solid #8b765a; border-radius: 2px; }
 
 #loading { position: fixed; inset: 0; display: grid; place-content: center; gap: 14px; background: var(--night); text-align: center; transition: opacity .9s, visibility .9s; }
 #loading p { margin: 0; font-size: 18px; color: var(--mist); }
@@ -447,7 +473,12 @@ h2 { margin: 0 0 10px; font-size: 32px; line-height: 1.1; }
   #title > .options { margin-top: 10px; }
   #title > .credit { margin-top: 8px; }
   #chart { top: 68px; width: 92px; }
-  #end { padding: 22px 26px 20px; }
+  #end { display: grid; grid-template: "title list" auto "tale list" auto "new list" auto "found list" 1fr "tools tools" auto / minmax(0, 1fr) minmax(0, 250px); column-gap: 24px; width: min(720px, calc(100% - 40px)); padding: 18px 24px; }
+  #end h2 { font-size: 25px; }
+  #end-list { grid-area: list; align-self: start; margin: 0; padding: 9px 14px 7px; }
+  #end-goals li { font-size: 13.5px; }
+  #end > div { grid-area: tools; margin-top: 12px; }
+  #end > div button { min-height: 44px; }
   #halt { gap: 22px; }
   #halt h2 { margin-bottom: 6px; font-size: 27px; }
   #halt p { display: none; }
@@ -457,12 +488,11 @@ h2 { margin: 0 0 10px; font-size: 32px; line-height: 1.1; }
   #halt-menu .actions { gap: 8px; }
   #halt .actions button { min-height: 46px; padding-inline: 18px; font-size: 17px; }
   #todo { padding: 11px 16px 10px; }
-  #todo h3 { margin-bottom: 3px; font-size: 16px; }
   #todo li { padding-left: 20px; font-size: 13px; line-height: 1.45; }
   #todo li::before { width: 10px; height: 10px; top: .16em; }
   #todo-extras { margin-top: 7px; gap: 5px; }
   #todo-extras button { min-height: 32px; padding-inline: 8px; font-size: 12.5px; }
-  #end p { margin-bottom: 14px; }
+  #end p, #end #end-found { margin-bottom: 8px; font-size: 15px; line-height: 1.35; }
 }
 /* The extras are icons in one row, which leaves room for the list. The open hint lies over the bottom row, so that the menu keeps its height. The tilted list is what it is fixed to. */
 @media (max-width: 600px) and (orientation: portrait), (pointer: coarse) and (max-height: 480px) {
@@ -472,6 +502,14 @@ h2 { margin: 0 0 10px; font-size: 32px; line-height: 1.1; }
   #halt-extras .is-off .icon { opacity: .45; }
   #halt-extras span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   #todo li div { position: fixed; z-index: 1; inset: auto 0 0; width: auto; min-height: 46px; align-content: center; padding: 8px 16px 9px; border-radius: 0 0 3px 3px; background: #e6d8b9; font-size: 13.5px; }
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  #end { padding: 20px 20px 18px; }
+  #end p, #end #end-found { margin-bottom: 11px; font-size: 16px; line-height: 1.35; }
+  #end-list { margin-bottom: 14px; padding-inline: 14px; }
+  #end-goals li { font-size: 14.5px; }
+  #end div { gap: 8px; }
+  #end div button { padding-inline: 16px; font-size: 16px; }
 }
 @media (pointer: coarse) and (max-height: 350px) {
   :root { --pad: 66px; }
@@ -499,6 +537,14 @@ h2 { margin: 0 0 10px; font-size: 32px; line-height: 1.1; }
   #halt .options select { padding-inline: 8px 22px; font-size: 13px; }
   #todo li { line-height: 1.52; }
 }
+@media (orientation: portrait) and (max-height: 700px), (pointer: coarse) and (max-height: 480px) {
+  #todo header { display: flex; align-items: center; gap: 0; margin: -5px -10px -2px 0; }
+  #todo nav { display: contents; }
+  #todo nav button { min-height: 34px; font-size: 22px; }
+  #todo :is(h3, #todo-page span) { display: none; }
+  #todo-page { order: -2; text-align: left; font-size: 16px; }
+  #todo #todo-count { order: -1; margin-right: 4px; }
+}
 @media (orientation: portrait) and (max-height: 700px) {
   #tonight:has(+ #holiday:not(:empty)) { display: none; }
   #title #holiday { margin: 10px 0 18px; }
@@ -522,7 +568,7 @@ h2 { margin: 0 0 10px; font-size: 32px; line-height: 1.1; }
   #chart { top: 66px; width: 78px; }
   #halt h2 { margin-bottom: 2px; font-size: 24px; }
   #todo li { line-height: 1.26; }
-  #todo h3 { margin-bottom: 1px; }
+  #todo nav button { min-height: 28px; }
 }
 @media (pointer: coarse) and (min-width: 800px) and (max-height: 310px) {
   #halt .options { flex-flow: row nowrap; gap: 10px; }
@@ -539,7 +585,6 @@ h2 { margin: 0 0 10px; font-size: 32px; line-height: 1.1; }
   #halt #halt-extras button { width: 44px; }
   #halt #halt-options { margin-top: 8px; }
   #todo { padding: 5px 12px 6px; }
-  #todo h3 { font-size: 14px; }
   #todo li { font-size: 12.5px; line-height: 1.24; }
   #todo-extras { margin-top: 5px; }
 }
@@ -551,6 +596,20 @@ h2 { margin: 0 0 10px; font-size: 32px; line-height: 1.1; }
   #halt .actions button { padding-inline: 8px; font-size: 15px; white-space: nowrap; }
   #halt .credit { white-space: normal; }
 }
+@media (pointer: coarse) and (max-height: 350px) {
+  #end { padding: 11px 20px; }
+  #end h2 { margin-bottom: 5px; font-size: 21px; }
+  #end p, #end #end-found { margin-bottom: 5px; font-size: 13.5px; }
+  #end > div { margin-top: 7px; }
+}
 @media (pointer: coarse) and (max-height: 280px) {
   #chart { width: 58px; }
+}
+@media (pointer: fine) and (min-width: 800px) and (max-height: 700px) {
+  #title { width: min(820px, 100%); }
+  #title dl { grid-template-columns: repeat(5, auto); }
+}
+@media (pointer: fine) and (max-width: 799px) and (max-height: 700px), (pointer: fine) and (max-height: 460px) {
+  #title dl { display: none; }
+  #title-options { margin-top: 16px; }
 }

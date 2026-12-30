@@ -94,16 +94,18 @@ export default async (page, shot) => {
     drift = (r) => +r.gas4.split('/')[1].split('@')[0],
     turned = (s) => +s.split('/')[0];
   for (const row of rows) console.log(`measured ${JSON.stringify(row)}`);
-  say('eight cars', rows.length === 8);
+  say('nine cars', rows.length === 9);
+  // An engine at the back or four tonnes of bus keep the driven wheels where they are.
+  const HOLDS_ITS_TAIL = ['sapakas', 'paasik'];
   say(
     'rear drive swings its tail, front and four wheel drive do not',
-    rows.filter((r) => r.id !== 'sapakas').every((r) => (r.toFront ? drift(r) < 15 : drift(r) > 45)),
+    rows.filter((r) => !HOLDS_ITS_TAIL.includes(r.id)).every((r) => (r.toFront ? drift(r) < 15 : drift(r) > 45)),
     rows.map((r) => r.id + ' ' + drift(r)).join(', '),
   );
   say(
     'gas pushes a front drive car wide',
     rows.every((r) =>
-      r.toFront === 1 ? turned(r.gas) < turned(r.coast) - 4 : r.toFront ? true : r.id === 'sapakas' || turned(r.gas) > turned(r.coast) + 4,
+      r.toFront === 1 ? turned(r.gas) < turned(r.coast) - 4 : r.toFront ? true : HOLDS_ITS_TAIL.includes(r.id) || turned(r.gas) > turned(r.coast) + 4,
     ),
     rows.map((r) => `${r.id} ${turned(r.coast)}>${turned(r.gas)}`).join(', '),
   );
@@ -197,7 +199,7 @@ export default async (page, shot) => {
   );
   say(
     'no two alike',
-    new Set(rows.map((r) => [r.to54, r.top, r.stop, r.coast, r.gas].join())).size === 8 &&
+    new Set(rows.map((r) => [r.to54, r.top, r.stop, r.coast, r.gas].join())).size === 9 &&
       Math.max(...rows.map((r) => r.to54)) > 1.4 * Math.min(...rows.map((r) => r.to54)),
     rows.map((r) => `${r.id} ${r.to54}s ${r.stop}m`).join(', '),
   );

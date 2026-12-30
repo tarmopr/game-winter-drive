@@ -1,7 +1,8 @@
+import { CAR_STANCE } from './stance.js';
+
 const GRAVITY = 9.81;
 const WATTS_PER_HORSE = 450;
 const WEIGHT_AT_THE_ENDS = 0.244;
-const TRACK = 1.31;
 // Radians of lean for every m/s² and every metre of height.
 const PITCHES = 0.016;
 const ROLLS = 0.0236;
@@ -28,10 +29,10 @@ export const ALL_WHEEL_DRIVE = { toFront: 0.5, name: ['Nelikvedu', 'Four-wheel d
 // balance: share of the weight on the front wheels. swing: how much of it sits out at the ends.
 // height: of the centre of gravity. softness: how far and how slowly the body leans, and the weight with it.
 // tyres: grip of each axle. brakes: share of an ordinary car's. steering: how quickly the wheels turn.
-// clearance: from the road to the lowest thing under the car. wheels: the size of a tyre.
+// clearance: from the road to the lowest thing under the car. wheels: the size of a tyre. stance: where they stand.
 export class Dynamics {
-  constructor({ drive, mass, balance, wheelbase, height, pull, power, topSpeed, swing = 1, tyres = { front: 1.06, rear: 1.18 }, steering = 6.5, softness = 1, clearance, wheels, brakes = 1 }) {
-    Object.assign(this, { drive, mass, pull, power, topSpeed, tyres, steering, height, softness, clearance, wheels, brakes });
+  constructor({ drive, mass, balance, wheelbase, height, pull, power, topSpeed, swing = 1, tyres = { front: 1.06, rear: 1.18 }, steering = 6.5, softness = 1, clearance, wheels, brakes = 1, stance = CAR_STANCE }) {
+    Object.assign(this, { drive, mass, pull, power, topSpeed, tyres, steering, height, softness, clearance, wheels, brakes, stance });
     this.weight = mass * GRAVITY;
     this.toFrontAxle = wheelbase * (1 - balance);
     this.toRearAxle = wheelbase * balance;
@@ -42,7 +43,7 @@ export class Dynamics {
     this.springs = SPRINGS / softness;
     this.dampers = DAMPERS / softness;
     this.shiftsAlong = height / (wheelbase * GRAVITY);
-    this.shiftsAcross = height / (TRACK * GRAVITY);
+    this.shiftsAcross = height / (stance.track * GRAVITY);
     this.heldBySnow = heldBySnow(clearance, wheels);
     this.inertia = mass * wheelbase ** 2 * WEIGHT_AT_THE_ENDS * swing;
   }

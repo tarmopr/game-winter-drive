@@ -85,6 +85,7 @@ export const PAGES = [
     nod: ['Noogutus', 'The nod'],
     hello: ['Tere', 'Hello'],
     bus: { caption: ['Buss tuli', 'The bus has come'], outline: BUS },
+    'spare key': { caption: ['Kolmkümmend aastat taskus', 'Thirty years in a pocket'], outline: BUS },
     'shop van': ['Poe-Vello auto', "Vello's shop van"],
     'last kohuke': ['Viimane kohuke', 'The last kohuke'],
     kohuke: ['Päris oma kohuke', 'A kohuke of your own'],

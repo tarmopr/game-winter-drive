@@ -1,6 +1,6 @@
 import { setup } from '../helpers.mjs';
 
-// Punane on an endless ploughed road, as measured in version 1.26.0.
+// Siguli on an endless ploughed road, as measured in version 1.26.0.
 const KNOWN = {
   'seconds to 47 km/h': 5.28,
   'metres to stop from 47 km/h': 17.55,

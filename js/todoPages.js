@@ -1,0 +1,88 @@
+import { PAGES as ALBUM_PAGES } from './albumPages.js';
+import { WELLS, houses, iceRoad, nearestOnRoad, rinkDistance, sauna } from './layout.js';
+
+const [NEIGHBOURS] = ALBUM_PAGES;
+const church = houses.find((house) => house.type === 'church');
+const isWithin = (reach, ...places) => ({ physics }) => places.some(({ x, z }) => Math.hypot(physics.x - x, physics.z - z) < reach);
+const isByIceRoad = ({ physics }) => nearestOnRoad(iceRoad, physics.x, physics.z).distance < 30;
+const isByLake = ({ physics }) => rinkDistance(physics.x, physics.z) < 60;
+const isDriving = ({ game }) => game.state === 'driving';
+const hasRoomForStrangers = (village) => isDriving(village) && !village.evenings.carriesPeople;
+const hasDelivered = (some) => (village) => isDriving(village) && village.game.delivered.size >= some;
+const isCounting = ({ kratt }) => kratt.state === 'counting';
+// A special day announces itself, so these hints are only there to be read.
+const isOnlyWritten = () => false;
+
+// Muri's list. A line is done when all its finds have turned up, by default the one it is named after.
+// A hint may know a moment that suits it, and when saying it aloud would be of no use.
+export const TODO_PAGES = [
+  { title: ['Muri mõtted', "Muri's ideas"], tasks: [
+    { id: 'pastor', clue: 'Make the pastor lose his temper.', hint: ['Õpetajale meeldib, kui öö on pime ja rahulik.', 'The pastor likes his nights dark and steady.'], suits: isWithin(90, church) },
+    { id: 'returned boot', clue: 'Give somebody their boot back.', hint: ['Kui kannatus katkeb, hakkavad asjad lendama. Muri toob need hea meelega tagasi.', 'When patience runs out, things start to fly. Muri likes fetching.'] },
+    { id: 'leap', clue: 'Teach an animal to somersault.', hint: ['Metsloomad ei oota valju tervitust.', 'Wild animals never expect a loud hello.'], suits: ({ wildlife }) => wildlife.active.some((animal) => animal.seen) },
+    { id: 'tune', clue: 'Let the village finish your tune.', hint: ['Seda koputust teavad kõik. Keegi peab ainult alustama.', 'Everyone knows how that old knock ends. Somebody only has to start it.'] },
+    { id: 'sauna', clue: 'Hurry somebody out of the sauna.', hint: ['Rannasaunas on vaikne. Muri arvates liiga vaikne.', 'It is quiet in the beach sauna. Too quiet, thinks Muri.'], suits: isWithin(60, sauna) },
+    { id: 'doughnut', clue: 'Bake something on the lake.', hint: ['Seal, kus jää on puhtaks lükatud, lõhnab sõõrikute järele.', 'Where the ice is swept clean, Muri can smell doughnuts.'], suits: isByLake },
+    { id: 'ice road', clue: 'Cross the lake and wake nobody.', hint: ['Jääteel on kuldne kesktee kõige halvem tee.', 'On the ice road, the golden middle way is the worst way.'], suits: isByIceRoad },
+    { id: 'pike', clue: 'Meet the one who wears glasses.', hint: ['Jäätee all elab keegi, kes ei salli kõhklejaid: ei kiire ega aeglane.', 'Someone under the ice road cannot stand ditherers, neither fast nor slow.'], suits: isByIceRoad },
+    { id: 'errands', clue: 'Take four odd things to the right doors.', hint: ['Naabrid saadavad üksteisele kraami. Sul on ju niikuinii sama tee.', 'Neighbours send each other things. Handy that you are going that way.'], isUseful: hasRoomForStrangers },
+    { id: 'kratt', clue: 'Build a helper out of junk.', hint: ['Hangedes magab vana kola. Vanaema teadis, mis kolmest asjast kokku saab.', 'Old junk sleeps in the snowbanks. Grandma knew what three pieces make.'] },
+    { id: 'counting', clue: 'Give the helper a job for life.', hint: ['Abiline ei tohi tööta jääda. Ristteel tulevad suured mõtted.', 'A helper must never run out of work. Crossroads are good for big ideas.'], suits: ({ kratt }) => kratt.state === 'serving', isUseful: ({ kratt }) => kratt.state === 'serving' },
+    { id: 'gossip', clue: 'Listen to those who never speak.', hint: ['Korra aastas, kesköö paiku, on loomadel arvamus. Püsi nende lähedal.', 'Once a year, around midnight, animals have opinions. Stay near them.'], suits: ({ midnight }) => midnight.clock !== null, isUseful: (village) => isDriving(village) && !village.midnight.isOver },
+  ] },
+  { title: ['Külas', 'In the village'], tasks: [
+    { id: 'neighbours', finds: Object.keys(NEIGHBOURS.pictures), clue: 'Look in on all the neighbours.', hint: ['Igas õues ootab keegi. Jäta tuled põlema ja peatu korraks.', 'Somebody is waiting in every yard. Keep your lights on and stop for a moment.'] },
+    { id: 'hymn', clue: 'Give the church the first note.', hint: ['Kirik laulab hea meelega kaasa. Autol on ainult üks noot, aga sellest piisab.', 'The church likes to sing along. A car only has one note, but one will do.'], suits: isWithin(90, church) },
+    { id: 'snowman', clue: 'Greet the quietest man in the village.', hint: ['Kortermajade juures seisab mees, kes külma ei karda. Kuuleb natuke halvasti.', 'By the flats stands a man who never minds the cold. He is a little hard of hearing.'] },
+    { id: 'nod', clue: 'Share a silence at the bus stop.', hint: ['Bussipeatuses ei räägita. Ollakse koos vait ja hoitakse viisakat vahet.', 'Nobody talks at the bus stop. You are silent together, at a polite distance.'] },
+    { id: 'hello', clue: 'Break the silence at the bus stop.', hint: ['Mõni avab suu alles siis, kui talle tuututada.', 'Some people only open up when you honk at them.'] },
+    { id: 'bus', clue: 'Find out what became of the bus.', hint: ['Mees peatuses teab, kuhu buss jäi. Küsi temalt, aga ära jää esimese vastuse peale pidama.', 'The man at the stop knows where the bus went. Ask him, and do not stop at the first answer.'] },
+    { id: 'spare key', clue: 'Wait for a bus, like everybody else.', hint: ['Kui buss jälle sõidab, seisa peatuses ja oota. Lihtsalt oota.', 'Once the bus is running again, stand at the stop and wait. Just wait.'], isUseful: ({ bus }) => bus.memory.isRunning },
+    { id: 'shop van', clue: 'Flag down a shop.', hint: ['Kui esimene pakk on käes, ootab Poe-Vello järgmise värava juures.', "Once the first delivery is made, Vello's van waits at the next gate."], isUseful: hasDelivered(1) },
+    { id: 'last kohuke', clue: 'Buy the last one on the shelf.', hint: ['Kui Vello teist korda tuleb, on tal alles üksainus kohuke.', 'When Vello comes round again, he has exactly one kohuke left.'], isUseful: hasDelivered(1) },
+    { id: 'kohuke', clue: 'Eat something sweet all by yourself.', hint: ['Muri ei ütle midagi. Muri ainult vaatab.', 'Muri will not say a word. Muri will only look.'] },
+    { id: 'shared kohuke', clue: 'Share something sweet.', hint: ['Pool kohukest maitseb paremini kui terve. Ütleb Muri.', 'Half a kohuke tastes better than a whole one. So says Muri.'] },
+    { id: 'weather report', clue: 'Hear the weather out to the end.', hint: ['Raadio Härmaküla ilmateade on pikk. Kõige tähtsam tuleb lõpus.', 'The weather on Raadio Härmaküla takes its time. The important part comes last.'] },
+  ] },
+  { title: ['Metsas ja jääl', 'Woods and ice'], tasks: [
+    { id: 'crossings', finds: ['deer', 'fox', 'hare'], clue: 'Meet three careless pedestrians.', hint: ['Metskits, rebane ja jänes lähevad üle tee siis, kui neile sobib.', 'A deer, a fox and a hare cross the road whenever it suits them.'] },
+    { id: 'moose', clue: 'Give way to the biggest one.', hint: ['Pärast esimest pakki tuleb keegi suurele teele jalutama. Tema ei kiirusta.', 'After the first delivery somebody comes for a walk on the main road. In no hurry at all.'], isUseful: hasDelivered(1) },
+    { id: 'moose sat', clue: 'Make somebody sit down in the road.', hint: ['Põdrale ei tuututata. Aga kui siiski …', 'You do not honk at a moose. But if you did …'], isUseful: hasDelivered(1) },
+    { id: 'lynx tracks', clue: 'Read what is written in the snow.', hint: ['Kolmes kohas läheb üle suure tee jälgede rida. Peatu ja vaata lähemalt.', 'In three places a line of tracks crosses the main road. Stop and take a closer look.'] },
+    { id: 'lynx', clue: 'Find out who wrote it.', hint: ['Loe kõik kolm rida ühe ööga läbi. Siis ole vait ja ära liiguta.', 'Read all three lines in one night. Then be quiet and do not move.'] },
+    { id: 'midnight', clue: 'Hear what the dog has to say.', hint: ['Keskööl saavad loomad keele suhu. See lööb siis, kui pool ringi on käidud.', 'At midnight animals find their tongues. It strikes when half the round is done.'], isUseful: isDriving },
+    { id: 'egg', clue: 'Be paid with something warm.', hint: ['Kana hüppab autost välja, kui tuju tuleb. Tuututa talle järele.', 'A hen gets out when she feels like it. Honk after her.'], isUseful: hasRoomForStrangers },
+    { id: 'echo', clue: 'Ask the lake a question.', hint: ['Järv vastab sama häälega, millega küsitakse. Majade lähedal ta ei julge.', 'The lake answers in the voice you ask it in. Near the houses it is too shy.'], suits: isByLake },
+    { id: 'langev täht', clue: 'Make a wish.', hint: ['Selge taevaga kukub vahel mõni täht. Vaata üles.', 'On a clear night a star comes down now and then. Look up.'] },
+    { id: 'virmalised', clue: 'See the sky dance.', hint: ['Virmalised käivad põhja pool. Keskööl on nad alati kohal.', 'The northern lights keep to the north. At midnight they never fail to turn up.'] },
+    { id: 'tea', finds: ['tea by the fields', 'tea by the church', 'tea by the lake'], clue: 'Drink tea in three quiet places.', hint: ['Kolm pinki, kolm silti. Kustuta tuled ja pane käed rüppe.', 'Three benches, three signs. Switch off the lights and fold your hands.'] },
+    { id: 'nakk', clue: 'Meet somebody who lives in a well.', hint: ['Kaevu visatud münt ei lähe kaduma. Keegi korjab need kokku.', 'A coin thrown into a well is not lost. Somebody collects them.'], suits: isWithin(40, ...WELLS) },
+  ] },
+  { title: ['Soojas', 'In the warm'], tasks: [
+    { id: 'pastor ride', finds: ['pastor ride', 'urmo'], clue: 'Take a thirsty man to the pub.', hint: ['Kiriku lähedal ootab õpetaja küüti. Kuhu, seda ta jutluses ei maini.', 'Near the church the pastor is waiting for a lift. Where to is not in his sermon.'], suits: isWithin(90, church), isUseful: hasDelivered(1) },
+    { id: 'beer', clue: 'Let somebody else drive you home.', hint: ['Urmo esimene õlu on maja poolt. Muri oskab rooli hoida.', "Urmo's first beer is on the house. Muri can hold a wheel."] },
+    { id: 'turakas', clue: 'Find out who the fool is.', hint: ['Kõrtsi kaardilauas on üks koht vaba. Kaotus läheb ka arvesse.', 'One seat is free at the card table in the pub. Losing counts too.'] },
+    { id: 'sauna bench', clue: 'Earn a seat on the bench.', hint: ['Saunauksel küsitakse puid. Lauda juures on terve virn.', 'They want firewood at the sauna door. There is a whole stack by the cow barn.'], suits: isWithin(60, sauna) },
+    { id: 'sauna hens', clue: 'Stand a round in the heat.', hint: ['Laval maitseb õlu kõige paremini. Urmo annab kaasa ka.', 'Beer tastes best on the bench. Urmo also does takeaway.'] },
+    { id: 'last on the bench', clue: 'Be the last one sitting.', hint: ['Viska leili, kuni teistele tulevad kodused tööd meelde.', 'Keep throwing water until the others remember things to do at home.'] },
+    { id: 'evenings', finds: ['gingerbread evening', 'post evening', 'firewood evening', 'singers evening'], clue: 'Finish all four kinds of evening.', hint: ['Piparkoogid, post, puud ja lauljad. Ükski õhtu pole teise moodi.', 'Gingerbread, post, firewood and singers. No two evenings are alike.'] },
+    { id: 'cassettes', finds: ['fiddle tape', 'jaw harp tape', 'choir tape', 'disco tape', 'bagpipe tape'], clue: 'Find five lost songs.', hint: ['Hangedes läigib midagi kahe ümmarguse auguga. Raadio teab, mis sellega teha.', 'Something with two round holes glints in the snowbanks. The radio knows what to do with it.'] },
+    { id: 'memories', finds: ['lanterns by the sign', 'snow hound', 'street lights', 'bird table', 'muri road', 'snow castle', 'lanterns by the lake', 'village swing'], clue: 'Give the village a memory.', hint: ['Iga lõpetatud ring jätab külla midagi uut. Sõida mööda ja vaata.', 'Every finished round leaves something new in the village. Drive past and look.'] },
+    { id: 'garage', tally: ({ garage }) => garage.tally, clue: 'Fill the garage.', hint: ['Iga lina all on auto ja iga sildi peal vihje.', 'There is a car under every sheet, and a hint on every label.'] },
+  ] },
+  { title: ['Imed ja pühad', 'Wonders and feasts'], tasks: [
+    { id: 'slipper', clue: 'Leave something on a windowsill.', hint: ['Kui aknalaual seisab suss, tule hiilides. Ilma tuledeta.', 'Where a slipper stands on the windowsill, creep up. Without lights.'] },
+    { id: 'elf', clue: "Work an elf's whole night shift.", hint: ['Viis sussi ühe ööga. Ükski ei tohi tühjaks jääda.', 'Five slippers in one night. None may stay empty.'] },
+    { id: 'santa', clue: "Finish somebody's poem.", hint: ['Tänavalaterna all seisab punases kasukas mees ja otsib riime.', 'Under a street lamp a man in a red coat is looking for rhymes.'], isUseful: (village) => hasRoomForStrangers(village) && hasDelivered(2)(village) },
+    { id: 'santa in the sauna', clue: 'Give Santa an evening off.', hint: ['Ka jõuluvana tahab kord aastas sooja saada. Rannasaun köeb.', 'Even Santa wants to be warm once a year. The beach sauna is hot.'], isUseful: (village) => hasRoomForStrangers(village) && hasDelivered(2)(village) },
+    { id: 'eksitaja', clue: 'Get lost on a road you know.', hint: ['Kui mets hakkab korduma, tee midagi, mida mets ei oota.', 'When the forest starts to repeat itself, do something it does not expect.'], isUseful: hasDelivered(3) },
+    { id: 'lost count', clue: "Spoil somebody's sums.", hint: ['Kes helbeid loeb, seda ei tohi segada. Kõige vähem signaaliga.', 'Never disturb somebody who is counting snowflakes. Least of all with a horn.'], suits: isCounting, isUseful: isCounting },
+    { id: 'mardid', clue: 'Answer a beggar in a fur coat.', hint: ['Mardid käivad 10. novembril. Avalehe kalendriga saab kaubelda.', "St Martin's mummers come on 10 November. The calendar on the start screen is open to bargaining."], isUseful: isOnlyWritten },
+    { id: 'kadrid', clue: 'Answer a beggar dressed in white.', hint: ['Kadrid käivad 25. novembril. Kalender ei pahanda, kui ette keerad.', "St Catherine's mummers come on 25 November. The calendar on the start screen does not mind being turned."], isUseful: isOnlyWritten },
+    { id: 'näärisokk', clue: 'Make peace with a goat.', hint: ['Näärisokk käib ringi aastavahetuse paiku. Temaga tasub viisakas olla.', 'The New Year goat is about when the year turns. It pays to be polite.'], isUseful: isOnlyWritten },
+    { id: 'longest ride', clue: 'Send a sledge farther than it should go.', hint: ['Vastlapäeval seisab Linda kelguga tee ääres. Mida pikem liug, seda pikem lina.', 'At Shrovetide Linda stands by the road with her sledge. The longer the slide, the taller the flax.'], isUseful: isOnlyWritten },
+    { id: 'flag day', clue: 'Salute the flag.', hint: ['24. veebruaril on lipud väljas. Auto tervitab signaaliga.', 'On 24 February the flags are out. A car salutes with its horn.'], isUseful: isOnlyWritten },
+  ] },
+];
+
+export const TODO_TASKS = TODO_PAGES.flatMap(({ tasks }) => tasks);

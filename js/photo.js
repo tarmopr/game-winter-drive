@@ -17,10 +17,13 @@ const HALF_FILM_HEIGHT = 12;
 const LENSES = [16, 100];
 const PHOTO_PIXELS = isTouchScreen ? 2.8e6 : 5e6;
 const SMALLEST_PRINT = 1500;
+const SAYS_COPIED_FOR = 1800;
 const WALK_KEYS = { KeyW: 'ahead', ArrowUp: 'ahead', KeyS: 'back', ArrowDown: 'back', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', KeyE: 'up', KeyQ: 'down' };
 
 const $ = (id) => document.getElementById(id);
 const radians = THREE.MathUtils.degToRad;
+
+const canCopyPictures = Boolean(globalThis.ClipboardItem && navigator.clipboard?.write);
 
 // The village stands still while the player walks around it with a camera.
 export class PhotoMode {
@@ -54,10 +57,12 @@ export class PhotoMode {
     });
     $('photo-frame').addEventListener('click', () => this.changePrint());
     $('photo-shoot').addEventListener('click', () => this.shoot());
-    $('photo-done').addEventListener('click', () => this.close());
+    for (const id of ['photo-done', 'photo-exit']) $(id).addEventListener('click', () => this.close());
     $('photo-again').addEventListener('click', () => this.putAway());
     $('photo-save').addEventListener('click', () => this.save());
     $('photo-share').addEventListener('click', () => this.share());
+    $('photo-copy').addEventListener('click', () => this.copy());
+    $('photo-copy').hidden = !canCopyPictures;
     addEventListener('keyup', ({ code }) => this.held.delete(WALK_KEYS[code]));
     addEventListener('blur', () => this.held.clear());
     addEventListener('resize', () => { this.isStale = true; });
@@ -266,6 +271,7 @@ export class PhotoMode {
 
   putAway() {
     this.photo = null;
+    this.labelCopy('Copy');
     document.body.classList.remove('has-photo');
     if (!this.address) return;
     $('photo-result').removeAttribute('src');
@@ -275,6 +281,23 @@ export class PhotoMode {
 
   save() {
     Object.assign(document.createElement('a'), { href: this.address, download: this.file.name }).click();
+  }
+
+  labelCopy(text) {
+    clearTimeout(this.copyLabelTimer);
+    $('photo-copy').textContent = text;
+  }
+
+  // Clipboards take pictures as PNG only.
+  async copy() {
+    const png = new Promise((resolve) => { this.photo.toBlob(resolve, 'image/png'); });
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
+      this.labelCopy('Copied');
+    } catch {
+      this.labelCopy('Not allowed');
+    }
+    this.copyLabelTimer = setTimeout(() => this.labelCopy('Copy'), SAYS_COPIED_FOR);
   }
 
   async share() {

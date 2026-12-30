@@ -177,7 +177,7 @@ async function flashBeam(times) {
   nearChurch();
   for (let i = 0; i < times; i++) {
     hush();
-    village.toggleBeam();
+    village.nextLights();
     pass(1);
   }
 }
@@ -222,6 +222,14 @@ async function fetchBus() {
   await until(() => stories.busStop.isAboard);
   const { x, z } = village.bus.beside(4.4, 9.5);
   park(x, z, village.bus.body);
+}
+
+async function waitForBus() {
+  Object.assign(village.bus.memory, { isRunning: true, wasOnTime: true, hasGivenKey: false });
+  village.bus.reset();
+  stories.busStop.reset();
+  atBusStop();
+  await standStillFor('spare key');
 }
 
 function meetShopVan(visits) {
@@ -445,6 +453,7 @@ const PLAYS = {
   nod: async () => { bringArvoBack(); atBusStop(); await pickFrom('Vaikime koos'); },
   hello: async () => { bringArvoBack(); atBusStop(); await honk(); },
   bus: fetchBus,
+  'spare key': waitForBus,
   'shop van': () => meetShopVan(0),
   'last kohuke': async () => { meetShopVan(1); await answer(0); },
   kohuke: async () => { village.treats.receive(); await answer(0); },

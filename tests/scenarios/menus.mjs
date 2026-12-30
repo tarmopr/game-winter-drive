@@ -102,7 +102,7 @@ export default async (page, shot) => {
   for (let i = 0; i < 12; i++) await k.press('ArrowRight');
   say("over to Muri's list", await ev(() => Boolean(document.activeElement.closest('#todo'))), await focus());
   await k.press('Enter');
-  say('a hint unfolds', await ev(() => document.querySelectorAll('#todo-list [aria-expanded=true]').length === 1));
+  say('a hint unfolds', await ev(() => document.querySelectorAll('#todo-lists [aria-expanded=true]').length === 1));
   await k.press('Escape');
   say('escape drives on', !/halted/.test(await body()) && (await state()) === 'driving');
   // the album by keys

@@ -12,7 +12,7 @@ export default async (page, shot) => {
     Object.assign(globalThis, { CARS, shared, V: a.garageVisit, G: a.garage });
     globalThis.lamps = () => ['uMoonColor', 'uSkyUp', 'uSkySide', 'uGroundBounce', 'uVanLampColor'].map((n) => shared[n].value.toArray().join());
     globalThis.to = async (id) => {
-      for (let n = 0; n < 8 && V.car.id !== id; n++) await V.step(1);
+      for (let n = 0; n < CARS.length && V.car.id !== id; n++) await V.step(1);
     };
     globalThis.en = () => document.querySelector('#say-en').textContent;
     globalThis.until = (f, most = 60) => {

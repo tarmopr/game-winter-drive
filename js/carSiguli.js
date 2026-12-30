@@ -6,10 +6,11 @@ const LAMPS = { x: 0.545, y: 0.618, halfWidth: 0.092, halfHeight: 0.092 };
 const TAIL_LAMPS = { x: 0.602, y: 0.635 };
 
 // The car everybody starts with, and the one the others are measured against.
-export const PUNANE = {
+export const SIGULI = {
+  // The name it had when the first garages were saved.
   id: 'punane',
-  name: 'Punane',
-  english: 'The red one',
+  name: 'Siguli',
+  english: 'The Piglet',
   dynamics: new Dynamics({ drive: REAR_DRIVE, mass: 820, balance: 0.4934, wheelbase: 2.29, height: 0.50, clearance: 0.17, wheels: { radius: 0.292, width: 0.155 }, pull: 2700, power: 27000, topSpeed: 21, tyres: { front: 1.01, rear: 1.08 } }),
   advice: ['Tagavedu: annad gaasi, saba tuleb kaasa.', 'Rear-wheel drive: give it gas, and the tail comes along.'],
   voice: { pitch: 1, brightness: 1, loudness: 1, horn: [392, 494] },

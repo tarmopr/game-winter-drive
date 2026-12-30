@@ -31,6 +31,10 @@ export class Garage {
     return CARS.filter((car) => this.isEarned(car));
   }
 
+  get tally() {
+    return [this.earned.length, CARS.length];
+  }
+
   keepInMind(news) {
     Object.assign(this.memory, news);
     remember(STORED_AS, this.memory);
@@ -64,7 +68,7 @@ export class Garage {
 
   update(dt) {
     if (this.physics.speed > MOVING) this.drivenFor += dt;
-    if (this.game.isTalking || this.game.state === 'title') return;
+    if (this.game.isTalking || this.game.isWrappingUp || this.game.state === 'title') return;
     if (this.drivenFor > ADVISES_AFTER) this.advise(this.car.car);
     const waiting = this.earned.filter((car) => car !== FIRST && !this.memory.told.includes(car.id));
     if (!waiting.length) return;

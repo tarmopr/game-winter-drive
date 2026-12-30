@@ -25,7 +25,6 @@ const $ = (id) => document.getElementById(id);
 export class GarageVisit {
   constructor(village) {
     this.village = village;
-    this.startsAt = 'car';
     this.upright = new THREE.Vector3(0, 1, 0);
     this.pose = { x: 0, z: 0, y: 0, orientation: new THREE.Quaternion(), bodyPitch: 0, bodyRoll: 0, bodyHeave: 0, steer: 0.30, suspension: [0, 0, 0, 0], spin: [0, 0, 0, 0] };
     for (const id of ['garage-door', 'title-garage']) $(id).addEventListener('click', () => this.open());
@@ -90,6 +89,10 @@ export class GarageVisit {
     return CARS[this.index];
   }
 
+  get startsAt() {
+    return this.car.garage.view;
+  }
+
   get isEarned() {
     return this.village.garage.isEarned(this.car);
   }
@@ -103,6 +106,7 @@ export class GarageVisit {
     await new Promise((resolve) => setTimeout(resolve, LIGHTS_OUT));
     this.show((this.index + direction + CARS.length) % CARS.length);
     this.placeCar();
+    village.indoors.showView(this.startsAt);
     await village.post.compile(this.room.scene, village.camera);
     village.render();
     document.body.classList.remove('lights-out');
@@ -115,6 +119,7 @@ export class GarageVisit {
     this.index = index;
     const { car, isEarned, room } = this;
     const isNew = isEarned && garage.isNew(car);
+    room.makeRoomFor(car);
     if (isEarned) {
       model.change(car);
       room.castShadowsOf(model.root);
@@ -165,7 +170,7 @@ export class GarageVisit {
     if (code === 'ArrowLeft' || code === 'KeyA') this.step(-1);
     else if (code === 'ArrowRight' || code === 'KeyD') this.step(1);
     else if (code === 'Enter' || code === 'Space') this.take();
-    else if (code === 'Escape') this.goOut();
+    else if (['Escape', 'KeyG'].includes(code)) this.goOut();
     else return false;
     return true;
   }
@@ -198,6 +203,7 @@ export class GarageVisit {
     const { car, passenger } = this.village;
     const { pose, angle, clock } = this;
     pose.y = ABOVE_VILLAGE + this.room.stage.position.y;
+    pose.z = this.room.stage.position.z;
     pose.orientation.setFromAxisAngle(this.upright, angle);
     this.room.stage.rotation.y = angle;
     car.pose(pose, { ...passenger.pose, sleep: 0, yaw: 0.5 * Math.sin(clock * 0.5), roll: 0.12 * Math.sin(clock * 0.83) });

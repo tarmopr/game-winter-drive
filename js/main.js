@@ -14,7 +14,6 @@ import { buildSky, buildEnvironment } from './sky.js';
 import { Snowfall, ChimneySmoke, Puffs, Sparks } from './particles.js';
 import { PostPipeline } from './post.js';
 import { CarModel } from './carModel.js';
-import { WHEELS } from './carShape.js';
 import { CarPhysics, blendStates } from './carPhysics.js';
 import { SoundScape } from './audio.js';
 import { Game, ChaseCamera } from './game.js';
@@ -59,6 +58,7 @@ import { lightStage } from './choir.js';
 import { ShopVan } from './shopVan.js';
 import { BusStop } from './busStop.js';
 import { Bus } from './bus.js';
+import { BorrowedBus } from './borrowedBus.js';
 import { reserveBusPlace } from './lostBus.js';
 import { Slippers } from './slippers.js';
 import { Purse } from './purse.js';
@@ -228,6 +228,8 @@ class Application {
         this.surprises.found.add(this.evenings.evening.find);
         return this.keepsakes.roundFinished();
       },
+      onEndCard: () => this.todo.fillEndCard(),
+      listProgress: () => `Muri's list: ${this.todo.progress}`,
       countSurprises: () => (this.album.size ? `Muri's album has ${this.album.tally} pictures.` : 'The village still keeps a few surprises. Try stopping in a driveway.'),
     });
     this.evenings = new Evenings(scene, this);
@@ -268,6 +270,7 @@ class Application {
       lynx: new Lynx(scene, this),
       busStop: new BusStop(scene, this),
       bus: this.bus,
+      borrowedBus: new BorrowedBus(this),
       santa: new Santa(scene, this),
     };
     this.stories.eksitaja = new Eksitaja(scene, this);
@@ -300,7 +303,7 @@ class Application {
     await progress(0.93, 'Almost there');
     await this.post.compile(scene, this.camera);
     this.advance(1 / 60);
-    this.compileHidden([this.bus.model.root, ...this.wildlife.herd.map((animal) => animal.root), this.horn.boots[0].mesh, this.sauna.guest.root, this.iceRoad.pike.root, this.errands.hen.root, this.stories.wells.nakk.root, this.kratt.model.root, this.stories.moose.animal.root, this.stories.lynx.animal.root, this.stories.slippers.parcel, this.stories.santa.person.root, this.stories.santa.sack, this.stories.eksitaja.sign.root, this.stories.eksitaja.wisp, this.stories.shopVan.model.root, this.stories.shopVan.customer.root, ...this.stories.calendar.roots, this.stories.quietStops.things, this.stories.pastor.root, this.stories.pastor.seated.root]);
+    this.compileHidden([this.bus.model.root, this.bus.model.driver.root, ...this.wildlife.herd.map((animal) => animal.root), this.horn.boots[0].mesh, this.sauna.guest.root, this.iceRoad.pike.root, this.errands.hen.root, this.stories.wells.nakk.root, this.kratt.model.root, this.stories.moose.animal.root, this.stories.lynx.animal.root, this.stories.slippers.parcel, this.stories.santa.person.root, this.stories.santa.sack, this.stories.eksitaja.sign.root, this.stories.eksitaja.wisp, this.stories.shopVan.model.root, this.stories.shopVan.customer.root, ...this.stories.calendar.roots, this.stories.quietStops.things, this.stories.pastor.root, this.stories.pastor.seated.root]);
     await progress(1, 'Ready');
   }
 
@@ -381,6 +384,27 @@ class Application {
     ];
   }
 
+  // What opens a screen of its own, from the road or from the pause menu.
+  get openers() {
+    return {
+      KeyF: () => this.photo.open(),
+      KeyG: () => this.openGarage(),
+      KeyB: () => this.openAlbum(),
+    };
+  }
+
+  get shortcuts() {
+    return {
+      KeyC: () => this.nextCamera(),
+      KeyR: () => this.rescue(),
+      KeyL: () => this.nextLights(),
+      KeyH: () => this.honk(),
+      KeyT: () => this.radio.chooseNext(),
+      KeyK: () => this.chauffeur.toggle(),
+      Escape: () => this.setHalted(true),
+    };
+  }
+
   bindInput() {
     const map = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', Space: 'hand', KeyQ: 'lookLeft', KeyE: 'lookRight', KeyX: 'lookBack' };
     addEventListener('keydown', (event) => {
@@ -401,7 +425,11 @@ class Application {
         this.setHalted(!this.halted);
         return;
       }
-      if (event.code === 'KeyF' && !this.indoors.isAway) this.photo.open();
+      const opensSomething = this.openers[event.code];
+      if (opensSomething && !this.indoors.isAway) {
+        opensSomething();
+        return;
+      }
       if (this.halted) return;
       if (this.game.state === 'title' && !this.indoors.isAway && (event.code === 'Enter' || event.code === 'Space' || map[event.code])) {
         this.begin();
@@ -414,14 +442,7 @@ class Application {
         if (event.code === 'Escape') this.setHalted(true);
         return;
       }
-      if (event.code === 'KeyC') this.nextCamera();
-      if (event.code === 'KeyR') this.rescue();
-      if (event.code === 'KeyL') this.toggleBeam();
-      if (event.code === 'KeyH') this.honk();
-      if (event.code === 'KeyN') this.toggleLights();
-      if (event.code === 'KeyT') this.radio.chooseNext();
-      if (event.code === 'KeyG') this.chauffeur.toggle();
-      if (event.code === 'Escape') this.setHalted(true);
+      this.shortcuts[event.code]?.();
     });
     addEventListener('keyup', (event) => map[event.code] && this.keys.delete(map[event.code]));
     addEventListener('blur', () => this.keys.clear());
@@ -450,6 +471,7 @@ class Application {
     document.addEventListener('visibilitychange', () => document.hidden && this.setHalted(true));
     addEventListener('pagehide', () => this.saveRound());
     $('end-close').addEventListener('click', () => $('end').classList.remove('on'));
+    $('end-todo').addEventListener('click', () => this.setHalted(true));
     for (const id of ['end-again', 'again']) $(id).addEventListener('click', (event) => { this.newRound(); event.currentTarget.blur(); });
     const quality = $('quality');
     quality.value = this.qualityName;
@@ -464,7 +486,7 @@ class Application {
     });
     this.touch = new TouchControls({
       onHorn: () => this.honk(),
-      onBeam: () => this.nextLights(),
+      onLights: () => this.nextLights(),
       onNoTilt: () => this.game.say('See telefon ei tunne kallutamist.', 'This phone does not share its tilt, so the steering buttons are back.', 6),
     });
   }
@@ -510,6 +532,7 @@ class Application {
       this.offlineCopy.lookForNewVersion();
       this.saveRound();
       this.labelRadio();
+      this.todo.open();
       cancelAnimationFrame(this.nextFrame);
       this.sound.suspend();
       $('resume').focus();
@@ -650,26 +673,23 @@ class Application {
     this.horn.press(this.physics);
   }
 
-  toggleBeam() {
-    this.highBeam = !this.headlights || !this.highBeam;
-    this.headlights = true;
-    this.signalWithLights();
-  }
-
-  // One button for all three on a phone: low, high, off.
+  // Low, high, off, and low again.
   nextLights() {
-    if (this.headlights && !this.highBeam) this.highBeam = true;
-    else this.toggleLights();
-    this.signalWithLights();
-  }
-
-  signalWithLights() {
+    const [wasOn, wasHigh] = [this.headlights, this.highBeam];
+    this.headlights = !wasHigh;
+    this.highBeam = wasOn && !wasHigh;
     if (this.surprises.beamSwitched(this.physics)) this.passenger.perform('choir');
   }
 
-  toggleLights() {
-    this.headlights = !this.headlights;
-    this.highBeam = false;
+  openGarage() {
+    if (this.game.state === 'title' && $('title-garage').hidden) return;
+    this.garageVisit.open();
+  }
+
+  openAlbum() {
+    if (this.game.state === 'title') return;
+    this.setHalted(true);
+    this.album.open();
   }
 
   toggleSound() {
@@ -811,17 +831,28 @@ class Application {
     return Object.values(this.stories).some(({ isAboard }) => isAboard) || (this.evenings.carriesPeople && this.game.state === 'driving');
   }
 
+  get shows() {
+    return [this.sauna, this.iceRoad, this.evenings.choir];
+  }
+
   get storytellers() {
-    return [this.sauna, this.iceRoad, this.evenings.choir, ...Object.values(this.stories)];
+    return [...this.shows, ...Object.values(this.stories)];
   }
 
   get spectacle() {
     return [...this.wildlife.active, ...this.storytellers.flatMap(({ spectacle = [] }) => spectacle)];
   }
 
+  // A show comes first. Otherwise it is whatever is nearest to the car.
   get attraction() {
-    for (const { attraction } of this.storytellers) if (attraction) return attraction;
-    return null;
+    for (const { attraction } of this.shows) if (attraction) return attraction;
+    const { x, z } = this.physics;
+    const awayFromCar = (place) => Math.hypot(place.x - x, place.z - z);
+    let nearest = null;
+    for (const { attraction } of Object.values(this.stories)) {
+      if (attraction && (!nearest || awayFromCar(attraction) < awayFromCar(nearest))) nearest = attraction;
+    }
+    return nearest;
   }
 
   updateCamera(dt, input) {
@@ -864,7 +895,7 @@ class Application {
   leaveTracks(dt) {
     const physics = this.physics;
     const speed = Math.hypot(physics.vx, physics.vz);
-    WHEELS.forEach((wheel, i) => {
+    physics.dynamics.stance.wheels.forEach((wheel, i) => {
       const p = physics.wheelWorld(i);
       const locked = physics.isLocked(i);
       const strength = (locked ? 0.9 : 0.55) + 0.35 * physics.offroad + 0.3 * physics.slip;
@@ -881,7 +912,8 @@ class Application {
     this.exhaustClock = (this.exhaustClock ?? 0) + dt * (1 + physics.throttle * 1.4);
     if (this.exhaustClock > 0.10 && !this.stories.quietStops.isResting) {
       this.exhaustClock = 0;
-      const pipe = this.car.body.localToWorld(new THREE.Vector3(-0.42, 0.24, this.car.car.shape.tail - 0.12));
+      const { pipe: { x, y }, shape } = this.car.car;
+      const pipe = this.car.body.localToWorld(new THREE.Vector3(x, y, shape.tail - 0.12));
       const back = shared.uTailBackward.value;
       this.puffs.emit(pipe, { x: back.x * 0.9 + physics.vx * 0.55 + 0.1, y: 0.22, z: back.z * 0.9 + physics.vz * 0.55 }, { size: 0.10, growth: 0.62, life: 1.5, alpha: 0.17 / (1 + speed * 0.12), gravity: -0.25 });
     }

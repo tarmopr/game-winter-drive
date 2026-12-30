@@ -1,6 +1,6 @@
 # The cars
 
-Eight cars, eight characters. A car's character comes from the same things as in a real one: how heavy it is, how strong, how long, which wheels pull, and where the weight sits. It is never scripted: no line of code says "this car drifts".
+Nine cars, nine characters. A car's character comes from the same things as in a real one: how heavy it is, how strong, how long, which wheels pull, and where the weight sits. It is never scripted: no line of code says "this car drifts".
 
 Who owns which car and how it is earned is also in [VILLAGE.md](VILLAGE.md#cars-and-their-owners) and [ACCOMPLISHMENTS.md](ACCOMPLISHMENTS.md). How to add one to the code is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
@@ -44,7 +44,7 @@ The owner's rule: **real-like, and balanced. The physics must never cost the fee
   - *Four-wheel drive*: the work is shared, so neither end lets go early. It does not brake any better.
 - **Weight moves.** Braking presses the front wheels down and lifts the rear ones, gas does the opposite, and a bend leans on the outer wheels. The taller and shorter the car, the more. So the front grips best while you brake, which is the moment to turn, and the tail is lightest then. Weight travels through the springs: it arrives as the body leans, not before. What you see is what you feel.
 - **The engine** pushes with `pull` when slow and with `power` ÷ speed when fast, and fades out near `topSpeed`. If the driven wheels cannot hold it, they spin.
-- **Deep snow** is ploughed by the car itself. The snow counts as 30 cm deep: whatever hangs lower pushes it, and deeper means harder. The tyres add less than a fifth: a wide one pushes more snow, a tall one rolls over it more easily. Every car sinks 10 cm into it, so you can see which one lies on its belly. `heldBySnow` in `js/carDynamics.js` puts this together, with Punane as 1.
+- **Deep snow** is ploughed by the car itself. The snow counts as 30 cm deep: whatever hangs lower pushes it, and deeper means harder. The tyres add less than a fifth: a wide one pushes more snow, a tall one rolls over it more easily. Every car sinks 10 cm into it, so you can see which one lies on its belly. `heldBySnow` in `js/carDynamics.js` puts this together, with Siguli as 1.
 - **The handbrake** locks the rear wheels. This is how a front-wheel drive car is made to slide.
 - **The surface** decides how much of this is noticed:
 
@@ -95,13 +95,14 @@ Know these before you promise a behaviour:
 - **The heights are estimates** from the class of the car (saloons, vans, off-roaders), because nobody seems to have published them for these old types.
 - **There is no left and right,** except for the handbrake, whose cable bites on one side first. Otherwise each axle is one wheel, and there is no differential.
 - **On the rink, spinning wheels swing the car harder** than they would in life. Otherwise a doughnut would take ten seconds.
-- **All cars have the same drawn axles and the same outline for collisions.** `wheelbase` is a figure for handling, not for the drawing.
+- **All cars but the bus have the same drawn axles and the same outline for collisions,** and their `wheelbase` is a figure for handling, not for the drawing. `js/stance.js` holds both outlines. The bus has its own: 3.45 m between the axles, and five circles along its sides instead of three.
+- **The bus stands lower than in life** (21 cm instead of about 30), because it would wade through deep snow nearly like Metsis otherwise. In life it would dig itself in with its narrow driven wheels, and here nobody gets stuck.
 - **Wheel size does not change the pull or the top speed.** In a real car the gearing makes up for it, and here it is in `pull` and `topSpeed` already. Nor does width change the grip on the road: narrow tyres cut through snow and wide ones float, and which is better depends on the snow, so `tyres` says it.
 - **Deep snow is equally deep everywhere,** every car sinks equally far, and nobody gets stuck on their belly. In life a heavy car on narrow tyres sinks deeper, and wide tyres sometimes float on top.
 - **Clearance and wheel sizes** follow the class of the car. They were found for the small saloon, the car with its engine in the rear and the off-roader, which stands 2 cm higher here than in life. The others are estimates. Taatsun's and KÄRT's kind stood lower or on larger wheels than the shared arches allow.
 - **There are no gears,** neither to choose nor in the pull. You only hear them.
 
-Removing one of these is a change of the physics of all eight cars: measure before and after, and drive each of them.
+Removing one of these is a change of the physics of all nine cars: measure before and after, and drive each of them.
 
 ## The figures
 
@@ -109,7 +110,7 @@ The check `docs` compares these three tables with the code.
 
 | Car | Drive | Mass, kg | Weight in front | Wheelbase, m | Height, m | Pull, N | Power, hp | Engine fades out at, km/h |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **Punane** | Rear | 820 | 49 % | 2.29 | 0.50 | 2700 | 60 | 76 |
+| **Siguli** | Rear | 820 | 49 % | 2.29 | 0.50 | 2700 | 60 | 76 |
 | **Mossu** | Rear | 940 | 51 % | 2.45 | 0.55 | 2650 | 56 | 70 |
 | **Sapakas** | Rear | 690 | 38 % | 2.08 | 0.50 | 2250 | 41 | 65 |
 | **Taatsun** | Rear | 860 | 53 % | 2.30 | 0.47 | 3500 | 84 | 83 |
@@ -117,10 +118,11 @@ The check `docs` compares these three tables with the code.
 | **Simmanibuss** | Front | 1240 | 56 % | 2.60 | 0.68 | 3500 | 62 | 67 |
 | **Metsis** | All four | 1120 | 54 % | 2.20 | 0.66 | 4300 | 71 | 72 |
 | **KÄRT** | Front | 980 | 62 % | 2.42 | 0.45 | 3400 | 91 | 86 |
+| **Paasik** | Rear | 4000 | 42 % | 3.45 | 0.95 | 8200 | 115 | 63 |
 
 | Car | Tyres, front / rear | Steering | Softness | Brakes | Unwillingness to turn, kg·m² |
 | --- | --- | --- | --- | --- | --- |
-| **Punane** | 1.01 / 1.08 | 6.50 | 1.00 | 1.00 | 1049 |
+| **Siguli** | 1.01 / 1.08 | 6.50 | 1.00 | 1.00 | 1049 |
 | **Mossu** | 1.02 / 1.06 | 5.20 | 1.50 | 0.88 | 1377 |
 | **Sapakas** | 1.06 / 1.00 | 8.50 | 1.20 | 0.95 | 910 |
 | **Taatsun** | 1.08 / 1.08 | 8.00 | 0.70 | 1.00 | 1110 |
@@ -128,12 +130,13 @@ The check `docs` compares these three tables with the code.
 | **Simmanibuss** | 1.06 / 1.18 | 4.80 | 1.40 | 0.80 | 2045 |
 | **Metsis** | 1.04 / 1.17 | 5.80 | 1.30 | 0.95 | 1323 |
 | **KÄRT** | 1.22 / 1.24 | 8.00 | 0.60 | 1.15 | 1400 |
+| **Paasik** | 1.00 / 1.12 | 3.40 | 1.15 | 0.80 | 14521 |
 
 The last column is worked out from mass, wheelbase and `swing`.
 
 | Car | Ground clearance | Wheel, radius with tyre | Tyre width | Deep snow holds it |
 | --- | --- | --- | --- | --- |
-| **Punane** | 170 mm | 292 mm | 155 mm | 1.00 |
+| **Siguli** | 170 mm | 292 mm | 155 mm | 1.00 |
 | **Mossu** | 185 mm | 300 mm | 165 mm | 0.87 |
 | **Sapakas** | 190 mm | 292 mm | 150 mm | 0.81 |
 | **Taatsun** | 160 mm | 295 mm | 175 mm | 1.12 |
@@ -141,8 +144,9 @@ The last column is worked out from mass, wheelbase and `swing`.
 | **Simmanibuss** | 190 mm | 300 mm | 170 mm | 0.83 |
 | **Metsis** | 240 mm | 333 mm | 175 mm | 0.44 |
 | **KÄRT** | 150 mm | 292 mm | 195 mm | 1.24 |
+| **Paasik** | 210 mm | 450 mm | 220 mm | 0.64 |
 
-The last column is worked out from the others: 1 is Punane, and less is better.
+The last column is worked out from the others: 1 is Siguli, and less is better.
 
 ## What comes out of them
 
@@ -150,7 +154,7 @@ Measured with the real physics by the check `car-dynamics`, on a ploughed road u
 
 | Car | 0–36 km/h | 0–54 km/h | Fastest | Stops from 43 km/h | Turns in 1.6 s, coasting → full gas | Slides at most, full gas in a bend | Tail steps out, light braking in a fast bend | Full gas in deep snow | Turns on ice in 10 s |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Punane | 3.8 s | 6.5 s | 69 km/h | 15.1 m | 42° → 51° | 64° | 8° | 10 km/h | 1.8 |
+| Siguli | 3.8 s | 6.5 s | 69 km/h | 15.1 m | 42° → 51° | 64° | 8° | 10 km/h | 1.8 |
 | Mossu | 4.0 s | 7.6 s | 64 km/h | 16.9 m | 41° → 48° | 59° | 8° | 11 km/h | 1.8 |
 | Sapakas | 3.4 s | 7.1 s | 60 km/h | 15.8 m | 42° → 36° | 7° | 12° | 14 km/h | 1.9 |
 | Taatsun | 4.1 s | 6.7 s | 76 km/h | 15.1 m | 46° → 57° | 79° | 10° | 8 km/h | 1.8 |
@@ -158,12 +162,13 @@ Measured with the real physics by the check `car-dynamics`, on a ploughed road u
 | Simmanibuss | 4.4 s | 9.1 s | 61 km/h | 18.5 m | 42° → 29° | 1° | 6° | 13 km/h | 1.9 |
 | Metsis | 3.0 s | 6.2 s | 66 km/h | 15.8 m | 45° → 34° | 2° | 10° | 33 km/h | 2.3 |
 | KÄRT | 3.3 s | 5.3 s | 79 km/h | 13.3 m | 51° → 32° | 2° | 7° | 11 km/h | 2.1 |
+| Paasik | 6.6 s | 23.5 s | 55 km/h | 18.6 m | 30° → 27° | 1° | 3° | 15 km/h | 1.9 |
 
-How to read it: with rear-wheel drive the second number of the turn is larger, with front-wheel drive it is smaller. Metsis is alone in deep snow. Sapakas hardly slides, because the engine presses on the driven wheels and there is little power to break them loose.
+How to read it: with rear-wheel drive the second number of the turn is larger, with front-wheel drive it is smaller. Metsis is alone in deep snow. Sapakas hardly slides, because the engine presses on the driven wheels and there is little power to break them loose. Paasik does not slide at all under gas: 115 horsepower have four tonnes to move.
 
 ## Car by car
 
-### Punane, "The red one"
+### Siguli, "The Piglet"
 
 - **Type:** a small, square, rear-wheel drive family saloon of the seventies. The car every yard had.
 - **Whose:** yours, from the start. Always starts, except on Mondays.
@@ -177,13 +182,13 @@ How to read it: with rear-wheel drive the second number of the turn is larger, w
 - **Whose:** nobody's. Stood under hay for twenty years. Earned with one finished evening.
 - **Drives:** long, soft and unhurried. Stands high for a saloon. Slow steering, much lean, weak brakes. Slides less than the other cars of its kind, and lazily.
 - **Advice:** *Long and soft. Ask for a bend well in advance.*
-- **Sounds:** lower than Punane, and a little louder.
+- **Sounds:** lower than Siguli, and a little louder.
 
 ### Sapakas, "The hunchback"
 
 - **Type:** a tiny car with an air-cooled engine behind the rear axle.
 - **Whose:** the pastor's. Earned by the lift to the pub.
-- **Drives:** the lightest and shortest, with quick steering. Weight on the driven wheels gives it a good start and keeps it out of trouble in snow better than any other car with two driven wheels. The heavy tail (`swing`) makes it slow to start turning for so small a car. Gas alone does not swing it round. The handbrake does, and braking in a fast bend lets the tail step out more than in any other car.
+- **Drives:** the lightest and shortest, with quick steering. Weight on the driven wheels gives it a good start and keeps it out of trouble in snow better than any other saloon with two driven wheels. The heavy tail (`swing`) makes it slow to start turning for so small a car. Gas alone does not swing it round. The handbrake does, and braking in a fast bend lets the tail step out more than in any other car.
 - **Advice:** *The engine is in the back: good grip, but a heavy tail.*
 - **Sounds:** high and bright, with a small horn.
 
@@ -191,7 +196,7 @@ How to read it: with rear-wheel drive the second number of the turn is larger, w
 
 - **Type:** a long-bonnet, short-tail coupé from Japan, early seventies.
 - **Whose:** Arvo's, from his youth. Earned with the bus.
-- **Drives:** strong, light and low, with the same tyres at both ends, so the rear lets go first and fast. Quick steering, stiff springs, hardly any lean. The wheels spin so much at the start that Punane is quicker to 36 km/h. After that it flies. Worst in deep snow.
+- **Drives:** strong, light and low, with the same tyres at both ends, so the rear lets go first and fast. Quick steering, stiff springs, hardly any lean. The wheels spin so much at the start that Siguli is quicker to 36 km/h. After that it flies. Worst in deep snow.
 - **Advice:** *Plenty of power, little weight at the back. Ask the throttle, do not order it.*
 - **Sounds:** bright and loud.
 
@@ -199,15 +204,15 @@ How to read it: with rear-wheel drive the second number of the turn is larger, w
 
 - **Type:** a slippery hatchback of the eighties with a double wing.
 - **Whose:** Urmo's, from his days in the city. Earned at the card table.
-- **Drives:** nearly as strong as Taatsun, but grown up. The long wheelbase and the best rear tyres let the tail come round later and more calmly than in Punane or Taatsun, but with enough gas it comes. The quickest of the rear-wheel drive cars, with good brakes.
+- **Drives:** nearly as strong as Taatsun, but grown up. The long wheelbase and the best rear tyres let the tail come round later and more calmly than in Siguli or Taatsun, but with enough gas it comes. The quickest of the rear-wheel drive cars, with good brakes.
 - **Advice:** *A long wheelbase: it keeps straight even when the driver does not.*
-- **Sounds:** close to Punane, only calmer.
+- **Sounds:** close to Siguli, only calmer.
 
 ### Simmanibuss, "The dance band van"
 
 - **Type:** a round-nosed van of the seventies, with front-wheel drive in this village.
 - **Whose:** the village band's. Earned with the choir.
-- **Drives:** the heaviest and the tallest. Slowest to start and slowest to stop, dives when it brakes and leans like a ship. Gas lifts weight off the wheels that pull, and pushes it straight on. Plan ahead.
+- **Drives:** the heaviest and the tallest after the bus. Slow to start and slow to stop, dives when it brakes and leans like a ship. Gas lifts weight off the wheels that pull, and pushes it straight on. Plan ahead.
 - **Advice:** *Front-wheel drive and a double bass: slow to get going, slower to stop.*
 - **Sounds:** low, with a horn of three notes.
 
@@ -215,7 +220,7 @@ How to read it: with rear-wheel drive the second number of the turn is larger, w
 
 - **Type:** a short, tall, square off-roader of the late seventies.
 - **Whose:** the forest ranger's. Earned with the moose.
-- **Drives:** goes through deep snow more than twice as fast as any other. It stands 24 cm above the road, on the largest wheels in the village. Tall and short, so it lurches: it leans, dives, and tucks its nose in when you brake into a bend. Spins fastest on the ice. Stops no better than the rest, which is the lesson of it.
+- **Drives:** goes through deep snow more than twice as fast as any other. It stands 24 cm above the road, on larger wheels than any other but the bus. Tall and short, so it lurches: it leans, dives, and tucks its nose in when you brake into a bend. Spins fastest on the ice. Stops no better than the rest, which is the lesson of it.
 - **Advice:** *Four-wheel drive: it goes through drifts. Braking is still up to you.*
 - **Sounds:** rough and loud.
 
@@ -227,15 +232,25 @@ How to read it: with rear-wheel drive the second number of the turn is larger, w
 - **Advice:** *Front-wheel drive: gas pushes the nose wide. Ease off in the bend, and it turns.*
 - **Sounds:** the lowest and quietest. It has nothing to prove. What it says is in `js/kartTalk.js`.
 
+### Paasik, "Old Limestone"
+
+- **Type:** a small county bus of the seventies with a front engine, rounded corners, skylights along the roof and one folding door. Seven metres long.
+- **Whose:** Arvo's. Earned with the spare key, by waiting for him at the bus stop.
+- **Drives:** four tonnes on a long wheelbase. Pulls away like anything else, and is out of breath at 40 km/h. Slow steering, wide bends, a long way to stop. It sways, but the tail stays where it is. The camera stands farther back and higher, because there is more to see past.
+- **Advice:** *A bus does not brake. A bus makes plans to stop.*
+- **Sounds:** the lowest and loudest, with a horn of two notes.
+- **Aboard:** Arvo on the first bench with a remark now and then (`js/borrowedBus.js`), and Heino asleep behind him. His own bus stays away meanwhile, because it is this one. At the bus stop the door opens. Singers, the pastor and Santa get a bench each.
+- **How it is made:** `js/busShape.js` is the body, `js/busCoach.js` everything on and in it, `js/busSkin.js` the paint and the lettering. `js/busModel.js` puts the same metal on Arvo's bus.
+
 ## Adding or tuning a car
 
 Follow [QUALITY.md](QUALITY.md). For a car it means:
 
-1. **Study the real type first.** Find its weight, weight distribution, wheelbase, driven axle, power, torque, tyre size, ground clearance and height, and read what owners and testers of the time said about driving it. Look at photographs from the front, side, rear and three-quarters. All cars are drawn on axles 2.29 m apart, so a very short or very long car needs work on the model first. For the sound, listen to one. Numbers and facts may be used; pictures, badges and texts stay out.
+1. **Study the real type first.** Find its weight, weight distribution, wheelbase, driven axle, power, torque, tyre size, ground clearance and height, and read what owners and testers of the time said about driving it. Look at photographs from the front, side, rear and three-quarters. Ordinary cars are drawn on axles 2.29 m apart. Anything much shorter or longer needs its own `Stance` and its own `coachwork`, as Paasik has. What a car does not say itself comes from `ORDINARY` in `js/cars.js`. For the sound, listen to one. Numbers and facts may be used; pictures, badges and texts stay out.
 2. **Say its character in one sentence** before you choose figures. If an existing car already fits the sentence, choose another type.
 3. **Fill in the figures** from the real ones (`dynamics` stays on one line, because the check `docs` reads it), then exaggerate a little: the difference has to be felt on snow at 40 km/h.
-4. **Measure:** `npm test car-dynamics handling garage garage-drive`. The first one has rules about what each driven axle does. Sapakas is the only exception by name; if a new car breaks a rule for a good physical reason, change the rule and say why. Compare the `measured` lines with the table above and with what the real car is known for.
-5. **Drive it by hand,** straight after Punane: a start, a bend with and without gas, a stop, the handbrake, a drift, deep snow and the lake. On a keyboard and in a phone's shape.
+4. **Measure:** `npm test car-dynamics handling garage garage-drive`. The first one has rules about what each driven axle does. Sapakas and Paasik are the exceptions by name; if a new car breaks a rule for a good physical reason, change the rule and say why. Compare the `measured` lines with the table above and with what the real car is known for.
+5. **Drive it by hand,** straight after Siguli: a start, a bend with and without gas, a stop, the handbrake, a drift, deep snow and the lake. On a keyboard and in a phone's shape.
 6. **Look at it** from all sides, by night and in the garage, beside your photographs. Snow, lamps, plate, passengers and things on the roof belong to it too.
 7. **Write its name, clue, description and advice** in both languages, and give it a `voice`.
-8. **Update** this document, [VILLAGE.md](VILLAGE.md), [ACCOMPLISHMENTS.md](ACCOMPLISHMENTS.md), [DESIGN.md](DESIGN.md), the modules in [ARCHITECTURE.md](ARCHITECTURE.md), and the number of cars wherever it is counted: `grep -rniE "eight cars|Cars \(8\)|=== 8" docs tests --include='*.md' --include='*.mjs' --exclude-dir=node_modules`. A new deed goes into `tests/scenarios/garage.mjs`.
+8. **Update** this document, [VILLAGE.md](VILLAGE.md), [ACCOMPLISHMENTS.md](ACCOMPLISHMENTS.md), [DESIGN.md](DESIGN.md), the modules in [ARCHITECTURE.md](ARCHITECTURE.md), and the number of cars wherever it is counted: `grep -rniE "nine cars|Cars \(9\)|=== 9" docs tests --include='*.md' --include='*.mjs' --exclude-dir=node_modules`. A new deed goes into `tests/scenarios/garage.mjs`.
