@@ -289,8 +289,7 @@ const CARD_PLAYS = {
     else hand.pass();
   } },
   'must notsu': { place: 1, plays({ hand }) {
-    if (!hand.offered.cards.length) return;
-    hand.pick(0);
+    if (hand.offered.cards.length) hand.pick(0);
     hand.answer(0);
   } },
   'usun ei usu': { place: 2, plays({ rules, hand }) {
