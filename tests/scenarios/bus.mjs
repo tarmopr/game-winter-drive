@@ -5,6 +5,8 @@ export default async (page, shot) => {
   await page.evaluate(async () => {
     const a = harmakyla;
     a.wildlife.wait = 1e9;
+    a.nightSky.shootStar(1e9);
+    a.nightSky.lightsIn = 1e9;
     document.querySelector('#title').style.display = 'none';
     a.bus.memory = { isRunning: false, isKnown: false, asked: 0, told: [], hasStopped: false, wasOnTime: false, hasGreeted: false };
     a.bus.reset();

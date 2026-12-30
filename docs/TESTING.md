@@ -58,6 +58,8 @@ export default async (page, shoot) => {
 | `look(x, y, z, tx, ty, tz)` | Puts the camera somewhere, looking at a point |
 | `harmakyla` | The running game |
 
+Falling stars, northern lights and animals come at random and may talk over the line you are waiting for. Switch them off in a scenario that reads what somebody says: `harmakyla.nightSky.shootStar(1e9)`, `harmakyla.nightSky.lightsIn = 1e9`, `harmakyla.wildlife.wait = 1e9`.
+
 Look at whatever you changed the way a player sees it, not only from close by. Try it on Low and in a phone's shape as well.
 
 ## Play it by hand
