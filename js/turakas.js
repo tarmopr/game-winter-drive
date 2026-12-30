@@ -1,25 +1,17 @@
-export const SUITS = ['ärtu', 'ruutu', 'risti', 'pada'];
-export const RANKS = [6, 7, 8, 9, 10, 11, 12, 13, 14];
+import { CARDS, shuffled } from './deck.js';
+
 const HAND = 6;
 const ATTACKS_AT_MOST = 6;
 const HOLDS_BACK_FROM = 12;
 const PACK_IS_LARGE = 8;
 const TOO_DEAR = 11;
 
-const shuffled = (cards, random) => {
-  for (let i = cards.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    [cards[i], cards[j]] = [cards[j], cards[i]];
-  }
-  return cards;
-};
-
 // The card game Turakas, known elsewhere as Durak: no winners, only one who is left holding cards.
 // Players sit clockwise. `next` says who is to do what; `play` and `pass` answer it and return what happened.
 export class Turakas {
   constructor({ players = 4, random = Math.random } = {}) {
     this.random = random;
-    this.pack = shuffled(SUITS.flatMap((_, suit) => RANKS.map((rank) => ({ suit, rank }))), random);
+    this.pack = shuffled(CARDS, random);
     this.hands = Array.from({ length: players }, () => this.pack.splice(0, HAND));
     this.trumpCard = this.pack[0];
     this.trump = this.trumpCard.suit;
@@ -147,7 +139,6 @@ export class Turakas {
       this.isOver = true;
       this.loser = left[0] ?? null;
       this.next = null;
-      this.tell({ what: 'over', player: this.loser });
       return;
     }
     this.beginBout(isTaking || !this.isIn(defender) ? this.after(defender) : defender);

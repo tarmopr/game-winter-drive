@@ -105,6 +105,40 @@ function frontOf(shape, x, y) {
   return z;
 }
 
+const SOOT = [0.0045, 0.0050, 0.0062];
+
+const smudge = (p, x, y, reach) => step01(1, 0.25, Math.hypot((p.x - x) / reach, (p.y - y) / (reach * 0.62)));
+const alongLip = (p, line, thick, half) => {
+  const u = Math.abs(p.x) / half;
+  return step01(1.15, 0.55, Math.abs(p.y - line(u)) / (thick * Math.sqrt(Math.max(0.02, 1 - u ** 3)))) * step01(1.05, 0.85, u);
+};
+
+// Where a sooty thumb has been, from 0 to 1 at each point of a face.
+const SOOT_MARKS = {
+  moustache: (p) => Math.max(alongLip(p, (u) => -0.0340 - 0.0070 * Math.sin(Math.PI * Math.min(1, u * 1.15)) + 0.014 * step01(0.62, 1, u), 0.0082, 0.043), 0.65 * smudge(p, 0.046, -0.012, 0.012)),
+  ownMoustache: (p) => Math.max(alongLip(p, (u) => -0.0385 - 0.0085 * u, 0.0120, 0.042), 0.6 * smudge(p, -0.050, -0.022, 0.013)),
+  nose: (p) => Math.max(step01(0.0290, 0.0150, Math.hypot(p.x * 0.9, p.y - NOSE_TIP, (p.z - 0.100) * 0.8)), 0.75 * smudge(p, 0.028, -0.0175, 0.022)),
+};
+
+// Rubs soot into the colours of a face, and gives back what washes it off.
+export function blacken({ attributes: { position, color } }, mark) {
+  const clean = color.array.slice();
+  const p = v3(0, 0, 0);
+  for (let i = 0; i < position.count; i++) {
+    p.fromBufferAttribute(position, i);
+    if (p.z < 0.02) continue;
+    const rubbed = SOOT_MARKS[mark](p);
+    if (!rubbed) continue;
+    const covered = 0.975 * step01(0.12, 0.62, rubbed + 0.34 * (bristles(p, 240) - 0.5));
+    color.setXYZ(i, ...mix3([color.getX(i), color.getY(i), color.getZ(i)], SOOT, covered));
+  }
+  color.needsUpdate = true;
+  return () => {
+    color.array.set(clean);
+    color.needsUpdate = true;
+  };
+}
+
 // A face to be looked at from across a table. The coarser faces in occupants.js do for the road.
 export function portrait(figure, { skin, hair, cut = 'cropped', whiskers = 'none', whiskerColor = hair, iris = [0.10, 0.16, 0.20], lips = [0.40, 0.125, 0.105], blush = 0.25, brow = hair, browWeight = 1, browLift = 0, browCalm = 0, smile = 1, ...build }) {
   const face = skull(build);

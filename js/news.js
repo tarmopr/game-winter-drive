@@ -35,6 +35,8 @@ const DEEDS = {
   urmo: ['Kirikukõrtsis küsiti parooli. Parool oli „tere“.', 'The Church Pub asked for a password. The password was ‘hello’.'],
   beer: ['Kõrtsis tõsteti klaas. Koer jäi kaineks.', 'A glass was raised at the pub. The dog stayed sober.'],
   turakas: ['Kõrtsis mängiti turakat. Võitjat ei olnud, nagu ikka.', 'Turakas was played at the pub. As always, there was no winner.'],
+  'must notsu': ['Kõrtsis oli tahma rohkem kui ahjus. Süüdi on üks siga.', 'There was more soot in the pub than in its stove. A pig is to blame.'],
+  'usun ei usu': ['Kõrtsis räägiti terve õhtu tõtt. Uskugu, kes tahab.', 'Nothing but the truth was told at the pub all evening. Believe it or not.'],
   'sauna bench': ['Rannasaunas istuti laval. Räägiti tõtt ja natuke juurde.', 'People sat on the bench in the beach sauna. They told the truth, and a little more.'],
   'sauna hens': ['Rannasaunas olla laval istunud kolm kana. Kõik eitavad, ühel on suled suus.', 'Three hens are said to have sat on the bench of the beach sauna. Everybody denies it, one of them with feathers in the mouth.'],
   'last on the bench': ['Rannasaunas peeti kõige kauem vastu autoga. Soomlane läks enne.', 'Whoever came by car lasted longest in the beach sauna. The Finn left first.'],

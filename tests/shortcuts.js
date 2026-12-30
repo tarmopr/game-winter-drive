@@ -281,21 +281,42 @@ async function spinPastor() {
   await until(() => Math.hypot(car.vx, car.vz) < 0.3, { input: { ...HANDS_OFF, handbrake: true } });
 }
 
-async function playTurakas() {
+// Which game it is on the list at the table, and what a villager would do in your place.
+const CARD_PLAYS = {
+  turakas: { place: 0, plays({ rules, hand }) {
+    const card = rules.advise();
+    if (card) hand.pick(hand.cards.indexOf(card));
+    else hand.pass();
+  } },
+  'must notsu': { place: 1, plays({ hand }) {
+    if (!hand.offered.cards.length) return;
+    hand.pick(0);
+    hand.answer(0);
+  } },
+  'usun ei usu': { place: 2, plays({ rules, hand }) {
+    const move = rules.advise({ doubts: 0.2, lies: 0.2 });
+    if (!move) {
+      hand.pass();
+      return;
+    }
+    for (const card of move.cards) hand.pick(hand.cards.indexOf(card));
+    hand.answer(0);
+  } },
+};
+
+async function playCards(id) {
   const { pub } = stories;
+  const { place, plays } = CARD_PLAYS[id];
   await goInto(pub);
   await answer(2);
-  if (!pub.memory.games) await answer(0);
+  await answer(place);
+  if (!pub.memory.known.includes(id)) await answer(0);
   await until(() => pub.cards.isOn || choice.isOpen);
   if (choice.isOpen) await answer(0);
   await until(() => pub.cards.isOn);
   const { cards } = pub;
   while (cards.isOn) {
-    if (cards.hand.asked) {
-      const card = cards.rules.advise();
-      if (card) cards.hand.play(cards.hand.cards.indexOf(card));
-      else cards.hand.pass();
-    }
+    if (cards.hand.asked) plays(cards);
     pass(0.1);
     await breathe();
   }
@@ -479,7 +500,9 @@ const PLAYS = {
   urmo: () => goInto(stories.pub),
   beer: async () => { village.purse.earn(120, ''); await goInto(stories.pub); await answer(1); drinkFromMenu('Pilku'); },
   'koera karv': async () => { stories.pub.keepInMind({ age: 'grown', tasted: DRINKS.map(({ id }) => id) }); village.purse.earn(30, ''); await goInto(stories.pub); await answer(1); drinkFromMenu('Koera karv'); },
-  turakas: playTurakas,
+  turakas: () => playCards('turakas'),
+  'must notsu': () => playCards('must notsu'),
+  'usun ei usu': () => playCards('usun ei usu'),
   'sauna bench': () => goInto(stories.saunaVisit),
   'sauna hens': async () => { village.purse.addTankard('pilku'); await goInto(stories.saunaVisit); await pickFrom('Kapp ringi!'); if (stories.saunaVisit.memory.spells) await answer(1); },
   'last on the bench': async () => { await goInto(stories.saunaVisit); await throwWaterUntil(() => isFound('last on the bench')); },

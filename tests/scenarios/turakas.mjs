@@ -5,8 +5,7 @@ export default async (page) => {
   await page.evaluate(() => {
     const a = harmakyla;
     for (const k of ['pub', 'purse']) localStorage.removeItem('harmakyla-' + k);
-    Object.assign(a.stories.pub.memory, { isOpen: true, visits: 2, told: 0, debt: 0, age: 'young' });
-    delete a.stories.pub.memory.games;
+    Object.assign(a.stories.pub.memory, { isOpen: true, visits: 2, told: 0, debt: 0, age: 'young', known: [] });
     a.purse.kohukesed = 0;
     globalThis.P = a.stories.pub;
     globalThis.until = (f, most = 60) => {
@@ -25,7 +24,9 @@ export default async (page) => {
     await page.evaluate(() => {
       until(() => harmakyla.choice.isOpen, 30);
       harmakyla.choice.pick(2);
-      return until(() => harmakyla.choice.isOpen, 20) && harmakyla.choice.answers.length === 3;
+      const games = harmakyla.choice.answers.length;
+      harmakyla.choice.pick(0);
+      return games === 4 && harmakyla.choice.answers.length === 3;
     }),
   );
   // The taught game is dealt the same way every time, with a card in it that does not fit. The fourteen after it are not.
@@ -86,7 +87,7 @@ export default async (page) => {
       document.querySelector('#cards-leave').click();
       const off = !g.isOn && !document.body.classList.contains('at-cards');
       until(() => harmakyla.choice.isOpen, 20);
-      return off && harmakyla.choice.answers.length === 4 && !P.memory.games;
+      return off && harmakyla.choice.answers.length === 4 && !P.memory.known.length;
     }),
   );
   const res = await page.evaluate(() => {
@@ -94,7 +95,7 @@ export default async (page) => {
     const a = harmakyla;
     const out = { games: 0, you: 0, draw: 0, other: 0, bad: [], secs: [] };
     a.choice.pick(2);
-    until(() => a.choice.isOpen, 20);
+    a.choice.pick(0);
     a.choice.pick(0);
     for (let n = 0; n < 14; n++) {
       const g = P.cards;
@@ -108,9 +109,9 @@ export default async (page) => {
             real = g.rules.hands[0].length;
           if (shown !== real) out.bad.push('hand ' + shown + '/' + real);
           if (g.bout.length !== g.rules.table.length) out.bad.push('bout');
-          const all = g.everyCard;
+          const all = [...g.rules.pack, ...g.hands.flat(), ...g.bout.flatMap(({ attack, cover }) => (cover ? [attack, cover] : [attack])), ...g.beaten];
           if (new Set(all).size !== 36) out.bad.push('cards ' + new Set(all).size);
-          c ? g.hand.play(g.hand.cards.indexOf(c)) : g.hand.pass();
+          c ? g.hand.pick(g.hand.cards.indexOf(c)) : g.hand.pass();
         }
         adv(0.1);
         t += 0.1;
@@ -144,9 +145,9 @@ export default async (page) => {
     'back to the bar',
     await page.evaluate(() => {
       const a = harmakyla;
-      a.choice.pick(1);
+      a.choice.pick(2);
       adv(1);
-      return a.choice.answers.length === 4 && P.memory.games === 14;
+      return a.choice.answers.length === 4 && P.memory.known.join() === 'turakas';
     }),
   );
   await page.evaluate(() => {

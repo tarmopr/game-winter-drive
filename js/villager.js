@@ -208,6 +208,7 @@ export class Villager {
     const face = looks ? portrait(new Figure(), looks) : beard ? beardedFace(new Figure(), SKIN, beard) : shavenFace(new Figure(), SKIN, hair);
     if (isLongBearded) longBeard(face, beard);
     this.head = this.joint(this.body, looks ? BARE_HEAD_AT : HEAD_AT, HATS[hat](face, { hat: hatColor, hatBand, hair, scarf }));
+    [this.face] = this.head.children;
     if (looks) {
       this.expression = new Expression(this.head, material, looks);
       this.head.scale.setScalar(LARGER_HEAD);

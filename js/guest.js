@@ -21,6 +21,7 @@ export class Guest {
     this.resting = AT_EASE.arms;
     this.holding = null;
     this.watching = null;
+    this.gaze = null;
     this.busy = null;
     this.clock = Math.random() * 20;
   }
@@ -35,6 +36,15 @@ export class Guest {
 
   do(task) {
     this.busy = task;
+  }
+
+  *afterwards(first, next) {
+    if (first) yield* first;
+    yield* next;
+  }
+
+  doNext(task) {
+    this.do(this.afterwards(this.busy, task));
   }
 
   put(index, goal) {

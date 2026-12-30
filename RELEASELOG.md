@@ -2,6 +2,13 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.35.0 (2026-12-30)
+
+- **Two more games at the card table.** *Must notsu*, the Black Pig: eighteen pairs, one pig, and a card from your neighbour's hand. Touch it and look at them before you take it.
+- **Whoever is left with the pig gets soot under the nose,** for the rest of the evening. Your own moustache lasts until Muri sees it.
+- ***Usun, ei usu*, I believe it, I do not:** cards go down on their faces, and you say what they are. Or what they are not. The villagers lie badly, each in their own way.
+- **Kalju asks what to play,** and all three games can be taught, played for fun or for a stake, and swapped without getting up.
+
 ## 1.34.0 (2026-12-30)
 
 - **The pub has a menu:** nineteen drinks on slate, from grandmother's kvass over pilsner, home beer, porter and mead to a barley wine for three. Each has its picture, its own mat, its own glass and a word of warning.

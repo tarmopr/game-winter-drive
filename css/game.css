@@ -469,30 +469,53 @@ body:not(.finished) #again, body:not(.inside) #wipers { display: none; }
 .new-car #garage-door { position: relative; }
 .new-car #garage-door::after { content: ""; position: absolute; top: -3px; right: -3px; width: 11px; height: 11px; border-radius: 50%; background: var(--lamp); }
 
-#cards { --card: 78px; --side: 118px; position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); display: grid; grid-template: "say say say" auto "trump hand tools" auto / var(--side) minmax(0, 1fr) var(--side); align-items: end; gap: 4px 14px; width: min(980px, calc(100% - 28px - env(safe-area-inset-left) - env(safe-area-inset-right))); transform: translate(-50%, 40px); opacity: 0; visibility: hidden; transition: opacity .3s, transform .3s, visibility .3s; }
+#cards { --card: 78px; --ready: -12px; --raised: -28px; --row-step: .8; --side: 118px; position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); display: grid; --most-rows: 3; grid-template: "say say say" auto "answers answers answers" auto ". offer ." auto "chip hand tools" auto / var(--side) minmax(0, 1fr) var(--side); align-items: end; gap: 4px 14px; width: min(980px, calc(100% - 28px - env(safe-area-inset-left) - env(safe-area-inset-right))); transform: translate(-50%, 40px); opacity: 0; visibility: hidden; transition: opacity .3s, transform .3s, visibility .3s; }
+#cards:not(.on) { pointer-events: none; }
 #cards.on { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
-#cards-say { grid-area: say; justify-self: center; display: grid; min-height: 47px; margin: 0; padding: 0 12px; text-align: center; text-wrap: balance; text-shadow: 0 1px 3px rgb(20 10 4 / .95), 0 1px 16px rgb(20 10 4 / .95); }
+#cards-say { grid-area: say; justify-self: center; display: grid; min-height: 47px; margin: 0; padding: 4px 18px 2px; border-radius: 11px; background: rgb(20 10 4 / .68); text-align: center; text-wrap: balance; }
+#cards-say:has(b:empty) { visibility: hidden; }
 #cards-et { font-size: 19px; line-height: 1.25; }
 #cards-en { color: #ecdcc0; font-size: 15px; line-height: 1.3; }
-#cards-hand { grid-area: hand; position: relative; height: calc(var(--card) * 1.4545 + 16px); }
-#cards-hand.two-rows { height: calc(var(--card) * 2.25 + 16px); }
-#cards-hand button { position: absolute; left: var(--x); bottom: calc(var(--row) * var(--card) * .8); width: var(--card); padding: 0; border-radius: 6%; background: none; box-shadow: 0 2px 9px rgb(20 10 4 / .55); transition: left .25s, bottom .25s, transform .16s, filter .16s; }
-#cards-hand canvas { display: block; width: 100%; height: auto; border-radius: 6px; }
-#cards-hand .trump::after { content: ""; position: absolute; left: 22%; right: 22%; bottom: 3px; height: 3px; border-radius: 2px; background: #d9a02c; }
-#cards-hand button:disabled { cursor: default; }
+#cards-answers { grid-area: answers; display: none; flex-wrap: wrap; justify-content: center; justify-self: center; align-items: center; gap: 8px; min-height: 50px; margin-bottom: 4px; }
+#cards-answers.on { display: flex; }
+#cards-answers p { margin: 0; padding: 6px 14px 4px; border-radius: 9px; background: var(--plate); font-size: 15px; line-height: 1.3; text-align: center; }
+#cards-answers button { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 5px 18px 4px; border-radius: 9px; background: var(--plate); box-shadow: inset 0 0 0 1.5px var(--lamp); text-align: center; }
+#cards-answers span { display: grid; }
+#cards kbd { color: var(--lamp); font: inherit; font-size: 16px; font-weight: 700; }
+#cards-answers button:hover { background: rgb(8 17 30 / .95); }
+#cards-answers b { font-size: 16px; line-height: 1.2; }
+#cards-answers small { color: var(--lamp); font-size: 13px; line-height: 1.2; }
+:is(#cards-hand, #cards-offer) { --rows: 1; position: relative; height: calc(var(--card) * (1.4545 + (var(--rows) - 1) * var(--row-step)) + 16px); }
+#cards-hand { grid-area: hand; }
+#cards-offer { display: none; grid-area: offer; perspective: 900px; }
+#cards.drawing #cards-offer { display: block; }
+#cards.drawing #cards-hand { height: calc(var(--card) * .62); overflow: hidden; }
+#cards.drawing #cards-hand button { bottom: auto; top: 0; transform: none; }
+:is(#cards-hand, #cards-offer) button { position: absolute; left: var(--x); bottom: calc(var(--row) * var(--card) * var(--row-step)); width: var(--card); padding: 0; border-radius: 6%; background: none; box-shadow: 0 2px 9px rgb(20 10 4 / .55); transition: left .25s, bottom .25s, transform .16s, filter .16s; }
+:is(#cards-hand, #cards-offer) canvas { display: block; width: 100%; height: auto; border-radius: 6px; }
+#cards-hand .special::after { content: ""; position: absolute; left: 22%; right: 22%; bottom: 3px; height: 3px; border-radius: 2px; background: #d9a02c; }
+:is(#cards-hand, #cards-offer) button:disabled { cursor: default; }
 #cards-hand .dull { filter: brightness(.5); }
-#cards-hand button:enabled { transform: translateY(-12px); }
-#cards-hand :is(button:enabled:hover, .chosen) { transform: translateY(-20px); }
-#cards-hand .chosen { outline: 3px solid var(--lamp); }
-#cards-trump { grid-area: trump; display: grid; justify-items: center; justify-self: end; padding: 9px 12px 5px; border-radius: 9px; background: #f7f1e1; color: #4a3a26; box-shadow: 0 2px 9px rgb(20 10 4 / .55); }
-#cards-trump canvas { width: 34px; height: 34px; }
-#cards-trump b { font-size: 13px; line-height: 1.4; }
+:is(#cards-hand, #cards-offer) button:enabled { transform: translateY(var(--ready)); }
+:is(#cards-hand, #cards-offer) :is(button:enabled:hover, .chosen) { transform: translateY(-20px); }
+:is(#cards-hand, #cards-offer) .chosen { outline: 3px solid var(--lamp); }
+#cards-hand button.raised { transform: translateY(var(--raised)); box-shadow: 0 0 0 2px var(--lamp), 0 6px 14px rgb(20 10 4 / .6); }
+#cards-offer .taken { transform: translateY(-24px) rotateY(180deg); transform-style: preserve-3d; outline: none; transition: transform .45s; }
+#cards-offer .taken canvas { backface-visibility: hidden; }
+#cards-offer .taken canvas + canvas { position: absolute; inset: 0; transform: rotateY(180deg); }
+#cards-chip { grid-area: chip; display: grid; visibility: hidden; justify-items: center; justify-self: end; padding: 9px 12px 5px; border-radius: 9px; background: #f7f1e1; color: #4a3a26; box-shadow: 0 2px 9px rgb(20 10 4 / .55); }
+#cards-chip.on { visibility: visible; }
+#cards-chip canvas { width: 34px; height: 34px; }
+#cards-chip span { display: grid; text-align: center; }
+#cards-chip b { font-size: 13px; line-height: 1.3; }
+#cards-chip small { font-size: 12px; line-height: 1.2; }
 #cards-tools { grid-area: tools; display: grid; grid-template-columns: repeat(2, 46px); justify-content: start; gap: 8px; }
 #cards-tools button { min-height: 46px; padding: 0; border-radius: 9px; background: var(--plate); box-shadow: inset 0 0 0 1px var(--plate-edge); }
 #cards-tools button:hover { background: rgb(8 17 30 / .95); }
 #cards-tools .icon { display: block; margin: auto; }
 #cards-pass { display: grid; grid-column: 1 / -1; place-content: center; visibility: hidden; }
 #cards-pass.on { visibility: visible; }
+#cards-pass kbd { position: absolute; margin: 2px 0 0 8px; font-size: 13px; }
 #cards-pass b { font-size: 16px; line-height: 1.2; }
 #cards-pass small { color: var(--lamp); font-size: 13px; line-height: 1.2; }
 #cards-cheers { order: 2; visibility: hidden; }
@@ -541,6 +564,7 @@ h2 { margin: 0 0 10px; font-size: 32px; line-height: 1.1; }
 
 #touch { display: none; }
 @media (pointer: coarse) {
+  #cards kbd { display: none; }
   #touch { position: absolute; inset: auto 0 0; display: flex; justify-content: space-between; padding-bottom: max(22px, env(safe-area-inset-bottom)); pointer-events: none; }
   #touch > div { --phone-edge: max(env(safe-area-inset-left), env(safe-area-inset-right)); }
   #touch > .pedals { margin-inline-end: max(var(--thumb-reach), var(--phone-edge) + 10px); }
@@ -606,9 +630,10 @@ h2 { margin: 0 0 10px; font-size: 32px; line-height: 1.1; }
   #tipsy { top: 280px; padding-block: 4px 3px; }
   .tipsy #say { top: 336px; }
   :is(#deed, #choice) { bottom: calc(var(--pad) + 110px); }
-  #cards { --card: 64px; grid-template: "say say" auto "hand hand" auto "trump tools" auto / auto minmax(0, 1fr); gap: 8px 10px; }
-  #cards-trump { grid-template-columns: auto auto; align-items: center; gap: 7px; min-height: 46px; padding: 4px 12px 2px 9px; }
-  #cards-trump canvas { width: 26px; height: 26px; }
+  #cards { --card: 64px; grid-template: "say say" auto "answers answers" auto "offer offer" auto "hand hand" auto "chip tools" auto / auto minmax(0, 1fr); gap: 8px 10px; }
+  #cards-chip { grid-template-columns: auto auto; align-items: center; gap: 7px; min-height: 46px; padding: 4px 12px 2px 9px; }
+  #cards-chip canvas { width: 26px; height: 26px; }
+  #cards-answers p small { display: block; }
   #cards-tools { grid-template-columns: minmax(0, 1fr) 46px 46px; justify-content: stretch; }
   #cards-pass { grid-column: 1; }
   #cards-cheers { order: 0; }
@@ -639,7 +664,9 @@ h2 { margin: 0 0 10px; font-size: 32px; line-height: 1.1; }
   #cards-say { min-height: 38px; }
   #cards-et { font-size: 16px; line-height: 1.2; }
   #cards-en { font-size: 13px; line-height: 1.2; }
-  #cards-hand.two-rows { height: calc(var(--card) * 2 + 16px); }
+  #cards { --most-rows: 2; --row-step: .55; --ready: -5px; --raised: -17px; }
+  #cards-answers { min-height: 40px; }
+  #cards-answers button { min-height: 40px; padding: 3px 14px 2px; }
   h1 { font-size: 46px; }
   #title { width: min(720px, 100%); padding-bottom: max(26px, env(safe-area-inset-bottom)); }
   #title .actions button { min-height: 46px; padding-inline: 20px; font-size: 17px; }

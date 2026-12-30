@@ -6,12 +6,13 @@ What the owner has asked for, cut into releases, and how far each one is. The ru
 
 ## Now
 
-### The pub: the card table
+### The trunk and the purse
 
-Stage two. All three games end the same way: one is left over.
+The trunk is where bought and given things go, so it comes together with ways to spend and to give.
 
-- [ ] **10** Pub: add the card game "Must notsu". Decided: the family of Must Peeter, one black pig without a partner, draw from your neighbour. In Rõuge the loser gets a moustache drawn with coal, and so it is here.
-- [ ] **11** Pub: suggest a third card game popular in Estonia and add it. Be creative. Suggested: "Usun, ei usu", cards face down and a claim to believe or not. The villagers are bad at lying, each in their own way.
+- [ ] **15** Car trunk: open and close it, with smaller items in it, such as the beer from the pub. Either in 3D, or as a page in the game's style with pictures of what is in the trunk, like the album. Say so if it is not a good idea.
+- [ ] **5** Money: after several evenings you have more money than you can use (34.06 € now). Add options to spend it.
+- [ ] **4** Kohuke: if you have many, there is nothing to do with them (I already gave mine to the bus driver). Add options to give a kohuke to somebody or do something with it, like giving it to the rabbit or somebody else, or just something funny or interesting.
 
 Steps: [ ] references and causes [ ] rough version [ ] look and improve [ ] frames, keyboard, phone [ ] critic and second pass [ ] documents and checks [ ] released
 
@@ -31,14 +32,6 @@ Where it stands: what is finished, what is in the working tree but not committed
 ## Next
 
 In this order. The first one is the next release.
-
-### The trunk and the purse
-
-The trunk is where bought and given things go, so it comes together with ways to spend and to give.
-
-- [ ] **15** Car trunk: open and close it, with smaller items in it, such as the beer from the pub. Either in 3D, or as a page in the game's style with pictures of what is in the trunk, like the album. Say so if it is not a good idea.
-- [ ] **5** Money: after several evenings you have more money than you can use (34.06 € now). Add options to spend it.
-- [ ] **4** Kohuke: if you have many, there is nothing to do with them (I already gave mine to the bus driver). Add options to give a kohuke to somebody or do something with it, like giving it to the rabbit or somebody else, or just something funny or interesting.
 
 ### The tractor
 
@@ -105,6 +98,11 @@ Suggested by an agent or left over from earlier work. **Not to be built before t
 ## Done
 
 Newest first, each with its version. Items keep their numbers.
+
+### The pub: the card table: 1.35.0 (2026-12-30)
+
+- [x] **10** Pub: add the card game "Must notsu". Decided: the family of Must Peeter, one black pig without a partner, draw from your neighbour. In Rõuge the loser gets a moustache drawn with coal, and so it is here.
+- [x] **11** Pub: suggest a third card game popular in Estonia and add it. Be creative. Suggested: "Usun, ei usu", cards face down and a claim to believe or not. The villagers are bad at lying, each in their own way.
 
 ### The pub: the drinks: 1.34.0 (2026-12-30)
 

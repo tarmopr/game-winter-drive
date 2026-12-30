@@ -58,6 +58,8 @@ export const CHECKS = [
   { name: 'deeds', about: 'One friendly thing to do with Enter or the button, without the horn', ...scenario('deeds', SMALL), expects: /DEED ok/, times: 8 },
   { name: 'pub-door', about: 'The invitation at the pub, the pastor at the door, and benches', ...scenario('pub-door', SMALL), expects: /DOOR ok/, times: 6 },
   { name: 'turakas', about: 'A game of Turakas from the first card to the last', ...scenario('turakas', SMALL), expects: /CARD ok/, times: 10 },
+  { name: 'must-notsu', about: 'The Black Pig: touching, taking, pushing a card up, soot, and eight games to the end', ...scenario('must-notsu', SMALL), expects: /PIG ok/, times: 12 },
+  { name: 'usun-ei-usu', about: 'I Believe It, I Do Not: claims, fibs, doubts, and eight games to the end', ...scenario('usun-ei-usu', SMALL), expects: /BLUFF ok/, times: 15 },
   { name: 'tipsy', about: 'The view after a beer, its countdown, its end, and what the strength does to it', ...scenario('tipsy', { size: '1280 720' }), expects: /TIPSY ok/, times: 5 },
   { name: 'sauna-visit', about: 'Firewood for Kaja, the bench, the steam and the snow', ...scenario('sauna-visit', SMALL), expects: /SAUNA ok/, times: 17 },
   { name: 'sauna-hens', about: 'A tankard to go, and who is still a person afterwards', ...scenario('sauna-hens', SMALL), expects: /HENS ok/, times: 10 },

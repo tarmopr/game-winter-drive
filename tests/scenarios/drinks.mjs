@@ -9,7 +9,7 @@ export default async (page, shot) => {
     globalThis.D = await import('/js/drinks.js');
     globalThis.VESSELS = (await import('/js/vessels.js')).VESSELS;
     globalThis.P = a.stories.pub;
-    Object.assign(P.memory, { isOpen: true, visits: 3, told: 0, debt: 0, games: 1, age: 'grown', hadFreeBeer: true, tasted: [] });
+    Object.assign(P.memory, { isOpen: true, visits: 3, told: 0, debt: 0, age: 'grown', hadFreeBeer: true, tasted: [] });
     a.purse.cents = 1000;
     const { x, z } = P.house.gate;
     a.physics.placeAt(x, z, 0);

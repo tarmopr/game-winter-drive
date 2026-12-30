@@ -1,4 +1,5 @@
-import { RANKS, SUITS } from './turakas.js';
+import { RANKS, SUITS } from './deck.js';
+import { letterOf } from './cardNames.js';
 
 export const CARD = { width: 176, height: 256, columns: 10, rows: 4 };
 const BACK = 9;
@@ -13,9 +14,6 @@ const LOOKS = [
   { ink: BLACK, cloth: '#2f6a4a', pale: '#b7d0b2' },
   { ink: BLACK, cloth: '#23508e', pale: '#b3c7de' },
 ];
-
-export const LETTERS = { 11: 'S', 12: 'E', 13: 'K', 14: 'Ä' };
-export const letterOf = (rank) => LETTERS[rank] ?? String(rank);
 
 // Each suit fills a square from -1 to 1.
 const OUTLINES = [
@@ -66,6 +64,14 @@ export function drawSuit(c, suit, x, y, size, ink = LOOKS[suit].ink) {
   c.fillStyle = ink;
   c.fill();
   c.restore();
+}
+
+export function drawRank(c, rank, size) {
+  c.fillStyle = BLACK;
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.font = `800 ${size * 0.92}px ${FONT}`;
+  c.fillText(letterOf(rank), size / 2, size * 0.56, size);
 }
 
 function shape(c, fill, draw) {
@@ -258,6 +264,66 @@ function face(c, suit, rank) {
   c.restore();
 }
 
+// Muddy, pleased with itself, and without a partner.
+function blackPig(c) {
+  const { width, height } = CARD;
+  paper(c, PAPER);
+  c.save();
+  c.translate(width / 2, height / 2);
+  shape(c, '#e3a13c', () => c.roundRect(-74, -112, 148, 224, 12));
+  c.save();
+  c.beginPath();
+  c.roundRect(-74, -112, 148, 224, 12);
+  c.clip();
+  oval(c, '#f3cf7d', 0, -30, 62, 62);
+  oval(c, '#5a3a22', 0, 112, 104, 34);
+  c.translate(0, 8);
+  c.scale(1.18, 1.18);
+  const [hide, light, dark] = ['#25222a', '#3d3843', '#121015'];
+  oval(c, hide, 0, 62, 50, 40);
+  for (const s of [-1, 1]) {
+    shape(c, dark, () => {
+      c.moveTo(s * 14, -36);
+      c.quadraticCurveTo(s * 22, -70, s * 48, -60);
+      c.quadraticCurveTo(s * 50, -30, s * 34, -12);
+    });
+    shape(c, '#8f5a66', () => {
+      c.moveTo(s * 24, -34);
+      c.quadraticCurveTo(s * 28, -54, s * 42, -52);
+      c.quadraticCurveTo(s * 43, -34, s * 33, -20);
+    });
+  }
+  oval(c, hide, 0, 0, 43, 41);
+  for (const s of [-1, 1]) oval(c, light, s * 25, 13, 13, 11);
+  eyes(c, -10, 16, 4.8);
+  c.strokeStyle = dark;
+  c.lineWidth = 3;
+  c.lineCap = 'round';
+  c.beginPath();
+  for (const s of [-1, 1]) {
+    c.moveTo(s * 9, -20);
+    c.lineTo(s * 23, -23);
+  }
+  c.moveTo(-17, 28);
+  c.quadraticCurveTo(0, 41, 17, 28);
+  c.stroke();
+  oval(c, '#b8707d', 0, 13, 19, 14);
+  oval(c, '#cf8b95', -1, 10, 15, 8);
+  for (const s of [-1, 1]) oval(c, '#4a2029', s * 7, 13, 3.4, 5.2);
+  for (const [x, y, r] of [[-30, -20, 4], [30, 34, 5], [-20, 46, 6], [34, -2, 3]]) oval(c, '#5a3a22', x, y, r, r * 0.8);
+  c.restore();
+  c.fillStyle = '#25222a';
+  c.textAlign = 'center';
+  c.font = `800 25px ${FONT}`;
+  for (const turn of [0, Math.PI]) {
+    c.save();
+    c.rotate(turn);
+    c.fillText('NOTSU', 0, -88);
+    c.restore();
+  }
+  c.restore();
+}
+
 function back(c) {
   const { width, height } = CARD;
   paper(c, PAPER);
@@ -274,7 +340,7 @@ function back(c) {
   });
 }
 
-// The whole deck on one sheet: a row for each suit, with the back and the colour of the edge in the last column.
+// The whole deck on one sheet: a row for each suit, with the back, the colour of the edge and the pig in the last column.
 export function drawDeck() {
   const { width, height, columns, rows } = CARD;
   const sheet = Object.assign(document.createElement('canvas'), { width: width * columns, height: height * rows });
@@ -290,10 +356,11 @@ export function drawDeck() {
   };
   SUITS.forEach((_, suit) => RANKS.forEach((rank, column) => at(column, suit, () => face(c, suit, rank))));
   at(BACK, 0, () => back(c));
-  for (let row = 1; row < rows; row++) at(BACK, row, () => paper(c, '#d9ceb4'));
+  at(BACK, 1, () => paper(c, '#d9ceb4'));
+  at(BACK, 2, () => blackPig(c));
   return sheet;
 }
 
-export const cellOf = ({ suit, rank }) => [rank - RANKS[0], suit];
+export const cellOf = ({ suit, rank }) => (suit === null ? [BACK, 2] : [rank - RANKS[0], suit]);
 export const BACK_CELL = [BACK, 0];
 export const EDGE_CELL = [BACK, 1];

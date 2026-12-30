@@ -3,6 +3,7 @@ import { Company } from './company.js';
 import { DrinkGlass, BeerMat } from './beer.js';
 import { isStrong } from './drinks.js';
 import { PUB_PEOPLE } from './pubPeople.js';
+import { blacken } from './portraits.js';
 
 const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const HOME = { x: 0.95, z: -2.50 };
@@ -13,6 +14,8 @@ const BEHIND_TAP = 0.45;
 const SIPS_EVERY = [9, 24];
 const FILLS_IN = 2.7;
 const SPOUT = 0.205;
+// A beard hides a moustache, so its owner gets the nose done.
+const SOOT_GOES = { kalju: 'ownMoustache', leida: 'moustache', pastor: 'nose' };
 const USUAL = { urmo: 'kvass', pastor: 'kvass', kalju: 'vaikus', leida: 'morss', uno: 'udu' };
 
 const CROSSED = [{ forward: 0.50, out: 0.17, bend: 1.62, inward: 1.32 }, { forward: 0.60, out: 0.15, bend: 1.80, inward: 1.38 }];
@@ -26,6 +29,7 @@ export class PubCompany extends Company {
     super(room, PUB_PEOPLE);
     Object.assign(this, { tap, barTop, sound: room.village.sound });
     this.glasses = {};
+    this.soot = new Map();
     this.yours = null;
     this.yourTask = null;
     this.yourPlace = v3(0, 0, 0);
@@ -64,6 +68,18 @@ export class PubCompany extends Company {
     uno.pose = { sit: 1, lean: 0.06 };
     uno.resting = IN_LAP;
     this.glasses.uno = this.place(USUAL.uno, glassAt, 0.4);
+  }
+
+  // Whoever was left with the Black Pig looks like it for the rest of the evening.
+  blacken(id) {
+    if (this.soot.has(id)) return;
+    const { face } = this.guests[id].person;
+    this.soot.set(id, blacken(face.geometry, SOOT_GOES[id]));
+  }
+
+  washFaces() {
+    for (const wash of this.soot.values()) wash();
+    this.soot.clear();
   }
 
   // Whoever is out driving is not sitting here.

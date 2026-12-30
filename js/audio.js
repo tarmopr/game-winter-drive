@@ -521,6 +521,11 @@ export class SoundScape {
     }
   }
 
+  // Three notes with the lips closed.
+  hum(pitch) {
+    this.voice([[0, pitch, 0.5], [0.08, pitch, 1], [0.34, pitch, 0.8], [0.42, pitch * 1.26, 1], [0.74, pitch * 1.26, 0.8], [0.82, pitch * 1.12, 1], [1.45, pitch * 1.12, 0.0001]], { type: 'triangle', filter: ['lowpass', 620, 0.7], gain: 0.2, vibrato: 5 });
+  }
+
   // Speech from a computer that was built in 1983: every syllable just as long and just as calm.
   synthVoice(syllables, pitch) {
     for (let i = 0; i < syllables; i++) {

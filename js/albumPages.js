@@ -102,6 +102,8 @@ export const PAGES = [
     beer: ['Terviseks!', 'Cheers!'],
     'koera karv': ['Leti alt', 'From under the bar'],
     turakas: { caption: ['Turaka partii', 'A game of Turakas'], outline: CARDS },
+    'must notsu': { caption: ['Must notsu', 'The Black Pig'], outline: CARDS },
+    'usun ei usu': { caption: ['Usun, ei usu', 'I believe it, I do not'], outline: CARDS },
     'sauna bench': { caption: ['Tere lavale!', 'Welcome to the bench'], outline: STEAM },
     'sauna hens': { caption: ['Kolm kana laval', 'Three hens on the bench'], outline: STEAM },
     'last on the bench': { caption: ['Viimane laval', 'Last one on the bench'], outline: STEAM },

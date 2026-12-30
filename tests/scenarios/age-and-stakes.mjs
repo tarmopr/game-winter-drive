@@ -9,7 +9,7 @@ export default async (page, shot) => {
     const { QUESTIONS } = await import('/js/ageCheck.js');
     globalThis.P = a.stories.pub;
     for (const k of ['pub', 'purse']) localStorage.removeItem('harmakyla-' + k);
-    Object.assign(P.memory, { isOpen: true, visits: 0, told: 0, debt: 0, games: 1, age: undefined, hadFreeBeer: false });
+    Object.assign(P.memory, { isOpen: true, visits: 0, told: 0, debt: 0, known: ['turakas'], age: undefined, hadFreeBeer: false });
     a.purse.cents = 100;
     const { x, z } = P.house.gate;
     a.physics.placeAt(x, z, 0);
@@ -47,20 +47,20 @@ export default async (page, shot) => {
   await shot('young');
   say('kvass clinks as well', await page.evaluate(() => { document.querySelector('#drinks section button').click(); asked(); return harmakyla.surprises.found.has('beer') && P.drunk === 0; }));
   say('kvass to go', await page.evaluate(() => { pick('drink'); pick('menu'); document.querySelector('#drinks-tankard').click(); document.querySelector('#drinks section button').click(); asked(); return harmakyla.purse.tankard === 'kvass' && harmakyla.purse.cents === 40; }));
-  say('no stakes for the young', await page.evaluate(() => { harmakyla.purse.cents = 500; pick('card table'); return P.cards.isOn && !harmakyla.choice.isOpen; }));
+  say('no stakes for the young', await page.evaluate(() => { harmakyla.purse.cents = 500; pick('card table'); pick('the fool'); return P.cards.isOn && !harmakyla.choice.isOpen; }));
   await page.evaluate(() => { P.leaveCards(); asked(); });
   say('two right answers prove it', await page.evaluate(() => { pick('drink'); pick('grown-up'); answerQuestion(true); answerQuestion(true); asked(); return P.memory.age === 'grown' && JSON.parse(localStorage.getItem('harmakyla-pub')).age === 'grown'; }));
   say('grown-ups get the whole menu', await page.evaluate(() => { pick('drink'); const names = listed(); document.querySelector('#close-drinks').click(); return names.length === 19 && names[0] === 'The Glance' && asked(); }));
-  say('grown-ups choose a stake', await page.evaluate(() => { pick('card table'); return offered().join('|') === 'Just for fun|For 0.10 €|For 0.50 €'; }));
+  say('grown-ups choose a stake', await page.evaluate(() => { pick('card table'); pick('the fool'); return offered().join('|') === 'Just for fun|For 0.10 €|For 0.50 €'; }));
   await page.evaluate(() => harmakyla.render());
   await shot('stakes');
   say('the turakas pays the others', await page.evaluate(() => {
     pick('0.50');
     until(() => P.cards.isOn);
     P.cards.stop();
-    P.afterCards({ isYou: true, isDraw: false });
+    P.afterCards('turakas', { isYou: true, isDraw: false });
     const lost = harmakyla.purse.cents;
-    P.afterCards({ isYou: false, isDraw: false, loser: 'kalju' });
+    P.afterCards('turakas', { isYou: false, isDraw: false, loser: 'kalju' });
     return lost === 350 && harmakyla.purse.cents === 400;
   }));
   say('whoever leaves the table pays as well', await page.evaluate(() => {
@@ -70,6 +70,7 @@ export default async (page, shot) => {
     pick('0.10');
     until(() => P.cards.isOn);
     const before = harmakyla.purse.cents;
+    P.leaveCards();
     P.leaveCards();
     return before - harmakyla.purse.cents === 30;
   }));

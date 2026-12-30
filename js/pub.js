@@ -3,8 +3,11 @@ import { PubRoom } from './pubRoom.js';
 import { Venue } from './venue.js';
 import { DRINKS, SECRET_DRINK, isForYoung, isStrong } from './drinks.js';
 import { TALES, ASIDES, WELCOMES, BAR_LINES, TOAST } from './pubTales.js';
-import { CardGame } from './cardGame.js';
-import { CARD_LINES, REMARKS } from './cardTalk.js';
+import { CardHand } from './cardHand.js';
+import { TurakasGame } from './turakasGame.js';
+import { PigGame } from './pigGame.js';
+import { BluffGame } from './bluffGame.js';
+import { CARD_LINES, GAMES } from './cardTalk.js';
 import { AGE_ANSWERS, AGE_LINES, securityQuestions } from './ageCheck.js';
 
 const LOOKS_AROUND = 2.2;
@@ -17,6 +20,8 @@ const STRONG_FROM = 7;
 const WEAK_BELOW = 3;
 const SIP = 0.24;
 const ASIDE_EVERY = 2;
+const PLAYED_BY = { turakas: TurakasGame, 'must notsu': PigGame, 'usun ei usu': BluffGame };
+const LICKED_CLEAN = ['Muri vaatas su vuntse. Siis lakkus Muri need ära.', 'Muri looked at your moustache. Then Muri licked it off.'];
 const VIEW_OF = { urmo: 'bar', uno: 'corner', kalju: 'guests', leida: 'guests', pastor: 'guests' };
 
 const LOCKED = ['Kõrtsi uks on lukus. Õpetajata ei alustata, ja tema ootab kiriku juures küüti.', 'The pub is locked. Nobody starts without the pastor, and he is by the church, waiting for a lift.'];
@@ -29,13 +34,15 @@ const inEuros = (cents) => (cents / 100).toFixed(2);
 // The Church Pub: who may come in, and what happens at the bar.
 export class Pub extends Venue {
   constructor(village) {
-    super(village, { house: pub, entrance: pub.doorstep, name: NAME, storedAs: 'pub', memory: { isOpen: false, visits: 0, told: 0, debt: 0, tasted: [] }, atDoor: AT_DOOR, viewOf: VIEW_OF });
+    super(village, { house: pub, entrance: pub.doorstep, name: NAME, storedAs: 'pub', memory: { isOpen: false, visits: 0, told: 0, debt: 0, tasted: [], known: [] }, atDoor: AT_DOOR, viewOf: VIEW_OF });
+    if (this.memory.games && !this.memory.known.length) this.memory.known = ['turakas'];
     this.reset();
   }
 
   reset() {
     super.reset();
     this.drunk = 0;
+    this.isSooty = false;
   }
 
   save() {
@@ -44,6 +51,13 @@ export class Pub extends Venue {
 
   restore({ drunk = 0 }) {
     this.drunk = drunk;
+  }
+
+  update(dt) {
+    super.update(dt);
+    if (!this.isSooty || this.game.isTalking || this.choice.isOpen) return;
+    this.isSooty = false;
+    this.game.say(...LICKED_CLEAN, 6);
   }
 
   standsAtDoor() {
@@ -62,7 +76,10 @@ export class Pub extends Venue {
   arrive(room) {
     this.company = room.company;
     this.company.setAbsent('pastor', false);
-    this.cards ??= new CardGame({ village: this.village, company: room.company, cardTable: room.cardTable, talk: this.talk }, { onEnd: (result) => this.afterCards(result), onLeave: () => this.leaveCards() });
+    this.company.washFaces();
+    this.table = room.cardTable;
+    this.games ??= this.layOutGames();
+    this.cards = this.games.turakas;
     this.isTreated = false;
     this.village.stories.pastor.isInside();
     const isFirst = this.memory.visits === 0;
@@ -72,6 +89,16 @@ export class Pub extends Venue {
     const welcome = isFirst ? WELCOMES.first : this.village.stories.santa.isAtPub ? WELCOMES.afterSanta : [WELCOMES.again[(this.memory.visits - 1) % WELCOMES.again.length]];
     this.after(LOOKS_AROUND, () => this.tell(welcome.map((says) => ({ by: 'urmo', says })), () => (this.memory.age ? this.atBar() : this.askAge())));
     this.sound.creak();
+  }
+
+  layOutGames() {
+    const { village, company, table, talk } = this;
+    const seats = { village, company, table, hand: new CardHand(table.sheet), talk };
+    return Object.fromEntries(Object.entries(PLAYED_BY).map(([id, Game]) => [id, new Game(seats, {
+      remarks: GAMES[id].remarks,
+      onEnd: (result) => this.afterCards(id, result),
+      onLeave: () => this.leaveCards(),
+    })]));
   }
 
   leave() {
@@ -269,16 +296,30 @@ export class Pub extends Venue {
   }
 
   joinCards() {
-    if (this.memory.games) {
+    this.village.indoors.lookAt('table');
+    this.chooseGame(CARD_LINES.invitation, () => this.atBar());
+  }
+
+  chooseGame(says, notNow) {
+    this.pose('kalju', says, [
+      ...Object.entries(GAMES).map(([id, { name }]) => ({ text: name, does: () => this.sitDownTo(id, notNow) })),
+      { text: ['Teine kord', 'Some other time'], does: notNow },
+    ]);
+  }
+
+  // Whoever has not played it before is asked, and can be taught.
+  sitDownTo(id, notNow) {
+    const { asks, teach } = GAMES[id];
+    this.cards = this.games[id];
+    if (this.memory.known.includes(id)) {
       this.startCards();
       return;
     }
-    this.village.indoors.lookAt('table');
-    this.tell([{ by: 'kalju', says: CARD_LINES.invitation }], () => this.ask([
+    this.pose('kalju', asks, [
       { text: ['Oskan küll', 'I know the game'], does: () => this.startCards() },
-      { text: ['Õpetage mind', 'Teach me'], does: () => this.tell(CARD_LINES.teach, () => this.startCards()) },
-      { text: ['Teine kord', 'Some other time'], does: () => this.atBar() },
-    ]));
+      { text: ['Õpetage mind', 'Teach me'], does: () => this.tell(teach, () => this.startCards()) },
+      { text: ['Teine kord', 'Some other time'], does: notNow },
+    ]);
   }
 
   // Only grown-ups play for money, and only for what they have on them.
@@ -300,7 +341,7 @@ export class Pub extends Venue {
     this.tell([CARD_LINES.collection], () => this.cards.start());
   }
 
-  // The turakas pays each of the others.
+  // Whoever is left over pays each of the others.
   settleStake({ isYou, isDraw }) {
     if (!this.stake || isDraw) return;
     if (isYou) this.purse.pay(this.stake * OTHERS_AT_TABLE);
@@ -308,24 +349,37 @@ export class Pub extends Venue {
   }
 
   leaveCards() {
+    if (!this.cards.isOn) return;
     this.cards.stop();
     this.company.backToBar();
     this.settleStake({ isYou: true });
     this.tell([this.stake ? CARD_LINES.walksOut : CARD_LINES.leaving], () => this.atBar());
   }
 
-  afterCards(result) {
+  afterCards(id, result) {
     const { isYou, isDraw, loser } = result;
+    const { loses, youLose } = GAMES[id];
     this.settleStake(result);
-    this.keepInMind({ games: (this.memory.games ?? 0) + 1 });
-    this.surprises.found.add('turakas');
-    const playAgain = () => this.ask([
+    this.keepInMind({ known: [...new Set([...this.memory.known, id])] });
+    this.surprises.found.add(id);
+    if (id === 'must notsu') this.smearSoot(result);
+    const playAgain = () => this.askForMore();
+    if (isDraw) this.tell([CARD_LINES.draw], playAgain);
+    else if (!isYou) this.tell([{ by: loser, says: loses[loser] }, ...this.treat()], playAgain);
+    else this.tell(youLose, () => (id === 'turakas' ? this.tellTale(playAgain) : playAgain()));
+  }
+
+  smearSoot({ isYou, loser }) {
+    if (isYou) this.isSooty = true;
+    else this.company.blacken(loser);
+  }
+
+  askForMore() {
+    this.ask([
       { text: ['Üks veel', 'One more game'], does: () => this.startCards() },
+      { text: ['Teine mäng', 'Another game'], does: () => this.chooseGame(CARD_LINES.another, () => this.backToBar()) },
       { text: ['Tagasi leti äärde', 'Back to the bar'], does: () => this.backToBar() },
     ]);
-    if (isYou) this.tell(CARD_LINES.youLose, () => this.tellTale(playAgain));
-    else if (isDraw) this.tell([CARD_LINES.draw], playAgain);
-    else this.tell([{ by: loser, says: REMARKS.loses[loser] }, ...this.treat()], playAgain);
   }
 
   // Whoever loses first pays for a kohuke, once an evening.
@@ -347,5 +401,6 @@ export class Pub extends Venue {
   updateIndoors(dt) {
     super.updateIndoors();
     this.cards.update(dt);
+    this.table.update(dt);
   }
 }

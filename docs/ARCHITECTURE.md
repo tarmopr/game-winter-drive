@@ -103,7 +103,7 @@ Two base classes save work:
 | Bus | `busStop`, `busRide`, `bus` (Arvo's rounds), `busModel` (his bus), `busShape`, `busSkin`, `busCoach` (the metal, shared with Paasik), `busPeople`, `borrowedBus` (who rides along when you drive it), `lostBus`, `snowdrift` |
 | Rooms | `venue`, `indoors`, `interior` |
 | Pub | `pastor`, `pub`, `ageCheck`, `pubDoor`, `pubRoom`, `pubCompany`, `pubPeople`, `pubTales`, `drinks` (what there is, and how strong), `drinksMenu`, `drinkPictures`, `beerMats`, `vessels` (the shapes, shared by the pictures and the glasses), `beer` (the glass and the mat on the bar), `tankard`, `tipsy` |
-| Turakas | `turakas` (the rules), `cardGame`, `cardTable`, `cardHand`, `cardFaces`, `cardTalk`, `playingCards` |
+| Card table | The rules, which know nothing of the screen: `deck`, `turakas`, `blackPig`, `bluff`. The evening: `cardGame` (what all games share: dealing, waiting for you, remarks) with `turakasGame`, `pigGame` and `bluffGame`. What is seen: `cardTable` (where the cards lie), `playingCards`, `cardHand` and `cardRow` (on the screen), `cardFaces`. What is said: `cardTalk`, `cardNames`, `cardTells` (what gives somebody away). A new game is its rules, a subclass of `CardGame` and an entry in `GAMES` and `PLAYED_BY` |
 | Sauna bench | `saunaVisit`, `saunaRoom`, `saunaCompany`, `saunaPeople`, `saunaTalk`, `saunaHens`, `steam`, `whisk` |
 | Sound | `audio` (everything synthesised), `band`, `tunes`, `stations`, `radio`, `stereo`, `cassettes` |
 | Collecting | `album`, `albumPages`, `todo`, `todoPages`, `slip`, `photo`, `prints` |

@@ -33,6 +33,8 @@ export class Company {
 
   watchedBy(guest) {
     const { speaker } = this;
+    const { gaze } = guest;
+    if (gaze) return () => gaze;
     if (speaker === guest) return () => this.you;
     if (speaker) return () => this.headOf(speaker);
     const idly = this.idlyWatches(guest);

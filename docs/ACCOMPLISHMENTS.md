@@ -38,7 +38,7 @@ To play one by hand on the live site, use the **How** column and these from the 
 
 A **sample** is a point along a road, roughly one per metre: `(await import('./js/layout.js')).roads[0].samples[762]` gives its `x` and `z`. Road 0 is the main road, road 1 the lane in the west.
 
-## Muri's album (102)
+## Muri's album (104)
 
 A picture is taken when something turns up for the first time. The album outlives the round.
 
@@ -132,7 +132,7 @@ Each place has a sign and a bench.
 | `errands` | Neli kummalist asja<br>Four odd things | Take the soup, the hen, the ladder and the parcel to the right doors in one round. A neighbour hands one over about 5 s after a delivery. Not on the evenings of the sauna guests and the choir. |
 | `weather report` | Ilm on lõppenud<br>The weather has ended | Tune the radio (T) to Raadio Härmaküla and listen to the weather to the end. |
 
-### Pub and sauna (Kõrts ja saun, 8)
+### Pub and sauna (Kõrts ja saun, 10)
 
 | Find | In the album | How |
 | --- | --- | --- |
@@ -140,7 +140,9 @@ Each place has a sign and a bench.
 | `urmo` | Urmo leti taga<br>Urmo behind the bar | Take the pastor to the pub and go in. After that the pub is open for good. |
 | `beer` | Terviseks!<br>Cheers! | Order a drink at the bar. On the first visit Urmo asks whether you are eighteen, and whoever says yes gets two questions that only somebody who pays bills can answer. Grown-ups choose from nineteen drinks, everybody else from the three without alcohol, and any of them counts. The first glass is free, then they cost from 0.40 € (kvass) to 2.60 €. Muri drives home for six seconds for each per cent, so 25 s after a Pilku and over a minute after the strongest. Urmo stops pouring at 14 per cent an evening, all glasses together. The answer is remembered; the young can try again at the bar. |
 | `koera karv` | Leti alt<br>From under the bar | Taste everything on the menu, over as many visits as it takes; the menu remembers what was tasted. Then one more drink stands at the end of it: Muri's own, 0.30 €. The young get it after their three. |
-| `turakas` | Turaka partii<br>A game of Turakas | Play one game at the card table to the end. Losing counts. Grown-ups with enough in the purse may play for 0.10 € or 0.50 €: the turakas pays each of the other three, and so does whoever leaves in the middle. |
+| `turakas` | Turaka partii<br>A game of Turakas | Play one game at the card table to the end. Losing counts. Grown-ups with enough in the purse may play for 0.10 € or 0.50 €: whoever is left over pays each of the other three, and so does whoever leaves in the middle. The same goes for the two games below. |
+| `must notsu` | Must notsu<br>The Black Pig | Play one game of it to the end; losing counts. Pairs go down, and you take a card from your neighbour by its back. Touch it first: the owner's face says something, more often when it is the pig (Leida hums, the pastor studies the ceiling, Kalju never tells). Before Kalju takes one of yours you can push a card up: the first time he waits, later about five seconds; he seldom falls for it, the pastor nearly always. Whoever is left with the pig wears soot for the evening. You wear yours until Muri licks it off outside. |
+| `usun ei usu` | Usun, ei usu<br>I believe it, I do not | Play one game of it to the end; losing counts. Lay one to four cards on their faces and say what they are, or doubt what Leida has just said. Liars give themselves away about two times out of three, and the honest one time out of seven. When somebody runs out of cards, whoever holds the most is left over; a tie is a draw. |
 | `sauna bench` | Tere lavale!<br>Welcome to the bench | Kaja asks for firewood at the sauna door. Take it from the stack at the cow barn (`kuur`), or deliver the firewood here on the firewood evening. A fence you drove through also counts. Then go in. |
 | `sauna hens` | Kolm kana laval<br>Three hens on the bench | Buy a drink to take along at the pub (**Kaasa** on the menu, 0.20 € more than a glass) and pass the tankard round on the bench. |
 | `last on the bench` | Viimane laval<br>Last one on the bench | Keep throwing water on the stones until everybody else has left. |
