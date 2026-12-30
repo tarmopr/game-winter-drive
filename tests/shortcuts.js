@@ -523,10 +523,14 @@ const stopInFrontOf = (find) => async () => {
 };
 
 // Beside the postman, who stops for whoever waits for him.
+// Where on his round nothing else lies about that a waiting car would pick up.
+const CLEAR_OF_TAPES = 60;
+
 async function meetPostman() {
   const { postman } = stories;
   surprises.found.delete('postman');
   for (const other of stories.traffic.neighbours) other.stayAt(other.who.home, Infinity);
+  postman.metres = CLEAR_OF_TAPES;
   const ahead = postman.spotAt(postman.metres + 14, -PASSES_WITHIN);
   park(ahead.x, ahead.z, { x: ahead.x + Math.sin(ahead.heading), z: ahead.z + Math.cos(ahead.heading) });
   await until(() => isFound('postman') && !postman.talk.isGoing);

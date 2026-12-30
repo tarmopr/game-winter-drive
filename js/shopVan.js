@@ -271,12 +271,11 @@ export class ShopVan extends RoadVehicle {
     if (this.clock < this.startsAt) return;
     this.keeper.root.visible = this.openness > 0.3;
     this.headlamps = damp(this.headlamps, 1, 5, dt);
-    const isBlocked = this.isAhead(this.car);
-    if (isBlocked) this.grumble();
-    const metres = this.advance(dt, isBlocked ? 0 : CRUISES);
+    if (this.isAhead(this.car)) this.grumble();
+    const metres = this.advance(dt, this.isHeldUp ? 0 : CRUISES);
     this.travelled += metres;
     const merged = smoothstep(STRAIGHT_FOR, STRAIGHT_FOR + MERGES_OVER, this.travelled);
-    this.steerTo(lerp(PARKED_OFF_CENTRE, LANE_OFF_CENTRE, merged), metres, dt);
+    this.steerTo(lerp(PARKED_OFF_CENTRE, LANE_OFF_CENTRE - this.goRoundSlowOnes(dt), merged), metres, dt);
     this.model.body.position.y = 0.006 * Math.sin(this.travelled * 2.1) * clamp(this.speed / 4, 0, 1);
     if (this.distance > LEAVES_SIGHT_AT) this.goAway();
   }

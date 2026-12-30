@@ -181,6 +181,28 @@ export default async (page, shot) => {
   });
   say('a neighbour overtakes him', passed.from < -10 && passed.seconds < 45 && passed.closest > 1.1, JSON.stringify(passed));
 
+  const bus = await page.evaluate(async () => {
+    const { alongMainRoadAt, onMainRoad } = await import('/js/traffic.js');
+    const { bus, stories: { traffic } } = harmakyla;
+    for (const neighbour of traffic.neighbours) neighbour.stayAt(neighbour.who.home, Infinity);
+    Object.assign(bus.memory, { isRunning: true, wasOnTime: true });
+    bus.reset(); P.reset();
+    P.metres = 300;
+    const along = alongMainRoadAt(P.spotAt(P.metres, 0));
+    const { x, z, tx, tz } = onMainRoad(along);
+    harmakyla.placeCar(x - tz * 25, z + tx * 25, 0);
+    bus.appear(along - bus.direction * 30);
+    adv(0.1, STOP);
+    let [closest, seconds] = [99, 0];
+    const gap = () => { const { x, z } = P.spot; return (x - bus.body.x) * Math.sin(bus.body.yaw) + (z - bus.body.z) * Math.cos(bus.body.yaw); };
+    while (gap() > -15 && seconds < 30) { adv(0.1, STOP); seconds += 0.1; if (Math.abs(gap()) < 5) closest = Math.min(closest, bus.bearingOf(P.spot).aside - bus.body.hx); }
+    adv(5, STOP);
+    const seen = { seconds: Math.round(seconds), closest, back: bus.offCentre };
+    bus.reset();
+    return seen;
+  });
+  say('the bus goes round him and back to its lane', bus.seconds < 12 && bus.closest > 0.7 && bus.back > 1, JSON.stringify(bus));
+
   const { taken } = await page.evaluate(() => ({ taken: harmakyla.stories.gifts.taker?.id }));
   say('nobody takes a present from far away', taken !== 'postman');
 };

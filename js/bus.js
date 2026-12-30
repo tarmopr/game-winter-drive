@@ -330,7 +330,6 @@ export class Bus extends RoadVehicle {
   // Waits for whoever stands in the road, and says so once.
   driveOn(dt, wanted) {
     const isBlocked = this.isAhead(this.car);
-    const isHeldUp = isBlocked || this.village.spectacle.some((other) => this.isAhead(other));
     this.blockedFor = isBlocked && this.speed < 0.5 ? this.blockedFor + dt : 0;
     if (this.blockedFor > LOSES_PATIENCE_AFTER && !this.hasGrumbled && !this.game.isTalking) {
       this.hasGrumbled = true;
@@ -338,7 +337,7 @@ export class Bus extends RoadVehicle {
       this.game.say(...BLOCKED, 5);
     }
     this.model.body.position.y = 0.010 * Math.sin(this.clock * 7) * clamp(this.speed / 5, 0.15, 1);
-    return this.advance(dt, isHeldUp ? 0 : wanted);
+    return this.advance(dt, this.isHeldUp ? 0 : wanted);
   }
 
   driving(dt) {
@@ -347,7 +346,7 @@ export class Bus extends RoadVehicle {
     const wanted = left < SLOWS_WITHIN ? clamp(left * 0.42, 0.5, CRUISES) : CRUISES;
     const metres = this.driveOn(dt, wanted);
     const pulledIn = 1 - smoothstep(...PULLS_IN_OVER, Math.min(left, since));
-    this.steerTo(lerp(LANE_OFF_CENTRE, STOP_OFF_CENTRE, pulledIn), metres, dt);
+    this.steerTo(lerp(LANE_OFF_CENTRE - this.goRoundSlowOnes(dt), STOP_OFF_CENTRE, pulledIn), metres, dt);
     if (since > SLOWS_WITHIN && left > SLOWS_WITHIN) this.hasServed = false;
     const isStoppedByWaiter = this.waitedFor > 0 && this.blockedFor > 0.6 && left < STOPS_BEHIND_WITHIN;
     if (!this.hasServed && (left < 0.4 || isStoppedByWaiter)) this.halt();

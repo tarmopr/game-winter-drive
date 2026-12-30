@@ -471,6 +471,6 @@ export class Postman {
   get spectacle() {
     if (!this.root.visible) return [];
     const { x, z } = this.spot;
-    return [{ x, z, distance: this.distance, seen: this.distance < 34, isHushed: this.talk.isGoing }];
+    return [{ x, z, distance: this.distance, seen: this.distance < 34, isHushed: this.talk.isGoing, letsPass: true }];
   }
 }
