@@ -38,7 +38,25 @@ Don't reopen these unless the owner asks:
 - Look at what you made: take a picture with `tests/look.mjs` and open it. Code that runs is not yet a thing that looks right.
 - Report honestly what was not checked. Say which parts you only reasoned about.
 - Keep reports short.
-- Add a check to `tests/checks.mjs` for new behaviour, and update the documents that describe it.
+- Add a check to `tests/checks.mjs` for new behaviour.
+
+### Keep the documents true
+
+**Every change to the game includes a look at the documents, in the same commit.** A change is not finished while a document still describes the old game. This goes for fixes and changed numbers too, not only for new things.
+
+| When you change | Check |
+| --- | --- |
+| How something is found or earned, a price, a distance, a time, a place | [docs/ACCOMPLISHMENTS.md](docs/ACCOMPLISHMENTS.md), and its play in `tests/shortcuts.js` |
+| A person, an animal, a house, a road, a car, or what happens there | [docs/VILLAGE.md](docs/VILLAGE.md) |
+| The tone, the look, the sound, a creature of folklore | [docs/DESIGN.md](docs/DESIGN.md) |
+| A module, a pattern, a way to add things, the deployment | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+| The checks or the test tools | [docs/TESTING.md](docs/TESTING.md) |
+| Controls, or anything a player is told | [README.md](README.md) |
+| A rule, a decision of the owner, a weak spot | This file |
+
+Search the documents for the old name or number: `grep -rn "<old>" docs README.md AGENTS.md`. The check `docs` only notices what is missing (finds, captions, lines of Muri's list, cars, houses, modules, links). It cannot notice a description that has become wrong, so read the rows you touched.
+
+If nothing needed changing, say so in your report.
 
 ### Code
 
@@ -61,9 +79,10 @@ The owner's standing decision: **every finished build of the game is released, w
 
 1. Raise `js/version.js`: the last number for fixes, the middle one for new things.
 2. Add `## <version> (<date>)` at the top of `RELEASELOG.md`, written for players. The deployment fails without it.
-3. Commit, then run `npm test` in `tests/` on exactly that commit. Push to `main` only when every check has passed.
-4. Watch it: `gh run watch`.
-5. Run `npm run live` in `tests/`. It must print the new version and no problems.
+3. Go through the table in [Keep the documents true](#keep-the-documents-true) and update what has changed.
+4. Commit, then run `npm test` in `tests/` on exactly that commit. Push to `main` only when every check has passed.
+5. Watch it: `gh run watch`.
+6. Run `npm run live` in `tests/`. It must print the new version and no problems.
 
 Changes to `docs/`, `tests/`, `README.md` and `AGENTS.md` are **not** releases: no new version, no line in the release log. The deployment only runs for files that belong to the game. This matters, because each deployment offers every installed game a new version.
 

@@ -88,9 +88,10 @@ Useful on the console as well:
 
 ## Before a release
 
-1. Commit, and run `npm test` on that commit. Everything has to pass.
-2. Push, and wait for the deployment.
-3. `npm run live` starts the published game, drives for six seconds and prints the version and any problem.
+1. Update the documents, as [AGENTS.md](../AGENTS.md) describes.
+2. Commit, and run `npm test` on that commit. Everything has to pass.
+3. Push, and wait for the deployment.
+4. `npm run live` starts the published game, drives for six seconds and prints the version and any problem.
 
 ## What the checks cannot tell
 
