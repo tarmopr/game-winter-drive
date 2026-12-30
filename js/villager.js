@@ -6,6 +6,9 @@ import { Figure, v3, ellipsoid, taperedCapsule, blend, mix3, step01 } from './sc
 
 const SKIN = [0.52, 0.29, 0.20];
 const GREY_HAIR = [0.40, 0.38, 0.35];
+const CORNER = { width: 0.066, top: -0.050, length: 0.112 };
+const CREASE = [0.03, 0.02, 0.03];
+const BAND_WIDTH = 0.010;
 const RUBBER = [0.020, 0.019, 0.020];
 const HIP_HEIGHT = 0.90;
 const HEAD_AT = v3(0, 0.735, 0.012);
@@ -22,7 +25,7 @@ const REACH = v3(0, 0, 0);
 
 export const AT_EASE = { sit: 0, lean: 0, nod: 0, turn: 0, tilt: 0, knees: 0, arms: [{ forward: 0.06, out: 0.10, bend: 0.22 }, { forward: 0.06, out: 0.10, bend: 0.22 }] };
 
-function coat({ cloth, trim, belly = 0, length = 0.34, isStriped = false, isFurTrimmed = false, isShaggy = false }) {
+function coat({ cloth, trim, belly = 0, length = 0.34, isStriped = false, isFurTrimmed = false, isShaggy = false, collar = null }) {
   const flat = 1.28;
   const body = blend(0.09,
     ellipsoid(0, 0.40, 0, 0.205, 0.180, 0.170),
@@ -36,8 +39,18 @@ function coat({ cloth, trim, belly = 0, length = 0.34, isStriped = false, isFurT
   const shape = (p) => Math.max(body(v3(p.x, p.y, p.z * flat)) / flat - folds(p), -length - p.y);
   const isTrim = (p) => !isFurTrimmed && (p.y < -length + 0.075 || (Math.abs(p.x) < 0.030 && p.z > 0.05 && p.y < 0.52));
   const stripes = (p) => (Math.sin(p.y * 62) > 0.55 ? trim : cloth);
-  const figure = new Figure().sculpt(v3(0, 0.12, 0), shape, (p) => (isStriped ? stripes(p) : isTrim(p) ? trim : cloth), { across: isShaggy ? 120 : 72, down: isShaggy ? 120 : 76, reach: 0.9 });
+  const figure = new Figure().sculpt(v3(0, 0.12, 0), shape, (p) => (isStriped ? stripes(p) : isTrim(p) ? trim : cloth), isShaggy ? { across: 120, down: 120, reach: 0.9 } : { across: 56, down: 60, reach: 0.9 });
+  if (collar) turnUpCollar(figure, shape, collar);
   return isFurTrimmed ? trimWithFur(figure, shape, trim, length) : figure;
+}
+
+// Whoever has no scarf keeps the wind out some other way: high at the nape, open under the chin.
+function turnUpCollar(figure, shape, colour) {
+  const belowFoot = (p) => Math.max(0, 0.565 - 0.32 * p.z - p.y);
+  const flare = (p) => 0.013 + 0.10 * Math.max(0, p.y - 0.57) - 0.9 * belowFoot(p);
+  const rim = (p) => p.y - 0.640 + 0.20 * p.z;
+  const opening = (p) => (p.z > 0 ? 0.010 + 0.55 * Math.max(0, p.y - 0.535) - Math.abs(p.x) : -1);
+  figure.sculpt(v3(0, 0.590, -0.010), (p) => Math.max(shape(p) - flare(p), rim(p), opening(p)), colour, { across: 56, down: 30, reach: 0.3 });
 }
 
 // Fur runs round the hem and up the front, and a belt holds the belly.
@@ -70,6 +83,26 @@ function trimWithFur(figure, shape, fur, length) {
   return figure.add(new THREE.TorusGeometry(0.036, 0.008, 6, 4).rotateZ(Math.PI / 4).translate(0, waist, buckle.z + 0.036), [0.70, 0.48, 0.12]);
 }
 
+const cornerWidthAt = (down) => CORNER.width * (1 - down ** 1.5) ** 0.85;
+
+function isCornerHem({ x, y }) {
+  const down = clamp((CORNER.top - y) / CORNER.length, 0, 1);
+  return down > 0.92 || Math.abs(x) > 0.9 * cornerWidthAt(down);
+}
+
+// The corner of a kerchief that hangs down the neck.
+function hangingCorner() {
+  const sheet = new THREE.PlaneGeometry(2, 1, 14, 11);
+  const { position } = sheet.attributes;
+  for (let i = 0; i < position.count; i++) {
+    const [across, down] = [position.getX(i), 0.5 - position.getY(i)];
+    const fold = 0.0035 * Math.cos(across * 6) * down;
+    position.setXYZ(i, -across * cornerWidthAt(down), CORNER.top - CORNER.length * down, -0.100 - 0.030 * down + 0.020 * across ** 2 - fold);
+  }
+  sheet.computeVertexNormals();
+  return sheet;
+}
+
 export const HATS = {
   none: (figure) => figure,
   beanie: (figure, { hat, hatBand }) => {
@@ -86,17 +119,33 @@ export const HATS = {
     const brim = (p) => Math.hypot(Math.max(0, Math.abs(p.y - 0.062) - 0.022), Math.hypot(p.x, (p.z + 0.008) * 0.87) - 0.090) - 0.015;
     figure.sculpt(v3(0, 0.062, -0.008), (p) => brim(p) - fur(p), hatBand, { across: 110, down: 32 });
     for (const s of [-1, 1]) {
-      const flap = blend(0.02, ellipsoid(s * 0.084, 0.005, -0.008, 0.020, 0.052, 0.040), ellipsoid(s * 0.082, -0.050, -0.002, 0.016, 0.028, 0.026));
-      figure.sculpt(v3(s * 0.083, -0.010, -0.006), (p) => flap(p) - fur(p), hatBand, { across: 30, down: 30 });
+      const flap = blend(0.02, ellipsoid(s * 0.083, 0.005, -0.020, 0.020, 0.052, 0.052), ellipsoid(s * 0.081, -0.048, -0.014, 0.016, 0.030, 0.036));
+      figure.sculpt(v3(s * 0.082, -0.010, -0.018), (p) => flap(p) - fur(p), hatBand, { across: 30, down: 30 });
     }
-    return figure;
+    const neckFlap = blend(0.02, ellipsoid(0, 0.020, -0.080, 0.086, 0.036, 0.033), ellipsoid(0, -0.024, -0.076, 0.080, 0.032, 0.033));
+    return figure.sculpt(v3(0, 0, -0.080), (p) => neckFlap(p) - fur(p), hatBand, { across: 40, down: 24 });
   },
-  kerchief: (figure, { hat, hair }) => {
-    const cloth = blend(0.03, ellipsoid(0, 0.012, -0.014, 0.090, 0.116, 0.108), taperedCapsule(v3(0, -0.02, -0.07), v3(0, -0.20, -0.105), 0.075, 0.020), ellipsoid(0, -0.098, 0.030, 0.052, 0.024, 0.050));
+  kerchief: (figure, { hat, hatBand, hair, scarf }) => {
+    const cloth = blend(0.035,
+      ellipsoid(0, 0.012, -0.012, 0.087, 0.106, 0.102),
+      ellipsoid(0, -0.075, -0.052, 0.070, 0.055, 0.046),
+      ellipsoid(0, -0.092, 0.018, 0.050, 0.026, 0.050),
+      ...[-1, 1].map((s) => ellipsoid(s * 0.071, -0.002, -0.012, 0.021, 0.042, 0.040)));
+    const gathersUnderChin = (p) => 0.0035 * Math.sin(Math.atan2(p.x, p.y + 0.105) * 15) * step01(0.13, 0.02, Math.hypot(p.x, p.y + 0.105)) * step01(-0.10, 0.02, p.z);
+    const fold = (p) => Math.cos(Math.atan2(p.x, -p.z - 0.05 - 0.3 * p.y) * 9 + 14 * p.y) * step01(0.10, 0.02, p.y) * step01(0.05, -0.02, p.z);
+    const creases = (p) => 0.0022 * fold(p);
     const face = ellipsoid(0, -0.022, 0.115, 0.074, 0.094, 0.112);
     const fringe = ellipsoid(0, 0.052, 0.022, 0.068, 0.034, 0.072);
     figure.sculpt(v3(0, 0.052, 0.022), (p) => fringe(p) + 0.002 * Math.sin(p.x * 420), hair, { across: 60, down: 24 });
-    return figure.sculpt(v3(0, -0.01, -0.03), (p) => Math.max(cloth(p), -face(p)), (p) => hat.map((c) => c * (0.93 + 0.07 * Math.sin(p.y * 160))), { across: 90, down: 80 });
+    const roundTheFace = (p) => Math.abs(face(p) - 0.034);
+    const roundTheCorner = (p) => (face(p) > 0.034 ? 0.75 * Math.abs(p.y + 0.050 - 0.9 * Math.abs(p.x)) : Infinity);
+    const band = (p) => step01(1.4, 0.6, Math.min(roundTheFace(p), roundTheCorner(p)) / BAND_WIDTH);
+    const printed = (p) => mix3(mix3(hat, CREASE, 0.16 * step01(-0.1, -1, fold(p))), hatBand, 0.8 * band(p));
+    figure.sculpt(v3(0, -0.01, -0.03), (p) => Math.max(cloth(p) - gathersUnderChin(p) - creases(p), -face(p)), (p) => (face(p) < 0.0075 && p.z > 0.01 ? hatBand : printed(p)), { across: 84, down: 64 });
+    if (!scarf) figure.add(hangingCorner(), (p) => (isCornerHem(p) ? hatBand : hat));
+    const knot = v3(0, -0.119, 0.056);
+    for (const s of [-1, 1]) figure.sculpt(knot.clone().add(v3(s * 0.016, -0.018, 0.006)), taperedCapsule(knot, knot.clone().add(v3(s * 0.034, -0.046, 0.014)), 0.007, 0.014), hat, { across: 10, down: 10, reach: 0.12 });
+    return figure.sculpt(knot, ellipsoid(knot.x, knot.y, knot.z, 0.017, 0.013, 0.013), hat, { across: 12, down: 8, reach: 0.08 });
   },
   santa: (figure, { hat, hatBand }) => {
     const cone = blend(0.05, taperedCapsule(v3(0, 0.045, -0.006), v3(0, 0.140, -0.030), 0.088, 0.055), taperedCapsule(v3(0, 0.140, -0.030), v3(0.045, 0.190, -0.105), 0.052, 0.030), taperedCapsule(v3(0.045, 0.190, -0.105), v3(0.105, 0.110, -0.165), 0.029, 0.017));
@@ -117,7 +166,7 @@ HATS.felt = (figure, { hat, hatBand }) => {
 };
 
 function longBeard(figure, colour) {
-  const flow = blend(0.05, ellipsoid(0, -0.085, 0.050, 0.074, 0.060, 0.050), ellipsoid(0, -0.155, 0.075, 0.078, 0.080, 0.046), taperedCapsule(v3(0, -0.17, 0.085), v3(0.012, -0.300, 0.118), 0.058, 0.014));
+  const flow = blend(0.05, ellipsoid(0, -0.085, 0.050, 0.074, 0.060, 0.050), ellipsoid(0, -0.155, 0.075, 0.082, 0.080, 0.046), taperedCapsule(v3(0, -0.17, 0.085), v3(0, -0.275, 0.112), 0.066, 0.026));
   const strands = (p) => valueNoise(p.x * 95 + 40, p.y * 22 + p.z * 40 + 40) * 0.016;
   return figure.sculpt(v3(0, -0.145, 0.072), (p) => flow(p) - strands(p), colour, { across: 64, down: 44 });
 }
@@ -131,7 +180,7 @@ function mittenOf(figure, side, colour) {
 
 function wellington() {
   const boot = blend(0.03, taperedCapsule(v3(0, -0.10, 0), v3(0, -SHIN + 0.02, 0), 0.075, 0.062), ellipsoid(0, -SHIN - 0.005, 0.060, 0.058, 0.052, 0.120));
-  return new Figure().sculpt(v3(0, -0.30, 0.012), (p) => Math.max(boot(p), -SHIN - 0.052 - p.y), RUBBER, { across: 30, down: 40, reach: 0.5 });
+  return new Figure().sculpt(v3(0, -0.30, 0.012), (p) => Math.max(boot(p), -SHIN - 0.052 - p.y), RUBBER, { across: 24, down: 28, reach: 0.5 });
 }
 
 // Fingers curl towards the front, ready to hold cards or a glass.
@@ -154,10 +203,10 @@ export class Villager {
   constructor(material, { cloth, trim = cloth, scarf = null, trousers = [0.035, 0.036, 0.042], mitten = trim, hat = 'beanie', hatColor = [0.1, 0.1, 0.1], hatBand = hatColor, beard = null, hair = GREY_HAIR, belly = 0, length, isStriped = false, isFurTrimmed = false, isShaggy = false, isLongBearded = false, isSeated = false, looks = null, wear = coat, hand = mittenOf, shin = wellington }) {
     this.material = material;
     this.root = new THREE.Group();
-    this.body = this.joint(this.root, v3(0, HIP_HEIGHT, 0), this.dress(wear({ cloth, trim, belly, length, isStriped, isFurTrimmed, isShaggy }), scarf));
+    this.body = this.joint(this.root, v3(0, HIP_HEIGHT, 0), this.dress(wear({ cloth, trim, belly, length, isStriped, isFurTrimmed, isShaggy, collar: scarf ? null : trim }), scarf));
     const face = looks ? portrait(new Figure(), looks) : beard ? beardedFace(new Figure(), SKIN, beard) : shavenFace(new Figure(), SKIN, hair);
     if (isLongBearded) longBeard(face, beard);
-    this.head = this.joint(this.body, looks ? BARE_HEAD_AT : HEAD_AT, HATS[hat](face, { hat: hatColor, hatBand, hair }));
+    this.head = this.joint(this.body, looks ? BARE_HEAD_AT : HEAD_AT, HATS[hat](face, { hat: hatColor, hatBand, hair, scarf }));
     if (looks) {
       this.expression = new Expression(this.head, material, looks);
       this.head.scale.setScalar(LARGER_HEAD);

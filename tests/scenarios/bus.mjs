@@ -45,6 +45,20 @@ export default async (page, shot) => {
   });
   say('asleep under snow', await page.evaluate(() => bus.state === 'asleep' && bus.drift.root.visible && M.person.root.visible && !bus.isOnTheRoad));
   say(
+    'the snow comes off from the top',
+    ...(await page.evaluate(() => {
+      const { drift } = bus;
+      const [{ geometry }] = drift.surfaces;
+      const highest = (left) => {
+        drift.settle(left);
+        return geometry.index.array.reduce((top, i) => Math.max(top, geometry.attributes.position.getY(i)), 0);
+      };
+      const heights = [1, 0.75, 0.5, 0.25].map(highest);
+      drift.settle(1);
+      return [heights.every((height, i) => i === 0 || height < heights[i - 1] - 0.3), heights.map((height) => height.toFixed(1)).join(' > ')];
+    })),
+  );
+  say(
     'asks when you stay',
     await page.evaluate(() => {
       atStop();

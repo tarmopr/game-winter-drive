@@ -11,3 +11,5 @@ const a=harmakyla;a.setHalted(true);await new Promise(r=>setTimeout(r,600));cons
 document.querySelector('#todo li button').click();await new Promise(r=>setTimeout(r,300));return 'hint'
 ---
 const a=harmakyla;a.setHalted(false);a.weather.settle();const L=await import('/js/layout.js');const S=L.roads[0].samples;const p=S[560],q=S[562];a.placeCar(p.x,p.z,Math.atan2(q.x-p.x,q.z-p.z));for(let i=0;i<120;i++)a.advance(1/60);a.render();return 'forest'
+---
+const a=harmakyla;a.setHalted(true);a.photo.open();await a.photo.shoot();await document.getElementById('photo-result').decode();await new Promise(r=>setTimeout(r,700));const box=id=>document.getElementById(id).getBoundingClientRect();const gap=box('photo-save').top-box('photo-result').bottom;a.photo.close();a.setHalted(false);return gap>0?'photo fits':'photo covers the buttons by '+Math.round(-gap)

@@ -99,5 +99,5 @@ Useful on the console as well:
 
 - Whether a sound is pleasant. Listen to it.
 - Whether a car is fun to drive. The checks compare its figures; [CARS.md](CARS.md) lists them. Drive it.
-- How it runs on a real iPhone or on an old phone. `webkit` uses the engine of Safari on a Mac, and the phone checks emulate the rest.
+- How it runs on a real iPhone or on an old phone. `webkit` uses the engine of Safari on a Mac, and the phone checks emulate the rest. With Xcode installed, open http://localhost:8000 in Safari in the iPhone simulator, turn it on its side and play: that has found what the checks could not, such as a photo lying under its own buttons. `xcrun simctl pbinfo booted` shows whether Copy put a picture on its clipboard.
 - Whether a joke is funny.

@@ -37,7 +37,7 @@ export const KADRID = {
   setting: ['Ja Kadri jalad on märjad. Arva ära!', 'And her feet are wet. Now guess!'],
   right: ['Õige! Olgu sul karjaõnne! Ja koeraõnne.', 'Right! Luck with your herd! And with your dog.'],
   wrong: ['Vale! Muri teadis. Karjaõnne ikkagi!', 'Wrong! Muri knew it. Luck with your herd anyway!'],
-  dress: (i) => ({ cloth: LINEN[i], trim: LINEN[(i + 1) % 3], hat: 'kerchief', hatColor: [[0.62, 0.60, 0.57], [0.52, 0.10, 0.08], [0.60, 0.58, 0.55]][i], hair: [[0.35, 0.33, 0.30], [0.30, 0.17, 0.07], [0.45, 0.30, 0.13]][i], scarf: [[0.50, 0.08, 0.07], [0.62, 0.58, 0.50]], mitten: [0.55, 0.50, 0.44], trousers: [0.30, 0.29, 0.28], belly: 0.03, length: 0.60 }),
+  dress: (i) => ({ cloth: LINEN[i], trim: LINEN[(i + 1) % 3], hat: 'kerchief', hatColor: [[0.62, 0.60, 0.57], [0.52, 0.10, 0.08], [0.60, 0.58, 0.55]][i], hatBand: [[0.50, 0.08, 0.07], [0.62, 0.58, 0.50], [0.14, 0.20, 0.36]][i], hair: [[0.35, 0.33, 0.30], [0.30, 0.17, 0.07], [0.45, 0.30, 0.13]][i], scarf: [[0.50, 0.08, 0.07], [0.62, 0.58, 0.50]], mitten: [0.55, 0.50, 0.44], trousers: [0.30, 0.29, 0.28], belly: 0.03, length: 0.60 }),
 };
 
 const shuffled = (items) => items.map((item) => ({ item, order: Math.random() })).sort((a, b) => a.order - b.order).map(({ item }) => item);

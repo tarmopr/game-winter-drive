@@ -47,7 +47,7 @@ export const CHECKS = [
   { name: 'tipsy', about: 'The view after a beer, its countdown and its end', ...scenario('tipsy', { size: '1280 720' }), expects: /TIPSY ok/, times: 4 },
   { name: 'sauna-visit', about: 'Firewood for Kaja, the bench, the steam and the snow', ...scenario('sauna-visit', SMALL), expects: /SAUNA ok/, times: 17 },
   { name: 'sauna-hens', about: 'A tankard to go, and who is still a person afterwards', ...scenario('sauna-hens', SMALL), expects: /HENS ok/, times: 10 },
-  { name: 'bus', about: 'Arvo, his bus under the snow and the line afterwards', ...scenario('bus', SMALL), expects: /BUS ok/, times: 18 },
+  { name: 'bus', about: 'Arvo, his bus under the snow and the line afterwards', ...scenario('bus', SMALL), expects: /BUS ok/, times: 19 },
   { name: 'spare-key', about: 'Waiting for the bus, its spare key, and driving it', ...scenario('spare-key', SMALL), expects: /KEY ok/, times: 10 },
   { name: 'well-and-slipper', about: 'A well with a slipper nearby gets the camera', ...scenario('well-and-slipper', SMALL), expects: /WELL ok/, times: 3 },
   { name: 'wells', about: 'The näkk in the wells', ...scenario('wells', SMALL), expects: /WELL ok/, times: 15 },
@@ -58,5 +58,5 @@ export const CHECKS = [
   { name: 'flicker', about: 'Back-to-back frames do not flicker more than they did', ...scenario('flicker'), expects: /forest mean (8\.[2-9]|9\.[0-4])|slow mean ([0-2]\.\d+|3\.[0-4])/, times: 2 },
   { name: 'accomplishments', about: 'Every accomplishment can be reached, and its shortcut works', ...scenario('shortcuts', { size: '480 270', quality: 'low' }), expects: /FIND ok/, times: 96 },
   { name: 'docs', about: 'The documents know every accomplishment, house, car and its figures, module and link', ...page('docs.mjs'), expects: /DOCS ok/, times: 7 },
-  { name: 'webkit', about: 'The game in the engine of Safari and every iPhone', ...page('webkit/check.mjs'), only: 'darwin', expects: /"err":0|driving [2-9]|390\/390|forest/, times: 4 },
+  { name: 'webkit', about: 'The game in the engine of Safari and every iPhone', ...page('webkit/check.mjs'), only: 'darwin', expects: /"err":0|driving [2-9]|390\/390|forest|photo fits/, times: 5 },
 ];

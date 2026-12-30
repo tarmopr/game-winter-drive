@@ -109,7 +109,7 @@ When you upgrade Three.js, change the version in `index.html`, `sw.js` and `test
 
 ## Known weak spots
 
-- Never tried on a real iPhone. Checked only in desktop WebKit and with an emulated iPhone.
+- Never tried on a real iPhone. Checked in Safari in Apple's iPhone simulator, in desktop WebKit and with an emulated iPhone.
 - Never measured on an old, slow phone.
 - Sounds are synthesised and were judged mostly from their code. The owner said they are good; new ones need an ear.
 - How a car feels in the hands. The checks only compare figures.

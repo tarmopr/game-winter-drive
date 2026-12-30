@@ -2,6 +2,13 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.29.1 (2026-12-30)
+
+- The people of the village have hair and ears under their hats, collars they can turn up, and kerchiefs with a printed border. They take no more work to draw than before.
+- The big snowdrift is rounder and hides more. Its tail light can be seen now. When the time comes, the snow slides off from the top down.
+- **Paasik** straightens up a little sooner after a bend.
+- On an iPhone, a photo no longer lies under its own buttons.
+
 ## 1.29.0 (2026-12-30)
 
 - The county bus is a real vehicle now: round body, folding door, lit saloon, wheels that steer, brake lights that light up. It leans in bends and dips when it brakes.

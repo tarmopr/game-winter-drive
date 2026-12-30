@@ -18,7 +18,7 @@ export const PAASIK = {
   pipe: { x: 0.70, y: 0.33 },
   seats: { driver: CAB.driver, dog: CAB.conductor, lift: 0.66, ahead: 2.40, guest: placeOnBench(BENCHES[5], 0, 1), company: COMPANY.map(([bench, seat]) => ({ at: placeOnBench(BENCHES[bench], seat, NEIGHBOUR), size: NEIGHBOUR })) },
   key: { opens: ({ album }) => album.found.has('spare key'), clue: ['Varuvõtme saab see, kes oskab bussi oodata.', 'The spare key goes to somebody who knows how to wait for a bus.'] },
-  dynamics: new Dynamics({ drive: REAR_DRIVE, mass: 4000, balance: 0.42, wheelbase: BUS_STANCE.wheelbase, height: 0.95, clearance: 0.21, wheels: { radius: 0.45, width: 0.22 }, pull: 8200, power: 51750, topSpeed: 17.5, swing: 1.25, softness: 1.15, steering: 3.4, brakes: 0.8, tyres: { front: 1.0, rear: 1.12 }, stance: BUS_STANCE }),
+  dynamics: new Dynamics({ drive: REAR_DRIVE, mass: 4000, balance: 0.42, wheelbase: BUS_STANCE.wheelbase, height: 0.95, clearance: 0.21, wheels: { radius: 0.45, width: 0.22 }, pull: 8200, power: 51750, topSpeed: 17.5, swing: 1.25, softness: 1.15, steering: 4.4, brakes: 0.8, tyres: { front: 1.0, rear: 1.12 }, stance: BUS_STANCE }),
   advice: ['Arvo: „Buss ei pidurda. Buss kavatseb peatuda.“', '“A bus does not brake. A bus makes plans to stop.”'],
   voice: { pitch: 0.6, brightness: 0.75, loudness: 1.15, horn: [233, 294] },
   about: ['Maakonnaliin 94. Seitse meetrit kannatlikkust.', 'County line 94. Seven metres of patience.'],

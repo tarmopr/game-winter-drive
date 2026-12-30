@@ -6,12 +6,12 @@ import { Figure, v3 } from './sculpt.js';
 import { clamp, damp } from './util.js';
 
 export const SINGERS = {
-  kase: { cloth: [0.17, 0.045, 0.04], trim: [0.10, 0.03, 0.03], hat: 'kerchief', hatColor: [0.58, 0.54, 0.46], scarf: [[0.50, 0.42, 0.26], [0.18, 0.08, 0.06]], pitch: 1 },
+  kase: { cloth: [0.17, 0.045, 0.04], trim: [0.10, 0.03, 0.03], hat: 'kerchief', hatColor: [0.58, 0.54, 0.46], hatBand: [0.38, 0.07, 0.06], scarf: [[0.50, 0.42, 0.26], [0.18, 0.08, 0.06]], pitch: 1 },
   tamme: { cloth: [0.05, 0.06, 0.075], trim: [0.03, 0.035, 0.045], hat: 'ushanka', hatColor: [0.07, 0.05, 0.04], hatBand: [0.16, 0.11, 0.07], beard: [0.42, 0.40, 0.37], belly: 0.07, pitch: 0.5 },
   saare: { cloth: [0.06, 0.13, 0.085], trim: [0.04, 0.09, 0.06], hat: 'beanie', hatColor: [0.50, 0.44, 0.34], hatBand: [0.30, 0.10, 0.07], scarf: [[0.42, 0.10, 0.08], [0.50, 0.46, 0.38]], pitch: 1.007 },
-  oja: { cloth: [0.30, 0.20, 0.07], trim: [0.18, 0.12, 0.05], hat: 'kerchief', hatColor: [0.44, 0.07, 0.06], pitch: 1.5 },
+  oja: { cloth: [0.30, 0.20, 0.07], trim: [0.18, 0.12, 0.05], hat: 'kerchief', hatColor: [0.44, 0.07, 0.06], hatBand: [0.55, 0.46, 0.36], pitch: 1.5 },
   korterid: { cloth: [0.13, 0.075, 0.17], trim: [0.08, 0.05, 0.11], hat: 'beanie', hatColor: [0.16, 0.24, 0.36], hatBand: [0.55, 0.52, 0.46], scarf: [[0.55, 0.52, 0.46], [0.16, 0.24, 0.36]], belly: 0.05, pitch: 0.994 },
-  pihla: { cloth: [0.10, 0.15, 0.24], trim: [0.07, 0.10, 0.16], hat: 'kerchief', hatColor: [0.52, 0.36, 0.12], scarf: [[0.12, 0.20, 0.32], [0.55, 0.50, 0.40]], pitch: 0.75 },
+  pihla: { cloth: [0.10, 0.15, 0.24], trim: [0.07, 0.10, 0.16], hat: 'kerchief', hatColor: [0.52, 0.36, 0.12], hatBand: [0.12, 0.20, 0.32], scarf: [[0.12, 0.20, 0.32], [0.55, 0.50, 0.40]], pitch: 0.75 },
   lepa: { cloth: [0.15, 0.11, 0.07], trim: [0.09, 0.065, 0.045], hat: 'ushanka', hatColor: [0.13, 0.08, 0.05], hatBand: [0.24, 0.17, 0.10], beard: [0.20, 0.12, 0.06], belly: 0.04, pitch: 0.503 },
 };
 const HANDS_IN_LAP = { forward: 0.35, out: 0.04, bend: 1.0 };

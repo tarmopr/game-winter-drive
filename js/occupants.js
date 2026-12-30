@@ -11,6 +11,7 @@ const COAT = [0.050, 0.085, 0.10];
 const TONGUE = [0.52, 0.10, 0.11];
 const EYE = [0.006, 0.005, 0.005];
 const DOG_IRIS = [0.16, 0.070, 0.022];
+const EAR_SHADE = [0.22, 0.075, 0.05];
 const EYE_GLINT = [1.6, 1.6, 1.7];
 const BLACK_FUR = [0.020, 0.017, 0.016];
 const TAN_FUR = [0.30, 0.125, 0.045];
@@ -21,15 +22,31 @@ export function shavenFace(figure, skin, hairColor) {
     ellipsoid(0, 0, -0.006, 0.073, 0.098, 0.088),
     ellipsoid(0, -0.052, 0.024, 0.052, 0.052, 0.060),
     ellipsoid(0, 0.028, 0.066, 0.046, 0.012, 0.016),
-    taperedCapsule(v3(0, 0.014, 0.080), v3(0, -0.018, 0.098), 0.008, 0.014),
-    ellipsoid(0.074, -0.004, -0.004, 0.012, 0.026, 0.017),
-    ellipsoid(-0.074, -0.004, -0.004, 0.012, 0.026, 0.017));
-  figure.sculpt(v3(0, 0, 0), face, (p) => {
-    const nape = step01(-0.02, -0.045, p.z) * step01(-0.07, -0.03, p.y);
-    return mix3(skin, hairColor, nape);
-  }, { across: 56, down: 40 });
-  for (const s of [-1, 1]) figure.sculpt(v3(s * 0.027, 0.010, 0.078), ellipsoid(s * 0.027, 0.010, 0.078, 0.0075, 0.0075, 0.006), EYE, { across: 10, down: 8 });
-  return figure;
+    taperedCapsule(v3(0, 0.014, 0.080), v3(0, -0.018, 0.098), 0.008, 0.014));
+  figure.sculpt(v3(0, 0, 0), face, skin, { across: 48, down: 34 });
+  for (const s of [-1, 1]) {
+    figure.sculpt(v3(s * 0.027, 0.010, 0.078), ellipsoid(s * 0.027, 0.010, 0.078, 0.0075, 0.0075, 0.006), EYE, { across: 10, down: 8 });
+    ear(figure, s, skin);
+  }
+  return headOfHair(figure, hairColor);
+}
+
+function ear(figure, s, skin) {
+  const shell = blend(0.008, ellipsoid(s * 0.080, 0.004, -0.010, 0.0075, 0.024, 0.0165), ellipsoid(s * 0.077, -0.020, -0.002, 0.0065, 0.011, 0.009));
+  const hollow = ellipsoid(s * 0.091, 0.004, -0.007, 0.0075, 0.0145, 0.0090);
+  const depth = (p) => step01(0, 0.004, -hollow(p) + 0.004);
+  figure.sculpt(v3(s * 0.076, 0, -0.008), (p) => Math.max(shell(p), -hollow(p)), (p) => mix3(skin, EAR_SHADE, 0.55 * depth(p)), { across: 16, down: 14, reach: 0.08 });
+}
+
+// Goes round the ears, stops above the collar and leaves the face free.
+function headOfHair(figure, colour) {
+  const locks = (p) => valueNoise(Math.atan2(p.x, -p.z) * 13 + 60, p.y * 16 + 40) * 0.006;
+  const cap = ellipsoid(0, 0.006, -0.012, 0.075, 0.098, 0.088);
+  const face = ellipsoid(0, -0.030, 0.088, 0.110, 0.092, 0.098);
+  const roundEars = (p) => Math.hypot(p.y + 0.004, p.z + 0.006) - 0.029;
+  const neckline = (p) => -0.066 - p.y + 0.010 * Math.cos(p.x * 40);
+  const isBeside = (p) => (Math.abs(p.x) > 0.045 ? -roundEars(p) : -1);
+  return figure.sculpt(v3(0, 0.012, -0.022), (p) => Math.max(cap(p) - locks(p), -face(p), isBeside(p), neckline(p)), colour, { across: 60, down: 32, reach: 0.2 });
 }
 
 export function beardedFace(figure, skin, beardColor) {

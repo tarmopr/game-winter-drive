@@ -9,34 +9,50 @@ import { lerp, smoothstep, valueNoise } from './util.js';
 const TOP = 3.25;
 const REACHES_BELOW = 0.35;
 const UNDER_GROUND = 0.08;
-const SOFT_BRIM = 0.22;
-const FOOT = 0.18;
+const SOFT_BRIM = 0.4;
 const CELLS = { across: 76, along: 150 };
+// The wind comes over the field, so the crest lies on that side of the bus.
+const CREST = -0.3;
 // The wind has blown the snow away from a headlight and from a tail light.
 const HOLLOWS = [
-  { x: 1.1, z: 4.35, across: 2.0, along: 2.1, left: 0.06 },
-  { x: 1.3, z: -4.3, across: 1.7, along: 2.0, left: 0.08 },
+  { x: 1.2, z: 4.6, across: 1.85, along: 2.0, left: 0.04 },
+  { x: 1.45, z: -4.55, across: 1.85, along: 2.1, left: 0.02 },
 ];
+const CABIN = { halfWidth: 1.0, halfLength: 3.2, corner: 0.5, roof: 2.55 };
+const LUMPS = 0.6;
+const SPREADS = 0.55;
+const NOWHERE = [0, 0, 0];
 
 // The lesser of two heights, with a rounded brim where they meet.
-function softLeast(a, b) {
-  const near = Math.max(0, SOFT_BRIM - Math.abs(a - b)) / SOFT_BRIM;
-  return Math.min(a, b) - (near * near * SOFT_BRIM) / 4;
+function softLeast(a, b, brim = SOFT_BRIM) {
+  const near = Math.max(0, brim - Math.abs(a - b)) / brim;
+  return Math.min(a, b) - (near * near * brim) / 4;
 }
 
-// Runs out into the field instead of ending in a wall.
-const tapered = (height) => ((1 + FOOT) * height * height) / (height + FOOT);
+// A heap with a round top that runs out flat: 1 in the middle, 0 at the edge.
+const heaped = (part, fullness) => (1 - Math.min(1, Math.abs(part)) ** fullness) ** 2;
 
 function cover(x, z) {
-  const drifts = 0.26 * (valueNoise(x * 0.55 + 20, z * 0.42 + 20) - 0.25) + 0.05 * valueNoise(x * 2.1 + 7, z * 1.7 + 7) + 0.035 * valueNoise(x * 5.3 + 3, z * 4.7 + 3);
-  const reach = (x > 0 ? DRIFT.left : DRIFT.right) * (0.93 + 0.07 * Math.sin(z * 1.1));
-  const sides = 1 - Math.min(1, Math.abs(x) / reach) ** 2.3;
-  const ends = 1 - Math.min(1, Math.abs(z) / DRIFT.halfLength) ** 4.5;
-  const heap = tapered(sides * ends) * (0.97 + drifts);
-  return HOLLOWS.reduce((least, hollow) => {
+  const crest = CREST + 0.22 * Math.sin(z * 0.7 + 1);
+  const across = x > crest ? (x - crest) / (DRIFT.left - crest) : (crest - x) / (DRIFT.right + crest);
+  const waves = 0.09 * valueNoise(x * 0.45 + 20, z * 0.38 + 20);
+  const heap = heaped(across, 2.9) * heaped(z / DRIFT.halfLength, 4.5) * (0.97 + waves);
+  return Math.max(0, HOLLOWS.reduce((least, hollow) => {
     const away = Math.hypot((x - hollow.x) / hollow.across, (z - hollow.z) / hollow.along);
-    return softLeast(least, lerp(hollow.left, 1.2, smoothstep(0.40, 1.5, away)) + 0.10 * drifts);
-  }, heap);
+    return softLeast(least, lerp(hollow.left, 1.4, smoothstep(0.35, 1.9, away)));
+  }, heap));
+}
+
+function isIndoors({ x, z }) {
+  const { halfWidth, halfLength, corner } = CABIN;
+  return Math.hypot(Math.max(0, Math.abs(x) - halfWidth + corner), Math.max(0, Math.abs(z) - halfLength + corner)) < corner;
+}
+
+// Where snow from beside the bus ends up: it slides away from the metal.
+function pushedOut({ x, y, z }) {
+  const { halfWidth, halfLength } = CABIN;
+  const push = (at, wall) => Math.sign(at) * SPREADS * smoothstep(wall, wall + 0.7, Math.abs(at));
+  return v3(x + push(x, halfWidth), y, z + push(z, halfLength));
 }
 
 // What thirty winters have put on top of a bus.
@@ -56,13 +72,25 @@ export class Snowdrift {
     this.root = kit.finish(scene, materials);
     this.root.position.set(position.x, floor, position.z);
     this.surfaces = [];
-    this.root.traverse(({ geometry }) => { if (geometry) this.surfaces.push(this.asPiledUp(geometry, bottomAt)); });
-    this.left = 1;
+    const onBus = matrixWorld.clone().invert();
+    const beside = (x, z) => {
+      const at = v3(x, 0, z).add(position).applyMatrix4(onBus);
+      const away = pushedOut(at).applyMatrix4(matrixWorld).sub(position);
+      return { indoors: isIndoors(at), away: { x: away.x, z: away.z, bottom: bottomAt(away.x, away.z) } };
+    };
+    this.root.traverse(({ geometry }) => { if (geometry) this.surfaces.push(this.asPiledUp(geometry, bottomAt, beside)); });
   }
 
-  asPiledUp({ attributes: { position, normal } }, bottomAt) {
-    const bottoms = Float32Array.from({ length: position.count }, (_, i) => bottomAt(position.getX(i), position.getZ(i)));
-    return { position, normal, bottoms, heights: position.array.slice(), slopes: Float32Array.from({ length: normal.count * 3 }, (_, i) => normal.getComponent(Math.floor(i / 3), i % 3)) };
+  asPiledUp(geometry, bottomAt, beside) {
+    const { position } = geometry.attributes;
+    const places = Array.from({ length: position.count }, (_, i) => {
+      const [x, y, z] = [position.getX(i), position.getY(i), position.getZ(i)];
+      const bottom = bottomAt(x, z);
+      const lump = 0.75 * valueNoise(x * 0.62 + 3, z * 0.62) + 0.25 * valueNoise(x * 2.3, z * 2.3);
+      const { indoors, away } = beside(x, z);
+      return { x, z, bottom, away, height: y - bottom, lump, least: indoors ? CABIN.roof + REACHES_BELOW - bottom : 0 };
+    });
+    return { geometry, places, faces: geometry.index.array.slice() };
   }
 
   // left: 1 while nobody has touched it, 0 when all of it has slid off.
@@ -70,14 +98,22 @@ export class Snowdrift {
     this.root.visible = left > 0.02;
     if (left === this.left || !this.root.visible) return;
     this.left = left;
-    for (const { position, normal, bottoms, heights, slopes } of this.surfaces) {
-      for (let i = 0; i < position.count; i++) {
-        position.setY(i, lerp(bottoms[i], heights[i * 3 + 1], left));
-        const [x, y, z] = [slopes[i * 3] * left, slopes[i * 3 + 1], slopes[i * 3 + 2] * left];
-        const length = Math.hypot(x, y, z) || 1;
-        normal.setXYZ(i, x / length, y / length, z / length);
+    const gone = 1 - left;
+    const brim = lerp(0.01, 0.5, 4 * left * gone);
+    for (const { geometry, places, faces } of this.surfaces) {
+      const { position } = geometry.attributes;
+      const isHidden = places.map(({ x, z, bottom, away, height, lump, least }, i) => {
+        const crumbled = TOP * 1.4 * left * (1 + LUMPS * lump * Math.min(1, 2 * gone));
+        const lies = softLeast(height * left ** 0.35, crumbled, brim);
+        position.setXYZ(i, lerp(x, away.x, gone), lerp(bottom, away.bottom, gone) + lies, lerp(z, away.z, gone));
+        return lies < least;
+      });
+      for (let i = 0; i < faces.length; i += 3) {
+        const face = faces.subarray(i, i + 3);
+        geometry.index.array.set(face.some((corner) => isHidden[corner]) ? NOWHERE : face, i);
       }
-      position.needsUpdate = normal.needsUpdate = true;
+      position.needsUpdate = geometry.index.needsUpdate = true;
+      geometry.computeVertexNormals();
     }
   }
 }

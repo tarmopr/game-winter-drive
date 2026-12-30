@@ -18,7 +18,7 @@ const REGULARS = ['lepa', 'saare', 'korterid', 'oja'];
 const SETTLES = 5;
 const SHARPEST_TURN = 0.5;
 const LENS_LEVEL = 42;
-const TAIL_LEVEL = { lit: 1.4, braking: 2.2 };
+const TAIL_LEVEL = { reflecting: 0.5, lit: 0.9, braking: 2.2 };
 
 export const AXLES = stance.axles;
 export const BUS_BOX = { centre: v3(0, 1.62, 0), half: v3(1.04, 1.16, 3.30) };
@@ -77,7 +77,7 @@ export class BusModel {
   // lamps, brakes and openness of the door from 0 to 1. elsewhere: passengers who are not on the bus.
   show({ lamps, brakes, openness, elsewhere, isFull = false, isDriven = false }) {
     this.materials.lens.uniforms.uLevel.value = 0.12 + LENS_LEVEL * lamps;
-    this.materials.tail.uniforms.uLevel.value = TAIL_LEVEL.lit * lamps + TAIL_LEVEL.braking * brakes;
+    this.materials.tail.uniforms.uLevel.value = TAIL_LEVEL.reflecting + TAIL_LEVEL.lit * lamps + TAIL_LEVEL.braking * brakes;
     this.coach.light(lamps);
     this.coach.openDoor(openness);
     this.passengers.show(isFull ? elsewhere : [...this.passengers.aboard.keys()]);

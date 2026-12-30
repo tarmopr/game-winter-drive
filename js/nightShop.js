@@ -41,7 +41,7 @@ export class NightShop {
   constructor(scene, { physics, game, sound, surprises, passenger, choice, purse, treats, news }) {
     Object.assign(this, { car: physics, game, sound, surprises, passenger, choice, purse, treats, news });
     const wool = villageMaterial({ vertexColors: true, roughness: 0.94 }, { wrap: 0.35, ambient: 2.4 });
-    this.keeper = new Villager(wool, { cloth: [0.10, 0.17, 0.24], trim: [0.56, 0.52, 0.46], scarf: [[0.44, 0.10, 0.08], [0.55, 0.48, 0.36]], hat: 'kerchief', hatColor: [0.46, 0.11, 0.09], hair: [0.33, 0.20, 0.10], mitten: [0.44, 0.10, 0.08], belly: 0.05, length: 0.42 });
+    this.keeper = new Villager(wool, { cloth: [0.10, 0.17, 0.24], trim: [0.56, 0.52, 0.46], scarf: [[0.44, 0.10, 0.08], [0.55, 0.48, 0.36]], hat: 'kerchief', hatColor: [0.46, 0.11, 0.09], hatBand: [0.55, 0.48, 0.36], hair: [0.33, 0.20, 0.10], mitten: [0.44, 0.10, 0.08], belly: 0.05, length: 0.42 });
     this.broom = broom().build(wool);
     this.keeper.root.add(this.broom);
     this.keeper.root.scale.setScalar(0.95);

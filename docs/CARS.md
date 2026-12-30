@@ -130,7 +130,7 @@ The check `docs` compares these three tables with the code.
 | **Simmanibuss** | 1.06 / 1.18 | 4.80 | 1.40 | 0.80 | 2045 |
 | **Metsis** | 1.04 / 1.17 | 5.80 | 1.30 | 0.95 | 1323 |
 | **KÄRT** | 1.22 / 1.24 | 8.00 | 0.60 | 1.15 | 1400 |
-| **Paasik** | 1.00 / 1.12 | 3.40 | 1.15 | 0.80 | 14521 |
+| **Paasik** | 1.00 / 1.12 | 4.40 | 1.15 | 0.80 | 14521 |
 
 The last column is worked out from mass, wheelbase and `swing`.
 
@@ -162,7 +162,7 @@ Measured with the real physics by the check `car-dynamics`, on a ploughed road u
 | Simmanibuss | 4.4 s | 9.1 s | 61 km/h | 18.5 m | 42° → 29° | 1° | 6° | 13 km/h | 1.9 |
 | Metsis | 3.0 s | 6.2 s | 66 km/h | 15.8 m | 45° → 34° | 2° | 10° | 33 km/h | 2.3 |
 | KÄRT | 3.3 s | 5.3 s | 79 km/h | 13.3 m | 51° → 32° | 2° | 7° | 11 km/h | 2.1 |
-| Paasik | 6.6 s | 23.5 s | 55 km/h | 18.6 m | 30° → 27° | 1° | 3° | 15 km/h | 1.9 |
+| Paasik | 6.6 s | 23.5 s | 55 km/h | 18.6 m | 31° → 27° | 2° | 4° | 15 km/h | 1.9 |
 
 How to read it: with rear-wheel drive the second number of the turn is larger, with front-wheel drive it is smaller. Metsis is alone in deep snow. Sapakas hardly slides, because the engine presses on the driven wheels and there is little power to break them loose. Paasik does not slide at all under gas: 115 horsepower have four tonnes to move.
 
