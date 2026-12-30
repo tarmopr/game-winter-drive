@@ -1,0 +1,54 @@
+import { v3 } from './partMesh.js';
+import { damp } from './util.js';
+import { engineOf } from './gearbox.js';
+
+const REVS_FOLLOW = 5;
+const WARMS_UP_IN = 240;
+const FUEL = 0.62;
+const EVENING_BEGINS = 7.2;
+const WITHIN = { halfWidth: 0.9, low: 0.5, high: 2.4 };
+
+// Decides when the inside of the car is worth drawing, and tells it what the car is doing.
+export class DriversSeat {
+  constructor(village) {
+    this.village = village;
+    this.revs = 0;
+    this.running = 0;
+    this.driven = 0;
+  }
+
+  update(dt) {
+    const { physics, car, passenger, pose, headlights, news } = this.village;
+    const speed = Math.hypot(physics.speed, physics.lateral);
+    this.running += dt;
+    this.driven += speed * dt;
+    this.revs = damp(this.revs, engineOf(physics).revs, REVS_FOLLOW, dt);
+    if (!this.isTaken) return;
+    car.cockpit.update(dt, {
+      steer: pose.steer,
+      dogDrives: passenger.isDriving,
+      headline: news.headline,
+      lamps: headlights ? 1 : 0,
+      yaw: physics.yaw,
+      driven: this.driven,
+      speed: speed * 3.6,
+      revs: this.revs,
+      fuel: FUEL,
+      heat: 0.55 * Math.min(1, this.running / WARMS_UP_IN),
+      hours: EVENING_BEGINS + this.running / 3600,
+    });
+  }
+
+  // Other cameras look at the car from outside, also while this view is chosen.
+  get isTaken() {
+    const { chase, camera, car } = this.village;
+    if (!chase.isInSeat) return false;
+    const { x, y, z } = car.body.worldToLocal(v3().copy(camera.position));
+    const { nose, tail } = car.car.shape;
+    return Math.abs(x) < WITHIN.halfWidth && y > WITHIN.low && y < WITHIN.high && z < nose && z > tail;
+  }
+
+  settle() {
+    this.village.car.showFrom(this.isTaken);
+  }
+}

@@ -53,12 +53,14 @@ float speckle = texture2D(uNoise, onGlass * 7.0).r;
 float frost = smoothstep(0.10, 0.0, min(rim.x * 1.6, rim.y) + (ferns - 0.5) * 0.20) * (0.35 + 0.55 * speckle);
 // three.js draws the pane once for each side. From outside, single flakes are too small to see, so there it is a film with thinner and thicker places.
 #ifdef FLIP_SIDED
-settled = max(settled * 0.62, frost);
+settled = max(settled * 0.42, frost);
+vec3 flakeColor = vec3(1.25, 1.30, 1.38);
 #else
 float film = amount * (0.16 + 0.62 * smoothstep(0.36, 0.66, texture2D(uNoise, onGlass * vec2(0.9, 1.1)).r));
 settled = max(film, 0.55 * flakes(sagging, 0.045, amount * 0.45));
+vec3 flakeColor = vec3(0.80, 0.86, 0.94);
 #endif
-diffuseColor = vec4(vec3(0.80, 0.86, 0.94), settled);
+diffuseColor = vec4(flakeColor, settled);
 `;
 
 // The glass in front of the driver, its two wipers, and the snow on it.

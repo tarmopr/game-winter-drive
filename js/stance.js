@@ -7,6 +7,8 @@ export class Stance {
     this.axles = [front, rear];
     this.hull = hull;
     this.doors = doors;
+    const [first, last] = [hull[0], hull[hull.length - 1]];
+    this.reach = { front: first.z + first.r, back: last.r - last.z, aside: Math.max(...hull.map(({ r }) => r)) + 0.1 };
     this.wheels = [
       { x: halfTrack, z: front, front: true }, { x: -halfTrack, z: front, front: true },
       { x: halfTrack, z: rear, front: false }, { x: -halfTrack, z: rear, front: false },

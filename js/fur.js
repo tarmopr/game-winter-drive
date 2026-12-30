@@ -88,13 +88,13 @@ export function furMaterials() {
   return materials;
 }
 
-export function makeStrands(options = {}) {
+export function makeStrands({ fragmentPars = '', ...options } = {}) {
   return Object.assign(villageMaterial({ vertexColors: true, roughness: 0.82 }, {
     wrap: 0.42, headWrap: 0.36, ambient: 1.3, ...options,
     vertexPars: strandPars + coatVisibility,
     vertexPosition: `vRoot = position; vLie = lie; vShell = shell; vPile = pile; vNearness = coatNearness(position);
       transformed += (normalize(objectNormal) * pile * shell + lie * shell * shell) * vNearness;`,
-    fragmentPars: strandsGlsl, fragmentColor: strandColor, fragmentSurface: strandSurface, fragmentFinish: frostFinish,
+    fragmentPars: strandsGlsl + fragmentPars, fragmentColor: strandColor, fragmentSurface: strandSurface, fragmentFinish: frostFinish,
   }), { alphaToCoverage: true });
 }
 

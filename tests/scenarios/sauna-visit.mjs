@@ -75,7 +75,7 @@ export default async (page, shot) => {
       const f = breakables.find((b) => b.kind === 'fence');
       V.hasLogs = false;
       const before = V.wood;
-      harmakyla.breakables.shatter(f, { x: 0, z: 0, vx: 5, vz: 0 });
+      harmakyla.breakables.bringDown(f, { x: 0, z: 0, vx: 5, vz: 0 });
       const then = V.wood;
       harmakyla.breakables.reset();
       V.hasLogs = true;

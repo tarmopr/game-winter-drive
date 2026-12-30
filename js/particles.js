@@ -64,7 +64,9 @@ export class Snowfall {
           vec2 axis = reach > 0.01 ? normalize(streak) : vec2(0.0, 1.0);
           vec2 offset = axis * (position.y * (drawn + reach) + reach * 0.5) + vec2(-axis.y, axis.x) * position.x * drawn;
           a.xy += offset / (uViewport * 0.5) * a.w;
-          gl_Position = distance < 0.35 || b.w < 0.05 ? vec4(2.0, 2.0, 2.0, 1.0) : a;
+          vec3 local = (uCarInverse * vec4(p, 1.0)).xyz;
+          bool isInCar = all(lessThan(abs(local - uCarVolumeCentre), uCarVolumeHalf)) && carDistance(local) < 0.0;
+          gl_Position = distance < 0.35 || b.w < 0.05 || isInCar ? vec4(2.0, 2.0, 2.0, 1.0) : a;
           vQuad = position.xy * 2.0;
           vLight = airLight(p, 1.0) * (0.45 + 0.55 * uFlakes.y);
           float edge = 1.0 - smoothstep(12.0, 17.0, max(abs(p.x - cameraPosition.x), abs(p.z - cameraPosition.z)));

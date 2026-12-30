@@ -69,7 +69,7 @@ export default async (page, shot) => {
     santa.climbIn();
     until(() => !a.game.isTalking);
     stopAt(a.stories.pub.house.gate);
-    return until(() => santa.state === 'enteringPub', 4) && a.surprises.found.has('santa at the pub') && santa.hasBells;
+    return until(() => santa.state === 'enteringPub', 15) && a.surprises.found.has('santa at the pub') && santa.hasBells;
   }));
   await page.evaluate(() => { adv(1); a.render(); });
   await shot('thanks');

@@ -3,10 +3,11 @@ import { Kit } from './kit.js';
 import { roads, groundHeight, obstacles, clearings } from './layout.js';
 import { shared, KEEPSAKE_GROUP } from './lighting.js';
 import { solidBox, solidPost } from './colliders.js';
-import { addSignFactory, roadSign, WireSet } from './props.js';
+import { addSignFactory, roadSign } from './props.js';
 import { signTexture, SNOW, color, v3 } from './buildings.js';
 import { iceLantern } from './iceHole.js';
 import { recall, remember } from './storage.js';
+import { WireSet } from './wires.js';
 
 const NOTICED_WITHIN = 17;
 const BUILT_BEYOND = 45;

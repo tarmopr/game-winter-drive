@@ -74,12 +74,12 @@ export function doorHandles(part, places, { y = 0.755, x = 0.772 } = {}) {
   for (const s of [-1, 1]) for (const z of places) part.box(s * x, y, z, 0.020, 0.020, 0.125, 0.008);
 }
 
-export function doorMirrors(parts, frame, { z = 0.605, x = 0.865, y = 0.955 } = {}) {
+export function doorMirrors(parts, frame, shape, { z = 0.605, x = 0.865, y = 0.955 } = {}) {
   for (const s of [-1, 1]) {
     parts.of(frame)
-      .tube([v3(s * (x - 0.215), y - 0.087, z - 0.02), v3(s * (x - 0.130), y - 0.040, z - 0.01), v3(s * (x - 0.030), y - 0.010, z - 0.005)], 0.0085, 8)
+      .tube([v3(s * (shape.cabinX(z - 0.02, y - 0.087) - 0.012), y - 0.087, z - 0.02), v3(s * (x - 0.130), y - 0.040, z - 0.01), v3(s * (x - 0.030), y - 0.010, z - 0.005)], 0.0085, 8)
       .box(s * x, y, z, 0.135, 0.082, 0.045, 0.022);
-    parts.of('mirror').box(s * x, y, z - 0.025, 0.115, 0.064, 0.006, 0.002);
+    parts.of('mirror').add(new THREE.PlaneGeometry(0.115, 0.064).rotateY(Math.PI), new THREE.Matrix4().setPosition(s * x, y, z - 0.0232));
   }
 }
 

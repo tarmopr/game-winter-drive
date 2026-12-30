@@ -111,7 +111,7 @@ export const SIMMAN = {
     }
     doorHandles(chrome, [-0.085], { y: 0.880, x: 0.735 });
     parts.of('dark').box(0, 1.02, tail + 0.016, 0.008, 0.90, 0.012, 0.003);
-    doorMirrors(parts, 'chrome', { x: 0.900, y: 1.070, z: 0.735 });
+    doorMirrors(parts, 'chrome', shape, { x: 0.900, y: 1.070, z: 0.735 });
     commonFittings(parts, shape, this);
   },
 

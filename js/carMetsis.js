@@ -118,7 +118,7 @@ export const METSIS = {
     }
     this.fitSpade(parts, shape);
     doorHandles(chrome, [-0.18], { y: 0.810, x: 0.774 });
-    doorMirrors(parts, 'dark', { z: 0.630, y: 0.985, x: 0.880 });
+    doorMirrors(parts, 'dark', shape, { z: 0.630, y: 0.985, x: 0.880 });
     aerial(parts, shape);
     commonFittings(parts, shape, this);
   },

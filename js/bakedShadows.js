@@ -1,11 +1,12 @@
 import { bakeMoonShadow, bakeLampShadows } from './lighting.js';
 
 const LAMP_REACH = 24;
+const TREES_WITHIN = 42;
 
 // Shadows of everything that stands still. They are drawn once, and again only around a spot where something has gone.
 export class BakedShadows {
-  constructor(renderer, scene, lights, { moon, lamp }, movers) {
-    Object.assign(this, { renderer, scene, movers });
+  constructor(renderer, scene, lights, { moon, lamp }, { movers, trees }) {
+    Object.assign(this, { renderer, scene, movers, trees });
     this.standing = new Set(scene.children);
     this.waiting = [];
     this.withoutMovers(() => {
@@ -31,6 +32,7 @@ export class BakedShadows {
     const spot = this.waiting.shift();
     if (!spot) return;
     const { point, reach } = spot;
+    this.trees.gather(point, TREES_WITHIN);
     this.withoutMovers(() => {
       this.redrawMoon(point, reach);
       for (const lamp of this.lamps) if (lamp.position.distanceTo(point) < LAMP_REACH) this.redrawLamp(lamp);

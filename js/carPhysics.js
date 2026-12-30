@@ -11,8 +11,10 @@ const ROLLING_SPEED = 1.6;
 const COMES_TO_REST = 0.35;
 const BRUSH_DRAG = 2.4;
 const RIGHT_CABLE_BITES_FIRST = 0.75;
-const BREAKS_AT = 2.1;
-const SLOWED_BY_BREAKING = 0.10;
+// Below this a car leans on things and does not hit them.
+const HITS_FROM = 0.8;
+const JOLTS_FROM_BREAKING = 0.3;
+const BOUNCES_OFF_LOOSE = 0.2;
 const PASSES_UNDER_LOAD = ['fence', 'brush', 'soft'];
 const TRACTION = 0.94;
 const HILL_HOLDS = 0.187;
@@ -28,22 +30,27 @@ const LOST_BY_LEANING = 0.45;
 class ObstacleGrid {
   constructor(list) {
     this.cells = new Map();
+    this.keysOf = new Map();
     for (const o of list) this.add(o);
   }
 
   add(o) {
     const reach = (o.box ? Math.hypot(o.hx, o.hz) : o.r) + 1;
+    const keys = new Set(this.keysOf.get(o));
     for (let i = Math.floor((o.x - reach) / CELL); i <= Math.floor((o.x + reach) / CELL); i++) {
       for (let j = Math.floor((o.z - reach) / CELL); j <= Math.floor((o.z + reach) / CELL); j++) {
         const key = `${i}:${j}`;
         if (!this.cells.has(key)) this.cells.set(key, []);
         this.cells.get(key).push(o);
+        keys.add(key);
       }
     }
+    this.keysOf.set(o, keys);
   }
 
   remove(o) {
-    for (const [key, members] of this.cells) if (members.includes(o)) this.cells.set(key, members.filter((member) => member !== o));
+    for (const key of this.keysOf.get(o) ?? []) this.cells.set(key, this.cells.get(key).filter((member) => member !== o));
+    this.keysOf.delete(o);
   }
 
   near(x, z) {
@@ -92,7 +99,9 @@ export class CarPhysics {
     this.up = new THREE.Vector3(0, 1, 0);
     this.impact = 0;
     this.brush = null;
+    // What gave way since the last frame, and what did not.
     this.smashed = [];
+    this.withstood = [];
     // Load that sticks out beyond the car, high enough to pass over fences and shrubs.
     this.overhang = [];
     this.overhangImpact = 0;
@@ -274,23 +283,24 @@ export class CarPhysics {
       for (const o of this.grid.near(px, pz)) {
         const hit = contact(o, px, pz, part.r);
         if (!hit || (sticksOut && PASSES_UNDER_LOAD.includes(o.kind))) continue;
-        if (o.kind === 'brush') {
-          this.brush = o;
-          continue;
-        }
         const rx = sin * part.z;
         const rz = cos * part.z;
         const contactVx = this.vx + this.yawRate * rz;
         const contactVz = this.vz - this.yawRate * rx;
         const closing = contactVx * hit.nx + contactVz * hit.nz;
-        if (o.breaks && -closing > BREAKS_AT) {
-          this.smash(o, px, pz, -closing);
+        const arm = rz * hit.nx - rx * hit.nz;
+        if (o.breaks && -closing > HITS_FROM && this.smash(o, { ...hit, arm, x: px, z: pz }, -closing)) continue;
+        if (o.kind === 'brush') {
+          this.brush = o;
+          continue;
+        }
+        if (o.load) {
+          this.shove(o.load, hit, arm, { vx: contactVx, vz: contactVz });
           continue;
         }
         this.x += hit.nx * hit.depth;
         this.z += hit.nz * hit.depth;
         if (closing >= 0) continue;
-        const arm = rz * hit.nx - rx * hit.nz;
         const effective = 1 / (1 / mass + (arm * arm) / inertia);
         const bounce = o.kind === 'fence' || o.kind === 'soft' ? 0.05 : 0.22;
         const impulse = -(1 + bounce) * closing * effective;
@@ -307,14 +317,43 @@ export class CarPhysics {
     this.vz *= slowing;
   }
 
-  // It gives way, and takes a little of the speed with it.
-  smash(solid, x, z, closing) {
-    const { breaks: piece } = solid;
-    for (const other of piece.solids) this.grid.remove(other);
-    this.smashed.push({ piece, x, z, vx: this.vx, vz: this.vz });
-    this.vx *= 1 - SLOWED_BY_BREAKING;
-    this.vz *= 1 - SLOWED_BY_BREAKING;
-    this.impact = Math.max(this.impact, closing * 0.3);
+  // It gives way if the car brings more energy along than it takes, and keeps that much of it.
+  smash({ breaks: piece }, { nx, nz, arm, x, z }, closing) {
+    const { mass, inertia } = this.dynamics;
+    const effective = 1 / (1 / (mass + this.towed) + (arm * arm) / inertia);
+    const left = closing * closing - (2 * piece.strength) / effective;
+    const blow = { piece, x, z, vx: this.vx, vz: this.vz };
+    if (left <= 0) {
+      this.withstood.push(blow);
+      return false;
+    }
+    for (const solid of piece.solids) this.grid.remove(solid);
+    this.smashed.push(blow);
+    const lost = closing - Math.sqrt(left);
+    const impulse = lost * effective;
+    this.vx += (impulse * nx) / (mass + this.towed);
+    this.vz += (impulse * nz) / (mass + this.towed);
+    this.yawRate += (impulse * arm) / inertia;
+    this.impact = Math.max(this.impact, closing * JOLTS_FROM_BREAKING, lost);
+    return true;
+  }
+
+  // A loose thing is pushed along, and takes as much of the car's swing as its weight asks for.
+  shove(load, { nx, nz, depth }, arm, { vx, vz }) {
+    const { mass, inertia } = this.dynamics;
+    const own = mass + this.towed;
+    const heavier = own / (own + load.mass);
+    load.moveBy(-nx * depth * heavier, -nz * depth * heavier);
+    this.x += nx * depth * (1 - heavier);
+    this.z += nz * depth * (1 - heavier);
+    const closing = (vx - load.vx) * nx + (vz - load.vz) * nz;
+    if (closing >= 0) return;
+    const impulse = (-(1 + BOUNCES_OFF_LOOSE) * closing) / (1 / own + (arm * arm) / inertia + 1 / load.mass);
+    this.vx += (impulse * nx) / own;
+    this.vz += (impulse * nz) / own;
+    this.yawRate += (impulse * arm) / inertia;
+    load.push((-impulse * nx) / load.mass, (-impulse * nz) / load.mass);
+    this.impact = Math.max(this.impact, (impulse / own) * 0.8, -closing * JOLTS_FROM_BREAKING * 0.6);
   }
 
   settle(rate) {

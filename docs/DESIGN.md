@@ -20,6 +20,8 @@ The game should feel like a drive home on a winter night with the radio on: warm
 
 New things are built from what the driver can already do: **stop, wait, honk, light up, go dark, drive fast or slowly, answer, do something friendly**. That keeps the game playable with two thumbs and lets people discover things by accident. Think twice before adding a button.
 
+**Accidents happen, and are taken with dignity.** What looks as if a car could bring it down, can be brought down, if there is enough speed or weight behind it. Nobody is hurt, nothing is lost: somebody makes a dry remark, the tip may be smaller, and by the next evening it all stands again. Whatever a delivery or a story needs does not fall, and neither does a flag.
+
 The friendly key (Enter) and its button only show up when there is something to do, and say what it is: *say hello*, *knock on the parcel*, *let go of the rope*. The horn is noise, and the village minds.
 
 ## Humour

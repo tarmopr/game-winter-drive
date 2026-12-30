@@ -58,7 +58,7 @@ export const MOSSU = {
     }
     chrome.box(0, 0.745, tail - 0.016, 0.60, 0.014, 0.014, 0.004);
     doorHandles(chrome, [-0.03, -0.72], { y: 0.795 });
-    doorMirrors(parts, 'chrome');
+    doorMirrors(parts, 'chrome', shape);
     aerial(parts, shape);
     commonFittings(parts, shape, this);
   },
@@ -124,7 +124,7 @@ export const SAPAKAS = {
       dark.box(0, y + 0.004, z, 0.52, 0.010, 0.020, 0.004, [-0.5, 0, 0]);
     }
     doorHandles(chrome, [-0.14], { y: 0.765, x: 0.766 });
-    doorMirrors(parts, 'chrome', { x: 0.845 });
+    doorMirrors(parts, 'chrome', shape, { x: 0.845 });
     commonFittings(parts, shape, this);
   },
 

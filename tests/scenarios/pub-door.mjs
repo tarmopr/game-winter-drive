@@ -190,7 +190,7 @@ export default async (page, shot) => {
     a.advance(1 / 60);
     a.render();
     globalThis.bench = benches[0];
-    return { count: benches.length, bits: benches.map((x) => x.bits.length) };
+    return { count: benches.length, bits: benches.map((x) => x.body.bits.length) };
   });
   await shot('bench0');
   await ev(() => {

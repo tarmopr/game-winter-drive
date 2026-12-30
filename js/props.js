@@ -1,12 +1,16 @@
 import * as THREE from 'three';
 import { makeRandom, clamp, valueNoise } from './util.js';
 import { roads, houses, deliveries, groundHeight, roadEdge, nearestRoad, obstacles, isClearOfHouses, lakeDistance, iceRoad, LAKE, RINK, ICE_ROAD_HALF_WIDTH, WELLS } from './layout.js';
-import { solidBox, solidPost, distanceToObstacle, breakable } from './colliders.js';
+import { solidBox, solidPost, distanceToObstacle, breakable, addBreakable } from './colliders.js';
 import { shared, MAX_GROUPS } from './lighting.js';
 import { addWindow, signTexture, SNOW, color, v3 } from './buildings.js';
 import { makeSignMaterial } from './kit.js';
 import { buildIceHole } from './iceHole.js';
 import { restPlaces } from './restPlaces.js';
+import { STRENGTHS } from './strengths.js';
+import { TopplingPole, BREAKS_OFF_AT } from './toppling.js';
+import { growSmallTree } from './trees.js';
+import { WireSet } from './wires.js';
 
 const SODIUM = [1.0, 0.50, 0.145];
 const LED = [0.86, 0.92, 1.0];
@@ -27,60 +31,6 @@ function roadPoint(road, index) {
   return { x: s.x, z: s.z, tx: (b.x - a.x) / length, tz: (b.z - a.z) / length };
 }
 
-export class WireSet {
-  constructor(thickness = 0.022) {
-    this.thickness = thickness;
-    this.position = [];
-    this.other = [];
-    this.side = [];
-    this.index = [];
-  }
-
-  span(from, to, sag, steps = 14) {
-    const at = (t) => from.clone().lerp(to, t).add(v3(0, -sag * 4 * t * (1 - t), 0));
-    for (let i = 0; i < steps; i++) {
-      const a = at(i / steps);
-      const b = at((i + 1) / steps);
-      const base = this.position.length / 3;
-      this.position.push(...a.toArray(), ...a.toArray(), ...b.toArray(), ...b.toArray());
-      this.other.push(...b.toArray(), ...b.toArray(), ...a.toArray(), ...a.toArray());
-      this.side.push(-1, 1, 1, -1);
-      this.index.push(base, base + 1, base + 2, base + 1, base + 3, base + 2);
-    }
-  }
-
-  build(resolution) {
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute('position', new THREE.Float32BufferAttribute(this.position, 3));
-    geometry.setAttribute('other', new THREE.Float32BufferAttribute(this.other, 3));
-    geometry.setAttribute('side', new THREE.Float32BufferAttribute(this.side, 1));
-    geometry.setIndex(this.index);
-    const material = new THREE.ShaderMaterial({
-      uniforms: { uResolution: resolution },
-      vertexShader: `
-        attribute vec3 other; attribute float side; uniform vec2 uResolution; varying float vCover; varying float vAcross;
-        void main() {
-          vec4 a = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-          vec4 b = projectionMatrix * modelViewMatrix * vec4(other, 1.0);
-          vec2 d = normalize((b.xy / max(b.w, 0.01) - a.xy / max(a.w, 0.01)) * uResolution + 1e-5);
-          float pixels = ${this.thickness.toFixed(4)} * projectionMatrix[1][1] * uResolution.y * 0.5 / max(a.w, 0.1);
-          float drawn = max(pixels, 1.0);
-          vCover = clamp(pixels / drawn, 0.0, 1.0);
-          vAcross = side;
-          a.xy += vec2(-d.y, d.x) * side * (drawn + 1.0) / uResolution * a.w;
-          gl_Position = a;
-        }`,
-      fragmentShader: `varying float vCover; varying float vAcross; void main() { float a = vCover * smoothstep(1.0, 0.4, abs(vAcross)); if (a < 0.05) discard; gl_FragColor = vec4(vec3(0.012, 0.014, 0.018), a * 0.9); }`,
-      transparent: true, depthWrite: false, side: THREE.DoubleSide,
-    });
-    const mesh = new THREE.Mesh(geometry, material);
-    mesh.layers.set(1);
-    mesh.frustumCulled = false;
-    mesh.renderOrder = 2;
-    return mesh;
-  }
-}
-
 // On the pole that stands in the current frame, over the road in front of it.
 function hangStreetLamp(kit, lights, { top, isLed = false, power, towards = [0, -1, 0] }) {
   const reach = 1.55;
@@ -92,6 +42,44 @@ function hangStreetLamp(kit, lights, { top, isLed = false, power, towards = [0, 
   kit.blob('glow', 0, top + 0.015, reach + 0.27, 0.115, 0.075, 0.235, new THREE.Color(...tone.map((c) => c * (isLed ? 15 : 19))), 10);
   const position = kit.toWorld(0, top - 0.02, reach + 0.27).toArray();
   return lights.add({ position, color: tone.map((c) => c * LAMP_POWER * power), radius: 33, direction: kit.directionToWorld(...towards).toArray(), cosOuter: 0.10, cosInner: 0.62, castsShadow: true });
+}
+
+const FRESH_WOOD = color(0x9c8768);
+
+// Breaks off above the ground. The splinters are inside until then.
+function standingPole(kit, { height, foot, top, lean = 0 }) {
+  const at = (y) => v3(lean * 4 * Math.max(0, y / height), y, lean * 2 * Math.max(0, y / height));
+  const radiusAt = (y) => foot + (top - foot) * Math.max(0, (y + 0.6) / (height + 0.6));
+  const splinters = (seed, up) => {
+    const random = makeRandom(seed);
+    for (let i = 0; i < 22; i++) {
+      const turn = random() * 6.28;
+      const out = foot * 0.86 * Math.sqrt(random());
+      const root = at(BREAKS_OFF_AT).add(v3(Math.cos(turn) * out, -up * 0.02, Math.sin(turn) * out));
+      const tip = v3(random.range(-0.02, 0.02), up * (0.03 + 0.2 * random() ** 2), random.range(-0.02, 0.02));
+      kit.cylinder('paint', root, root.clone().add(tip), foot * random.range(0.08, 0.2), 0.002, 4, FRESH_WOOD.clone().multiplyScalar(random.range(0.45, 1)), { caps: false });
+    }
+  };
+  kit.cylinder('pole', at(BREAKS_OFF_AT).setY(-0.6), at(BREAKS_OFF_AT), radiusAt(-0.6), radiusAt(BREAKS_OFF_AT), 9, wood);
+  splinters(3, 1);
+  return () => {
+    kit.cylinder('pole', at(BREAKS_OFF_AT), at(height), radiusAt(BREAKS_OFF_AT), radiusAt(height), 9, wood);
+    splinters(4, -1);
+  };
+}
+
+// What the builder adds falls with the pole. It returns the street lamp, if it hung one.
+function addPole(kit, { x, y, z, height, radius, armTowards }, stand, build) {
+  let lamp = null;
+  const bits = kit.asPiece(() => kit.asOneBit(() => {
+    stand();
+    lamp = build();
+  }));
+  const solid = { x, z, r: radius, kind: 'pole' };
+  obstacles.push(solid);
+  const body = new TopplingPole(bits, { x, y, z, height, armTowards, lamp });
+  addBreakable({ kind: 'pole', solids: [solid], body });
+  return body;
 }
 
 function buildPowerLine(kit, lights, wires, spec, lampHeads) {
@@ -115,23 +103,28 @@ function buildPowerLine(kit, lights, wires, spec, lampHeads) {
     const toRoad = Math.atan2(place.tz * side, -place.tx * side);
     kit.setFrame(place.px, y, place.pz, toRoad);
     const lean = (valueNoise(index * 0.37, 3) * 0.02);
-    kit.cylinder('pole', v3(0, -0.6, 0), v3(lean * 4, POLE_HEIGHT, lean * 2), 0.145, 0.095, 9, wood);
-    kit.box('paint', lean * 4, POLE_HEIGHT - 0.35, 0, 1.7, 0.11, 0.11, wood, { skipBottom: false });
-    kit.box('snow', lean * 4, POLE_HEIGHT - 0.27, 0, 1.66, 0.06, 0.10, SNOW);
-    kit.blob('snow', lean * 4, POLE_HEIGHT + 0.02, 0, 0.12, 0.09, 0.12, SNOW, 8);
     kit.mound(0, 0, 0.75, 0.17);
-    const insulators = [-0.72, 0, 0.72].map((a) => {
-      kit.cylinder('paint', v3(lean * 4 + a, POLE_HEIGHT - 0.30, 0), v3(lean * 4 + a, POLE_HEIGHT - 0.14, 0), 0.035, 0.03, 6, color(0xb8b4aa));
-      return kit.toWorld(lean * 4 + a, POLE_HEIGHT - 0.13, 0);
+    const stand = standingPole(kit, { height: POLE_HEIGHT, foot: 0.145, top: 0.095, lean });
+    const insulators = [-0.72, 0, 0.72].map((a) => kit.toWorld(lean * 4 + a, POLE_HEIGHT - 0.13, 0));
+    const isLed = led.includes(order);
+    const power = (isLed ? 0.72 : 1) * (0.92 + 0.16 * Math.abs(Math.sin(order * 4.7)));
+    const pole = addPole(kit, { x: place.px, y, z: place.pz, height: POLE_HEIGHT, radius: 0.16, armTowards: toRoad }, stand, () => {
+      kit.box('paint', lean * 4, POLE_HEIGHT - 0.35, 0, 1.7, 0.11, 0.11, wood, { skipBottom: false });
+      kit.box('snow', lean * 4, POLE_HEIGHT - 0.27, 0, 1.66, 0.06, 0.10, SNOW);
+      kit.blob('snow', lean * 4, POLE_HEIGHT + 0.02, 0, 0.12, 0.09, 0.12, SNOW, 8);
+      for (const a of [-0.72, 0, 0.72]) kit.cylinder('paint', v3(lean * 4 + a, POLE_HEIGHT - 0.30, 0), v3(lean * 4 + a, POLE_HEIGHT - 0.14, 0), 0.035, 0.03, 6, color(0xb8b4aa));
+      return order % lampEvery === 0 ? hangStreetLamp(kit, lights, { top: 7.25, isLed, power }) : null;
     });
-    if (previous) insulators.forEach((p, i) => wires.span(previous[i], p, 0.55 + 0.10 * i));
-    previous = insulators;
-    obstacles.push({ x: place.px, z: place.pz, r: 0.16, kind: 'pole' });
-    if (order % lampEvery === 0) {
-      const isLed = led.includes(order);
-      const power = (isLed ? 0.72 : 1) * (0.92 + 0.16 * Math.abs(Math.sin(order * 4.7)));
-      lampHeads.push(hangStreetLamp(kit, lights, { top: 7.25, isLed, power }));
+    if (previous) {
+      insulators.forEach((p, i) => {
+        const from = previous.insulators[i];
+        const wire = wires.span(from, p, 0.55 + 0.10 * i, 32);
+        previous.pole.carries(wires, wire, 'from', from);
+        pole.carries(wires, wire, 'to', p);
+      });
     }
+    previous = { insulators, pole };
+    if (pole.lamp) lampHeads.push(pole.lamp);
     order++;
   }
 }
@@ -290,8 +283,7 @@ function buildHedge(vegetation, house, random) {
   alongFence(house, (points) => {
     points.forEach((p, i) => {
       if (i % 2 || !clearForFence(p)) return;
-      vegetation.place('spruce', 3, p.x, p.z, 0.34 + random() * 0.03, { stretch: 0.92 });
-      obstacles.push({ x: p.x, z: p.z, r: 0.35, kind: 'fence' });
+      growSmallTree(vegetation, { species: 'spruce', variant: 3, x: p.x, z: p.z, scale: 0.34 + random() * 0.03, stretch: 0.92, radius: 0.35, solidKind: 'fence', kind: 'hedge', house });
     });
   });
 }
@@ -443,11 +435,12 @@ function buildLampOpposite(kit, lights, { queue, facing }) {
   const px = queue.x + Math.sin(facing) * 10.1;
   const pz = queue.z + Math.cos(facing) * 10.1;
   kit.setFrame(px, groundHeight(px, pz), pz, facing + Math.PI);
-  kit.cylinder('pole', v3(0, -0.6, 0), v3(0, 5.3, 0), 0.115, 0.080, 9, wood);
-  kit.blob('snow', 0, 5.32, 0, 0.10, 0.07, 0.10, SNOW, 8);
   kit.mound(0, 0, 0.65, 0.15);
-  obstacles.push({ x: px, z: pz, r: 0.14, kind: 'pole' });
-  return hangStreetLamp(kit, lights, { top: 5.1, power: 0.80, towards: [0, -0.8, 0.6] });
+  const stand = standingPole(kit, { height: 5.3, foot: 0.115, top: 0.080 });
+  return addPole(kit, { x: px, y: groundHeight(px, pz), z: pz, height: 5.3, radius: 0.14, armTowards: facing + Math.PI }, stand, () => {
+    kit.blob('snow', 0, 5.32, 0, 0.10, 0.07, 0.10, SNOW, 8);
+    return hangStreetLamp(kit, lights, { top: 5.1, power: 0.80, towards: [0, -0.8, 0.6] });
+  }).lamp;
 }
 
 function buildMailbox(kit, house) {
@@ -496,29 +489,31 @@ function buildWell(kit, { x, z, yaw }) {
   solidPost(kit, -4.8, 0, 0.2);
 }
 
-function buildBales(kit, random) {
-  for (const [x, z] of [[132, 226], [135.5, 229], [139, 227.5], [46, 214], [49, 217], [150, 222], [62, 158], [66, 156], [-92, 116], [-88, 118]]) {
-    if (roadEdge(x, z) < 1.5) continue;
-    const y = groundHeight(x, z);
-    kit.setFrame(x, y, z, random() * 3);
-    kit.cylinder('snow', v3(-0.6, 0.52, 0), v3(0.6, 0.52, 0), 0.64, 0.64, 18, color(0xe2e6e8));
-    kit.blob('snow', 0, 1.10, 0, 0.62, 0.17, 0.42, SNOW, 12);
-    solidBox(kit, 0, 0, 0.62, 0.66, 'soft');
-  }
-}
-
+// Three balls and what was borrowed from the house. Each comes off by itself when he falls apart.
 export function modelSnowman(kit) {
+  const coal = color(0x111111);
+  const twig = color(0x3d2f25);
   kit.mound(0, 0, 0.95, 0.12);
   kit.blob('snow', 0, 0.38, 0, 0.50, 0.46, 0.50, SNOW, 26);
-  kit.blob('snow', 0.02, 1.02, 0, 0.36, 0.33, 0.36, SNOW, 24);
-  kit.blob('snow', 0, 1.50, 0, 0.24, 0.23, 0.24, SNOW, 22);
+  kit.asOneBit(() => {
+    kit.blob('snow', 0.02, 1.02, 0, 0.36, 0.33, 0.36, SNOW, 24);
+    for (const h of [0.95, 1.1, 1.22]) kit.blob('paint', 0.01, h, 0.345, 0.022, 0.022, 0.015, coal, 6);
+  });
+  kit.asOneBit(() => {
+    kit.blob('snow', 0, 1.50, 0, 0.24, 0.23, 0.24, SNOW, 22);
+    for (const s of [-1, 1]) kit.blob('paint', s * 0.085, 1.56, 0.215, 0.022, 0.024, 0.016, coal, 6);
+  });
   kit.cylinder('paint', v3(0, 1.49, 0.21), v3(0.02, 1.46, 0.50), 0.032, 0.004, 7, color(0xd8691e));
-  for (const s of [-1, 1]) kit.blob('paint', s * 0.085, 1.56, 0.215, 0.022, 0.024, 0.016, color(0x111111), 6);
-  for (const h of [0.95, 1.1, 1.22]) kit.blob('paint', 0.01, h, 0.345, 0.022, 0.022, 0.015, color(0x111111), 6);
-  kit.cylinder('paint', v3(0.3, 1.1, 0), v3(0.86, 1.42, 0.08), 0.018, 0.009, 5, color(0x3d2f25));
-  kit.cylinder('paint', v3(-0.3, 1.1, 0), v3(-0.82, 1.30, 0.14), 0.018, 0.009, 5, color(0x3d2f25));
-  kit.cylinder('paint', v3(0, 1.66, -0.01), v3(0.01, 1.92, -0.05), 0.17, 0.13, 12, color(0x35506f));
-  kit.cylinder('paint', v3(0, 1.655, -0.01), v3(0, 1.70, -0.01), 0.20, 0.19, 12, color(0xd8d8d8));
+  kit.cylinder('paint', v3(0.3, 1.1, 0), v3(0.86, 1.42, 0.08), 0.018, 0.009, 5, twig);
+  kit.cylinder('paint', v3(-0.3, 1.1, 0), v3(-0.82, 1.30, 0.14), 0.018, 0.009, 5, twig);
+  kit.asOneBit(() => {
+    kit.cylinder('paint', v3(0, 1.66, -0.01), v3(0.01, 1.92, -0.05), 0.17, 0.13, 12, color(0x35506f));
+    kit.cylinder('paint', v3(0, 1.655, -0.01), v3(0, 1.70, -0.01), 0.20, 0.19, 12, color(0xd8d8d8));
+  });
+  kit.asOneBit(() => tieScarf(kit));
+}
+
+function tieScarf(kit) {
   const wool = color(0xa2342a);
   kit.grid('paint', 28, 8, (u, v) => {
     const around = u * Math.PI * 2;
@@ -535,22 +530,6 @@ export function modelSnowman(kit) {
   }, wool, { flip: true });
 }
 
-function buildKicksled(kit, x, z, yaw) {
-  kit.setFrame(x, groundHeight(x, z), z, yaw);
-  const steel = color(0x40444a);
-  const birch = color(0xb48a55);
-  for (const s of [-1, 1]) {
-    kit.box('metal', s * 0.19, 0.03, 0.2, 0.012, 0.03, 1.9, steel, { skipBottom: false });
-    kit.cylinder('metal', v3(s * 0.19, 0.03, 1.15), v3(s * 0.17, 0.26, 1.33), 0.01, 0.01, 5, steel);
-    kit.cylinder('paint', v3(s * 0.19, 0.04, 0.12), v3(s * 0.21, 0.95, -0.08), 0.017, 0.017, 6, birch);
-    kit.cylinder('paint', v3(s * 0.19, 0.04, 0.80), v3(s * 0.17, 0.42, 0.72), 0.015, 0.015, 6, birch);
-  }
-  kit.cylinder('paint', v3(-0.28, 0.95, -0.08), v3(0.28, 0.95, -0.08), 0.017, 0.017, 6, birch);
-  for (let i = 0; i < 4; i++) kit.box('paint', 0, 0.42, 0.30 + i * 0.12, 0.40, 0.02, 0.085, color(0xa2342a), { skipBottom: false });
-  for (const h of [0.55, 0.70]) kit.box('paint', 0, h, 0.02, 0.38, 0.06, 0.018, color(0xa2342a), { skipBottom: false });
-  solidBox(kit, 0, 0.25, 0.28, 0.95, 'soft');
-}
-
 function buildLakeside(scene, kit, lights, resolution) {
   const y = LAKE.level;
   kit.setFrame(171, y, 51, Math.atan2(-8, -1));
@@ -559,15 +538,6 @@ function buildLakeside(scene, kit, lights, resolution) {
   kit.grid('snow', 5, 20, (u, v) => v3((u - 0.5) * 1.3, 0.46 + 0.10 * Math.sqrt(Math.max(0, 1 - (u * 2 - 1) ** 2)) * (0.8 + 0.4 * valueNoise(u * 4, v * 9)), 3.2 - v * 5.5), SNOW);
   solidBox(kit, 0, 0.35, 0.72, 2.8);
   kit.setFrame(RINK.x, y, RINK.z, -RINK.yaw);
-  for (const s of [-1, 1]) {
-    const gz = 0;
-    const gx = s * (RINK.rx - 1.6);
-    for (const p of [-0.9, 0.9]) kit.cylinder('paint', v3(gx, 0, gz + p), v3(gx, 1.15, gz + p), 0.035, 0.035, 7, color(0xb5281f));
-    kit.cylinder('paint', v3(gx, 1.15, gz - 0.9), v3(gx, 1.15, gz + 0.9), 0.035, 0.035, 7, color(0xb5281f));
-    kit.cylinder('paint', v3(gx + s * 0.7, 0.05, gz - 0.9), v3(gx + s * 0.7, 0.05, gz + 0.9), 0.025, 0.025, 6, color(0xb5281f));
-    for (const p of [-0.9, 0.9]) kit.cylinder('paint', v3(gx, 1.15, gz + p), v3(gx + s * 0.7, 0.05, gz + p), 0.022, 0.022, 6, color(0xb5281f));
-    solidBox(kit, gx + s * 0.35, gz, 0.39, 0.94, 'soft');
-  }
   const cable = new WireSet(0.014);
   const poles = [[-RINK.rx - 1.2, -RINK.rz - 1.2], [RINK.rx + 1.2, -RINK.rz - 1.2], [RINK.rx + 1.2, RINK.rz + 1.2], [-RINK.rx - 1.2, RINK.rz + 1.2]];
   for (const [px, pz] of poles) {
@@ -665,8 +635,8 @@ function buildIceRoad(kit, addSign, vegetation) {
     for (const side of [-1, 1]) {
       const out = side * (ICE_ROAD_HALF_WIDTH + 1.0 + 0.15 * Math.sin(i * 3 + side));
       const at = { x: x - tz * out, z: z + tx * out };
-      vegetation.place('spruce', (order + (side > 0 ? 1 : 0)) % 3, at.x, at.z, 0.125 + 0.022 * Math.sin(i * 5.3 + side * 2));
-      obstacles.push({ ...at, r: 0.28, kind: 'brush' });
+      const scale = 0.125 + 0.022 * Math.sin(i * 5.3 + side * 2);
+      growSmallTree(vegetation, { species: 'spruce', variant: (order + (side > 0 ? 1 : 0)) % 3, ...at, scale, radius: 0.28, solidKind: 'brush', kind: 'marker', strength: STRENGTHS.marker });
     }
   }
   const board = iceRoadCanvas();
@@ -823,8 +793,6 @@ export function buildProps(scene, kit, lights, vegetation, addSign, resolution) 
   }
 
   for (const well of WELLS) buildWell(kit, well);
-  buildBales(kit, random);
-  buildKicksled(kit, -27.6, 11.5, 1.5);
   buildLakeside(scene, kit, lights, resolution);
   buildIceHole(scene, kit, lights, vegetation, addSign);
   buildIceRoad(kit, addSign, vegetation);

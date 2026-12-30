@@ -1,0 +1,89 @@
+import { setup } from '../helpers.mjs';
+
+// The view from the driver's seat: it costs nothing until it is chosen, and every car has a cabin of its own.
+export default async (page) => {
+  await setup(page);
+  const lines = await page.evaluate(async () => {
+    const { CARS } = await import('/js/cars.js');
+    const a = harmakyla;
+    const out = [];
+    const check = (name, isTrue, seen = '') => out.push(`${isTrue ? 'SEAT ok' : 'SEAT WRONG'} ${name} ${seen}`);
+    const input = { steer: 0, throttle: 0, brake: 0, handbrake: false, look: 0, lookBack: false };
+    const cockpit = () => a.car.coach.cockpit;
+    const view = () => {
+      const seen = a.car.body.worldToLocal(a.camera.position.clone());
+      const ahead = a.camera.getWorldDirection(a.camera.position.clone()).transformDirection(a.car.body.matrixWorld.clone().invert());
+      return { seen, ahead };
+    };
+    const sitDown = () => {
+      while (!a.chase.isInSeat) a.nextCamera();
+    };
+    a.wildlife.wait = 1e9;
+    a.headlights = true;
+    at(0, 300);
+    const views = new Set();
+    for (let i = 0; i < 3; i++, a.nextCamera()) {
+      adv(0.1);
+      a.render();
+      views.add(a.chase.mode);
+    }
+    check('nothing is built for the other views', views.size === 3 && !cockpit());
+
+    const drawings = new Set();
+    for (const car of CARS) {
+      a.car.change(car);
+      at(0, 300);
+      sitDown();
+      adv(0.6, input);
+      a.render();
+      const { seen, ahead } = view();
+      const wheelBefore = cockpit().turning.rotation.z;
+      adv(0.6, { ...input, steer: 1 });
+      const turned = cockpit().turning.rotation.z - wheelBefore;
+      let vertices = 0;
+      cockpit().root.traverse((mesh) => { vertices += mesh.geometry?.attributes.position.count ?? 0; });
+      drawings.add(vertices);
+      const hidden = [a.car.occupants.driverHead, a.car.occupants.driverBody, a.car.rack].every((part) => !part.visible);
+      check(car.id, cockpit().root.visible && hidden && turned > 1 && ahead.z > 0.9 && Math.abs(seen.x - car.seats.driver) < 0.1, `wheel turned ${turned.toFixed(1)}, eye at ${seen.toArray().map((v) => v.toFixed(2))}`);
+    }
+    check('no two cabins are the same', drawings.size === CARS.length);
+
+    a.car.change(CARS[0]);
+    at(0, 300);
+    adv(1, { ...input, look: 1 });
+    const right = view().ahead;
+    adv(1, { ...input, look: -1 });
+    const left = view().ahead;
+    adv(1, { ...input, lookBack: true });
+    const back = view().ahead;
+    check('the head turns right, left and back', right.x < -0.8 && left.x > 0.8 && back.z < -0.9, [right.x, left.x, back.z].map((v) => v.toFixed(2)).join(' '));
+
+    const { canvas } = a;
+    a.override = null;
+    const drag = (type, x) => canvas.dispatchEvent(new PointerEvent(type, { pointerId: 1, clientX: x, clientY: 90, bubbles: true }));
+    canvas.setPointerCapture = () => {};
+    canvas.hasPointerCapture = () => true;
+    drag('pointerdown', 200);
+    drag('pointermove', 20);
+    const dragged = a.readInput().look;
+    drag('lostpointercapture', 20);
+    check('dragging the scene turns the head as well', dragged > 0.5 && a.readInput().look === 0, dragged.toFixed(2));
+
+    autopilot(5, 0, 12);
+    const speed = Math.hypot(a.physics.vx, a.physics.vz) * 3.6;
+    check('the dials show what the car does', Math.abs(cockpit().instruments.readings.speed - speed) < 2, `${speed.toFixed(0)} km/h`);
+
+    a.passenger.isDriving = true;
+    adv(0.6, input);
+    a.render();
+    check('while Muri drives, the player sits beside with the paper', Math.abs(view().seen.x - CARS[0].seats.dog) < 0.1 && cockpit().newspaper.mesh.visible && a.car.occupants.paws.every(({ pivot }) => pivot.visible));
+    a.passenger.isDriving = false;
+
+    a.nextCamera();
+    adv(0.6, input);
+    a.render();
+    check('and outside everything is as before', !cockpit().root.visible && a.car.occupants.driverHead.visible && a.car.rack.visible && a.car.coach.seenFromStreet.every((mesh) => mesh.visible));
+    return out;
+  });
+  for (const line of lines) console.log(line);
+};

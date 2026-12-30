@@ -556,10 +556,10 @@ h2 { margin: 0 0 10px; font-size: 32px; line-height: 1.1; }
   #radio-caption { bottom: calc(var(--pad) + 112px); }
   #slip { bottom: calc(var(--pad) + 110px); width: max-content; max-width: calc(100% - 40px); }
   #tools { display: grid; grid-template-columns: 44px 44px; }
-  #chart { top: 124px; width: 104px; }
-  #say { top: 252px; }
-  #tipsy { top: 240px; padding-block: 4px 3px; }
-  .tipsy #say { top: 296px; }
+  #chart { top: 176px; width: 96px; }
+  #say { top: 292px; }
+  #tipsy { top: 280px; padding-block: 4px 3px; }
+  .tipsy #say { top: 336px; }
   :is(#deed, #choice) { bottom: calc(var(--pad) + 110px); }
   #cards { --card: 64px; grid-template: "say say" auto "hand hand" auto "trump tools" auto / auto minmax(0, 1fr); gap: 8px 10px; }
   #cards-trump { grid-template-columns: auto auto; align-items: center; gap: 7px; min-height: 46px; padding: 4px 12px 2px 9px; }

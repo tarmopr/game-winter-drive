@@ -109,6 +109,48 @@ function postmark(ctx, x, y, r) {
 }
 
 // Each print is painted in its own pixels: "place" puts the picture into a rectangle of it.
+export const NEWSPAPER = {
+  name: 'Newspaper', aspect: 1.32,
+  paint: (ctx, w, h, place, [estonian, english]) => {
+    const edge = h * 0.045;
+    const inner = w - edge * 2;
+    ctx.fillStyle = PAPER;
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = ctx.strokeStyle = INK;
+    ctx.textAlign = 'center';
+    ctx.font = `700 ${h * 0.098}px ${SERIF}`;
+    ctx.fillText('Härmaküla Sõnumid', w / 2, h * 0.118);
+    ctx.fillRect(edge, h * 0.142, inner, h * 0.004);
+    ctx.font = `${h * 0.023}px ${SERIF}`;
+    ctx.fillText(`${today({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}   ·   Hind: üks piparkook   ·   Ilmub, kui midagi juhtub`, w / 2, h * 0.172, inner);
+    ctx.fillRect(edge, h * 0.184, inner, h * 0.002);
+    ctx.textAlign = 'left';
+    const size = fitType(ctx, estonian, '700', h * 0.082, inner, 2);
+    ctx.font = `700 ${size}px ${SERIF}`;
+    const top = write(ctx, estonian, edge, h * 0.184 + size * 1.08, inner, size * 1.08) - size * 0.62;
+    const pictureWidth = inner * 0.67;
+    const pictureHeight = h - top - edge;
+    place(edge, top, pictureWidth, pictureHeight);
+    tint(ctx, 'saturation', '#808080', edge, top, pictureWidth, pictureHeight);
+    tint(ctx, 'soft-light', 'rgb(255 255 255 / .30)', edge, top, pictureWidth, pictureHeight);
+    tint(ctx, 'multiply', PAPER, edge, top, pictureWidth, pictureHeight);
+    tint(ctx, 'lighten', INK, edge, top, pictureWidth, pictureHeight);
+    const column = edge + pictureWidth + h * 0.032;
+    const columnWidth = w - edge - column;
+    const type = h * 0.0265;
+    ctx.fillStyle = INK;
+    ctx.font = `italic 700 ${type}px ${SERIF}`;
+    let y = write(ctx, english, column, top + type * 0.85, columnWidth, type * 1.24);
+    ctx.font = `${type * 0.94}px ${SERIF}`;
+    y = write(ctx, ARTICLE, column, y + type * 0.5, columnWidth, type * 1.24);
+    for (const advertisement of SMALL_ADS) {
+      if (y + type * 4 > h - edge) break;
+      ctx.fillRect(column, y - type * 0.4, columnWidth, h * 0.0016);
+      y = write(ctx, advertisement, column, y + type * 1.05, columnWidth, type * 1.24);
+    }
+  },
+};
+
 export const PRINTS = [
   { name: 'Plain', paint: (ctx, w, h, place) => place(0, 0, w, h) },
   {
@@ -154,46 +196,6 @@ export const PRINTS = [
       ctx.textAlign = 'left';
     },
   },
-  {
-    name: 'Newspaper', aspect: 1.32,
-    paint: (ctx, w, h, place, [estonian, english]) => {
-      const edge = h * 0.045;
-      const inner = w - edge * 2;
-      ctx.fillStyle = PAPER;
-      ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = ctx.strokeStyle = INK;
-      ctx.textAlign = 'center';
-      ctx.font = `700 ${h * 0.098}px ${SERIF}`;
-      ctx.fillText('Härmaküla Sõnumid', w / 2, h * 0.118);
-      ctx.fillRect(edge, h * 0.142, inner, h * 0.004);
-      ctx.font = `${h * 0.023}px ${SERIF}`;
-      ctx.fillText(`${today({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}   ·   Hind: üks piparkook   ·   Ilmub, kui midagi juhtub`, w / 2, h * 0.172, inner);
-      ctx.fillRect(edge, h * 0.184, inner, h * 0.002);
-      ctx.textAlign = 'left';
-      const size = fitType(ctx, estonian, '700', h * 0.082, inner, 2);
-      ctx.font = `700 ${size}px ${SERIF}`;
-      const top = write(ctx, estonian, edge, h * 0.184 + size * 1.08, inner, size * 1.08) - size * 0.62;
-      const pictureWidth = inner * 0.67;
-      const pictureHeight = h - top - edge;
-      place(edge, top, pictureWidth, pictureHeight);
-      tint(ctx, 'saturation', '#808080', edge, top, pictureWidth, pictureHeight);
-      tint(ctx, 'soft-light', 'rgb(255 255 255 / .30)', edge, top, pictureWidth, pictureHeight);
-      tint(ctx, 'multiply', PAPER, edge, top, pictureWidth, pictureHeight);
-      tint(ctx, 'lighten', INK, edge, top, pictureWidth, pictureHeight);
-      const column = edge + pictureWidth + h * 0.032;
-      const columnWidth = w - edge - column;
-      const type = h * 0.0265;
-      ctx.fillStyle = INK;
-      ctx.font = `italic 700 ${type}px ${SERIF}`;
-      let y = write(ctx, english, column, top + type * 0.85, columnWidth, type * 1.24);
-      ctx.font = `${type * 0.94}px ${SERIF}`;
-      y = write(ctx, ARTICLE, column, y + type * 0.5, columnWidth, type * 1.24);
-      for (const advertisement of SMALL_ADS) {
-        if (y + type * 4 > h - edge) break;
-        ctx.fillRect(column, y - type * 0.4, columnWidth, h * 0.0016);
-        y = write(ctx, advertisement, column, y + type * 1.05, columnWidth, type * 1.24);
-      }
-    },
-  },
+  NEWSPAPER,
   { name: 'Cinema', aspect: 2.39, paint: (ctx, w, h, place) => place(0, 0, w, h) },
 ];

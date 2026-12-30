@@ -59,6 +59,11 @@ if (which === 'ios') {
   await p.tap('#stay-upright');
   await p.waitForTimeout(800);
   console.log('play upright', await st(p));
+  const covered = await p.evaluate(() => {
+    const map = document.querySelector('#chart').getBoundingClientRect();
+    return [...document.querySelectorAll('#tools button')].map((button) => button.getBoundingClientRect()).filter(({ width, bottom, right }) => width > 0 && bottom > map.top && right > map.left).length;
+  });
+  if (covered === 0) console.log('the small map is free of buttons');
   await p.tap('#t-horn');
   await p.waitForTimeout(900);
   await shot(p, 'ios_play');

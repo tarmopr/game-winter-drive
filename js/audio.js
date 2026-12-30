@@ -1,4 +1,5 @@
 import { clamp, makeRandom } from './util.js';
+import { engineOf } from './gearbox.js';
 
 const KANNEL_SCALE = [146.83, 174.61, 196.0, 220.0, 261.63, 293.66, 349.23, 392.0, 440.0, 523.25];
 const PHRASES = [
@@ -11,6 +12,8 @@ const PHRASES = [
 ];
 const BASS = [0, 3, 1, 0, 2, 0];
 const BEAT = 0.46;
+
+const SOUNDS_OF_METAL = ['sign', 'goal', 'kicksled'];
 
 export class SoundScape {
   constructor() {
@@ -340,9 +343,16 @@ export class SoundScape {
   }
 
   splinter(strength, kind) {
-    const isMetal = kind === 'sign';
+    const isMetal = SOUNDS_OF_METAL.includes(kind);
+    if (kind === 'pole') this.crack(strength);
     this.burst({ filter: 'bandpass', from: isMetal ? 2400 : 1500, to: isMetal ? 700 : 260, q: isMetal ? 6 : 1.2, seconds: isMetal ? 0.5 : 0.16, gain: 0.5 * strength });
     for (let i = 0; i < 5; i++) this.burst({ filter: 'bandpass', from: this.random.range(700, 2600), to: this.random.range(300, 700), q: 3, seconds: 0.05, gain: 0.26 * strength * this.random(), delay: 0.03 + i * this.random.range(0.03, 0.09) });
+  }
+
+  // A thick piece of wood gives way: one hard crack and a groan on the way down.
+  crack(strength) {
+    this.burst({ filter: 'bandpass', from: 900, to: 160, q: 0.8, seconds: 0.22, gain: 0.9 * strength });
+    this.voice([[0, 74, 1], [0.5, 58, 0.6], [1.3, 44, 0.0001]], { type: 'sawtooth', filter: ['lowpass', 320, 3], gain: 0.16 * strength, delay: 0.12 });
   }
 
   burst({ filter = 'bandpass', from, to = from, q = 0.7, seconds, attack = 0.002, gain, delay = 0, into = this.master }) {
@@ -627,13 +637,8 @@ export class SoundScape {
     if (!this.context) return;
     const now = this.context.currentTime;
     const speed = Math.hypot(car.speed, car.lateral);
-    const wheel = Math.abs(car.wheelSpeed ?? car.speed);
-    const gears = [0, 4.6, 8.6, 13.2, 30];
-    let gear = 0;
-    while (gear < 3 && wheel > gears[gear + 1]) gear++;
-    const within = clamp((wheel - gears[gear] * 0.55) / (gears[gear + 1] - gears[gear] * 0.55), 0, 1);
-    const target = 860 + within * 2900 + car.throttle * 500;
-    this.engine.rpm += (target - this.engine.rpm) * 0.09;
+    const { within, revs } = engineOf(car);
+    this.engine.rpm += (revs - this.engine.rpm) * 0.09;
     const firing = (this.engine.rpm / 60) * 2;
     this.engine.oscillators.forEach(({ osc, detune }) => osc.frequency.setTargetAtTime(firing * 0.5 * detune * this.carVoice.pitch, now, 0.03));
     this.engine.flutter.frequency.setTargetAtTime(firing * 0.25, now, 0.05);

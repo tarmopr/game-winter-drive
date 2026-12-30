@@ -1,15 +1,21 @@
 import { obstacles } from './layout.js';
+import { Shattering } from './shattering.js';
+import { STRENGTHS } from './strengths.js';
 
-// What the car can knock down. Each has the bits it falls into, what it stood in the way with, and whose it was.
+// What a car can bring down. Each knows how it comes down, what it stood in the way with, how much it takes, and whose it was.
 export const breakables = [];
 
-export function breakable(kit, { kind, house = null, signs = [] }, build) {
-  const from = obstacles.length;
-  const bits = kit.asPiece(build);
-  const solids = obstacles.slice(from);
-  const piece = { kind, house, bits, solids, signs, isBroken: false };
+export function addBreakable({ kind, house = null, strength = STRENGTHS[kind], solids, body }) {
+  const piece = { kind, house, strength, solids, body, isBroken: false };
   for (const solid of solids) solid.breaks = piece;
   breakables.push(piece);
+  return piece;
+}
+
+export function breakable(kit, { kind, house, signs = [] }, build) {
+  const from = obstacles.length;
+  const bits = kit.asPiece(build);
+  return addBreakable({ kind, house, solids: obstacles.slice(from), body: new Shattering(bits, signs) });
 }
 
 export function solidBox(kit, x, z, halfX, halfZ, kind = 'house') {

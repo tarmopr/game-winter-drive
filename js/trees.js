@@ -4,8 +4,10 @@ import { villageMaterial, shared, grainPars } from './lighting.js';
 import { makeVegetationAtlas, atlasUv } from './vegetationAtlas.js';
 import { cutoutTexture } from './textures.js';
 import { WORLD_HALF, groundHeight, roadEdge, lakeDistance, forestDensity, isClearOfHouses, nearestRoad, obstacles, clearings, houses, saunaPathDistance } from './layout.js';
-import { distanceToObstacle } from './colliders.js';
+import { distanceToObstacle, addBreakable } from './colliders.js';
 import { TreeDetail } from './treeDetail.js';
+import { strengthOfSpruce, strengthOfAppleTree } from './strengths.js';
+import { TopplingTree } from './toppling.js';
 
 const UP = new THREE.Vector3(0, 1, 0);
 const PAINTED_SNOW = -1;
@@ -482,7 +484,8 @@ if (vPresence > 0.0 ? screenGrain() >= vPresence : screenGrain() < -vPresence) d
 // Branches melt away in front of the lens and between it and the car.
 const foliageFinish = /* glsl */ `
 if (uCapture < 0.5) {
-  float clear = smoothstep(0.9, 3.2, distance(vWorldPoint, cameraPosition));
+  float near = distance(vWorldPoint, cameraPosition);
+  float clear = uSightline.w > 0.5 ? smoothstep(0.9, 3.2, near) : smoothstep(0.3, 0.8, near);
   if (uSightline.w > 0.5) {
     vec3 sight = uSightline.xyz - cameraPosition;
     float along = clamp(dot(vWorldPoint - cameraPosition, sight) / dot(sight, sight), 0.0, 0.72);
@@ -696,7 +699,7 @@ export class Vegetation {
       const list = this.far.get(chunk) ?? [];
       list.push({ x, y, z, scale, tile: variant, view: this.random() < 0.5 ? 0 : 1 });
       this.far.set(chunk, list);
-      return;
+      return null;
     }
     if (TRUNK_KINDS.has(kind) && scale > 0.5) this.trunkFeet.push({ x, y: y + 0.06, z, radius: (kind === 'apple' ? 0.45 : 0.85) * Math.min(scale, 1.1) });
     const geometry = this.models[kind][variant];
@@ -704,13 +707,13 @@ export class Vegetation {
     const stretch = options.stretch ?? 1;
     const matrix = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(options.tilt ?? 0, options.yaw ?? this.random() * 6.283, 0)), new THREE.Vector3(scale, scale * stretch, scale));
     if (TRUNK_KINDS.has(kind) || kind === 'spruceMid') {
-      this.detail.add(geometry, material, matrix, this.impostorFor(geometry, x, y, z, scale, stretch));
-      return;
+      return this.detail.add(geometry, material, matrix, this.impostorFor(geometry, x, y, z, scale, stretch));
     }
     const key = `${kind}/${variant}/${chunk}`;
     const batch = this.batches.get(key) ?? { geometry, material, matrices: [] };
     batch.matrices.push(matrix);
     this.batches.set(key, batch);
+    return null;
   }
 
   // One of each kind of plant, for the shaders to be tried on.
@@ -751,6 +754,18 @@ export class Vegetation {
   }
 }
 
+const CROWN_WHEN_LYING = 0.42;
+const strengthOf = { spruce: strengthOfSpruce, apple: strengthOfAppleTree };
+
+// One that gives way to a car.
+export function growSmallTree(vegetation, { species, variant = 0, x, z, scale, stretch = 1, radius, solidKind = 'tree', kind, house, strength = strengthOf[species](scale) }) {
+  const tree = vegetation.place(species, variant, x, z, scale, { stretch });
+  const { min, max } = vegetation.models[species][variant].boundingBox;
+  const solid = { x, z, r: radius, kind: solidKind };
+  obstacles.push(solid);
+  addBreakable({ kind, house, strength, solids: [solid], body: new TopplingTree(tree, { height: max.y * scale * stretch, crown: max.x * scale * CROWN_WHEN_LYING, buried: -min.y * scale * stretch }) });
+}
+
 export function plantVegetation(vegetation) {
   const random = makeRandom(5150);
   const farTile = { spruce: [0, 1, 2], pine: [3, 4], birch: [5, 6], linden: [7] };
@@ -763,8 +778,12 @@ export function plantVegetation(vegetation) {
       const stretch = random.range(0.92, 1.1);
       const clearance = species === 'spruce' ? 2.0 : 0.9;
       if (fences.some((o) => distanceToObstacle(o, x, z) < clearance)) return;
+      if (variant === 3) {
+        growSmallTree(vegetation, { species, variant, x, z, scale, stretch, radius: 0.35, kind: 'youngSpruce' });
+        return;
+      }
       vegetation.place(species, variant, x, z, scale, { stretch });
-      obstacles.push({ x, z, r: variant === 3 ? 0.35 : 0.24 * scale, kind: 'tree' });
+      obstacles.push({ x, z, r: 0.24 * scale, kind: 'tree' });
       return;
     }
     obstacles.push({ x, z, r: 0.24 * scale, kind: 'tree' });
@@ -853,8 +872,7 @@ export function plantVegetation(vegetation) {
       const x = house.x + house.right.x * along + house.front.x * back;
       const z = house.z + house.right.z * along + house.front.z * back;
       if (roadEdge(x, z) < 2 || !isClearOfHouses(x, z, 2)) continue;
-      vegetation.place('apple', 0, x, z, random.range(0.75, 1.1));
-      obstacles.push({ x, z, r: 0.2, kind: 'tree' });
+      growSmallTree(vegetation, { species: 'apple', x, z, scale: random.range(0.75, 1.1), radius: 0.2, kind: 'appleTree', house });
     }
     for (let i = 0; i < 4; i++) {
       const along = random.range(-0.5, 0.5) * house.length;

@@ -58,7 +58,7 @@ export const SIGULI = {
       chrome.box(s * 0.602, 0.64, tail - 0.016, 0.148, 0.262, 0.028, 0.012);
     }
     doorHandles(chrome, [0.02, -0.70]);
-    doorMirrors(parts, 'chrome');
+    doorMirrors(parts, 'chrome', shape);
     aerial(parts, shape);
     commonFittings(parts, shape, this);
   },

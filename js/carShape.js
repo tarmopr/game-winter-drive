@@ -269,4 +269,27 @@ bool screenPane = sectionU > 2.0 && (${screens.join(' || ')});
 if (sidePane || screenPane) discard;
 `;
   }
+
+  // The same openings from inside: soft at the edge, with a rubber seal all round. Distances into an opening are in metres.
+  get liningGlsl() {
+    const [low, high] = this.paneHeights;
+    const sides = this.panes.map(({ rear, rearLean = 0, front, frontLean = 0 }) => `min(bodyAt.z - ${glslFloat(rear - 0.005)} - lean * (${glslFloat(rearLean)}), ${glslFloat(front + 0.005)} + lean * (${glslFloat(frontLean)}) - bodyAt.z)`);
+    const screens = [[this.windscreen, this.cabin.frontRun], [this.rearScreen, this.cabin.rearRun]].map(([[from, to, across], run]) => {
+      const scale = this.frameScale(run);
+      return `min(min(bodyAt.z - ${glslFloat(Math.min(from, to) - 0.004 * scale)}, ${glslFloat(Math.max(from, to) + 0.004 * scale)} - bodyAt.z) * ${glslFloat(1 / scale)}, (${glslFloat(across + 0.008)} - across) * ${glslFloat(this.cabin.halfWidths[1])})`;
+    });
+    const most = (distances) => distances.reduce((all, one) => `max(${all}, ${one})`);
+    return /* glsl */ `
+float sectionU = vPart.y * 3.0;
+float lean = (bodyAt.y - ${glslFloat(low)}) / ${glslFloat(high - low)};
+float across = 3.0 - sectionU;
+float opening = sectionU < 1.5
+  ? min(min(bodyAt.y - ${glslFloat(low - 0.005)}, ${glslFloat(high + 0.005)} - bodyAt.y), ${most(sides)})
+  : ${most(screens)};
+diffuseColor.a = clamp(0.5 - opening / max(fwidth(opening), 1e-5), 0.0, 1.0);
+if (diffuseColor.a < 0.02) discard;
+float seal = smoothstep(-0.017, -0.014, opening);
+diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.085, 0.086, 0.090) * (0.6 + 0.8 * smoothstep(-0.015, -0.007, opening) * smoothstep(0.0, -0.006, opening)), seal);
+`;
+  }
 }

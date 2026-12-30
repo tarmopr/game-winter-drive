@@ -8,13 +8,13 @@ A small Three.js driving game: deliver gingerbread, post, firewood, sauerkraut, 
 | --- | --- |
 | Drive | W A S D or arrows |
 | Handbrake | Space |
-| Look aside | Q, E |
+| Look aside | Q, E, or drag the scene |
 | Look back | X |
 | Lights: low, high, off | L |
 | Horn | H |
 | Something friendly, when a button offers it | Enter |
 | Wipers: slow, fast, off | V |
-| Camera | C |
+| Camera: near, far, inside, driver's seat | C |
 | Back to road | R |
 | Answer | 1, 2, 3 |
 | Photo | F |
@@ -49,6 +49,10 @@ Everything you find leaves a photo in Muri's album, which opens from the pause m
 There is an evening for each day of the week. The first round is gingerbread. After it they take turns: post, firewood, sauerkraut, Christmas trees, guests for the Saturday sauna, singers for the church, then gingerbread again. **Evening** on the start screen picks one.
 
 Click the small map, or press N, to see the whole village: which houses you have looked in on, and where something is still waiting to be found.
+
+The last camera puts you behind the wheel, with Muri beside you. Every car has a cabin of its own.
+
+Mind the fence. Fences, signs, small trees and even poles give way to a car that comes fast enough, or is heavy enough. Grown trees and stone walls do not.
 
 Rest places have a sign by the road. Stop there, switch the headlights off and wait.
 

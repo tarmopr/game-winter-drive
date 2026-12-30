@@ -348,7 +348,7 @@ To test the garage itself, play the deed with `find`, or set the storage (`harma
 
 | What | How it changes | Stored as `harmakyla-…` |
 | --- | --- | --- |
-| Money | Tips for deliveries. Less for a broken fence, more for soup that arrived hot. | `purse` |
+| Money | Tips for deliveries. None after a broken mailbox, fence, hedge or apple tree, more for soup that arrived hot. | `purse` |
 | The pub is open | The pastor got his lift. | `pub` |
 | The sauna is open | Kaja got her firewood. | `sauna` |
 | The bus runs | Arvo found his bus. | `bus` |

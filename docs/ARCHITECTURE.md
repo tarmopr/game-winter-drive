@@ -17,6 +17,7 @@ While somebody is indoors (pub, sauna, garage), the village stands still and onl
 - **Lamps cannot be added later.** Lights are baked into textures during `load()`. Whatever may shine one day is registered up front and switched by its light group (`js/lighting.js`).
 - **Village materials** come from `villageMaterial` or `makeMaterials`. An ordinary Three.js material gets neither the lamps nor the fog of the village.
 - **Things that stand still** go through a `Kit` (`js/kit.js`), which merges geometry by material and area. Whatever moves or appears later is an object of its own.
+- **What few players look at is built when they do.** A cabin comes into being the first time somebody sits in that driver's seat (`CarModel.cockpit`), and costs nothing before.
 - **Heavy hidden models** belong in the list for `compileHidden([...])` in `main.js`. Otherwise the game stutters when they first appear.
 - **Whatever looks solid is an obstacle** (`js/colliders.js`). Whatever takes up room registers a clearing in `js/layout.js`, so that no tree grows there.
 - **One person speaks at a time.** Check `game.isTalking` before `game.say(estonian, english, seconds)`, and `choice.isOpen` before `choice.ask(options, callback)`, which takes up to four options.
@@ -71,20 +72,23 @@ Two base classes save work:
 | Something from the well | `GIFTS` or `CALLS` in `js/wellTalk.js` |
 | A tale in the pub | `TALES` in `js/pubTales.js` |
 | Something a house shouts | `js/surprises.js` for a visit, `js/horn.js` for a honk |
-| Something that can be knocked over | `breakable(...)` from `js/colliders.js` where it is built |
+| Something that can be knocked over | `breakable(...)` from `js/colliders.js` where it is built if it goes to pieces, `addBreakable(...)` with a `Toppling` if it falls over whole. How much it takes is in `js/strengths.js`; add what is said about it to `OUTCRIES` in `js/breakables.js`. |
+| Something that can be pushed about | An entry in `KINDS` (`js/looseThings.js`) with its weight, and its place |
+| The inside of a car | An entry in `COCKPITS` (`js/cockpits.js`): finishes, wheel, seats, and `fit(cabin)` for the dashboard |
 | A menu | List it in `menus()` in `main.js`, so that the keyboard works in it |
 
 ## Where things are
 
 | Area | Modules |
 | --- | --- |
-| Start, page, input | `main`, `controls` (touch, tilt), `menuKeys`, `deeds` (the friendly key), `phone`, `install`, `storage`, `version`, `changelog`, `tour`, `views`, `util` |
+| Start, page, input | `main`, `controls` (touch, tilt), `glance` (dragging the scene to look aside), `menuKeys`, `deeds` (the friendly key), `phone`, `install`, `storage`, `version`, `changelog`, `tour`, `views`, `util` |
 | The round | `game` (deliveries, speech, chase camera), `evenings`, `roofLoad`, `carpool` (neighbours who ride along), `choir`, `saunaGoers`, `weather`, `tips`, `purse`, `news` |
 | Land | `layout` (houses, roads, lake, wells: the map), `terrain`, `textures`, `trees`, `treeDetail`, `vegetationAtlas`, `snowDebris` |
-| Buildings and things | `kit`, `buildings`, `props`, `coachwork`, `partMesh`, `colliders`, `breakables`, `lostThings`, `restPlaces`, `keepsakes`, `iceHole` |
+| Buildings and things | `kit`, `buildings`, `props`, `coachwork`, `partMesh`, `colliders`, `breakables`, `strengths` (how much each thing takes), `shattering` (what goes to pieces), `toppling` (what falls over), `wires` (they hang, snap and lie on the snow), `looseThings`, `lostThings`, `restPlaces`, `keepsakes`, `iceHole` |
 | Map | `chart` (the drawing, shared by both), `villageMap` (the big one), `villagePlaces` |
 | Light and picture | `lighting`, `bakedShadows`, `sky`, `nightSky`, `post`, `flare`, `particles`, `resolution` |
 | The car | `carPhysics`, `carDynamics`, `carModel`, `carShape`, `carBody`, `carFittings`, `carWheels`, `carMaterials`, `carVolume`, `windscreen` (snow on the glass), `wipers`, `stance` (where the wheels stand), `backSeat`, `cargo`; one car or two each in `carSiguli`, `carSedans`, `carEighties`, `carBandVan`, `carMetsis`, `carPaasik`; `cars` lists them |
+| Driver's seat | `driversSeat` (when it is shown), `cockpit`, `cockpits` (one entry for each car), `cockpitRoom`, `cockpitTrim`, `cockpitArms`, `rearView` (what every mirror shows, also the ones on the doors), `cockpitNewspaper`, `instruments`, `gearbox` |
 | What the car wears | `outfit` (what is earned and worn), `dressing` (the wardrobe), `carExtras`, `carOrnaments`, `carCoats`, `mittenPattern`, `trailer`, `trailerLoads` |
 | Garage | `garage` (what is earned), `garageVisit`, `garageRoom`, `dustSheet`, `kartTalk` |
 | People | `sculpt` (soft shapes), `villager`, `wardrobe`, `portraits`, `occupants`, `guest`, `company`, `talk`, `choice`, `poems`, `stroll` (the walk from the car to a door), `way` |

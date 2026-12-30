@@ -8,6 +8,8 @@ import { Parts, buildRack, rackLift } from './carBody.js';
 import { buildWheel } from './carWheels.js';
 import { carVolume } from './carVolume.js';
 import { textureOf } from './coachwork.js';
+import { Cockpit } from './cockpit.js';
+import { COCKPITS, wheelOf } from './cockpits.js';
 
 const REVERSING_LIGHT = new THREE.Color(7, 6.2, 4.8);
 const PAINTED = ['paint', 'cabin', 'paintedTrim'];
@@ -38,7 +40,7 @@ export class CarModel {
     this.rack = new THREE.Group();
     this.body.add(this.rack);
     this.root.add(this.body);
-    this.occupants = new Occupants(this.materials.figure, this.body);
+    this.occupants = new Occupants(this.materials.figure, { ...this.bodywork.cabinLighting, fragmentPars: `uniform mat4 uBodyInverse;\n${this.bodywork.cabinLighting.fragmentPars}` }, this.body);
     Object.assign(this, buildRack(this.materials, this.rack));
     this.wheels = car.dynamics.stance.wheels.map(({ x }) => {
       const steer = new THREE.Group();
@@ -80,6 +82,32 @@ export class CarModel {
     return { ...parts, root, skin, plateMaterial, wheel: buildWheel(wheels, new Parts(this.bodywork), materials), volume: carVolume(car) };
   }
 
+  // Kept once it has been built, like the coach around it.
+  get cockpit() {
+    const { coach, car } = this;
+    if (!coach.cockpit) {
+      coach.cockpit = new Cockpit(car, COCKPITS[car.id], this.bodywork, this.materials, this.environment);
+      coach.cockpit.paint(coach.skin.paint.color);
+      coach.root.add(coach.cockpit.root);
+    }
+    return coach.cockpit;
+  }
+
+  get wheelSeenFromStreet() {
+    return this.coach.wheelSeenFromStreet ?? wheelOf(this.car);
+  }
+
+  // From the driver's seat one sees the cockpit. Everybody else sees the few things that show through the windows.
+  showFrom(isDriversSeat) {
+    const { coach, occupants } = this;
+    if (isDriversSeat === Boolean(coach.isSeenFromSeat)) return;
+    coach.isSeenFromSeat = isDriversSeat;
+    this.cockpit.showWithin(isDriversSeat);
+    occupants.showFrom(isDriversSeat, isDriversSeat ? coach.cockpit.wheel : this.wheelSeenFromStreet);
+    this.rack.visible = !isDriversSeat;
+    for (const mesh of coach.seenFromStreet) mesh.visible = !isDriversSeat;
+  }
+
   plateMaterial(text) {
     const texture = textureOf(numberPlate(text));
     this.fontsReady.then(() => {
@@ -90,13 +118,14 @@ export class CarModel {
   }
 
   change(car) {
+    if (this.coach) this.showFrom(false);
     this.coach?.root.removeFromParent();
     this.car = car;
     this.coach = this.coachOf(car);
     this.body.add(this.coach.root);
     this.rack.position.y = rackLift(car.shape);
     this.fitWheels(car.dynamics);
-    this.occupants.sitIn(car.seats);
+    this.occupants.sitIn(car.seats, this.wheelSeenFromStreet);
     this.castShadow();
     for (const refit of this.fittedAnew) refit(car);
   }
@@ -127,13 +156,14 @@ export class CarModel {
   // What the lacquer, the glass and the chrome mirror: the night outside, or the room the car stands in.
   reflect(environment) {
     this.environment = environment;
-    for (const materials of [this.materials, ...[...this.coaches.values()].map(({ skin }) => skin)]) {
+    for (const materials of [this.materials, ...[...this.coaches.values()].flatMap(({ skin, cockpit }) => [skin, cockpit?.surfaces ?? {}])]) {
       for (const material of Object.values(materials)) if (material.envMap) material.envMap = environment;
     }
   }
 
   paint(color) {
     for (const part of PAINTED) this.coach.skin[part]?.color.set(color);
+    this.coach.cockpit?.paint(color);
   }
 
   // Wool or gold instead of lacquer.

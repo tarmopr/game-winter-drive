@@ -65,7 +65,9 @@ export class TreeDetail {
     this.kinds.set(geometry, kind);
     const scale = matrix.getMaxScaleOnAxis();
     const sphere = new THREE.Sphere(geometry.boundingSphere.center.clone().applyMatrix4(matrix), geometry.boundingSphere.radius * scale);
-    this.trees.push({ kind, matrix, sphere, impostor, reaches: reachesOf(geometry.userData, NEAR_REACH * Math.min(1, scale * scale), impostor ? MESH_REACH : Infinity), x: matrix.elements[12], z: matrix.elements[14], distance: 0 });
+    const tree = { kind, matrix, sphere, impostor, reaches: reachesOf(geometry.userData, NEAR_REACH * Math.min(1, scale * scale), impostor ? MESH_REACH : Infinity), x: matrix.elements[12], z: matrix.elements[14], distance: 0 };
+    this.trees.push(tree);
+    return tree;
   }
 
   build(group) {
@@ -85,6 +87,13 @@ export class TreeDetail {
     this.tiles = new THREE.InstancedBufferAttribute(new Float32Array(this.trees.length * 2), 2).setUsage(THREE.DynamicDrawUsage);
     this.impostors.geometry.setAttribute('tile', this.tiles);
     for (const tree of this.trees) tree.kind.pools[0].push(tree.matrix, 0);
+    this.commit();
+  }
+
+  // All the trees around one spot, whether anybody looks at them or not.
+  gather({ x, z }, reach) {
+    for (const pool of this.pools) pool.count = 0;
+    for (const { kind, matrix, ...tree } of this.trees) if (Math.hypot(tree.x - x, tree.z - z) < reach) kind.pools[0].push(matrix, 0);
     this.commit();
   }
 

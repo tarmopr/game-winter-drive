@@ -1,3 +1,4 @@
+import { doorMirrorMaterial } from './rearView.js';
 import * as THREE from 'three';
 import { villageMaterial, shared } from './lighting.js';
 import { Coats, coatPars, coatColor } from './carCoats.js';
@@ -143,13 +144,33 @@ vec3 underCabinLight(vec3 at, vec3 facing) {
 }
 `;
 const cabinLit = /* glsl */ `
-totalEmissiveRadiance += diffuseColor.rgb * underCabinLight(bodyAt, mat3(uBodyInverse) * (vec4(normal, 0.0) * viewMatrix).xyz);
+vec3 inCabin = (uBodyInverse * vec4(vWorldPoint, 1.0)).xyz;
+vec3 facingInCabin = mat3(uBodyInverse) * (vec4(normal, 0.0) * viewMatrix).xyz;
+totalEmissiveRadiance += diffuseColor.rgb * (1.0 - 0.85 * metalnessFactor) * (underCabinLight(inCabin, facingInCabin) + byTheDashboard(inCabin, facingInCabin));
+`;
+
+// What the driver sees by: the lamps behind the dials, and the snow ahead that throws the beam back in through the windscreen.
+const dashboardLightPars = /* glsl */ `
+uniform vec3 uDashLamp, uDashGlow, uSnowGlow;
+vec3 byTheDashboard(vec3 at, vec3 facing) {
+  vec3 toLamp = uDashLamp - at;
+  float near = dot(toLamp, toLamp);
+  float lit = (0.25 + 0.75 * max(dot(facing, toLamp) / sqrt(near), 0.0)) / (0.03 + near);
+  float inView = 0.50 + 0.50 * smoothstep(0.45, 1.00, at.y);
+  return uDashGlow * lit + uSnowGlow * (0.45 + 0.55 * facing.z * facing.z * step(0.0, facing.z) + 0.25 * abs(facing.x)) * inView;
+}
 `;
 
 // What a body is lit as, how to get from the world into its coordinates, and the light inside it.
 export class Bodywork {
   constructor(lighting, inverse) {
-    Object.assign(this, { lighting, inverse, cabinLight: { value: new THREE.Color(0, 0, 0) }, coats: new Coats() });
+    Object.assign(this, { lighting, inverse, cabinLight: { value: new THREE.Color(0, 0, 0) }, dashLamp: { value: new THREE.Vector3() }, dashGlow: { value: new THREE.Color(0, 0, 0) }, snowGlow: { value: new THREE.Color(0, 0, 0) }, coats: new Coats() });
+  }
+
+  // For anything that is lit by the lamps in the cabin, whatever it is made of.
+  get cabinLighting() {
+    const { cabinLight, dashLamp, dashGlow, snowGlow, inverse } = this;
+    return { fragmentPars: `${cabinLightPars}\n${dashboardLightPars}`, fragmentEmissive: cabinLit, uniforms: { uCabinLight: cabinLight, uDashLamp: dashLamp, uDashGlow: dashGlow, uSnowGlow: snowGlow, uBodyInverse: inverse } };
   }
 
   material(parameters, { salt = 1, saltGlsl = '', fragmentPars = '', fragmentColor = '', uniforms = {}, ...options } = {}) {
@@ -157,7 +178,7 @@ export class Bodywork {
       ...this.lighting, wrap: 0, ...options,
       vertexPars: partPars, vertexAfter: 'vPart = uv;',
       fragmentPars: `${partPars}\n${shutLinePars}\n${fragmentPars}\nuniform float uSalt;\nuniform mat4 uBodyInverse;`,
-      uniforms: { ...uniforms, uSalt: { value: salt }, uBodyInverse: this.inverse, uCabinLight: this.cabinLight },
+      uniforms: { ...uniforms, uSalt: { value: salt }, uBodyInverse: this.inverse, ...this.cabinLighting.uniforms },
       fragmentColor: paintColor + saltGlsl + soiled + fragmentColor, fragmentSurface: paintSurface,
     });
   }
@@ -179,7 +200,7 @@ export class Bodywork {
 
   // For what the passengers see: seats, linings and the passengers.
   inside(parameters, { fragmentPars = '', ...options } = {}) {
-    return this.material(parameters, { salt: 0, ...options, fragmentPars: `${cabinLightPars}\n${fragmentPars}`, fragmentEmissive: cabinLit });
+    return this.material(parameters, { salt: 0, ...options, fragmentPars: `${this.cabinLighting.fragmentPars}\n${fragmentPars}`, fragmentEmissive: cabinLit });
   }
 }
 
@@ -198,7 +219,7 @@ export function commonMaterials(environment, bodywork) {
     rubber: carMaterial({ color: 0x0e0e0f, roughness: 0.86 }, { salt: 0.6 }),
     chrome: carMaterial({ color: 0xc9ccd0, roughness: 0.16, metalness: 1, envMapIntensity: 2.2 }, { salt: 0.6 }),
     glass,
-    mirror: carMaterial({ color: 0x06090c, roughness: 0.05, metalness: 0, envMapIntensity: 2.1 }, { salt: 0.10 }),
+    mirror: doorMirrorMaterial(),
     underside: carMaterial({ color: 0x030303, roughness: 1 }, { salt: 0, ambient: 0.3 }),
     dashboard: bodywork.inside({ color: 0x100e0d, roughness: 0.9 }, { ambient: 0.3 }),
     seat: bodywork.inside({ color: 0x5a4030, roughness: 0.9, emissive: 0x0a0503 }, { ambient: 1.0 }),
@@ -228,7 +249,7 @@ export function skinMaterials({ shape, paints, livery = '', lamps, tailLamps }, 
     paint: bodywork.painted(lacquer, { livery, saltGlsl, fragmentColor: shape.shutLinesGlsl }),
     cabin: bodywork.painted(lacquer, { livery, saltGlsl, fragmentColor: shape.windowsGlsl }),
     paintedTrim: bodywork.painted({ ...lacquer, side: THREE.DoubleSide }, {}),
-    lining: carMaterial({ color: 0x14110f, roughness: 0.95, side: THREE.BackSide }, { salt: 0, ambient: 0.25, fragmentColor: shape.windowsGlsl }),
+    lining: bodywork.inside({ color: 0x38332c, roughness: 0.95, side: THREE.BackSide, alphaToCoverage: true }, { ambient: 0.12, fragmentColor: shape.liningGlsl }),
     ...lampMaterials({ lamps, tailLamps }, bodywork),
   };
 }

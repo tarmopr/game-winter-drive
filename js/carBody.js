@@ -10,6 +10,8 @@ import { Windscreen } from './windscreen.js';
 const GLOWING_PARTS = ['lens', 'tail', 'reverse', 'aurora', 'tube', 'marker'];
 const AXLES = [WHEELS[0], WHEELS[2]];
 const RACK_AT = 1.335;
+// Leans the other way than a real one, or its rim would show above the bonnet in the simple view from inside.
+const STREET_WHEEL = { x: 0.32, y: 0.93, z: 0.31, tilt: -0.45, radius: 0.17 };
 const CRATE = { x: 0, z: -0.24, w: 0.84, d: 0.80 };
 
 // The pieces of a car that is being put together, one pile for each material.
@@ -40,10 +42,14 @@ export class Parts {
   }
 }
 
+// The lid runs on under the cabin. That part is a piece of its own, which is taken out for whoever sits inside.
 function sheetMetal(shape) {
-  const columns = shape.bodyColumns();
+  const underCabin = [shape.cabin.rear + 0.06, shape.cabin.front - 0.05];
+  const columns = [...shape.bodyColumns(), ...underCabin].sort((a, b) => a - b);
   const paint = new PartMesh();
+  const floor = [];
   const rows = 34;
+  const lidFrom = 22;
   const across = (t) => (t < 0.55 ? t / 0.55 : t < 0.75 ? 1 + (t - 0.55) / 0.2 : 2 + (t - 0.75) / 0.25);
   const e = 2e-3;
   for (const s of [1, -1]) {
@@ -68,8 +74,8 @@ function sheetMetal(shape) {
       for (let j = 0; j < rows; j++) {
         const q = base + i * (rows + 1) + j;
         const r = q + rows + 1;
-        if (s > 0) paint.index.push(q, q + 1, r, q + 1, r + 1, r);
-        else paint.index.push(q, r, q + 1, q + 1, r, r + 1);
+        const isUnderCabin = j >= lidFrom && columns[i] >= underCabin[0] && columns[i] < underCabin[1];
+        (isUnderCabin ? floor : paint.index).push(...(s > 0 ? [q, q + 1, r, q + 1, r + 1, r] : [q, r, q + 1, q + 1, r, r + 1]));
       }
     }
   }
@@ -86,7 +92,14 @@ function sheetMetal(shape) {
       return v3(shape.sideX(z, shape.valanceEdge(z)) * b * k, lerp(middle, shape.valanceEdge(z), k), bulge(k));
     }, { flip });
   }
-  return paint;
+  return { paint, floor };
+}
+
+function sameVertices(mesh, index, material) {
+  const geometry = new THREE.BufferGeometry();
+  for (const [name, attribute] of Object.entries(mesh.geometry.attributes)) geometry.setAttribute(name, attribute);
+  geometry.setIndex(index);
+  return new THREE.Mesh(geometry, material);
 }
 
 function windows(shape, parts, passengerGlass, windowTrim) {
@@ -149,10 +162,13 @@ function underside(dark) {
   dark.box(0, y, 1.02, 0.34, 0.07, 0.42, 0.02).box(0, y, WHEELS[2].z, 0.26, 0.07, 0.24, 0.03);
 }
 
-// Returns the window that Muri looks out of.
+// Returns the window that Muri looks out of, and the sheet metal that is in the way of whoever sits inside.
 function buildOutside(car, materials, root, bodywork) {
   const { shape, windowTrim = 'chrome', archTrim = 'chrome' } = car;
-  root.add(sheetMetal(shape).build(materials.paint));
+  const { paint, floor } = sheetMetal(shape);
+  const skin = paint.build(materials.paint);
+  const lidUnderCabin = sameVertices(skin, floor, materials.paint);
+  root.add(skin, lidUnderCabin);
   const cabin = (a, b) => shape.cabinSection(shape.cabinColumn(a), b * 3);
   root.add(new PartMesh().patch(96, 48, cabin, { flip: true }).build(materials.cabin));
   root.add(new PartMesh().patch(96, 48, cabin, { offset: -0.016, flip: true }).build(materials.lining));
@@ -166,7 +182,7 @@ function buildOutside(car, materials, root, bodywork) {
   parts.build(materials, root);
   const passengerWindow = passengerGlass.build(materials.glass);
   root.add(passengerWindow);
-  return passengerWindow;
+  return { passengerWindow, lidUnderCabin };
 }
 
 // Snow that has settled on the roof and the lids since yesterday.
@@ -238,12 +254,13 @@ export function buildRack(materials, rack) {
   return { crate, parcels };
 }
 
-function buildInside(shape, materials, root) {
+// Just enough for whoever looks in from the street.
+function buildInside(shape, materials) {
   const at = (x, y, z, tilt) => new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(tilt, 0, 0)).setPosition(x, y, z);
   const dark = new PartMesh();
   dark.box(0, 0.914, -0.19, 1.26, 0.02, 1.52, 0.004);
   dark.box(0, 0.935, 0.50, 1.18, 0.07, 0.20, 0.03);
-  dark.add(new THREE.TorusGeometry(0.17, 0.012, 8, 36), at(0.32, 0.93, 0.31, -0.45));
+  dark.add(new THREE.TorusGeometry(STREET_WHEEL.radius, 0.012, 8, 36), at(STREET_WHEEL.x, STREET_WHEEL.y, STREET_WHEEL.z, STREET_WHEEL.tilt));
   const mirrorAt = shape.windscreen[1] - 0.055;
   const mirrorHeight = shape.roofLine(mirrorAt) - 0.052;
   dark.box(0, mirrorHeight, mirrorAt, 0.17, 0.046, 0.018, 0.009).box(0, mirrorHeight + 0.028, mirrorAt + 0.012, 0.014, 0.05, 0.012, 0.004);
@@ -252,7 +269,7 @@ function buildInside(shape, materials, root) {
   const seat = new PartMesh();
   for (const x of [0.32, -0.32]) seat.box(x, 0.965, -0.21, 0.44, 0.19, 0.10, 0.045, [-0.2, 0, 0]);
   seat.box(0, 0.94, -0.83, 1.10, 0.14, 0.12, 0.05, [-0.25, 0, 0]);
-  root.add(dark.build(materials.dashboard), mirror.build(materials.mirror), seat.build(materials.seat));
+  return [dark.build(materials.dashboard), mirror.build(materials.mirror), seat.build(materials.seat)];
 }
 
 // How every car is put together that has a bonnet, a cabin and a boot.
@@ -260,9 +277,9 @@ export const SALOON = {
   solid: CAR_SOLID,
   materials: skinMaterials,
   assemble(car, materials, root, bodywork) {
-    const passengerWindow = buildOutside(car, materials, root, bodywork);
-    buildInside(car.shape, materials, root);
-    root.add(buildSnow(car, materials.snow), buildRackFeet(car, materials.chrome));
-    return { passengerWindow, windscreen: new Windscreen(car.shape.screen, bodywork, materials.dark, root), windsDown: v3(0.045, -0.39, 0), light: () => bodywork.cabinLight.value.setScalar(0) };
+    const { passengerWindow, lidUnderCabin } = buildOutside(car, materials, root, bodywork);
+    const inside = buildInside(car.shape, materials);
+    root.add(...inside, buildSnow(car, materials.snow), buildRackFeet(car, materials.chrome));
+    return { passengerWindow, wheelSeenFromStreet: STREET_WHEEL, seenFromStreet: [lidUnderCabin, ...inside], windscreen: new Windscreen(car.shape.screen, bodywork, materials.dark, root), windsDown: v3(0.045, -0.39, 0), light: () => bodywork.cabinLight.value.setScalar(0) };
   },
 };

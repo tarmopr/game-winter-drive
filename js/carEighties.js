@@ -137,7 +137,7 @@ export const SIRJE = {
     wing(plastic, { z: -1.52, y: shape.topAt(-1.52), rise: 0.115, span: 1.26, chord: 0.17, lift: 0.16, foot: 0.45 });
     wing(plastic, { z: -1.80, y: shape.topAt(-1.80), rise: 0.075, span: 1.34, chord: 0.19, lift: 0.10, foot: 0.50 });
     doorHandles(parts.of('dark'), [-0.04, -0.70], { y: 0.780 });
-    doorMirrors(parts, 'plastic', { z: 0.640 });
+    doorMirrors(parts, 'plastic', shape, { z: 0.640 });
     aerial(parts, shape);
     commonFittings(parts, shape, this);
   },
@@ -206,7 +206,7 @@ export const KART = {
       dark.box(0, shape.cabinSection(z, 3).y + 0.030, z, 0.92 - i * 0.012, 0.010, 0.078, 0.004, [-0.42, 0, 0]);
     }
     doorHandles(dark, [-0.20], { y: 0.780, x: 0.762 });
-    doorMirrors(parts, 'dark', { z: 0.660 });
+    doorMirrors(parts, 'dark', shape, { z: 0.660 });
     commonFittings(parts, shape, this);
   },
 };

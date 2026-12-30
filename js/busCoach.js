@@ -16,6 +16,7 @@ const BENCH_WIDTH = 0.80;
 const BENCH_AT = 0.66;
 const INNER_WALL = 0.035;
 const RAIL_HEIGHT = 2.16;
+const CEILING_AT_POLES = 2.50;
 const DOOR_SWINGS = 1.42;
 const DOOR_FRAME = { half: 0.017, stands: 0.008 };
 const MIRROR_AT = { along: 1.27, y: 2.085 };
@@ -196,7 +197,7 @@ function buildTrim(parts, shape) {
 
 function buildSaloon(parts, shape) {
   const { roof } = shape.cabin;
-  const [laminate, vinyl, floor, rail, tube, dash] = ['laminate', 'vinyl', 'floor', 'rail', 'tube', 'dashboard'].map((name) => parts.of(name));
+  const [laminate, vinyl, floor, rail, tube] = ['laminate', 'vinyl', 'floor', 'rail', 'tube'].map((name) => parts.of(name));
   const well = [DOOR.to - 0.04, DOOR.from + 0.04];
   const board = (x, width, from, to) => floor.box(x, FLOOR - 0.03, (from + to) / 2, width, 0.06, to - from, 0.01);
   const [frontArch, rearArch] = shape.arches.map(({ z, radius }) => [z - radius, z + radius]);
@@ -209,6 +210,8 @@ function buildSaloon(parts, shape) {
   board(-0.72, 0.62, rearArch[1], well[0]);
   board(-0.72, 0.62, well[1], frontArch[0]);
   for (const [i, y] of [0.53, 0.66].entries()) floor.box(-0.92 + i * 0.22, y - 0.02, (well[0] + well[1]) / 2, 0.24, 0.05, well[1] - well[0], 0.008);
+  for (const [x, low, high] of [[-0.81, 0.53, 0.66], [-0.585, 0.66, FLOOR]]) floor.box(x, (low + high) / 2 - 0.02, (well[0] + well[1]) / 2, 0.02, high - low + 0.04, well[1] - well[0], 0.004);
+  for (const z of well) floor.box(-0.81, 0.62, z, 0.46, 0.36, 0.02, 0.004);
   for (const { side, z } of BENCHES) {
     const x = side * BENCH_AT;
     vinyl.box(x, CUSHION - 0.06, z, BENCH_WIDTH, 0.13, 0.44, 0.05).box(x, CUSHION + 0.27, z - 0.27, BENCH_WIDTH, 0.60, 0.085, 0.04, [-0.13, 0, 0]);
@@ -221,26 +224,30 @@ function buildSaloon(parts, shape) {
     rail.tube([v3(side * 0.40, RAIL_HEIGHT, 1.55), v3(side * 0.40, RAIL_HEIGHT, 0), v3(side * 0.40, RAIL_HEIGHT, -2.6)], 0.015, 7);
     tube.box(side * 0.42, roof - 0.135, 0.65, 0.09, 0.03, 1.15, 0.012).box(side * 0.42, roof - 0.135, -1.35, 0.09, 0.03, 1.15, 0.012);
   }
-  for (const z of [DOOR.from + 0.10, DOOR.to - 0.10]) rail.tube([v3(-0.52, FLOOR, z), v3(-0.52, 1.5, z), v3(-0.52, 2.42, z)], 0.017, 8);
+  for (const z of [DOOR.from + 0.10, DOOR.to - 0.10]) rail.tube([v3(-0.52, FLOOR, z), v3(-0.52, 1.5, z), v3(-0.52, CEILING_AT_POLES, z)], 0.017, 8);
   laminate.box(0.72, 1.32, 1.66, 0.74, 1.05, 0.03, 0.010).box(-0.80, 1.25, DOOR.from + 0.10, 0.52, 0.90, 0.03, 0.010);
-  buildCab({ laminate, vinyl, rail, dash });
+  buildCab({ laminate, vinyl, rail });
 }
 
 // The engine sits between the driver and the conductor, under a quilt.
-function buildCab({ laminate, vinyl, rail, dash }) {
-  dash.box(0, 1.24, 3.02, 1.86, 0.20, 0.24, 0.07);
-  laminate.box(0.62, 1.30, 2.90, 0.52, 0.10, 0.16, 0.04, [0.35, 0, 0]);
+function buildCab({ laminate, vinyl, rail }) {
   vinyl.box(-0.02, 1.02, 2.62, 0.52, 0.48, 0.86, 0.12);
   for (const x of [CAB.driver, CAB.conductor]) {
     vinyl.box(x, CAB.cushion - 0.06, 2.30, 0.48, 0.12, 0.46, 0.05).box(x, CAB.cushion + 0.26, 2.13, 0.46, 0.62, 0.09, 0.045, [-0.12, 0, 0]);
     laminate.box(x, 0.98, 2.28, 0.34, 0.36, 0.34, 0.03);
   }
+  rail.tube([v3(0.20, 1.24, 2.50), v3(0.23, 1.42, 2.46), v3(0.26, 1.50, 2.44)], 0.012, 7);
+}
+
+// Just enough of a dashboard for whoever looks in from the street.
+function buildDashboard(material) {
+  const dash = new PartMesh().box(0, 1.24, 3.02, 1.86, 0.20, 0.24, 0.07).box(0.62, 1.30, 2.90, 0.52, 0.10, 0.16, 0.04, [0.35, 0, 0]);
   const { x, y, z } = CAB.wheel;
   const wheelAt = new THREE.Matrix4().makeRotationX(1).setPosition(x, y, z);
   dash.add(new THREE.TorusGeometry(CAB.wheel.radius, 0.013, 9, 44), wheelAt).add(new THREE.CylinderGeometry(0.045, 0.045, 0.04, 20).rotateX(Math.PI / 2), wheelAt);
   for (const turn of [0, 2.1, 4.2]) dash.add(new THREE.BoxGeometry(0.018, 0.16, 0.012).translate(0, 0.085, 0).applyMatrix4(new THREE.Matrix4().makeRotationZ(turn)), wheelAt);
   dash.tube([v3(x, y, z), v3(x, y - 0.25, z + 0.17), v3(x, y - 0.55, z + 0.38)], 0.022, 8);
-  rail.tube([v3(0.20, 1.24, 2.50), v3(0.23, 1.42, 2.46), v3(0.26, 1.50, 2.44)], 0.012, 7);
+  return dash.build(material);
 }
 
 // The windows lean with the ends of the bus, but a door has to stand straight.
@@ -333,7 +340,8 @@ function assembleBus(car, materials, root, bodywork) {
   parts.picture(routeAlongSide(), (a, b) => shape.skin(roundTo(lerp(-1.02, 0.34, a)), lerp(0.86, 1.047, b), -1), { offset: 0.006 });
   parts.picture(apology(), (a, b) => shape.skin(HALF_ROUND - Math.abs(lerp(-0.46, 0.46, a)), lerp(0.94, 1.145, b), Math.sign(lerp(0.46, -0.46, a)) || 1), { offset: 0.006 });
   parts.build(materials, root);
-  root.add(buildSnow(shape, materials.snow));
+  const dashboard = buildDashboard(materials.dashboard);
+  root.add(buildSnow(shape, materials.snow), dashboard);
 
   const sign = litSign(destination(), bodywork);
   const board = new THREE.Mesh(new THREE.PlaneGeometry(1.12, 0.215), sign);
@@ -347,6 +355,7 @@ function assembleBus(car, materials, root, bodywork) {
   const leaves = buildDoor(shape, materials, root, bodywork);
   return {
     passengerWindow,
+    seenFromStreet: [dashboard],
     windscreen: new Windscreen(shape.screen, bodywork, materials.dark, root),
     windsDown: v3(0.05, -0.56, 0),
     light(level) {

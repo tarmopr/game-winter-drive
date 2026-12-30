@@ -20,7 +20,7 @@ const TIPS = {
   vana: [6, 'one kroon, good as new'],
   kirik: [0, 'A blessing. No change.'],
 };
-const WITHHELD = { mailbox: 'No tip. It is a mailbox fund now.', fence: 'No tip. Planks cost money.' };
+const WITHHELD = { mailbox: 'No tip. It is a mailbox fund now.', fence: 'No tip. Planks cost money.', appleTree: 'No tip. It was a good tree.', hedge: 'No tip. The hedge is watching.' };
 
 // A tip for every delivery, unless the car has been through the fence.
 export class Tips {

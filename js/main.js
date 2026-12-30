@@ -14,6 +14,7 @@ import { buildSky, buildEnvironment } from './sky.js';
 import { Snowfall, ChimneySmoke, Puffs, Sparks } from './particles.js';
 import { PostPipeline } from './post.js';
 import { CarModel } from './carModel.js';
+import { DriversSeat } from './driversSeat.js';
 import { CarPhysics, blendStates } from './carPhysics.js';
 import { SoundScape } from './audio.js';
 import { Game, ChaseCamera } from './game.js';
@@ -41,10 +42,12 @@ import { visitedHouses } from './villagePlaces.js';
 import { Chauffeur } from './chauffeur.js';
 import { PhotoMode } from './photo.js';
 import { TouchControls } from './controls.js';
+import { Glance } from './glance.js';
 import { Doughnuts } from './doughnuts.js';
 import { IceRoad } from './iceRoad.js';
 import { Errands } from './errands.js';
 import { Snowman } from './snowman.js';
+import { LooseThings, layOutLooseThings } from './looseThings.js';
 import { Kratt } from './kratt.js';
 import { Midnight } from './midnight.js';
 import { Moose } from './moose.js';
@@ -199,11 +202,12 @@ class Application {
     for (const { x, y, z, radius } of this.vegetation.trunkFeet) kit.setFrame(x, y, z, 0).mound(0, 0, radius, 0.13);
     kit.finish(scene, materials);
     this.snowman = new Snowman(scene, materials);
+    const looseThings = layOutLooseThings(scene, materials);
     scatterSnowDebris(scene, materials.snow);
     lights.buildTextures();
     this.lights = lights;
     await progress(0.76, 'Raising the moon');
-    this.bakedShadows = new BakedShadows(renderer, scene, lights, quality, [this.car.root]);
+    this.bakedShadows = new BakedShadows(renderer, scene, lights, quality, { movers: [this.car.root], trees: this.vegetation.detail });
     await progress(0.84, 'Warming the engine');
     this.physics = new CarPhysics(this.car.car.dynamics);
     this.tracks = new TrackPainter();
@@ -252,7 +256,8 @@ class Application {
     this.nightSky = new NightSky(this);
     this.doughnuts = new Doughnuts(this);
     this.wipers = new Wipers(this);
-    this.chase = new ChaseCamera(this.camera);
+    this.chase = new ChaseCamera(this.camera, this.car.body);
+    this.driversSeat = new DriversSeat(this);
     this.car.whenChanged((car) => this.chase.sitIn(car));
     this.choice = new Choice();
     this.indoors = new Indoors(this);
@@ -292,6 +297,7 @@ class Application {
     this.stories.quietStops = new QuietStops(this);
     this.stories.cassettes = new Cassettes(scene, this);
     this.stories.breakables = this.breakables;
+    this.stories.looseThings = new LooseThings(looseThings, this);
     this.stories.treats = this.treats;
     this.stories.nightShop = new NightShop(scene, this);
     this.stories.pastor = new Pastor(scene, this);
@@ -514,6 +520,7 @@ class Application {
       this.quality = { ...this.quality, pixelRatio, samples, pixels };
       this.resize();
     });
+    this.glance = new Glance(this.canvas);
     this.touch = new TouchControls({
       onHorn: () => this.honk(),
       onLights: () => this.nextLights(),
@@ -772,7 +779,7 @@ class Application {
       throttle: Math.max(has('up'), this.touch.throttle),
       brake: Math.max(has('down'), this.touch.brake),
       handbrake: this.keys.has('hand') || this.touch.handbrake,
-      look: has('lookRight') - has('lookLeft'),
+      look: has('lookRight') - has('lookLeft') + this.glance.aside,
       lookBack: this.keys.has('lookBack') || this.touch.lookBack,
     };
     const { pad } = this;
@@ -839,6 +846,7 @@ class Application {
     this.trailer.update(dt);
     this.wipers.update(dt);
     this.updateCamera(dt, input);
+    this.driversSeat.update(dt);
     this.snowfall.update(dt, this.chase.velocity);
     this.puffs.update(dt);
     this.sparks.update(dt);
@@ -923,6 +931,7 @@ class Application {
       return;
     }
     this.chase.lookOverRoof(dt, this.pose, this.spectacle, this.physics.roofLoadHeight);
+    this.chase.seat = this.passenger.isDriving ? 'dog' : 'driver';
     this.chase.update(dt, this.physics, this.pose, input);
     this.chase.watch(dt, this.physics, this.pose, this.attraction, input);
     if (!input.look && !input.lookBack && this.chauffeur.movie.film(dt, this.pose, this.viewport)) return;
@@ -1001,6 +1010,7 @@ class Application {
       this.post.render(this.indoors.room.scene, this.camera);
       return;
     }
+    this.driversSeat.settle();
     this.tracks.flush(this.renderer, this.pose.x, this.pose.z);
     this.bakedShadows.update();
     updateTerrainDetail(this.camera.position.x, this.camera.position.z);

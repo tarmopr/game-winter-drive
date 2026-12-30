@@ -112,6 +112,8 @@ When you upgrade Three.js, change the version in `index.html`, `sw.js` and `test
 - Never tried on a real iPhone. Checked in Safari in Apple's iPhone simulator, in desktop WebKit and with an emulated iPhone.
 - Never measured on an old, slow phone.
 - Sounds are synthesised and were judged mostly from their code. The owner said they are good; new ones need an ear.
+- The mirrors do not reflect: they show a painted road behind the car, not who is on it.
+- In the driver's seat Muri always sits the same way, and his forelegs are stiff.
 - How a car feels in the hands. The checks only compare figures.
 - The heights of the cars are estimates, and so are ground clearance and wheel size for half of them. See [docs/CARS.md](docs/CARS.md#what-is-simplified).
 - Sirje's advice says it keeps straight. With full gas in a bend it comes round too, only later and less than Siguli.

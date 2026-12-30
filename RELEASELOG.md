@@ -2,6 +2,17 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.31.0 (2026-12-30)
+
+- **The driver's seat:** a fourth camera on **C**. Your mittens are on the wheel, Muri sits beside you, and the dials work. **Q** and **E**, or dragging the scene, look around. The simple view from inside is still there.
+- **Nine cabins.** Every car has its own dashboard, wheel, seats and gear lever. Somebody has left a basket of apples, somebody a briefcase, and one car is on its way to a dance.
+- **Things give way.** Fences, signs, benches, hedges, small spruces, apple trees and even poles fall, if the car is fast or heavy enough. A light car needs a run-up, **Paasik** hardly notices. Poles take their wires down with them.
+- Grown trees, houses and stone walls stay where they are. So does your dignity, mostly: tips depend on the garden.
+- Silage bales, the kicksled and the hockey goals can be pushed around.
+- By the next evening everything stands again.
+- The mirrors on the doors show the road behind, and look like mirrors.
+- On a phone held upright, the small map no longer lies under a button.
+
 ## 1.30.0 (2026-12-30)
 
 - **Seven evenings, one for each day of the week.** The three new ones bring sauerkraut, Christmas trees and, on Saturday, a car full of neighbours with whisks who want to go to the sauna. Each has its own picture in the album.

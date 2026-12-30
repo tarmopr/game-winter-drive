@@ -9,6 +9,8 @@ Who owns which car and how it is earned is also in [VILLAGE.md](VILLAGE.md#cars-
 - [How a car drives](#how-a-car-drives)
 - [What each figure does](#what-each-figure-does)
 - [The trailer](#the-trailer)
+- [What gives way](#what-gives-way)
+- [From the driver's seat](#from-the-drivers-seat)
 - [What is simplified](#what-is-simplified)
 - [The figures](#the-figures)
 - [What comes out of them](#what-comes-out-of-them)
@@ -102,6 +104,32 @@ Kalju's trailer can be hitched to any car. Its load is a figure like the others:
 - **It follows and never leads.** The trailer cuts the corners, hops over ridges and folds up to 70° when somebody reverses without thinking. It does not push the car round and bumps into nothing. Muri can still drive, Linda's sledge ties on behind it, and nobody has to learn to reverse with it.
 - **It goes back in the shed** in the wardrobe, at any time.
 
+## What gives way
+
+A car brings energy along: half its weight times its speed squared. Everything that can fall has a strength in joules (`js/strengths.js`), and it falls when the car brings more. So a light car needs a run-up where a heavy one only leans, and the energy that is spent slows the car down. A trailer counts as weight. The strength of a trunk grows with a little more than the square of its thickness, after measurements of trees that were hit by boulders.
+
+Slowest speed in km/h that brings it down, in a straight hit with the middle of the bumper:
+
+| | Garden fence | Road sign | Young spruce | Apple tree | Pole |
+| --- | --- | --- | --- | --- | --- |
+| **Sapakas** (690 kg) | 8 | 9 | 10–20 | 16–25 | 48 |
+| **Siguli** (820 kg) | 8 | 8 | 10–18 | 15–23 | 44 |
+| **Sirje** (960 kg) | 7 | 8 | 9–17 | 14–21 | 41 |
+| **Simmanibuss** (1240 kg) | 6 | 7 | 8–15 | 12–19 | 36 |
+| **Paasik** (4000 kg) | 4 | 4 | 5–9 | 7–11 | 20 |
+
+A hit with a corner turns the car instead, so it takes more. Mailboxes, benches, road markers, hedges and the snowman give way to anybody. Silage bales, the kicksled and the hockey goals are not fixed to anything: the car pushes them, and a bale of 420 kg pushes back.
+
+What falls leans over in front of the bumper, so nothing goes through the car. A pole takes its wires down until they snap, and breaks the fence or the mailbox it lands on.
+
+**What stays:** grown trees, houses, stone walls, wells, the bus shelter, flagpoles (a flag must not touch the ground) and whatever a delivery or a story needs. An old dry pole is made weaker than a real one, so that a saloon in a hurry can bring it down. By the next evening everything stands again.
+
+## From the driver's seat
+
+There are two views from inside. The simple one shows the bonnet and the road. In the other you sit behind the wheel, with your mittens on it and Muri beside you, and may look around. Every car has a cabin of its own there: another dashboard, wheel, seats and gear lever, in the manner of its type and years. The dials tell the truth about speed and engine; the fuel gauge is an optimist.
+
+A cabin is an entry in `COCKPITS` (`js/cockpits.js`), built from parts in `js/cockpitRoom.js` and `js/cockpitTrim.js`. **It is built when somebody first sits down in that car,** which takes a tenth of a second, and is hidden for every other view. A frame from the driver's seat takes as long as one from behind the car.
+
 ## What is simplified
 
 Know these before you promise a behaviour:
@@ -117,7 +145,7 @@ Know these before you promise a behaviour:
 - **Wheel size does not change the pull or the top speed.** In a real car the gearing makes up for it, and here it is in `pull` and `topSpeed` already. Nor does width change the grip on the road: narrow tyres cut through snow and wide ones float, and which is better depends on the snow, so `tyres` says it.
 - **Deep snow is equally deep everywhere,** every car sinks equally far, and nobody gets stuck on their belly. In life a heavy car on narrow tyres sinks deeper, and wide tyres sometimes float on top.
 - **Clearance and wheel sizes** follow the class of the car. They were found for the small saloon, the car with its engine in the rear and the off-roader, which stands 2 cm higher here than in life. The others are estimates. Taatsun's and KÄRT's kind stood lower or on larger wheels than the shared arches allow.
-- **There are no gears,** neither to choose nor in the pull. You only hear them.
+- **There are no gears,** neither to choose nor in the pull. You only hear them, and see them on a rev counter (`js/gearbox.js`).
 
 Removing one of these is a change of the physics of all nine cars: measure before and after, and drive each of them.
 
@@ -190,6 +218,7 @@ How to read it: with rear-wheel drive the second number of the turn is larger, w
 - **Type:** a small, square, rear-wheel drive family saloon of the seventies. The car every yard had.
 - **Whose:** yours, from the start. Always starts, except on Mondays.
 - **Drives:** the measure for all the others. Light, honest and willing. The tail comes along with the gas and is easy to catch.
+- **Inside:** a plain black dashboard with a ribbon of wood, one square of dials, and a horn ring of chrome. A folded blanket on the back seat.
 - **Advice:** *Rear-wheel drive: give it gas, and the tail comes along.*
 - **Keep:** the way it drives does not change, because players know this car by heart. The check `handling` compares how it pulls, stops and turns with version 1.26.0. When the physics changed in 1.27.0, its tyres were chosen anew so that it still drives like itself. In deep snow it is the measure: `heldBySnow` is 1. In a long slide under full gas it is a little calmer than it was.
 
@@ -198,6 +227,7 @@ How to read it: with rear-wheel drive the second number of the turn is larger, w
 - **Type:** a long, solid saloon of the late sixties, made for bad roads.
 - **Whose:** nobody's. Stood under hay for twenty years. Earned with one finished evening.
 - **Drives:** long, soft and unhurried. Stands high for a saloon. Slow steering, much lean, weak brakes. Slides less than the other cars of its kind, and lazily.
+- **Inside:** a wide arc of a speedometer, a big thin wheel with a full horn ring, brown leatherette, and a glove compartment of wood. Somebody forgot a briefcase.
 - **Advice:** *Long and soft. Ask for a bend well in advance.*
 - **Sounds:** lower than Siguli, and a little louder.
 
@@ -206,6 +236,7 @@ How to read it: with rear-wheel drive the second number of the turn is larger, w
 - **Type:** a tiny car with an air-cooled engine behind the rear axle.
 - **Whose:** the pastor's. Earned by the lift to the pub.
 - **Drives:** the lightest and shortest, with quick steering. Weight on the driven wheels gives it a good start and keeps it out of trouble in snow better than any other saloon with two driven wheels. The heavy tail (`swing`) makes it slow to start turning for so small a car. Gas alone does not swing it round. The handbrake does, and braking in a fast bend lets the tail step out more than in any other car.
+- **Inside:** a painted metal dashboard in the colour of the car, one ivory clock for everything, and an ivory wheel. On the shelf lies a map of the village, on the back seat a basket of apples.
 - **Advice:** *The engine is in the back: good grip, but a heavy tail.*
 - **Sounds:** high and bright, with a small horn.
 
@@ -214,6 +245,7 @@ How to read it: with rear-wheel drive the second number of the turn is larger, w
 - **Type:** a long-bonnet, short-tail coupé from Japan, early seventies.
 - **Whose:** Arvo's, from his youth. Earned with the bus.
 - **Drives:** strong, light and low, with the same tyres at both ends, so the rear lets go first and fast. Quick steering, stiff springs, hardly any lean. The wheels spin so much at the start that Siguli is quicker to 36 km/h. After that it flies. Worst in deep snow.
+- **Inside:** two deep tunnels for speed and revs, three small dials turned to the driver, and a wooden rim on drilled spokes.
 - **Advice:** *Plenty of power, little weight at the back. Ask the throttle, do not order it.*
 - **Sounds:** bright and loud.
 
@@ -222,6 +254,7 @@ How to read it: with rear-wheel drive the second number of the turn is larger, w
 - **Type:** a slippery hatchback of the eighties with a double wing.
 - **Whose:** Urmo's, from his days in the city. Earned at the card table.
 - **Drives:** nearly as strong as Taatsun, but grown up. The long wheelbase and the best rear tyres let the tail come round later and more calmly than in Siguli or Taatsun, but with enough gas it comes. The quickest of the rear-wheel drive cars, with good brakes.
+- **Inside:** grey-blue plastic, square and sensible, with a rev counter that Urmo looked at more often than the road. Three headrests in the back, and the briefcase of a working man.
 - **Advice:** *A long wheelbase: it keeps straight even when the driver does not.*
 - **Sounds:** close to Siguli, only calmer.
 
@@ -230,6 +263,7 @@ How to read it: with rear-wheel drive the second number of the turn is larger, w
 - **Type:** a round-nosed van of the seventies, with front-wheel drive in this village.
 - **Whose:** the village band's. Earned with the choir.
 - **Drives:** the heaviest and the tallest after the bus. Slow to start and slow to stop, dives when it brakes and leans like a ship. Gas lifts weight off the wheels that pull, and pushes it straight on. Plan ahead.
+- **Inside:** bare metal, two dials, and red seats. The glove compartment says *Tants reedel* (dance on Friday). Behind the seats there is no bench but bare planks, with a crate of bottles and the accordion in its case.
 - **Advice:** *Front-wheel drive and a double bass: slow to get going, slower to stop.*
 - **Sounds:** low, with a horn of three notes.
 
@@ -238,6 +272,7 @@ How to read it: with rear-wheel drive the second number of the turn is larger, w
 - **Type:** a short, tall, square off-roader of the late seventies.
 - **Whose:** the forest ranger's. Earned with the moose.
 - **Drives:** goes through deep snow more than twice as fast as any other. It stands 24 cm above the road, on larger wheels than any other but the bus. Tall and short, so it lurches: it leans, dives, and tucks its nose in when you brake into a bend. Spins fastest on the ice. Stops no better than the rest, which is the lesson of it.
+- **Inside:** a dashboard in the colour of the car, a row of round dials, a row of switches, a grab handle for whoever sits beside, and three levers on the floor. A coil of rope on the back seat.
 - **Advice:** *Four-wheel drive: it goes through drifts. Braking is still up to you.*
 - **Sounds:** rough and loud.
 
@@ -246,6 +281,7 @@ How to read it: with rear-wheel drive the second number of the turn is larger, w
 - **Type:** a wedge-shaped coupé of the eighties, as somebody imagined the future.
 - **Whose:** its own. Earned with eight lines of Muri's list.
 - **Drives:** the lowest and the quickest, the best brakes and the flattest in a bend, with most of the weight in front. Front-wheel drive: too much gas runs wide, easing off tucks it in. It lies lowest and on the widest tyres, so deep snow holds it the hardest. The weight on its driven wheels makes up for that.
+- **Inside:** figures that glow green, a yoke instead of a wheel, and a line of text with an opinion.
 - **Advice:** *Front-wheel drive: gas pushes the nose wide. Ease off in the bend, and it turns.*
 - **Sounds:** the lowest and quietest. It has nothing to prove. What it says is in `js/kartTalk.js`.
 
@@ -254,6 +290,7 @@ How to read it: with rear-wheel drive the second number of the turn is larger, w
 - **Type:** a small county bus of the seventies with a front engine, rounded corners, skylights along the roof and one folding door. Seven metres long.
 - **Whose:** Arvo's. Earned with the spare key, by waiting for him at the bus stop.
 - **Drives:** four tonnes on a long wheelbase. Pulls away like anything else, and is out of breath at 40 km/h. Slow steering, wide bends, a long way to stop. It sways, but the tail stays where it is. The camera stands farther back and higher, because there is more to see past.
+- **Inside:** a flat ivory wheel as large as a tray, a grey metal panel, and a woven rug with a cup of coffee over the engine. Muri has the conductor's seat.
 - **Advice:** *A bus does not brake. A bus makes plans to stop.*
 - **Sounds:** the lowest and loudest, with a horn of two notes.
 - **Aboard:** Arvo on the first bench with a remark now and then (`js/borrowedBus.js`), and Heino asleep behind him. His own bus stays away meanwhile, because it is this one. At the bus stop the door opens. Singers, the pastor and Santa get a bench each.

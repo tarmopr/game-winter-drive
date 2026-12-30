@@ -268,7 +268,11 @@ const VIEWS = [
   { back: 6.9, up: 2.5, look: 1.15, fov: 52 },
   { back: 9.0, up: 4.1, look: 1.2, fov: 50 },
   { hood: true, fov: 62 },
+  { seat: true, fov: 64 },
 ];
+// How the driver sits: a little behind the wheel, looking down over it, and able to turn the head this far.
+const DRIVER = { height: 1.125, z: -0.17, nods: 0.10, turns: 1.25, widens: 14 };
+const OVER_SHOULDER = { x: 0.02, height: 1.14, z: -0.30, turn: Math.PI };
 const REVERSING_SECONDS = 0.45;
 
 const ROOF = { height: 1.85, ahead: 0.6, halfWidth: 1.15 };
@@ -289,9 +293,12 @@ const UPRIGHT_SCREEN = { height: 3.2, raisedBy: 0.50 };
 const ROOMY_SCREEN = { height: ATTRACTION_HEIGHT, raisedBy: 0 };
 
 export class ChaseCamera {
-  constructor(camera) {
+  // body: the car itself, which carries whoever looks out from its driver's seat.
+  constructor(camera, body) {
     this.camera = camera;
+    this.body = body;
     this.mode = 0;
+    this.seat = 'driver';
     this.yaw = 0;
     this.position = new THREE.Vector3();
     this.velocity = new THREE.Vector3();
@@ -311,7 +318,8 @@ export class ChaseCamera {
   }
 
   // room: how much more of everything a larger vehicle needs.
-  sitIn({ shape: { eyes }, dynamics: { clearance }, room }) {
+  sitIn({ shape: { eyes }, dynamics: { clearance }, room, seats }) {
+    this.seats = seats;
     this.eyes = { ...eyes, height: eyes.height + clearance - DRAWN.clearance };
     this.vehicleRoom = room;
   }
@@ -331,7 +339,11 @@ export class ChaseCamera {
   }
 
   get isInside() {
-    return Boolean(VIEWS[this.mode].hood);
+    return Boolean(VIEWS[this.mode].hood) || this.isInSeat;
+  }
+
+  get isInSeat() {
+    return Boolean(VIEWS[this.mode].seat);
   }
 
   snap(car, pose) {
@@ -381,7 +393,7 @@ export class ChaseCamera {
     const [back, roof] = [view.back + this.room.back, ROOF.height + this.room.roof];
     const angle = this.yaw + this.orbit + this.turnedBack * Math.PI;
     const [ahead, aside] = [[Math.sin(angle), Math.cos(angle)], [Math.cos(angle), -Math.sin(angle)]];
-    const rises = view.hood ? [] : spectacle.map(({ x, z, height = STANDING_HEIGHT }) => {
+    const rises = this.isInside ? [] : spectacle.map(({ x, z, height = STANDING_HEIGHT }) => {
       const [dx, dz] = [x - pose.x, z - pose.z];
       const distance = dx * ahead[0] + dz * ahead[1];
       const [nearest, farthest] = HIDDEN_WITHIN;
@@ -390,7 +402,7 @@ export class ChaseCamera {
       const slope = (roof - height) / (distance - ROOF.ahead);
       return roof + slope * (back + ROOF.ahead) - view.up - this.room.up;
     });
-    const wanted = THREE.MathUtils.clamp(Math.max(view.hood ? 0 : roofLoadHeight, ...rises), 0, HIGHEST_RISE);
+    const wanted = THREE.MathUtils.clamp(Math.max(this.isInside ? 0 : roofLoadHeight, ...rises), 0, HIGHEST_RISE);
     this.risen = damp(this.risen, wanted, wanted > this.risen ? 2.6 : 0.9, dt);
   }
 
@@ -421,6 +433,19 @@ export class ChaseCamera {
     camera.updateMatrixWorld();
   }
 
+  // The head turns with the shoulders, and to look back it leans over to the middle.
+  lookFromSeat() {
+    const { seats, turnedBack, body } = this;
+    const lerp = THREE.MathUtils.lerp;
+    const x = lerp(seats[this.seat], OVER_SHOULDER.x, turnedBack);
+    const turn = lerp(this.orbit * DRIVER.turns, OVER_SHOULDER.turn, turnedBack);
+    const eye = new THREE.Vector3(x, lerp(DRIVER.height, OVER_SHOULDER.height, turnedBack) + seats.lift, lerp(DRIVER.z, OVER_SHOULDER.z, turnedBack) + seats.ahead);
+    const ahead = new THREE.Vector3(-Math.sin(turn), -Math.tan(DRIVER.nods * (1 - 0.6 * turnedBack)), Math.cos(turn));
+    this.position.copy(body.localToWorld(eye.clone()));
+    this.look.copy(body.localToWorld(eye.add(ahead)));
+    this.camera.up.set(0, 1, 0).transformDirection(body.matrixWorld);
+  }
+
   update(dt, car, pose, { look: lookAround = 0, lookBack = false }, snapped = false) {
     const { camera } = this;
     const view = VIEWS[this.mode];
@@ -429,11 +454,12 @@ export class ChaseCamera {
     const travel = speed > 2 && car.speed > 0 ? Math.atan2(car.vx, car.vz) : car.yaw;
     const wanted = car.yaw + wrapAngle(travel - car.yaw) * 0.45;
     this.yaw = snapped ? wanted : this.yaw + wrapAngle(wanted - this.yaw) * (1 - Math.exp(-(3.2 + speed * 0.16) * dt));
-    this.orbit = damp(this.orbit, lookAround * 2.6, 6, dt);
+    this.orbit = damp(this.orbit, THREE.MathUtils.clamp(lookAround, -1, 1) * (view.seat ? 1 : 2.6), 6, dt);
     this.turnedBack = damp(this.turnedBack, this.wantsRearView(dt, car, lookBack) ? 1 : 0, 9, dt);
     this.height = snapped ? pose.y : damp(this.height, pose.y, 7, dt);
     this.shake *= Math.exp(-7 * dt);
-    if (view.hood) {
+    if (view.seat) this.lookFromSeat();
+    else if (view.hood) {
       const facing = this.turnedBack > 0.5 ? -1 : 1;
       const forward = new THREE.Vector3(0, 0, facing).applyQuaternion(pose.orientation);
       this.position.set(facing > 0 ? this.eyes.x : 0, this.eyes.height, facing > 0 ? this.eyes.front : this.eyes.rear).applyQuaternion(pose.orientation).add(new THREE.Vector3(pose.x, pose.y, pose.z));
@@ -457,7 +483,8 @@ export class ChaseCamera {
       this.look.set(pose.x + Math.sin(this.yaw) * ahead, this.height + view.look, pose.z + Math.cos(this.yaw) * ahead);
     }
     if (this.shake > 0.001) this.position.add(new THREE.Vector3(Math.sin(this.shake * 90), Math.sin(this.shake * 71 + 1), 0).multiplyScalar(this.shake * 0.05));
-    this.fov = damp(this.fov, view.fov + Math.min(9, speed * 0.42), 3, dt || 1);
+    const widened = view.seat && camera.aspect < 1 ? DRIVER.widens : 0;
+    this.fov = damp(this.fov, view.fov + widened + Math.min(9, speed * 0.42), 3, dt || 1);
     camera.position.copy(this.position);
     camera.lookAt(this.look);
     if (Math.abs(camera.fov - this.fov) > 0.01) {
@@ -465,7 +492,7 @@ export class ChaseCamera {
       camera.updateProjectionMatrix();
     }
     camera.updateMatrixWorld();
-    shared.uSightline.value.set(pose.x, pose.y + 0.9, pose.z, view.hood ? 0 : 1);
+    shared.uSightline.value.set(pose.x, pose.y + 0.9, pose.z, this.isInside ? 0 : 1);
     if (dt > 0) this.velocity.copy(this.position).sub(before).divideScalar(dt).clampLength(0, 40);
   }
 }

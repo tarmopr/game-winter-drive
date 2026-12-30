@@ -49,9 +49,7 @@ export class PartMesh {
   add(geometry, matrix) {
     const g = geometry.clone().applyMatrix4(matrix ?? new THREE.Matrix4());
     const base = this.position.length / 3;
-    this.position.push(...g.attributes.position.array);
-    this.normal.push(...g.attributes.normal.array);
-    this.uv.push(...g.attributes.uv.array);
+    for (const name of ['position', 'normal', 'uv']) for (const value of g.attributes[name].array) this[name].push(value);
     const index = g.index ? g.index.array : Array.from({ length: g.attributes.position.count }, (_, i) => i);
     for (const i of index) this.index.push(base + i);
     return this;
@@ -83,13 +81,17 @@ export class PartMesh {
     return this.add(g);
   }
 
-  build(material) {
+  geometry() {
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(this.position, 3));
     geometry.setAttribute('normal', new THREE.Float32BufferAttribute(this.normal, 3));
     geometry.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2));
     geometry.setIndex(this.index);
-    return new THREE.Mesh(geometry, material);
+    return geometry;
+  }
+
+  build(material) {
+    return new THREE.Mesh(this.geometry(), material);
   }
 }
 

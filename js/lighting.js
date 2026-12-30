@@ -506,6 +506,16 @@ export class LightRegistry {
     });
     shared.uLampGrid.value = dataTexture(grid, GRID_SIZE * 3, GRID_SIZE);
     shared.uLampData.value = dataTexture(data, count, 4);
+    this.tones = data.slice(count * 4, count * 8);
+  }
+
+  // From 0, out, to 1, as bright as it was built.
+  setLevel(light, level) {
+    const count = this.lights.length;
+    const at = this.lights.indexOf(light) * 4;
+    const { image: { data } } = shared.uLampData.value;
+    for (let c = 0; c < 3; c++) data[count * 4 + at + c] = this.tones[at + c] * level;
+    shared.uLampData.value.needsUpdate = true;
   }
 }
 
