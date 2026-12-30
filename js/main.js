@@ -30,6 +30,7 @@ import { NightSky } from './nightSky.js';
 import { Weather } from './weather.js';
 import { Tour } from './tour.js';
 import { News } from './news.js';
+import { Races } from './races.js';
 import { Radio } from './radio.js';
 import { Stereo } from './stereo.js';
 import { Changelog } from './changelog.js';
@@ -335,6 +336,7 @@ class Application {
     this.stories.tractor = new TractorChore(scene, this);
     await progress(0.90, 'Waking the neighbours');
     this.stories.traffic = new VillageTraffic(scene, this);
+    this.stories.races = new Races(scene, this);
     this.stories.postman = new Postman(scene, this);
     this.stories.kartTalk = new KartTalk(this, () => this.chauffeur);
     this.horn.listeners.push(...Object.values(this.stories).filter((story) => story.hearHorn).map((story) => () => story.hearHorn()));
@@ -357,7 +359,7 @@ class Application {
     await progress(0.93, 'Almost there');
     await this.post.compile(scene, this.camera);
     this.advance(1 / 60);
-    this.compileHidden([this.bus.model.root, this.bus.model.driver.root, ...this.wildlife.herd.map((animal) => animal.root), this.horn.boots[0].mesh, this.sauna.guest.root, this.iceRoad.pike.root, this.errands.hen.root, this.stories.wells.nakk.root, this.kratt.model.root, this.stories.moose.animal.root, this.stories.lynx.animal.root, this.stories.slippers.parcel, this.stories.santa.person.root, this.stories.santa.sack, this.stories.eksitaja.sign.root, this.stories.eksitaja.wisp, this.stories.shopVan.model.root, this.stories.shopVan.customer.root, ...this.stories.calendar.roots, this.stories.quietStops.things, this.stories.pastor.root, this.stories.pastor.seated.root, this.stories.queasy.spill, ...this.stroll.roots, this.stories.tractor.tractor.root, this.trailer.root, ...this.stories.traffic.everything, this.stories.postman.root, ...this.outfit.extras.everything]);
+    this.compileHidden([this.bus.model.root, this.bus.model.driver.root, ...this.wildlife.herd.map((animal) => animal.root), this.horn.boots[0].mesh, this.sauna.guest.root, this.iceRoad.pike.root, this.errands.hen.root, this.stories.wells.nakk.root, this.kratt.model.root, this.stories.moose.animal.root, this.stories.lynx.animal.root, this.stories.slippers.parcel, this.stories.santa.person.root, this.stories.santa.sack, this.stories.eksitaja.sign.root, this.stories.eksitaja.wisp, this.stories.shopVan.model.root, this.stories.shopVan.customer.root, ...this.stories.calendar.roots, this.stories.quietStops.things, this.stories.pastor.root, this.stories.pastor.seated.root, this.stories.queasy.spill, ...this.stroll.roots, this.stories.tractor.tractor.root, this.trailer.root, ...this.stories.traffic.everything, this.stories.postman.root, this.stories.races.line.root, ...this.outfit.extras.everything]);
     await progress(1, 'Ready');
   }
 
@@ -734,6 +736,7 @@ class Application {
   }
 
   rescue() {
+    if (this.stories.races.isLiningUp) return;
     this.news.count('rescues');
     this.physics.rescue();
     this.game.freed();
@@ -856,7 +859,7 @@ class Application {
       this.tour.update(dt);
       this.offlineCopy.lookForNewVersion();
     }
-    const input = idle ? this.tour.input : this.stroll.isGoing ? PARKED : this.chauffeur.overrule(this.readInput(), dt);
+    const input = idle ? this.tour.input : this.stroll.isGoing ? PARKED : this.stories.races.hold(this.chauffeur.overrule(this.readInput(), dt));
     const physics = this.physics;
     this.input = input;
     this.accumulator += dt;

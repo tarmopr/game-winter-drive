@@ -11,7 +11,7 @@ function carOf(id, text, paints) {
 // setsOutDark: metres driven before the lamps go on. treadsSoftly: how loud they are about doors, from 0 to 1. A line may say how it is said. toOwner: what they say to somebody who drives the very same car.
 export const DRIVERS = [
   {
-    id: 'ants', name: 'Ants', home: 'poldu', find: 'three sigulis', pitch: 118, cruises: 9, errands: ['vana', 'nurme', 'kuuse', 'oja'],
+    id: 'ants', name: 'Ants', home: 'poldu', hasSpareCars: true, find: 'three sigulis', pitch: 118, cruises: 9, errands: ['vana', 'nurme', 'kuuse', 'oja'],
     car: carOf('punane', '333 ANT', [0xc9b27a, 0x1f4a2c, 0x1d3f7a]),
     outfit: { cloth: [0.07, 0.11, 0.17], trim: [0.04, 0.06, 0.10], hat: 'beanie', hatColor: [0.30, 0.22, 0.10], hatBand: [0.08, 0.18, 0.34], beard: [0.13, 0.08, 0.05], belly: 0.08 },
     lines: [

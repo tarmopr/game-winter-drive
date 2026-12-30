@@ -1,7 +1,10 @@
 import { PAGES as ALBUM_PAGES } from './albumPages.js';
 import { WELLS, houses, iceRoad, nearestOnRoad, rinkDistance, sauna } from './layout.js';
+import { RIVALS } from './rivals.js';
 
 const [NEIGHBOURS] = ALBUM_PAGES;
+const RACES = Object.values(RIVALS).map(({ find }) => find);
+const racesWon = ({ found }) => RACES.filter((find) => found.has(find)).length;
 const church = houses.find((house) => house.type === 'church');
 const tamme = houses.find(({ id }) => id === 'tamme');
 const isWithin = (reach, ...places) => ({ physics }) => places.some(({ x, z }) => Math.hypot(physics.x - x, physics.z - z) < reach);
@@ -77,6 +80,8 @@ export const TODO_PAGES = [
     { id: 'tractor', clue: 'Pull somebody out of a long argument.', hint: ['Tamme Jaan ja tema traktor ei räägi omavahel juba aastaid. Keegi peaks sikutama.', 'Jaan at Tamme and his tractor have not been on speaking terms for years. Somebody ought to give a pull.'], suits: isWithin(70, tamme) },
     { id: 'window to window', finds: ['three sigulis', 'namesake', 'sleepwalker', 'night patrol', 'moose hunt'], clue: 'Hold up the traffic, all of it.', hint: ['Külas sõidab veel viis autot. Jää teele seisma, ja aken keritakse alla.', 'Five more cars are about in the village. Stop on the road, and a window will be wound down.'] },
     { id: 'at the door', clue: 'Overhear two people being polite.', hint: ['Kes külla sõidab, see koputab ka. Sõida mõnele naabrile järele ja jää värava juurde kuulama.', 'Whoever drives over for a visit also knocks. Follow a neighbour to the gate, and listen.'] },
+    { id: 'first race', tally: ({ album }) => [Math.min(1, racesWon(album)), 1], clue: 'Be home before a neighbour, the long way round.', hint: ['Peatu vastutulija kõrval ja aja juttu. Mõnel on pärast juttu ettepanek.', 'Stop beside an oncoming car and have a chat. After it, some have a suggestion.'] },
+    { id: 'every race', finds: RACES, clue: 'Pass under the washing line first, whoever it is.', hint: ['Viis naabrit, viis autot, üks pesunöör. Kes kaotab, võib alati uuesti proovida.', 'Five neighbours, five cars, one washing line. Whoever loses can always have another go.'] },
     { id: 'letter from 1987', finds: ['postman', 'cure', 'letter from 1987', 'answer'], clue: 'Help an answer on its way.', hint: ['Postiljon sõidab rattaga ja nina on tal kinni. Kohv, muna või villased sokid on ennegi imet teinud.', 'The postman is out on his bicycle with his nose shut. Coffee, an egg or wool socks have worked wonders before.'] },
     { id: 'present', clue: 'Give something away.', hint: ['Peatu kellegi juures ja tee pagasnik lahti. Edasi teab käsi ise.', 'Stop beside somebody and open the boot. Your hand will know the rest.'] },
     { id: 'snow supper', finds: ['hare supper', 'fox supper'], clue: 'Feed two guests who never say thanks.', hint: ['Pane kohuke või vorstiots lumele, kustuta tuled ja ole tasa. Üks armastab magusat, teine mitte.', 'Lay a kohuke or the end of a sausage on the snow, lights off, and hush. One of them has a sweet tooth, the other has not.'] },

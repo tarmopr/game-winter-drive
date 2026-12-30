@@ -77,7 +77,7 @@ class Neighbour {
 
   // In the garage of the player, whose car it is tonight.
   get isLentOut() {
-    return this.who.home !== 'poldu' && this.isAtHome && this.village.car.car.id === this.who.car.id;
+    return !this.who.hasSpareCars && this.isAtHome && this.village.car.car.id === this.who.car.id;
   }
 
   get place() {
@@ -111,7 +111,7 @@ class Neighbour {
     const { traveller, who } = this;
     if (this.visitor.isInside) this.rests -= dt;
     this.visitor.update(dt);
-    if (this.goesTo && traveller.isParked && this.visitor.isInCar) this.startUp(dt);
+    if (this.goesTo && traveller.isParked && this.visitor.isInCar && !this.village.game.race) this.startUp(dt);
     if (this.goesTo) this.car.model.prepareDoor();
     this.driven += Math.abs(traveller.update(dt));
     if (traveller.blockedFor > GETS_THERE_SOMEHOW.after && this.distance > GETS_THERE_SOMEHOW.beyond) traveller.parkAt(traveller.to);
@@ -274,8 +274,13 @@ export class VillageTraffic {
     this.makeNoise();
   }
 
+  // Whoever is under way gets there while nobody looks.
+  clearRoadFor(racer) {
+    for (const { traveller } of this.neighbours) if (!traveller.isParked && traveller !== racer.traveller) traveller.parkAt(traveller.to);
+  }
+
   letOut() {
-    if (this.village.game.misdirection) return;
+    if (this.village.game.isRoadTaken) return;
     const underWay = this.neighbours.filter(({ isUnderWay }) => isUnderWay).length;
     if (underWay >= AT_ONCE) return;
     const ready = this.neighbours.find((neighbour) => neighbour.rests <= 0 && neighbour.visitor.isInside && !neighbour.goesTo && neighbour !== this.talking?.neighbour && this.mayLeave(neighbour) && this.isYardFree(neighbour.traveller.at, neighbour));
@@ -297,7 +302,7 @@ export class VillageTraffic {
       this.goOnTalking(dt);
       return;
     }
-    if (this.stoodFor < STOOD_FOR || !this.hasTime || this.village.attraction) return;
+    if (this.stoodFor < STOOD_FOR || !this.hasTime || this.village.attraction || this.game.race) return;
     for (const neighbour of this.neighbours) if (this.pullsUp(neighbour)) return;
   }
 
@@ -313,7 +318,7 @@ export class VillageTraffic {
       if (off > OFF_THE_WAY || ahead < traveller.speed ** 2 / (2 * BRAKES_GENTLY)) return false;
       traveller.stopsAt = traveller.metres + ahead;
     }
-    this.talking = { neighbour, saidAt: null, waitedFor: 0 };
+    this.talking = { neighbour, saidAt: null, waitedFor: 0, hasDared: false };
     return true;
   }
 
@@ -328,9 +333,19 @@ export class VillageTraffic {
       this.talking.saidAt = time;
       return;
     }
-    const isDone = saidAt === null ? this.stoodFor === 0 || !this.hasTime || this.talking.waitedFor > WAITS_FOR_TURN : time > saidAt + LINE_STAYS + LEAVES_AFTER_LINE || neighbour.distance > GREETS_WITHIN;
-    if (!isDone) return;
-    traveller.stopsAt = null;
+    const { races } = this.village.stories;
+    const isDone = this.talking.hasDared ? races.asking === neighbour || !this.game.isTalking : saidAt === null ? this.stoodFor === 0 || !this.hasTime || this.talking.waitedFor > WAITS_FOR_TURN : time > saidAt + LINE_STAYS + LEAVES_AFTER_LINE || neighbour.distance > GREETS_WITHIN;
+    const isRacing = this.game.race !== null;
+    const isNear = neighbour.distance < GREETS_WITHIN;
+    if (races.isAsking(neighbour) && isNear) return;
+    if (!isDone && !isRacing) return;
+    if (saidAt !== null && isNear && !isRacing && !this.talking.hasDared && races.mayDare(neighbour)) {
+      this.talking.hasDared = true;
+      races.dare(neighbour);
+      return;
+    }
+    races.stopAsking();
+    if (!isRacing) traveller.stopsAt = null;
     neighbour.isTalking = false;
     neighbour.talksAgainAt = time + TALKS_AGAIN_AFTER;
     neighbour.hailedUntil = 0;

@@ -146,7 +146,7 @@ export class ShopVan extends RoadVehicle {
 
   away() {
     const { game, village } = this;
-    if (game.state !== 'driving' || this.visits >= VISITS || game.delivered.size < this.nextAfter || game.misdirection) return;
+    if (game.state !== 'driving' || this.visits >= VISITS || game.delivered.size < this.nextAfter || game.isRoadTaken) return;
     const { target } = game;
     if (!target || target.distance < PLACED_BEYOND) return;
     const parking = this.parkings.find(({ house }) => house === target.marker.house);

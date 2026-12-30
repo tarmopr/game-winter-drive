@@ -2,6 +2,14 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.43.0 (2026-12-31)
+
+- **Races.** Stop beside a neighbour on the road, have a chat, and you may be asked for a lap round the village. Two cars line up before a washing line, and Muri barks for the start.
+- **Five rivals, five cars.** Each drives as the car allows and as the driver is: one is keen, one is careful, and one has to wake up first. Losing costs nothing but a remark.
+- Every win is a picture in the album, and Muri's list has two new lines. Whoever is out racing has taken the car along, so its place in the garage is empty.
+- Neighbours overtake now, and keep their distance behind a slow car. A bump between two rolling cars is a bump and no longer a wall.
+- On an upright phone the pictures in the album show as much as on a computer.
+
 ## 1.42.0 (2026-12-31)
 
 - **Neighbours get out of their cars.** The door opens, one boot after the other finds the snow, and off they go: round the house, up the steps, and a knock on the door.

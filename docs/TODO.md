@@ -6,13 +6,15 @@ What the owner has asked for, cut into releases, and how far each one is. The ru
 
 ## Now
 
-### Races
+### The extreme cars
 
-Needs traffic.
+Needs races, because most of them are won. Item 29 is a rule for all new finds; it goes into DESIGN.md when races begin.
 
-- [ ] **22** Races: stop beside a car and you are asked whether you want to race it. A race is one lap round the village together with the other car.
-- [ ] **23** Races: winning against any car, once, is a line in Muri's list. Every opponent you beat is a picture in Muri's album.
-- [ ] **24** Races: if you race a car from the garage, you cannot choose that car yourself, because it is taken.
+- [ ] **25** More cars in the present manner (cult, TV, recognisable classics) but with more extreme differences in size, height, power and balance, so that each is a totally different thing to drive.
+- [ ] **28** Cars: the new ones are unlocked in the garage by winning a race against them, or by some other means.
+- [ ] **26** Cars: accomplishments for driving different cars and reaching a specific objective with them, so that there is a reason to unlock and drive them all.
+- [ ] **27** Cars: unlocking and driving all the cars is a line in Muri's list.
+- [ ] **29** Muri's list and the album: the list has the main, general accomplishments, such as driving all cars or winning all races. The album has an item for every single car unlocked and every single race won.
 
 Steps: [ ] references and causes [ ] rough version [ ] look and improve [ ] frames, keyboard, phone [ ] critic and second pass [ ] documents and checks [ ] released
 
@@ -32,16 +34,6 @@ Where it stands: what is finished, what is in the working tree but not committed
 ## Next
 
 In this order. The first one is the next release.
-
-### The extreme cars
-
-Needs races, because most of them are won. Item 29 is a rule for all new finds; it goes into DESIGN.md when races begin.
-
-- [ ] **25** More cars in the present manner (cult, TV, recognisable classics) but with more extreme differences in size, height, power and balance, so that each is a totally different thing to drive.
-- [ ] **28** Cars: the new ones are unlocked in the garage by winning a race against them, or by some other means.
-- [ ] **26** Cars: accomplishments for driving different cars and reaching a specific objective with them, so that there is a reason to unlock and drive them all.
-- [ ] **27** Cars: unlocking and driving all the cars is a line in Muri's list.
-- [ ] **29** Muri's list and the album: the list has the main, general accomplishments, such as driving all cars or winning all races. The album has an item for every single car unlocked and every single race won.
 
 ### The forest
 
@@ -69,6 +61,12 @@ None.
 ## Done
 
 Newest first, each with its version. Items keep their numbers.
+
+### Races: 1.43.0 (2026-12-31)
+
+- [x] **22** Races: stop beside a car and you are asked whether you want to race it. A race is one lap round the village together with the other car.
+- [x] **23** Races: winning against any car, once, is a line in Muri's list. Every opponent you beat is a picture in Muri's album.
+- [x] **24** Races: if you race a car from the garage, you cannot choose that car yourself, because it is taken.
 
 ### Neighbours on a visit: 1.42.0 (2026-12-31)
 

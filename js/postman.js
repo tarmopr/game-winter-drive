@@ -11,6 +11,7 @@ import { flickerOf } from './stormLantern.js';
 import { clamp, damp, lerp } from './util.js';
 
 // Once round the main road, then along the western lane and round the rest of it. He keeps close to the snow.
+const OUT_OF_THE_WAY = 90;
 const ROUND = closedRound(['metsa', 'lounatalu', 'kuuse', 'oja', 'metsa', 'lounatalu', 'kuuse', 'lepa', 'vana', 'korts'], { main: 2.10, lane: 1.42 });
 const IN_BED_ON = 'post';
 const LOOKS = { skin: [0.53, 0.29, 0.21], hair: [0.20, 0.17, 0.14], cut: 'thinning', whiskers: 'moustache', whiskerColor: [0.26, 0.22, 0.17], brow: [0.17, 0.14, 0.11], browWeight: 1.3, browLift: 0.002, width: 0.97, jaw: 0.95, nose: 1.75, cheeks: 0.7, smile: 0.3, blush: 0.35, coldNose: 0.85 };
@@ -158,6 +159,15 @@ export class Postman {
   place() {
     this.spot = this.spotAt(this.metres, this.aside);
     this.cyclist.appearAt(this.spot);
+  }
+
+  // While nobody looks: far enough along his round to be out of the way.
+  rideOnUnseen() {
+    while (this.distance < OUT_OF_THE_WAY) {
+      this.metres += OUT_OF_THE_WAY / 2;
+      this.aside = 0;
+      this.place();
+    }
   }
 
   spotAt(metres, aside) {

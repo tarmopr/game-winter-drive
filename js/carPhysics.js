@@ -15,6 +15,8 @@ const RIGHT_CABLE_BITES_FIRST = 0.75;
 const HITS_FROM = 0.8;
 const JOLTS_FROM_BREAKING = 0.3;
 const BOUNCES_OFF_LOOSE = 0.2;
+// Two rolling cars share it.
+const OWN_SHARE_OF_JOLT = 0.55;
 const PASSES_UNDER_LOAD = ['fence', 'brush', 'soft'];
 const TRACTION = 0.94;
 const HILL_HOLDS = 0.187;
@@ -93,6 +95,11 @@ export function contact(o, x, z, r) {
   const nx = ox / d;
   const nz = oz / d;
   return { nx: nx * c + nz * s, nz: -nx * s + nz * c, depth };
+}
+
+// How fast another car moves along the normal by itself. Nothing else that is solid goes anywhere.
+function movesAway({ box, pace, yaw, isBacking }, { nx, nz }) {
+  return box && pace ? (Math.sin(yaw) * nx + Math.cos(yaw) * nz) * pace * (isBacking ? -1 : 1) : 0;
 }
 
 export class CarPhysics {
@@ -333,7 +340,7 @@ export class CarPhysics {
   // body: the part of the car or of what it pulls that touches the thing, how lightly it moves along the normal, and how
   // it is moved by metres or by an impulse. Returns how fast it ran into something that stayed.
   meet(o, hit, body) {
-    const closing = body.vx * hit.nx + body.vz * hit.nz;
+    const closing = body.vx * hit.nx + body.vz * hit.nz - movesAway(o, hit);
     if (o.breaks && -closing > HITS_FROM && this.smash(o.breaks, body, -closing)) return 0;
     if (o.kind === 'brush') return 0;
     if (o.load) {
@@ -343,9 +350,10 @@ export class CarPhysics {
     body.shift(hit.depth);
     if (closing >= 0) return 0;
     const bounce = o.kind === 'fence' || o.kind === 'soft' ? 0.05 : 0.22;
-    body.push((-(1 + bounce) * closing) / body.lightness);
-    this.impact = Math.max(this.impact, -closing);
-    return -closing;
+    const jolt = o.pace ? -closing * OWN_SHARE_OF_JOLT : -closing;
+    body.push(((1 + bounce) * jolt) / body.lightness);
+    this.impact = Math.max(this.impact, jolt);
+    return jolt;
   }
 
   // It gives way if the car brings more energy along than it takes, and keeps that much of it.

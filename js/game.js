@@ -24,6 +24,7 @@ export class Game {
     this.thanksFor = thanksFor;
     this.cargo = null;
     this.misdirection = null;
+    this.race = null;
     this.landmarks = [];
     this.litGates = [];
     this.wayfinder = null;
@@ -133,6 +134,11 @@ export class Game {
     return this.clock < this.messageUntil;
   }
 
+  // Somebody is being led astray, or races. Nobody else drives out onto the road or starts a story there.
+  get isRoadTaken() {
+    return Boolean(this.misdirection || this.race);
+  }
+
   say(estonian, english, seconds = 5) {
     $('say-et').textContent = estonian;
     $('say-en').textContent = english;
@@ -195,7 +201,7 @@ export class Game {
     $('speed').textContent = Math.round(speed * 3.6);
     const target = this.state === 'driving' ? this.target : null;
     const isAtGate = target !== null && target.distance < STOP_RADIUS;
-    if (target) this.waitAt(target.marker.house, isAtGate && speed < 1.2, dt);
+    if (target) this.waitAt(target.marker.house, isAtGate && speed < 1.2 && !this.race, dt);
     const { goal } = this.wayfinder;
     if (goal && !isAtGate) this.signTo(this.signOfGoal(), dt, camera, viewport);
     else if (target) this.signTo(this.signOfDelivery(target, isAtGate, speed), dt, camera, viewport);

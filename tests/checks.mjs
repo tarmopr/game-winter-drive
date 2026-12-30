@@ -62,6 +62,7 @@ export const CHECKS = [
   { name: 'gates', about: 'Lights over the gates: where they fit, what drives under them, and that they stay', ...scenario('gates', { ...SMALL, quality: 'low' }), expects: /GATE ok/, times: 12 },
   { name: 'traffic', about: 'The neighbours who drive: from yard to yard, past each other and past the player, and what they say through the window', ...scenario('traffic', { ...SMALL, quality: 'low' }), expects: /TRAFFIC ok/, times: 17 },
   { name: 'visits', about: 'Neighbours on a visit: out of the car, round the house, the knock, the greeting, and all of it back again', ...scenario('visits', { ...SMALL, quality: 'low' }), expects: /VISITS ok/, times: 7 },
+  { name: 'race', about: 'One lap round the village against a neighbour: the dare, the bark, winning, losing, and every other way it can end', ...scenario('race', { ...SMALL, quality: 'low' }), expects: /RACE ok/, times: 14 },
   { name: 'postman', about: 'The postman on his bicycle: his round, his cold, the cure, and a letter from 1987', ...scenario('postman', { ...SMALL, quality: 'low' }), expects: /POST ok/, times: 18 },
   { name: 'tractor', about: 'Old Stubborn behind Tamme: the pole, the pull, the start, who gets it, and what happens when somebody gives up', ...scenario('tractor', { ...SMALL, quality: 'low' }), expects: /TRACTOR ok/, times: 26 },
   { name: 'turakas', about: 'A game of Turakas from the first card to the last', ...scenario('turakas', SMALL), expects: /CARD ok/, times: 10 },
@@ -79,7 +80,7 @@ export const CHECKS = [
   { name: 'car-dynamics', about: 'Ten cars drive in ten ways', ...scenario('car-dynamics', SMALL), expects: /CARS ok/, times: 22 },
   { name: 'broken-pixels', about: 'No broken pixel in any weather, on a chip as strict as a phone', ...scenario('broken-pixels', { size: '480 270', env: { STRICT: '1' } }), expects: / whole /, times: 18 },
   { name: 'flicker', about: 'Back-to-back frames do not flicker more than they did', ...scenario('flicker'), expects: /forest mean (8\.[2-9]|9\.[0-4])|slow mean ([0-2]\.\d+|3\.[0-4])/, times: 2 },
-  { name: 'accomplishments', about: 'Every accomplishment can be reached, and its shortcut works', ...scenario('shortcuts', { size: '480 270', quality: 'low' }), expects: /FIND ok/, times: 121 },
+  { name: 'accomplishments', about: 'Every accomplishment can be reached, and its shortcut works', ...scenario('shortcuts', { size: '480 270', quality: 'low' }), expects: /FIND ok/, times: 126 },
   { name: 'docs', about: 'The documents know every accomplishment, house, car and its figures, module and link, and the list of work loses nothing', ...page('docs.mjs'), expects: /DOCS ok/, times: 8 },
   { name: 'webkit', about: 'The game in the engine of Safari and every iPhone', ...page('webkit/check.mjs'), only: 'darwin', expects: /"err":0|driving [2-9]|390\/390|forest|photo fits/, times: 5 },
 ];

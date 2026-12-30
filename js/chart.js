@@ -5,6 +5,7 @@ const VILLAGE = 500;
 const NOT_VISITED = '#8fa5bc';
 const VISITED = '#ffdf9e';
 const GOAL = '#7fd4ff';
+const OWN_CAR = { fill: '#fff', edge: '#0b1522' };
 
 const at = (v) => ((v + VILLAGE / 2) / VILLAGE) * SIZE;
 
@@ -121,13 +122,13 @@ export class Chart {
     ctx.globalAlpha = 1;
   }
 
-  drawCar({ x, z, yaw }) {
+  drawCar({ x, z, yaw }, { fill, edge }) {
     const { ctx } = this;
     ctx.save();
     ctx.translate(at(x), at(z));
     ctx.rotate(-yaw);
-    ctx.fillStyle = '#fff';
-    ctx.strokeStyle = '#0b1522';
+    ctx.fillStyle = fill;
+    ctx.strokeStyle = edge;
     ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.moveTo(0, 15);
@@ -140,7 +141,7 @@ export class Chart {
     ctx.restore();
   }
 
-  draw({ car, clock, gateMarkers, delivered, landmarks, litGates, wayfinder: { goal } }, target) {
+  draw({ car, clock, gateMarkers, delivered, landmarks, litGates, race, wayfinder: { goal } }, target) {
     const { ctx } = this;
     ctx.clearRect(0, 0, SIZE, SIZE);
     ctx.drawImage(this.land, 0, 0);
@@ -149,6 +150,7 @@ export class Chart {
     for (const { gate } of litGates) this.drawLight(at(gate.x), at(gate.z));
     for (const { x, z, isShown } of landmarks) if (isShown) this.drawBus(at(x), at(z));
     if (goal) this.drawGoal(goal, clock);
-    this.drawCar(car);
+    if (race) this.drawCar(race.neighbour.place, { fill: race.neighbour.car.color, edge: '#fff' });
+    this.drawCar(car, OWN_CAR);
   }
 }

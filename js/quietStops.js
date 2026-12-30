@@ -99,7 +99,7 @@ export class QuietStops {
       return;
     }
     this.things.visible = this.share > 0.02;
-    if (this.village.evenings.stage) return;
+    if (this.village.evenings.stage || game.race) return;
     const near = restPlaces.find((place) => Math.hypot(car.x - place.x, car.z - place.z) < SEEN_FROM);
     if (!near) {
       this.askedAt = null;

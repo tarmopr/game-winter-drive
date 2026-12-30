@@ -176,6 +176,7 @@ The column **Evenings** shows whose round stops here. *Slipper* marks the eight 
 | Three odds and ends that glint: rake, bucket, whisk | Main road, samples 128, 386, 762 | `kratt` |
 | Lost cassettes | Main road, samples 214, 578, 905; road 1, samples 82, 262 | `fiddle tape`, `jaw harp tape`, `disco tape`, `bagpipe tape`, `choir tape` |
 | Neighbours in their cars: Ants, Sirje, Heino, Helgi and the forest ranger, at most three at once | All the roads, and the yard of whoever they visit | `three sigulis`, `namesake`, `sleepwalker`, `night patrol`, `moose hunt`, `at the door` |
+| A race against one of them: a washing line with a sheet that says FINIŠ, two posts and two lanterns | Across the main road, on the nearest straight and empty piece | `beat ants`, `beat sirje`, `beat heino`, `beat helgi`, `beat ranger` |
 | The postman on his bicycle | Once round the main road, then along the western lane | `postman`, `bless you`, `cure` |
 | Prints of the lynx | Main road, samples 452, 598, 868 | `lynx tracks`, `lynx` |
 | What the village puts up, one after each round | By the southern sign, the flats, the shop, the cow barn, the western lane and the sauna lane | `lanterns by the sign`, `snow hound`, `street lights`, `bird table`, `muri road`, `snow castle`, `lanterns by the lake`, `village swing` |

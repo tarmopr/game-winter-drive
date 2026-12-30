@@ -143,7 +143,9 @@ export class Album {
     if (subject.viewpoint) camera.position.copy(subject.viewpoint);
     const distance = camera.position.distanceTo(subject);
     camera.lookAt(subject);
-    camera.fov = THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(2 * Math.atan(VIEW.subjectHeight / 2 / distance)), VIEW.near, VIEW.wide);
+    const fov = THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(2 * Math.atan(VIEW.subjectHeight / 2 / distance)), VIEW.near, VIEW.wide);
+    const cutOff = Math.max(1, WIDTH / HEIGHT / camera.aspect);
+    camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(fov / 2)) * cutOff));
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
   }

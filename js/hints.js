@@ -22,7 +22,7 @@ export class Hints {
     const isDriving = Math.hypot(physics.vx, physics.vz) > DRIVING_FASTER_THAN && !chauffeur.isDriving;
     if (!isDriving) return;
     this.quiet += dt;
-    if (this.quiet < HELPS_NEARBY_AFTER || game.isTalking || choice.isOpen) return;
+    if (this.quiet < HELPS_NEARBY_AFTER || game.isTalking || game.race || choice.isOpen) return;
 
     const useful = todo.unfinished.filter(({ id, isUseful }) => !this.told.has(id) && (isUseful?.(this.village) ?? true));
     const suited = useful.find(({ suits }) => suits?.(this.village));

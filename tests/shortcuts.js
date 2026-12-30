@@ -5,6 +5,7 @@ import { restPlaces } from '../js/restPlaces.js';
 import { busStop } from '../js/props.js';
 import { CARS } from '../js/cars.js';
 import { DRINKS } from '../js/drinks.js';
+import { LAP } from '../js/raceCourse.js';
 
 const STEP = 1 / 60;
 const LONGEST = 240;
@@ -555,6 +556,23 @@ async function listenAtDoor() {
   await until(() => isFound('at the door'));
 }
 
+// The dare, the bark, and the last metres before the washing line.
+const winAgainst = (id) => async () => {
+  const { races, traffic } = stories;
+  const { who } = traffic.neighbours.find((neighbour) => neighbour.who.id === id);
+  if (village.car.car.id === who.car.id) drive(CARS.find((other) => other.id !== who.car.id).id);
+  await stopInFrontOf(who.find)();
+  await answer(0);
+  await until(() => races.isOn && !indoors.isMoving);
+  await curtain();
+  await until(() => races.race.hasBarked);
+  const { own, course } = races.race;
+  const { x, z, yaw } = course.startBeside;
+  own.step += LAP;
+  village.placeCar(x, z, yaw);
+  await until(() => !races.isOn, { input: { ...HANDS_OFF, throttle: 1 } });
+};
+
 const takeLetterTo = (id, ...soFar) => async () => {
   village.album.found.delete('answer');
   for (const find of soFar) village.album.found.add(find);
@@ -610,6 +628,7 @@ const PLAYS = {
   tractor: pullTractor,
   ...each(['three sigulis', 'namesake', 'sleepwalker', 'night patrol', 'moose hunt'], stopInFrontOf),
   'at the door': listenAtDoor,
+  ...each(['ants', 'sirje', 'heino', 'helgi', 'ranger'], winAgainst, (id) => `beat ${id}`),
 
   postman: meetPostman,
   'bless you': async () => { await meetPostman(); await until(() => { const { deed } = stories.postman; deed?.does(); return deed; }); },

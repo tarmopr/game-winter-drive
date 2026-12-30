@@ -7,6 +7,7 @@ import { damp } from './util.js';
 
 const NAME = ['Garaaž', 'The garage'];
 const COVERED = ['Lina all', 'Under the sheet'];
+const OUT_RACING = ['Auto on võidusõidul. Siia jäi ainult õliplekk.', 'The car is out racing. All it left behind is the oil stain.'];
 const TURNS = 0.16;
 const FIRST_LOOK = 0.62;
 const DRAG = 0.0085;
@@ -52,6 +53,7 @@ export class GarageVisit {
     const { village } = this;
     if (village.indoors.isAway || village.indoors.isMoving) return;
     village.stroll.stop();
+    village.stories.races.stopAsking();
     if (village.game.state === 'title') village.tour.end();
     else village.driveOn();
     village.indoors.enter(this, async (pause) => {
@@ -93,6 +95,11 @@ export class GarageVisit {
     return this.village.garage.isEarned(this.car);
   }
 
+  // Its owner needs it just now.
+  get isTaken() {
+    return this.village.stories.races.isTaken(this.car);
+  }
+
   async step(direction) {
     if (this.isSwapping || this.leavesAt < Infinity || this.village.indoors.isMoving) return;
     const { village } = this;
@@ -113,14 +120,14 @@ export class GarageVisit {
   show(index) {
     const { car: model, garage } = this.village;
     this.index = index;
-    const { car, isEarned, room } = this;
-    const isNew = isEarned && garage.isNew(car);
+    const { car, isEarned, isTaken, room } = this;
+    const isNew = isEarned && !isTaken && garage.isNew(car);
     room.makeRoomFor(car);
     if (isEarned) {
       model.change(car);
       room.castShadowsOf(model.root);
     }
-    model.root.visible = isEarned && !isNew;
+    model.root.visible = isEarned && !isNew && !isTaken;
     this.pullsAt = isNew ? this.clock + BEFORE_PULLING : Infinity;
     if (isEarned && !isNew) room.uncover();
     else room.cover(car);
@@ -128,9 +135,9 @@ export class GarageVisit {
   }
 
   label() {
-    const { car, isEarned } = this;
+    const { car, isEarned, isTaken } = this;
     const [title, subtitle] = isEarned ? [car.name, car.english] : COVERED;
-    const [estonian, english] = isEarned ? car.about : car.key.clue;
+    const [estonian, english] = isTaken ? OUT_RACING : isEarned ? car.about : car.key.clue;
     $('garage-name').textContent = title;
     $('garage-english').textContent = subtitle;
     $('garage-et').textContent = estonian;
@@ -138,7 +145,7 @@ export class GarageVisit {
     const { drive, horses, mass } = car.dynamics;
     $('garage-drive-et').textContent = drive.name[0];
     $('garage-drive-en').textContent = `${drive.name[1]}, ${horses} hp, ${mass} kg`;
-    $('garage-take').hidden = !isEarned;
+    $('garage-take').hidden = !isEarned || isTaken;
     $('garage').classList.toggle('locked', !isEarned);
     [...$('garage-places').children].forEach((place, i) => {
       place.classList.toggle('here', i === this.index);
@@ -147,7 +154,7 @@ export class GarageVisit {
   }
 
   take() {
-    if (!this.isEarned || this.isSwapping || this.leavesAt < Infinity) return;
+    if (!this.isEarned || this.isTaken || this.isSwapping || this.leavesAt < Infinity) return;
     const { garage, sound } = this.village;
     garage.choose(this.car);
     garage.hasShown(this.car);

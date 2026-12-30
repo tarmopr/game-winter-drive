@@ -16,7 +16,7 @@ export class Deeds {
 
   get atHand() {
     const { game, choice, chauffeur, stories, stroll } = this.village;
-    if (game.state === 'title' || choice.isOpen || chauffeur.isDriving || stroll.isGoing) return null;
+    if (game.state === 'title' || choice.isOpen || chauffeur.isDriving || stroll.isGoing || game.race) return null;
     for (const { deed } of Object.values(stories)) if (deed) return deed;
     return null;
   }

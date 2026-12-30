@@ -130,7 +130,7 @@ export class TodoList {
   update() {
     const finished = this.unfinished.find((task) => this.isFinished(task));
     if (finished) this.tick(finished);
-    if (!this.presents.length || this.game.isTalking || this.game.isWrappingUp || this.game.state === 'title') return;
+    if (!this.presents.length || this.village.stories.races.lastWord || this.game.isTalking || this.game.isWrappingUp || this.game.state === 'title') return;
     this.passenger.perform('joy');
     this.sound.chime();
     this.game.say(...this.presents.shift(), 5.5);

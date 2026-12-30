@@ -45,6 +45,7 @@ export class NeighbourCar {
     this.driver = new Villager(this.model.materials.figure, { ...outfit, length: JACKET });
     this.eyelids = new Eyelids(this.driver.head, this.model.materials.figure, SKIN);
     this.windows = { driver: 0, passenger: 0 };
+    this.paint(car.paints[0]);
     this.isDoorOpen = false;
     this.takeSeat();
     this.flares = [1, -1].map((side) => {
@@ -79,7 +80,13 @@ export class NeighbourCar {
   }
 
   paint(color) {
+    this.paintedIn = color;
     this.model.paint(color);
+  }
+
+  // As on a map.
+  get color() {
+    return `#${this.paintedIn.toString(16).padStart(6, '0')}`;
   }
 
   // Where the driver's head is, in the car or out of it.

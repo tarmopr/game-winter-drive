@@ -70,6 +70,18 @@ select { min-height: 32px; margin-left: 6px; padding: 4px 8px 1px; border: 0; bo
 #dest svg { width: 34px; height: 34px; fill: #fff; flex: none; }
 #dest b { display: block; font-size: 21px; line-height: 1.15; font-weight: 700; }
 #dest span { font-size: 15px; font-variant-numeric: tabular-nums; }
+#race { display: none; padding: 11px 22px 13px 20px; border-radius: 9px; background: var(--sign); box-shadow: inset 0 0 0 3px var(--sign), inset 0 0 0 5px #fff; width: 262px; }
+.racing #race { display: inline-block; }
+.racing :is(#dest, #flag) { display: none; }
+.lining-up #chart { visibility: hidden; }
+.lining-up #say { top: 37%; }
+#race b { display: block; font-size: 21px; line-height: 1.15; font-weight: 700; }
+#race span { font-size: 15px; font-variant-numeric: tabular-nums; }
+#race-way { position: relative; height: 4px; margin: 13px 7px 5px; border-radius: 2px; background: rgb(255 255 255 / .45); }
+#race-way::after { content: ''; position: absolute; right: -5px; top: -8px; width: 3px; height: 20px; border-radius: 1px; background: #fff; }
+#race-way i { position: absolute; top: -5px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; box-shadow: 0 0 0 2px #fff; }
+#race-way #race-own { top: -9px; background: var(--lamp); }
+#race-way #race-theirs { top: -1px; }
 #gauge { position: absolute; left: max(24px, env(safe-area-inset-left)); bottom: max(18px, env(safe-area-inset-bottom)); text-shadow: 0 1px 12px rgb(4 10 20 / .9); }
 #gauge b { font-size: 54px; line-height: 1; font-weight: 800; font-variant-numeric: tabular-nums; }
 #gauge span { margin-left: 8px; color: var(--mist); }
@@ -641,7 +653,10 @@ h2 { margin: 0 0 10px; font-size: 32px; line-height: 1.1; }
   #dest { gap: 10px; padding: 11px 16px 4px 11px; }
   #dest svg { width: 26px; height: 26px; }
   #dest b { font-size: 18px; }
-  #dest span { font-size: 14px; }
+  #dest span, #race span { font-size: 14px; }
+  #race { width: 172px; padding: 10px 14px 7px 15px; }
+  #race b { display: none; }
+  #race-way { margin-top: 9px; }
   #gauge { bottom: auto; top: calc(max(20px, env(safe-area-inset-top)) + 62px); }
   #gauge b { font-size: 42px; }
   #chart { bottom: auto; top: 74px; width: 112px; }
@@ -678,6 +693,7 @@ h2 { margin: 0 0 10px; font-size: 32px; line-height: 1.1; }
   #tools { display: grid; grid-template-columns: 44px 44px; }
   #chart { top: 176px; width: 96px; }
   #say { top: 292px; }
+  .lining-up #say { top: 47%; }
   #tipsy { top: 280px; padding-block: 4px 3px; }
   .tipsy #say { top: 336px; }
   :is(#deed, #choice) { bottom: calc(var(--pad) + 110px); }
@@ -693,6 +709,7 @@ h2 { margin: 0 0 10px; font-size: 32px; line-height: 1.1; }
 }
 @media (pointer: coarse) and (max-height: 480px) {
   #say { top: 68px; max-width: min(560px, calc(100% - 370px)); }
+  .lining-up #say { top: 14px; }
   #say-et { font-size: 21px; }
   #say-en { font-size: 16px; }
   #radio-caption { bottom: max(12px, env(safe-area-inset-bottom)); max-width: min(420px, calc(100% - 4 * var(--pad) - 130px)); }

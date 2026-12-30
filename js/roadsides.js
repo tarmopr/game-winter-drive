@@ -112,7 +112,7 @@ export class RoadsideScene {
   }
 
   away() {
-    if (this.game.state !== 'driving' || this.game.delivered.size < this.appearsAfter || this.game.misdirection) return;
+    if (this.game.state !== 'driving' || this.game.delivered.size < this.appearsAfter || this.game.isRoadTaken) return;
     const spot = roadsideAhead(this.roadsides, this.village, this);
     if (spot) this.standAt(spot);
   }

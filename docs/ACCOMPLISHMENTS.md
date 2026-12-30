@@ -39,7 +39,7 @@ To play one by hand on the live site, use the **How** column and these from the 
 
 A **sample** is a point along a road, roughly one per metre: `(await import('./js/layout.js')).roads[0].samples[762]` gives its `x` and `z`. Road 0 is the main road, road 1 the lane in the west.
 
-## Muri's album (125)
+## Muri's album (130)
 
 A picture is taken when something turns up for the first time. The album outlives the round.
 
@@ -247,6 +247,25 @@ Five neighbours drive about the village, at most three at a time. Stop on the ro
 
 Whoever expects one of tonight's deliveries stays at home until it has come. Somebody whose car you are driving stays at home as well.
 
+### Races (Võidusõidud, 5)
+
+Stop on the road beside one of the five who drive. After their line they offer a race: **Teeme ringi!** The road is cleared, the two cars line up before a washing line across the main road, and Muri barks after 5–6 seconds. One lap, 1045 m. A clean lap takes the player 65–80 s.
+
+| Find | In the album | How |
+| --- | --- | --- |
+| `beat ants` | Õige auto jäi koju<br>The right car stayed at home | Against a Siguli. He has three, so you may drive yours. |
+| `beat sirje` | Sirje jäi teiseks<br>Sirje came second | Against a Sirje. The fastest of the five. |
+| `beat heino` | Heino magas võidu maha<br>Heino slept through it | Against a Mossu. He needs 1.9 s to wake up when Muri barks. |
+| `beat helgi` | Kass tahab revanši<br>The cat wants a rematch | Against a Taatsun, driven by the gentlest of the five |
+| `beat ranger` | Põder oleks võitnud<br>The moose would have won | Against the Metsis |
+
+- They wait a little when they are far ahead and try harder when they are behind. After each lap you lose, up to four, they take it easier. Losing costs nothing, and they offer again after 40 seconds.
+- Nobody races somebody who sits in their own car. While a car is out racing, its place in the garage is empty.
+- While a race is on, nothing is delivered, no hints are given and no animal steps out. A postman near the start is sent on ahead.
+- Whoever is held up for two seconds honks and asks once, and overtakes where there is room.
+- Cutting across the fields (more than 20 m off the road for 5 s) or standing still for 14 s ends the race without a winner.
+- No offer while the moose is on the road, Muri drives, or the bus or the tractor is out.
+
 ### The post (Post, 5)
 
 The postman rides the whole evening: once round the main road, then along the western lane, about 3 km in a quarter of an hour. Wait for him and he stops beside the bonnet. The horn is answered with his bell, and he stops too. He is not out on the evening of the post, because then he is in bed. Drive at him and he dives into the snow; nobody gets hurt.
@@ -271,7 +290,7 @@ They follow the real date. **Calendar** on the start screen picks one of them at
 | `longest ride` | Pikk liug<br>A long slide | Shrovetide: stop beside Linda, tow her sledge, get up speed on a straight and let go of the rope (Enter, the button, or the horn). It takes 40 m. |
 | `flag day` | Lipp vardasse<br>Flag day | Independence Day (24 February): honk near a house with its flag out. |
 
-## Muri's list (68)
+## Muri's list (70)
 
 The list holds the **main** accomplishments, the album holds every one. What only stands in the album is under [Side accomplishments](#side-accomplishments-8).
 
@@ -347,13 +366,15 @@ Once every delivery of the evening is made, the end card and the road show how m
 | Pay for everybody. | `round` |
 | Fill the garage. | `garage` |
 
-### Every little helps (Abiks ikka, 7)
+### Every little helps (Abiks ikka, 10)
 
 | Line | Find |
 | --- | --- |
 | Pull somebody out of a long argument. | `tractor` |
 | Hold up the traffic, all of it. | `three sigulis`, `namesake`, `sleepwalker`, `night patrol`, `moose hunt` |
 | Overhear two people being polite. | `at the door` |
+| Be home before a neighbour, the long way round. | Any one of the five below |
+| Pass under the washing line first, whoever it is. | `beat ants`, `beat sirje`, `beat heino`, `beat helgi`, `beat ranger` |
 | Help an answer on its way. | `postman`, `cure`, `letter from 1987`, `answer` |
 | Give something away. | `present` |
 | Feed two guests who never say thanks. | `hare supper`, `fox supper` |

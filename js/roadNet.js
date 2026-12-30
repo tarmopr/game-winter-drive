@@ -5,8 +5,8 @@ const KEEPS_RIGHT = { main: 1.25, lane: 0.72 };
 const CORNER = 6;
 const PARKED_BEYOND_YARD = { kase: 3, tamme: 0, lounatalu: 2, usually: 4 };
 const BACKS_OUT = 9;
-const SIDEWAYS = 1.5;
-const BRAKES = 1.4;
+const UNHURRIED = { sideways: 1.5, brakes: 1.4 };
+const CANNOT_TURN_IN_WITHIN = 75;
 const FASTEST = 30;
 const SMOOTHED = 8;
 
@@ -37,8 +37,10 @@ const stretches = travelled.flatMap((road) => {
   });
 });
 
+const anyStretch = () => true;
+
 // The shortest way by road from one place to another, as stretches one after another.
-export function wayBetween(from, to) {
+export function wayBetween(from, to, isAllowed = anyStretch) {
   const best = new Map([[from, { metres: 0, way: [] }]]);
   const open = new Set([from]);
   while (open.size) {
@@ -46,7 +48,7 @@ export function wayBetween(from, to) {
     if (here === to) break;
     open.delete(here);
     const { metres, way } = best.get(here);
-    for (const stretch of stretches.filter((one) => one.from.name === here)) {
+    for (const stretch of stretches.filter((one) => one.from.name === here && isAllowed(one))) {
       const { name } = stretch.to;
       const total = metres + stretch.metres;
       if (total >= (best.get(name)?.metres ?? Infinity)) continue;
@@ -163,14 +165,14 @@ function drivewayOf({ id, gate, yard }) {
   return Array.from({ length: count + 1 }, (_, i) => ({ x: gate.x + tx * i, z: gate.z + tz * i }));
 }
 
-// A line to drive along, with the speed at which each metre of it can be taken.
+// A line to drive along, with the speed at which each metre of it can be taken by somebody who takes bends and brakes so hard, in m/s².
 export class Track extends Polyline {
-  constructor(points) {
+  constructor(points, manner = UNHURRIED) {
     super(points);
-    this.fastest = this.speeds();
+    this.fastest = this.speeds(manner);
   }
 
-  speeds() {
+  speeds({ sideways, brakes }) {
     const { points, at } = this;
     const reach = 3;
     const fastest = points.map((p, i) => {
@@ -178,10 +180,10 @@ export class Track extends Polyline {
       const [ux, uz, vx, vz] = [p.x - a.x, p.z - a.z, b.x - p.x, b.z - p.z];
       const turn = Math.abs(Math.atan2(ux * vz - uz * vx, ux * vx + uz * vz));
       const run = (Math.hypot(ux, uz) + Math.hypot(vx, vz)) / 2;
-      return turn < 1e-3 || run < 1e-3 ? FASTEST : Math.min(FASTEST, Math.sqrt((SIDEWAYS * run) / turn));
+      return turn < 1e-3 || run < 1e-3 ? FASTEST : Math.min(FASTEST, Math.sqrt((sideways * run) / turn));
     });
     fastest[fastest.length - 1] = 0;
-    for (let i = fastest.length - 2; i >= 0; i--) fastest[i] = Math.min(fastest[i], Math.sqrt(fastest[i + 1] ** 2 + 2 * BRAKES * (at[i + 1] - at[i])));
+    for (let i = fastest.length - 2; i >= 0; i--) fastest[i] = Math.min(fastest[i], Math.sqrt(fastest[i + 1] ** 2 + 2 * brakes * (at[i + 1] - at[i])));
     return fastest;
   }
 
@@ -216,6 +218,19 @@ export function trackAlong(way, to, from) {
   const last = lines.pop();
   return new Track(connected([...lines, last.slice(0, -CORNER), drivewayOf(homes.get(to)).slice(CORNER)]));
 }
+
+// On from somewhere along the main road to a house, by somebody who comes too fast to turn in at once and does not turn round.
+export function trackOnwards(from, direction, to) {
+  const { index } = nearestOnRoad(mainRoad, from.x, from.z);
+  const count = mainRoad.samples.length;
+  const metresTo = (place) => ((((place.index - index) * direction - CANNOT_TURN_IN_WITHIN) % count) + count) % count + CANNOT_TURN_IN_WITHIN;
+  const next = placesAlong(mainRoad).reduce((best, place) => (metresTo(place) < metresTo(best) ? place : best));
+  const there = { road: mainRoad, from: { index }, to: next, direction, metres: metresTo(next) };
+  return trackAlong([there, ...wayBetween(next.name, to, (one) => one.road !== mainRoad || one.direction === direction)], to, from);
+}
+
+// Along the right-hand lane of the main road from one metre of it, as far and as fast as asked for.
+export const trackRound = (from, direction, metres, manner) => new Track(smoothed(laneOf({ road: mainRoad, from, direction, metres })), manner);
 
 // From place to place and back to the first, over and over. The first place has to lie on a road that is driven straight past it.
 export function closedRound(places, keepsRight) {

@@ -104,6 +104,6 @@ Study the real thing first, and work as [QUALITY.md](QUALITY.md) describes. Then
 - Can it be found by accident, and does it make sense afterwards?
 - Is it funny or warm the third time too?
 - What happens if the player ignores it, honks at it, or drives through it?
-- Is it a main accomplishment or a side one? Main ones get a line on Muri's list, all of them a picture in the album. See [AGENTS.md](../AGENTS.md#every-accomplishment-gets-its-place).
+- Is it a main accomplishment or a side one? Muri's list has the main, general ones, such as driving all cars or winning all races. The album has a picture for every single one: every car unlocked, every race won. See [AGENTS.md](../AGENTS.md#every-accomplishment-gets-its-place).
 - Does it stay out of the way of the delivery?
 - Would somebody from Võru nod at it?

@@ -17,11 +17,12 @@ export default async (page, shot) => {
     globalThis.said = () => document.querySelector('#say-en').textContent;
     globalThis.homeOf = (id) => houses.find((house) => house.id === id);
     globalThis.takeCar = (id) => a.car.change(CARS.find((car) => car.id === id));
-    globalThis.everybodyHome = () => { T.talking = null; for (const neighbour of T.neighbours) { neighbour.reset(); neighbour.rests = Infinity; } a.game.messageUntil = 0; };
+    globalThis.everybodyHome = () => { a.stories.races.stopAsking(); T.talking = null; for (const neighbour of T.neighbours) { neighbour.reset(); neighbour.rests = Infinity; } a.game.messageUntil = 0; };
     // Lets only the traffic run, which is much faster than the whole game.
     globalThis.runTraffic = (seconds, each = () => {}) => { for (let passed = 0; passed < seconds; passed += 0.05) { a.time += 0.05; T.update(0.05); a.limelight.settle(0.05); a.game.messageUntil = 0; if (each(passed) === false) return passed; } return seconds; };
     globalThis.untilAhead = (neighbour, metres) => runTraffic(60, () => !(neighbour.traveller.leg === 'ahead' && neighbour.traveller.metres > metres));
     globalThis.standAhead = ({ traveller }, metres, aside) => { const { x, z, tx, tz } = traveller.track.pose(traveller.metres + metres); a.placeCar(x + tz * aside, z - tx * aside, Math.atan2(-tx, -tz)); };
+    globalThis.raceSomeOtherTime = () => { for (let i = 0; i < 60 && !a.choice.isOpen; i++) adv(0.25, STOP); a.choice.pick(1); };
     globalThis.farAway = () => a.placeCar(150, 45, 0);
     globalThis.gapBetween = (one, other) => Math.min(...[-1.3, 0, 1.3].map((along) => distanceToObstacle(other, one.x + Math.sin(one.yaw) * along, one.z + Math.cos(one.yaw) * along))) - 0.7;
   });
@@ -79,7 +80,7 @@ export default async (page, shot) => {
   await shot('photo');
   await page.evaluate(() => { adv(1.2, STOP); harmakyla.render(); });
   await shot('window');
-  say('and drives on by himself', await page.evaluate(() => { adv(8, STOP); return !one('heino').isTalking && one('heino').traveller.speed > 2; }));
+  say('and drives on by himself when nobody wants to race', await page.evaluate(() => { raceSomeOtherTime(); adv(4, STOP); return !one('heino').isTalking && one('heino').traveller.speed > 2; }));
 
   const pulledUp = await page.evaluate(() => {
     const results = {};
@@ -88,7 +89,7 @@ export default async (page, shot) => {
       farAway();
       neighbour.setOffFromCar(neighbour.who.errands[0]);
       untilAhead(neighbour, 25);
-      neighbour.traveller.speed = neighbour.traveller.cruises;
+      neighbour.traveller.speed = neighbour.traveller.manner.cruises;
       standAhead(neighbour, 60, 2.1);
       T.stoodFor = 1;
       runTraffic(30, () => !neighbour.isTalking);
@@ -112,7 +113,8 @@ export default async (page, shot) => {
     const me = harmakyla.physics;
     const down = { ...car.windows };
     const areShut = car.eyelids.mesh.visible;
-    adv(9, STOP);
+    raceSomeOtherTime();
+    adv(5, STOP);
     return { down, areShut, up: { ...car.windows }, eyeToFace: eye.distanceTo(face), toMyCar: distanceToObstacle({ box: true, x: me.x, z: me.z, yaw: me.yaw, hx: 0.72, hz: 1.9 }, eye.x, eye.z) };
   });
   say('the window goes down for the talk and up again, and Heino keeps his eyes shut', window.down.driver > 0.9 && window.down.passenger < 0.01 && window.up.driver < 0.05 && window.areShut, JSON.stringify(window));
