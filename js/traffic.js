@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { roads, driveHeight } from './layout.js';
-import { shared } from './lighting.js';
+import { roads } from './layout.js';
+import { standOnGround } from './standing.js';
 import { clamp, damp, lerp } from './util.js';
 
 const BRAKES = 6;
@@ -69,15 +69,7 @@ export class RoadVehicle {
   place(turn = 0) {
     const { x, z, yaw } = poseAt(this.along, this.direction, this.offCentre);
     const heading = yaw + turn;
-    const [sin, cos] = [Math.sin(heading), Math.cos(heading)];
-    const { hx } = this.body;
-    const heightAt = (ahead, left) => driveHeight(x + sin * ahead + cos * left, z + cos * ahead - sin * left);
-    const [front, back] = this.axles.map((ahead) => (heightAt(ahead, hx) + heightAt(ahead, -hx)) / 2);
-    const [left, right] = [hx, -hx].map((aside) => (heightAt(this.axles[0], aside) + heightAt(this.axles[1], aside)) / 2);
-    const { root } = this.model;
-    root.position.set(x, (front + back) / 2, z);
-    root.rotation.set(-Math.atan2(front - back, this.axles[0] - this.axles[1]), heading, Math.atan2(left - right, hx * 2), 'YXZ');
-    root.updateMatrixWorld(true);
+    standOnGround(this.model.root, { x, z, yaw: heading, axles: this.axles, aside: this.body.hx });
     Object.assign(this.body, { x, z, yaw: heading });
     this.car.grid.remove(this.body);
     this.car.grid.add(this.body);
@@ -92,13 +84,11 @@ export class RoadVehicle {
   }
 
   castShadow() {
-    shared.uVanHalf.value.copy(this.box.half);
-    shared.uVanInverse.value.copy(this.model.root.matrixWorld).multiply(new THREE.Matrix4().setPosition(this.box.centre)).invert();
+    this.village.limelight.askForShadow(this, { ...this.box, root: this.model.root, distance: this.distance });
   }
 
   shine(at, color) {
-    shared.uVanLampPosition.value.copy(at).applyMatrix4(this.model.root.matrixWorld);
-    shared.uVanLampColor.value.copy(color);
+    this.village.limelight.askForLamp(this, { position: at.clone().applyMatrix4(this.model.root.matrixWorld), color, distance: this.distance });
   }
 
   hide() {
@@ -107,14 +97,13 @@ export class RoadVehicle {
     this.speed = this.turn = 0;
     this.car.grid.remove(this.body);
     this.glow.color.setScalar(0);
-    shared.uVanHalf.value.setScalar(0);
-    shared.uVanLampColor.value.setScalar(0);
   }
 
   // Speeds up or slows down towards the wanted speed, and returns the metres driven.
   advance(dt, wanted) {
     this.speed = clamp(wanted, this.speed - BRAKES * dt, this.speed + PULLS_AWAY * dt);
     const metres = this.speed * dt;
+    this.body.pace = this.speed;
     this.along += (this.direction * metres) / onMainRoad(this.along).length;
     this.model.roll(metres);
     if (Math.random() < dt * (this.speed < 5 ? 14 : 4)) this.puffExhaust();

@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import { ThingModels, oneMitten, OUTDOORS } from './thingModels.js';
 import { makeFlare } from './flare.js';
-import { shared } from './lighting.js';
 import { DRIVER } from './occupants.js';
 import { Figure, taperedCapsule, v3 } from './sculpt.js';
 import { clamp } from './util.js';
@@ -57,8 +56,8 @@ function gripOf({ position, quaternion }, seats) {
 
 // A minute with a sparkler held out of the window.
 export class SparklerRide {
-  constructor(scene, { car, physics, game, sound, surprises, purse, sparks, passenger, camera, driversSeat }) {
-    Object.assign(this, { car, physics, game, sound, surprises, purse, sparks, passenger, camera, driversSeat });
+  constructor(scene, { car, physics, game, sound, surprises, purse, sparks, passenger, camera, driversSeat, limelight }) {
+    Object.assign(this, { car, physics, game, sound, surprises, purse, sparks, passenger, camera, driversSeat, limelight });
     this.outOfWindow = new THREE.Group();
     this.held = new THREE.Group();
     this.held.rotation.set(0.10, 0, HELD_UPRIGHT);
@@ -152,16 +151,12 @@ export class SparklerRide {
     this.sparks.emit(this.tip, { x: vx + out.x, y: out.y, z: vz + out.z }, { size: 0.011 * this.enlarged, life: 0.03 + Math.random() * 0.03 });
   }
 
-  // The village has one lamp that moves about. Vello's van and the bus come first.
   shine(level) {
-    if (shared.uVanHalf.value.x > 0) return;
-    shared.uVanLampPosition.value.copy(this.tip);
-    shared.uVanLampColor.value.copy(LIGHT).multiplyScalar(level);
+    this.limelight.askForLamp(this, { position: this.tip, color: LIGHT.clone().multiplyScalar(level), distance: 0 });
   }
 
   burnOut() {
     this.flare.material.color.setScalar(0);
-    this.shine(0);
     this.surprises.found.add('sparkler');
     this.passenger.perform('joy');
     if (!this.game.isTalking) this.game.say(...BURNT_OUT, LINE_STAYS);
@@ -170,6 +165,5 @@ export class SparklerRide {
   putOut() {
     this.outOfWindow.removeFromParent();
     this.flare.material.color.setScalar(0);
-    this.shine(0);
   }
 }

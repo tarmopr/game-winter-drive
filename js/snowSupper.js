@@ -4,7 +4,6 @@ import { ThingModels, napkin, OUTDOORS } from './thingModels.js';
 import { snowySpot } from './snowySpot.js';
 import { groundHeight } from './layout.js';
 import { wrapAngle, damp } from './util.js';
-import { shared } from './lighting.js';
 
 const TABLE = { ahead: 7.5, aside: 2.2, radius: 1.4 };
 const COMES_FROM = 19;
@@ -40,8 +39,8 @@ const THANKS_FOR = { kohuke: ['Jänes sööb kohukest. Homme tahavad kõik.', 'A
 
 // Something from the boot, laid out on the snow. Whoever keeps still in the dark sees who comes for it.
 export class SnowSupper {
-  constructor(scene, { physics, game, sound, surprises, purse, wildlife, puffs, passenger }) {
-    Object.assign(this, { car: physics, game, sound, surprises, purse, wildlife, puffs, passenger });
+  constructor(scene, { physics, game, sound, surprises, purse, wildlife, puffs, passenger, limelight }) {
+    Object.assign(this, { car: physics, game, sound, surprises, purse, wildlife, puffs, passenger, limelight });
     this.models = new ThingModels(OUTDOORS);
     this.table = new THREE.Group();
     this.table.visible = false;
@@ -61,7 +60,7 @@ export class SnowSupper {
 
   clear() {
     this.dismissGuest();
-    this.shine(0);
+    this.moonlight = 0;
     this.state = null;
     this.table.visible = false;
   }
@@ -121,16 +120,13 @@ export class SnowSupper {
     return Object.assign(new THREE.Vector3(x, y + 0.25, z), { size: this.guest ? CLOSE_UP : 1 });
   }
 
-  // The village has one lamp that moves about, and Vello's van and the bus come first.
   shine(level) {
-    if (level === 0 && !this.moonlight) return;
     this.moonlight = level;
-    if (shared.uVanHalf.value.x > 0) return;
     const { x, y, z } = this.spot;
     const away = Math.hypot(this.car.x - x, this.car.z - z);
     const nearer = MOONBEAM.nearer / away;
-    shared.uVanLampPosition.value.set(x + (this.car.x - x) * nearer, y + MOONBEAM.height, z + (this.car.z - z) * nearer);
-    shared.uVanLampColor.value.copy(MOONBEAM.color).multiplyScalar(level);
+    const position = new THREE.Vector3(x + (this.car.x - x) * nearer, y + MOONBEAM.height, z + (this.car.z - z) * nearer);
+    this.limelight.askForLamp(this, { position, color: MOONBEAM.color.clone().multiplyScalar(level), distance: away });
   }
 
   // Muri keeps an eye on the table, and his paws off the horn.

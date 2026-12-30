@@ -1,8 +1,8 @@
-const FULL_TURN = Math.PI * 2;
+export const FULL_TURN = Math.PI * 2;
 // Seconds there and back.
 const SPEEDS = [null, 1.75, 1.05];
 const COVERED_AFTER = 90;
-const MOST_SETTLED = 0.62;
+export const MOST_SETTLED = 0.62;
 const LIGHT_SNOWFALL = 0.34;
 
 // Snow settles on the windscreen, and the wipers take it off again. They always finish the sweep that they have begun.
@@ -55,15 +55,6 @@ export class Wipers {
   }
 
   show() {
-    const { windscreen } = this.village.car;
-    const { uniforms } = windscreen;
-    uniforms.uPhase.value = this.phase;
-    uniforms.uTurned.value = this.turned;
-    uniforms.uPerTurn.value = this.seconds / FULL_TURN;
-    uniforms.uBefore.value = this.before;
-    uniforms.uResting.value = this.resting;
-    uniforms.uMost.value = MOST_SETTLED;
-    uniforms.uFalling.value = this.fallingPerSecond;
-    windscreen.pose(this.phase);
+    this.village.car.windscreen.show({ ...this, falling: this.fallingPerSecond, most: MOST_SETTLED });
   }
 }

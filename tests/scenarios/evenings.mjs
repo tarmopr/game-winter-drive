@@ -1,7 +1,7 @@
 import { setup } from '../helpers.mjs';
 const PRE = 'harmakyla-';
 export default async (page, shot) => {
-  await setup(page, { hud: true, drive: false });
+  await setup(page, { hud: true, drive: false, traffic: true });
   // each evening: drive half, save, reload, continue
   for (const [k, rounds] of [
     ['post', 1],
@@ -25,7 +25,7 @@ export default async (page, shot) => {
       harmakyla.paused = true;
       harmakyla.adaptResolution = () => {};
     });
-    await setup(page, { hud: true, drive: false });
+    await setup(page, { hud: true, drive: false, traffic: true });
     if (k === 'firewood') {
       await page.evaluate(() => {
         const a = harmakyla;
@@ -55,7 +55,7 @@ export default async (page, shot) => {
       harmakyla.paused = true;
       harmakyla.adaptResolution = () => {};
     });
-    await setup(page, { hud: true, drive: false });
+    await setup(page, { hud: true, drive: false, traffic: true });
     console.log(
       'EVE',
       await page.evaluate(() => {

@@ -12,25 +12,27 @@ Words in `code` are finds: [ACCOMPLISHMENTS.md](ACCOMPLISHMENTS.md) tells how to
 
 ### Neighbours
 
-They stay indoors and speak from behind their windows and doors: when you stop in the yard, honk or deliver something. Lines about a visit are in `js/surprises.js`, about honking in `js/horn.js`, about deliveries in `js/evenings.js`.
+Most of them stay indoors and speak from behind their windows and doors: when you stop in the yard, honk or deliver something. Lines about a visit are in `js/surprises.js`, about honking in `js/horn.js`, about deliveries in `js/evenings.js`.
+
+Four of them drive, and so does the forest ranger. When they are out, a note hangs on the door. Who drives what, how fast, to whom, and what they say through the window is in `js/drivers.js`.
 
 | Name | Lives at | Character | Also seen or heard |
 | --- | --- | --- | --- |
 | **Leida** | Kuuse | Hospitable at any hour: offers coffee at three in the morning. Buys all twenty kohukesed. Knits. | At the card table in the pub (`turakas`, `must notsu`, `usun ei usu`), where she hums when she has something to hide. Her spinning wheel likes to travel on your trailer. |
 | **Aino** | Kase | Gentle, calls you *kullake*, "dear". Bakes, gives wool socks. Sings alto, sometimes even the tune. | Newspaper advertisement about a lost boot |
 | **Jaan** | Tamme | Practical. Snow shovel, tractor, advice instead of a tip. Sings bass. Has been about to get his tractor started since 1987, and gives it away once it runs, because there is nothing left to argue about. | Looks for the fallen star in the snow (news). Found the paint for your car, and turned his garden bench into its spoiler. |
-| **Helgi** | Saare | Watches everything through the curtain, together with her cat | The "zero trust" of Urmo's tale. Made the spruce wreath without looking away from her window. |
+| **Helgi** | Saare | Watches everything through the curtain, together with her cat. Drives once round the village at 20 km/h to see the rest; the cat minds the telephone. | `night patrol`. The "zero trust" of Urmo's tale. Made the spruce wreath without looking away from her window. |
 | **Kalju** | Nurme | An old man for whom everything was better in his day. Says he is younger than your car. Keeps his comments to himself, and says so. | Plays cards in the pub (`turakas`, `must notsu`, `usun ei usu`): believes nobody, and strokes his moustache when he bluffs. His tab is on the wall. Lends you his trailer, potatoes and all. |
 | **Evi** | Mäe | Lives for her hens. Pays with an egg. | Wants to swap a rooster for an alarm clock (newspaper) |
-| **Ants** | Põllu | Has three of everything, including three saunas, and nobody at home to tell it to. Musical ear. | On the sauna bench (`sauna bench`). First to raise the flag (`flag day`). Gave you one of his three sets of fairy lights. |
+| **Ants** | Põllu | Has three of everything, including three saunas, and nobody at home to tell it to. Musical ear. | On the sauna bench (`sauna bench`). First to raise the flag (`flag day`). Gave you one of his three sets of fairy lights. Drives one of three Sigulis, all with the same number plate (`three sigulis`): beige, green and blue, one after another. |
 | **Maie** | Kortermaja | Collects the post for the whole building and passes it on once she has read it | The whole building answers the horn |
 | **Tiiu** | Oja | Has to put her teeth in first. Hard of hearing. Sings when the teeth are in. | |
 | **Uno** | Metsa | Lives alone in the forest, had one visitor before you: a polite bear. Hardly speaks. | Sits in the pub and says „…“ |
 | **Kaja** | Ranna | Rules the beach sauna. Warm, quick, knows what her grandmother used to say. Puts a barrel sauna on your trailer. | `ranna`, `sauna`, `sauna bench`, `sauna hens`, `last on the bench` |
 | **Rein** | Lõuna | Charges two pancakes an hour for parking. His own car is in the ditch. | His wedding is still remembered at the pub |
 | **Mall** | Järve | Lives by the lake with a cat that expects fish and believes the house is its own | |
-| **Sirje** | Pihla | Her chimney is blocked, which matters when Santa is due. Sure that she has been a good child. | Not the car of the same name |
-| **Heino** | Lepa | Pretends to be asleep, for his wife's sake. Sings only the chorus, but loudly. | |
+| **Sirje** | Pihla | Her chimney is blocked, which matters when Santa is due. Sure that she has been a good child. Drives faster than she would like Santa to know. | `namesake`. Not the car of the same name, though she drives one: it was named after her, she says |
+| **Heino** | Lepa | Pretends to be asleep, for his wife's sake. Sings only the chorus, but loudly. Slips out to the pub in a dark green Mossu, without lights until the bend, because light wakes his wife. | `sleepwalker` |
 | **Urmas** | Soo | Lives by the bog, where only a wrong GPS brings people. Gets love letters. | His pig wants to see the world, from your trailer |
 | **Linda** | Kivi | Mother of lively children, and the keenest sledger in the village | Waits by the road at Shrovetide (`longest ride`) |
 | **Õie** | Vana | Has been waiting since 1987: for a visitor, and for an answer to a letter. Forgets who you are, delighted all the same. | Had enough skirt cloth in her chest for a whole car |
@@ -41,6 +43,7 @@ Everybody with a house also takes a present out of your boot (`present`), and ha
 
 | Name | Where | Character | Finds |
 | --- | --- | --- | --- |
+| **The forest ranger** (Metsavaht) | On the forest lanes in a Metsis, at home by the hay barn | Grey beard, green coat, endless patience. Has been looking for a moose for twenty years and seen three, two of them tree stumps. | `moose hunt` |
 | **Poe-Maire** | Sweeps the step of the shop all night | Tired, honest and dry: "The sign is an optimist." Always out of sour cream, always has one last kohuke. Opens the hatch for anyone who stops in front of it: kohuke, sausage, carrots, mandarins, gingerbread, candles, sparklers and strings of lights, each with a remark. Puts a present under the till. | `kauplus`, `kohuke`, `shared kohuke`, `present` |
 | **Poe-Vello** | His shop van, at a gate on the main road | Cheerful, unhurried and always in the way. Blames Maire for the sour cream, as she blames him. | `shop van`, `last kohuke` |
 | **Proua Salme** | At the hatch of Vello's van | The one customer ahead of you. Counts out her coins, loses count, starts again. | `shop van` |
@@ -97,7 +100,7 @@ They wait under a street lamp by the main road. `js/calendar.js` knows the dates
 
 ### Only talked about
 
-Free to use in new lines, or to bring to life one day: the **postman** with a cold (or suspicious, according to Muri), **Heino's wife**, **Urmo's grandmother** who makes the kvass and **Kaja's grandmother** who knew all the rules, the **bell-ringer**, the polite **bear** at Metsa, the **forest ranger** who looks for a moose, **Milvi** who retired in 2003 and still has a key.
+Free to use in new lines, or to bring to life one day: the **postman** with a cold (or suspicious, according to Muri), **Heino's wife**, **Urmo's grandmother** who makes the kvass and **Kaja's grandmother** who knew all the rules, the **bell-ringer**, the polite **bear** at Metsa, **Milvi** who retired in 2003 and still has a key.
 
 ## Places
 
@@ -137,7 +140,7 @@ The column **Evenings** shows whose round stops here. *Slipper* marks the eight 
 | **The beach sauna** (Ranna saun) | `ranna` | Small log sauna on the eastern shore, with a jetty, an ice hole and ice lanterns. Kaja's home ground. | 181, 65 | Stop on the gingerbread and firewood evenings, and the last one on Saturday. The bench opens for firewood. Santa's destination. | `ranna`, `sauna`, `sauna bench`, `sauna hens`, `last on the bench`, `sauna evening`, `santa in the sauna` |
 | **The bus stop** | – | Shelter on the main road, with a street lamp across from it | -15, -22 | Arvo waits. Later the bus stops here and opens its door, with Heino asleep, Helgi, Tiiu and Maie aboard. Stop here with the bus yourself, and the door opens too. | `nod`, `hello`, `bus`, `spare key` |
 | **The cow barn** (Kuur) | `kuur` | Log barn with a stack of birch wood | 0, 50 | Firewood for the sauna | `kuur`, `gossip`, `sauna bench` |
-| **The hay barn** (Ait) | `ait` | Red barn on the western lane | -139, 42 | The owl. The car Mossu was found under its hay. | `ait`, `gossip` |
+| **The hay barn** (Ait) | `ait` | Red barn on the western lane | -139, 42 | The owl. The car Mossu was found under its hay. The forest ranger parks here. | `ait`, `gossip` |
 | **The boot of the car** | – | A rug, a spare wheel that has never been used, a tow rope and one mitten. Everything given or bought lies here. Muri looks in from the side. | – | Eating, sharing, giving away, laying out for animals | `kohuke`, `shared kohuke`, `three cones`, `present` |
 | **The garage** | – | A plank turntable with one car at a time on it, those you have not earned under a sheet. Not on the map: reached from the menus. | – | Choosing a car | – |
 
@@ -169,6 +172,7 @@ The column **Evenings** shows whose round stops here. *Slipper* marks the eight 
 | --- | --- | --- |
 | Three odds and ends that glint: rake, bucket, whisk | Main road, samples 128, 386, 762 | `kratt` |
 | Lost cassettes | Main road, samples 214, 578, 905; road 1, samples 82, 262 | `fiddle tape`, `jaw harp tape`, `disco tape`, `bagpipe tape`, `choir tape` |
+| Neighbours in their cars: Ants, Sirje, Heino, Helgi and the forest ranger, at most three at once | All the roads, and the yard of whoever they visit | `three sigulis`, `namesake`, `sleepwalker`, `night patrol`, `moose hunt` |
 | Prints of the lynx | Main road, samples 452, 598, 868 | `lynx tracks`, `lynx` |
 | What the village puts up, one after each round | By the southern sign, the flats, the shop, the cow barn, the western lane and the sauna lane | `lanterns by the sign`, `snow hound`, `street lights`, `bird table`, `muri road`, `snow castle`, `lanterns by the lake`, `village swing` |
 | Tonight's job, one for each day of the week | Eight stops | `gingerbread evening`, `post evening`, `firewood evening`, `sauerkraut evening`, `spruce evening`, `sauna evening`, `singers evening` |

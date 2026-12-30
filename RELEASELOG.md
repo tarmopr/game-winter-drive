@@ -2,6 +2,15 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.39.0 (2026-12-30)
+
+- **You are no longer alone on the road.** Five neighbours drive about in cars of their own: Ants, Sirje, Heino, Helgi and the forest ranger. They back out of their yards, visit each other, park, and drive home again. One of them is already on the way when the evening begins.
+- **Stop on the road, and they stop too,** window to window, as is the custom. The window goes down and there is something to say. Every one of them has a reason to be out so late.
+- They lift a finger when they pass, answer your horn, and mention it politely if you stand in the way.
+- **Who is out is not at home:** knock, and you find a note on the door.
+- They drive the same cars as you do. Take Sirje's car from the garage, and she stays at home.
+- Muri's list has a new line, and the album a page for oncoming traffic with five pictures.
+
 ## 1.38.0 (2026-12-30)
 
 - **Jaan's tractor stands behind Tamme.** He has been about to get it started since 1987. Stop beside him: he needs no advice, only somebody to pull.

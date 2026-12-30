@@ -75,6 +75,7 @@ export const TODO_PAGES = [
   ] },
   { title: ['Abiks ikka', 'Every little helps'], tasks: [
     { id: 'tractor', clue: 'Pull somebody out of a long argument.', hint: ['Tamme Jaan ja tema traktor ei räägi omavahel juba aastaid. Keegi peaks sikutama.', 'Jaan at Tamme and his tractor have not been on speaking terms for years. Somebody ought to give a pull.'], suits: isWithin(70, tamme) },
+    { id: 'window to window', finds: ['three sigulis', 'namesake', 'sleepwalker', 'night patrol', 'moose hunt'], clue: 'Hold up the traffic, all of it.', hint: ['Külas sõidab veel viis autot. Jää teele seisma, ja aken keritakse alla.', 'Five more cars are about in the village. Stop on the road, and a window will be wound down.'] },
     { id: 'present', clue: 'Give something away.', hint: ['Peatu kellegi juures ja tee pagasnik lahti. Edasi teab käsi ise.', 'Stop beside somebody and open the boot. Your hand will know the rest.'] },
     { id: 'snow supper', finds: ['hare supper', 'fox supper'], clue: 'Feed two guests who never say thanks.', hint: ['Pane kohuke või vorstiots lumele, kustuta tuled ja ole tasa. Üks armastab magusat, teine mitte.', 'Lay a kohuke or the end of a sausage on the snow, lights off, and hush. One of them has a sweet tooth, the other has not.'] },
     { id: 'own lantern', clue: 'Leave a light on for somebody.', hint: ['Küünal ja sületäis lumepalle. Rohkem üks latern ei vajagi.', 'A candle and an armful of snowballs. A lantern needs nothing more.'] },

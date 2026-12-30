@@ -15,6 +15,7 @@ const PARCEL = 'M11 11h26v17H11zM24 11v17M11 17h26M24 11c-6 0-7-6-3-6 2 0 3 6 3 
 const MASK = 'M14 8c6-3 14-3 20 0 1 10-3 19-10 19S13 18 14 8zM19 14h3M26 14h3M20 20c3 2 5 2 8 0';
 const RADIO = 'M9 12h30v16H9zM14 12 30 4M17 20a3 3 0 1 0 .1 0M28 17h7M28 21h7';
 
+const CAR = 'M4 22v-6l7-2 5-7h14l7 7 6 2v6zM17 14h13M23 7v7M9 22a4 4 0 1 0 8 0a4 4 0 1 0-8 0M30 22a4 4 0 1 0 8 0a4 4 0 1 0-8 0M43 12l4-2M44 16h4';
 const LANTERN = 'M14 26h20l-3-15H17zM24 20c-3 0-3-4 0-7 3 3 3 7 0 7M24 7V3M31 8l3-3M17 8l-3-3';
 const CASSETTE = 'M8 7h32v19H8zM12 10h24v9H12zM18 14.5a2 2 0 1 0 .1 0M30 14.5a2 2 0 1 0 .1 0M16 26l2-4h12l2 4';
 const LETTER = 'M9 8h30v18H9zM9 9l15 10L39 9M31 21h5';
@@ -161,6 +162,13 @@ export const PAGES = [
     santa: ['Jõuluvana', 'Santa'],
     'santa at the pub': { caption: ['Jõuluvana kõrtsis', 'Santa at the pub'], outline: MUG },
     'santa in the sauna': { caption: ['Jõuluvana leilis', 'Santa in the sauna'], outline: STEAM },
+  } },
+  { title: ['Vastutulijad', 'Oncoming traffic'], outline: CAR, pictures: {
+    'three sigulis': ['Kolmest autost teine', 'The second of three'],
+    namesake: ['Sirje sõidab Sirjega', 'Sirje in a Sirje'],
+    sleepwalker: ['Heino magab', 'Heino is asleep'],
+    'night patrol': ['Külas kõik korras', 'Nothing to report'],
+    'moose hunt': ['Põder jäi leidmata', 'No moose tonight'],
   } },
   { title: ['Tähtpäevad', 'Special days'], outline: MASK, pictures: {
     mardid: ['Mardid', 'St Martin’s mummers'],

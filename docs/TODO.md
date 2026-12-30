@@ -6,18 +6,15 @@ What the owner has asked for, cut into releases, and how far each one is. The ru
 
 ## Now
 
-### Traffic on the road
+### The bicycle
 
-Others learn to drive: stage one of the living village. Races need it.
+- [ ] **19** Traffic: somebody rides an old bicycle.
 
-- [ ] **18** Traffic: a few cars drive on the village road, at random or to some house, and stop in the driveways (parked): people visiting other villagers.
-- [ ] **21** Traffic: the cars can be new ones, and cars from the garage that the player is not using at the moment. The people are the villagers, with the personality and humour they already have.
-
-Decided: nobody pops up out of nowhere. Everybody who drives has a home, a car and errands, and the village knows at any time where they are, also when nobody sees them. Five drivers: Ants (three Sigulis, one after another), Sirje (in a Sirje), Heino (Mossu, on his way to the pub without lights), Helgi (Taatsun, slowly, to see everything) and the forest ranger (Metsis, looking for the moose). They stop beside whoever stands on the road and talk through the window. Whoever is out has left a note on the door. They stay in their cars for now; getting out is the next release. Modules: `roadNet.js` (the way from gate to gate), `limelight.js` (who gets the one spare lamp and shadow), `traveller.js`, `villageTraffic.js`.
+Idea for it: it is the postman, who has a cold and has only been talked about so far. He has a letter for Õie that has been on its way since 1987. It is from Uno, and it says „…“.
 
 Steps: [ ] references and causes [ ] rough version [ ] look and improve [ ] frames, keyboard, phone [ ] critic and second pass [ ] documents and checks [ ] released
 
-Where it stands: the limelight is in the working tree, nothing else.
+Where it stands: not begun.
 
 <!-- The one release in work, moved here from Next:
 
@@ -33,12 +30,6 @@ Where it stands: what is finished, what is in the working tree but not committed
 ## Next
 
 In this order. The first one is the next release.
-
-### The bicycle
-
-- [ ] **19** Traffic: somebody rides an old bicycle.
-
-Idea for it: it is the postman, who has a cold and has only been talked about so far. He has a letter for Õie that has been on its way since 1987. It is from Uno, and it says „…“.
 
 ### More that gives way
 
@@ -96,6 +87,11 @@ None.
 ## Done
 
 Newest first, each with its version. Items keep their numbers.
+
+### Traffic on the road: 1.39.0 (2026-12-30)
+
+- [x] **18** Traffic: a few cars drive on the village road, at random or to some house, and stop in the driveways (parked): people visiting other villagers.
+- [x] **21** Traffic: the cars can be new ones, and cars from the garage that the player is not using at the moment. The people are the villagers, with the personality and humour they already have.
 
 ### The tractor: 1.38.0 (2026-12-30)
 

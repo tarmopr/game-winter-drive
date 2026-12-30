@@ -4,7 +4,7 @@ const SEED = +(process.env.SEED || 1),
   LIMIT = +(process.env.LIMIT || 420),
   EVERY = +(process.env.EVERY || 20);
 export default async (page, shot) => {
-  await setup(page, { hud: true });
+  await setup(page, { hud: true, traffic: true });
   await page.evaluate(
     async ({ SEED, PACE }) => {
       const L = await import('/js/layout.js'),

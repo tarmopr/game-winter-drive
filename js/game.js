@@ -433,13 +433,13 @@ export class ChaseCamera {
 
   // While the car stands still, the driver may as well enjoy the show.
   watch(dt, car, pose, attraction, { throttle, brake, steer, look, lookBack }) {
-    const free = attraction && Math.hypot(car.vx, car.vz) < 0.8 && !throttle && !brake && !steer && !look && !lookBack;
+    const hasTime = Math.hypot(car.vx, car.vz) < 0.8 && !throttle && !brake && !steer && !look && !lookBack;
     if (attraction) {
       this.attractionSize = attraction.size ?? 1;
       this.seenFrom = attraction.seenFrom ?? -Infinity;
       this.viewpoint = attraction.viewpoint ?? null;
     }
-    this.watching = damp(this.watching, free ? 1 : 0, free ? 2.2 : 7, dt);
+    this.watching = damp(this.watching, attraction && hasTime ? 1 : 0, hasTime ? 2.2 : 7, dt);
     if (this.watching < 0.002) return;
     if (attraction) this.attraction.lerp(attraction, this.watching < 0.05 ? 1 : 1 - Math.exp(-6 * dt));
     const { camera } = this;
@@ -452,7 +452,7 @@ export class ChaseCamera {
     const share = this.watching * this.watching * (3 - 2 * this.watching);
     camera.position.lerp(eye, share);
     const screen = window.innerHeight < SHORT_SCREEN.below ? SHORT_SCREEN : camera.aspect < 0.8 ? UPRIGHT_SCREEN : ROOMY_SCREEN;
-    const target = this.attraction.clone().setY(this.attraction.y + screen.raisedBy);
+    const target = this.attraction.clone().setY(this.attraction.y + screen.raisedBy * Math.min(1, this.attractionSize) * Math.min(1, distance / COMES_NO_CLOSER));
     camera.lookAt(this.look.clone().lerp(target, share));
     const closeUp = THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(2 * Math.atan((screen.height * this.attractionSize) / Math.max(distance, COMES_NO_CLOSER))), 12, this.attractionSize > 1 && camera.aspect < 0.8 ? WIDE_UPRIGHT_VIEW : 45);
     camera.fov = this.fov + (closeUp - this.fov) * share;

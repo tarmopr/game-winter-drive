@@ -151,6 +151,19 @@ export class Windscreen {
     return geometry;
   }
 
+  // seconds: for one sweep there and back. turned: since the wipers set off. before: how much snow lay there then. resting: seconds since the last sweep. falling: how much more settles in a second.
+  show({ phase, turned, seconds, before, resting, falling, most }) {
+    const { uniforms } = this;
+    uniforms.uPhase.value = phase;
+    uniforms.uTurned.value = turned;
+    uniforms.uPerTurn.value = seconds / FULL_TURN;
+    uniforms.uBefore.value = before;
+    uniforms.uResting.value = resting;
+    uniforms.uMost.value = most;
+    uniforms.uFalling.value = falling;
+    this.pose(phase);
+  }
+
   // The blades follow the curve of the glass, so they are laid on it anew wherever they are.
   pose(phase) {
     if (phase === this.posedAt) return;

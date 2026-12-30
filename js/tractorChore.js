@@ -243,7 +243,6 @@ export class TractorChore {
       this.village.chase.tow({ back: 0, up: 0 });
     }
     this.towing = null;
-    this.tractor.putOut();
   }
 
   trail(dt) {

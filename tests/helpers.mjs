@@ -1,9 +1,14 @@
-export const setup = async (page, { hud = false, drive = true } = {}) => {
+// The neighbours stay at home unless a scenario asks for traffic, because they would hold up a lap that is being measured.
+export const setup = async (page, { hud = false, drive = true, traffic = false } = {}) => {
   await page.addStyleTag({
     content: '*{transition:none!important}#loading{display:none!important}' + (hud ? '' : '#hud,#title,#say,#end{display:none!important}'),
   });
-  await page.evaluate(async (drive) => {
+  await page.evaluate(async ({ drive, traffic }) => {
     const a = harmakyla;
+    if (!traffic) {
+      Object.assign(a.stories.traffic, { letOut() {}, letOneBeUnderWay() {} });
+      a.stories.traffic.reset();
+    }
     a.game_roads = (await import('/js/layout.js')).roads;
     globalThis.adv = (s, input) => {
       a.override = input ?? { steer: 0, throttle: 0, brake: 0, handbrake: false, look: 0 };
@@ -80,5 +85,5 @@ export const setup = async (page, { hud = false, drive = true } = {}) => {
       a.game.begin();
       document.body.classList.add('driving');
     }
-  }, drive);
+  }, { drive, traffic });
 };

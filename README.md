@@ -43,7 +43,7 @@ The buttons are see-through icons, so the road stays visible. On the start scree
 
 The village reacts to where you stop, what you light up and when you honk, and the sky has its moments too. The end card counts how many surprises you found.
 
-The pause menu holds Muri's list: 65 things to do in the village, on six pages. Tap one for a gentle hint. Crossing them off earns things for the car to wear: colours, ornaments and a trailer with something on it. **Dress the car** in the pause menu puts them on. When the last delivery is made, you see how many are done and what is still open.
+The pause menu holds Muri's list: 66 things to do in the village, on six pages. Tap one for a gentle hint. Crossing them off earns things for the car to wear: colours, ornaments and a trailer with something on it. **Dress the car** in the pause menu puts them on. When the last delivery is made, you see how many are done and what is still open.
 
 Everything you find leaves a photo in Muri's album, which opens from the pause menu. Finished rounds leave lasting marks on the village.
 
@@ -58,6 +58,8 @@ Mind the fence. Fences, signs, small trees and even poles give way to a car that
 Rest places have a sign by the road. Stop there, switch the headlights off and wait.
 
 An ice road crosses the lake in winter. Read the sign before you drive onto it.
+
+You are not the only one on the road. Stop, and whoever comes along stops beside you, window to window.
 
 Some neighbours send you on with something odd for the next house. Brake gently, keep the horn quiet, and if the hen leaves, stop and wait for her.
 

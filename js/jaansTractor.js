@@ -2,7 +2,6 @@ import * as THREE from 'three';
 import { JONNIPUNN } from './carJonnipunn.js';
 import { SINGERS } from './choir.js';
 import { driveHeight } from './layout.js';
-import { shared } from './lighting.js';
 import { glowing, glowMesh } from './coachwork.js';
 import { HOOD, PIPE } from './tractorShape.js';
 import { AT_EASE, Villager } from './villager.js';
@@ -202,12 +201,6 @@ export class JaansTractor {
     this.shine(distance);
   }
 
-  // There is one spare shadow and one spare lamp in the village, and the bus and the shop need them more.
-  get mayShine() {
-    const { bus, shopVan } = this.village.stories;
-    return !bus.isOnTheRoad && !shopVan.isHere && bus.state !== 'waking' && !this.village.trailer.isHitched;
-  }
-
   // In the yard the lantern gives more light than the lamps do.
   get lightSource() {
     if (!this.lantern.visible) return { at: LAMPS_AT, color: LAMP_COLOR.clone().multiplyScalar(this.level) };
@@ -219,17 +212,9 @@ export class JaansTractor {
     const { at, color } = this.lightSource;
     this.glow.color.copy(color).multiplyScalar(this.root.visible ? 0.22 : 0);
     this.glow.position.copy(at).applyMatrix4(this.root.matrixWorld);
-    if (distance > SHINES_WITHIN || !this.mayShine) return;
-    const { half, centre } = CASTS[this.lantern.visible ? 'yard' : 'road'];
-    shared.uVanHalf.value.copy(half);
-    shared.uVanInverse.value.copy(this.root.matrixWorld).multiply(new THREE.Matrix4().setPosition(centre)).invert();
-    shared.uVanLampPosition.value.copy(this.glow.position);
-    shared.uVanLampColor.value.copy(color);
-  }
-
-  putOut() {
-    if (!this.mayShine) return;
-    shared.uVanHalf.value.setScalar(0);
-    shared.uVanLampColor.value.setScalar(0);
+    if (distance > SHINES_WITHIN) return;
+    const { limelight } = this.village;
+    limelight.askForShadow(this, { ...CASTS[this.lantern.visible ? 'yard' : 'road'], root: this.root, distance });
+    limelight.askForLamp(this, { position: this.glow.position, color, distance });
   }
 }

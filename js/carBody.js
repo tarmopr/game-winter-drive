@@ -102,7 +102,7 @@ function sameVertices(mesh, index, material) {
   return new THREE.Mesh(geometry, material);
 }
 
-function windows(shape, parts, passengerGlass, windowTrim) {
+function windows(shape, parts, frontGlass, windowTrim) {
   const [trim, rubber, glass] = [parts.of(windowTrim), parts.of('rubber'), parts.of('glass')];
   const screenAt = ([from, to, half]) => (a, b) => {
     const q = (b * 2 - 1) * half;
@@ -130,9 +130,8 @@ function windows(shape, parts, passengerGlass, windowTrim) {
     };
     trim.ring(8, at(0.025), at(0.014), { offset: 0.005 });
     rubber.ring(8, at(0.014), at(0), { offset: 0.004 });
-    const windsDown = i === 0;
-    glass.patch(10, 10, at(0), { sides: windsDown ? [1] : [1, -1], offset: -0.004, flip: true });
-    if (windsDown) passengerGlass.patch(10, 10, at(0), { sides: [-1], offset: -0.004, flip: true });
+    if (i === 0) for (const [side, pane] of [[1, frontGlass.driver], [-1, frontGlass.passenger]]) pane.patch(10, 10, at(0), { sides: [side], offset: -0.004, flip: true });
+    else glass.patch(10, 10, at(0), { sides: [1, -1], offset: -0.004, flip: true });
   }
 }
 
@@ -162,7 +161,7 @@ function underside(dark) {
   dark.box(0, y, 1.02, 0.34, 0.07, 0.42, 0.02).box(0, y, WHEELS[2].z, 0.26, 0.07, 0.24, 0.03);
 }
 
-// Returns the window that Muri looks out of, and the sheet metal that is in the way of whoever sits inside.
+// Returns the windows that wind down, of which the passenger's is the one Muri looks out of, and the sheet metal that is in the way of whoever sits inside.
 function buildOutside(car, materials, root, bodywork) {
   const { shape, windowTrim = 'chrome', archTrim = 'chrome' } = car;
   const { paint, floor } = sheetMetal(shape);
@@ -174,15 +173,15 @@ function buildOutside(car, materials, root, bodywork) {
   root.add(new PartMesh().patch(96, 48, cabin, { offset: -0.016, flip: true }).build(materials.lining));
 
   const parts = new Parts(bodywork);
-  const passengerGlass = new PartMesh();
-  windows(shape, parts, passengerGlass, windowTrim);
+  const frontGlass = { driver: new PartMesh(), passenger: new PartMesh() };
+  windows(shape, parts, frontGlass, windowTrim);
   wheelArches(shape, parts, archTrim);
   underside(parts.of('dark'));
   car.fit(parts, shape);
   parts.build(materials, root);
-  const passengerWindow = passengerGlass.build(materials.glass);
-  root.add(passengerWindow);
-  return { passengerWindow, lidUnderCabin };
+  const [driverWindow, passengerWindow] = [frontGlass.driver, frontGlass.passenger].map((pane) => pane.build(materials.glass));
+  root.add(driverWindow, passengerWindow);
+  return { driverWindow, passengerWindow, lidUnderCabin };
 }
 
 // Snow that has settled on the roof and the lids since yesterday.
@@ -254,11 +253,12 @@ export function buildRack(materials, rack) {
   return { crate, parcels };
 }
 
-// Just enough for whoever looks in from the street.
+// Just enough for whoever looks in from the street. The shelf hides what is below the windows, until somebody winds one down and leans over.
 function buildInside(shape, materials) {
   const at = (x, y, z, tilt) => new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(tilt, 0, 0)).setPosition(x, y, z);
   const dark = new PartMesh();
-  dark.box(0, 0.914, -0.19, 1.26, 0.02, 1.52, 0.004);
+  const shelf = new PartMesh().box(0, 0.914, -0.19, 1.26, 0.02, 1.52, 0.004);
+  dark.box(0, 0.30, -0.19, 1.26, 0.03, 1.60, 0.004).box(0, 0.62, 0.56, 1.22, 0.60, 0.05, 0.01);
   dark.box(0, 0.935, 0.50, 1.18, 0.07, 0.20, 0.03);
   dark.add(new THREE.TorusGeometry(STREET_WHEEL.radius, 0.012, 8, 36), at(STREET_WHEEL.x, STREET_WHEEL.y, STREET_WHEEL.z, STREET_WHEEL.tilt));
   const mirrorAt = shape.windscreen[1] - 0.055;
@@ -267,9 +267,13 @@ function buildInside(shape, materials) {
   const mirror = new PartMesh().box(0, mirrorHeight, mirrorAt - 0.009, 0.158, 0.036, 0.004, 0.002);
 
   const seat = new PartMesh();
-  for (const x of [0.32, -0.32]) seat.box(x, 0.965, -0.21, 0.44, 0.19, 0.10, 0.045, [-0.2, 0, 0]);
-  seat.box(0, 0.94, -0.83, 1.10, 0.14, 0.12, 0.05, [-0.25, 0, 0]);
-  return [dark.build(materials.dashboard), mirror.build(materials.mirror), seat.build(materials.seat)];
+  for (const x of [0.32, -0.32]) {
+    seat.box(x, 0.965, -0.21, 0.44, 0.19, 0.10, 0.045, [-0.2, 0, 0]).box(x, 0.70, -0.155, 0.46, 0.50, 0.09, 0.04, [-0.2, 0, 0]);
+    seat.box(x, 0.43, 0.09, 0.46, 0.13, 0.46, 0.05);
+    seat.box(Math.sign(x) * 0.635, 0.62, -0.19, 0.03, 0.56, 1.50, 0.01);
+  }
+  seat.box(0, 0.94, -0.83, 1.10, 0.14, 0.12, 0.05, [-0.25, 0, 0]).box(0, 0.62, -0.95, 1.28, 0.62, 0.05, 0.01);
+  return { shelf: shelf.build(materials.dashboard), rest: [dark.build(materials.dashboard), mirror.build(materials.mirror), seat.build(materials.seat)] };
 }
 
 // How every car is put together that has a bonnet, a cabin and a boot.
@@ -277,9 +281,10 @@ export const SALOON = {
   solid: CAR_SOLID,
   materials: skinMaterials,
   assemble(car, materials, root, bodywork) {
-    const { passengerWindow, lidUnderCabin } = buildOutside(car, materials, root, bodywork);
-    const inside = buildInside(car.shape, materials);
-    root.add(...inside, buildSnow(car, materials.snow), buildRackFeet(car, materials.chrome));
-    return { passengerWindow, wheelSeenFromStreet: STREET_WHEEL, seenFromStreet: [lidUnderCabin, ...inside], windscreen: new Windscreen(car.shape.screen, bodywork, materials.dark, root), windsDown: v3(0.045, -0.39, 0), light: () => bodywork.cabinLight.value.setScalar(0) };
+    const { driverWindow, passengerWindow, lidUnderCabin } = buildOutside(car, materials, root, bodywork);
+    const { shelf, rest } = buildInside(car.shape, materials);
+    const [low, high] = car.shape.paneHeights;
+    root.add(shelf, ...rest, buildSnow(car, materials.snow), buildRackFeet(car, materials.chrome));
+    return { driverWindow, passengerWindow, coversInside: [lidUnderCabin, shelf], wheelSeenFromStreet: STREET_WHEEL, seenFromStreet: [lidUnderCabin, shelf, ...rest], windscreen: new Windscreen(car.shape.screen, bodywork, materials.dark, root), windsDown: v3(0.045, low - high - 0.012, 0), light: () => bodywork.cabinLight.value.setScalar(0) };
   },
 };

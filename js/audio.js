@@ -13,6 +13,8 @@ const PHRASES = [
 const BASS = [0, 3, 1, 0, 2, 0];
 const BEAT = 0.46;
 
+const BUS_ENGINE = { cutoff: 210, rattlesAt: 190 };
+const NEIGHBOUR_ENGINE = { cutoff: 300, rattlesAt: 720 };
 const SOUNDS_OF_METAL = ['sign', 'goal', 'kicksled'];
 
 export class SoundScape {
@@ -48,30 +50,44 @@ export class SoundScape {
     this.phrase = 0;
   }
 
-  buildBusEngine() {
+  // Heard from outside: the firing of the cylinders through a muffler, and a rattle round it.
+  buildRoadEngine({ cutoff, rattlesAt }) {
     const { context } = this;
     const firing = context.createOscillator();
     firing.type = 'sawtooth';
     const muffler = context.createBiquadFilter();
     muffler.type = 'lowpass';
-    muffler.frequency.value = 210;
+    muffler.frequency.value = cutoff;
     muffler.Q.value = 1.6;
     const gain = context.createGain();
     gain.gain.value = 0;
     firing.connect(muffler).connect(gain).connect(this.master);
     firing.start();
-    return { firing, gain, rattle: this.noiseVoice('bandpass', 190, 1.4) };
+    return { firing, muffler, gain, rattle: this.noiseVoice('bandpass', rattlesAt, 1.4) };
   }
 
   // nearness from 0 to 1.
   hearBus(nearness, speed) {
     if (!this.context || (!this.busEngine && !nearness)) return;
-    this.busEngine ??= this.buildBusEngine();
+    this.busEngine ??= this.buildRoadEngine(BUS_ENGINE);
     const { firing, gain, rattle } = this.busEngine;
     const now = this.context.currentTime;
     firing.frequency.setTargetAtTime(29 + ((speed * 5) % 26) + speed, now, 0.15);
     gain.gain.setTargetAtTime(0.34 * nearness ** 2, now, 0.12);
     rattle.gain.gain.setTargetAtTime(0.30 * nearness ** 2, now, 0.12);
+  }
+
+  // The engine of whoever drives by, in the voice of their own car.
+  hearNeighbour(nearness, speed, voice) {
+    if (!this.context || (!this.neighbourEngine && !nearness)) return;
+    this.neighbourEngine ??= this.buildRoadEngine(NEIGHBOUR_ENGINE);
+    const { firing, muffler, gain, rattle } = this.neighbourEngine;
+    const now = this.context.currentTime;
+    gain.gain.setTargetAtTime(0.16 * nearness ** 2, now, 0.12);
+    rattle.gain.gain.setTargetAtTime(0.05 * nearness ** 2 * Math.min(1, speed / 6), now, 0.12);
+    if (!voice) return;
+    firing.frequency.setTargetAtTime((34 + ((speed * 6) % 24) + speed * 1.6) * voice.pitch, now, 0.12);
+    muffler.frequency.setTargetAtTime((190 + 260 * nearness) * voice.brightness, now, 0.1);
   }
 
   busCoughs() {
@@ -295,8 +311,8 @@ export class SoundScape {
     this.voice([[0, 330, 0.1], [0.45, 560, 0.8], [1.3, 610, 1], [2.0, 520, 0.7], [2.5, 400, 0.0001]], { filter: ['bandpass', 760, 1.6], gain: 0.42, vibrato: 7, wet: true });
   }
 
-  horn({ delay = 0, strength = 1, far = false, lower = 1 } = {}) {
-    for (const pitch of this.carVoice.horn.map((note) => note / lower)) this.voice([[0, pitch, 1], [0.26, pitch, 1], [0.31, pitch * 0.98, 0.0001]], { type: 'square', filter: ['lowpass', far ? 700 : 1700, 1.2], gain: 0.10 * strength, wet: far, delay });
+  horn({ delay = 0, strength = 1, far = false, lower = 1, voice = this.carVoice } = {}) {
+    for (const pitch of voice.horn.map((note) => note / lower)) this.voice([[0, pitch, 1], [0.26, pitch, 1], [0.31, pitch * 0.98, 0.0001]], { type: 'square', filter: ['lowpass', far ? 700 : 1700, 1.2], gain: 0.10 * strength, wet: far, delay });
   }
 
   gruffBark(delay = 0) {

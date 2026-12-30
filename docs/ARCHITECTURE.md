@@ -82,6 +82,8 @@ Two base classes save work:
 | The inside of a car | An entry in `COCKPITS` (`js/cockpits.js`): finishes, wheel, seats, and `fit(cabin)` for the dashboard |
 | Somebody else who rides along | A host for `js/queasy.js`, in its `hosts`: `isAboard`, `isUnwell`, `feelSick()`, `patient`, `stand(x, z, heading)`, `voice`, `regret` and `feelBetter()`. Otherwise doughnuts leave them cold. |
 | Something Muri does in his seat | A pose in `js/passenger.js`, and in `PASTIMES` when it is a habit |
+| Somebody else who drives | An entry in `js/drivers.js` with a home, a car, errands and lines, and its find. Errands lead only to houses with a drive. A line can name how it is said (`'eyes shut'`). |
+| A lamp or a shadow for something that moves | `limelight.askForLamp` and `askForShadow`, every frame. The nearest one gets it, so it must also look right without. |
 | Something that changes places while nobody looks | `indoors.behindCurtain(words, rearrange)`: the curtain falls, the words stand on it, and `rearrange` runs behind it |
 | A menu | List it in `menus()` in `main.js`, so that the keyboard works in it |
 
@@ -103,7 +105,8 @@ Two base classes save work:
 | Muri | `muri` (his body in the seat), `passenger` (what he does there), `chauffeur`, `roadMovie`, `fur`, `hints`, `midnight` |
 | Animals | `wildlife`, `animals`, `moose`, `lynx`, `pike` |
 | Folklore | `kratt`, `krattModel`, `eksitaja`, `wells`, `wellTalk`, `slippers`, `santa`, `calendar`, `mummers`, `goat`, `sledgeRide`, `flagDay` |
-| Village life | `surprises`, `horn`, `errands`, `sauna`, `bather`, `snowman`, `doughnuts`, `queasy` (who has had too many of them), `iceRoad`, `quietStops`, `nightShop`, `shopVan`, `vanModel`, `roadsides`, `traffic` |
+| Village life | `surprises`, `horn`, `errands`, `sauna`, `bather`, `snowman`, `doughnuts`, `queasy` (who has had too many of them), `iceRoad`, `quietStops`, `nightShop`, `shopVan`, `vanModel`, `roadsides`, `traffic` (how the bus and the shop van keep to their lane on the main road; the neighbours' cars are `villageTraffic`) |
+| Neighbours who drive | `drivers` (who, in what, how fast, to whom, and their lines), `villageTraffic` (when they set off, where they stop, what they say), `traveller` (how one of them gets from yard to yard: a car without a look), `neighbourCar` (how it looks and sounds), `roadNet` (the way from gate to gate), `standing` (a car on uneven ground), `limelight` (who gets the one spare lamp and the one spare shadow) |
 | The boot and the shop's hatch | `things` (what there is, what it costs, what can be done with it), `thingModels` (how each one looks), `browsing` (going through them one by one, shared by both places), `thingsCard` (the card with the buttons), `showroom` (what both rooms share), `bootVisit`, `bootRoom`, `shopVisit`, `shopRoom`, `lamplight` (the light of one lamp) |
 | What comes out of the boot | `gifts` (who takes a present, and what they say), `snowSupper` (a table for a hare or a fox), `snowLanterns`, `sparklerRide`, `snowySpot` (a free patch of snow beside the road), `gateLights` (spruces and lights over a gate, which wait out of sight from the start), `stringLights` (bulbs along a line, shared with the delivery trees) |
 | Bus | `busStop`, `busRide`, `bus` (Arvo's rounds), `busModel` (his bus), `busShape`, `busSkin`, `busCoach` (the metal, shared with Paasik), `busPeople`, `borrowedBus` (who rides along when you drive it), `lostBus`, `snowdrift` |

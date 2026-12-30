@@ -132,7 +132,7 @@ export class Gifts {
     if (nightShop.canServe) return { ...MAIRE, id: 'maire', pitch: 205, voice: quoted('Poe-Maire') };
     if (!snowman.piece.isBroken && awayFrom(snowman.place) < SNOWMAN_REACH) return { ...SNOWMAN, id: 'snowman', voice: asTold };
     const { host } = surprises;
-    return NEIGHBOURS[host?.id] ? { ...NEIGHBOURS[host.id], id: host.id, pitch: 150, voice: quoted(host.person), house: host } : null;
+    return NEIGHBOURS[host?.id] && !surprises.noteOnDoorOf(host) ? { ...NEIGHBOURS[host.id], id: host.id, pitch: 150, voice: quoted(host.person), house: host } : null;
   }
 
   give(id, taker) {

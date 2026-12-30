@@ -11,6 +11,7 @@ const CRUISES = 9;
 const LEAVES_SIGHT_AT = 145;
 const APPEARS_BEYOND = 110;
 const COMES_FROM = 130;
+const CLEAR_OF_TRAFFIC = 16;
 const COMES_EVERY = [70, 130];
 const COMES_AFTER_START = [20, 45];
 const STOP_OFF_CENTRE = 2.55;
@@ -166,7 +167,7 @@ export class Bus extends RoadVehicle {
     if (!this.isHere) return;
     this.moveOnSprings(dt);
     this.model.live(dt, { isGreeting: this.clock < this.greetsUntil, car: this.model.root.worldToLocal(new THREE.Vector3(this.car.x, 0, this.car.z)) });
-    this.model.show({ lamps: this.lamps, brakes: this.brakes, openness: this.openness, isFull: this.memory.hasStopped, isDriven: this.isDriven, elsewhere: this.village.evenings.aboard });
+    this.model.show({ lamps: this.lamps, brakes: this.brakes, openness: this.openness, isFull: this.memory.hasStopped, isDriven: this.isDriven, elsewhere: [...this.village.evenings.aboard, ...this.village.stories.traffic.out] });
     this.light();
     if (this.isOnTheRoad) this.sound.hearBus(this.lamps * clamp(1 - this.distance / HEARD_WITHIN, 0, 1), this.speed);
   }
@@ -203,7 +204,7 @@ export class Bus extends RoadVehicle {
   }
 
   light() {
-    if (this.state === 'asleep' || this.village.stories.shopVan.isHere) return;
+    if (this.state === 'asleep') return;
     this.castShadow();
     this.shine(HEADLAMPS_AT, LAMP_COLOR.clone().multiplyScalar(this.lamps));
     this.glow.position.copy(HEADLAMPS_AT).setZ(GLOWS_AT).applyMatrix4(this.model.root.matrixWorld);
@@ -401,7 +402,7 @@ export class Bus extends RoadVehicle {
       const along = from - this.direction * behind;
       const { x, z } = poseAt(along, this.direction, LANE_OFF_CENTRE);
       const isAtStop = Math.min(roadBetween(along, this.stopAlong, this.direction), roadBetween(this.stopAlong, along, this.direction)) < SLOWS_WITHIN;
-      if (isAtStop || Math.hypot(x - this.car.x, z - this.car.z) < APPEARS_BEYOND) continue;
+      if (isAtStop || Math.hypot(x - this.car.x, z - this.car.z) < APPEARS_BEYOND || this.village.stories.traffic.isWithin(CLEAR_OF_TRAFFIC, x, z)) continue;
       this.appear(along);
       return;
     }

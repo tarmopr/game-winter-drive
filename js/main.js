@@ -99,6 +99,8 @@ import { ShopVisit } from './shopVisit.js';
 import { GarageVisit } from './garageVisit.js';
 import { KartTalk } from './kartTalk.js';
 import { TractorChore } from './tractorChore.js';
+import { VillageTraffic } from './villageTraffic.js';
+import { Limelight } from './limelight.js';
 import { recall, remember } from './storage.js';
 import { makeRandom } from './util.js';
 
@@ -192,6 +194,7 @@ class Application {
     this.vegetation = new Vegetation();
     this.car = new CarModel(scene, environment, fontsReady, chosenCar());
     this.post = new PostPipeline(renderer, quality.samples);
+    this.limelight = new Limelight();
     buildSky(scene);
     const shadersReady = this.tryShadersOn([...this.vegetation.samples(), sampleOf(materials)]);
     await buildTerrain(scene, ground, (f) => progress(0.05 + f * 0.35, 'Ploughing the road'));
@@ -329,6 +332,8 @@ class Application {
     this.stories.sparkler = new SparklerRide(scene, this);
     this.stories.gateLights = new GateLights(scene, this);
     this.stories.tractor = new TractorChore(scene, this);
+    await progress(0.90, 'Waking the neighbours');
+    this.stories.traffic = new VillageTraffic(scene, this);
     this.stories.kartTalk = new KartTalk(this, () => this.chauffeur);
     this.horn.listeners.push(...Object.values(this.stories).filter((story) => story.hearHorn).map((story) => () => story.hearHorn()));
     this.deeds = new Deeds(this);
@@ -350,7 +355,7 @@ class Application {
     await progress(0.93, 'Almost there');
     await this.post.compile(scene, this.camera);
     this.advance(1 / 60);
-    this.compileHidden([this.bus.model.root, this.bus.model.driver.root, ...this.wildlife.herd.map((animal) => animal.root), this.horn.boots[0].mesh, this.sauna.guest.root, this.iceRoad.pike.root, this.errands.hen.root, this.stories.wells.nakk.root, this.kratt.model.root, this.stories.moose.animal.root, this.stories.lynx.animal.root, this.stories.slippers.parcel, this.stories.santa.person.root, this.stories.santa.sack, this.stories.eksitaja.sign.root, this.stories.eksitaja.wisp, this.stories.shopVan.model.root, this.stories.shopVan.customer.root, ...this.stories.calendar.roots, this.stories.quietStops.things, this.stories.pastor.root, this.stories.pastor.seated.root, this.stories.queasy.spill, ...this.stroll.roots, this.stories.tractor.tractor.root, this.trailer.root, ...this.outfit.extras.everything]);
+    this.compileHidden([this.bus.model.root, this.bus.model.driver.root, ...this.wildlife.herd.map((animal) => animal.root), this.horn.boots[0].mesh, this.sauna.guest.root, this.iceRoad.pike.root, this.errands.hen.root, this.stories.wells.nakk.root, this.kratt.model.root, this.stories.moose.animal.root, this.stories.lynx.animal.root, this.stories.slippers.parcel, this.stories.santa.person.root, this.stories.santa.sack, this.stories.eksitaja.sign.root, this.stories.eksitaja.wisp, this.stories.shopVan.model.root, this.stories.shopVan.customer.root, ...this.stories.calendar.roots, this.stories.quietStops.things, this.stories.pastor.root, this.stories.pastor.seated.root, this.stories.queasy.spill, ...this.stroll.roots, this.stories.tractor.tractor.root, this.trailer.root, ...this.stories.traffic.everything, ...this.outfit.extras.everything]);
     await progress(1, 'Ready');
   }
 
@@ -902,6 +907,7 @@ class Application {
       this.keepsakes.update(dt, this);
       if (this.time > (this.savesAt ?? 0)) this.saveRound();
     }
+    this.limelight.settle(dt);
     if (!idle || this.tour.view) this.nightSky.update(dt, this.camera);
     this.weather.update(dt);
     this.evenings.update(dt, this.radio.isOn);

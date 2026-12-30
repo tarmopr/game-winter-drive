@@ -72,6 +72,8 @@ export class Surprises {
     this.churchFlips = 0;
     // Each is asked first and returns true when the people inside should not notice the car.
     this.visitors = [];
+    // Each is asked whether somebody has left a note on the door instead of staying at home.
+    this.notes = [];
   }
 
   update(dt, car, animals) {
@@ -105,10 +107,20 @@ export class Surprises {
     this.answerDoor(house);
   }
 
+  noteOnDoorOf({ id }) {
+    for (const note of this.notes) if (note(id)) return note(id);
+    return null;
+  }
+
   answerDoor(house) {
     const visit = this.visits.get(house.id) ?? 0;
     this.visits.set(house.id, visit + 1);
     this.found.add(house.id);
+    const note = this.noteOnDoorOf(house);
+    if (note) {
+      this.game.say(...note, 5.5);
+      return;
+    }
     this.blinkPorch(house);
     const [estonian, english, trick] = GREETINGS[house.id];
     const line = visit && house.person ? AGAIN[(visit - 1) % AGAIN.length] : [estonian, english];

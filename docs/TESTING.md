@@ -50,6 +50,8 @@ export default async (page, shoot) => {
 };
 ```
 
+`setup(page, { traffic: true })` lets the neighbours drive about. Without it they stay at home, so that nobody stands in the way of what is measured.
+
 | In the page | What it does |
 | --- | --- |
 | `at(road, sample, off, direction)` | Puts the car on a road |
@@ -57,6 +59,8 @@ export default async (page, shoot) => {
 | `autopilot(seconds, road, speed)` | Drives along a road |
 | `look(x, y, z, tx, ty, tz, angle)` | Puts the camera somewhere, looking at a point. A smaller angle than 54 zooms in. |
 | `harmakyla` | The running game |
+
+A picture is only new if the run printed no error: when the game does not start, the old one stays in `tests/out/`.
 
 Falling stars, northern lights and animals come at random and may talk over the line you are waiting for. Switch them off in a scenario that reads what somebody says: `harmakyla.nightSky.shootStar(1e9)`, `harmakyla.nightSky.lightsIn = 1e9`, `harmakyla.wildlife.wait = 1e9`.
 

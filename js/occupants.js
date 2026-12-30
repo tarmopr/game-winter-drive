@@ -13,6 +13,7 @@ const TROUSERS = [0.045, 0.043, 0.048];
 const BOOT = [0.110, 0.060, 0.032];
 const SOLE = [0.018, 0.016, 0.015];
 const EYE = [0.006, 0.005, 0.005];
+const BLINK = 0.13;
 const EAR_SHADE = [0.22, 0.075, 0.05];
 
 export function shavenFace(figure, skin, hairColor) {
@@ -27,6 +28,25 @@ export function shavenFace(figure, skin, hairColor) {
     ear(figure, s, skin);
   }
   return headOfHair(figure, hairColor);
+}
+
+// Eyelids for either of the two faces: they blink now and then, or stay shut.
+export class Eyelids {
+  constructor(head, material, skin) {
+    const lids = new Figure();
+    const lid = skin.map((c) => c * 0.88);
+    for (const s of [-1, 1]) lids.sculpt(v3(s * 0.027, 0.010, 0.0785), ellipsoid(s * 0.027, 0.010, 0.0785, 0.0108, 0.0092, 0.0078), (p) => (p.y < 0.0062 ? EYE : lid), { across: 20, down: 18 });
+    this.mesh = lids.build(material);
+    this.mesh.visible = false;
+    head.add(this.mesh);
+    this.blinksIn = Math.random() * 4;
+  }
+
+  update(dt, areShut) {
+    this.blinksIn -= dt;
+    if (this.blinksIn < -BLINK) this.blinksIn = 1.8 + Math.random() * 3.6;
+    this.mesh.visible = areShut || this.blinksIn < 0;
+  }
 }
 
 export function ear(figure, side, skin, headWidth = 1) {

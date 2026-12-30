@@ -114,11 +114,13 @@ export class Trailer {
     this.bed.clear();
     this.root.visible = Boolean(name);
     if (name) this.bed.add((this.loads[name] ??= this.cargo.build(this.material)).root);
-    else shared.uVanHalf.value.setScalar(0);
     physics.hitch(name ? new Towing(physics, { ...CART, mass: this.cargo.mass, hookAt }) : null);
     this.village.chase.tow(name ? { back: FARTHER_BACK, up: this.cargo.rises } : { back: 0, up: 0 });
     this.axle = null;
-    if (!name) return;
+    if (!name) {
+      this.village.limelight.settle(0);
+      return;
+    }
     this.village.pose = physics.snapshot();
     this.follow(0, this.village.pose);
   }
@@ -193,12 +195,10 @@ export class Trailer {
 
   // The rear lamps of the car are behind its own trailer now, and the trailer throws a shadow of its own.
   shine() {
-    const { half, centre } = this.cargo.box;
     this.lamps.color.setRGB(shared.uTailLight.value.r, 0.02, 0.015).multiplyScalar(1.5);
     shared.uTailPosition.value.copy(this.root.localToWorld(v3(0, 0.50, BED.back - 0.22)));
     shared.uTailBackward.value.set(-Math.sin(this.heading), 0, -Math.cos(this.heading));
-    shared.uVanHalf.value.copy(half);
-    shared.uVanInverse.value.copy(this.root.matrixWorld).multiply(new THREE.Matrix4().setPosition(centre)).invert();
+    this.village.limelight.askForShadow(this, { ...this.cargo.box, root: this.root, distance: 0 });
   }
 
   // Whoever rides on it has something to say about the horn, every other time.

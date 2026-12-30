@@ -12,7 +12,7 @@ import { Cockpit } from './cockpit.js';
 import { COCKPITS, wheelOf } from './cockpits.js';
 
 const REVERSING_LIGHT = new THREE.Color(7, 6.2, 4.8);
-const PAINTED = ['paint', 'cabin', 'paintedTrim'];
+export const PAINTED = ['paint', 'cabin', 'paintedTrim'];
 export const PLATE = { width: 0.50, height: 0.108 };
 
 export function numberPlate(text) {

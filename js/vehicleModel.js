@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import { Bodywork, commonMaterials } from './carMaterials.js';
 import { Parts } from './carBody.js';
+import { wheelOf } from './cockpits.js';
 import { DRAWN } from './carShape.js';
 import { buildWheel } from './carWheels.js';
-import { numberPlate, PLATE } from './carModel.js';
+import { numberPlate, PAINTED, PLATE } from './carModel.js';
 import { canvasOf, textureOf } from './coachwork.js';
 import { clamp, damp } from './util.js';
 
@@ -12,7 +13,8 @@ const SETTLES = 5;
 const SHARPEST_TURN = 0.5;
 const LENS_LEVEL = 42;
 const SHADOW = { across: 2.6, along: 2.3, above: 0.012, strength: 0.62 };
-const TAIL_LEVEL = { reflecting: 0.5, lit: 0.9, braking: 2.2 };
+const DOME = { underRoof: 0.09, z: 0.22, color: new THREE.Color(0.30, 0.21, 0.12) };
+const TAIL_LEVEL = { reflecting: 0.12, lit: 1.28, braking: 2.2 };
 
 const softSpot = textureOf((() => {
   const canvas = canvasOf(64, 64);
@@ -55,6 +57,8 @@ export class VehicleModel {
     this.materials = { ...commonMaterials(environment, bodywork), ...car.coachwork.materials(car, environment, bodywork) };
     this.materials.aurora.uniforms.uLevel.value = 0;
     this.coach = car.coachwork.assemble(car, this.materials, this.coachRoot, bodywork);
+    this.dome = bodywork.dashGlow;
+    bodywork.dashLamp.value.set(0, car.shape.cabin.roof - DOME.underRoof, DOME.z);
     this.buildPlates(bodywork);
     this.wheels = this.buildWheels(bodywork);
     this.root.add(contactShadows(car.dynamics));
@@ -91,11 +95,32 @@ export class VehicleModel {
     });
   }
 
+  get wheelSeenFromStreet() {
+    return this.coach.wheelSeenFromStreet ?? wheelOf(this.car);
+  }
+
+  paint(color) {
+    for (const part of PAINTED) this.materials[part]?.color.set(color);
+  }
+
   // From 0 to 1 each.
   lightUp({ lamps, brakes }) {
     this.materials.lens.uniforms.uLevel.value = 0.12 + LENS_LEVEL * lamps;
     this.materials.tail.uniforms.uLevel.value = TAIL_LEVEL.reflecting + TAIL_LEVEL.lit * lamps + TAIL_LEVEL.braking * brakes;
     this.coach.light(lamps);
+  }
+
+  // The little lamp under the roof, by which one sees who it is and what they sit on.
+  lightCabin(level) {
+    this.dome.value.copy(DOME.color).multiplyScalar(level);
+    for (const cover of this.coach.coversInside) cover.visible = level < 0.02;
+  }
+
+  // How far each of the front windows is wound down, from 0 to 1.
+  windDown({ driver, passenger }) {
+    const { driverWindow, passengerWindow, windsDown: { x, y, z } } = this.coach;
+    driverWindow.position.set(-x, y, z).multiplyScalar(driver);
+    passengerWindow.position.set(x, y, z).multiplyScalar(passenger);
   }
 
   // Leans out of a bend and dips when it brakes.

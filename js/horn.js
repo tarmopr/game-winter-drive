@@ -236,6 +236,11 @@ export class Horn {
   }
 
   wake(house, x, z) {
+    const note = this.surprises.noteOnDoorOf(house);
+    if (note) {
+      this.say(null, note);
+      return;
+    }
     const honks = this.count(house.id);
     const waiting = this.game.awaits(house);
     this.surprises.blinkPorch(house);

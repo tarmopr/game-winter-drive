@@ -10,6 +10,7 @@ const STEP = 1 / 60;
 const LONGEST = 240;
 const HANDS_OFF = { steer: 0, throttle: 0, brake: 0, handbrake: false, look: 0 };
 const RIGHT_LANE = 1.2;
+const PASSES_WITHIN = 2.1;
 const WITHIN_EARSHOT = 8;
 const MAIN = 0;
 const VILLAGE_ROAD = 1;
@@ -508,6 +509,19 @@ const keepsakes = ['lanterns by the sign', 'snow hound', 'street lights', 'bird 
 const evenings = ['gingerbread', 'post', 'firewood', 'sauerkraut', 'spruce', 'sauna', 'singers'];
 const each = (names, play, find = (name) => name) => Object.fromEntries(names.map((name) => [find(name), play(name)]));
 
+// On the road, a little ahead of a neighbour who has just set off.
+const stopInFrontOf = (find) => async () => {
+  const { traffic } = stories;
+  const neighbour = traffic.neighbours.find(({ who }) => who.find === find);
+  const { traveller, who } = neighbour;
+  for (const other of traffic.neighbours) other.stayAt(other.who.home, Infinity);
+  onRoad(iceRoad, 40);
+  neighbour.setOff(who.errands[0]);
+  await until(() => traveller.leg === 'ahead' && traveller.metres > 25);
+  const { x, z, tx, tz } = traveller.track.pose(traveller.metres + 50);
+  park(x + tz * PASSES_WITHIN, z - tx * PASSES_WITHIN, { x: x - tx * 9, z: z - tz * 9 });
+};
+
 const PLAYS = {
   ...each(neighbours, visit),
   kauplus: () => stopBeside(stories.nightShop),
@@ -554,6 +568,7 @@ const PLAYS = {
   'weather report': () => village.radio.choose('harmakyla'),
 
   tractor: pullTractor,
+  ...each(['three sigulis', 'namesake', 'sleepwalker', 'night patrol', 'moose hunt'], stopInFrontOf),
 
   'three cones': () => fromBoot('cone', 'Viskan Murile'),
   present: async () => { inYard(homeOf('kuuse')); await until(() => surprises.host?.id === 'kuuse', { atMost: ELF_HAS_SPOKEN }); hush(); await fromBoot('kohuke', 'Leidale'); },

@@ -4,7 +4,7 @@ import { shavenFace, beardedFace, knittedHat } from './occupants.js';
 import { portrait, Expression } from './portraits.js';
 import { Figure, v3, ellipsoid, taperedCapsule, blend, mix3, step01 } from './sculpt.js';
 
-const SKIN = [0.52, 0.29, 0.20];
+export const SKIN = [0.52, 0.29, 0.20];
 const GREY_HAIR = [0.40, 0.38, 0.35];
 const CORNER = { width: 0.066, top: -0.050, length: 0.112 };
 const CREASE = [0.03, 0.02, 0.03];

@@ -140,6 +140,7 @@ export class Album {
 
   aimAt(subject) {
     const { camera } = this.village;
+    if (subject.viewpoint) camera.position.copy(subject.viewpoint);
     const distance = camera.position.distanceTo(subject);
     camera.lookAt(subject);
     camera.fov = THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(2 * Math.atan(VIEW.subjectHeight / 2 / distance)), VIEW.near, VIEW.wide);
