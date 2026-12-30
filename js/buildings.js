@@ -3,6 +3,7 @@ import { makeRandom, clamp, lerp, valueNoise } from './util.js';
 import { houses, groundHeight, SLIPPER_HOUSES } from './layout.js';
 import { solidBox, solidPost } from './colliders.js';
 import { SAUNA_DOOR_GROUP } from './lighting.js';
+import { stackFirewood } from './firewood.js';
 
 const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const color = (hex, gain = 1) => new THREE.Color(hex).multiplyScalar(gain);
@@ -571,7 +572,7 @@ function sauna(kit, lights, house) {
   saunaDoorway(kit, lights, house, v3(-L / 2 + 1.8, 0.35, 0.3), { width: 0.85, height: 1.85 });
   porchLamp(kit, lights, -L / 2 + 1.8, 2.05, -0.55, v3(-1, 0, 0), 3.4);
   chimney(kit, 1.4, eave + rise, 0, { tall: 0.8 });
-  woodpile(kit, L / 2 + 0.3, 0, 2.6, 1.3, false);
+  stackFirewood(kit, { x: L / 2 + 0.3, z: 0, length: 2.6, height: 1.3, house });
   solidBox(kit, 0, 0, L / 2 + 0.1, D / 2 + 0.1);
 }
 

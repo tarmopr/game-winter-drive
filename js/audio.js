@@ -16,6 +16,7 @@ const BEAT = 0.46;
 const BUS_ENGINE = { cutoff: 210, rattlesAt: 190 };
 const NEIGHBOUR_ENGINE = { cutoff: 300, rattlesAt: 720 };
 const SOUNDS_OF_METAL = ['sign', 'goal', 'kicksled'];
+const STONES_ROLL = 6;
 
 export class SoundScape {
   constructor() {
@@ -365,10 +366,23 @@ export class SoundScape {
   }
 
   splinter(strength, kind) {
+    if (kind === 'stoneWall') {
+      this.tumble(strength);
+      return;
+    }
     const isMetal = SOUNDS_OF_METAL.includes(kind);
     if (kind === 'pole') this.crack(strength);
     this.burst({ filter: 'bandpass', from: isMetal ? 2400 : 1500, to: isMetal ? 700 : 260, q: isMetal ? 6 : 1.2, seconds: isMetal ? 0.5 : 0.16, gain: 0.5 * strength });
     for (let i = 0; i < 5; i++) this.burst({ filter: 'bandpass', from: this.random.range(700, 2600), to: this.random.range(300, 700), q: 3, seconds: 0.05, gain: 0.26 * strength * this.random(), delay: 0.03 + i * this.random.range(0.03, 0.09) });
+  }
+
+  // Heavy stones knock against each other and land one after the other.
+  tumble(strength) {
+    for (let i = 0; i < STONES_ROLL; i++) {
+      const delay = i * this.random.range(0.05, 0.13);
+      this.burst({ filter: 'bandpass', from: this.random.range(900, 1500), to: 380, q: 5, seconds: 0.05, gain: 0.5 * strength * this.random(), delay });
+      this.burst({ filter: 'lowpass', from: this.random.range(150, 230), to: 60, seconds: 0.2, gain: 0.55 * strength, delay: delay + 0.12 });
+    }
   }
 
   // A thick piece of wood gives way: one hard crack and a groan on the way down.

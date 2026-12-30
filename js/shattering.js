@@ -6,25 +6,42 @@ const LIES_AFTER = 5;
 const SINKS_IN = 0.025;
 const SHADOW_REACH = 4.5;
 const ENOUGH_CORNERS = 48;
+// Under anything shorter than this from its middle, the ground is as good as level.
+const SMALL = 0.45;
+
+// What each thing is made of, and how much of the car's speed its bits take with them.
+const LIGHT = { madeOf: ['paint', 'metal'], takes: 1 };
+const COMES_APART = {
+  snowman: { madeOf: ['snow', 'paint'], takes: 1 },
+  stoneWall: { madeOf: ['plaster'], takes: 0.42 },
+  shelter: { madeOf: ['boardV', 'paint'], takes: 0.55 },
+  swing: { ...LIGHT, takes: 1.5 },
+  woodpile: { madeOf: ['paint'], takes: 0.5 },
+};
+const BOUNCES_BACK = 0.35;
 
 // One bit on its way through the air. It keeps its corners relative to its middle.
 class Bit {
-  constructor(ranges, signs, blow, random) {
+  constructor(ranges, signs, { takes, backedBy }, blow, random) {
+    this.backedBy = backedBy;
     this.parts = ranges.map(({ bucket, start, end }) => ({ bucket, index: bucket.index.slice(start, end) }));
     const corners = this.parts.flatMap(({ bucket, index }) => [...new Set(index)].map((i) => new THREE.Vector3().fromArray(bucket.position, i * 3)));
     this.centre = new THREE.Box3().setFromPoints(corners).getCenter(new THREE.Vector3());
     const farthest = corners.reduce((best, corner) => (corner.distanceTo(this.centre) > best.distanceTo(this.centre) ? corner : best), corners[0]);
     this.along = farthest.clone().sub(this.centre).normalize();
-    const every = Math.ceil(corners.length / ENOUGH_CORNERS);
-    this.corners = corners.map((corner) => corner.sub(this.centre)).filter((_, i) => i % every === 0);
+    this.isSmall = farthest.distanceTo(this.centre) < SMALL;
+    const apart = [...new Map(corners.map((corner) => [corner.toArray().map((metres) => metres.toFixed(2)).join(), corner])).values()];
+    const every = Math.ceil(apart.length / ENOUGH_CORNERS);
+    this.corners = apart.filter((_, i) => i % every === 0).map((corner) => corner.clone().sub(this.centre));
     this.signs = signs.map((mesh) => ({ mesh, offset: mesh.position.clone().sub(this.centre), turn: mesh.quaternion.clone() }));
     this.place = this.centre.clone();
     this.turn = new THREE.Quaternion();
 
     const near = Math.exp(-Math.hypot(this.centre.x - blow.x, this.centre.z - blow.z) * 0.9);
-    const speed = Math.hypot(blow.vx, blow.vz);
+    const [vx, vz] = [blow.vx * takes, blow.vz * takes];
+    const speed = Math.hypot(vx, vz);
     const carried = near * random.range(0.55, 1.15);
-    this.velocity = new THREE.Vector3(blow.vx * carried + random.range(-0.9, 0.9), near * random.range(0.25, 0.55) * speed + random.range(0.2, 1), blow.vz * carried + random.range(-0.9, 0.9)).clampLength(0, 13);
+    this.velocity = new THREE.Vector3(vx * carried + random.range(-0.9, 0.9), near * random.range(0.25, 0.55) * speed + random.range(0.2, 1), vz * carried + random.range(-0.9, 0.9)).clampLength(0, 13);
     this.axis = new THREE.Vector3(blow.vz, random.range(-1, 1) * speed * 0.6, -blow.vx).normalize();
     this.spin = (0.6 + near * random.range(0.3, 1)) * Math.min(speed, 10) * 0.9;
   }
@@ -33,10 +50,12 @@ class Bit {
     this.velocity.y -= GRAVITY * dt;
     this.place.addScaledVector(this.velocity, dt);
     this.turn.premultiply(new THREE.Quaternion().setFromAxisAngle(this.axis, this.spin * dt));
+    this.stayInFront();
+    const level = this.isSmall ? groundHeight(this.place.x, this.place.z) : null;
     let depth = 0;
     for (const at of this.corners) {
       corner.copy(at).applyQuaternion(this.turn).add(this.place);
-      depth = Math.max(depth, groundHeight(corner.x, corner.z) - SINKS_IN - corner.y);
+      depth = Math.max(depth, (level ?? groundHeight(corner.x, corner.z)) - SINKS_IN - corner.y);
     }
     if (!depth) return;
     this.place.y += depth;
@@ -46,6 +65,21 @@ class Bit {
     this.velocity.z *= grip;
     this.spin *= Math.exp(-9 * dt);
     this.lieDown(dt);
+  }
+
+  // Nothing flies through the house it was leaning on.
+  stayInFront() {
+    if (!this.backedBy) return;
+    const { x, z, nx, nz } = this.backedBy;
+    const { place, velocity } = this;
+    const behind = -((place.x - x) * nx + (place.z - z) * nz);
+    if (behind <= 0) return;
+    place.x += nx * behind;
+    place.z += nz * behind;
+    const inwards = velocity.x * nx + velocity.z * nz;
+    if (inwards >= 0) return;
+    velocity.x -= (1 + BOUNCES_BACK) * inwards * nx;
+    velocity.z -= (1 + BOUNCES_BACK) * inwards * nz;
   }
 
   lieDown(dt) {
@@ -59,11 +93,11 @@ class Bit {
 
 // The bits of one thing, drawn together. What they are not made of, such as the snow on a fence, stays behind.
 class Wreck {
-  constructor({ bits, signs, madeOf }, blow, { scene, materials, random }) {
+  constructor({ bits, signs, madeOf, takes, backedBy }, blow, { scene, materials, random }) {
     this.root = new THREE.Group();
     scene.add(this.root);
     this.age = 0;
-    this.bits = bits.map((ranges) => ranges.filter(({ bucket }) => madeOf.includes(bucket.material))).filter(({ length }) => length).map((ranges) => new Bit(ranges, signs, blow, random));
+    this.bits = bits.map((ranges) => ranges.filter(({ bucket }) => madeOf.includes(bucket.material))).filter(({ length }) => length).map((ranges) => new Bit(ranges, signs, { takes, backedBy }, blow, random));
     this.drawn = madeOf.map((material) => this.draw(material, materials[material])).filter(Boolean);
   }
 
@@ -130,10 +164,8 @@ export const show = (bits) => bits.flat().forEach((range) => redraw(range, (i) =
 
 // Comes apart into the bits it was built from.
 export class Shattering {
-  constructor(bits, signs) {
-    this.bits = bits;
-    this.signs = signs;
-    this.madeOf = ['paint', 'metal'];
+  constructor(bits, signs, { kind, backedBy = null }) {
+    Object.assign(this, { bits, signs, backedBy, ...(COMES_APART[kind] ?? LIGHT) });
     this.shadowReach = SHADOW_REACH;
   }
 

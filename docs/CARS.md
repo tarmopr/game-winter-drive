@@ -111,19 +111,21 @@ A car brings energy along: half its weight times its speed squared. Everything t
 
 Slowest speed in km/h that brings it down, in a straight hit with the middle of the bumper:
 
-| | Garden fence | Road sign | Young spruce | Apple tree | Pole |
-| --- | --- | --- | --- | --- | --- |
-| **Sapakas** (690 kg) | 8 | 9 | 10–20 | 16–25 | 48 |
-| **Siguli** (820 kg) | 8 | 8 | 10–18 | 15–23 | 44 |
-| **Sirje** (960 kg) | 7 | 8 | 9–17 | 14–21 | 41 |
-| **Simmanibuss** (1240 kg) | 6 | 7 | 8–15 | 12–19 | 36 |
-| **Paasik** (4000 kg) | 4 | 4 | 5–9 | 7–11 | 20 |
+| | Garden fence | Road sign | Garden swing | Boards of the shelter | Woodpile | Stones of a wall | Young spruce | Apple tree | Pole |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **Sapakas** (690 kg) | 8 | 9 | 10 | 11 | 14 | 25 | 10–20 | 16–25 | 48 |
+| **Siguli** (820 kg) | 8 | 8 | 9 | 10 | 13 | 22 | 10–18 | 15–23 | 44 |
+| **Sirje** (960 kg) | 7 | 8 | 8 | 9 | 12 | 21 | 9–17 | 14–21 | 41 |
+| **Simmanibuss** (1240 kg) | 6 | 7 | 7 | 8 | 10 | 18 | 8–15 | 12–19 | 36 |
+| **Paasik** (4000 kg) | 4 | 4 | 4 | 5 | 6 | 10 | 5–9 | 7–11 | 20 |
 
 A hit with a corner turns the car instead, so it takes more. Mailboxes, benches, road markers, hedges and the snowman give way to anybody. Silage bales, the kicksled and the hockey goals are not fixed to anything: the car pushes them, and a bale of 420 kg pushes back.
 
 What falls leans over in front of the bumper, so nothing goes through the car. A pole takes its wires down until they snap, and breaks the fence or the mailbox it lands on.
 
-**What stays:** grown trees, houses, stone walls, wells, the bus shelter, flagpoles (a flag must not touch the ground) and whatever a delivery or a story needs. An old dry pole is made weaker than a real one, so that a saloon in a hurry can bring it down. By the next evening everything stands again.
+Some things only lose what is loose. Of a stone wall the top course flies off, and the rest stops the car. The bus shelter loses its boards; its posts, roof and brick wall stay, and the kerb stops the wheels. The firewood behind the sauna rolls apart, and the sauna itself does not move. Nothing flies through the wall it was leaning on.
+
+**What stays:** grown trees, houses, the lower courses of a stone wall, wells, the frame of the bus shelter, flagpoles (a flag must not touch the ground) and whatever a delivery or a story needs. An old dry pole is made weaker than a real one, so that a saloon in a hurry can bring it down. By the next evening everything stands again.
 
 ## From the driver's seat
 

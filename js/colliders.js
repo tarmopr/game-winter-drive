@@ -12,10 +12,11 @@ export function addBreakable({ kind, house = null, strength = STRENGTHS[kind], s
   return piece;
 }
 
-export function breakable(kit, { kind, house, signs = [] }, build) {
+// backedBy: the wall behind it, as a point and the way it faces.
+export function breakable(kit, { kind, house, signs = [], backedBy }, build) {
   const from = obstacles.length;
   const bits = kit.asPiece(build);
-  return addBreakable({ kind, house, solids: obstacles.slice(from), body: new Shattering(bits, signs) });
+  return addBreakable({ kind, house, solids: obstacles.slice(from), body: new Shattering(bits, signs, { kind, backedBy }) });
 }
 
 export function solidBox(kit, x, z, halfX, halfZ, kind = 'house') {

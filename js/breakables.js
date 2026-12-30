@@ -52,6 +52,25 @@ const OUTCRIES = {
     ['Hekk vajaski pügamist. Aga mitte nii.', 'The hedge did need a trim. Just not like that.'],
     ['Nüüd näevad naabrid jälle, mida ma teen.', 'Now the neighbours can see what I am up to again.'],
   ],
+  stoneWall: [
+    ['Vanaisa ladus seda aeda kolm suve. Sul läks kolm sekundit.', 'Grandfather spent three summers on that wall. You needed three seconds.'],
+    ['Need kivid seisid kümme tuhat aastat paigal. Nüüd on nad jälle teel.', 'Those stones lay still for ten thousand years. Now they are travelling again.'],
+    ['Pole viga. Kevadel kasvab põllule uusi kive.', 'Never mind. The field grows new stones every spring.'],
+  ],
+  shelter: [
+    ['Ootekojal on nüüd aken. Suur.', 'The bus shelter has a window now. A large one.'],
+    ['Buss jääb ikka hiljaks, aga nüüd on näha, kui ta tuleb.', 'The bus will still be late, but now you can see it coming.'],
+    ['Muri luges lauad üle. Neid on nüüd rohkem.', 'Muri counted the boards. There are more of them now.'],
+  ],
+  woodpile: [
+    ['Kes lõhub, see laob.', 'You split it, you stack it.'],
+    ['Riit oli just sirgeks saanud. Kolmandat korda.', 'I had just got that stack straight. For the third time.'],
+    ['Halud on nüüd ahjule lähemal. Mõni on isegi trepil.', 'The firewood is closer to the stove now. Some of it is almost at the door.'],
+  ],
+  swing: [
+    ['Kiik käis üle võlli! Lapsed on seda aastaid proovinud.', 'The swing went over the top! The children have been trying that for years.'],
+    ['Lapsed küsivad, kas saab veel kord.', 'The children are asking if you could do that again.'],
+  ],
   marker: [
     ['Tee serv oli siin. Enam ei ole.', 'This was the edge of the road. Not any more.'],
   ],
@@ -60,6 +79,7 @@ const OUTCRIES = {
   ],
 };
 const STOOD_FIRM = {
+  stoneWall: [['Kiviaed jäi rahulikuks.', 'The stone wall remained calm.']],
   pole: [
     ['Post jäi püsti. Auto jäi ka, aga vähem uhkelt.', 'The pole is still standing. So is the car, only less proudly.'],
     ['Muri arvates tuleb posti vastu minna hooga. Või bussiga.', 'Muri thinks a pole takes a run-up. Or a bus.'],
@@ -71,9 +91,14 @@ const COMPLAINTS = {
   mailbox: ['Pane siia. Postkasti mul enam ei ole.', 'Put it here. I no longer have a mailbox.'],
   fence: ['Aitäh! Aed on läinud, aga vaade on parem.', 'Thank you! The fence is gone, but the view is better.'],
   appleTree: ['Pane siia. Õunapuust me täna ei räägi.', 'Put it here. Tonight we do not mention the apple tree.'],
+  stoneWall: ['Aitäh! Aeda laome suvel. Kive kannad sina.', 'Thank you! We rebuild the wall in summer. You carry the stones.'],
+  woodpile: ['Aitäh! Halge võid võtta. Neid on igal pool.', 'Thank you! Do take some firewood. It is everywhere.'],
+  swing: ['Aitäh! Lapsed kiiguvad nüüd köögitoolidel. See ei ole parem.', 'Thank you! The children now swing on the kitchen chairs. This is not better.'],
   hedge: ['Aitäh! Hekist räägime kevadel.', 'Thank you! We will talk about the hedge in spring.'],
 };
 
+// A saved round knows a thing by where it stands, because a new version may have more of them.
+const placeOf = ({ kind, solids: [{ x, z }] }) => `${kind} ${x.toFixed(1)} ${z.toFixed(1)}`;
 const speedOf = ({ vx, vz }) => Math.hypot(vx, vz);
 
 // Mailboxes, fences, signs, small trees and poles give way to a car that brings enough energy along. By the next evening somebody has put them right.
@@ -199,12 +224,12 @@ export class Breakables {
 
   // Which ones, and which way they fell.
   save() {
-    return breakables.flatMap(({ isBroken, body }, i) => (isBroken ? [[i, body.heading ?? null]] : []));
+    return this.broken.map((piece) => [placeOf(piece), piece.body.heading ?? null]);
   }
 
   restore(broken) {
-    for (const [index, heading] of broken.map((entry) => [entry].flat())) {
-      const piece = breakables[index];
+    for (const [place, heading] of broken) {
+      const piece = breakables.find((candidate) => placeOf(candidate) === place);
       if (!piece || piece.isBroken) continue;
       piece.isBroken = true;
       for (const solid of piece.solids) this.car.grid.remove(solid);

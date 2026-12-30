@@ -34,6 +34,7 @@ class ObstacleGrid {
     for (const o of list) this.add(o);
   }
 
+  // What gives way is met before whatever stands behind it.
   add(o) {
     const reach = (o.box ? Math.hypot(o.hx, o.hz) : o.r) + 1;
     const keys = new Set(this.keysOf.get(o));
@@ -41,7 +42,8 @@ class ObstacleGrid {
       for (let j = Math.floor((o.z - reach) / CELL); j <= Math.floor((o.z + reach) / CELL); j++) {
         const key = `${i}:${j}`;
         if (!this.cells.has(key)) this.cells.set(key, []);
-        this.cells.get(key).push(o);
+        if (o.breaks) this.cells.get(key).unshift(o);
+        else this.cells.get(key).push(o);
         keys.add(key);
       }
     }

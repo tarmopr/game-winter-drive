@@ -68,6 +68,45 @@ export default async (page) => {
     check('a saved round finds them on the ground', JSON.stringify(a.breakables.save()) === JSON.stringify(saved) && solidsOf(tree) === 0);
     a.breakables.reset();
 
+    a.breakables.restore([[0, null], [3, 1.2]]);
+    check('a round saved by an older version breaks nothing', a.breakables.save().length === 0);
+
+    // from: which way the car comes, as seen from the thing. Each of them has something behind it that must stop the car.
+    const AGAINST_SOMETHING = [
+      { kind: 'stoneWall', from: [0, 1] }, { kind: 'stoneWall', from: [0, -1] },
+      { kind: 'shelter', from: [0, 1] }, { kind: 'shelter', nth: 2, from: [1, 0] },
+      { kind: 'woodpile', from: [1, 0] },
+    ];
+    const NOSE = CARS[0].shape.nose;
+    const driveAt = ({ kind, nth = 0, from: [right, front] }, energy) => {
+      const piece = breakables.filter((candidate) => candidate.kind === kind)[nth];
+      const [solid] = piece.solids;
+      const [cos, sin] = [Math.cos(solid.yaw), Math.sin(solid.yaw)];
+      const [outX, outZ] = [cos * right + sin * front, -sin * right + cos * front];
+      const away = NOSE + 0.3 + (right ? solid.hx : solid.hz);
+      const speed = Math.sqrt((2 * energy(piece)) / physics.dynamics.mass);
+      physics.placeAt(solid.x + outX * away, solid.z + outZ * away, Math.atan2(-outX, -outZ));
+      [physics.vx, physics.vz] = [-outX * speed, -outZ * speed];
+      let nearest = Infinity;
+      for (let i = 0; i < 90; i++) {
+        adv(1 / 60, NOTHING);
+        nearest = Math.min(nearest, (physics.x - solid.x) * outX + (physics.z - solid.z) * outZ);
+      }
+      return { fell: piece.isBroken, nearest, wreck: a.breakables.wrecks.at(-1) };
+    };
+    for (const attempt of AGAINST_SOMETHING) {
+      const gentle = driveAt(attempt, ({ strength }) => strength * 0.5);
+      a.breakables.reset();
+      const hard = driveAt(attempt, ({ strength }) => strength * 2 + 30000);
+      const { backedBy } = breakables.find(({ kind }) => kind === attempt.kind).body;
+      const behind = backedBy && hard.wreck ? hard.wreck.bits.filter(({ place }) => (place.x - backedBy.x) * backedBy.nx + (place.z - backedBy.z) * backedBy.nz < -0.01).length : 0;
+      a.breakables.reset();
+      check(`${attempt.kind} from ${attempt.from}: falls to a hard hit only, and what is behind it stops the car`, !gentle.fell && hard.fell && hard.nearest > 1.2 && !behind, `${hard.nearest.toFixed(2)} m, ${behind} bits behind the wall`);
+    }
+    const swing = driveAt({ kind: 'swing', from: [0, 1] }, ({ strength }) => strength * 3);
+    check('the garden swing gives way', swing.fell && swing.nearest < 1);
+    a.breakables.reset();
+
     const fences = breakables.filter(({ kind }) => kind === 'fence');
     const reaches = ({ solids: [pole] }) => fences.find(({ solids: [fence] }) => { const away = Math.hypot(fence.x - pole.x, fence.z - pole.z); return away > 2 && away < 6; });
     const above = breakables.find((piece) => piece.kind === 'pole' && reaches(piece));

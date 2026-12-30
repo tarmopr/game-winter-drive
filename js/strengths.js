@@ -13,6 +13,11 @@ export const STRENGTHS = {
   snowman: 260,
   mailbox: 900,
   fence: 1700,
+  // Only the stones on top. What they lay on stays, and stops the car.
+  stoneWall: 16000,
+  shelter: 3200,
+  woodpile: 5000,
+  swing: 2600,
   sign: 1900,
   bench: 2300,
   // An old dry pole, weaker than a living tree of the same thickness.

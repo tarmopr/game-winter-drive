@@ -10,7 +10,7 @@ const HOME = { x: -9, z: -36, yaw: -1.2 };
 // He is modelled around his own feet, so his bits are first put where he stands.
 class FallingSnowman extends Shattering {
   constructor(bits, root) {
-    super(bits, []);
+    super(bits, [], { kind: 'snowman' });
     this.root = root;
   }
 
@@ -23,9 +23,7 @@ class FallingSnowman extends Shattering {
       return moved.get(bucket);
     };
     const bits = this.bits.map((ranges) => ranges.map((range) => ({ ...range, bucket: inTheVillage(range.bucket) })));
-    const falling = new Shattering(bits, []);
-    falling.madeOf = ['snow', 'paint'];
-    return falling.comeDown(blow, village);
+    return new Shattering(bits, [], { kind: 'snowman' }).comeDown(blow, village);
   }
 
   get snowyAt() {

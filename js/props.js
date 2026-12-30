@@ -11,6 +11,7 @@ import { STRENGTHS } from './strengths.js';
 import { TopplingPole, BREAKS_OFF_AT } from './toppling.js';
 import { growSmallTree } from './trees.js';
 import { WireSet } from './wires.js';
+import { buildGardenSwing } from './gardenSwing.js';
 import { lightString, bulbMaterial, groupGlowMaterial } from './stringLights.js';
 
 const SODIUM = [1.0, 0.50, 0.145];
@@ -178,16 +179,12 @@ function fieldstone(kit, random, x, y, z, rx, ry, rz) {
   }, tint);
 }
 
-function fieldstoneWall(kit, random, length, yAt, { start, end, travelled }) {
+// The stones on top only lie there. Whoever comes fast enough takes them along, and meets the rest.
+function fieldstoneWall(kit, random, { length, yAt, start, end, travelled, house }) {
   const along = (x) => travelled + length / 2 + x;
   const top = (x) => 0.78 + 0.05 * Math.sin(along(x) * 0.9) + 0.03 * Math.sin(along(x) * 2.3 + 1);
   kit.box('plaster', 0, 0.12, 0, length, 0.9, 0.26, color(0x2a2a2c), { tilt: new THREE.Euler(0, 0, Math.atan(yAt(1))) });
-  const courses = [
-    { middle: 0.10, halfHeight: 0.18, widths: [0.17, 0.33], depth: 0.27 },
-    { middle: 0.40, halfHeight: 0.145, widths: [0.13, 0.27], depth: 0.24 },
-    { middle: 0.64, halfHeight: 0.115, widths: [0.11, 0.23], depth: 0.21 },
-  ];
-  for (const { middle, halfHeight, widths, depth } of courses) {
+  const layCourse = ({ middle, halfHeight, widths, depth }) => {
     let x = -length / 2;
     while (x < length / 2 - 0.08) {
       const halfWidth = Math.min(random.range(...widths), (length / 2 - x) / 2 + 0.04);
@@ -195,8 +192,8 @@ function fieldstoneWall(kit, random, length, yAt, { start, end, travelled }) {
       fieldstone(kit, random, x + halfWidth, yAt(x + halfWidth) + height, random.range(-0.03, 0.03), halfWidth * 1.06, halfHeight * random.range(0.98, 1.16), depth * random.range(0.92, 1.1));
       x += halfWidth * 2;
     }
-  }
-  kit.grid('snow', 22, 10, (u, v) => {
+  };
+  const laySnow = () => kit.grid('snow', 22, 10, (u, v) => {
     const x = (u - 0.5) * (length + 0.02);
     const across = v * 2 - 1;
     const closing = Math.min(1, Math.min(start ? u : 1, end ? 1 - u : 1) * length / 0.3);
@@ -207,6 +204,14 @@ function fieldstoneWall(kit, random, length, yAt, { start, end, travelled }) {
     const dome = Math.sqrt(Math.max(0, 1 - Math.abs(across) ** 2.6));
     return v3(x, yAt(x) + top(x) - 0.05 + depth * rounding * dome - 0.03 * Math.abs(across) ** 6, -across * overhang * (0.7 + 0.3 * rounding));
   }, SNOW);
+  layCourse({ middle: 0.10, halfHeight: 0.18, widths: [0.17, 0.33], depth: 0.27 });
+  layCourse({ middle: 0.40, halfHeight: 0.145, widths: [0.13, 0.27], depth: 0.24 });
+  breakable(kit, { kind: 'stoneWall', house }, () => {
+    solidBox(kit, 0, 0, length / 2 + 0.06, 0.28, 'fence');
+    layCourse({ middle: 0.64, halfHeight: 0.115, widths: [0.11, 0.23], depth: 0.21 });
+    laySnow();
+  });
+  solidBox(kit, 0, 0, length / 2 + 0.06, 0.22, 'fence');
 }
 
 function picketFence(kit, random, { length, tilt, yAt, postsAt }) {
@@ -273,8 +278,7 @@ function buildFence(kit, house, style, random) {
         });
         continue;
       }
-      solidBox(kit, 0, 0, length / 2 + 0.06, 0.28, 'fence');
-      fieldstoneWall(kit, random, length, yAt, { start: isFirstOfRun, end: isLastOfRun, travelled });
+      fieldstoneWall(kit, random, { length, yAt, start: isFirstOfRun, end: isLastOfRun, travelled, house });
       travelled += length;
     }
   });
@@ -391,6 +395,42 @@ function bench(kit) {
 // Filled in when the shelter is built: where the queue starts and which way it faces.
 export const busStop = {};
 
+// How far the nose of a car gets into the shelter before its wheels meet the kerb.
+const KERB_REACH = 0.7;
+const PLANK = 0.1;
+
+// Nailed on with old nails: two boards beside the opening, and the end that looks up the road. The posts and the roof stay.
+function boardUpShelter(kit, { W, D, tint }) {
+  const wall = kit.toWorld(0, 0, -D / 2 + 0.08);
+  const forwards = kit.directionToWorld(0, 0, 1);
+  const backedBy = { x: wall.x, z: wall.z, nx: forwards.x, nz: forwards.z };
+  const nailOn = (from, to, isAcross) => {
+    const count = Math.round((to - from) / PLANK);
+    const wide = (to - from) / count;
+    for (let i = 0; i < count; i++) {
+      const along = from + (i + 0.5) * wide;
+      const sag = 0.03 * valueNoise(along * 9, from);
+      const place = isAcross ? [along, 1.25 - sag, D / 2] : [W / 2 - 0.05, 1.25 - sag, along];
+      const size = isAcross ? [wide - 0.008, 2.3, 0.035] : [0.035, 2.3, wide - 0.008];
+      kit.box('boardV', ...place, ...size, tint.clone().multiplyScalar(0.85 + 0.35 * valueNoise(along * 21, 3)), { skipBottom: false });
+    }
+  };
+  const post = (x, z) => kit.box('paint', x, 1.32, z, 0.09, 2.5, 0.09, tint);
+  post(W / 2 - 0.05, D / 2 - 0.05);
+  solidPost(kit, W / 2 - 0.05, D / 2 - 0.05, 0.06);
+  for (const [from, to, doorPost] of [[W / 2 - 1.05, W / 2 - 0.05, W / 2 - 1.05], [-W / 2 + 0.07, -W / 2 + 0.97, -W / 2 + 0.97]]) {
+    breakable(kit, { kind: 'shelter', backedBy }, () => {
+      solidBox(kit, (from + to) / 2, D / 2 - KERB_REACH / 2, (to - from) / 2 + 0.05, KERB_REACH / 2 + 0.15);
+      post(doorPost, D / 2 - 0.05);
+      nailOn(from, to, true);
+    });
+  }
+  breakable(kit, { kind: 'shelter', backedBy }, () => {
+    solidBox(kit, W / 2 - KERB_REACH / 2 + 0.05, 0, KERB_REACH / 2 + 0.15, D / 2 + 0.05);
+    nailOn(-D / 2, D / 2, false);
+  });
+}
+
 function buildBusStop(kit, lights, addSign) {
   const hit = nearestRoad(-10, -16, ['main']);
   const side = Math.sign((-10 - hit.x) * -hit.tz + (-16 - hit.z) * hit.tx) || 1;
@@ -405,10 +445,8 @@ function buildBusStop(kit, lights, addSign) {
   const D = 1.9;
   kit.box('stone', 0, 0.02, 0, W + 0.2, 0.3, D + 0.3, color(0x9a9791));
   kit.box('boardV', 0, 1.25, -D / 2, W, 2.3, 0.09, dark);
-  kit.box('boardV', W / 2 - 0.05, 1.25, 0, 0.09, 2.3, D, dark);
   kit.box('brick', -W / 2 - 0.05, 1.3, 0, 0.34, 2.5, D + 0.25, color(0x9d4a35));
-  kit.box('boardV', W / 2 - 0.55, 1.25, D / 2, 1.0, 2.3, 0.07, dark);
-  kit.box('boardV', -W / 2 + 0.52, 1.25, D / 2, 0.9, 2.3, 0.07, dark);
+  boardUpShelter(kit, { W, D, tint: dark });
   const roofTilt = new THREE.Euler(0, 0, -0.10);
   kit.box('paint', 0, 2.62, 0.12, W + 1.3, 0.13, D + 1.0, color(0x7c241f), { tilt: roofTilt, skipBottom: false });
   kit.grid('snow', 16, 8, (u, v) => {
@@ -423,7 +461,7 @@ function buildBusStop(kit, lights, addSign) {
   kit.blob('glow', 0.2, 2.24, -0.1, 0.09, 0.05, 0.09, new THREE.Color(8, 6, 3.6), 8);
   const p = kit.toWorld(0.2, 2.18, -0.1);
   lights.add({ position: p.toArray(), color: [7.5, 5.2, 2.7], radius: 9, direction: kit.directionToWorld(0, -1, 0.35).toArray(), cosOuter: -0.1, cosInner: 0.5 });
-  obstacles.push({ box: true, x, z, yaw: Math.atan2(-nx, -nz), hx: W / 2 + 0.2, hz: D / 2 + 0.15, kind: 'house' });
+  solidBox(kit, -KERB_REACH / 2, -KERB_REACH / 2, (W - KERB_REACH) / 2 + 0.2, (D - KERB_REACH) / 2 + 0.15);
   const sx = hit.x + nx * 4.7 + hit.tx * 4;
   const sz = hit.z + nz * 4.7 + hit.tz * 4;
   roadSign(kit, addSign, sx, sz, -hit.tx, -hit.tz, busStopCanvas(), 0.56, 0.79, 2.35);
@@ -747,6 +785,7 @@ export function buildProps(scene, kit, lights, vegetation, addSign, resolution) 
     if (['farm', 'cottage'].includes(house.type)) buildMailbox(kit, house);
   }
 
+  buildGardenSwing(kit);
   for (const well of WELLS) buildWell(kit, well);
   buildLakeside(scene, kit, lights, resolution);
   buildIceHole(scene, kit, lights, vegetation, addSign);

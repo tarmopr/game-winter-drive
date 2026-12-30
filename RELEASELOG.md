@@ -2,6 +2,16 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.41.0 (2026-12-31)
+
+- **More things give way,** for whoever is in a hurry or drives something heavy:
+  - The top stones of a stone wall fly into the garden. The rest of the wall stays where grandfather put it.
+  - The old boards of the bus shelter come off. After that you can see the bus coming.
+  - The firewood behind the sauna is now stacked log by log, and it rolls apart log by log.
+  - The children at Kivi have a garden swing. It has never gone over the top, so far.
+- The village has something to say about each of them, and it is all mended by the next evening.
+- Things that fall to pieces cost the game a quarter of what they did.
+
 ## 1.40.0 (2026-12-30)
 
 - **Somebody rides an old bicycle: the postman.** He goes round the whole village, pushes uphill, and has a dreadful cold.
