@@ -6,6 +6,9 @@ export default async (page, shot) => {
   await ev(async () => {
     const a = harmakyla;
     document.querySelector('#title').style.display = 'none';
+    a.nightSky.shootStar(1e9);
+    a.nightSky.lightsIn = 1e9;
+    a.wildlife.wait = 1e9;
     globalThis.L = await import('/js/layout.js');
     globalThis.C = await import('/js/colliders.js');
     globalThis.pub = L.houses.find((h) => h.type === 'pub');
