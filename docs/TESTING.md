@@ -1,6 +1,6 @@
 # Testing
 
-The checks play the real game in Google Chrome. They need Node (22 or newer; tried with 26) and an installed Chrome. The one called `webkit` runs on macOS only and needs the Xcode command line tools.
+The checks play the real game in Google Chrome. They need Node (22 or newer; tried with 26) and an installed Chrome. The one called `webkit` runs on macOS only and needs the Xcode command line tools. It also runs while the screen is locked; it then shows 0 frames a second, because a hidden window gets none.
 
 ```bash
 cd tests && npm install
