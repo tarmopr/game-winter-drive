@@ -373,8 +373,8 @@ Once every delivery of the evening is made, the end card and the road show how m
 | Pull somebody out of a long argument. | `tractor` |
 | Hold up the traffic, all of it. | `three sigulis`, `namesake`, `sleepwalker`, `night patrol`, `moose hunt` |
 | Overhear two people being polite. | `at the door` |
-| Be home before a neighbour, the long way round. | Any one of the five below |
-| Pass under the washing line first, whoever it is. | `beat ants`, `beat sirje`, `beat heino`, `beat helgi`, `beat ranger` |
+| Get home before a neighbour does. | Any one of the five below |
+| Beat them all to the washing line. | `beat ants`, `beat sirje`, `beat heino`, `beat helgi`, `beat ranger` |
 | Help an answer on its way. | `postman`, `cure`, `letter from 1987`, `answer` |
 | Give something away. | `present` |
 | Feed two guests who never say thanks. | `hare supper`, `fox supper` |

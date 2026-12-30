@@ -405,7 +405,7 @@ export class SoundScape {
     tone.frequency.exponentialRampToValueAtTime(to, t + seconds * 0.75);
     const envelope = context.createGain();
     envelope.gain.setValueAtTime(0.0001, t);
-    envelope.gain.exponentialRampToValueAtTime(gain, t + attack);
+    envelope.gain.exponentialRampToValueAtTime(Math.max(0.0001, gain), t + attack);
     envelope.gain.exponentialRampToValueAtTime(0.0005, t + seconds);
     source.connect(tone).connect(envelope).connect(into);
     source.start(t, this.random() * 2);

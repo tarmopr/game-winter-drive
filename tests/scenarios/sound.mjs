@@ -16,5 +16,12 @@ export default async (page) => {
   await page.locator('#sound').click();
   r.push(await state());
   console.log(r.join(' | '));
+  console.log(
+    await page.evaluate(() => {
+      harmakyla.sound.start();
+      harmakyla.sound.sneeze(0);
+      return 'SOUND ok too far away to be heard, and nothing breaks';
+    }),
+  );
   console.log(JSON.stringify((await page.locator('#hud').ariaSnapshot()).match(/button "[^"]+"/g)));
 };

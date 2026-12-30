@@ -19,7 +19,7 @@ export const CHECKS = [
   { name: 'honk-at-houses', about: 'Every house answers the horn in its own way', ...scenario('honk-at-houses'), expects: /^- \w+ \d/, times: 18 },
   { name: 'honk-on-the-road', about: 'Hundreds of honks on the road break nothing', ...scenario('honk-on-the-road'), expects: /"bad":0/, times: 1 },
   { name: 'sauna-dash', about: 'The sauna guest runs, waits for the car and gets home', ...scenario('sauna-dash'), expects: /Kaja|Saunaline/, times: 4 },
-  { name: 'sound', about: 'The sound button and the names of the buttons', ...scenario('sound'), expects: /Sound off/, times: 1 },
+  { name: 'sound', about: 'The sound button, the names of the buttons, and a sound from too far away', ...scenario('sound'), expects: /Sound off|SOUND ok/, times: 2 },
   { name: 'feats', about: 'Doughnuts on the ice and the thrown boot', ...scenario('feats'), expects: /Kaks/, times: 1 },
   { name: 'handling', about: 'Siguli pulls, brakes and turns as before', ...scenario('handling', SMALL), expects: /HANDLING ok/, times: 4 },
   { name: 'phone-ios', about: 'iPhone in the browser: turn hint, upright play, pause', ...page('phone.mjs', 'ios'), expects: /"state":"driving"|small map is free/, times: 6 },
