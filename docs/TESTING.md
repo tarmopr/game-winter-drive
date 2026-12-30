@@ -55,12 +55,12 @@ export default async (page, shoot) => {
 | `at(road, sample, off, direction)` | Puts the car on a road |
 | `adv(seconds, input)` | Lets time pass, without drawing |
 | `autopilot(seconds, road, speed)` | Drives along a road |
-| `look(x, y, z, tx, ty, tz)` | Puts the camera somewhere, looking at a point |
+| `look(x, y, z, tx, ty, tz, angle)` | Puts the camera somewhere, looking at a point. A smaller angle than 54 zooms in. |
 | `harmakyla` | The running game |
 
 Falling stars, northern lights and animals come at random and may talk over the line you are waiting for. Switch them off in a scenario that reads what somebody says: `harmakyla.nightSky.shootStar(1e9)`, `harmakyla.nightSky.lightsIn = 1e9`, `harmakyla.wildlife.wait = 1e9`.
 
-Look at whatever you changed the way a player sees it, not only from close by. Try it on Low and in a phone's shape as well.
+Look at whatever you changed the way a player sees it, not only from close by. Try it on Low and in a phone's shape as well. [QUALITY.md](QUALITY.md) tells what to look for, and how to take frames that follow each other.
 
 ## Play it by hand
 
@@ -96,6 +96,6 @@ Useful on the console as well:
 ## What the checks cannot tell
 
 - Whether a sound is pleasant. Listen to it.
-- Whether a car is fun to drive. The checks compare its figures.
+- Whether a car is fun to drive. The checks compare its figures; [CARS.md](CARS.md) lists them. Drive it.
 - How it runs on a real iPhone or on an old phone. `webkit` uses the engine of Safari on a Mac, and the phone checks emulate the rest.
 - Whether a joke is funny.

@@ -1,4 +1,4 @@
-// Compares the documents with the code: finds, captions, Muri's list, cars, houses, modules and links.
+// Compares the documents with the code: finds, captions, Muri's list, cars and their figures, houses, modules and links.
 import fs from 'node:fs';
 import path from 'node:path';
 import { GAME } from './browser.mjs';
@@ -21,6 +21,16 @@ const inCars = (key) => carFiles.flatMap((file) => [...read(`js/${file}`).matchA
 const cars = inCars('id');
 const carNames = inCars('name');
 report('cars', cars.length ? cars.filter((id) => !accomplishments.includes(`| \`${id}\` |`)) : ['every car']);
+
+const makers = await import(path.join(GAME, 'js/carDynamics.js'));
+const dynamics = carFiles.flatMap((file) => [...read(`js/${file}`).matchAll(/^  dynamics: (new Dynamics\(.+\)),$/gm)].map(([, source]) => new Function(...Object.keys(makers), `return ${source}`)(...Object.values(makers))));
+const DRIVES = new Map([[makers.REAR_DRIVE, 'Rear'], [makers.FRONT_DRIVE, 'Front'], [makers.ALL_WHEEL_DRIVE, 'All four']]);
+const figures = dynamics.flatMap(({ drive, mass, frontLoad, weight, wheelbase, pull, horses, topSpeed, tyres, steering, softness, wades, brakes, inertia }, i) => [
+  [`**${carNames[i]}**`, DRIVES.get(drive), mass, `${Math.round((100 * frontLoad) / weight)} %`, wheelbase.toFixed(2), pull, horses, Math.round(topSpeed * 3.6)],
+  [`**${carNames[i]}**`, `${tyres.front.toFixed(2)} / ${tyres.rear.toFixed(2)}`, ...[steering, softness, wades, brakes].map((share) => share.toFixed(2)), Math.round(inertia)],
+]).map((row) => `| ${row.join(' | ')} |`);
+const carBook = read('docs/CARS.md');
+report('figures', dynamics.length === cars.length ? figures.filter((row) => !carBook.includes(row)) : ['the figures of every car']);
 
 const village = read('docs/VILLAGE.md');
 const { houses } = await import(path.join(GAME, 'js/layout.js'));

@@ -88,8 +88,10 @@ python3 -m http.server 8001 --directory /tmp/harmakyla
 | Document | What it holds |
 | --- | --- |
 | [AGENTS.md](AGENTS.md) | The rules of the project, for coding agents and people |
+| [docs/QUALITY.md](docs/QUALITY.md) | How something new is made, from the first reference to the last look |
 | [docs/DESIGN.md](docs/DESIGN.md) | The idea, the humour, the village and its folklore |
 | [docs/VILLAGE.md](docs/VILLAGE.md) | Characters and places, and what happens where. Spoilers too. |
+| [docs/CARS.md](docs/CARS.md) | How cars drive, and the character and figures of each |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | How the code is put together and how to add things |
 | [docs/TESTING.md](docs/TESTING.md) | The checks, and how to look at a change |
 | [docs/ACCOMPLISHMENTS.md](docs/ACCOMPLISHMENTS.md) | Everything that can be found and how to test it. Full of spoilers. |

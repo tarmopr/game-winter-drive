@@ -89,6 +89,7 @@ export default async (page, shot) => {
   const of = Object.fromEntries(rows.map((r) => [r.id, r])),
     drift = (r) => +r.gas4.split('/')[1].split('@')[0],
     turned = (s) => +s.split('/')[0];
+  for (const row of rows) console.log(`measured ${JSON.stringify(row)}`);
   say('eight cars', rows.length === 8);
   say(
     'rear drive swings its tail, front and four wheel drive do not',

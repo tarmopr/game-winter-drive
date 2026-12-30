@@ -19,7 +19,7 @@ export const CHECKS = [
   { name: 'sauna-dash', about: 'The sauna guest runs, waits for the car and gets home', ...scenario('sauna-dash'), expects: /Kaja|Saunaline/, times: 4 },
   { name: 'sound', about: 'The sound button and the names of the buttons', ...scenario('sound'), expects: /Sound off/, times: 1 },
   { name: 'feats', about: 'Doughnuts on the ice and the thrown boot', ...scenario('feats'), expects: /Kaks/, times: 1 },
-  { name: 'handling', about: 'Punane pulls, brakes and turns as before', ...scenario('handling'), expects: /handbrake/, times: 1 },
+  { name: 'handling', about: 'Punane pulls, brakes and turns as before', ...scenario('handling', SMALL), expects: /HANDLING ok/, times: 4 },
   { name: 'phone-ios', about: 'iPhone in the browser: turn hint, upright play, pause', ...page('phone.mjs', 'ios'), expects: /"state":"driving"/, times: 5 },
   { name: 'phone-android', about: 'Android: full screen, screen lock, two thumbs on the buttons', ...page('phone.mjs', 'android'), expects: /held/, times: 5 },
   { name: 'phone-end', about: 'The end card fits a low screen', ...page('phone.mjs', 'end'), expects: /end card/, times: 1 },
@@ -53,6 +53,6 @@ export const CHECKS = [
   { name: 'broken-pixels', about: 'No broken pixel in any weather, on a chip as strict as a phone', ...scenario('broken-pixels', { size: '480 270', env: { STRICT: '1' } }), expects: / whole /, times: 18 },
   { name: 'flicker', about: 'Back-to-back frames do not flicker more than they did', ...scenario('flicker'), expects: /forest mean (8\.[2-9]|9\.[0-4])|slow mean ([0-2]\.\d+|3\.[0-4])/, times: 2 },
   { name: 'accomplishments', about: 'Every accomplishment can be reached, and its shortcut works', ...scenario('shortcuts', { size: '480 270', quality: 'low' }), expects: /FIND ok/, times: 95 },
-  { name: 'docs', about: 'The documents know every accomplishment, house, car, module and link', ...page('docs.mjs'), expects: /DOCS ok/, times: 6 },
+  { name: 'docs', about: 'The documents know every accomplishment, house, car and its figures, module and link', ...page('docs.mjs'), expects: /DOCS ok/, times: 7 },
   { name: 'webkit', about: 'The game in the engine of Safari and every iPhone', ...page('webkit/check.mjs'), only: 'darwin', expects: /"err":0|driving [2-9]|390\/390|forest/, times: 4 },
 ];

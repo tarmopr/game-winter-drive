@@ -169,6 +169,8 @@ The column **Evenings** shows whose round stops here. *Slipper* marks the eight 
 
 ## Cars and their owners
 
+How each of them drives, and why: [CARS.md](CARS.md).
+
 | Car | Belongs to | Character | Earned by |
 | --- | --- | --- | --- |
 | **Punane** | You | Always starts, except on Mondays | From the start |

@@ -61,7 +61,7 @@ Two base classes save work:
 | A special day | An entry in `HOLIDAYS` (`js/calendar.js`), an option in `#calendar` in `index.html` |
 | A lasting mark on the village | An entry in `KEEPSAKES` (`js/keepsakes.js`), and raise `KEEPSAKES` in `js/lighting.js` |
 | A line on Muri's list | An entry in `TASKS` (`js/todo.js`) and in `HINTS` (`js/hints.js`) |
-| A car | An object with `key`, `dynamics`, `advice`, `voice`, `paints`, `about` and `shape` in a `car*.js`, listed in `js/cars.js`. Its figures go into the check `car-dynamics`. |
+| A car | An object in a `car*.js`, listed in `js/cars.js`. Take the one most like it as a pattern: it needs everything Mossu has, from `id` and `key` to `shape` and `fit`. [CARS.md](CARS.md) tells what each figure does. The check `car-dynamics` measures them. |
 | A radio station or cassette | `STATIONS` in `js/stations.js`, `TAPES` and the tunes in `js/tunes.js`; `js/cassettes.js` decides where a cassette lies |
 | Something from the well | `GIFTS` or `CALLS` in `js/wellTalk.js` |
 | A tale in the pub | `TALES` in `js/pubTales.js` |

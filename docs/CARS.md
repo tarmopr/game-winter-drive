@@ -1,0 +1,205 @@
+# The cars
+
+Eight cars, eight characters. A car's character comes from the same things as in a real one: how heavy it is, how strong, how long, which wheels pull, and where the weight sits. It is never scripted: no line of code says "this car drifts".
+
+Who owns which car and how it is earned is also in [VILLAGE.md](VILLAGE.md#cars-and-their-owners) and [ACCOMPLISHMENTS.md](ACCOMPLISHMENTS.md). How to add one to the code is in [ARCHITECTURE.md](ARCHITECTURE.md).
+
+- [What must stay true](#what-must-stay-true)
+- [How a car drives](#how-a-car-drives)
+- [What each figure does](#what-each-figure-does)
+- [What is simplified](#what-is-simplified)
+- [The figures](#the-figures)
+- [What comes out of them](#what-comes-out-of-them)
+- [Car by car](#car-by-car)
+- [Adding or tuning a car](#adding-or-tuning-a-car)
+
+## What must stay true
+
+1. **Every car drives differently,** and a player who does not read figures notices it in the first bend.
+2. **The behaviour follows from the figures.** Want another behaviour? Change a figure in the car's `Dynamics`, or teach `js/carPhysics.js` something that is true for all cars. Never write a branch for one car.
+3. **The figures suit the type.** An old saloon has 60 horsepower and soft springs, not 200 and a race car's steering.
+4. **Character is a pleasure, not a punishment.** Every car gets out of deep snow, can do doughnuts on the lake, carries every passenger and parcel, and can be driven by Muri. No car is the best one.
+5. **Looks, sound, words and driving tell the same story.** A heavy van looks heavy, sounds low, leans, and its advice is about stopping.
+6. **Village names only.** Each car is a nod to a type that stood in Estonian yards. No brand, badge or model name in the game or in these documents.
+
+## How a car drives
+
+`js/carPhysics.js` moves the car 120 times a second as a body on two axles, front and rear.
+
+- **Weight** presses each axle down according to `balance`. More weight on an axle is more grip there.
+- **Tyres have one budget.** Grip is the weight on the axle × the surface × the tyre. Whatever goes into pulling is no longer there for turning. Most of the character comes from this one rule:
+  - *Rear-wheel drive*: gas in a bend uses up the rear grip, and the tail comes round.
+  - *Front-wheel drive*: gas uses up the front grip, and the nose runs wide. Ease off, and it turns.
+  - *Four-wheel drive*: the work is shared, so neither end lets go early. It does not brake any better.
+- **The engine** pushes with `pull` when slow and with `power` ÷ speed when fast, and fades out near `topSpeed`. If the driven wheels cannot hold it, they spin.
+- **The handbrake** locks the rear wheels. This is how a front-wheel drive car is made to slide.
+- **The surface** decides how much of this is noticed:
+
+| Surface | Grip | What it is like |
+| --- | --- | --- |
+| Ploughed road | 0.52 | Holds if you are gentle, slides if you are not |
+| Deep snow | 0.40 | Heavy going, times the car's `wades` |
+| The swept rink on the lake | 0.13 | Everybody dances |
+
+The ice road holds like a ploughed road, and the rest of the lake like snow.
+
+- **Driving aids** work all the time, except on the rink, where they are weak: the car steers against a slide by itself, turning calms down, and there is less steering lock at speed. In a big slide they do as much as the driver. Remember them when a new car seems too tame.
+
+## What each figure does
+
+All of them are arguments of `Dynamics` in `js/carDynamics.js`.
+
+| In a real car | Figure | Raise it, and the car |
+| --- | --- | --- |
+| Driven axle | `drive` | `REAR_DRIVE`, `FRONT_DRIVE` or `ALL_WHEEL_DRIVE`: the largest difference of all |
+| Weight | `mass` (kg) | Gains speed more slowly, and swings its tail less under gas. Stopping, turning without gas and collisions stay the same, because grip grows with weight: use `brakes`, `steering` and `tyres` for those. |
+| Engine in the front or in the rear | `balance` (share of the weight on the front wheels) | Is nose-heavy. About 0.5 with the engine in front and rear-wheel drive, about 0.6 with front-wheel drive, under 0.4 with the engine in the rear. |
+| Weight hanging out beyond the axles | `swing` | Is slow to start turning and slow to stop turning |
+| Wheelbase | `wheelbase` (m) | Is calmer and keeps straighter. Short ones are nimble and nervous. |
+| Torque | `pull` (N) | Jumps off the line, or spins its wheels |
+| Power | `power` (W) | Keeps pulling at speed. The garage card counts 450 W as one horsepower, so take the real horsepower times 450. |
+| Gearing and drag | `topSpeed` (m/s) | Runs out of breath later. The engine fades from 86 % of it, so the car never quite gets there. |
+| Tyres | `tyres` (front, rear) | Holds better at that end. More at the rear is stable, equal is playful. |
+| Steering rack | `steering` | Answers the wheel faster |
+| Height, springs and dampers | `softness` | Leans, dives and rocks more. **Only to look at**: it changes nothing about the grip. |
+| Ground clearance and tread | `wades` | Is held *more* by deep snow. Low is good. |
+| Brakes | `brakes` | Stops in less distance |
+
+A tall car also gets a `stance`: `lift` raises the body and `wheels` makes the wheels larger. That is only what you see. How it drives comes from `wades`, `steering`, `brakes` and `mass`.
+
+## What is simplified
+
+Know these before you promise a behaviour:
+
+- **There is no height of the centre of gravity.** A tall van leans more because of its `softness`, and that is only to look at. It feels tall because its `steering` is slow and its `brakes` are weak. Its height takes no grip from any wheel, and no car can roll over.
+- **Weight does not move between the axles.** Braking dips the nose for the eye, but the front tyres do not gain grip from it.
+- **There is no left and right,** except for the handbrake, whose cable bites on one side first. Otherwise each axle is one wheel, and there is no differential.
+- **On the rink, spinning wheels swing the car harder** than they would in life. Otherwise a doughnut would take ten seconds.
+- **All cars have the same drawn axles and the same outline for collisions.** `wheelbase` is a figure for handling, not for the drawing.
+- **There are no gears,** neither to choose nor in the pull. You only hear them.
+
+Removing one of these is a change of the physics of all eight cars: measure before and after, and drive each of them.
+
+## The figures
+
+The check `docs` compares these two tables with the code.
+
+| Car | Drive | Mass, kg | Weight in front | Wheelbase, m | Pull, N | Power, hp | Engine fades out at, km/h |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **Punane** | Rear | 820 | 49 % | 2.29 | 2700 | 60 | 76 |
+| **Mossu** | Rear | 940 | 51 % | 2.45 | 2650 | 56 | 70 |
+| **Sapakas** | Rear | 690 | 38 % | 2.08 | 2250 | 41 | 65 |
+| **Taatsun** | Rear | 860 | 53 % | 2.30 | 3500 | 84 | 83 |
+| **Sirje** | Rear | 960 | 50 % | 2.55 | 3150 | 80 | 81 |
+| **Simmanibuss** | Front | 1240 | 56 % | 2.60 | 3500 | 62 | 67 |
+| **Metsis** | All four | 1120 | 54 % | 2.20 | 4300 | 71 | 72 |
+| **KÄRT** | Front | 980 | 62 % | 2.42 | 3400 | 91 | 86 |
+
+| Car | Tyres, front / rear | Steering | Softness | Deep snow | Brakes | Unwillingness to turn, kg·m² |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Punane** | 1.06 / 1.18 | 6.50 | 1.00 | 1.00 | 1.00 | 1049 |
+| **Mossu** | 1.06 / 1.18 | 5.20 | 1.50 | 1.00 | 0.88 | 1377 |
+| **Sapakas** | 1.08 / 1.10 | 8.50 | 1.20 | 0.90 | 0.95 | 910 |
+| **Taatsun** | 1.12 / 1.12 | 8.00 | 0.70 | 1.15 | 1.00 | 1110 |
+| **Sirje** | 1.10 / 1.24 | 6.80 | 0.80 | 1.00 | 1.08 | 1523 |
+| **Simmanibuss** | 1.06 / 1.18 | 4.80 | 1.80 | 1.00 | 0.80 | 2045 |
+| **Metsis** | 1.10 / 1.17 | 5.80 | 1.50 | 0.42 | 0.95 | 1323 |
+| **KÄRT** | 1.16 / 1.20 | 8.00 | 0.60 | 1.15 | 1.15 | 1400 |
+
+The last column is worked out from mass, wheelbase and `swing`.
+
+## What comes out of them
+
+Measured with the real physics by the check `car-dynamics`, on a ploughed road unless it says otherwise. Bends begin at 32 km/h with full lock. The slide is the largest within four seconds, and the speed in deep snow is the one after twelve. Run `npm test car-dynamics` in `tests/`, and copy the lines that begin with `measured` in `tests/out/car-dynamics.txt`.
+
+| Car | 0–36 km/h | 0–54 km/h | Fastest | Stops from 43 km/h | Turns in 1.6 s, coasting → full gas | Slides at most, full gas in a bend | Full gas in deep snow | Turns on ice in 10 s |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Punane | 3.9 s | 6.6 s | 69 km/h | 15.1 m | 42° → 59° | 82° | 11 km/h | 1.8 |
+| Mossu | 4.0 s | 7.6 s | 64 km/h | 16.9 m | 41° → 49° | 60° | 11 km/h | 1.8 |
+| Sapakas | 3.4 s | 7.1 s | 60 km/h | 15.8 m | 39° → 40° | 7° | 14 km/h | 1.9 |
+| Taatsun | 4.4 s | 7.2 s | 76 km/h | 15.1 m | 45° → 64° | 81° | 9 km/h | 1.8 |
+| Sirje | 3.7 s | 6.0 s | 74 km/h | 14.1 m | 42° → 55° | 78° | 11 km/h | 1.8 |
+| Simmanibuss | 4.0 s | 8.7 s | 61 km/h | 18.5 m | 40° → 33° | 2° | 11 km/h | 1.9 |
+| Metsis | 3.0 s | 6.2 s | 66 km/h | 15.8 m | 44° → 42° | 3° | 33 km/h | 2.3 |
+| KÄRT | 3.1 s | 5.1 s | 79 km/h | 13.3 m | 46° → 33° | 2° | 12 km/h | 2.1 |
+
+How to read it: with rear-wheel drive the second number of the turn is larger, with front-wheel drive it is smaller. Metsis is alone in deep snow. Sapakas hardly slides, because the engine presses on the driven wheels and there is little power to break them loose.
+
+## Car by car
+
+### Punane, "The red one"
+
+- **Type:** a small, square, rear-wheel drive family saloon of the seventies. The car every yard had.
+- **Whose:** yours, from the start. Always starts, except on Mondays.
+- **Drives:** the measure for all the others. Light, honest and willing. The tail comes along with the gas and is easy to catch.
+- **Advice:** *Rear-wheel drive: give it gas, and the tail comes along.*
+- **Keep:** its figures do not change, because players know this car by heart. The check `handling` compares how it pulls, stops and turns with version 1.26.0.
+
+### Mossu, "The barn find"
+
+- **Type:** a long, solid saloon of the late sixties, made for bad roads.
+- **Whose:** nobody's. Stood under hay for twenty years. Earned with one finished evening.
+- **Drives:** long, soft and unhurried. Slow steering, much lean, weak brakes. Slides less than the other cars of its kind, and lazily.
+- **Advice:** *Long and soft. Ask for a bend well in advance.*
+- **Sounds:** lower than Punane, and a little louder.
+
+### Sapakas, "The hunchback"
+
+- **Type:** a tiny car with an air-cooled engine behind the rear axle.
+- **Whose:** the pastor's. Earned by the lift to the pub.
+- **Drives:** the lightest and shortest, with quick steering. Weight on the driven wheels gives it a good start and keeps it out of trouble in snow better than any other car with two driven wheels. The heavy tail (`swing`) makes it slow to start turning for so small a car. Gas alone does not swing it round; the handbrake does.
+- **Advice:** *The engine is in the back: good grip, but a heavy tail.*
+- **Sounds:** high and bright, with a small horn.
+
+### Taatsun, "The old sport"
+
+- **Type:** a long-bonnet, short-tail coupé from Japan, early seventies.
+- **Whose:** Arvo's, from his youth. Earned with the bus.
+- **Drives:** strong and light with the same tyres at both ends, so the rear lets go first and fast. Quick steering, stiff springs. The wheels spin so much that it is the slowest of all to 36 km/h, and two thirds of the gas is as fast as all of it. After that it flies. Worst in deep snow.
+- **Advice:** *Plenty of power, little weight at the back. Ask the throttle, do not order it.*
+- **Sounds:** bright and loud.
+
+### Sirje, "The company car"
+
+- **Type:** a slippery hatchback of the eighties with a double wing.
+- **Whose:** Urmo's, from his days in the city. Earned at the card table.
+- **Drives:** nearly as strong as Taatsun, but grown up. The long wheelbase and the best rear tyres let the tail come round later and more calmly than in Punane or Taatsun, but with enough gas it comes. The quickest of the rear-wheel drive cars, with good brakes.
+- **Advice:** *A long wheelbase: it keeps straight even when the driver does not.*
+- **Sounds:** close to Punane, only calmer.
+
+### Simmanibuss, "The dance band van"
+
+- **Type:** a round-nosed van of the seventies, with front-wheel drive in this village.
+- **Whose:** the village band's. Earned with the choir.
+- **Drives:** the heaviest and softest. Slow to start, slowest to stop, leans like a ship. Gas pushes it straight on. Plan ahead.
+- **Advice:** *Front-wheel drive and a double bass: slow to get going, slower to stop.*
+- **Sounds:** low, with a horn of three notes.
+
+### Metsis, "The forest ranger's 4x4"
+
+- **Type:** a short, tall, square off-roader of the late seventies.
+- **Whose:** the forest ranger's. Earned with the moose.
+- **Drives:** goes through deep snow more than twice as fast as any other. Stands higher on larger wheels, leans, and spins fastest on the ice. Stops no better than the rest, which is the lesson of it.
+- **Advice:** *Four-wheel drive: it goes through drifts. Braking is still up to you.*
+- **Sounds:** rough and loud.
+
+### KÄRT, "The one that talks"
+
+- **Type:** a wedge-shaped coupé of the eighties, as somebody imagined the future.
+- **Whose:** its own. Earned with eight lines of Muri's list.
+- **Drives:** the quickest, the best brakes and the flattest in a bend, with most of the weight in front. Front-wheel drive: too much gas runs wide, easing off tucks it in. It is low (`wades`), but the weight on its driven wheels makes up for that in deep snow.
+- **Advice:** *Front-wheel drive: gas pushes the nose wide. Ease off in the bend, and it turns.*
+- **Sounds:** the lowest and quietest. It has nothing to prove. What it says is in `js/kartTalk.js`.
+
+## Adding or tuning a car
+
+Follow [QUALITY.md](QUALITY.md). For a car it means:
+
+1. **Study the real type first.** Find its weight, weight distribution, wheelbase, driven axle, power, torque, tyres and height, and read what owners and testers of the time said about driving it. Look at photographs from the front, side, rear and three-quarters. All cars are drawn on axles 2.29 m apart, so a very short or very long car needs work on the model first. For the sound, listen to one. Numbers and facts may be used; pictures, badges and texts stay out.
+2. **Say its character in one sentence** before you choose figures. If an existing car already fits the sentence, choose another type.
+3. **Fill in the figures** from the real ones (`dynamics` stays on one line, because the check `docs` reads it), then exaggerate a little: the difference has to be felt on snow at 40 km/h.
+4. **Measure:** `npm test car-dynamics handling garage garage-drive`. The first one has rules about what each driven axle does. Sapakas is the only exception by name; if a new car breaks a rule for a good physical reason, change the rule and say why. Compare the `measured` lines with the table above and with what the real car is known for.
+5. **Drive it by hand,** straight after Punane: a start, a bend with and without gas, a stop, the handbrake, a drift, deep snow and the lake. On a keyboard and in a phone's shape.
+6. **Look at it** from all sides, by night and in the garage, beside your photographs. Snow, lamps, plate, passengers and things on the roof belong to it too.
+7. **Write its name, clue, description and advice** in both languages, and give it a `voice`.
+8. **Update** this document, [VILLAGE.md](VILLAGE.md), [ACCOMPLISHMENTS.md](ACCOMPLISHMENTS.md), [DESIGN.md](DESIGN.md), the modules in [ARCHITECTURE.md](ARCHITECTURE.md), and the number of cars wherever it is counted: `grep -rniE "eight cars|Cars \(8\)|=== 8" docs tests --include='*.md' --include='*.mjs' --exclude-dir=node_modules`. A new deed goes into `tests/scenarios/garage.mjs`.

@@ -6,8 +6,10 @@ Read what the task needs before you change anything:
 
 | Document | Read it when you |
 | --- | --- |
+| [docs/QUALITY.md](docs/QUALITY.md) | Make anything new, or change how something looks, sounds, moves or plays. **How to work here.** |
 | [docs/DESIGN.md](docs/DESIGN.md) | Add or change anything a player sees, hears or reads |
 | [docs/VILLAGE.md](docs/VILLAGE.md) | Write a line for somebody, or need to know who lives where |
+| [docs/CARS.md](docs/CARS.md) | Touch a car or how cars drive, or write something about one |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Touch the code |
 | [docs/TESTING.md](docs/TESTING.md) | Check your work, by script or by looking |
 | [docs/ACCOMPLISHMENTS.md](docs/ACCOMPLISHMENTS.md) | Need to know how something is found, earned or tested |
@@ -21,7 +23,8 @@ Read what the task needs before you change anything:
 3. **It is Estonian.** Folklore, food, manners and weather come first, with dry humour. See [docs/DESIGN.md](docs/DESIGN.md).
 4. **Every spoken line has two languages:** Estonian first, then English that is funny in its own right.
 5. **All content is original.** No brands, logos or quoted songs. The cars are nods to old ones, under village names.
-6. **People are treated kindly.** Sauna guests are comic and covered. Urmo is a warm, stylised figure. Photographs of real people never go into the repository.
+6. **Every car has its own character, and it comes from physics:** weight, power, wheelbase, driven axle, and where the engine sits. Height, too, has to be felt in how it drives. Figures, never a special case. See [docs/CARS.md](docs/CARS.md).
+7. **People are treated kindly.** Sauna guests are comic and covered. Urmo is a warm, stylised figure. Photographs of real people never go into the repository.
 
 ## Decisions already made
 
@@ -35,10 +38,24 @@ Don't reopen these unless the owner asks:
 ## Working on it
 
 - Run it with `python3 -m http.server 8000`, then open http://localhost:8000.
-- Look at what you made: take a picture with `tests/look.mjs` and open it. Code that runs is not yet a thing that looks right.
-- Report honestly what was not checked. Say which parts you only reasoned about.
+- Report honestly what is still weak and what was not checked. Say which parts you only reasoned about.
 - Keep reports short.
 - Add a check to `tests/checks.mjs` for new behaviour.
+
+### Reach the quality
+
+The aim is that somebody who does this for a living would be impressed. The owner notices small details. [docs/QUALITY.md](docs/QUALITY.md) holds the brief and explains each step; this is the short form, and it is **not optional** for anything new:
+
+1. **Study the real thing first.** Look up references for every new topic, also when you think you know it.
+2. **Get a rough version working end to end.**
+3. **Spend most of the time looking and improving.** Render it, zoom in, compare it with the references. Fix whatever looks worst, then look again. Still wrong after a few tweaks: throw it out and rebuild it.
+4. **Check back-to-back frames** for flicker and strange motion.
+5. **Play it as the owner would,** on a keyboard and in a phone's shape, and try to break it.
+6. **"Done" is the first draft.** A fresh subagent criticises the frames as a picky expert. Then make another full pass.
+7. **Quick previews while you work, sharp finals.** Look over every final picture, large and on High.
+8. **Report** what is still weak and what you could not check.
+
+Code that runs is not yet a thing that looks right. Passing checks do not replace any of these steps.
 
 ### Keep the documents true
 
@@ -48,13 +65,15 @@ Don't reopen these unless the owner asks:
 | --- | --- |
 | How something is found or earned, a price, a distance, a time, a place | [docs/ACCOMPLISHMENTS.md](docs/ACCOMPLISHMENTS.md), and its play in `tests/shortcuts.js` |
 | A person, an animal, a house, a road, a car, or what happens there | [docs/VILLAGE.md](docs/VILLAGE.md) |
+| A car's figures, its character, or the physics of driving | [docs/CARS.md](docs/CARS.md), with new measurements |
 | The tone, the look, the sound, a creature of folklore | [docs/DESIGN.md](docs/DESIGN.md) |
 | A module, a pattern, a way to add things, the deployment | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
 | The checks or the test tools | [docs/TESTING.md](docs/TESTING.md) |
 | Controls, or anything a player is told | [README.md](README.md) |
+| How we work | [docs/QUALITY.md](docs/QUALITY.md), and the short form in this file |
 | A rule, a decision of the owner, a weak spot | This file |
 
-Search the documents for the old name or number: `grep -rn "<old>" docs README.md AGENTS.md`. The check `docs` only notices what is missing (finds, captions, lines of Muri's list, cars, houses, modules, links). It cannot notice a description that has become wrong, so read the rows you touched.
+Search the documents for the old name or number: `grep -rn "<old>" docs README.md AGENTS.md`. The check `docs` only notices what is missing (finds, captions, lines of Muri's list, cars and their figures, houses, modules, links). It cannot notice a description that has become wrong, so read the rows you touched.
 
 If nothing needed changing, say so in your report.
 
@@ -75,7 +94,7 @@ If nothing needed changing, say so in your report.
 
 ## Releasing
 
-The owner's standing decision: **every finished build of the game is released, without asking first.** It holds until the owner says otherwise, and it does not cover a task for which the owner said "do not release".
+The owner's standing decision: **every finished build of the game is released, without asking first.** Finished means that it has been through [Reach the quality](#reach-the-quality). It holds until the owner says otherwise, and it does not cover a task for which the owner said "do not release".
 
 1. Raise `js/version.js`: the last number for fixes, the middle one for new things.
 2. Add `## <version> (<date>)` at the top of `RELEASELOG.md`, written for players. The deployment fails without it.
@@ -94,3 +113,5 @@ When you upgrade Three.js, change the version in `index.html`, `sw.js` and `test
 - Never measured on an old, slow phone.
 - Sounds are synthesised and were judged mostly from their code. The owner said they are good; new ones need an ear.
 - How a car feels in the hands. The checks only compare figures.
+- The physics knows no height of the centre of gravity and moves no weight between the axles. A tall car leans more, which is only to look at, and otherwise feels tall through slow steering and weak brakes. See [docs/CARS.md](docs/CARS.md#what-is-simplified).
+- Sirje's advice says it keeps straight. With full gas in a bend it comes round like Punane, only later.
