@@ -29,7 +29,7 @@ const BADGES = { unseen: '', open: '?', finished: `<svg viewBox="5 5 22 21"><pat
 const BUS = 'M2 24V9h24l4 7v8zM5 12h5v5H5zM12 12h5v5h-5zM19 12h5l2 5h-7z';
 
 // Turns up on the way to another find, which is the one Muri's list knows.
-const ON_THE_WAY_TO = { kirik: 'pastor' };
+const ON_THE_WAY_TO = { kirik: 'pastor', 'koera karv': 'beer' };
 
 const LOOK_IN = 'Nobody has looked in here yet.';
 const STATES = { unseen: 'Not visited yet', open: 'Visited, something left', finished: 'All found' };
