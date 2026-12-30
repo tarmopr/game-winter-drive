@@ -28,6 +28,13 @@ export default async (page) => {
       return until(() => harmakyla.choice.isOpen, 20) && harmakyla.choice.answers.length === 3;
     }),
   );
+  // The taught game is dealt the same way every time, with a card in it that does not fit. The fourteen after it are not.
+  await page.evaluate(async () => {
+    const { makeRandom } = await import('/js/util.js');
+    const byChance = Math.random;
+    Math.random = makeRandom(7);
+    globalThis.leaveItToChance = () => { Math.random = byChance; };
+  });
   say(
     'teaches',
     await page.evaluate(() => {
@@ -64,7 +71,7 @@ export default async (page) => {
     await page.evaluate(() => {
       const g = P.cards;
       until(() => g.hand.asked && g.rules.next.act === 'defend' && g.hand.asked.playable.length < g.hands[0].length, 200);
-      if (!g.hand.asked) return 'none';
+      if (!g.hand.asked) return false;
       const i = g.hand.cards.findIndex((c) => !g.hand.asked.playable.includes(c));
       const n = g.hands[0].length;
       document.querySelectorAll('#cards-hand button')[i].click();
@@ -83,6 +90,7 @@ export default async (page) => {
     }),
   );
   const res = await page.evaluate(() => {
+    leaveItToChance();
     const a = harmakyla;
     const out = { games: 0, you: 0, draw: 0, other: 0, bad: [], secs: [] };
     a.choice.pick(2);
