@@ -28,6 +28,24 @@ vec3 atmosphere(vec3 dir) {
 }
 `;
 
+// What haze and fog leave of a colour that has come a long way.
+export const throughAirGlsl = /* glsl */ `
+uniform float uHaze, uFog;
+vec3 throughAir(vec3 color, vec3 origin, vec3 dir, float travel, bool isSky) {
+  vec3 veil = atmosphere(normalize(vec3(dir.x, max(dir.y, 0.035), dir.z))) * (1.05 + 1.6 * uHaze + 30.0 * uFog * (1.0 - uDawn));
+  float height = max(origin.y - 2.0, -2.0);
+  float fall = 0.105;
+  if (isSky) {
+    float fogAbove = uFog * exp(-height * fall) / (fall * max(dir.y, 0.02));
+    return mix(color, veil, 1.0 - exp(-uHaze * 90.0 - fogAbove));
+  }
+  float lift = dir.y * travel * fall;
+  float column = abs(lift) < 0.01 ? 1.0 : (1.0 - exp(-lift)) / lift;
+  float ground = (0.0072 + uFog) * exp(-height * fall) * column;
+  return mix(color, veil, 1.0 - exp(-(0.0016 + ground + uHaze) * travel));
+}
+`;
+
 export const skyEvents = {
   uAurora: { value: 0 },
   uStarHead: { value: new THREE.Vector3(0, 1, 0) },

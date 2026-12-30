@@ -52,6 +52,10 @@ export class SaunaGoers extends Carpool {
     return person;
   }
 
+  thingOf({ whisk }) {
+    return whisk;
+  }
+
   leave() {
     super.leave();
     if (this.isDoorOpen) this.doorstep.close();
@@ -63,6 +67,7 @@ export class SaunaGoers extends Carpool {
 
   dress(person, material, isStanding) {
     super.dress(person, material, isStanding);
+    person.whisk.visible = true;
     person.whisk.rotation.x = (isStanding ? person.carries : IN_LAP).tilt;
   }
 

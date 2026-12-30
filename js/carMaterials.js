@@ -156,7 +156,7 @@ vec3 byTheDashboard(vec3 at, vec3 facing) {
   vec3 toLamp = uDashLamp - at;
   float near = dot(toLamp, toLamp);
   float lit = (0.25 + 0.75 * max(dot(facing, toLamp) / sqrt(near), 0.0)) / (0.03 + near);
-  float inView = 0.50 + 0.50 * smoothstep(0.45, 1.00, at.y);
+  float inView = 0.72 + 0.28 * smoothstep(0.45, 1.00, at.y);
   return uDashGlow * lit + uSnowGlow * (0.45 + 0.55 * facing.z * facing.z * step(0.0, facing.z) + 0.25 * abs(facing.x)) * inView;
 }
 `;

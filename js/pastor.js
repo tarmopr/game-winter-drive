@@ -1,4 +1,4 @@
-import { houses } from './layout.js';
+import { houses, groundHeight } from './layout.js';
 import { villageMaterial } from './lighting.js';
 import { Villager, AT_EASE } from './villager.js';
 import { PUB_PEOPLE } from './pubPeople.js';
@@ -30,6 +30,7 @@ const CHATTER = [
   ['Kaardimäng ei ole patt. Kaotamine on.', 'Playing cards is not a sin. Losing is.'],
   ['Me sõidame vist ringiga. Ka see on tee.', 'I believe we are going the long way round. That, too, is a way.'],
 ];
+const REGRET = ['Nüüd ma tean, mida tundis Joona. Ja mida tundis vaal.', 'Now I know how Jonah felt. And how the whale felt.'];
 const HITS = ['Issand hoidku. … Ja hoiabki, näe.', 'Lord preserve us. … And look, He does.'];
 const ARRIVED = ['Tule ka sisse. Ütle, et laulad kooris.', 'Come in with me. Tell them you sing in the choir.'];
 
@@ -63,7 +64,8 @@ export class Pastor extends RoadsideScene {
   }
 
   save() {
-    return { state: ['aboard', 'done'].includes(this.state) ? this.state : 'away' };
+    const state = this.isUnwell ? 'aboard' : this.state;
+    return { state: ['aboard', 'done'].includes(state) ? state : 'away' };
   }
 
   restore({ state }) {
@@ -75,8 +77,41 @@ export class Pastor extends RoadsideScene {
     return this.state === 'aboard';
   }
 
+  get isUnwell() {
+    return this.state === 'unwell';
+  }
+
+  get patient() {
+    return this.person;
+  }
+
+  get voice() {
+    return { name: this.name, pitch: this.pitch };
+  }
+
+  get regret() {
+    return REGRET;
+  }
+
+  feelSick() {
+    this.state = 'unwell';
+    this.seated.root.visible = false;
+    this.root.visible = true;
+  }
+
+  stand(x, z, heading) {
+    this.root.position.set(x, groundHeight(x, z), z);
+    this.root.rotation.y = heading;
+  }
+
+  feelBetter() {
+    this.sitDown();
+  }
+
+  unwell() {}
+
   get attraction() {
-    if (this.state === 'inviting') return null;
+    if (['inviting', 'unwell'].includes(this.state)) return null;
     return this.choice.isOpen ? super.attraction?.setY(this.root.position.y + LOOKED_AT) ?? null : super.attraction;
   }
 

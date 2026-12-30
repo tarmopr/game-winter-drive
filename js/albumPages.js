@@ -66,6 +66,7 @@ export const PAGES = [
     'ice road': ['Vaikselt üle järve', 'Quietly across the lake'],
     pike: { caption: ['Prillidega haug', 'The pike in glasses'], outline: FISH },
     doughnut: ['Sõõrik', 'A doughnut'],
+    queasy: { caption: ['Üks ring liiast', 'One circle too many'], outline: PERSON },
     echo: ['Järv vastas', 'The lake answered'],
     'langev täht': { caption: ['Langev täht', 'A falling star'], outline: STAR },
     virmalised: { caption: ['Virmalised', 'Northern lights'], outline: STAR },

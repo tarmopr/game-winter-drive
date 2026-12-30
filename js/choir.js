@@ -3,7 +3,7 @@ import { houses, groundHeight } from './layout.js';
 import { shared, CHOIR_GROUP } from './lighting.js';
 import { AT_EASE } from './villager.js';
 import { Carpool } from './carpool.js';
-import { Figure, v3 } from './sculpt.js';
+import { Figure } from './sculpt.js';
 import { damp } from './util.js';
 
 export const SINGERS = {
@@ -57,6 +57,10 @@ export class Choir extends Carpool {
     person.candle = new THREE.Group().add(wax, flame);
     person.arms[0].elbow.add(person.candle);
     return person;
+  }
+
+  thingOf({ candle }) {
+    return candle;
   }
 
   leave() {

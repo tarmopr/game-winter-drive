@@ -1,6 +1,7 @@
 import { v3 } from './partMesh.js';
 import { damp } from './util.js';
 import { engineOf } from './gearbox.js';
+import { RearView } from './rearView.js';
 
 const REVS_FOLLOW = 5;
 const WARMS_UP_IN = 240;
@@ -14,14 +15,14 @@ export class DriversSeat {
     this.village = village;
     this.revs = 0;
     this.running = 0;
-    this.driven = 0;
+    this.rearView = new RearView();
+    this.framesInSeat = 0;
   }
 
   update(dt) {
     const { physics, car, passenger, pose, headlights, news } = this.village;
     const speed = Math.hypot(physics.speed, physics.lateral);
     this.running += dt;
-    this.driven += speed * dt;
     this.revs = damp(this.revs, engineOf(physics).revs, REVS_FOLLOW, dt);
     if (!this.isTaken) return;
     car.cockpit.update(dt, {
@@ -29,8 +30,6 @@ export class DriversSeat {
       dogDrives: passenger.isDriving,
       headline: news.headline,
       lamps: headlights ? 1 : 0,
-      yaw: physics.yaw,
-      driven: this.driven,
       speed: speed * 3.6,
       revs: this.revs,
       fuel: FUEL,
@@ -49,6 +48,17 @@ export class DriversSeat {
   }
 
   settle() {
-    this.village.car.showFrom(this.isTaken);
+    const { isTaken } = this;
+    this.village.car.showFrom(isTaken);
+    this.rearView.isLive = isTaken;
+    this.framesInSeat = isTaken ? this.framesInSeat + 1 : 0;
+    this.isMirrorDue = isTaken && this.framesInSeat % this.village.quality.mirrorEvery === 1;
+    if (this.isMirrorDue) this.rearView.follow(this.village.car);
+    return this.isMirrorDue ? [this.rearView.camera] : [];
+  }
+
+  drawMirrors() {
+    const { renderer, scene, car, vegetation } = this.village;
+    if (this.isMirrorDue) vegetation.detail.withMirroredTrees(() => this.rearView.draw(renderer, scene, car));
   }
 }

@@ -10,9 +10,9 @@ import { Newspaper } from './cockpitNewspaper.js';
 import { buildArms } from './cockpitArms.js';
 
 const FINISHES = {
-  dash: { on: 'matte', colour: 0x3b3834 }, card: { on: 'matte', colour: 0x433c36 }, cardTop: { on: 'matte', colour: 0x35312e }, carpet: { on: 'matte', colour: 0x2b2a2e },
-  seat: { on: 'matte', colour: 0x3a3633 }, shelf: { on: 'matte', colour: 0x33302d }, visor: { on: 'matte', colour: 0x5d574c }, gap: { on: 'matte', colour: 0x030303 }, hollow: { on: 'matte', colour: 0x050505 },
-  rubber: { on: 'satin', colour: 0x373534 }, knob: { on: 'satin', colour: 0x262525 }, dark: { on: 'satin', colour: 0x101010 }, wood: { on: 'satin', colour: 0x6b3f20 }, wool: { on: 'matte', colour: 0x8a2a20 }, apple: { on: 'satin', colour: 0x7c2a1c }, ivory: { on: 'satin', colour: 0xc9bd9c },
+  dash: { on: 'matte', colour: 0x57524b }, card: { on: 'matte', colour: 0x5c534b }, cardTop: { on: 'matte', colour: 0x4c4742 }, carpet: { on: 'matte', colour: 0x3b3a3f },
+  seat: { on: 'matte', colour: 0x544e49 }, shelf: { on: 'matte', colour: 0x4b4641 }, visor: { on: 'matte', colour: 0x5d574c }, gap: { on: 'matte', colour: 0x030303 }, hollow: { on: 'matte', colour: 0x050505 },
+  rubber: { on: 'satin', colour: 0x43403f }, knob: { on: 'satin', colour: 0x3a3837 }, dark: { on: 'satin', colour: 0x101010 }, wood: { on: 'satin', colour: 0x6b3f20 }, wool: { on: 'matte', colour: 0x8a2a20 }, apple: { on: 'satin', colour: 0x7c2a1c }, ivory: { on: 'satin', colour: 0xc9bd9c },
   chrome: { on: 'metal', colour: 0xb4b7bb }, enamel: { on: 'enamel', colour: 0xffffff },
 };
 const WHEEL_TURNS = 3.1;
@@ -21,7 +21,7 @@ const PAPER = { y: 0.985, z: 0.298, tilt: 0.30, heldAt: { y: 0.93, z: 0.292, hal
 const HALF_ROUND = Math.PI / 2;
 
 // What the lamps behind the dials do to everything around them.
-const DASH_GLOW = 0.06;
+const DASH_GLOW = 0.085;
 const SNOW_GLOW = new THREE.Color(0.80, 0.86, 1.02);
 
 const surfacesOf = (bodywork, environment) => ({
@@ -58,9 +58,9 @@ export class Cockpit {
   }
 
   hangMirror(at, width, height) {
-    this.mirror = buildMirror(width, height);
-    this.mirror.position.copy(at);
-    this.root.add(this.mirror);
+    const mirror = buildMirror(width, height);
+    mirror.position.copy(at);
+    this.root.add(mirror);
   }
 
   // What is bare metal inside has the colour of the outside.
@@ -109,13 +109,12 @@ export class Cockpit {
     this.instruments.light(level);
   }
 
-  update(dt, { steer, dogDrives, headline, lamps, yaw, driven, ...readings }) {
+  update(dt, { steer, dogDrives, headline, lamps, ...readings }) {
     const wanted = steer * this.wheelTurns;
     this.turned = damp(this.turned, wanted, 18, dt);
     this.turning.rotation.z = this.turned;
     this.instruments.show(readings);
     this.light(true, lamps);
-    this.mirror?.look(yaw, driven);
     if (this.newspaper) this.newspaper.mesh.visible = dogDrives;
     if (dogDrives) this.read(headline);
     else this.holdWheel();

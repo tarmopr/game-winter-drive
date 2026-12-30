@@ -27,6 +27,7 @@ const LINES = {
   arrives: ['Näe. Täpselt seal, kuhu jätsin.', 'Look at that. Exactly where I left it.'],
   pats: ['No tule, vanake.', 'Come on, old thing.'],
 };
+const REGRET = ['Kolmkümmend aastat rooli taga. Mitte ükski reisija.', 'Thirty years at the wheel. Not one passenger.'];
 const CHATTER = [
   ['Tavaliselt küsin mina piletit.', 'Usually I am the one asking for tickets.'],
   ['Sina sõidad. Mina vaikin. Hea liin.', 'You drive. I say nothing. A good route.'],
@@ -58,6 +59,38 @@ export class BusRide {
   get isAboard() {
     return this.state === 'aboard';
   }
+
+  get isUnwell() {
+    return this.state === 'unwell';
+  }
+
+  get patient() {
+    return this.person;
+  }
+
+  get voice() {
+    return { name: 'Arvo', pitch: 118 };
+  }
+
+  get regret() {
+    return REGRET;
+  }
+
+  feelSick() {
+    this.state = 'unwell';
+    this.seated.root.visible = false;
+    this.person.root.visible = true;
+  }
+
+  stand(x, z, heading) {
+    this.person.placeAt(x, groundHeight(x, z) + 0.02, z, heading);
+  }
+
+  feelBetter() {
+    this.sitDown();
+  }
+
+  unwell() {}
 
   get bus() {
     return this.village.bus;

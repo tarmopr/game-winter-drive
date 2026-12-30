@@ -401,6 +401,11 @@ export class SoundScape {
     this.voice([[0, 240, 0.4], [0.10, 420, 1], [0.34, 330, 0.8], [0.44, 470, 1], [0.72, 360, 0.8], [0.84, 520, 1], [1.5, 300, 0.0001]], { filter: ['bandpass', 980, 0.9], gain: 0.5, vibrato: 16, delay });
   }
 
+  retch(pitch) {
+    this.voice([[0, pitch * 1.1, 0.2], [0.14, pitch * 1.6, 1], [0.38, pitch * 1.05, 0.8], [0.62, pitch * 0.62, 0.0001]], { filter: ['bandpass', 620, 1.5], gain: 0.40, vibrato: 24 });
+    this.burst({ from: 1100, to: 340, q: 0.9, seconds: 0.5, attack: 0.05, gain: 0.16, delay: 0.26 });
+  }
+
   gasp(delay = 0) {
     this.burst({ from: 900, to: 2600, q: 1.2, seconds: 0.55, attack: 0.40, gain: 0.35, delay });
     for (const [i, pitch] of [260, 285, 310].entries()) this.voice([[0, pitch, 0.9], [0.06, pitch * 1.25, 1], [0.2, pitch * 0.8, 0.0001]], { filter: ['bandpass', 900, 1], gain: 0.45, vibrato: 20, delay: delay + 0.6 + i * 0.3 });

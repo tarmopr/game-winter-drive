@@ -17,6 +17,7 @@ const DEEDS = {
   virmalised: ['Taevas põlesid tuled. Elektriarvet pole tulnud.', 'There were lights in the sky. No electricity bill so far.'],
   'langev täht': ['Kukkus täht. Tamme Jaan otsib seda lumest.', 'A star has fallen. Jaan at Tamme is looking for it in the snow.'],
   sauna: ['Saunast jooksis keegi lumme. Hanged on kohkunud.', 'Somebody ran out of the sauna. The snowdrifts are shocked.'],
+  queasy: ['Järve ääres hingas keegi värsket õhku. Kaks minutit järjest.', 'Somebody was seen taking the air by the lake. For two whole minutes.'],
   doughnut: ['Järvele ilmusid suured ringid. Süüdistatakse ufosid.', 'Large rings have appeared on the lake. UFOs are blamed.'],
   'ice road': ['Jääteel peeti kinni nii vahest kui kiirusest.', 'On the ice road, both the gap and the speed were kept.'],
   pike: ['Haug tõstis pea jääst ja küsis vaikust. Prille kandis ta ise.', 'A pike looked out of the ice and asked for quiet. The glasses were its own.'],

@@ -271,6 +271,14 @@ async function drivePastor() {
   await answer(0);
 }
 
+async function spinPastor() {
+  await drivePastor();
+  await until(() => stories.pastor.isAboard);
+  park(RINK.x, RINK.z);
+  await until(() => village.doughnuts.count >= 3, { input: { ...HANDS_OFF, steer: 1, throttle: 1 } });
+  await until(() => Math.hypot(car.vx, car.vz) < 0.3, { input: { ...HANDS_OFF, handbrake: true } });
+}
+
 async function playTurakas() {
   const { pub } = stories;
   await goInto(pub);
@@ -465,6 +473,7 @@ const PLAYS = {
   'weather report': () => village.radio.choose('harmakyla'),
 
   'pastor ride': drivePastor,
+  queasy: spinPastor,
   urmo: () => goInto(stories.pub),
   beer: async () => { village.purse.earn(120, ''); await goInto(stories.pub); await answer(1); await answer(0); },
   turakas: playTurakas,

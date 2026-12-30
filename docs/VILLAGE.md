@@ -79,7 +79,7 @@ They wait under a street lamp by the main road. `js/calendar.js` knows the dates
 
 | Name | Where | Character | Finds |
 | --- | --- | --- | --- |
-| **Muri** | The seat next to you | A hound. Looks at everything interesting, keeps the album and the list, loves sausage, drives better than you after a beer. Speaks at midnight, and has three remarks. Walks beside you to the door of the pub and the sauna. | `midnight`, `muri road`, `shared kohuke`, `returned boot` |
+| **Muri** | The seat next to you | A hound. Looks at everything interesting, keeps the album and the list, loves sausage, drives better than you after a beer. Speaks at midnight, and has three remarks. On a long drive he lies down, rests his chin on the window sill or leans out. When the car stands for long, he lays a paw on your arm. Doughnuts do not bother him. Walks beside you to the door of the pub and the sauna. | `midnight`, `muri road`, `shared kohuke`, `returned boot` |
 | **The cow** | The cow barn | Sour cream was her idea | `kuur`, `gossip` |
 | **The hens and the rooster** | Mäe | A square egg is art. The rooster cannot tell the time, he guesses. | `mae`, `egg`, `gossip` |
 | **The hen on the errand** | Your roof rack | Leaves when you drive badly, comes back for an apology | `errands`, `egg` |
@@ -149,7 +149,7 @@ The column **Evenings** shows whose round stops here. *Slipper* marks the eight 
 | **The lonely forest** | Two stretches without a house | Main road samples 448–532 and 652–738 | `eksitaja` |
 | **The lake** | Frozen, 108 by 86 metres. Answers when you honk. | 120, 44 | `echo`, `pike` |
 | **The ice road** | Marked with spruce twigs, with its own speed rules on a sign | From 56, 32 to 181, 47 | `ice road`, `pike` |
-| **The rink** | The part of the lake that is swept clean | 149, 50 | `doughnut` |
+| **The rink** | The part of the lake that is swept clean | 149, 50 | `doughnut`, `queasy` |
 | **The wells** | Three wells with sweeps, near the shop, at Soo and at Lõuna | -32, 23 · -168, -32 · 84, 178 | `nakk` |
 | **Rest place in the fields** | A bench with a view of the whole village | Road 1, sample 150 | `tea by the fields` |
 | **Rest place by the church** | A bench facing the church | Main road, sample 392 | `tea by the church` |

@@ -6,14 +6,14 @@ What the owner has asked for, cut into releases, and how far each one is. The ru
 
 ## Now
 
-### Inside the car
+### The pub
 
-Small things in the cabins, and a passenger who has had enough.
+New games and new beers, all in one room.
 
-- [ ] **14** Passengers: after three loops on the ice (donuts) the passenger gets out, throws up, and does not want to come back to the car for 2 minutes.
-- [ ] **2** Muri always sits the same way, forelegs stiff.
-- [ ] **3** Dashboards of dark cars are dim.
-- [ ] **1** Mirrors show a painted road, not a real reflection.
+- [ ] **10** Pub: add the card game "Must notsu".
+- [ ] **11** Pub: suggest a third card game popular in Estonia and add it. Be creative.
+- [ ] **12** Pub: more beers. When choosing beer, there is a choice of different ones with pictures, funny names and descriptions: home beer (koduõlu), mead (mõdu), dark beer (tume õlu), pilsner (Pilku), porter and so on. Add plenty and don't hold back.
+- [ ] **13** Pub: how long you are drunk depends on how strong the beer is.
 
 Steps: [ ] references and causes [ ] rough version [ ] look and improve [ ] frames, keyboard, phone [ ] critic and second pass [ ] documents and checks [ ] released
 
@@ -33,15 +33,6 @@ Where it stands: what is finished, what is in the working tree but not committed
 ## Next
 
 In this order. The first one is the next release.
-
-### The pub
-
-New games and new beers, all in one room.
-
-- [ ] **10** Pub: add the card game "Must notsu".
-- [ ] **11** Pub: suggest a third card game popular in Estonia and add it. Be creative.
-- [ ] **12** Pub: more beers. When choosing beer, there is a choice of different ones with pictures, funny names and descriptions: home beer (koduõlu), mead (mõdu), dark beer (tume õlu), pilsner (Pilku), porter and so on. Add plenty and don't hold back.
-- [ ] **13** Pub: how long you are drunk depends on how strong the beer is.
 
 ### The trunk and the purse
 
@@ -116,6 +107,13 @@ Suggested by an agent or left over from earlier work. **Not to be built before t
 ## Done
 
 Newest first, each with its version. Items keep their numbers.
+
+### Inside the car: 1.33.0 (2026-12-30)
+
+- [x] **14** Passengers: after three loops on the ice (donuts) the passenger gets out, throws up, and does not want to come back to the car for 2 minutes.
+- [x] **2** Muri always sits the same way, forelegs stiff.
+- [x] **3** Dashboards of dark cars are dim.
+- [x] **1** Mirrors show a painted road, not a real reflection.
 
 ### The trailer, the map and the new version: 1.32.0 (2026-12-30)
 

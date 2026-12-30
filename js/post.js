@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { shared, lightingPars } from './lighting.js';
-import { atmosphereGlsl, atmosphereUniforms } from './sky.js';
+import { atmosphereGlsl, atmosphereUniforms, throughAirGlsl } from './sky.js';
 
 const GLOW_LAMPS = 14;
 const BLOOM_LEVELS = 6;
@@ -132,9 +132,10 @@ export class PostPipeline {
       }`);
 
     this.compositeMaterial = this.makeMaterial({ ...this.camera, uScene: { value: null }, uAir: { value: null }, uAirTexel: { value: new THREE.Vector2() }, ...atmosphereUniforms, uHaze: shared.uHaze, uFog: shared.uFog }, /* glsl */ `
-      varying vec2 vUv; uniform sampler2D uScene, uAir; uniform vec2 uAirTexel; uniform float uHaze, uFog;
+      varying vec2 vUv; uniform sampler2D uScene, uAir; uniform vec2 uAirTexel;
       ${depthTools}
       ${atmosphereGlsl}
+      ${throughAirGlsl}
       void main() {
         vec4 seen = texture2D(uScene, vUv);
         vec3 color = seen.rgb;
@@ -156,19 +157,7 @@ export class PostPipeline {
         float raw = texture2D(uDepth, vUv).r;
         float bright = dot(color, vec3(0.3, 0.5, 0.2));
         color *= mix(mix(air.a, 1.0, smoothstep(0.25, 1.4, bright) * 0.55), 1.0, step(1.0, raw));
-        vec3 veil = atmosphere(normalize(vec3(dir.x, max(dir.y, 0.035), dir.z))) * (1.05 + 1.6 * uHaze + 30.0 * uFog * (1.0 - uDawn));
-        float height = max(origin.y - 2.0, -2.0);
-        if (raw < 1.0) {
-          float fall = 0.105;
-          float lift = dir.y * travel * fall;
-          float column = abs(lift) < 0.01 ? 1.0 : (1.0 - exp(-lift)) / lift;
-          float ground = (0.0072 + uFog) * exp(-height * fall) * column;
-          float amount = 1.0 - exp(-(0.0016 + ground + uHaze) * travel);
-          color = mix(color, veil, amount);
-        } else {
-          float fogAbove = uFog * exp(-height * 0.105) / (0.105 * max(dir.y, 0.02));
-          color = mix(color, veil, 1.0 - exp(-uHaze * 90.0 - fogAbove));
-        }
+        color = throughAir(color, origin, dir, travel, raw == 1.0);
         gl_FragColor = vec4(max(color + air.rgb, 0.0), min(seen.a, 1.0));
       }`);
 

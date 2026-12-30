@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { lerp } from './util.js';
 import { v3 } from './partMesh.js';
 import { WHEELS, ARCH_RADIUS, SILL } from './carShape.js';
+import { sheet } from './instruments.js';
 
 const LONGEST_WRAP = 0.30;
 const BESIDE_WHEEL = 0.012;
@@ -79,7 +80,8 @@ export function doorMirrors(parts, frame, shape, { z = 0.605, x = 0.865, y = 0.9
     parts.of(frame)
       .tube([v3(s * (shape.cabinX(z - 0.02, y - 0.087) - 0.012), y - 0.087, z - 0.02), v3(s * (x - 0.130), y - 0.040, z - 0.01), v3(s * (x - 0.030), y - 0.010, z - 0.005)], 0.0085, 8)
       .box(s * x, y, z, 0.135, 0.082, 0.045, 0.022);
-    parts.of('mirror').add(new THREE.PlaneGeometry(0.115, 0.064).rotateY(Math.PI), new THREE.Matrix4().setPosition(s * x, y, z - 0.0232));
+    parts.of('mirror').add(sheet(0.106, 0.056, 0.015).rotateY(Math.PI), at(s * x, y, z - 0.0234));
+    parts.of('dark').add(sheet(0.112, 0.062, 0.018).rotateY(Math.PI), at(s * x, y, z - 0.0230));
   }
 }
 

@@ -1,7 +1,22 @@
 import * as THREE from 'three';
+import { shared } from './lighting.js';
+import { atmosphereGlsl, atmosphereUniforms, throughAirGlsl } from './sky.js';
 
-// A second picture of the whole village would cost as much as the first one. So a mirror shows what is always there behind:
-// the snow, the night, the edge of the forest, and lamps that pass by as the car turns. Nothing in it is sharp.
+// How far the picture behind the car reaches to either side and up and down, as tangents.
+const REACHES = { side: 0.62, up: 0.20 };
+const PICTURE_WIDTH = 640;
+const EYE_HEIGHT = 1.20;
+const BEHIND_THE_TAIL = 0.10;
+const SEES_AS_FAR_AS = 135;
+const NEAREST = 0.12;
+
+const uniforms = {
+  uBehind: { value: null }, uBehindDepth: { value: null }, uRearWorld: { value: new THREE.Matrix4() }, uIsLive: { value: 0 },
+  ...atmosphereUniforms, uHaze: shared.uHaze, uFog: shared.uFog,
+};
+
+// Seen from outside, a mirror on a door is a few points wide. So it shows what is always there:
+// the snow, the night, the edge of the forest and a lamp or two. Nothing in it is sharp.
 const behindTheCar = /* glsl */ `
 float hash(float n) { return fract(sin(n * 91.7) * 43758.5); }
 float ridge(float bearing) { return 0.05 + 0.022 * sin(bearing * 9.0) + 0.016 * sin(bearing * 23.0 + 1.0) + 0.010 * sin(bearing * 57.0); }
@@ -27,42 +42,104 @@ vec3 behind(vec2 p, float bearing, float driven) {
 }
 `;
 
+// What one picture of the road behind shows in one direction, through the same air as everything ahead.
+const roadBehind = /* glsl */ `
+uniform sampler2D uBehind, uBehindDepth;
+uniform mat4 uRearWorld;
+${atmosphereGlsl}
+${throughAirGlsl}
+vec3 roadBehind(vec2 direction) {
+  vec2 at = clamp(direction / vec2(${REACHES.side.toFixed(3)}, ${REACHES.up.toFixed(3)}) * 0.5 + 0.5, 0.002, 0.998);
+  float raw = texture2D(uBehindDepth, at).r;
+  float depth = ${(NEAREST * SEES_AS_FAR_AS).toFixed(3)} / (${SEES_AS_FAR_AS.toFixed(1)} - raw * ${(SEES_AS_FAR_AS - NEAREST).toFixed(3)});
+  vec3 ray = mat3(uRearWorld) * vec3(direction, -1.0) * depth;
+  float travel = length(ray);
+  vec3 dir = ray / travel;
+  vec3 seen = throughAir(texture2D(uBehind, at).rgb, uRearWorld[3].xyz, dir, travel, false);
+  vec3 sky = throughAir(atmosphere(dir), uRearWorld[3].xyz, dir, travel, true);
+  return mix(seen, sky, smoothstep(${(SEES_AS_FAR_AS * 0.7).toFixed(1)}, ${(SEES_AS_FAR_AS * 0.97).toFixed(1)}, depth));
+}
+`;
+
 const vertexShader = /* glsl */ `
 varying vec2 vAt;
+varying float vSide;
 void main() {
   vAt = uv - 0.5;
+  vSide = sign(position.x);
   gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
 }`;
 
-// The little ones on the doors.
+// The little ones on the doors. They are bent, so that they show more.
 export const doorMirrorMaterial = () => new THREE.ShaderMaterial({
+  uniforms,
   vertexShader,
   fragmentShader: /* glsl */ `
+    uniform float uIsLive;
     varying vec2 vAt;
+    varying float vSide;
     ${behindTheCar}
-    void main() { gl_FragColor = vec4(behind(vec2(vAt.x * 1.8 + 1.1, vAt.y), 0.35 + vAt.x * 0.5, 0.0), 1.0); }`,
+    ${roadBehind}
+    void main() {
+      vec3 painted = behind(vec2(vAt.x * 1.8 + 1.1, vAt.y), 0.35 + vAt.x * 0.5, 0.0);
+      gl_FragColor = vec4(uIsLive > 0.5 ? 0.85 * roadBehind(vec2(0.26 * vSide - 0.56 * vAt.x, -0.02 + 0.32 * vAt.y)) : painted, 1.0);
+    }`,
 });
 
+// The one under the roof looks out through the rear window.
 export function buildMirror(width, height) {
-  const uniforms = { uYaw: { value: 0 }, uDriven: { value: 0 } };
+  const aspect = width / height;
   const material = new THREE.ShaderMaterial({
     uniforms,
     vertexShader,
     fragmentShader: /* glsl */ `
-      uniform float uYaw, uDriven;
       varying vec2 vAt;
-      ${behindTheCar}
+      ${roadBehind}
+      // The back seat with its two rounded backs stands before the lower edge of the window.
+      float bench(float x) { return -0.40 + 0.09 * smoothstep(1.05, 0.70, abs(abs(x) - 0.86)); }
       void main() {
-        vec2 p = vAt * vec2(${(width / height).toFixed(2)}, 1.0);
-        float outside = max(abs(p.x) - ${(width / height / 2 - 0.10).toFixed(2)} + 0.22 * (p.y + 0.5), max(p.y - 0.40, -0.36 - p.y));
-        float window = smoothstep(0.05, -0.05, outside);
-        gl_FragColor = vec4(mix(vec3(0.022, 0.021, 0.022), behind(p, p.x * 0.30 - uYaw, uDriven), window), 1.0);
+        vec2 p = vAt * vec2(${aspect.toFixed(2)}, 1.0);
+        float outside = max(abs(p.x) - ${(aspect / 2 - 0.12).toFixed(2)} + 0.16 * (p.y + 0.5), max(p.y - 0.42, bench(p.x) - p.y));
+        float window = smoothstep(0.025, -0.025, outside);
+        gl_FragColor = vec4(mix(vec3(0.007, 0.007, 0.008), 0.85 * roadBehind(vec2(-0.150 * p.x, -0.012 + 0.150 * p.y)), window), 1.0);
       }`,
   });
-  return Object.assign(new THREE.Mesh(new THREE.PlaneGeometry(width, height).rotateY(Math.PI), material), {
-    look(yaw, driven) {
-      uniforms.uYaw.value = yaw;
-      uniforms.uDriven.value = driven;
-    },
-  });
+  return new THREE.Mesh(new THREE.PlaneGeometry(width, height).rotateY(Math.PI), material);
+}
+
+// One picture of what is behind the car serves all its mirrors.
+export class RearView {
+  constructor() {
+    const { side, up } = REACHES;
+    const [width, height] = [PICTURE_WIDTH, Math.round((PICTURE_WIDTH * up) / side)];
+    this.target = new THREE.WebGLRenderTarget(width, height, { type: THREE.HalfFloatType, samples: 2, depthTexture: new THREE.DepthTexture(width, height, THREE.UnsignedIntType) });
+    this.camera = new THREE.PerspectiveCamera(THREE.MathUtils.radToDeg(2 * Math.atan(up)), side / up, NEAREST, SEES_AS_FAR_AS);
+    this.camera.layers.enable(1);
+  }
+
+  set isLive(isLive) {
+    uniforms.uIsLive.value = isLive ? 1 : 0;
+  }
+
+  follow({ body, root, car }) {
+    const { camera } = this;
+    root.updateMatrixWorld();
+    camera.position.set(0, EYE_HEIGHT, car.shape.tail - BEHIND_THE_TAIL).applyMatrix4(body.matrixWorld);
+    camera.quaternion.setFromRotationMatrix(body.matrixWorld);
+    camera.updateMatrixWorld();
+  }
+
+  draw(renderer, scene, { root }) {
+    uniforms.uRearWorld.value.copy(this.camera.matrixWorld);
+    // The mirrors of other cars are in the picture too, and it cannot be read while it is drawn.
+    uniforms.uBehind.value = uniforms.uBehindDepth.value = null;
+    root.visible = false;
+    renderer.setRenderTarget(this.target);
+    renderer.clear();
+    renderer.render(scene, this.camera);
+    renderer.setRenderTarget(null);
+    root.visible = true;
+    uniforms.uBehind.value = this.target.texture;
+    uniforms.uBehindDepth.value = this.target.depthTexture;
+  }
 }

@@ -45,6 +45,7 @@ import { PhotoMode } from './photo.js';
 import { TouchControls } from './controls.js';
 import { Glance } from './glance.js';
 import { Doughnuts } from './doughnuts.js';
+import { Queasy } from './queasy.js';
 import { IceRoad } from './iceRoad.js';
 import { Errands } from './errands.js';
 import { Snowman } from './snowman.js';
@@ -98,10 +99,11 @@ const TITLE_TEXT_WIDTH = 500;
 const CAR_VIEW_WIDTH = 4.6;
 const SAVES_EVERY = 10;
 const WORTH_SAVING_AFTER = 30;
+// Nobody sees that a mirror is a frame or two late, and the frames between are spared a second picture.
 const QUALITY = {
-  high: { pixelRatio: 2, samples: 4, moon: 8192, lamp: 1024, head: 2048, flakes: 26000, pixels: 4.2e6 },
-  medium: { pixelRatio: 1.25, samples: 4, moon: 4096, lamp: 640, head: 1280, flakes: 17000, pixels: 2.4e6 },
-  low: { pixelRatio: 1.5, samples: 4, moon: 4096, lamp: 512, head: 1024, flakes: 9000, pixels: 1.3e6 },
+  high: { pixelRatio: 2, samples: 4, moon: 8192, lamp: 1024, head: 2048, flakes: 26000, pixels: 4.2e6, mirrorEvery: 2 },
+  medium: { pixelRatio: 1.25, samples: 4, moon: 4096, lamp: 640, head: 1280, flakes: 17000, pixels: 2.4e6, mirrorEvery: 2 },
+  low: { pixelRatio: 1.5, samples: 4, moon: 4096, lamp: 512, head: 1024, flakes: 9000, pixels: 1.3e6, mirrorEvery: 3 },
 };
 
 const PARKED = { steer: 0, throttle: 0, brake: 0, handbrake: true, look: 0 };
@@ -306,6 +308,7 @@ class Application {
     this.stories.pub = new Pub(this);
     this.stories.saunaVisit = new SaunaVisit(this);
     this.stories.wells = new Wells(scene, this);
+    this.stories.queasy = new Queasy(scene, this);
     this.stories.kartTalk = new KartTalk(this, () => this.chauffeur);
     this.horn.listeners.push(...Object.values(this.stories).filter((story) => story.hearHorn).map((story) => () => story.hearHorn()));
     this.deeds = new Deeds(this);
@@ -327,7 +330,7 @@ class Application {
     await progress(0.93, 'Almost there');
     await this.post.compile(scene, this.camera);
     this.advance(1 / 60);
-    this.compileHidden([this.bus.model.root, this.bus.model.driver.root, ...this.wildlife.herd.map((animal) => animal.root), this.horn.boots[0].mesh, this.sauna.guest.root, this.iceRoad.pike.root, this.errands.hen.root, this.stories.wells.nakk.root, this.kratt.model.root, this.stories.moose.animal.root, this.stories.lynx.animal.root, this.stories.slippers.parcel, this.stories.santa.person.root, this.stories.santa.sack, this.stories.eksitaja.sign.root, this.stories.eksitaja.wisp, this.stories.shopVan.model.root, this.stories.shopVan.customer.root, ...this.stories.calendar.roots, this.stories.quietStops.things, this.stories.pastor.root, this.stories.pastor.seated.root, ...this.stroll.roots, this.trailer.root, ...this.outfit.extras.everything]);
+    this.compileHidden([this.bus.model.root, this.bus.model.driver.root, ...this.wildlife.herd.map((animal) => animal.root), this.horn.boots[0].mesh, this.sauna.guest.root, this.iceRoad.pike.root, this.errands.hen.root, this.stories.wells.nakk.root, this.kratt.model.root, this.stories.moose.animal.root, this.stories.lynx.animal.root, this.stories.slippers.parcel, this.stories.santa.person.root, this.stories.santa.sack, this.stories.eksitaja.sign.root, this.stories.eksitaja.wisp, this.stories.shopVan.model.root, this.stories.shopVan.customer.root, ...this.stories.calendar.roots, this.stories.quietStops.things, this.stories.pastor.root, this.stories.pastor.seated.root, this.stories.queasy.spill, ...this.stroll.roots, this.trailer.root, ...this.outfit.extras.everything]);
     await progress(1, 'Ready');
   }
 
@@ -897,7 +900,7 @@ class Application {
 
   // Somebody already sits in the back.
   get isCarFull() {
-    return Object.values(this.stories).some(({ isAboard }) => isAboard) || (this.evenings.carriesPeople && this.game.state === 'driving');
+    return Object.values(this.stories).some(({ isAboard }) => isAboard) || this.stories.queasy.keepsSeat || (this.evenings.carriesPeople && this.game.state === 'driving');
   }
 
   get shows() {
@@ -1015,13 +1018,14 @@ class Application {
       this.post.render(this.indoors.room.scene, this.camera);
       return;
     }
-    this.driversSeat.settle();
+    const lookingBack = this.driversSeat.settle();
     this.tracks.flush(this.renderer, this.pose.x, this.pose.z);
     this.bakedShadows.update();
     updateTerrainDetail(this.camera.position.x, this.camera.position.z);
-    this.vegetation.detail.update(this.camera.position, [this.camera, this.headShadow.camera]);
+    this.vegetation.detail.update(this.camera.position, [this.camera, this.headShadow.camera], lookingBack);
     updateClods(this.camera.position.x, this.camera.position.z);
     if (this.headlights) this.vegetation.detail.withCoarseTrees(() => this.headShadow.render(this.renderer, this.scene));
+    this.driversSeat.drawMirrors();
     this.post.render(this.scene, this.camera);
   }
 

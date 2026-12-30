@@ -83,7 +83,7 @@ export class BusStop {
   }
 
   save() {
-    return { isAboard: this.isAboard };
+    return { isAboard: this.isAboard || this.ride.isUnwell };
   }
 
   restore({ isAboard }) {

@@ -82,7 +82,7 @@ export function telltales(ctx, x, y, spacing, radius, colours) {
 }
 
 // Cut out of a flat sheet, with its corners rounded off.
-function sheet(width, height, corner) {
+export function sheet(width, height, corner) {
   if (!corner) return new THREE.PlaneGeometry(width, height);
   const [x, y] = [width / 2, height / 2];
   const outline = new THREE.Shape().moveTo(x - corner, -y).absarc(x - corner, corner - y, corner, -Math.PI / 2, 0).absarc(x - corner, y - corner, corner, 0, Math.PI / 2).absarc(corner - x, y - corner, corner, Math.PI / 2, Math.PI).absarc(corner - x, corner - y, corner, Math.PI, Math.PI * 1.5);
@@ -143,7 +143,7 @@ export class Instruments {
     frame.add(pivot);
     root.add(frame);
     this.needles.push({ pivot, max, from, to, reads });
-    this.lit.push({ glow, resting: 0.05, set: (level) => material.color.copy(base).multiplyScalar(level) });
+    this.lit.push({ glow, resting: 0.22, set: (level) => material.color.copy(base).multiplyScalar(level) });
   }
 
   light(level) {

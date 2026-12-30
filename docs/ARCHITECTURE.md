@@ -18,6 +18,7 @@ While somebody is indoors (pub, sauna, garage), the village stands still and onl
 - **Village materials** come from `villageMaterial` or `makeMaterials`. An ordinary Three.js material gets neither the lamps nor the fog of the village.
 - **Things that stand still** go through a `Kit` (`js/kit.js`), which merges geometry by material and area. Whatever moves or appears later is an object of its own.
 - **What few players look at is built when they do.** A cabin comes into being the first time somebody sits in that driver's seat (`CarModel.cockpit`), and costs nothing before.
+- **The mirrors cost a second picture.** `js/rearView.js` draws the scene behind the car once for all of them, small, and only every second or third frame (`mirrorEvery` in `main.js`), and only while somebody sits in the driver's seat. Trees keep a list for each camera: whatever draws the scene from another place needs `trees.withMirroredTrees` or its like.
 - **Heavy hidden models** belong in the list for `compileHidden([...])` in `main.js`. Otherwise the game stutters when they first appear.
 - **Whatever looks solid is an obstacle** (`js/colliders.js`). Whatever takes up room registers a clearing in `js/layout.js`, so that no tree grows there.
 - **One person speaks at a time.** Check `game.isTalking` before `game.say(estonian, english, seconds)`, and `choice.isOpen` before `choice.ask(options, callback)`, which takes up to four options.
@@ -75,6 +76,8 @@ Two base classes save work:
 | Something that can be knocked over | `breakable(...)` from `js/colliders.js` where it is built if it goes to pieces, `addBreakable(...)` with a `Toppling` if it falls over whole. How much it takes is in `js/strengths.js`; add what is said about it to `OUTCRIES` in `js/breakables.js`. |
 | Something that can be pushed about | An entry in `KINDS` (`js/looseThings.js`) with its weight, and its place |
 | The inside of a car | An entry in `COCKPITS` (`js/cockpits.js`): finishes, wheel, seats, and `fit(cabin)` for the dashboard |
+| Somebody else who rides along | A host for `js/queasy.js`, in its `hosts`: `isAboard`, `isUnwell`, `feelSick()`, `patient`, `stand(x, z, heading)`, `voice`, `regret` and `feelBetter()`. Otherwise doughnuts leave them cold. |
+| Something Muri does in his seat | A pose in `js/passenger.js`, and in `PASTIMES` when it is a habit |
 | A menu | List it in `menus()` in `main.js`, so that the keyboard works in it |
 
 ## Where things are
@@ -92,10 +95,10 @@ Two base classes save work:
 | What the car wears | `outfit` (what is earned and worn), `dressing` (the wardrobe), `carExtras`, `carOrnaments`, `carCoats`, `mittenPattern`, `trailer` (how it looks), `towing` (where it goes, and what it gets caught on), `trailerLoads` |
 | Garage | `garage` (what is earned), `garageVisit`, `garageRoom`, `dustSheet`, `kartTalk` |
 | People | `sculpt` (soft shapes), `villager`, `wardrobe`, `portraits`, `occupants`, `guest`, `company`, `talk`, `choice`, `poems`, `stroll` (the walk from the car to a door), `way` |
-| Muri | `passenger`, `chauffeur`, `roadMovie`, `fur`, `hints`, `midnight` |
+| Muri | `muri` (his body in the seat), `passenger` (what he does there), `chauffeur`, `roadMovie`, `fur`, `hints`, `midnight` |
 | Animals | `wildlife`, `animals`, `moose`, `lynx`, `pike` |
 | Folklore | `kratt`, `krattModel`, `eksitaja`, `wells`, `wellTalk`, `slippers`, `santa`, `calendar`, `mummers`, `goat`, `sledgeRide`, `flagDay` |
-| Village life | `surprises`, `horn`, `errands`, `sauna`, `bather`, `snowman`, `doughnuts`, `iceRoad`, `quietStops`, `nightShop`, `treats`, `shopVan`, `vanModel`, `roadsides`, `traffic` |
+| Village life | `surprises`, `horn`, `errands`, `sauna`, `bather`, `snowman`, `doughnuts`, `queasy` (who has had too many of them), `iceRoad`, `quietStops`, `nightShop`, `treats`, `shopVan`, `vanModel`, `roadsides`, `traffic` |
 | Bus | `busStop`, `busRide`, `bus` (Arvo's rounds), `busModel` (his bus), `busShape`, `busSkin`, `busCoach` (the metal, shared with Paasik), `busPeople`, `borrowedBus` (who rides along when you drive it), `lostBus`, `snowdrift` |
 | Rooms | `venue`, `indoors`, `interior` |
 | Pub | `pastor`, `pub`, `ageCheck`, `pubDoor`, `pubRoom`, `pubCompany`, `pubPeople`, `pubTales`, `beer`, `tankard`, `tipsy` |

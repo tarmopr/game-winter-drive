@@ -1,3 +1,4 @@
+import { groundHeight } from './layout.js';
 import { villageMaterial } from './lighting.js';
 import { Villager, AT_EASE } from './villager.js';
 import { clamp } from './util.js';
@@ -5,9 +6,10 @@ import { clamp } from './util.js';
 const HANDS_IN_LAP = { forward: 0.35, out: 0.04, bend: 1.0 };
 const ROOM_ON_ROOF = 0.55;
 const SHORT_COAT = 0.12;
+const REGRET = ['Hommikul sõin hapukapsast. Olin selle juba unustanud.', 'I had sauerkraut this morning. I had quite forgotten.'];
 
 // Neighbours who squeeze into the car one by one, on an evening that delivers people instead of parcels.
-// What they carry is up to whoever extends this: withThings(person, outfit) and dress(person, material, isStanding).
+// What they carry is up to whoever extends this: withThings(person, outfit), thingOf(person) and dress(person, material, isStanding).
 export class Carpool {
   constructor(scene, { car, physics, sound }, outfits) {
     Object.assign(this, { scene, model: car, car: physics, sound, outfits });
@@ -16,6 +18,7 @@ export class Carpool {
     this.people = {};
     this.clock = 0;
     this.aboard = [];
+    this.outside = null;
     this.stage = null;
     car.whenChanged(({ seats }) => this.takeSeats(seats.company));
   }
@@ -26,6 +29,48 @@ export class Carpool {
     if (!this.stage) this.aboard.forEach((id, i) => this.seat(id, i));
   }
 
+  get isAboard() {
+    return this.aboard.length > 0 && !this.stage && !this.isUnwell;
+  }
+
+  get isUnwell() {
+    return this.outside !== null;
+  }
+
+  get patient() {
+    return this.people[this.outside];
+  }
+
+  get voice() {
+    return { pitch: this.outfits[this.outside ?? this.aboard.at(-1)].beard ? 96 : 200 };
+  }
+
+  get regret() {
+    return REGRET;
+  }
+
+  // Whoever got in last sits nearest to the door.
+  feelSick() {
+    this.outside = this.aboard.pop();
+    const { patient } = this;
+    this.dress(patient, this.wool, true);
+    this.thingOf(patient).visible = false;
+    patient.root.scale.setScalar(1);
+    patient.root.rotation.set(0, 0, 0);
+    this.scene.add(patient.root);
+    this.car.roofLoadHeight = this.seats[this.aboard.length - 1]?.isOnRoof ? ROOM_ON_ROOF : 0;
+  }
+
+  stand(x, z, heading) {
+    this.patient.placeAt(x, groundHeight(x, z), z, heading);
+  }
+
+  feelBetter() {
+    const id = this.outside;
+    this.outside = null;
+    this.board(id);
+  }
+
   // Only an evening with passengers pays for sculpting them.
   person(id) {
     return (this.people[id] ??= this.withThings(new Villager(this.model.materials.figure, { ...this.outfits[id], length: SHORT_COAT }), this.outfits[id]));
@@ -33,6 +78,8 @@ export class Carpool {
 
   leave() {
     for (const id of this.aboard) this.people[id].root.removeFromParent();
+    this.patient?.root.removeFromParent();
+    this.outside = null;
     for (const body of this.bodies) this.car.grid.remove(body);
     this.aboard = [];
     this.stage = null;

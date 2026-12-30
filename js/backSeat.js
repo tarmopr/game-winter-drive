@@ -13,6 +13,12 @@ export const rearDoor = (car, person) => {
   return besideCar(car, x, z);
 };
 
+// Each rear door, with a goal so far out from it and so far ahead.
+export const waysOut = (car, { out, ahead }) => [1, -1].map((side) => {
+  const { x, z } = car.dynamics.stance.doors.find((door) => door.x * side > 0);
+  return { door: besideCar(car, x, z), goal: besideCar(car, x + out * side, z + ahead) };
+});
+
 // Where a passenger stands after getting out, on the side where they are going.
 export const steppingOut = (car, goal) => besideCar(car, sideOf(car, goal) * STEPS_OUT.side, STEPS_OUT.ahead);
 

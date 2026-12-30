@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { valueNoise } from './util.js';
 import { growCoat, makeStrands } from './fur.js';
+import { SeatedMuri, pawOnWheel, REACH } from './muri.js';
 import { Figure, v3, ellipsoid, taperedCapsule, blend, mix3, step01 } from './sculpt.js';
 
 const SKIN = [0.50, 0.27, 0.17];
@@ -11,14 +12,8 @@ const COAT = [0.050, 0.085, 0.10];
 const TROUSERS = [0.045, 0.043, 0.048];
 const BOOT = [0.110, 0.060, 0.032];
 const SOLE = [0.018, 0.016, 0.015];
-export const TONGUE = [0.52, 0.10, 0.11];
 const EYE = [0.006, 0.005, 0.005];
-const DOG_IRIS = [0.16, 0.070, 0.022];
 const EAR_SHADE = [0.22, 0.075, 0.05];
-const EYE_GLINT = [1.6, 1.6, 1.7];
-export const BLACK_FUR = [0.020, 0.017, 0.016];
-export const TAN_FUR = [0.30, 0.125, 0.045];
-export const WHITE_FUR = [0.62, 0.57, 0.50];
 
 export function shavenFace(figure, skin, hairColor) {
   const face = blend(0.03,
@@ -119,118 +114,16 @@ function driverLegs() {
   return figure;
 }
 
-export function dogFur(p) {
-  const blaze = step01(0.016, 0.010, Math.abs(p.x)) * step01(-0.02, 0.02, p.z);
-  const muzzle = step01(0.074, 0.090, p.z);
-  const cheek = step01(0.012, -0.006, p.y) * step01(-0.05, -0.01, p.z);
-  const brow = step01(0.010, 0.007, Math.hypot(Math.abs(p.x) - 0.026, p.y - 0.036)) * step01(0.02, 0.03, p.z);
-  return mix3(mix3(BLACK_FUR, TAN_FUR, Math.max(cheek, brow)), WHITE_FUR, Math.max(blaze, muzzle));
+// Between the door and the glass, a little ahead of whoever sits there.
+function sillOf(shape, { dog, lift, ahead }) {
+  if (!shape.paneHeights) return null;
+  const [belt] = shape.paneHeights;
+  return v3(-shape.cabinX(CHIN_AT, belt) + 0.055 - dog, belt + 0.004 - lift, CHIN_AT - ahead);
 }
 
-const DOG_EYE = v3(0.030, 0.018, 0.052);
-const BACKWARD = v3(0, -0.2, -1);
-const DOWNWARD = v3(0, -1, -0.1);
-
-function headPile(p) {
-  const toEye = Math.hypot(Math.abs(p.x) - DOG_EYE.x, p.y - DOG_EYE.y, p.z - DOG_EYE.z);
-  return 0.0065 * step01(0.012, 0.026, toEye) * step01(0.150, 0.085, p.z);
-}
-
-function dogHead() {
-  const figure = new Figure();
-  const coat = (p) => valueNoise(p.x * 260 + 50, p.y * 200 + p.z * 90 + 50) * 0.0025;
-  const skull = blend(0.030,
-    ellipsoid(0, 0.012, -0.004, 0.056, 0.052, 0.066),
-    ellipsoid(0, -0.018, 0.030, 0.044, 0.032, 0.044),
-    taperedCapsule(v3(0, -0.010, 0.052), v3(0, -0.018, 0.122), 0.029, 0.021));
-  figure.sculpt(v3(0, 0, 0.012), (p) => skull(p) - coat(p), dogFur, { across: 72, down: 48, pile: headPile, comb: BACKWARD });
-  figure.sculpt(v3(0, -0.004, 0.140), ellipsoid(0, -0.004, 0.140, 0.012, 0.009, 0.009), EYE, { across: 14, down: 10 });
-  for (const s of [-1, 1]) {
-    const eye = DOG_EYE.clone().setX(s * DOG_EYE.x);
-    const pupil = (p) => mix3(DOG_IRIS, EYE, step01(0.0062, 0.0052, Math.hypot(p.x - eye.x - s * 0.0022, p.y - eye.y)));
-    figure.sculpt(eye, ellipsoid(eye.x, eye.y, eye.z, 0.0115, 0.0105, 0.0105), pupil, { across: 24, down: 20 });
-    const glint = v3(eye.x + s * 0.0040, eye.y + 0.0042, eye.z + 0.0088);
-    figure.sculpt(glint, ellipsoid(glint.x, glint.y, glint.z, 0.0022, 0.0022, 0.0018), EYE_GLINT, { across: 8, down: 6 });
-  }
-  return figure;
-}
-
-const EAR_ROOT = v3(0.047, 0.036, -0.008);
-
-function dogEar(s) {
-  const at = (x, y, z) => v3(s * x - s * EAR_ROOT.x, y - EAR_ROOT.y, z - EAR_ROOT.z);
-  const lobe = at(0.068, -0.026, 0.004);
-  const ear = blend(0.02,
-    taperedCapsule(at(0.045, 0.040, -0.012), at(0.064, 0.018, -0.004), 0.014, 0.017),
-    ellipsoid(lobe.x, lobe.y, lobe.z, 0.0095, 0.052, 0.031));
-  return new Figure().sculpt(at(0.066, -0.006, 0), ear, (p) => mix3(TAN_FUR, BLACK_FUR, step01(-0.081, -0.016, p.y) * 0.75), { across: 34, down: 34, pile: 0.0045, comb: DOWNWARD });
-}
-
-function dogJaw() {
-  const jaw = taperedCapsule(v3(0, 0, 0), v3(0, -0.004, 0.056), 0.019, 0.013);
-  const tongue = blend(0.008, ellipsoid(0, 0.010, 0.040, 0.012, 0.0045, 0.034), ellipsoid(0, -0.004, 0.074, 0.013, 0.015, 0.005));
-  return new Figure()
-    .sculpt(v3(0, -0.002, 0.028), jaw, WHITE_FUR, { across: 22, down: 18 })
-    .sculpt(v3(0, 0.008, 0.052), tongue, TONGUE, { across: 20, down: 16 });
-}
-
-function dogBody() {
-  const figure = new Figure();
-  const coat = (p) => valueNoise(p.x * 160 + 50, p.y * 80 + p.z * 160 + 50) * 0.006;
-  const chest = blend(0.05,
-    ellipsoid(0, 0.915, -0.095, 0.092, 0.120, 0.100),
-    ellipsoid(0, 0.950, -0.045, 0.066, 0.080, 0.062),
-    taperedCapsule(v3(0, 0.975, -0.070), v3(0, 1.075, -0.040), 0.060, 0.046));
-  figure.sculpt(v3(0, 0.96, -0.075), (p) => chest(p) - coat(p), (p) => mix3(BLACK_FUR, WHITE_FUR, step01(0.050, 0.036, Math.abs(p.x)) * step01(-0.03, -0.005, p.z)), { across: 56, down: 48, pile: 0.011, comb: DOWNWARD });
-  figure.add(new THREE.TorusGeometry(0.0535, 0.0085, 10, 40).rotateX(Math.PI / 2 + 0.28).translate(0, 1.036, -0.054), PATTERN);
-  figure.sculpt(v3(0, 1.006, 0.006), ellipsoid(0, 1.006, 0.006, 0.010, 0.011, 0.004), [0.55, 0.36, 0.10], { across: 14, down: 10 });
-  return figure;
-}
-
-// Sits the way dogs do: haunches down, front legs straight.
-function dogForelegs() {
-  const figure = new Figure();
-  for (const s of [-1, 1]) {
-    const [shoulder, paw] = [v3(s * 0.052, 0.860, -0.040), v3(s * 0.050, 0.612, 0.018)];
-    figure.sculpt(shoulder.clone().lerp(paw, 0.5), taperedCapsule(shoulder, paw, 0.036, 0.021), (p) => mix3(TAN_FUR, WHITE_FUR, step01(0.720, 0.680, p.y)), { across: 20, down: 28, pile: 0.006, comb: DOWNWARD, reach: 0.3 });
-    figure.sculpt(v3(s * 0.050, 0.602, 0.036), ellipsoid(s * 0.050, 0.602, 0.036, 0.026, 0.019, 0.036), WHITE_FUR, { across: 18, down: 12, pile: 0.003 });
-  }
-  return figure;
-}
-
-function dogHaunches() {
-  const figure = new Figure();
-  const coat = (p) => valueNoise(p.x * 160 + 50, p.y * 80 + p.z * 160 + 50) * 0.006;
-  const back = blend(0.05, taperedCapsule(v3(0, 0.900, -0.110), v3(0, 0.700, -0.185), 0.092, 0.098), ellipsoid(0, 0.670, -0.190, 0.088, 0.075, 0.085));
-  figure.sculpt(v3(0, 0.78, -0.150), (p) => back(p) - coat(p), BLACK_FUR, { across: 44, down: 40, pile: 0.011, comb: DOWNWARD });
-  for (const s of [-1, 1]) {
-    const thigh = blend(0.03, ellipsoid(s * 0.088, 0.680, -0.120, 0.046, 0.088, 0.092), taperedCapsule(v3(s * 0.100, 0.630, -0.080), v3(s * 0.104, 0.612, -0.010), 0.036, 0.026));
-    figure.sculpt(v3(s * 0.092, 0.665, -0.100), (p) => thigh(p) - coat(p), (p) => mix3(BLACK_FUR, TAN_FUR, step01(0.655, 0.625, p.y)), { across: 26, down: 26, pile: 0.008, comb: DOWNWARD });
-    figure.sculpt(v3(s * 0.105, 0.602, 0.012), ellipsoid(s * 0.105, 0.602, 0.012, 0.027, 0.020, 0.042), WHITE_FUR, { across: 18, down: 12, pile: 0.003 });
-  }
-  const tail = blend(0.03, taperedCapsule(v3(0, 0.625, -0.255), v3(0.130, 0.602, -0.245), 0.026, 0.024), taperedCapsule(v3(0.130, 0.602, -0.245), v3(0.185, 0.602, -0.140), 0.024, 0.012));
-  return figure.sculpt(v3(0.10, 0.605, -0.230), tail, (p) => mix3(BLACK_FUR, WHITE_FUR, step01(-0.175, -0.150, p.z)), { across: 26, down: 24, pile: 0.012, comb: BACKWARD, reach: 0.35 });
-}
-
-const DOG_SEAT = -0.31;
-const SITS_TALLER = 0.045;
+const CHIN_AT = 0.09;
 const PAPER = [0.52, 0.50, 0.44];
 const INK = [0.07, 0.07, 0.075];
-const DOG_HIP = v3(0, 0.80, -0.09);
-
-// One foreleg, reaching from the shoulder as far as the wheel is away in most cars.
-const REACH = 0.40;
-const PAWS_APART = 0.72;
-const PAWS_TURN = 0.6;
-const PAW_ABOVE_RIM = 0.022;
-
-function pawOnWheel() {
-  const paw = v3(0, 0, REACH);
-  return new Figure()
-    .sculpt(v3(0, 0, REACH / 2), taperedCapsule(v3(0, 0, 0), paw, 0.036, 0.021), (p) => mix3(TAN_FUR, WHITE_FUR, step01(REACH - 0.13, REACH - 0.08, p.z)), { across: 20, down: 32, pile: 0.006, comb: v3(0, 0, 1), reach: 0.3 })
-    .sculpt(paw, ellipsoid(0, 0.006, REACH + 0.006, 0.026, 0.022, 0.030), WHITE_FUR, { across: 20, down: 14, pile: 0.004 });
-}
-
 // Printed on both sides, so that people outside can read the back page.
 function newspaper() {
   const figure = new Figure();
@@ -244,6 +137,11 @@ function newspaper() {
   for (const s of [-1, 1]) figure.add(new THREE.BoxGeometry(0.155, 0.25, 0.002, 60, 120, 1).translate(s * 0.0775, 0, 0).rotateY(s * 0.24), print);
   return figure;
 }
+
+const DOG_SEAT = -0.31;
+const PAWS_APART = 0.72;
+const PAWS_TURN = 0.6;
+const PAW_ABOVE_RIM = 0.022;
 
 export class Occupants {
   constructor(material, cabinLighting, root) {
@@ -270,21 +168,16 @@ export class Occupants {
     this.dogSide = new THREE.Group();
     this.cab.add(this.dogSide);
     this.paws = [-1, 1].map((side) => ({ side, pivot: part(pawOnWheel(), v3(DOG_SEAT + side * 0.055, 0.955, 0.010), this.dogSide) }));
-    this.dog = new THREE.Group();
-    this.dog.position.copy(DOG_HIP).setX(DOG_SEAT);
-    this.dogSide.add(this.dog);
-    const torso = part(dogBody(), DOG_HIP.clone().negate(), this.dog);
-    this.legs.push(part(dogHaunches(), v3(0, 0, 0), torso));
-    this.forelegs = part(dogForelegs(), v3(0, 0, 0), torso);
-    this.dogHead = part(dogHead(), v3(0, 1.118, -0.022), torso);
-    this.dogEars = [1, -1].map((s) => ({ side: s, pivot: part(dogEar(s), v3(s * EAR_ROOT.x, EAR_ROOT.y, EAR_ROOT.z), this.dogHead) }));
-    this.dogJaw = part(dogJaw(), v3(0, -0.030, 0.052), this.dogHead);
+    this.muri = new SeatedMuri(part);
+    this.muri.root.position.x = DOG_SEAT;
+    this.dogSide.add(this.muri.root);
   }
 
-  sitIn(seats, wheel) {
+  sitIn({ seats, shape }, wheel) {
     this.seats = seats;
     this.wheel = wheel;
     this.cab.position.set(0, seats.lift, seats.ahead);
+    this.muri.sitBeside(sillOf(shape, seats));
     this.changeSeats(this.dogDrives ?? false);
   }
 
@@ -301,7 +194,7 @@ export class Occupants {
     this.driverHead.visible = this.driverBody.visible = !isWithin;
     this.newspaper.visible = dogDrives && !isWithin;
     for (const legs of this.legs) legs.visible = showsLegs;
-    this.forelegs.visible = showsLegs && !dogDrives;
+    this.muri.showLegs(showsLegs, !dogDrives);
     for (const { pivot } of this.paws) pivot.visible = dogDrives;
   }
 
@@ -328,7 +221,7 @@ export class Occupants {
   }
 
   pose({ steer, bodyRoll }, dog) {
-    const { clock, out, sleep, isDriving = false } = dog;
+    const { clock, isDriving = false } = dog;
     if (isDriving !== this.dogDrives) this.changeSeats(isDriving);
     const shakes = dog.driverShake * 0.22 * Math.sin(clock * 11);
     if (isDriving) {
@@ -337,19 +230,6 @@ export class Occupants {
     } else this.driverHead.rotation.set(0.02, steer * 0.55 - dog.driverGlance * 0.95 + shakes, bodyRoll * 1.6);
 
     const mirrored = isDriving ? -1 : 1;
-    const lean = dog.lean * mirrored;
-    const roll = bodyRoll * mirrored;
-    const bounce = dog.bounce * Math.abs(Math.sin(clock * 9)) * 0.022;
-    const breath = Math.sin(clock * (dog.jaw > 0.1 ? 13 : 2.2)) * 0.003;
-    this.dog.position.set(DOG_SEAT - out * 0.25 + dog.toDriver * 0.16 + lean, DOG_HIP.y + (isDriving ? SITS_TALLER : 0) + out * 0.05 + bounce + breath - sleep * 0.035, DOG_HIP.z + out * 0.20 + dog.toDriver * 0.10 + dog.surge);
-    this.dog.rotation.set(dog.surge * 2.2 + dog.toDriver * 0.25 + sleep * 0.12, out * -0.25, -lean * 3.2 + out * 0.78 - dog.toDriver * 0.42 + roll);
-
-    const nod = dog.snap * 0.32;
-    this.dogHead.rotation.set(dog.pitch - nod, dog.yaw, dog.roll - out * 0.70 + dog.toDriver * 0.2 - lean * 2);
-    this.dogJaw.rotation.x = dog.jaw + dog.snap * 0.5;
-    const flutter = dog.flap * (0.75 + 0.22 * Math.sin(clock * 19) + 0.12 * Math.sin(clock * 31));
-    for (const { side, pivot } of this.dogEars) {
-      pivot.rotation.set(flutter * 1.5, 0, side * (dog.ears * 0.5 + flutter * 0.45 + 0.10 * Math.abs(lean) * 10 + bounce * 14));
-    }
+    this.muri.pose(dog, { lean: dog.lean * mirrored, roll: bodyRoll * mirrored, isDriving });
   }
 }

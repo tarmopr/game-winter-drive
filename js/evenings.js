@@ -297,7 +297,10 @@ export class Evenings {
   delivered(house) {
     this.lastHouse = house;
     this.chimneySmoke.burn(house.lightGroup, true);
-    if (house === this.evening.lastStop) this.party.arrive();
+    if (house === this.evening.lastStop) {
+      if (this.party.isUnwell) this.party.feelBetter();
+      this.party.arrive();
+    }
     else this.party?.board(house.id);
   }
 

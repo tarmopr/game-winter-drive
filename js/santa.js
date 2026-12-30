@@ -57,6 +57,7 @@ const REMARKS = {
 };
 const FAREWELL = ['Aitäh! Kuljused jäävad sulle. Ust pole vaja.', 'Thank you! Keep the sleigh bells. I will not need the door.'];
 const TO_THE_PUB = ['Aitäh! Täna lähen uksest. Kõrtsi korstnast tulen välja suitsulihana.', 'Thank you! Tonight I will use the door. Down that chimney I would come out as smoked ham.'];
+const REGRET = ['Põhjapõder nii ei tee. Põhjapõdral on aru peas.', 'A reindeer would never. A reindeer has sense.'];
 const VANISHED = ['Korstnast. Harjumuse asi.', 'Through the chimney. Force of habit.'];
 
 const said = ([estonian, english]) => [`Jõuluvana: „${estonian}“`, `“${english}”`];
@@ -108,7 +109,7 @@ export class Santa {
   }
 
   save() {
-    const state = this.state === 'enteringPub' ? 'atPub' : this.state;
+    const state = { enteringPub: 'atPub', unwell: 'aboard' }[this.state] ?? this.state;
     return { state: ['aboard', 'done', 'atPub'].includes(state) ? state : 'away', hasBells: this.hasBells };
   }
 
@@ -132,6 +133,42 @@ export class Santa {
     return this.state === 'aboard';
   }
 
+  get isUnwell() {
+    return this.state === 'unwell';
+  }
+
+  get patient() {
+    return this.person;
+  }
+
+  get voice() {
+    return { name: 'Jõuluvana', pitch: 88 };
+  }
+
+  get regret() {
+    return REGRET;
+  }
+
+  // The sack keeps his place.
+  feelSick() {
+    this.state = 'unwell';
+    this.show({ inCar: true });
+    this.seated.root.visible = false;
+    this.person.root.visible = true;
+  }
+
+  stand(x, z, heading) {
+    this.person.placeAt(x, groundHeight(x, z), z, heading);
+  }
+
+  feelBetter() {
+    this.state = 'aboard';
+    this.show({ inCar: true });
+    this.chatAt = this.clock + CHATS_EVERY;
+  }
+
+  unwell() {}
+
   get isAtPub() {
     return this.state === 'atPub';
   }
@@ -147,13 +184,13 @@ export class Santa {
 
   get attraction() {
     if (this.state === 'vanishing') return this.trail.at.clone();
-    if (!this.isOnRoad || this.distance > HEARS_WITHIN + 3) return null;
+    if (!this.isOnRoad || this.isUnwell || this.distance > HEARS_WITHIN + 3) return null;
     const { x, y, z } = this.person.root.position;
     return new THREE.Vector3(x, y + (this.choice.isOpen ? 0.65 : 1.3), z);
   }
 
   get spectacle() {
-    if (!this.isOnRoad) return [];
+    if (!this.isOnRoad || this.isUnwell) return [];
     const { x, z } = this.person.root.position;
     return [{ x, z, distance: this.distance, seen: this.distance < 32, isHushed: this.distance < HEARS_WITHIN }];
   }
@@ -165,7 +202,7 @@ export class Santa {
   update(dt) {
     this.clock += dt;
     this.ringBells(dt);
-    this.sackAboard.visible = this.state === 'aboard' && this.errands.current?.kind !== 'ladder';
+    this.sackAboard.visible = ['aboard', 'unwell'].includes(this.state) && this.errands.current?.kind !== 'ladder';
     if (this.isOnRoad) {
       const { x, z } = this.person.root.position;
       this.distance = Math.hypot(x - this.car.x, z - this.car.z);

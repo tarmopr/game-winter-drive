@@ -73,6 +73,51 @@ export default async (page) => {
     const speed = Math.hypot(a.physics.vx, a.physics.vz) * 3.6;
     check('the dials show what the car does', Math.abs(cockpit().instruments.readings.speed - speed) < 2, `${speed.toFixed(0)} km/h`);
 
+    const pictureBehind = () => {
+      const { target } = a.driversSeat.rearView;
+      a.driversSeat.framesInSeat = 0;
+      a.render();
+      const texels = new Uint16Array(target.width * target.height * 4);
+      a.renderer.readRenderTargetPixels(target, 0, 0, target.width, target.height, texels);
+      return { texels, width: target.width };
+    };
+    const changedOn = (before, after) => {
+      const sides = { driver: 0, passenger: 0 };
+      before.texels.forEach((value, i) => { if (Math.abs(value - after.texels[i]) > 200) sides[((i >> 2) % before.width) > before.width / 2 ? 'driver' : 'passenger']++; });
+      return sides;
+    };
+    const { root: bus } = a.bus.model;
+    const [stood, was] = [bus.position.clone(), bus.rotation.y];
+    const empty = pictureBehind();
+    bus.position.copy(a.car.root.localToWorld(bus.position.clone().set(-6, 0, -16)));
+    bus.rotation.y = a.physics.yaw;
+    bus.updateMatrixWorld(true);
+    const { driver, passenger } = changedOn(empty, pictureBehind());
+    check('the mirrors show a bus where it is', passenger > 4000 && driver < passenger / 20, `${passenger} numbers changed on its side, ${driver} on the other`);
+    bus.position.copy(stood);
+    bus.rotation.y = was;
+
+    const { muri } = a.car.occupants;
+    const { wishes } = a.passenger;
+    const whereIs = (part) => muri.root.worldToLocal(part.getWorldPosition(a.camera.position.clone()));
+    const settleIn = (wish) => {
+      a.passenger.settle();
+      a.passenger.wishes = () => wish;
+      adv(4, { ...input, handbrake: true });
+      a.car.root.updateMatrixWorld(true);
+      return { head: whereIs(muri.head), paw: whereIs(muri.forelegs[1].paw) };
+    };
+    const sitting = settleIn({});
+    const lying = settleIn({ lie: 1 });
+    const resting = settleIn({ rest: 1 });
+    const asking = settleIn({ paw: 1, toDriver: 0.35 });
+    a.passenger.wishes = wishes;
+    a.passenger.settle();
+    check('Muri lies down', sitting.head.y - lying.head.y > 0.2 && lying.head.z > sitting.head.z, `${(sitting.head.y - lying.head.y).toFixed(2)} m lower`);
+    check('rests the chin on the sill', resting.head.distanceTo(muri.sill) < 0.13, `${resting.head.distanceTo(muri.sill).toFixed(2)} m`);
+    check('and puts a paw on the driver', asking.paw.x > sitting.paw.x + 0.25, `${(asking.paw.x - sitting.paw.x).toFixed(2)} m over`);
+
+    at(0, 300);
     a.passenger.isDriving = true;
     adv(0.6, input);
     a.render();

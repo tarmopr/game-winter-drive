@@ -38,7 +38,7 @@ To play one by hand on the live site, use the **How** column and these from the 
 
 A **sample** is a point along a road, roughly one per metre: `(await import('./js/layout.js')).roads[0].samples[762]` gives its `x` and `z`. Road 0 is the main road, road 1 the lane in the west.
 
-## Muri's album (100)
+## Muri's album (101)
 
 A picture is taken when something turns up for the first time. The album outlives the round.
 
@@ -87,13 +87,14 @@ Any evening, any number of times. Keep the headlights on: a dark car in a yard w
 | `gossip` | Loomade arvamus<br>What animals think | During that hour (150 s) stop near animals: the cow barn, Evi, Mall or the hay barn (34 m), a wild animal, or the snowman (12 m). |
 | `egg` | Muna istmel<br>An egg on the seat | Carry the hen (see `errands`). When she jumps off and runs ahead, honk. |
 
-### Ice and sky (Jää ja taevas, 6)
+### Ice and sky (Jää ja taevas, 7)
 
 | Find | In the album | How |
 | --- | --- | --- |
 | `ice road` | Vaikselt üle järve<br>Quietly across the lake | Cross the lake from shore to shore at 10–25 or 40–70 km/h, never in between, without a crack in the ice. |
 | `pike` | Prillidega haug<br>The pike in glasses | Drive 25–40 km/h on the ice road for about five seconds. |
 | `doughnut` | Sõõrik<br>A doughnut | Spin the car round once on the swept rink, then steady it. |
+| `queasy` | Üks ring liiast<br>One circle too many | Take somebody along (a neighbour, the pastor, Jõuluvana, or people from Arvo's bus) and spin three doughnuts in a row on the rink. When the car stands still, they get out. For 120 s nothing helps, neither the horn nor a kohuke. Then stop near them, and they get in again. |
 | `echo` | Järv vastas<br>The lake answered | Honk on or beside the lake, away from the houses. |
 | `langev täht` | Langev täht<br>A falling star | Under a clear sky a star falls every minute or two. Look up at the right moment. From the console: `harmakyla.nightSky.shootStar(1)`. |
 | `virmalised` | Virmalised<br>Northern lights | Look north under a clear sky. They come every few minutes, and always at midnight. From the console: `harmakyla.nightSky.raiseLights()`. |

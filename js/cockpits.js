@@ -97,7 +97,7 @@ const SIGULI = {
 const MOSSU = {
   furnish: furnishCar,
   leaves: leaves.briefcase(-0.32),
-  finishes: { seat: { on: 'matte', colour: 0x8f6236 }, card: { on: 'matte', colour: 0x7a5632 }, cardTop: { on: 'matte', colour: 0x3a2c20 } },
+  finishes: { seat: { on: 'matte', colour: 0x8f6236 }, card: { on: 'matte', colour: 0x7a5632 }, cardTop: { on: 'matte', colour: 0x523f2e } },
   wheel: { at: { radius: 0.178 }, spokes: [0, 180], spokeWidth: 0.030, thickness: 0.0105, hub: { radius: 0.046, finish: 'rubber', cap: 'dark' }, ring: { radius: 0.104, arc: [0, 360] } },
   seats: { pleats: 6, top: 0.99, w: 0.48 },
   fit(cabin) {
@@ -201,7 +201,7 @@ const SAPAKAS = {
 const TAATSUN = {
   furnish: furnishCar,
   places: 2,
-  finishes: { seat: { on: 'matte', colour: 0x343130 } },
+  finishes: { seat: { on: 'matte', colour: 0x4c4845 } },
   wheel: { at: { radius: 0.168, tilt: 0.34 }, rim: 'wood', spoke: 'chrome', spokes: [0, 180, 270], spokeWidth: 0.026, holes: 3, thickness: 0.0125, dished: 0.040, hub: { radius: 0.034, finish: 'rubber', cap: 'chrome' } },
   seats: { pleats: 9, top: 0.99, w: 0.45, sides: 'rubber', headrest: true },
   doors: { armrest: 'rest', crank: 'chrome' },
@@ -239,7 +239,7 @@ const SIRJE = {
   furnish: furnishCar,
   places: 3,
   leaves: leaves.briefcase(0.02),
-  finishes: { pad: { on: 'matte', colour: 0x3f4954 }, dash: { on: 'matte', colour: 0x4b545e }, card: { on: 'matte', colour: 0x46505a }, cardTop: { on: 'matte', colour: 0x353c44 }, seat: { on: 'matte', colour: 0x4d5d72 }, sides: { on: 'matte', colour: 0x343c46 }, carpet: { on: 'matte', colour: 0x2b3036 } },
+  finishes: { pad: { on: 'matte', colour: 0x56626f }, dash: { on: 'matte', colour: 0x636e7a }, card: { on: 'matte', colour: 0x5a6672 }, cardTop: { on: 'matte', colour: 0x4a535d }, seat: { on: 'matte', colour: 0x4d5d72 }, sides: { on: 'matte', colour: 0x4a5460 }, carpet: { on: 'matte', colour: 0x2b3036 } },
   wheel: { at: { radius: 0.170, tilt: 0.36 }, spokes: [0, 180], spokeWidth: 0.050, thickness: 0.0140, dished: 0.028, hub: { radius: 0.030, finish: 'rubber' }, pad: { finish: 'pad', w: 0.180, h: 0.072, y: -0.010 } },
   seats: { pleats: 0, top: 0.98, w: 0.47, sides: 'sides', headrest: true },
   doors: { armrest: 'rest', crank: 'rubber' },
@@ -293,7 +293,7 @@ const BARS = 24;
 const KART = {
   furnish: furnishCar,
   places: 3,
-  finishes: { dash: { on: 'matte', colour: 0x35332f }, seat: { on: 'matte', colour: 0x94704a }, sides: { on: 'matte', colour: 0x7d5c3a }, card: { on: 'matte', colour: 0x86643f }, cardTop: { on: 'matte', colour: 0x35312c } },
+  finishes: { dash: { on: 'matte', colour: 0x524e48 }, seat: { on: 'matte', colour: 0x94704a }, sides: { on: 'matte', colour: 0x7d5c3a }, card: { on: 'matte', colour: 0x86643f }, cardTop: { on: 'matte', colour: 0x4e4841 } },
   wheel: { at: { radius: 0.165, tilt: 0.34 }, turns: 1.9, hands: { apart: 84, rises: 62, sinks: 70 }, yoke: [[-0.128, 0.050], [-0.150, 0.066], [-0.168, 0.020], [-0.160, -0.055], [-0.115, -0.108], [0, -0.112], [0.115, -0.108], [0.160, -0.055], [0.168, 0.020], [0.150, 0.066], [0.128, 0.050]], spokes: [-4, 184], spokeWidth: 0.046, thickness: 0.0145, dished: 0.022, hub: { radius: 0.030, finish: 'rubber' }, pad: { finish: 'rubber', w: 0.150, h: 0.088, y: -0.014 } },
   seats: { pleats: 5, top: 0.98, w: 0.47, sides: 'sides', headrest: true },
   doors: { armrest: 'rest', crank: null },
