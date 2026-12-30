@@ -18,12 +18,12 @@ Read what the task needs before you change anything:
 
 ## What must stay true
 
-1. **It feels good and stays calm.** Nobody can lose, die or run out of time. No scores to chase, no nagging, no daily rewards.
+1. **It feels good, runs smoothly and stays calm.** Nothing, however real or pretty, may make it slow, choppy or tiring to play. Nobody can lose, die or run out of time. No scores to chase, no nagging, no daily rewards.
 2. **Everything beyond the eight deliveries is optional and discovered.** Hint, never instruct. A joke is not explained.
 3. **It is Estonian.** Folklore, food, manners and weather come first, with dry humour. See [docs/DESIGN.md](docs/DESIGN.md).
 4. **Every spoken line has two languages:** Estonian first, then English that is funny in its own right.
 5. **All content is original.** No brands, logos or quoted songs. The cars are nods to old ones, under village names.
-6. **Every car has its own character, and it comes from physics:** weight, power, wheelbase, driven axle, where the engine sits, and how tall it is. Figures, never a special case. See [docs/CARS.md](docs/CARS.md).
+6. **Every car has its own character, and it comes from physics:** weight, power, wheelbase, driven axle, where the engine sits, how tall it is, its ground clearance and its wheels. Figures, never a special case. As real as a driver can feel, never at the cost of play, frame rate or simple code. See [docs/CARS.md](docs/CARS.md).
 7. **People are treated kindly.** Sauna guests are comic and covered. Urmo is a warm, stylised figure. Photographs of real people never go into the repository.
 
 ## Decisions already made
@@ -113,5 +113,5 @@ When you upgrade Three.js, change the version in `index.html`, `sw.js` and `test
 - Never measured on an old, slow phone.
 - Sounds are synthesised and were judged mostly from their code. The owner said they are good; new ones need an ear.
 - How a car feels in the hands. The checks only compare figures.
-- The heights of the cars are estimates, and ground clearance and wheel size are only to look at. See [docs/CARS.md](docs/CARS.md#what-is-simplified).
+- The heights of the cars are estimates, and so are ground clearance and wheel size for half of them. See [docs/CARS.md](docs/CARS.md#what-is-simplified).
 - Sirje's advice says it keeps straight. With full gas in a bend it comes round too, only later and less than Punane.

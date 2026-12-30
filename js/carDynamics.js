@@ -7,6 +7,18 @@ const PITCHES = 0.016;
 const ROLLS = 0.0236;
 const SPRINGS = 95;
 const DAMPERS = 11;
+const SNOW_DEPTH = 0.30;
+const ORDINARY_CLEARANCE = 0.17;
+const ORDINARY_WHEEL = { radius: 0.292, width: 0.155 };
+const HELD_BY_BELLY = 0.82;
+
+// How hard deep snow holds a car, against one of ordinary clearance and tyres. The belly ploughs whatever reaches
+// it, and that packs harder the deeper it goes. A wide tyre pushes more snow, and a tall one rolls over it.
+function heldBySnow(clearance, { radius, width }) {
+  const ploughs = Math.max(0, (SNOW_DEPTH - clearance) / (SNOW_DEPTH - ORDINARY_CLEARANCE)) ** 1.5;
+  const rolls = (width / ORDINARY_WHEEL.width) * (ORDINARY_WHEEL.radius / radius);
+  return HELD_BY_BELLY * ploughs + (1 - HELD_BY_BELLY) * rolls;
+}
 
 export const REAR_DRIVE = { toFront: 0, name: ['Tagavedu', 'Rear-wheel drive'] };
 export const FRONT_DRIVE = { toFront: 1, name: ['Esivedu', 'Front-wheel drive'] };
@@ -16,10 +28,10 @@ export const ALL_WHEEL_DRIVE = { toFront: 0.5, name: ['Nelikvedu', 'Four-wheel d
 // balance: share of the weight on the front wheels. swing: how much of it sits out at the ends.
 // height: of the centre of gravity. softness: how far and how slowly the body leans, and the weight with it.
 // tyres: grip of each axle. brakes: share of an ordinary car's. steering: how quickly the wheels turn.
-// wades: how hard deep snow holds it.
+// clearance: from the road to the lowest thing under the car. wheels: the size of a tyre.
 export class Dynamics {
-  constructor({ drive, mass, balance, wheelbase, height, pull, power, topSpeed, swing = 1, tyres = { front: 1.06, rear: 1.18 }, steering = 6.5, softness = 1, wades = 1, brakes = 1 }) {
-    Object.assign(this, { drive, mass, pull, power, topSpeed, tyres, steering, height, softness, wades, brakes });
+  constructor({ drive, mass, balance, wheelbase, height, pull, power, topSpeed, swing = 1, tyres = { front: 1.06, rear: 1.18 }, steering = 6.5, softness = 1, clearance, wheels, brakes = 1 }) {
+    Object.assign(this, { drive, mass, pull, power, topSpeed, tyres, steering, height, softness, clearance, wheels, brakes });
     this.weight = mass * GRAVITY;
     this.toFrontAxle = wheelbase * (1 - balance);
     this.toRearAxle = wheelbase * balance;
@@ -31,6 +43,7 @@ export class Dynamics {
     this.dampers = DAMPERS / softness;
     this.shiftsAlong = height / (wheelbase * GRAVITY);
     this.shiftsAcross = height / (TRACK * GRAVITY);
+    this.heldBySnow = heldBySnow(clearance, wheels);
     this.inertia = mass * wheelbase ** 2 * WEIGHT_AT_THE_ENDS * swing;
   }
 

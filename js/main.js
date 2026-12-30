@@ -240,7 +240,7 @@ class Application {
     this.nightSky = new NightSky(this);
     this.doughnuts = new Doughnuts(this);
     this.chase = new ChaseCamera(this.camera);
-    this.car.whenChanged(({ shape }) => this.chase.sitIn(shape));
+    this.car.whenChanged((car) => this.chase.sitIn(car));
     this.choice = new Choice();
     this.indoors = new Indoors(this);
     this.iceRoad = new IceRoad(scene, this);
@@ -868,7 +868,7 @@ class Application {
       const p = physics.wheelWorld(i);
       const locked = physics.isLocked(i);
       const strength = (locked ? 0.9 : 0.55) + 0.35 * physics.offroad + 0.3 * physics.slip;
-      this.tracks.stampWheel(i, p.x, p.z, (locked ? 0.19 : 0.165) + physics.slip * 0.05, Math.min(1, strength));
+      this.tracks.stampWheel(i, p.x, p.z, physics.dynamics.wheels.width + (locked ? 0.025 : 0) + physics.slip * 0.05, Math.min(1, strength));
       const spin = wheel.front ? physics.frontSpin : physics.rearSpin;
       const trailing = wheel.front ? 0 : physics.slip * 1.2 + physics.offroad * 0.8 + (locked ? 0.8 : 0);
       const spray = (trailing + spin * 0.9) * Math.min(1, speed / 5 + spin * 0.4) + (speed > 7 && !wheel.front ? 0.22 : 0);

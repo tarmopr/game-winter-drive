@@ -84,6 +84,8 @@ Without shortcuts and without knowing the answer. With the keyboard, and in a ph
 
 Then be a nuisance: come too fast, from the wrong side, backwards, twice. Honk, ram it, drive away in the middle, pause, do two things at once. Does it still make sense, and does it stay calm?
 
+And is it still smooth? Whatever is worked out or drawn in every frame gets measured before and after with `tests/scenarios/cost.mjs`, on Low as well. A thing that makes the game choppy is not finished, however good it looks.
+
 ### 6. When you think you are done, it is the first draft
 
 - Give the pictures, a series of frames and the reference notes to **a fresh subagent** that has not seen your work. Ask it to be a picky expert of that field (a car designer, an animator, a folklorist, a sound engineer): what looks fake, in order of how much it hurts? Do not tell it what you think, and do not defend your work.

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { clamp, damp, smoothstep, wrapAngle, lerp, makeRandom } from './util.js';
 import { driveHeight, roadEdge, nearestRoad, rinkDistance, obstacles, WORLD_HALF } from './layout.js';
-import { WHEELS, WHEEL_RADIUS } from './carShape.js';
+import { WHEELS } from './carShape.js';
 
 const GRAVITY = 9.81;
 const MAX_STEER = 0.60;
@@ -20,6 +20,7 @@ const TRACTION = 0.94;
 const HILL_HOLDS = 0.187;
 const HILL_PULLS = 0.55;
 const ROLLING_DRAG = 0.05;
+const SINKS_INTO_DEEP_SNOW = 0.10;
 // The hardest push along and across that still moves the body and its weight, in m/s².
 const MOST_ALONG = 5.3;
 const MOST_ACROSS = 4.8;
@@ -137,12 +138,12 @@ export class CarPhysics {
     if (rinkDistance(this.x, this.z) < 0) return { grip: 0.13, drag: 0.02, edge, deep: 0, steadiness: STEADY_ON_ICE };
     const deep = smoothstep(0.1, 1.8, edge);
     const lost = smoothstep(4.5, 9, edge);
-    return { grip: lerp(0.52, 0.40, deep), drag: ROLLING_DRAG + (0.41 * deep + lost * 0.26) * this.dynamics.wades, edge, deep, steadiness: 1 };
+    return { grip: lerp(0.52, 0.40, deep), drag: ROLLING_DRAG + (0.41 * deep + lost * 0.26) * this.dynamics.heldBySnow, edge, deep, steadiness: 1 };
   }
 
   step(input, dt) {
     this.previous = this.snapshot();
-    const { mass, weight, inertia, toFrontAxle, toRearAxle, wheelbase, tyres, brakes, steering, pull, power, topSpeed, drive: { toFront } } = this.dynamics;
+    const { mass, weight, inertia, toFrontAxle, toRearAxle, wheelbase, tyres, brakes, steering, pull, power, topSpeed, wheels, drive: { toFront } } = this.dynamics;
     const sin = Math.sin(this.yaw);
     const cos = Math.cos(this.yaw);
     let forward = this.vx * sin + this.vz * cos;
@@ -248,7 +249,7 @@ export class CarPhysics {
     this.settle(1 - Math.exp(-22 * dt));
     // A slope pulls at the body itself, so the tyres push harder than the car speeds up.
     this.sway(acceleration + uphill / mass, sideAcceleration, dt);
-    const turned = (spin) => ((forward + Math.sign(drive) * spin * 5) / WHEEL_RADIUS) * dt;
+    const turned = (spin) => ((forward + Math.sign(drive) * spin * 5) / wheels.radius) * dt;
     const free = turned(0);
     this.spin = this.spin.map((angle, i) => {
       if (WHEELS[i].front) return angle + turned(this.frontSpin);
@@ -319,7 +320,7 @@ export class CarPhysics {
   settle(rate) {
     const sin = Math.sin(this.yaw);
     const cos = Math.cos(this.yaw);
-    const heights = WHEELS.map((w) => driveHeight(this.x + cos * w.x + sin * w.z, this.z - sin * w.x + cos * w.z) - 0.015);
+    const heights = WHEELS.map((w) => driveHeight(this.x + cos * w.x + sin * w.z, this.z - sin * w.x + cos * w.z) - 0.015 - SINKS_INTO_DEEP_SNOW * this.offroad);
     const front = (heights[0] + heights[1]) / 2;
     const rear = (heights[2] + heights[3]) / 2;
     const left = (heights[0] + heights[2]) / 2;

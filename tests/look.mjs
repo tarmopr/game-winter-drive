@@ -1,7 +1,7 @@
 // Opens the game, stops its clock and hands the page to a scenario: node look.mjs <scenario.mjs> [width] [height] [quality]
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { GAME, OUT, launch, serve, useLocalThree } from './browser.mjs';
+import { GAME, OUT, launch, serve, needNoNetwork } from './browser.mjs';
 import { failOnBrokenMaths } from './strict-shaders.mjs';
 
 const [scenario, width = 960, height = 540, quality = 'high'] = process.argv.slice(2);
@@ -26,7 +26,7 @@ page.on('pageerror', (error) => {
   if (hasStarted) console.log(report);
   else stop(report);
 });
-await useLocalThree(page);
+await needNoNetwork(page);
 if (STRICT) await page.addInitScript(failOnBrokenMaths);
 await page.addInitScript((chosen) => {
   if (!localStorage.getItem('harmakyla-quality')) localStorage.setItem('harmakyla-quality', chosen);

@@ -32,7 +32,15 @@ export function serve(root, { port = 0, headers = {}, change = (body) => body } 
 
 export const launch = () => chromium.launch({ channel: 'chrome', args: [...GPU, '--enable-gpu', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
 
-// Three.js comes from node_modules, so a check needs no network.
-export const useLocalThree = (page) => page.route('**/three@*/build/*', (route) => route.fulfill({ path: path.join(THREE_BUILD, path.basename(route.request().url())), contentType: 'text/javascript' }));
+const FONT_STYLES = 'https://fonts.googleapis.com/**';
+
+// Three.js comes from node_modules and the font may fail to come, so no check depends on the network.
+export async function needNoNetwork(page) {
+  await page.route('**/three@*/build/*', (route) => route.fulfill({ path: path.join(THREE_BUILD, path.basename(route.request().url())), contentType: 'text/javascript' }));
+  await page.route(FONT_STYLES, async (route) => {
+    const styles = await route.fetch({ timeout: 5000 }).catch(() => null);
+    await route.fulfill(styles ? { response: styles } : { body: '', contentType: 'text/css' }).catch(() => {});
+  });
+}
 
 export const isReady = (page) => page.waitForFunction(() => document.body.classList.contains('ready'), null, { timeout: 40000 });

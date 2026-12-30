@@ -60,6 +60,8 @@ export default async (page, shoot) => {
 
 Falling stars, northern lights and animals come at random and may talk over the line you are waiting for. Switch them off in a scenario that reads what somebody says: `harmakyla.nightSky.shootStar(1e9)`, `harmakyla.nightSky.lightsIn = 1e9`, `harmakyla.wildlife.wait = 1e9`.
 
+`scenarios/cost.mjs` tells what a frame costs. It is a tool and not a check, because the numbers depend on the computer. Unpack the old version somewhere (`git archive <commit>`) and measure the two in turns: `GAME=<folder of the old version> node look.mjs scenarios/cost.mjs 1280 720 high`.
+
 Look at whatever you changed the way a player sees it, not only from close by. Try it on Low and in a phone's shape as well. [QUALITY.md](QUALITY.md) tells what to look for, and how to take frames that follow each other.
 
 ## Play it by hand

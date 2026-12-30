@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { devices } from 'playwright-core';
-import { GAME, OUT, isReady, launch, serve, useLocalThree } from './browser.mjs';
+import { GAME, OUT, isReady, launch, serve, needNoNetwork } from './browser.mjs';
 const out = path.join(OUT, 'touch-');
 const { url } = serve(GAME);
 const b = await launch();
@@ -12,7 +12,7 @@ const open = async (w, h, opt = {}, init) => {
   p.on('pageerror', (e) => console.log('PAGEERR', e.message));
   p.on('console', (m) => m.type() === 'error' && !/404/.test(m.text()) && console.log(m.text().slice(0, 300)));
   if (init) await p.addInitScript(init);
-  await useLocalThree(p);
+  await needNoNetwork(p);
   await p.goto(url);
   await isReady(p);
   await p.waitForTimeout(1200);

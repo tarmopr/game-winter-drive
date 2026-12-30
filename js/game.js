@@ -3,6 +3,7 @@ import { deliveries, roads, houses, groundHeight, LAKE, lakeDistance, WORLD_HALF
 import { shared } from './lighting.js';
 import { damp, lerp, wrapAngle } from './util.js';
 import { distanceToObstacle } from './colliders.js';
+import { DRAWN } from './carShape.js';
 import { recall, remember } from './storage.js';
 
 const STOP_RADIUS = 9;
@@ -388,10 +389,10 @@ export class ChaseCamera {
     this.attraction = new THREE.Vector3();
   }
 
-  sitIn({ cabin }) {
+  sitIn({ shape: { cabin }, dynamics: { clearance } }) {
     const { upTheGlass, behindGlass, behindCabin } = DRIVERS_EYES;
     const { front, frontRun, rear, foot, roof } = cabin;
-    this.eyes = { height: foot + (roof - foot) * upTheGlass, front: front - frontRun * upTheGlass - behindGlass, rear: rear - behindCabin };
+    this.eyes = { height: foot + (roof - foot) * upTheGlass + clearance - DRAWN.clearance, front: front - frontRun * upTheGlass - behindGlass, rear: rear - behindCabin };
   }
 
   next() {

@@ -55,7 +55,7 @@ The pause menu also holds a camera, the car radio and a button that lets Muri dr
 
 Neighbours tip for deliveries, and the shop sells kohuke. The pub beside the church opens for whoever brings the pastor, the sauna by the lake for whoever brings firewood, and the man at the bus stop has a reason to wait. The pub has a free seat for a game of Turakas.
 
-Things done in the village earn cars. **Garage** in the pause menu, and on the start screen once there is a choice, shows them all and hints at the ones still under a sheet. They differ in weight, height, wheelbase, power and in which wheels are driven; one of them drives all four.
+Things done in the village earn cars. **Garage** in the pause menu, and on the start screen once there is a choice, shows them all and hints at the ones still under a sheet. They differ in weight, height, ground clearance, wheels, wheelbase, power and in which wheels are driven; one of them drives all four.
 
 The village follows the real calendar: different visitors come round on St Martin's and St Catherine's days, at New Year, at Shrovetide and on 24 February. **Calendar** on the start screen picks one of those days.
 

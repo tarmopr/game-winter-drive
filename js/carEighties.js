@@ -20,7 +20,7 @@ export const TAATSUN = {
   name: 'Taatsun',
   english: 'The old sport',
   key: { opens: ({ album }) => album.found.has('bus'), clue: ['Bussipeatuses istub mees, kes kaotas midagi suurt.', "The man at the bus stop has lost something large."] },
-  dynamics: new Dynamics({ drive: REAR_DRIVE, mass: 860, balance: 0.53, wheelbase: 2.30, height: 0.47, pull: 3500, power: 38000, topSpeed: 23, tyres: { front: 1.08, rear: 1.08 }, steering: 8, softness: 0.7, wades: 1.15 }),
+  dynamics: new Dynamics({ drive: REAR_DRIVE, mass: 860, balance: 0.53, wheelbase: 2.30, height: 0.47, clearance: 0.16, wheels: { radius: 0.295, width: 0.175 }, pull: 3500, power: 38000, topSpeed: 23, tyres: { front: 1.08, rear: 1.08 }, steering: 8, softness: 0.7 }),
   advice: ['Palju jõudu, vähe raskust taga. Gaasi tuleb paluda, mitte käskida.', 'Plenty of power, little weight at the back. Ask the throttle, do not order it.'],
   voice: { pitch: 0.94, brightness: 1.15, loudness: 1.10, horn: [415, 523] },
   about: ['Bussijuht Arvo nooruspatt. Taat ise, aga jalad on noored.', "Bus driver Arvo's youthful sin. A granddad with young legs."],
@@ -87,7 +87,7 @@ export const SIRJE = {
   name: 'Sirje',
   english: 'The company car',
   key: { opens: ({ album }) => album.found.has('turakas'), clue: ['Kõrtsis on kaardilaud ja baarmen, kellel on üks võti üle.', "There is a card table in the pub, and a barman with one key too many."] },
-  dynamics: new Dynamics({ drive: REAR_DRIVE, mass: 960, balance: 0.50, wheelbase: 2.55, height: 0.52, pull: 3150, power: 36000, topSpeed: 22.5, tyres: { front: 1.10, rear: 1.18 }, steering: 6.8, softness: 0.8, brakes: 1.08 }),
+  dynamics: new Dynamics({ drive: REAR_DRIVE, mass: 960, balance: 0.50, wheelbase: 2.55, height: 0.52, clearance: 0.165, wheels: { radius: 0.298, width: 0.185 }, pull: 3150, power: 36000, topSpeed: 22.5, tyres: { front: 1.10, rear: 1.18 }, steering: 6.8, softness: 0.8, brakes: 1.08 }),
   advice: ['Pikk teljevahe: püsib otse ka siis, kui juht enam mitte.', 'A long wheelbase: it keeps straight even when the driver does not.'],
   voice: { pitch: 0.98, brightness: 1.0, loudness: 0.95, horn: [370, 466] },
   about: ['Urmo vana ametiauto. Kaks tiiba, üks võti, null luba.', "Urmo's old company car. Two wings, one key, no permission."],
@@ -153,7 +153,7 @@ export const KART = {
   name: 'KÄRT',
   english: 'The one that talks',
   key: { opens: ({ todo }) => todo.done.size >= CHORES_FOR_KART, clue: ['Kaheksa rida Muri nimekirjast. Siis me räägime.', "Eight lines on Muri's list. Then we shall talk."] },
-  dynamics: new Dynamics({ drive: FRONT_DRIVE, mass: 980, balance: 0.62, wheelbase: 2.42, height: 0.45, pull: 3400, power: 41000, topSpeed: 24, tyres: { front: 1.22, rear: 1.24 }, steering: 8, softness: 0.6, wades: 1.15, brakes: 1.15 }),
+  dynamics: new Dynamics({ drive: FRONT_DRIVE, mass: 980, balance: 0.62, wheelbase: 2.42, height: 0.45, clearance: 0.15, wheels: { radius: 0.292, width: 0.195 }, pull: 3400, power: 41000, topSpeed: 24, tyres: { front: 1.22, rear: 1.24 }, steering: 8, softness: 0.6, brakes: 1.15 }),
   advice: ['Esivedu: gaas viib nina otse. Kurvis lase lahti, siis keerab.', 'Front-wheel drive: gas pushes the nose wide. Ease off in the bend, and it turns.'],
   voice: { pitch: 0.70, brightness: 0.75, loudness: 0.60, horn: [262, 392] },
   about: ['Külmakindel, Äärmiselt Rahulik Teekaaslane. Räägib. Enamasti vaikib.', 'Cold-proof, Extremely Calm Travelling Companion. It talks. Mostly it does not.'],
@@ -186,7 +186,7 @@ export const KART = {
     const dark = parts.of('dark');
     mouldedBumper(dark, shape, { sign: 1, low: 0.262, high: 0.432, reach: 0.38, bulge: 0.028 });
     mouldedBumper(dark, shape, { sign: -1, low: 0.380, high: 0.560, reach: 0.38, bulge: 0.028 });
-    sideStrip(dark, shape, { from: tail + 0.40, to: nose - 0.40, low: 0.446, high: 0.462 });
+    for (const [from, to] of [[tail + 0.40, -1.46], [-0.80, 0.83], [1.49, nose - 0.40]]) sideStrip(dark, shape, { from, to, low: 0.446, high: 0.462 });
     // Its voice: a band of northern lights from one corner of the nose to the other.
     dark.box(0, 0.572, nose + 0.006, 1.36, 0.062, 0.030, 0.012);
     parts.of('aurora').box(0, 0.572, nose + 0.020, 1.31, 0.036, 0.014, 0.005);

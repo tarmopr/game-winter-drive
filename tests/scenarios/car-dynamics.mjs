@@ -29,7 +29,7 @@ export default async (page, shot) => {
       return p;
     };
     const road = () => ({ grip: 0.52, drag: 0.05, edge: -1, deep: 0, steadiness: 1 });
-    const deep = (d) => ({ grip: 0.4, drag: 0.05 + (0.41 + 0.26) * d.wades, edge: 9, deep: 1, steadiness: 1 });
+    const deep = (d) => ({ grip: 0.4, drag: 0.05 + (0.41 + 0.26) * d.heldBySnow, edge: 9, deep: 1, steadiness: 1 });
     const ice = () => ({ grip: 0.13, drag: 0.02, edge: 0, deep: 0, steadiness: 0.2 });
     const deg = (r) => Math.round(r * 57.3);
     return CARS.map((car) => {
@@ -122,7 +122,7 @@ export default async (page, shot) => {
     const { CarPhysics } = await import('/js/carPhysics.js');
     const { LAKE } = await import('/js/layout.js');
     return [0.4, 0.7].map((height) => {
-      const p = new CarPhysics(new Dynamics({ drive: REAR_DRIVE, mass: 820, balance: 0.5, wheelbase: 2.29, height, pull: 2700, power: 27000, topSpeed: 21 }));
+      const p = new CarPhysics(new Dynamics({ drive: REAR_DRIVE, mass: 820, balance: 0.5, wheelbase: 2.29, height, clearance: 0.17, wheels: { radius: 0.292, width: 0.155 }, pull: 2700, power: 27000, topSpeed: 21 }));
       p.surface = () => ({ grip: 0.52, drag: 0.05, edge: -1, deep: 0, steadiness: 1 });
       p.collide = () => {};
       p.placeAt(LAKE.x, LAKE.z, 0);
@@ -144,6 +144,53 @@ export default async (page, shot) => {
     tall.leans > low.leans * 1.4 && tall.inFront > low.inFront + 0.02 && low.inFront > 0.5 && tall.turned > low.turned + 2,
     JSON.stringify(heights),
   );
+  const held = await page.evaluate(async () => {
+    const { REAR_DRIVE, Dynamics } = await import('/js/carDynamics.js');
+    const inSnow = (clearance, radius, width) => new Dynamics({ drive: REAR_DRIVE, mass: 820, balance: 0.5, wheelbase: 2.29, height: 0.5, clearance, wheels: { radius, width }, pull: 2700, power: 27000, topSpeed: 21 }).heldBySnow;
+    const { CARS } = await import('/js/cars.js');
+    return { punane: CARS.find(({ id }) => id === 'punane').dynamics.heldBySnow, ordinary: inSnow(0.17, 0.292, 0.155), high: inSnow(0.24, 0.292, 0.155), above: inSnow(0.35, 0.292, 0.155), tall: inSnow(0.17, 0.34, 0.155), wide: inSnow(0.17, 0.292, 0.205) };
+  });
+  say(
+    'snow holds a high car less, a tall tyre a little less and a wide one a little more',
+    held.punane === 1 && held.ordinary === 1 && held.high < 0.6 && held.above > 0 && held.above < held.high && held.tall < 1 && held.tall > 0.9 && held.wide > 1 && held.wide < 1.1,
+    JSON.stringify(held),
+  );
+  const seen = await page.evaluate(async () => {
+    const THREE = await import('three');
+    const { CARS } = await import('/js/cars.js');
+    const { car: model, pose, passenger } = harmakyla;
+    const own = model.car;
+    const level = { ...pose, x: 0, y: 0, z: 0, orientation: new THREE.Quaternion(), bodyPitch: 0, bodyRoll: 0, bodyHeave: 0, steer: 0, suspension: [0, 0, 0, 0], spin: [0, 0, 0, 0] };
+    const sizes = CARS.map((car) => {
+      model.change(car);
+      model.pose(level, { window: 0, ...passenger });
+      const belly = new THREE.Box3().setFromObject(model.coach.root, true).min.y;
+      const wheel = new THREE.Box3().setFromObject(model.wheels[0].spin, true);
+      const { clearance, wheels } = car.dynamics;
+      const off = [belly - clearance, (wheel.max.y - wheel.min.y) / 2 - wheels.radius, wheel.max.x - wheel.min.x - wheels.width].map((metres) => Math.round(metres * 1000));
+      return { id: car.id, off };
+    });
+    model.change(own);
+    return sizes;
+  });
+  say(
+    'every car is drawn as high and on wheels as large as it drives',
+    seen.every(({ off }) => off.every((millimetres) => Math.abs(millimetres) <= 10)),
+    seen.map(({ id, off }) => `${id} ${off.join('/')}`).join(', ') + ' mm off',
+  );
+  const sunk = await page.evaluate(async () => {
+    const { driveHeight } = await import('/js/layout.js');
+    const { physics } = harmakyla;
+    const below = () => driveHeight(physics.x, physics.z) - physics.y;
+    at(0, 214);
+    adv(0.5);
+    const onTheRoad = below();
+    autopilot(2, 0, 8);
+    adv(1.1, { steer: -0.8, throttle: 1, brake: 0, handbrake: false, look: 0 });
+    adv(1.2, { steer: 0, throttle: 1, brake: 0, handbrake: false, look: 0 });
+    return { onTheRoad: +onTheRoad.toFixed(2), deep: physics.offroad, inTheField: +below().toFixed(2) };
+  });
+  say('a car sinks into deep snow and not into the road', sunk.onTheRoad < 0.05 && sunk.deep > 0.9 && sunk.inTheField > 0.07, JSON.stringify(sunk));
   say(
     'every car gets out of deep snow',
     rows.every((r) => r.deep > 7),

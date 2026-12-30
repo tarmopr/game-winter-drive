@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { villageMaterial, shared } from './lighting.js';
 import { signTexture } from './buildings.js';
 import { Occupants } from './occupants.js';
-import { WHEELS, WHEEL_RADIUS, ORDINARY_STANCE } from './carShape.js';
+import { WHEELS, DRAWN } from './carShape.js';
 import { commonMaterials, skinMaterials } from './carMaterials.js';
 import { Parts, buildInside, buildOutside, buildRack, buildRackFeet, buildSnow, rackLift } from './carBody.js';
 import { buildWheel } from './carWheels.js';
@@ -11,8 +11,6 @@ import { textureOf } from './coachwork.js';
 
 const REVERSING_LIGHT = new THREE.Color(7, 6.2, 4.8);
 const PLATE = { width: 0.50, height: 0.108 };
-
-const stanceOf = ({ stance = ORDINARY_STANCE }) => stance;
 
 function numberPlate(text) {
   const plate = signTexture([text], { w: 512, h: 112, background: '#eceae2', ink: '#101010', border: false, font: '800 92px "Overpass", "DIN Alternate", Arial, sans-serif' });
@@ -41,14 +39,13 @@ export class CarModel {
     buildInside(this.materials, this.body);
     this.occupants = new Occupants(this.materials.figure, this.body);
     this.parcels = buildRack(this.materials, this.rack);
-    this.wheels = WHEELS.map(({ x, z }) => {
+    this.wheels = WHEELS.map(({ x }) => {
       const steer = new THREE.Group();
       const spin = new THREE.Group();
       const side = new THREE.Group();
       side.add(spin);
       if (x < 0) side.rotation.y = Math.PI;
       steer.add(side);
-      steer.position.set(x, WHEEL_RADIUS, z);
       this.root.add(steer);
       return { steer, spin, side: Math.sign(x) };
     });
@@ -65,7 +62,7 @@ export class CarModel {
   }
 
   buildCoach(car) {
-    const { shape, plate, wheels } = car;
+    const { shape, plate, wheels, dynamics } = car;
     const skin = skinMaterials(car, this.environment);
     const root = new THREE.Group();
     const passengerWindow = buildOutside(car, { ...this.materials, ...skin }, root);
@@ -79,7 +76,7 @@ export class CarModel {
     };
     plateAt(plate.rear.y, shape.tail - plate.rear.out, Math.PI);
     plateAt(plate.front.y, shape.nose + plate.front.out, 0);
-    return { root, skin, passengerWindow, plateMaterial, wheel: buildWheel(wheels, new Parts(), this.materials), volume: carVolume(shape, stanceOf(car)) };
+    return { root, skin, passengerWindow, plateMaterial, wheel: buildWheel(wheels, new Parts(), this.materials), volume: carVolume(shape, dynamics) };
   }
 
   plateMaterial(text) {
@@ -97,13 +94,18 @@ export class CarModel {
     this.coach = this.coachOf(car);
     this.body.add(this.coach.root);
     this.rack.position.y = rackLift(car.shape);
-    this.stance = stanceOf(car);
-    for (const { spin } of this.wheels) {
-      spin.clear().add(this.coach.wheel.clone());
-      spin.scale.setScalar(this.stance.wheels);
-    }
+    this.fitWheels(car.dynamics.wheels);
     shared.uCarVolume.value = this.coach.volume;
     for (const refit of this.fittedAnew) refit(car);
+  }
+
+  // The outer face stays flush with the body, whatever the width.
+  fitWheels({ radius, width }) {
+    this.wheels.forEach(({ steer, spin, side }, i) => {
+      spin.clear().add(this.coach.wheel.clone());
+      spin.scale.set(width / DRAWN.width, radius / DRAWN.radius, radius / DRAWN.radius);
+      steer.position.set(WHEELS[i].x + side * (DRAWN.width - width) / 2, radius, WHEELS[i].z);
+    });
   }
 
   // For things whose place depends on the shape of the car.
@@ -137,14 +139,14 @@ export class CarModel {
   }
 
   pose(state, passenger) {
-    const { root, body, stance } = this;
+    const { root, body, car: { dynamics: { clearance, wheels } } } = this;
     root.position.set(state.x, state.y, state.z);
     root.rotation.set(0, 0, 0);
     root.quaternion.copy(state.orientation);
     body.rotation.set(state.bodyPitch, 0, state.bodyRoll);
-    body.position.y = state.bodyHeave + stance.lift;
+    body.position.y = state.bodyHeave + clearance - DRAWN.clearance;
     this.wheels.forEach((wheel, i) => {
-      wheel.steer.position.y = WHEEL_RADIUS * stance.wheels + state.suspension[i];
+      wheel.steer.position.y = wheels.radius + state.suspension[i];
       wheel.steer.rotation.y = WHEELS[i].front ? state.steer : 0;
       wheel.spin.rotation.x = state.spin[i] * wheel.side;
     });

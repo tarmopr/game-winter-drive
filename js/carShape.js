@@ -5,11 +5,11 @@ export const WHEELS = [
   { x: 0.655, z: 1.16, front: true }, { x: -0.655, z: 1.16, front: true },
   { x: 0.655, z: -1.13, front: false }, { x: -0.655, z: -1.13, front: false },
 ];
-export const WHEEL_RADIUS = 0.292;
 export const ARCH_RADIUS = 0.352;
 export const ARCH_Y = 0.30;
 export const SILL = 0.215;
-export const ORDINARY_STANCE = { lift: 0, wheels: 1 };
+// Every coach and every wheel is drawn at this size, and then fitted to the figures of its car.
+export const DRAWN = { clearance: 0.17, radius: 0.292, width: 0.166 };
 const BESIDE_ARCH = 1e-4;
 const STEEP = 0.4;
 
@@ -20,7 +20,7 @@ const soften = (a, b, k) => {
   return lerp(b, a, h) - k * h * (1 - h);
 };
 
-// The sheet metal of one car. The axles are where they are for every car; a stance can only make it stand taller on them.
+// The sheet metal of one car. The axles are where they are for every car; the car's clearance only decides how tall it stands on them.
 export class CarShape {
   constructor({ nose, tail, plan, sides, deck, cabin, panes, paneHeights, windscreen, rearScreen, doors, lids }) {
     Object.assign(this, { nose, tail, plan, sides, deck, cabin, panes, paneHeights, windscreen, rearScreen, doors, lids });

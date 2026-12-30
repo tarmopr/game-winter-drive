@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { WHEEL_RADIUS } from './carShape.js';
+import { DRAWN } from './carShape.js';
 
 const HALF_EXTENT = [1.25, 1.05, 2.40];
 const CENTRE = [0, 0.95, 0];
@@ -13,10 +13,9 @@ function roundedBox(p, centre, half, radius) {
   return length3(Math.max(q[0], 0), Math.max(q[1], 0), Math.max(q[2], 0)) + Math.min(Math.max(...q), 0) - radius;
 }
 
-function wheel([x, y, z], side, axle, { lift, wheels }) {
-  const radius = WHEEL_RADIUS * wheels;
-  const radial = Math.hypot(y - radius + lift, z - axle) - radius;
-  const across = Math.abs(x - side * 0.655) - 0.08;
+function wheel([x, y, z], side, axle, { clearance, wheels: { radius, width } }) {
+  const radial = Math.hypot(y - radius + clearance - DRAWN.clearance, z - axle) - radius;
+  const across = Math.abs(x - side * 0.655) - width / 2;
   return Math.hypot(Math.max(radial, 0), Math.max(across, 0)) + Math.min(Math.max(radial, across), 0);
 }
 
@@ -32,7 +31,7 @@ function cabin([x, y, z], { front, rear, frontRun, rearRun, foot, roof, crown, h
   );
 }
 
-function carDistance(p, { nose, tail, deck, cabin: upper }, stance) {
+function carDistance(p, { nose, tail, deck, cabin: upper }, dynamics) {
   const [middle, length] = [(nose + tail) / 2, (nose - tail) / 2];
   const lid = (deck.hood[1] + deck.boot[1]) / 2;
   let nearest = Math.min(
@@ -41,12 +40,12 @@ function carDistance(p, { nose, tail, deck, cabin: upper }, stance) {
     cabin(p, upper),
     roundedBox(p, [0, upper.roof + 0.22, -0.24], [0.43, 0.10, 0.41], 0.02),
   );
-  for (const side of [-1, 1]) for (const axle of [1.16, -1.13]) nearest = Math.min(nearest, wheel(p, side, axle, stance));
+  for (const side of [-1, 1]) for (const axle of [1.16, -1.13]) nearest = Math.min(nearest, wheel(p, side, axle, dynamics));
   return nearest;
 }
 
 // How far every point around the car is from its surface, for soft shadows that turn with it.
-export function carVolume(shape, stance) {
+export function carVolume(shape, dynamics) {
   const [nx, ny, nz] = CELLS;
   const data = new Uint8Array(nx * ny * nz);
   const at = (i, n, axis) => CENTRE[axis] + ((i + 0.5) / n - 0.5) * 2 * HALF_EXTENT[axis];
@@ -54,7 +53,7 @@ export function carVolume(shape, stance) {
   for (let k = 0; k < nz; k++) {
     for (let j = 0; j < ny; j++) {
       for (let i = 0; i < nx; i++) {
-        const distance = carDistance([at(i, nx, 0), at(j, ny, 1), at(k, nz, 2)], shape, stance);
+        const distance = carDistance([at(i, nx, 0), at(j, ny, 1), at(k, nz, 2)], shape, dynamics);
         data[cursor++] = Math.round(Math.min(1, Math.max(0, distance / REACH * 0.8 + 0.2)) * 255);
       }
     }

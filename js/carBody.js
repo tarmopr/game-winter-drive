@@ -3,7 +3,7 @@ import { clamp, lerp, makeRandom, valueNoise } from './util.js';
 import { PartMesh, v3 } from './partMesh.js';
 import { textureOf } from './coachwork.js';
 import { villageMaterial } from './lighting.js';
-import { WHEELS, ARCH_RADIUS, ARCH_Y, SILL } from './carShape.js';
+import { WHEELS, ARCH_RADIUS, ARCH_Y, SILL, DRAWN } from './carShape.js';
 
 const GLOWING_PARTS = ['lens', 'tail', 'reverse', 'aurora'];
 const AXLES = [WHEELS[0], WHEELS[2]];
@@ -140,6 +140,12 @@ function wheelArches(shape, parts, archTrim) {
   arches.box(0, 0.27, 0.08, 1.30, 0.10, 3.06, 0.02);
 }
 
+// What carries the axles hangs lower than the floor, and that is where clearance is measured.
+function underside(dark) {
+  const y = DRAWN.clearance + 0.035;
+  dark.box(0, y, 1.02, 0.34, 0.07, 0.42, 0.02).box(0, y, WHEELS[2].z, 0.26, 0.07, 0.24, 0.03);
+}
+
 // Builds the outside of a car and returns the window that Muri looks out of.
 export function buildOutside(car, materials, root) {
   const { shape, windowTrim = 'chrome', archTrim = 'chrome' } = car;
@@ -152,6 +158,7 @@ export function buildOutside(car, materials, root) {
   const passengerGlass = new PartMesh();
   windows(shape, parts, passengerGlass, windowTrim);
   wheelArches(shape, parts, archTrim);
+  underside(parts.of('dark'));
   car.fit(parts, shape);
   parts.build(materials, root);
   const passengerWindow = passengerGlass.build(materials.glass);

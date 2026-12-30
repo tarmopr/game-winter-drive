@@ -56,7 +56,7 @@ export const SIMMAN = {
   name: 'Simmanibuss',
   english: 'The dance band van',
   key: { opens: ({ album }) => album.found.has('singers evening'), clue: ['Vii terve koor kirikusse. Pillimehed märkavad selliseid asju.', "Take a whole choir to church. Musicians notice such things."] },
-  dynamics: new Dynamics({ drive: FRONT_DRIVE, mass: 1240, balance: 0.56, wheelbase: 2.60, height: 0.68, pull: 3500, power: 28000, topSpeed: 18.5, steering: 4.8, softness: 1.4, brakes: 0.80 }),
+  dynamics: new Dynamics({ drive: FRONT_DRIVE, mass: 1240, balance: 0.56, wheelbase: 2.60, height: 0.68, clearance: 0.19, wheels: { radius: 0.300, width: 0.170 }, pull: 3500, power: 28000, topSpeed: 18.5, steering: 4.8, softness: 1.4, brakes: 0.80 }),
   advice: ['Esivedu ja kontrabass: võtab hoogu kaua ja annab ära veel kauem.', 'Front-wheel drive and a double bass: slow to get going, slower to stop.'],
   voice: { pitch: 0.78, brightness: 0.9, loudness: 1.10, horn: [349, 440, 523] },
   about: ['Pulmabändi buss. Lõõts on taga, neljas mees kadunud.', "The wedding band's van. Accordion in the back, fourth man missing."],

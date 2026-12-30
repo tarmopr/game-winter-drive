@@ -2,6 +2,14 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.28.0 (2026-12-30)
+
+- Ground clearance and wheels are real now: the same figures draw a car and drive it. **KÄRT** lies lower on wide tyres, **Sapakas** stands on narrow ones, and **Metsis** is still the tallest. They leave tracks of their own width.
+- Cars sink into deep snow. A low one nearly lies on its belly and is held harder, a high one gets through more easily. **Sapakas**, **Mossu** and **Simmanibuss** do a little better there than before, **KÄRT** a little worse.
+- From the driver's seat you sit as high as the car does.
+- The black line along the side of **KÄRT** no longer crosses its wheels.
+- Nothing of this takes time from the game: it runs as smoothly as the version before.
+
 ## 1.27.0 (2026-12-30)
 
 - Every car has a height now, and its weight moves. Brake, and it leans on its front wheels: that is the moment to turn. Give it gas, and it sits down at the back.
