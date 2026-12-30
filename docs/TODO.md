@@ -6,17 +6,20 @@ What the owner has asked for, cut into releases, and how far each one is. The ru
 
 ## Now
 
-### The trunk and the purse
+### The big spending
 
-The trunk is where bought and given things go, so it comes together with ways to spend and to give.
+Stage two of the trunk and the purse. Stage one, the boot and Maire's counter, is out as 1.36.0.
 
-- [ ] **15** Car trunk: open and close it, with smaller items in it, such as the beer from the pub. Either in 3D, or as a page in the game's style with pictures of what is in the trunk, like the album. Say so if it is not a good idea.
 - [ ] **5** Money: after several evenings you have more money than you can use (34.06 € now). Add options to spend it.
-- [ ] **4** Kohuke: if you have many, there is nothing to do with them (I already gave mine to the bus driver). Add options to give a kohuke to somebody or do something with it, like giving it to the rabbit or somebody else, or just something funny or interesting.
 
-Steps: [ ] references and causes [ ] rough version [ ] look and improve [ ] frames, keyboard, phone [ ] critic and second pass [ ] documents and checks [ ] released
+Steps: [x] references [ ] rough version [ ] look and improve [ ] frames, keyboard, phone [ ] critic and second pass [ ] documents and checks [ ] released
 
-Where it stands: not begun.
+Decided:
+
+- A string of lights from Maire's counter goes over a neighbour's gate and stays there: two young spruces beside the drive, a cable between them, bulbs that come on one by one. Every car must fit under it, the bus too.
+- A round for the whole pub, once an evening, with a brass plate on the bar that keeps count.
+
+Where it stands: nothing built yet.
 
 <!-- The one release in work, moved here from Next:
 
@@ -98,6 +101,11 @@ Suggested by an agent or left over from earlier work. **Not to be built before t
 ## Done
 
 Newest first, each with its version. Items keep their numbers.
+
+### The trunk and small gifts: 1.36.0 (2026-12-30)
+
+- [x] **15** Car trunk: open and close it, with smaller items in it, such as the beer from the pub. Either in 3D, or as a page in the game's style with pictures of what is in the trunk, like the album. Say so if it is not a good idea. Done in 3D: the boot opens like a small room.
+- [x] **4** Kohuke: if you have many, there is nothing to do with them (I already gave mine to the bus driver). Add options to give a kohuke to somebody or do something with it, like giving it to the rabbit or somebody else, or just something funny or interesting. A kohuke can be eaten, shared, given to whoever is near, or laid on the snow for the hare.
 
 ### The pub: the card table: 1.35.0 (2026-12-30)
 

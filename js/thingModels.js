@@ -1,0 +1,405 @@
+import * as THREE from 'three';
+import { Figure, v3, ellipsoid, taperedCapsule, blend, mix3, step01 } from './sculpt.js';
+import { valueNoise, makeRandom } from './util.js';
+import { villageMaterial } from './lighting.js';
+
+const FONT = '"Overpass", Arial, sans-serif';
+const turned = (x, y, z) => new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(x, y, z));
+const at = (x, y, z, turn = turned(0, 0, 0)) => new THREE.Matrix4().makeTranslation(x, y, z).multiply(turn);
+const LYING = turned(0, 0, -Math.PI / 2);
+// From 0 to 1.
+const noise = (x, y) => 0.5 + 0.5 * valueNoise(x, y);
+const speckle = (p, scale) => noise(p.x * scale + p.y * scale * 0.7 + 300, p.z * scale + p.y * scale * 0.6 + 300);
+const lathe = (profile, around = 40) => new THREE.LatheGeometry(profile.map(([radius, y]) => new THREE.Vector2(radius, y)), around);
+const tube = (points, radius, sides = 7, steps = 40) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), steps, radius, sides);
+
+function painted(width, height, draw) {
+  const canvas = Object.assign(document.createElement('canvas'), { width, height });
+  draw(canvas.getContext('2d'), width, height);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 8;
+  return texture;
+}
+
+function withIndex(geometry) {
+  if (geometry.index) return geometry;
+  return geometry.setIndex(Array.from({ length: geometry.attributes.position.count }, (_, i) => i));
+}
+
+// What the things are made of: under the lamp of a room, or outdoors in the light of the village.
+const FINISHES = { matte: [0.92, 0], waxy: [0.42, 0], glossy: [0.16, 0], metal: [0.34, 0.85] };
+export const INDOORS = (roughness, metalness, more) => new THREE.MeshStandardMaterial({ roughness, metalness, ...more });
+export const OUTDOORS = (roughness, metalness, more) => villageMaterial({ roughness, metalness: metalness * 0.4, ...more }, { wrap: 0.3, ambient: 1.6 });
+
+class Sculpture {
+  constructor(surface) {
+    this.surface = surface;
+    this.root = new THREE.Group();
+    this.figures = new Map();
+  }
+
+  // One mesh for each finish, however many pieces it has.
+  of(finish) {
+    if (!this.figures.has(finish)) this.figures.set(finish, new Figure());
+    return this.figures.get(finish);
+  }
+
+  printed(geometry, texture, [roughness, metalness] = FINISHES.matte) {
+    const mesh = new THREE.Mesh(geometry, this.surface(roughness, metalness, { map: texture, side: THREE.DoubleSide }));
+    this.root.add(mesh);
+    return mesh;
+  }
+
+  finish() {
+    for (const [finish, figure] of this.figures) this.root.add(figure.build(this.surface(...FINISHES[finish], { vertexColors: true })));
+    return this.root;
+  }
+}
+
+function wrapperPrint() {
+  return painted(1024, 1216, (ctx, w, h) => {
+    ctx.fillStyle = '#f3ead2';
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#a8231f';
+    for (const y of [0, h * 0.655]) ctx.fillRect(0, y, w, h * 0.345);
+    ctx.fillStyle = '#e4b23c';
+    for (const y of [h * 0.345, h * 0.655 - 10]) ctx.fillRect(0, y, w, 10);
+    ctx.fillStyle = '#7a1613';
+    ctx.textAlign = 'center';
+    ctx.font = `800 206px ${FONT}`;
+    ctx.fillText('KOHUKE', w / 2, h * 0.545);
+    ctx.font = `700 58px ${FONT}`;
+    ctx.fillText('VANILLI  ·  45 g', w / 2, h * 0.612);
+    ctx.fillStyle = '#d9cfb6';
+    for (const x of [0, w - 86]) for (let i = 0; i < 6; i++) ctx.fillRect(x + i * 15, 0, 5, h);
+  });
+}
+
+// A little pillow of printed foil, pinched flat at both ends.
+function wrapper(length, width, height) {
+  const [along, around] = [44, 28];
+  const [position, uv, index] = [[], [], []];
+  for (let i = 0; i <= along; i++) {
+    const t = i / along;
+    const end = Math.min(1, Math.min(t, 1 - t) / 0.085);
+    const full = Math.sqrt(Math.max(0, 1 - (1 - end) ** 2));
+    for (let j = 0; j <= around; j++) {
+      const angle = (j / around) * Math.PI * 2;
+      const square = (value) => Math.sign(value) * Math.abs(value) ** 0.55;
+      const crease = 0.0008 * Math.sin(t * 46 + j * 1.9) * full;
+      position.push((t - 0.5) * length, height / 2 + square(Math.cos(angle)) * (height / 2 * full * 0.96 + 0.0006) + crease, square(Math.sin(angle)) * (width / 2) * (0.96 + 0.05 * (1 - full)));
+      uv.push(t, (1.5 - j / around) % 1.0001);
+    }
+  }
+  for (let i = 0; i < along; i++) for (let j = 0; j < around; j++) {
+    const a = i * (around + 1) + j;
+    const b = a + around + 1;
+    index.push(a, a + 1, b, b, a + 1, b + 1);
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
+  geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geometry.setIndex(index);
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+function checkedCloth() {
+  return painted(256, 256, (ctx, w, h) => {
+    ctx.fillStyle = '#e9e5da';
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = 'rgb(158 32 28 / .62)';
+    for (let i = 0; i < 6; i++) {
+      ctx.fillRect(i * 44 + 8, 0, 18, h);
+      ctx.fillRect(0, i * 44 + 8, w, 18);
+    }
+    ctx.strokeStyle = '#8f1f1b';
+    ctx.lineWidth = 16;
+    ctx.strokeRect(0, 0, w, h);
+  });
+}
+
+const coinFace = () => painted(256, 256, (ctx, w) => {
+  ctx.fillStyle = '#a99a72';
+  ctx.fillRect(0, 0, w, w);
+  ctx.strokeStyle = '#5e5337';
+  ctx.lineWidth = 9;
+  ctx.beginPath();
+  ctx.arc(w / 2, w / 2, 112, 0, 7);
+  ctx.stroke();
+  ctx.fillStyle = '#4a4028';
+  ctx.textAlign = 'center';
+  ctx.font = `800 132px ${FONT}`;
+  ctx.fillText('1', w / 2, 152);
+  ctx.font = `800 40px ${FONT}`;
+  ctx.fillText('KROON', w / 2, 200);
+});
+
+const jarLabel = () => painted(512, 256, (ctx, w, h) => {
+  ctx.fillStyle = '#efe6cd';
+  ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = '#7d2a1c';
+  ctx.lineWidth = 8;
+  ctx.strokeRect(16, 16, w - 32, h - 32);
+  ctx.fillStyle = '#33241a';
+  ctx.textAlign = 'center';
+  ctx.font = 'italic 700 104px Georgia, serif';
+  ctx.fillText('Kohv', w / 2, 142);
+  ctx.font = 'italic 500 42px Georgia, serif';
+  ctx.fillText('kange', w / 2, 200);
+});
+
+const ORANGE = [0.86, 0.27, 0.025];
+const LEAF = [0.09, 0.20, 0.045];
+const WOOL = [0.40, 0.385, 0.35];
+const WOOL_RED = [0.42, 0.035, 0.035];
+const WOOL_BLUE = [0.035, 0.075, 0.20];
+const STEEL = [0.55, 0.56, 0.58];
+const WAX = [0.86, 0.79, 0.62];
+const STRING = [0.62, 0.52, 0.36];
+const DOUGH = [0.30, 0.125, 0.045];
+const ICING = [0.88, 0.86, 0.82];
+
+function sock(figure, x, turn, lift) {
+  const place = new THREE.Matrix4().makeTranslation(x, lift, 0).multiply(turned(0, turn, 0));
+  const inverse = place.clone().invert();
+  const local = v3(0, 0, 0);
+  const leg = taperedCapsule(v3(-0.004, 0.017, -0.062), v3(0, 0.017, 0.030), 0.047, 0.041);
+  const foot = taperedCapsule(v3(0.002, 0.017, 0.038), v3(0.092, 0.017, 0.062), 0.042, 0.036);
+  const flat = (shape) => (p) => {
+    local.copy(p).applyMatrix4(inverse);
+    local.y = 0.017 + (local.y - 0.017) * 2.1;
+    return shape(local) * 0.5 - (Math.sin(local.z * 900) + Math.sin(local.x * 900)) * 0.0003;
+  };
+  const colour = (p) => {
+    local.copy(p).applyMatrix4(inverse);
+    const fuzz = 0.9 + 0.2 * speckle(p, 240);
+    const from = local.z + 0.109;
+    const isCuff = from < 0.030;
+    const band = !isCuff && from < 0.075 ? [WOOL_RED, WOOL, WOOL_BLUE, WOOL, WOOL_RED][Math.floor((from - 0.030) / 0.009)] : WOOL;
+    const isToe = local.x > 0.090 || Math.hypot(local.x + 0.034, local.z - 0.068) < 0.036;
+    const ribs = isCuff ? 0.82 + 0.25 * Math.abs(Math.sin(local.x * 420)) : 1;
+    return (isToe ? WOOL_RED : band).map((value) => value * fuzz * ribs);
+  };
+  figure.sculpt(v3(0, 0.017, -0.016).applyMatrix4(place), flat(leg), colour, { across: 96, down: 72, reach: 0.2 });
+  figure.sculpt(v3(0.050, 0.017, 0.053).applyMatrix4(place), flat(foot), colour, { across: 84, down: 64, reach: 0.2 });
+}
+
+function dogBiscuit() {
+  const outline = new THREE.Shape();
+  outline.moveTo(0, -0.052);
+  outline.bezierCurveTo(0.026, -0.052, 0.030, -0.030, 0.031, -0.010);
+  outline.bezierCurveTo(0.036, -0.032, 0.050, -0.040, 0.056, -0.024);
+  outline.bezierCurveTo(0.062, -0.004, 0.052, 0.034, 0.031, 0.042);
+  outline.bezierCurveTo(0.018, 0.052, -0.018, 0.052, -0.031, 0.042);
+  outline.bezierCurveTo(-0.052, 0.034, -0.062, -0.004, -0.056, -0.024);
+  outline.bezierCurveTo(-0.050, -0.040, -0.036, -0.032, -0.031, -0.010);
+  outline.bezierCurveTo(-0.030, -0.030, -0.026, -0.052, 0, -0.052);
+  return withIndex(new THREE.ExtrudeGeometry(outline, { depth: 0.006, bevelEnabled: true, bevelThickness: 0.0025, bevelSize: 0.003, bevelSegments: 4, curveSegments: 16 }));
+}
+
+function sparklerWire(work) {
+  work.of('metal').add(tube([v3(-0.100, 0.004, 0), v3(0.100, 0.004, 0)], 0.0011, 6, 2), STEEL);
+  const coat = (p) => taperedCapsule(v3(-0.010, 0.004, 0), v3(0.098, 0.004, 0), 0.0032, 0.0030)(p) + 0.0007 * speckle(p, 700);
+  work.of('matte').sculpt(v3(0.044, 0.004, 0), coat, (p) => mix3([0.20, 0.20, 0.21], [0.36, 0.36, 0.37], speckle(p, 900)), { across: 20, down: 90, reach: 0.09 });
+}
+
+const flatly = (points, y = 0.0125) => points.map(([x, z]) => v3(x, y, -z));
+
+// Everything lies on y = 0, in its own size.
+const MODELS = {
+  kohuke(work) {
+    work.printed(wrapper(0.118, 0.042, 0.027), wrapperPrint(), [0.34, 0.15]);
+  },
+  coffee(work) {
+    const [radius, height] = [0.038, 0.105];
+    work.of('glossy').add(lathe([[0, 0.001], [radius - 0.004, 0.001], [radius, 0.006], [radius, height - 0.018], [radius - 0.007, height - 0.004], [radius - 0.007, height]]), (p) => mix3([0.018, 0.008, 0.004], [0.10, 0.12, 0.12], step01(height - 0.026, height - 0.022, p.y)));
+    work.of('metal').add(lathe([[0, height + 0.012], [radius - 0.006, height + 0.012], [radius - 0.003, height + 0.009], [radius - 0.003, height - 0.004]].reverse()), [0.62, 0.20, 0.12]);
+    const label = new THREE.CylinderGeometry(radius + 0.0006, radius + 0.0006, 0.046, 40, 1, true, -1.05, 2.1).translate(0, 0.048, 0);
+    work.printed(label, jarLabel());
+    work.of('matte').add(tube([0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => v3(Math.sin(i / 8 * Math.PI * 2) * (radius + 0.001), 0.078, Math.cos(i / 8 * Math.PI * 2) * (radius + 0.001))), 0.0014), STRING);
+    work.of('metal')
+      .add(tube([v3(radius + 0.004, 0.036, 0), v3(radius + 0.005, 0.090, 0), v3(radius + 0.007, 0.138, 0.001)], 0.0024), STEEL)
+      .sculpt(v3(radius + 0.006, 0.020, 0), ellipsoid(radius + 0.006, 0.020, 0, 0.0035, 0.021, 0.0125), STEEL, { across: 18, down: 14 });
+  },
+  socks(work) {
+    const wool = work.of('matte');
+    sock(wool, -0.030, 0.12, 0);
+    sock(wool, 0.022, -0.20, 0.024);
+  },
+  egg(work) {
+    const profile = Array.from({ length: 25 }, (_, i) => {
+      const angle = (i / 24) * Math.PI;
+      return [0.0215 * Math.sin(angle) * (1 + 0.13 * Math.cos(angle)), -0.0285 * Math.cos(angle)];
+    });
+    work.of('waxy').add(lathe(profile), (p) => mix3([0.60, 0.36, 0.22], [0.40, 0.20, 0.11], step01(0.62, 0.8, speckle(p, 620))), at(0, 0.0228, 0, LYING));
+  },
+  bolt(work) {
+    const metal = work.of('metal');
+    const lying = at(0, 0.012, 0, LYING);
+    const thread = Array.from({ length: 34 }, (_, i) => [i % 2 ? 0.0056 : 0.0070, 0.014 + i * 0.00155]);
+    metal
+      .add(new THREE.CylinderGeometry(0.0135, 0.0135, 0.009, 6), STEEL, lying.clone().multiply(at(0, -0.026, 0)))
+      .add(lathe([[0.0068, -0.022], [0.0068, 0.014], ...thread, [0, 0.067]], 22), (p) => mix3(STEEL, [0.30, 0.17, 0.09], step01(0.5, 0.75, speckle(p, 160))), lying)
+      .add(new THREE.CylinderGeometry(0.0130, 0.0130, 0.010, 6), [0.46, 0.38, 0.22], lying.clone().multiply(at(0, 0.036, 0)));
+  },
+  cone(work) {
+    const wood = work.of('matte');
+    const [length, count] = [0.062, 84];
+    wood.sculpt(v3(0, 0.024, 0), ellipsoid(0, 0.024, 0, 0.032, 0.015, 0.015), [0.12, 0.060, 0.026], { across: 18, down: 12 });
+    const scale = new THREE.SphereGeometry(1, 10, 7);
+    for (let i = 0; i < count; i++) {
+      const t = i / count;
+      const round = Math.sin(Math.PI * (0.10 + 0.84 * t)) ** 0.75 * 0.0205;
+      const angle = i * 2.39996;
+      const place = at((t - 0.46) * length, 0.024, 0, turned(angle, 0, 0)).multiply(at(0, round * 0.80, 0, turned(0, 0, 0.62)));
+      place.scale(v3(0.0075, 0.0021, 0.0058));
+      const shade = 0.75 + 0.5 * ((i * 0.618) % 1);
+      wood.add(scale, (p) => mix3([0.13, 0.062, 0.026], [0.33, 0.20, 0.105], step01(0.014, 0.0225, Math.hypot(p.y - 0.024, p.z))).map((value) => value * shade), place);
+    }
+  },
+  apple(work) {
+    const colour = (p) => {
+      const streak = noise(Math.atan2(p.x, p.z) * 9 + 40, p.y * 60 + 20);
+      const blush = step01(-0.035, 0.030, p.x + 0.4 * p.z + (streak - 0.5) * 0.045);
+      const skin = mix3([0.50, 0.44, 0.10], [0.48, 0.030, 0.022], blush);
+      return mix3(skin, [0.30, 0.22, 0.07], step01(0.016, 0.006, Math.hypot(p.x, p.z)) * step01(0.040, 0.050, p.y));
+    };
+    work.of('waxy').add(lathe([[0, 0.006], [0.010, 0.0015], [0.018, 0.001], [0.029, 0.010], [0.0365, 0.028], [0.0375, 0.042], [0.033, 0.056], [0.023, 0.0640], [0.013, 0.0635], [0.006, 0.0580], [0, 0.0555]], 48), colour);
+    work.of('matte').add(tube([v3(0, 0.054, 0), v3(0.001, 0.066, 0.001), v3(0.005, 0.077, 0.002)], 0.0014), [0.13, 0.07, 0.03]);
+  },
+  kroon(work) {
+    const cloth = new THREE.PlaneGeometry(0.15, 0.15, 24, 24).rotateX(-Math.PI / 2);
+    const { position } = cloth.attributes;
+    for (let i = 0; i < position.count; i++) position.setY(i, 0.003 + 0.0045 * Math.abs(Math.sin(position.getX(i) * 61 + position.getZ(i) * 23)) * step01(0.02, 0.07, Math.hypot(position.getX(i), position.getZ(i))));
+    cloth.computeVertexNormals();
+    work.printed(cloth, checkedCloth());
+    work.of('metal').add(new THREE.CylinderGeometry(0.0195, 0.0195, 0.0032, 40), [0.42, 0.37, 0.24], at(0, 0.0052, 0));
+    work.printed(new THREE.CircleGeometry(0.0188, 40).rotateX(-Math.PI / 2).translate(0, 0.0070, 0), coinFace(), [0.36, 0.75]);
+  },
+  carrot(work) {
+    const body = taperedCapsule(v3(-0.060, 0.0175, 0), v3(0.078, 0.007, 0.010), 0.0165, 0.0032);
+    const rings = (p) => body(p) + 0.0009 * step01(0.55, 0.9, noise(p.x * 150 + 40, Math.atan2(p.y - 0.014, p.z) * 1.2 + 20));
+    work.of('waxy').sculpt(v3(0.004, 0.0128, 0.003), rings, (p) => mix3(ORANGE, [0.52, 0.17, 0.03], step01(0.55, 0.85, noise(p.x * 150 + 40, Math.atan2(p.y - 0.014, p.z) * 1.2 + 20))), { across: 40, down: 130, reach: 0.12 });
+    for (const [lean, rise, z] of [[0, 0.018, 0], [0.4, 0.004, 0.010], [-0.4, 0.008, -0.010], [0.1, -0.004, 0.003]]) work.of('matte').add(tube([v3(-0.070, 0.019, 0), v3(-0.092, 0.022 + rise * 0.5, z * 0.8), v3(-0.118, 0.018 + rise, z * 2 + lean * 0.004)], 0.0019, 6, 12), LEAF);
+  },
+  sausage(work) {
+    const middle = v3(0, 0.018, 0.080);
+    const shape = (p) => {
+      const turn = Math.max(-0.68, Math.min(0.68, Math.atan2(p.x, middle.z - p.z)));
+      return Math.hypot(p.x - Math.sin(turn) * 0.084, p.y - middle.y, p.z - middle.z + Math.cos(turn) * 0.084) - 0.0178 + 0.0006 * speckle(p, 150);
+    };
+    const cut = (p) => Math.max(shape(p), p.x - 0.052);
+    const colour = (p) => (p.x > 0.0515 ? mix3([0.50, 0.17, 0.12], [0.80, 0.62, 0.52], step01(0.60, 0.72, speckle(p, 420))) : mix3([0.27, 0.052, 0.022], [0.16, 0.030, 0.014], step01(0.3, 0.8, speckle(p, 130))));
+    work.of('glossy').sculpt(v3(0, 0.018, -0.002), cut, colour, { across: 60, down: 90, reach: 0.12 });
+    work.of('matte').add(tube([v3(-0.064, 0.018, 0.013), v3(-0.074, 0.021, 0.015), v3(-0.084, 0.010, 0.022), v3(-0.096, 0.003, 0.014)], 0.0016), STRING);
+  },
+  mandarin(work) {
+    const shape = (p) => ellipsoid(0, 0.0255, 0, 0.0335, 0.0260, 0.0335)(p) + 0.0022 * step01(0.012, 0, Math.hypot(p.x, p.z)) * step01(0.04, 0.05, p.y) + 0.0005 * speckle(p, 900);
+    work.of('waxy').sculpt(v3(0, 0.0255, 0), shape, (p) => mix3([0.90, 0.30, 0.018], [0.72, 0.17, 0.010], speckle(p, 800)), { across: 64, down: 46 });
+    const leaf = work.of('waxy');
+    leaf.sculpt(v3(0, 0.051, 0), ellipsoid(0, 0.051, 0, 0.0055, 0.0015, 0.0055), LEAF, { across: 12, down: 8 });
+    leaf.add(new THREE.SphereGeometry(1, 16, 10), (p) => mix3(LEAF, [0.16, 0.32, 0.08], step01(0, 0.006, Math.abs(p.z - p.x * 0.35 - 0.001))), at(0.021, 0.055, 0.008, turned(0.1, -0.35, 0.22)).scale(v3(0.021, 0.0013, 0.0085)));
+  },
+  gingerbread(work) {
+    work.of('matte').add(dogBiscuit(), (p) => mix3(DOUGH, [0.20, 0.075, 0.025], step01(0.4, 0.8, speckle(p, 260))), at(0, 0.0025, 0, turned(-Math.PI / 2, 0, 0)));
+    const icing = work.of('waxy');
+    const pipe = (points, radius = 0.0014) => icing.add(tube(flatly(points), radius, 8, 36), ICING);
+    pipe([[-0.033, 0.036], [-0.045, 0.022], [-0.052, 0], [-0.049, -0.024]]);
+    pipe([[0.033, 0.036], [0.045, 0.022], [0.052, 0], [0.049, -0.024]]);
+    pipe([[-0.016, -0.028], [-0.008, -0.036], [0, -0.031], [0.008, -0.036], [0.016, -0.028]]);
+    pipe([[0, -0.018], [0, -0.031]]);
+    pipe([[-0.022, 0.024], [-0.014, 0.028], [-0.008, 0.024]]);
+    pipe([[0.022, 0.024], [0.014, 0.028], [0.008, 0.024]]);
+    for (const x of [-0.014, 0.014]) icing.sculpt(v3(x, 0.0115, -0.012), ellipsoid(x, 0.0115, -0.012, 0.0042, 0.0026, 0.0042), ICING, { across: 14, down: 10 });
+    for (const x of [-0.0135, 0.0145]) icing.sculpt(v3(x, 0.0138, -0.011), ellipsoid(x, 0.0138, -0.011, 0.0019, 0.0011, 0.0019), [0.03, 0.015, 0.01], { across: 12, down: 8 });
+    icing.sculpt(v3(0, 0.0118, 0.015), ellipsoid(0, 0.0118, 0.015, 0.0082, 0.0032, 0.0056), [0.040, 0.018, 0.012], { across: 18, down: 12 });
+  },
+  candle(work) {
+    const lying = at(0, 0.0125, 0, LYING);
+    work.of('waxy').add(lathe([[0, -0.070], [0.0118, -0.070], [0.0125, -0.068], [0.0120, 0.056], [0.0085, 0.066], [0.003, 0.070], [0, 0.0705]], 32), (p) => mix3(WAX, [0.66, 0.50, 0.30], step01(-0.045, -0.07, p.x)), lying);
+    work.of('matte').add(tube([v3(0.069, 0.0125, 0), v3(0.077, 0.0145, 0.001), v3(0.083, 0.0135, 0.003)], 0.0011), [0.10, 0.09, 0.08]);
+    for (const x of [-0.040, -0.034]) work.of('waxy').add(lathe([[0.0129, -0.0022], [0.0134, 0], [0.0129, 0.0022]], 32), WOOL_RED, at(x, 0.0125, 0, LYING));
+  },
+  sparkler(work) {
+    sparklerWire(work);
+    work.of('matte').add(new THREE.BoxGeometry(0.050, 0.0065, 0.024), [0.46, 0.045, 0.05], at(-0.078, 0.0035, 0));
+    work.of('matte').add(new THREE.BoxGeometry(0.010, 0.0069, 0.0244), [0.80, 0.62, 0.20], at(-0.062, 0.0035, 0));
+  },
+  // Out of its packet, in somebody's hand.
+  bareSparkler: sparklerWire,
+};
+
+// Built when somebody first wants to see one, and copied from then on.
+export class ThingModels {
+  constructor(surface) {
+    this.surface = surface;
+    this.built = new Map();
+  }
+
+  of(id) {
+    if (!this.built.has(id)) {
+      const work = new Sculpture(this.surface);
+      MODELS[id](work);
+      this.built.set(id, work.finish());
+    }
+    return this.built.get(id).clone();
+  }
+}
+
+// Laid on the snow, which is never quite level.
+export function napkin(surface, size = 0.46) {
+  const work = new Sculpture(surface);
+  const cloth = new THREE.PlaneGeometry(size, size, 30, 30).rotateX(-Math.PI / 2);
+  const { position } = cloth.attributes;
+  for (let i = 0; i < position.count; i++) {
+    const [x, z] = [position.getX(i), position.getZ(i)];
+    position.setY(i, 0.010 * noise(x * 14 + 20, z * 14 + 20) - 0.030 * step01(0.16, 0.33, Math.hypot(x, z)));
+  }
+  cloth.computeVertexNormals();
+  work.printed(cloth, checkedCloth());
+  return work.finish();
+}
+
+export function tyre(surface, radius = 0.285, width = 0.155) {
+  const work = new Sculpture(surface);
+  const half = width / 2;
+  const rubber = [0.011, 0.011, 0.012];
+  work.of('matte').add(lathe([[radius * 0.60, -half * 0.80], [radius * 0.80, -half], [radius * 0.955, -half * 0.86], [radius, -half * 0.55], [radius, half * 0.55], [radius * 0.955, half * 0.86], [radius * 0.80, half], [radius * 0.60, half * 0.80]], 72), rubber);
+  for (let i = 0; i < 60; i++) for (const s of [-1, 1]) work.of('matte').add(new THREE.BoxGeometry(0.010, half * 0.60, 0.016), rubber, turned(0, (i + (s > 0) / 2) / 60 * Math.PI * 2, 0).multiply(at(radius + 0.001, s * half * 0.42, 0, turned(s * 0.35, 0, 0))));
+  work.of('waxy').add(lathe([[radius * 0.62, half * 0.84], [radius * 0.55, half * 0.72], [radius * 0.52, half * 0.18], [radius * 0.42, half * 0.40], [0.075, half * 0.52], [0.060, half * 0.34], [0.020, half * 0.30]], 64), (p) => mix3([0.30, 0.31, 0.32], [0.20, 0.10, 0.05], step01(0.68, 0.84, speckle(p, 46))));
+  for (let i = 0; i < 4; i++) work.of('metal').add(new THREE.CylinderGeometry(0.009, 0.009, 0.014, 6), STEEL, at(Math.cos(i * Math.PI / 2 + 0.4) * 0.047, half * 0.40, Math.sin(i * Math.PI / 2 + 0.4) * 0.047));
+  for (let i = 0; i < 8; i++) work.of('matte').add(new THREE.CylinderGeometry(0.0125, 0.0125, 0.002, 18), [0.012, 0.012, 0.012], at(Math.cos(i * Math.PI / 4) * radius * 0.435, half * 0.40, Math.sin(i * Math.PI / 4) * radius * 0.435));
+  return work.finish();
+}
+
+export function ropeCoil(surface) {
+  const work = new Sculpture(surface);
+  const random = makeRandom(8);
+  const points = Array.from({ length: 78 }, (_, i) => {
+    const turn = (i / 13) * Math.PI * 2;
+    const radius = 0.070 + 0.014 * Math.sin(i * 0.31) + random.range(-0.003, 0.003);
+    return v3(Math.cos(turn) * radius * 1.25, 0.010 + 0.0072 * Math.floor(i / 13) + random.range(0, 0.003), Math.sin(turn) * radius);
+  });
+  points.push(v3(0.13, 0.016, 0.05), v3(0.165, 0.009, 0.085));
+  work.of('matte').add(tube(points, 0.0072, 8, 620), (p) => (Math.sin(Math.atan2(p.z, p.x) * 46 + Math.hypot(p.x, p.z) * 260 + p.y * 300) > 0.1 ? [0.05, 0.13, 0.36] : [0.55, 0.52, 0.45]));
+  work.of('metal').add(new THREE.TorusGeometry(0.017, 0.0042, 9, 24, 4.6), STEEL, at(0.178, 0.009, 0.097, turned(-Math.PI / 2, 0, 0.6)));
+  return work.finish();
+}
+
+export function oneMitten(surface) {
+  const work = new Sculpture(surface);
+  const shape = (p) => {
+    const flat = v3(p.x, 0.016 + (p.y - 0.016) * 2.3, p.z);
+    return blend(0.018, taperedCapsule(v3(0, 0.016, 0.055), v3(0, 0.016, -0.045), 0.034, 0.038), taperedCapsule(v3(0.026, 0.016, 0.015), v3(0.056, 0.016, -0.020), 0.014, 0.013))(flat) * 0.45;
+  };
+  const colour = (p) => {
+    const fuzz = 0.85 + 0.3 * speckle(p, 260);
+    const isStar = (Math.abs((p.x * 95) % 1) + Math.abs((p.z * 95) % 1)) % 1 < 0.42;
+    const base = p.z > 0.052 ? (Math.sin(p.z * 520) > 0 ? WOOL_BLUE : ICING.map((value) => value * 0.6)) : isStar ? ICING.map((value) => value * 0.62) : WOOL_RED;
+    return base.map((value) => value * fuzz);
+  };
+  work.of('matte').sculpt(v3(0, 0.016, 0), shape, colour, { across: 110, down: 80, reach: 0.16 });
+  return work.finish();
+}

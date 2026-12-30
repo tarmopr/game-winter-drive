@@ -15,7 +15,7 @@ export const WELL_LINES = {
 
 // In turn, for each coin.
 export const GIFTS = [
-  { says: ['Aitäh! Siin on kohuke. Kuiv. Ära küsi, kuidas.', 'Thank you! Have a kohuke. It is dry. Do not ask how.'], gives: (purse) => purse.addKohuke() },
+  { says: ['Aitäh! Siin on kohuke. Kuiv. Ära küsi, kuidas.', 'Thank you! Have a kohuke. It is dry. Do not ask how.'], gives: (purse) => purse.add('kohuke') },
   { says: ['Tahad ennustust? Näen lund. Palju lund.', 'Would you like your fortune told? I see snow. A lot of snow.'] },
   { says: ['Siin on su teine sokk. Pesumasinad käivad ka minu juures.', 'Here is your other sock. The washing machines come to me as well.'] },
   { says: ['Selle eest saad raha tagasi. Ausat klienti ma ei peta.', 'You have change coming. I do not cheat an honest customer.'], gives: (purse) => purse.earn(25, 'change from the well') },

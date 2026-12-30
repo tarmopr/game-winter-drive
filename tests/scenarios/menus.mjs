@@ -99,8 +99,9 @@ export default async (page, shot) => {
   say('a station by keys', await ev(() => /tuning/.test(document.body.className)), tuned);
   await k.press('Escape');
   say('radio closes', (await focus()) === 'radio');
-  for (let i = 0; i < 12; i++) await k.press('ArrowRight');
-  say("over to Muri's list", await ev(() => Boolean(document.activeElement.closest('#todo'))), await focus());
+  const isOnList = () => ev(() => Boolean(document.activeElement.closest('#todo-lists')));
+  for (let i = 0; i < 12 && !(await isOnList()); i++) await k.press('ArrowRight');
+  say("over to Muri's list", await isOnList(), await focus());
   await k.press('Enter');
   say('a hint unfolds', await ev(() => document.querySelectorAll('#todo-lists [aria-expanded=true]').length === 1));
   await k.press('Escape');

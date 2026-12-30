@@ -76,11 +76,14 @@ import { Purse } from './purse.js';
 import { Tips } from './tips.js';
 import { Tipsy } from './tipsy.js';
 import { Wells } from './wells.js';
-import { Treats } from './treats.js';
 import { NightShop } from './nightShop.js';
 import { Hints } from './hints.js';
 import { QuietStops } from './quietStops.js';
 import { Keepsakes } from './keepsakes.js';
+import { Gifts } from './gifts.js';
+import { SnowSupper } from './snowSupper.js';
+import { SnowLanterns, keepSpareLamps } from './snowLanterns.js';
+import { SparklerRide } from './sparklerRide.js';
 import { ResolutionGuide } from './resolution.js';
 import { Album } from './album.js';
 import { Slip } from './slip.js';
@@ -89,6 +92,9 @@ import { Trailer } from './trailer.js';
 import { Outfit } from './outfit.js';
 import { DressingUp } from './dressing.js';
 import { Garage, chosenCar } from './garage.js';
+import { ThingsCard } from './thingsCard.js';
+import { BootVisit } from './bootVisit.js';
+import { ShopVisit } from './shopVisit.js';
 import { GarageVisit } from './garageVisit.js';
 import { KartTalk } from './kartTalk.js';
 import { recall, remember } from './storage.js';
@@ -208,6 +214,7 @@ class Application {
     this.snowman = new Snowman(scene, materials);
     const looseThings = layOutLooseThings(scene, materials);
     scatterSnowDebris(scene, materials.snow);
+    this.spareLamps = keepSpareLamps(lights);
     lights.buildTextures();
     this.lights = lights;
     await progress(0.76, 'Raising the moon');
@@ -282,7 +289,9 @@ class Application {
     this.breakables = new Breakables(scene, materials, this);
     this.purse = new Purse(this);
     this.tips = new Tips(this);
-    this.treats = new Treats(this);
+    this.thingsCard = new ThingsCard();
+    this.bootVisit = new BootVisit(this);
+    this.shopVisit = new ShopVisit(this);
     this.bus = new Bus(scene, this);
     this.stories = {
       errands: this.errands,
@@ -304,13 +313,16 @@ class Application {
     this.stories.breakables = this.breakables;
     this.stories.wayfinder = this.game.wayfinder = new Wayfinder(this);
     this.stories.looseThings = new LooseThings(looseThings, this);
-    this.stories.treats = this.treats;
     this.stories.nightShop = new NightShop(scene, this);
     this.stories.pastor = new Pastor(scene, this);
     this.stories.pub = new Pub(this);
     this.stories.saunaVisit = new SaunaVisit(this);
     this.stories.wells = new Wells(scene, this);
     this.stories.queasy = new Queasy(scene, this);
+    this.stories.gifts = new Gifts(this);
+    this.stories.supper = new SnowSupper(scene, this);
+    this.stories.lanterns = new SnowLanterns(scene, this);
+    this.stories.sparkler = new SparklerRide(scene, this);
     this.stories.kartTalk = new KartTalk(this, () => this.chauffeur);
     this.horn.listeners.push(...Object.values(this.stories).filter((story) => story.hearHorn).map((story) => () => story.hearHorn()));
     this.deeds = new Deeds(this);
@@ -424,6 +436,7 @@ class Application {
       KeyB: () => this.openAlbum(),
       KeyN: () => this.openMap(),
       KeyO: () => this.openWardrobe(),
+      KeyI: () => this.bootVisit.open(),
     };
   }
 
@@ -860,7 +873,7 @@ class Application {
     this.driversSeat.update(dt);
     this.snowfall.update(dt, this.chase.velocity);
     this.puffs.update(dt);
-    this.sparks.update(dt);
+    this.sparks.update(dt, this.physics);
     if (idle) this.wildlife.perform(dt, this.camera);
     else this.wildlife.update(dt, physics, this.camera);
     this.game.update(dt, this.camera, this.viewport);

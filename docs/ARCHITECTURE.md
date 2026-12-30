@@ -71,6 +71,8 @@ Two base classes save work:
 | A car | An object in a `car*.js`, listed in `js/cars.js`. Take the one most like it as a pattern: it needs everything Mossu has, from `id` and `key` to `shape` and `fit`. [CARS.md](CARS.md) tells what each figure does. The check `car-dynamics` measures them. |
 | A radio station or cassette | `STATIONS` in `js/stations.js`, `TAPES` and the tunes in `js/tunes.js`; `js/cassettes.js` decides where a cassette lies |
 | Something from the well | `GIFTS` or `CALLS` in `js/wellTalk.js` |
+| Something for the boot | An entry in `THINGS` (`js/things.js`): words, price, and its `uses`. Its look in `MODELS` (`js/thingModels.js`), its place in `js/bootRoom.js`, and if Maire sells it, `FOR_SALE` and its tray in `js/shopRoom.js`. |
+| Somebody who takes a present | An entry in `NEIGHBOURS` (`js/gifts.js`), with what they give back and what they have a special answer for |
 | A drink in the pub | An entry in `DRINKS` (`js/drinks.js`): strength, price, words, how it looks and which vessel of `js/vessels.js` it stands in. Its mat takes an emblem from `EMBLEMS` in `js/beerMats.js`. |
 | A tale in the pub | `TALES` in `js/pubTales.js` |
 | Something a house shouts | `js/surprises.js` for a visit, `js/horn.js` for a honk |
@@ -99,7 +101,9 @@ Two base classes save work:
 | Muri | `muri` (his body in the seat), `passenger` (what he does there), `chauffeur`, `roadMovie`, `fur`, `hints`, `midnight` |
 | Animals | `wildlife`, `animals`, `moose`, `lynx`, `pike` |
 | Folklore | `kratt`, `krattModel`, `eksitaja`, `wells`, `wellTalk`, `slippers`, `santa`, `calendar`, `mummers`, `goat`, `sledgeRide`, `flagDay` |
-| Village life | `surprises`, `horn`, `errands`, `sauna`, `bather`, `snowman`, `doughnuts`, `queasy` (who has had too many of them), `iceRoad`, `quietStops`, `nightShop`, `treats`, `shopVan`, `vanModel`, `roadsides`, `traffic` |
+| Village life | `surprises`, `horn`, `errands`, `sauna`, `bather`, `snowman`, `doughnuts`, `queasy` (who has had too many of them), `iceRoad`, `quietStops`, `nightShop`, `shopVan`, `vanModel`, `roadsides`, `traffic` |
+| The boot and the shop's hatch | `things` (what there is, what it costs, what can be done with it), `thingModels` (how each one looks), `browsing` (going through them one by one, shared by both places), `thingsCard` (the card with the buttons), `showroom` (what both rooms share), `bootVisit`, `bootRoom`, `shopVisit`, `shopRoom`, `lamplight` (the light of one lamp) |
+| What comes out of the boot | `gifts` (who takes a present, and what they say), `snowSupper` (a table for a hare or a fox), `snowLanterns`, `sparklerRide`, `snowySpot` (a free patch of snow beside the road) |
 | Bus | `busStop`, `busRide`, `bus` (Arvo's rounds), `busModel` (his bus), `busShape`, `busSkin`, `busCoach` (the metal, shared with Paasik), `busPeople`, `borrowedBus` (who rides along when you drive it), `lostBus`, `snowdrift` |
 | Rooms | `venue`, `indoors`, `interior` |
 | Pub | `pastor`, `pub`, `ageCheck`, `pubDoor`, `pubRoom`, `pubCompany`, `pubPeople`, `pubTales`, `drinks` (what there is, and how strong), `drinksMenu`, `drinkPictures`, `beerMats`, `vessels` (the shapes, shared by the pictures and the glasses), `beer` (the glass and the mat on the bar), `tankard`, `tipsy` |

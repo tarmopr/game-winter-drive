@@ -1,17 +1,17 @@
 import { recall, remember } from './storage.js';
+import { THINGS, inEuros } from './things.js';
 
 const NEWS_STAYS = 5;
 
 const count = document.getElementById('purse');
-const inEuros = (cents) => `${(cents / 100).toFixed(2)} €`;
 
-// Small change, kohukesed and a tankard to share, kept from one evening to the next.
+// Small change, and what lies in the boot, kept from one evening to the next.
 export class Purse {
   constructor({ game, sound }) {
     Object.assign(this, { game, sound });
-    const { cents = 0, kohukesed = 0, hasTankard = false, tankard = hasTankard ? 'beer' : null } = recall('purse') ?? {};
+    const { cents = 0, kohukesed = 0, things = { kohuke: kohukesed }, hasTankard = false, tankard = hasTankard ? 'beer' : null } = recall('purse') ?? {};
     this.cents = cents;
-    this.kohukesed = kohukesed;
+    this.things = things;
     this.tankard = tankard;
     this.newsUntil = 0;
     this.show();
@@ -33,14 +33,24 @@ export class Purse {
     return true;
   }
 
-  addKohuke() {
-    this.kohukesed++;
+  count(id) {
+    if (id === 'tankard') return this.hasTankard ? 1 : 0;
+    return this.things[id] ?? 0;
+  }
+
+  // In the order in which things lie in the boot.
+  get aboard() {
+    return Object.keys(THINGS).filter((id) => this.count(id));
+  }
+
+  add(id, count = 1) {
+    this.things[id] = this.count(id) + count;
     this.changed();
   }
 
-  takeKohuke() {
-    if (!this.kohukesed) return false;
-    this.kohukesed--;
+  take(id) {
+    if (!this.things[id]) return false;
+    this.things[id]--;
     this.changed();
     return true;
   }
@@ -68,13 +78,14 @@ export class Purse {
   }
 
   changed() {
-    remember('purse', { cents: this.cents, kohukesed: this.kohukesed, tankard: this.tankard });
+    remember('purse', { cents: this.cents, things: this.things, tankard: this.tankard });
     this.show();
   }
 
   show() {
     const isNews = this.game.clock < this.newsUntil;
-    const holding = [this.cents && inEuros(this.cents), this.kohukesed && `${this.kohukesed} kohuke${this.kohukesed > 1 ? 'st' : ''}`, this.hasTankard && '1 tankard'].filter(Boolean).join(', ');
+    const aboard = this.aboard.reduce((sum, id) => sum + this.count(id), 0);
+    const holding = [this.cents && inEuros(this.cents), aboard && `${aboard} in the boot`].filter(Boolean).join(', ');
     count.textContent = isNews ? this.news : holding;
     count.classList.toggle('news', isNews);
   }

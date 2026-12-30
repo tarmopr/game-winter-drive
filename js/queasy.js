@@ -295,7 +295,7 @@ export class Queasy {
   }
 
   get deed() {
-    if (!this.canAnswer || !this.isCarStill || this.distance > TALKS_WITHIN || !this.village.purse.kohukesed) return null;
+    if (!this.canAnswer || !this.isCarStill || this.distance > TALKS_WITHIN || !this.village.purse.count('kohuke')) return null;
     return { says: OFFER_KOHUKE, does: () => {
       this.village.sound.gasp();
       this.refuse(NO_KOHUKE);

@@ -1,0 +1,93 @@
+// What can be done with a thing on the spot. keeps: it is still there afterwards. brings: how many more come back with it.
+const eaten = (says, line, more = {}) => ({ says, line, sound: 'wrapper', ...more });
+const forMuri = (line, more = {}) => ({ says: ['Murile', 'For Muri'], line, sound: 'bark', pleasesMuri: true, ...more });
+const inTheSnow = { says: ['Panen lumele', 'Leave it on the snow'], outside: 'supper' };
+
+// Everything that fits into a boot. guest: which animal comes for it when it lies on the snow.
+export const THINGS = {
+  kohuke: {
+    name: ['Kohuke', 'A sweet curd bar'], about: ['Säilib seni, kuni keegi vaatab.', 'Keeps for as long as somebody watches it.'], guest: 'hare', cents: 60,
+    sold: [['Viimane! Nagu iga päev.', 'The last one! As it is every day.'], ['Leti all oli veel üks viimane.', 'There was one more last one under the counter.'], ['See on nüüd päris viimane. Ausalt.', 'Now this really is the last one. Honestly.']],
+    uses: [
+      eaten(['Söön ära', 'Eat it'], ['Magus. Vaikne hetk. Muri vaatab.', 'Sweet. A quiet moment. Muri is watching.'], { find: 'kohuke' }),
+      forMuri(['Muri pool kadus enne, kui see anti.', "Muri's half was gone before it was offered."], { says: ['Pool Murile', 'Half for Muri'], find: 'shared kohuke' }),
+      inTheSnow,
+    ],
+  },
+  tankard: { name: ['Õllekapp', 'A tankard'], about: ['Kaas on kinni, ja see on hea. Saunas osatakse see avada.', 'The lid is shut, which is for the best. In the sauna they know how to open it.'], uses: [] },
+  coffee: {
+    name: ['Purk kohvi', 'Coffee in a jar'], about: ['Leida keedetud. Lusikas seisab ise püsti.', 'Leida made it. The spoon stands up by itself.'],
+    uses: [eaten(['Joon ära', 'Drink it'], ['Nüüd on kõik näha. Ka see, mida ei ole.', 'Now you can see everything. Some of it is even there.'], { sound: 'swallow' })],
+  },
+  socks: {
+    name: ['Villased sokid', 'Wool socks'], about: ['Aino kootud. Mõlemad vasakud.', 'Knitted by Aino. Both of them are left ones.'],
+    uses: [{ says: ['Panen jalga', 'Put them on'], line: ['Soe. Eriti vasak jalg.', 'Warm. The left foot especially.'], sound: 'card' }],
+  },
+  egg: {
+    name: ['Muna', 'An egg'], about: ['Evi kanalt. Kanale pole veel öeldud.', 'From one of Evi’s hens. The hen has not been told.'], guest: 'fox',
+    uses: [inTheSnow],
+  },
+  bolt: {
+    name: ['Varupolt', 'A spare bolt'], about: ['Antsult, igaks juhuks. Millise juhuks, seda ta ei öelnud.', 'From Ants, just in case. He did not say in case of what.'],
+    uses: [{ says: ['Keeran auto külge', 'Screw it onto the car'], line: ['Valmis. Auto on nüüd ühe poldi võrra rohkem auto.', 'Done. It is now one bolt more of a car.'], sound: 'clank' }],
+  },
+  cone: {
+    name: ['Männikäbi', 'A pine cone'], about: ['Unolt. Terve jutt oli „…“', 'From Uno. All he said about it was “…”'],
+    uses: [{ says: ['Viskan Murile', 'Throw it for Muri'], line: ['Muri tõi kolm tagasi.', 'Muri brought back three.'], sound: 'bark', pleasesMuri: true, brings: 3, find: 'three cones' }],
+  },
+  apple: {
+    name: ['Õun', 'An apple'], about: ['Sirje keldrist. Sees on veel natuke sügist.', 'From Sirje’s cellar. There is still a bit of autumn in it.'], guest: 'hare',
+    uses: [eaten(['Söön ära', 'Eat it'], ['Krõmps. Talv läks hetkeks eest ära.', 'Crunch. For a moment winter stepped aside.'], { sound: 'bite' }), inTheSnow],
+  },
+  kroon: {
+    name: ['Vana kroon', 'An old kroon'], about: ['Õielt. Tema arvates läheb see kohe jälle käibele.', 'From Õie, who thinks it is about to come back.'],
+    uses: [{
+      says: ['Kull või kiri?', 'Heads or tails?'], sound: 'glass', keeps: true,
+      lines: [
+        ['Kull. See tähendab: sõida edasi.', 'Heads. That means drive on.'],
+        ['Kiri. See tähendab: sõida edasi, aga rahulikult.', 'Tails. That means drive on, but calmly.'],
+        ['Serva peal. Muri vaatab mujale.', 'On its edge. Muri looks the other way.'],
+      ],
+    }],
+  },
+  carrot: {
+    name: ['Porgand', 'A carrot'], about: ['Pool küla porgandeist on kellegi nina.', 'Half the carrots in the village are somebody’s nose.'], guest: 'hare', cents: 20,
+    sold: [['Jänesele või lumememmele? Mõlemad käivad siin.', 'For the hare or for the snowman? They both come here.']],
+    uses: [eaten(['Söön ära', 'Eat it'], ['Krõmps. Nüüd näed pimedas. Peaaegu.', 'Crunch. Now you can see in the dark. Nearly.'], { sound: 'bite' }), inTheSnow],
+  },
+  sausage: {
+    name: ['Vorstiots', 'The end of a sausage'], about: ['Muri teab, mis siin on. Muri teab seda juba ammu.', 'Muri knows what this is. Muri has known for a while.'], guest: 'fox', cents: 30,
+    sold: [['Muri võiks siin tööl käia. Tema vähemalt naeratab.', 'Muri could work here. At least there would be a smile.']],
+    uses: [forMuri(['Läinud. Kas see üldse oli olemas?', 'Gone. Was it ever there?']), inTheSnow],
+  },
+  mandarin: {
+    name: ['Mandariin', 'A mandarin'], about: ['Pool hinnast on lõhn.', 'Half of the price is the smell.'], cents: 40,
+    sold: [['Kolm päeva bussis ja ikka rõõmus.', 'Three days on a bus, and still cheerful.']],
+    uses: [eaten(['Koorin ära', 'Peel it'], ['Koored taskusse. Auto lõhnab nüüd pühade järele.', 'The peel goes into a pocket. Now the whole car smells of the holidays.'])],
+  },
+  gingerbread: {
+    name: ['Piparkook', 'A gingerbread'], about: ['Pidi tulema siga. Tuli Muri.', 'It was meant to be a pig. It came out as Muri.'], cents: 80,
+    sold: [['Mõlemad kõrvad on küljes. Tagasi ma ei võta.', 'Both ears are on. I do not take it back.']],
+    uses: [eaten(['Söön ära', 'Eat it'], ['Kõrvad enne. Muri ei tahtnud vaadata.', 'Ears first. Muri chose not to look.'], { sound: 'bite' })],
+  },
+  candle: {
+    name: ['Küünal', 'A candle'], about: ['Üks küünal ja sületäis lumepalle teevad laterna.', 'One candle and an armful of snowballs make a lantern.'], cents: 120,
+    sold: [['Pane see põlema sinna, kust keegi koju tuleb.', 'Light it where somebody will be coming home.']],
+    uses: [{ says: ['Ehitan lumelaterna', 'Build a snow lantern'], outside: 'lanterns' }],
+  },
+  sparkler: {
+    name: ['Säraküünal', 'A sparkler'], about: ['Põleb minuti. Meeles on kauem.', 'Burns for a minute. Lasts longer than that.'], cents: 150,
+    sold: [['Eelmisest aastast. Või järgmisest. Põleb ikka.', 'Last year’s. Or next year’s. It burns all the same.']],
+    uses: [{ says: ['Panen põlema', 'Light it'], outside: 'sparkler' }],
+  },
+};
+
+// These always lie in the boot. Nobody has ever taken them out.
+export const FITTINGS = {
+  spare: { name: ['Varuratas', 'The spare wheel'], about: ['Rõhku on. Lootust ka.', 'There is air in it. And hope.'] },
+  rope: { name: ['Puksiirköis', 'A tow rope'], about: ['Sellega tõmmati välja traktor. Ja siis tõmbas traktor.', 'It has pulled out a tractor. Then the tractor pulled.'] },
+  mitten: { name: ['Üks kinnas', 'One mitten'], about: ['Teine on samuti alles. Keegi ei tea, kus.', 'The other one still exists. Nobody knows where.'] },
+};
+
+export const FOR_SALE = ['kohuke', 'sausage', 'carrot', 'mandarin', 'gingerbread', 'candle', 'sparkler'];
+export const inEuros = (cents) => `${(cents / 100).toFixed(2)} €`;

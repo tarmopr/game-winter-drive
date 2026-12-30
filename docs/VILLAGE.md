@@ -35,11 +35,13 @@ They stay indoors and speak from behind their windows and doors: when you stop i
 | **Linda** | Kivi | Mother of lively children, and the keenest sledger in the village | Waits by the road at Shrovetide (`longest ride`) |
 | **Õie** | Vana | Has been waiting since 1987: for a visitor, and for an answer to a letter. Forgets who you are, delighted all the same. | Had enough skirt cloth in her chest for a whole car |
 
+Everybody with a house also takes a present out of your boot (`present`), and has an answer to it. Leida, Aino, Evi, Ants, Uno, Sirje and Õie give something back.
+
 ### People about the village
 
 | Name | Where | Character | Finds |
 | --- | --- | --- | --- |
-| **Poe-Maire** | Sweeps the step of the shop all night | Tired, honest and dry: "The sign is an optimist." Always out of sour cream, always has one last kohuke. | `kauplus`, `kohuke`, `shared kohuke` |
+| **Poe-Maire** | Sweeps the step of the shop all night | Tired, honest and dry: "The sign is an optimist." Always out of sour cream, always has one last kohuke. Opens the hatch for anyone who stops in front of it: kohuke, sausage, carrots, mandarins, gingerbread, candles and sparklers, each with a remark. Puts a present under the till. | `kauplus`, `kohuke`, `shared kohuke`, `present` |
 | **Poe-Vello** | His shop van, at a gate on the main road | Cheerful, unhurried and always in the way. Blames Maire for the sour cream, as she blames him. | `shop van`, `last kohuke` |
 | **Proua Salme** | At the hatch of Vello's van | The one customer ahead of you. Counts out her coins, loses count, starts again. | `shop van` |
 | **The pastor** (Õpetaja) | The church, the roadside, the pub | A kind, round face, dark hair combed up and over, a full beard. Patient, or practising. Wants a lift to the pub because the parish would see him walk. | `kirik`, `pastor`, `hymn`, `pastor ride`, `turakas`, `must notsu`, `usun ei usu`. At cards he looks at the ceiling when he is not quite truthful |
@@ -86,10 +88,10 @@ They wait under a street lamp by the main road. `js/calendar.js` knows the dates
 | **Helgi's cat** | The window at Saare | Writes down number plates. Takes the credit for the tracks of the lynx. | `saare` |
 | **Mall's cat** | Järve | Lets Mall believe the house is hers. Has not forgotten the fish. | `jarve`, `gossip` |
 | **The owl** | The hay barn | Answers questions with questions | `ait`, `gossip` |
-| **The moose** | Walks onto the main road, once a round | In no hurry. Sits down to think when honked at. One antler left. | `moose`, `moose sat` |
+| **The moose** | Walks onto the main road, once a round | In no hurry. Sits down to think when honked at. One antler left. Takes an apple, a carrot or a kohuke very gently, and leaves everything else to you. | `moose`, `moose sat`, `present` |
 | **The lynx** | Leaves prints across the main road | Lets itself be seen once, and regrets it | `lynx tracks`, `lynx` |
-| **Roe deer, fox, brown hare** | Any road through fields or forest | The deer ask you to slow down, the fox only borrows hens, the hare cannot stop | `deer`, `fox`, `hare`, `leap` |
-| **The snowman** | By the flats | Not an animal and does not speak, he says | `snowman`, `gossip`, `snow hound` |
+| **Roe deer, fox, brown hare** | Any road through fields or forest | The deer ask you to slow down, the fox only borrows hens, the hare cannot stop. Fox and hare both come to a table laid on the snow, when it is dark and quiet: the hare says thank you with its nose, the fox takes it and leaves. | `deer`, `fox`, `hare`, `leap`, `hare supper`, `fox supper` |
+| **The snowman** | By the flats | Not an animal and does not speak, he says. Holds on to whatever he is given. | `snowman`, `gossip`, `snow hound`, `present` |
 | **The bullfinches** | The bird table | Awake as long as there is lard | `bird table` |
 | **Uncle Ülo** | A parcel in the back of your car | Travels by post because it is cheaper. Asleep, he snores. Awake, he talks until morning. | `errands` |
 
@@ -129,13 +131,14 @@ The column **Evenings** shows whose round stops here. *Slipper* marks the eight 
 
 | Place | Id | Description | x, z | What happens there | Finds |
 | --- | --- | --- | --- | --- | --- |
-| **The shop** (Kauplus) | `kauplus` | Long plastered building in the middle of the village, "open" according to its sign | -36, 7 | Poe-Maire sells a kohuke for 60 cents and sausage for Muri | `kauplus`, `kohuke`, `shared kohuke`, `street lights` nearby |
+| **The shop** (Kauplus) | `kauplus` | Long plastered building in the middle of the village, "open" according to its sign | -36, 7 | Poe-Maire sells seven things at the hatch, from a carrot for 20 cents to a sparkler for 1.50 € | `kauplus`, `kohuke`, `shared kohuke`, `street lights` nearby |
 | **The church** (Härma kirik) | `kirik` | White, with a tower and bells, in the north | -4, -161 | Reacts to the high beam and the horn. Last stop on Sunday, the choir evening. | `kirik`, `pastor`, `hymn`, `singers evening` |
 | **The Church Pub** (Kirikukõrts) | `korts` | Log house beside the church, bar, corner table, tab on the wall | -17, -130 | Urmo, a slate with nineteen drinks from kvass to barley wine, tales, three card games, a tankard to go. Opens once you bring the pastor, and to Santa at any time. Beer and stakes are for grown-ups. | `urmo`, `beer`, `koera karv`, `turakas`, `must notsu`, `usun ei usu`, `santa at the pub` |
 | **The beach sauna** (Ranna saun) | `ranna` | Small log sauna on the eastern shore, with a jetty, an ice hole and ice lanterns. Kaja's home ground. | 181, 65 | Stop on the gingerbread and firewood evenings, and the last one on Saturday. The bench opens for firewood. Santa's destination. | `ranna`, `sauna`, `sauna bench`, `sauna hens`, `last on the bench`, `sauna evening`, `santa in the sauna` |
 | **The bus stop** | – | Shelter on the main road, with a street lamp across from it | -15, -22 | Arvo waits. Later the bus stops here and opens its door, with Heino asleep, Helgi, Tiiu and Maie aboard. Stop here with the bus yourself, and the door opens too. | `nod`, `hello`, `bus`, `spare key` |
 | **The cow barn** (Kuur) | `kuur` | Log barn with a stack of birch wood | 0, 50 | Firewood for the sauna | `kuur`, `gossip`, `sauna bench` |
 | **The hay barn** (Ait) | `ait` | Red barn on the western lane | -139, 42 | The owl. The car Mossu was found under its hay. | `ait`, `gossip` |
+| **The boot of the car** | – | A rug, a spare wheel that has never been used, a tow rope and one mitten. Everything given or bought lies here. Muri looks in from the side. | – | Eating, sharing, giving away, laying out for animals | `kohuke`, `shared kohuke`, `three cones`, `present` |
 | **The garage** | – | A plank turntable with one car at a time on it, those you have not earned under a sheet. Not on the map: reached from the menus. | – | Choosing a car | – |
 
 ### Land and roads
@@ -155,6 +158,7 @@ The column **Evenings** shows whose round stops here. *Slipper* marks the eight 
 | **Rest place by the church** | A bench facing the church | Main road, sample 392 | `tea by the church` |
 | **Rest place by the lake** | A bench facing the sauna across the ice | Main road, sample 795 | `tea by the lake` |
 | **The bus in the snowdrift** | A large drift with a tail light. Gone once the bus runs. | Main road, sample 56, some way after the start | `bus` |
+| **The snow beside any road** | Where the car stands still and there is room: a table for a hare or a fox, a snow lantern that stays for good, or a minute with a sparkler out of the window | – | `hare supper`, `fox supper`, `own lantern`, `sparkler` |
 | **The sky** | Clear between the snow showers | Look north for the lights | `langev täht`, `virmalised` |
 | **Anywhere near houses** | The whole village listens | – | `tune`, `boot`, `returned boot` |
 

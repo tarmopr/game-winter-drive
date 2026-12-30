@@ -78,8 +78,8 @@ export class Surprises {
     this.greetVisitor(dt, car);
     this.blink(dt);
     this.fadeChurch(dt);
-    for (const { kind, seen, distance } of animals) {
-      if (!seen || distance > 45 || this.found.has(kind) || this.game.isTalking) continue;
+    for (const { kind, seen, distance, state } of animals) {
+      if (!seen || state === 'visiting' || distance > 45 || this.found.has(kind) || this.game.isTalking) continue;
       this.found.add(kind);
       this.game.say(...SIGHTINGS[kind], 4);
     }

@@ -109,7 +109,7 @@ export class Cockpit {
     this.instruments.light(level);
   }
 
-  update(dt, { steer, dogDrives, headline, lamps, ...readings }) {
+  update(dt, { steer, dogDrives, outOfWindow, headline, lamps, ...readings }) {
     const wanted = steer * this.wheelTurns;
     this.turned = damp(this.turned, wanted, 18, dt);
     this.turning.rotation.z = this.turned;
@@ -118,6 +118,7 @@ export class Cockpit {
     if (this.newspaper) this.newspaper.mesh.visible = dogDrives;
     if (dogDrives) this.read(headline);
     else this.holdWheel();
+    if (outOfWindow) this.holdOutside(outOfWindow, dogDrives);
   }
 
   // The hands go round with the rim as far as is comfortable, and then let it slide through. No arm crosses the dials.
@@ -129,6 +130,14 @@ export class Cockpit {
       const angle = side * THREE.MathUtils.degToRad(apart) + reach * Math.tanh((this.turned * HANDS_FOLLOW) / reach);
       arm.reach(mount.clone().multiply(this.gripAt(angle, this.wheel.radius, side)), this.seats.driver);
     }
+  }
+
+  // The hand at the window, whichever seat its owner is in.
+  holdOutside(grip, dogDrives) {
+    const { x, y, z } = this.root.position;
+    const fromHere = new THREE.Matrix4().makeTranslation(-x, -y, -z);
+    if (dogDrives) this.arms.right.reach(fromHere.scale(new THREE.Vector3(-1, 1, 1)).multiply(grip), this.seats.dog);
+    else this.arms.left.reach(fromHere.multiply(grip), this.seats.driver);
   }
 
   // The angle goes against the clock from the top, as the driver sees it. A left hand is a right hand in a mirror.

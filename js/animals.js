@@ -16,7 +16,7 @@ const FOX_COAT = [0.25, 0.078, 0.020];
 const FOX_SPINE = [0.17, 0.048, 0.018];
 const FOX_WHITE = [0.46, 0.43, 0.38];
 const FOX_SOCKS = [0.035, 0.026, 0.022];
-const HARE_COAT = [0.115, 0.078, 0.046];
+const HARE_COAT = [0.215, 0.145, 0.082];
 const HARE_WHITE = [0.42, 0.40, 0.37];
 const HARE_EAR_TIP = [0.02, 0.02, 0.02];
 

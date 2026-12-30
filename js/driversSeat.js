@@ -20,7 +20,7 @@ export class DriversSeat {
   }
 
   update(dt) {
-    const { physics, car, passenger, pose, headlights, news } = this.village;
+    const { physics, car, passenger, pose, headlights, news, stories } = this.village;
     const speed = Math.hypot(physics.speed, physics.lateral);
     this.running += dt;
     this.revs = damp(this.revs, engineOf(physics).revs, REVS_FOLLOW, dt);
@@ -28,6 +28,7 @@ export class DriversSeat {
     car.cockpit.update(dt, {
       steer: pose.steer,
       dogDrives: passenger.isDriving,
+      outOfWindow: stories.sparkler.isInHand ? stories.sparkler.grip : null,
       headline: news.headline,
       lamps: headlights ? 1 : 0,
       speed: speed * 3.6,

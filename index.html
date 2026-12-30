@@ -29,7 +29,7 @@
   <section id="gauge"><b id="speed">0</b><span>km/h</span></section>
   <section id="chart">
     <button id="chart-button" type="button" aria-label="Open the big map"><canvas id="map" width="460" height="460"></canvas></button>
-    <p><span id="count"></span> <span id="purse"></span></p>
+    <p><span id="count"></span> <button id="purse" type="button" title="Open the boot"></button></p>
   </section>
   <nav id="tools">
     <button id="again" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.3-5.2"/><path d="M4.5 4v4.2h4.2"/></svg><span>New round</span></button>
@@ -80,6 +80,19 @@
   </div>
 </div>
 
+<div id="things" role="group" aria-label="Things">
+  <button id="things-previous" type="button" aria-label="Previous thing"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4.5 7.5 12l7.5 7.5" stroke-width="2.6"/></svg></button>
+  <div id="things-card" role="status">
+    <h2><b id="things-et" lang="et"></b> <small id="things-en"></small> <i id="things-note"></i></h2>
+    <p><span id="things-about-et" lang="et"></span> <span id="things-about-en"></span></p>
+  </div>
+  <button id="things-next" type="button" aria-label="Next thing"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5 16.5 12 9 19.5" stroke-width="2.6"/></svg></button>
+  <div id="things-tools">
+    <div id="things-deeds"></div>
+    <button id="things-leave" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 4H6.5v16H13M10.5 12H20M16.5 8.5 20 12l-3.5 3.5"/></svg></button>
+  </div>
+</div>
+
 <div id="garage" role="group" aria-label="Garage">
   <button id="garage-previous" type="button" aria-label="Previous car"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4.5 7.5 12l7.5 7.5" stroke-width="2.6"/></svg></button>
   <div id="garage-card" role="status">
@@ -125,6 +138,7 @@
     <div><dt>Next station or tape</dt><dd>T</dd></div>
     <div><dt>Let Muri drive</dt><dd>K</dd></div>
     <div><dt>Garage</dt><dd>G</dd></div>
+    <div><dt>Boot</dt><dd>I</dd></div>
     <div><dt>Album</dt><dd>B</dd></div>
     <div><dt>Map</dt><dd>N</dd></div>
     <div><dt>Dress the car</dt><dd>O</dd></div>
@@ -175,6 +189,7 @@
       <button id="open-album" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="6.5" width="13" height="10" rx="1" transform="rotate(-8 10 11.5)"/><rect x="8" y="9" width="12.5" height="10" rx="1"/><path d="m9.5 17 3.4-3.6 2.4 2.2 1.6-1.4 2.4 2.8"/></svg><span>Album</span></button>
       <button id="open-map" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.5 9 4.5l6 2 5.5-2v13l-5.5 2-6-2-5.5 2zM9 4.5v13M15 6.5v13"/></svg><span>Map</span></button>
       <button id="garage-door" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20V9.5L12 4.5l8.5 5V20"/><path d="M7 20v-7.5h10V20M7 15h10M7 17.5h10"/></svg><span>Garage</span></button>
+      <button id="open-boot" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5h16l-1 6.5H5zM4 12.5l4.5-8H20"/><path d="M10 15.8h4"/></svg><span>Boot</span></button>
     </div>
     <div id="halt-options"></div>
     <footer class="credit"><span>Made in Estonia with Joy by tarmopr</span> <button class="version" type="button" title="See what’s new"></button> <button class="update" type="button" hidden>Get the new version</button></footer>

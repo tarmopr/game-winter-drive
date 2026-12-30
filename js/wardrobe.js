@@ -150,6 +150,17 @@ export function cardigan({ cloth, trim, belly, skin = FLESH }) {
   return figure;
 }
 
+// A cardigan with a white apron over it, and straps up to the shoulders.
+export function shopApron(look) {
+  const over = torso({ belly: look.belly, shoulders: 0.92 });
+  const linen = [0.60, 0.58, 0.53];
+  const figure = cardigan(look);
+  figure.drape(over, row([[[-0.074, 0.405], [0.074, 0.405]], [[-0.084, 0.300], [0.084, 0.300]], [[-0.125, 0.225], [0.125, 0.225]], [[-0.135, 0.020], [0.135, 0.020]]]), 0.011, linen, { across: 24, down: 40 });
+  const strap = [[[0.052, 0.545], [0.074, 0.545]], [[0.054, 0.470], [0.075, 0.470]], [[0.052, 0.395], [0.074, 0.395]]];
+  for (const shape of [(points) => points, mirrored]) figure.drape(over, row(shape(strap)), 0.012, linen, { across: 5, down: 20 });
+  return figure;
+}
+
 // A checked shirt with braces.
 export function workShirt({ cloth, trim, belly, skin = FLESH }) {
   const linen = torso({ belly });

@@ -534,6 +534,16 @@ export class SoundScape {
     }
   }
 
+  bootOpens() {
+    this.burst({ from: 1700, to: 700, q: 2, seconds: 0.05, gain: 0.3 });
+    this.creak(0.12);
+  }
+
+  bootShuts() {
+    this.burst({ filter: 'lowpass', from: 420, to: 70, seconds: 0.24, gain: 0.75, delay: 0.42 });
+    this.burst({ from: 1900, to: 800, q: 2, seconds: 0.05, gain: 0.3, delay: 0.43 });
+  }
+
   lightSwitch() {
     this.burst({ filter: 'highpass', from: 2600, to: 1400, seconds: 0.03, gain: 0.35 });
     this.burst({ from: 380, to: 220, q: 2, seconds: 0.05, gain: 0.3, delay: 0.015 });
@@ -587,6 +597,14 @@ export class SoundScape {
 
   crackle() {
     this.burst({ from: this.random.range(1400, 4200), q: 5, seconds: 0.03 + this.random() * 0.05, gain: 0.05 + this.random() * 0.10 });
+  }
+
+  bite() {
+    for (let i = 0; i < 4; i++) for (const lag of [0, 0.025, 0.06]) this.burst({ from: this.random.range(900, 2600), q: 2.4, seconds: 0.05, gain: 0.16 - i * 0.025, delay: i * 0.27 + lag });
+  }
+
+  sparkle(gain) {
+    this.burst({ filter: 'highpass', from: this.random.range(3200, 7000), seconds: 0.02 + this.random() * 0.03, gain: gain * (0.3 + this.random() * 0.7) });
   }
 
   glass(delay = 0) {

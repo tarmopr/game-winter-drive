@@ -6,6 +6,7 @@ import { solidBox, solidPost } from './colliders.js';
 import { addSignFactory, roadSign } from './props.js';
 import { signTexture, SNOW, color, v3 } from './buildings.js';
 import { iceLantern } from './iceHole.js';
+import { snowballLantern } from './snowLanterns.js';
 import { recall, remember } from './storage.js';
 import { WireSet } from './wires.js';
 
@@ -37,21 +38,6 @@ function lanternsAt(spots) {
     kit.setFrame(spot.x, groundHeight(spot.x, spot.z), spot.z, i);
     iceLantern(kit, lights, group);
   });
-}
-
-// Children pile these up from snowballs and hide a candle inside.
-function snowballLantern(kit, lights, group) {
-  const rings = [[0.36, 9], [0.28, 7], [0.19, 5], [0.09, 3]];
-  rings.forEach(([radius, count], level) => {
-    for (let i = 0; i < count; i++) {
-      const around = ((i + (level % 2) / 2) / count) * Math.PI * 2;
-      kit.blob('snow', Math.cos(around) * radius, 0.10 + level * 0.165, Math.sin(around) * radius, 0.105, 0.098, 0.105, SNOW, 10);
-    }
-  });
-  kit.blob('snow', 0, 0.76, 0, 0.10, 0.095, 0.10, SNOW, 10);
-  for (const [height, radius] of [[0.19, 0.31], [0.35, 0.225], [0.51, 0.135]]) kit.cylinder('glow', v3(0, height - 0.07, 0), v3(0, height + 0.05, 0), radius, radius * 0.86, 16, new THREE.Color(5.2, 2.7, 0.95));
-  lights.add({ position: kit.toWorld(0, 0.95, 0).toArray(), color: [6.2, 3.5, 1.35], radius: 10, group });
-  solidPost(kit, 0, 0, 0.42, 'soft');
 }
 
 function welcome({ kit, lights, group }) {

@@ -73,12 +73,29 @@ export class Wildlife {
     animal.root.visible = true;
   }
 
+  // Comes because somebody has asked it to. The host leads it, frame by frame, until it is sent off or frightened.
+  invite(kind, { x, z, heading }, lead) {
+    const animal = this.herd.find((candidate) => candidate.kind === kind);
+    if (animal.active) return null;
+    Object.assign(animal, this.arrival(x, z, heading), { state: 'visiting', lead });
+    animal.root.visible = true;
+    return animal;
+  }
+
+  visiting(animal, dt) {
+    animal.lead(animal, dt);
+  }
+
+  sendOff(animal) {
+    Object.assign(animal, { state: 'vanishing', clock: 0, across: this.awayFromRoad(animal) });
+  }
+
   sendAway() {
     this.active.forEach((animal) => this.retire(animal));
   }
 
   arrival(x, z, heading) {
-    return { active: true, x, z, y: groundHeight(x, z), heading, across: heading, speed: 0, clock: 0, curious: true, gaze: 0, seen: false, distance: Infinity, alarmed: false, lift: 0, tumble: 0 };
+    return { active: true, x, z, y: groundHeight(x, z), heading, across: heading, speed: 0, clock: 0, curious: true, gaze: 0, seen: false, distance: Infinity, alarmed: false, lift: 0, tumble: 0, bow: 0 };
   }
 
   performing(animal, dt) {
@@ -154,6 +171,7 @@ export class Wildlife {
     const landed = animal.animate(dt, leaping ? CRUISE[animal.kind] : animal.speed, animal.gaze, distance);
     if (landed && !leaping) this.leavePrints(animal);
     animal.torso.rotation.x += animal.tumble;
+    animal.neck.rotation.x += animal.bow;
     const { root } = animal;
     const deep = clamp(roadEdge(animal.x, animal.z), 0, 1);
     animal.y = damp(animal.y, groundHeight(animal.x, animal.z) - 0.06 * deep, 18, dt);
@@ -165,7 +183,7 @@ export class Wildlife {
     this.sphere.center.set(animal.x, animal.y + 0.6, animal.z);
     const inView = this.frustum.intersectsSphere(this.sphere);
     if (inView && distance < 60) animal.seen = true;
-    if (animal.state === 'performing') return;
+    if (['performing', 'visiting'].includes(animal.state)) return;
     if (distance > SEEN_UP_TO || (!inView && distance > 26 && animal.state !== 'waiting')) this.retire(animal);
   }
 
@@ -251,6 +269,7 @@ export class Wildlife {
   }
 
   vanishing(animal, dt) {
+    animal.bow = damp(animal.bow, 0, 6, dt);
     this.steer(animal, animal.across + Math.sin(animal.clock * 1.3) * 0.3, (animal.alarmed ? SPRINT : CRUISE)[animal.kind], dt);
   }
 
@@ -270,10 +289,15 @@ export class Wildlife {
     if (animal.state === 'waiting') Object.assign(animal, { state: 'vanishing', across: away, clock: 0 });
   }
 
+  // Looks for a way round whatever is ahead.
   steer(animal, wanted, speed, dt) {
     const reach = 1.6 + animal.speed * 0.22;
     const detour = DETOURS.find((turn) => [0.5, 1].every((share) => this.isOpen(animal.x + Math.sin(wanted + turn) * reach * share, animal.z + Math.cos(wanted + turn) * reach * share))) ?? Math.PI;
-    animal.heading = wrapAngle(animal.heading + clamp(wrapAngle(wanted + detour - animal.heading), -7 * dt, 7 * dt));
+    this.walk(animal, wanted + detour, speed, dt);
+  }
+
+  walk(animal, wanted, speed, dt) {
+    animal.heading = wrapAngle(animal.heading + clamp(wrapAngle(wanted - animal.heading), -7 * dt, 7 * dt));
     animal.speed = damp(animal.speed, speed, 4.5, dt);
   }
 

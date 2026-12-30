@@ -60,7 +60,7 @@ export default async (page, shot) => {
   await shot('offended');
   say('does not come back before two minutes are over', await page.evaluate(() => !until(() => Q.state !== 'recovering', 85) && Q.refusals > 2), await page.evaluate(() => `refused ${Q.refusals}`));
   say('a horn does not help', await page.evaluate(() => { a.game.messageUntil = 0; adv(0.1, STAY); const before = Q.refusals; a.honk(); return Q.refusals === before + 1; }));
-  say('a kohuke does not help either', await page.evaluate(() => { a.purse.addKohuke(); a.game.messageUntil = 0; adv(0.1, STAY); const has = Q.deed?.says[0]; Q.deed?.does(); return has === 'Paku kohukest' && a.purse.takeKohuke(); }));
+  say('a kohuke does not help either', await page.evaluate(() => { a.purse.add('kohuke'); a.game.messageUntil = 0; adv(0.1, STAY); const has = Q.deed?.says[0]; Q.deed?.does(); return has === 'Paku kohukest' && a.purse.take('kohuke'); }));
   say('then gets in again', await page.evaluate(() => until(() => a.stories.pastor.isAboard, 45) && a.stories.pastor.seated.root.visible && Q.state === 'fine' && !Q.keepsSeat));
 
   say('a passenger left behind waits, and is saved in the car', await page.evaluate(() => {

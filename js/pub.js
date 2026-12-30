@@ -386,7 +386,7 @@ export class Pub extends Venue {
   treat() {
     if (this.isTreated) return [];
     this.isTreated = true;
-    return [{ ...CARD_LINES.treat, does: () => this.purse.addKohuke() }];
+    return [{ ...CARD_LINES.treat, does: () => this.purse.add('kohuke') }];
   }
 
   backToBar() {

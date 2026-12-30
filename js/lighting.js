@@ -474,7 +474,6 @@ export class LightRegistry {
   buildTextures() {
     const count = this.lights.length;
     const data = new Float32Array(count * 4 * 4);
-    const cells = Array.from({ length: GRID_SIZE * GRID_SIZE }, () => []);
     this.lights.forEach((light, index) => {
       const { r, g, b } = light.tile < 0 ? light.color : light.color.clone().lerp(new THREE.Color().setScalar(light.color.r * 0.21 + light.color.g * 0.72 + light.color.b * 0.07), STREET_LAMP_WHITENING);
       const rows = [
@@ -484,6 +483,16 @@ export class LightRegistry {
         [light.cosInner, light.group, light.softness, 0],
       ];
       rows.forEach((row, r) => data.set(row, (r * count + index) * 4));
+    });
+    shared.uLampGrid.value = dataTexture(this.sortIntoCells(), GRID_SIZE * 3, GRID_SIZE);
+    shared.uLampData.value = dataTexture(data, count, 4);
+    this.tones = data.slice(count * 4, count * 8);
+  }
+
+  // Which lamps reach each square of the village.
+  sortIntoCells() {
+    const cells = Array.from({ length: GRID_SIZE * GRID_SIZE }, () => []);
+    this.lights.forEach((light, index) => {
       const lo = (v) => Math.max(0, Math.floor((v - light.radius + WORLD_HALF) / GRID_CELL));
       const hi = (v) => Math.min(GRID_SIZE - 1, Math.floor((v + light.radius + WORLD_HALF) / GRID_CELL));
       for (let cz = lo(light.position.z); cz <= hi(light.position.z); cz++) {
@@ -504,9 +513,16 @@ export class LightRegistry {
       this.overflow = Math.max(this.overflow, members.length - LIGHTS_PER_CELL);
       members.slice(0, LIGHTS_PER_CELL).forEach((m, k) => { grid[cell * LIGHTS_PER_CELL + k] = m.index + 1; });
     });
-    shared.uLampGrid.value = dataTexture(grid, GRID_SIZE * 3, GRID_SIZE);
-    shared.uLampData.value = dataTexture(data, count, 4);
-    this.tones = data.slice(count * 4, count * 8);
+    return grid;
+  }
+
+  moveTo(light, position) {
+    light.position.set(...position);
+    const { uLampGrid, uLampData } = shared;
+    uLampData.value.image.data.set(position, this.lights.indexOf(light) * 4);
+    uLampData.value.needsUpdate = true;
+    uLampGrid.value.image.data.set(this.sortIntoCells());
+    uLampGrid.value.needsUpdate = true;
   }
 
   // From 0, out, to 1, as bright as it was built.

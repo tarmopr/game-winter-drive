@@ -102,7 +102,7 @@ export class Indoors {
   lookAt(name) {
     const view = this.room.views[name];
     const { aspect } = this.village.camera;
-    const variant = aspect < UPRIGHT_BELOW ? view.upright : aspect > WIDE_ABOVE ? view.wide : null;
+    const variant = aspect < UPRIGHT_BELOW ? view.upright : aspect > WIDE_ABOVE || window.innerHeight < view.wide?.below ? view.wide : null;
     this.view = variant ?? view;
   }
 

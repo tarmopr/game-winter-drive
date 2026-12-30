@@ -57,7 +57,7 @@ export default async (page, shot) => {
   }
   await ev(() => {
     harmakyla.purse.cents = 100;
-    harmakyla.purse.kohukesed = 0;
+    harmakyla.purse.things = {};
     W.memory.coins = 0;
     W.memory.calls = 0;
     pick('Throw in a coin');
@@ -76,7 +76,7 @@ export default async (page, shot) => {
     harmakyla.render();
   });
   await shot('close');
-  say('a dry kohuke', await ev(() => until(() => /It is dry/.test(en()), 12) && harmakyla.purse.kohukesed === 1 && harmakyla.purse.cents === 90));
+  say('a dry kohuke', await ev(() => until(() => /It is dry/.test(en()), 12) && harmakyla.purse.count('kohuke') === 1 && harmakyla.purse.cents === 90));
   await ev(() => {
     until(() => !W.doing, 20);
     adv(2);

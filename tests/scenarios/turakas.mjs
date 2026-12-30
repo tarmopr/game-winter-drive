@@ -6,7 +6,7 @@ export default async (page) => {
     const a = harmakyla;
     for (const k of ['pub', 'purse']) localStorage.removeItem('harmakyla-' + k);
     Object.assign(a.stories.pub.memory, { isOpen: true, visits: 2, told: 0, debt: 0, age: 'young', known: [] });
-    a.purse.kohukesed = 0;
+    a.purse.things = {};
     globalThis.P = a.stories.pub;
     globalThis.until = (f, most = 60) => {
       for (let i = 0; i < most * 4; i++) {
@@ -139,7 +139,7 @@ export default async (page) => {
   say('fourteen games', res.games === 14 && !res.bad.length, JSON.stringify(res));
   say(
     'one kohuke an evening',
-    await page.evaluate((o) => harmakyla.purse.kohukesed === (o ? 1 : 0) && harmakyla.surprises.found.has('turakas'), res.other > 0),
+    await page.evaluate((o) => harmakyla.purse.count('kohuke') === (o ? 1 : 0) && harmakyla.surprises.found.has('turakas'), res.other > 0),
   );
   say(
     'back to the bar',

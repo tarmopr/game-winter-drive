@@ -235,7 +235,7 @@ export class BusStop {
 
   ask() {
     const { isKnown } = this.bus.memory;
-    const options = isKnown ? [this.toTheBus, this.silence] : [this.question, ...(this.hasRefusedLift ? [] : [this.lift]), ...(this.purse.kohukesed ? [this.kohuke] : []), this.silence];
+    const options = isKnown ? [this.toTheBus, this.silence] : [this.question, ...(this.hasRefusedLift ? [] : [this.lift]), ...(this.purse.count('kohuke') ? [this.kohuke] : []), this.silence];
     this.isAsking = true;
     this.choice.ask(options.map(({ answer }) => answer), (index) => {
       this.isAsking = false;
@@ -258,7 +258,7 @@ export class BusStop {
 
   get kohuke() {
     return { answer: KOHUKE, pick: () => {
-      this.purse.takeKohuke();
+      this.purse.take('kohuke');
       this.sound.wrapper();
       this.confess(THANKS);
     } };

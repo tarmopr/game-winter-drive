@@ -20,6 +20,7 @@ A small Three.js driving game: deliver gingerbread, post, firewood, sauerkraut, 
 | Photo | F |
 | Next station or cassette | T |
 | Let Muri drive | K |
+| Boot of the car | I |
 | Garage | G |
 | Dress the car | O |
 | Map | N |
@@ -64,7 +65,7 @@ The weather follows the round: the more doors you have knocked on, the later the
 
 The pause menu also holds a camera, the car radio and a button that lets Muri drive. A photo can be saved, copied or shared as a postcard, a snapshot or a newspaper page.
 
-Neighbours tip for deliveries, and the shop sells kohuke. The pub beside the church opens for whoever brings the pastor, the sauna by the lake for whoever brings firewood, and the man at the bus stop has a reason to wait. The pub has a free seat at the card table, for Turakas, the Black Pig, or *Usun, ei usu*, where one has to lie politely. On a keyboard the arrows go through your cards, Up picks one, Enter lays, Down passes or doubts, and a number picks what to say. Urmo asks once whether you are eighteen: beer and playing for money are for grown-ups, kvass and playing for fun for everybody. The stronger the drink, the longer Muri drives.
+Neighbours tip for deliveries, and what they give you lies in the boot of the car. It opens with I, from the pause menu, or with a tap on the purse. Poe-Maire sells more at the hatch of the shop: some of it is for eating, some for giving away, some for the snow. The pub beside the church opens for whoever brings the pastor, the sauna by the lake for whoever brings firewood, and the man at the bus stop has a reason to wait. The pub has a free seat at the card table, for Turakas, the Black Pig, or *Usun, ei usu*, where one has to lie politely. On a keyboard the arrows go through your cards, Up picks one, Enter lays, Down passes or doubts, and a number picks what to say. Urmo asks once whether you are eighteen: beer and playing for money are for grown-ups, kvass and playing for fun for everybody. The stronger the drink, the longer Muri drives.
 
 Things done in the village earn cars. **Garage** in the pause menu, and on the start screen once there is a choice, shows them all and hints at the ones still under a sheet. They differ in weight, height, ground clearance, wheels, wheelbase, power and in which wheels are driven; one of them drives all four, and one is seven metres long.
 

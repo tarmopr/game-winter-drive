@@ -114,6 +114,24 @@ async function goInto(venue) {
   while (indoors.isMoving) await new Promise((resolve) => setTimeout(resolve, 50));
 }
 
+// Something out of the boot, and what is said when choosing what to do with it.
+async function fromBoot(thing, estonian) {
+  const { bootVisit, purse } = village;
+  if (!purse.count(thing)) purse.add(thing);
+  bootVisit.open();
+  while (indoors.isMoving) await new Promise((resolve) => setTimeout(resolve, 50));
+  await until(() => bootVisit.isBrowsing);
+  bootVisit.about(thing).deeds.find(({ says }) => says[0] === estonian).does();
+  while (bootVisit.isLeaving) await new Promise((resolve) => setTimeout(resolve, 50));
+  if (indoors.isAway) await bootVisit.goOut();
+}
+
+async function layOut(food) {
+  onRoad(roads[MAIN], FACING_NORTH);
+  await fromBoot(food, 'Panen lumele');
+  village.headlights = false;
+}
+
 // A round that has just begun, with the lights on and nobody talking.
 export async function begin(evening = 'gingerbread') {
   await leaveRoom();
@@ -218,7 +236,7 @@ const pickFrom = async (estonian) => {
 
 async function fetchBus() {
   bringArvoBack();
-  village.purse.addKohuke();
+  village.purse.add('kohuke');
   atBusStop();
   await pickFrom('Võta kohuke');
   await pickFrom('Lähme bussi juurde');
@@ -489,10 +507,17 @@ const PLAYS = {
   'spare key': waitForBus,
   'shop van': () => meetShopVan(0),
   'last kohuke': async () => { meetShopVan(1); await answer(0); },
-  kohuke: async () => { village.treats.receive(); await answer(0); },
-  'shared kohuke': async () => { village.treats.receive(); await answer(1); },
+  kohuke: () => fromBoot('kohuke', 'Söön ära'),
+  'shared kohuke': () => fromBoot('kohuke', 'Pool Murile'),
   errands: carryErrands,
   'weather report': () => village.radio.choose('harmakyla'),
+
+  'three cones': () => fromBoot('cone', 'Viskan Murile'),
+  present: async () => { inYard(homeOf('kuuse')); await until(() => surprises.host); hush(); await fromBoot('kohuke', 'Leidale'); },
+  'hare supper': () => layOut('carrot'),
+  'fox supper': () => layOut('sausage'),
+  'own lantern': async () => { onRoad(roads[MAIN], FACING_NORTH); await fromBoot('candle', 'Ehitan lumelaterna'); },
+  sparkler: async () => { onRoad(roads[MAIN], FACING_NORTH); await fromBoot('sparkler', 'Panen põlema'); },
 
   'pastor ride': drivePastor,
   queasy: spinPastor,

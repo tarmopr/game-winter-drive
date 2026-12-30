@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { CARS } from './cars.js';
-import { shared } from './lighting.js';
 import { ABOVE_VILLAGE } from './interior.js';
+import { borrowLamplight } from './lamplight.js';
 import { GarageRoom } from './garageRoom.js';
 import { damp } from './util.js';
 
@@ -15,10 +15,6 @@ const LIGHTS_OUT = 190;
 const BLINKS = [0.10, 0.22, 0.34, 0.50];
 const ADMIRES_FOR = 0.75;
 const BEFORE_PULLING = 0.8;
-// Black would divide by zero in the shader, so this is a moon nobody can see.
-const NO_MOON = 1e-5;
-const LAMPLIGHT = { uMoonColor: [NO_MOON, NO_MOON, NO_MOON], uSkyUp: [0.10, 0.092, 0.080], uSkySide: [0.075, 0.068, 0.058], uGroundBounce: [0.045, 0.038, 0.030], uSunriseGlow: [0, 0, 0], uVanLampColor: [0, 0, 0] };
-
 const $ = (id) => document.getElementById(id);
 
 // Choosing a car: one at a time on the turntable, the ones not earned yet under a sheet.
@@ -70,8 +66,7 @@ export class GarageVisit {
     const { car } = this.village;
     this.room = room;
     this.arrivedIn = car.car;
-    this.borrowed = Object.keys(LAMPLIGHT).map((name) => [shared[name].value, shared[name].value.clone()]);
-    for (const [name, color] of Object.entries(LAMPLIGHT)) shared[name].value.setRGB(...color);
+    this.giveLightBack = borrowLamplight();
     this.outdoorReflections = car.environment;
     car.reflect(room.scene.environment);
     room.castShadowsOf(car.root);
@@ -218,7 +213,7 @@ export class GarageVisit {
     const { car, physics, scene } = village;
     document.body.classList.remove('in-garage');
     this.room.uncover();
-    for (const [lent, own] of this.borrowed) lent.copy(own);
+    this.giveLightBack();
     if (car.car !== this.arrivedIn) car.change(this.arrivedIn);
     car.reflect(this.outdoorReflections);
     car.root.visible = true;

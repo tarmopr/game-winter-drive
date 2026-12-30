@@ -11,7 +11,7 @@ export default async (page, shot) => {
     a.bus.memory = { isRunning: false, isKnown: false, asked: 0, told: [], hasStopped: false, wasOnTime: false, hasGreeted: false };
     a.bus.reset();
     a.stories.busStop.reset();
-    a.purse.kohukesed = 0;
+    a.purse.things = {};
     globalThis.B = (await import('/js/props.js')).busStop;
     globalThis.T = await import('/js/traffic.js');
     globalThis.M = a.stories.busStop;
@@ -90,9 +90,9 @@ export default async (page, shot) => {
       until(() => !harmakyla.game.isTalking, 12);
       go(100, 0, 0);
       adv(1);
-      harmakyla.purse.addKohuke();
+      harmakyla.purse.add('kohuke');
       atStop();
-      return pick('Võta kohuke') && harmakyla.purse.kohukesed === 0 && until(() => bus.memory.isKnown, 60);
+      return pick('Võta kohuke') && harmakyla.purse.count('kohuke') === 0 && until(() => bus.memory.isKnown, 60);
     }),
   );
   await page.evaluate(() => {

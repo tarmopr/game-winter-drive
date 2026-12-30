@@ -93,7 +93,7 @@ export class QuietStops {
   }
 
   update(dt, headlights) {
-    const { physics: car, game, chauffeur } = this.village;
+    const { physics: car, game, chauffeur, stories } = this.village;
     if (this.place) {
       this.rest(dt, headlights);
       return;
@@ -111,7 +111,7 @@ export class QuietStops {
       game.say(...FOUND_SIGN, 6);
     }
     const isParked = Math.hypot(car.vx, car.vz) < 0.3 && !this.isTouched && !chauffeur.isDriving && Math.hypot(car.x - near.x, car.z - near.z) < REACH;
-    this.still = isParked && !game.isTalking ? this.still + dt : 0;
+    this.still = isParked && !game.isTalking && !stories.supper.isLaid ? this.still + dt : 0;
     if (this.still < STILL_SECONDS) return;
     if (!headlights) this.arrive(near);
     else if (this.askedAt !== near) {

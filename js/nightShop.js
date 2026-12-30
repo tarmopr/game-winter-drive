@@ -22,12 +22,13 @@ const HELLO = [
   ['Silt ütleb „avatud“. Silt on optimist.', 'The sign says ‘open’. The sign is an optimist.'],
   ['Pood on kinni. Aga mul on põll veel ees.', 'The shop is closed. But I still have my apron on.'],
 ];
-const GOODS = [
-  { order: ['Kohuke, 60 senti', 'A kohuke, 60 cents (a sweet curd bar)'], cents: 60, answer: ['Viimane! Nagu iga päev.', 'The last one! As it is every day.'], isKohuke: true },
-  { order: ['Vorstiots Murile, 30 senti', 'A bit of sausage for Muri, 30 cents'], cents: 30, answer: ['Muri võiks siin tööl käia. Tema vähemalt naeratab.', 'Muri could work here. At least there would be a smile.'], perform: 'joy' },
-  { order: ['Kas hapukoort on?', 'Is there any sour cream?'], cents: 0, answer: ['Otsas. Küsi Vellolt. Tema küsib minult.', 'Sold out. Ask Vello. Vello asks me.'] },
+const NO_CREAM = ['Otsas. Küsi Vellolt. Tema küsib minult.', 'Sold out. Ask Vello. Vello asks me.'];
+const GOOD_NIGHT = ['Head ööd. Silt jääb avatuks.', 'Good night. The sign stays open.'];
+const ANSWERS = [
+  { order: ['Vaatan, mis sul on', 'Let me see what you have'], does: (shop) => shop.showWares() },
+  { order: ['Kas hapukoort on?', 'Is there any sour cream?'], does: (shop) => shop.finish(NO_CREAM) },
+  { order: ['Head ööd!', 'Good night!'], does: (shop) => shop.finish(GOOD_NIGHT) },
 ];
-const TOO_POOR = ['Selle raha eest võid kohukest vaadata. Vii enne naabritele pakke.', 'For that money you may look at one. Deliver something first.'];
 
 function broom() {
   const twigs = (p) => ellipsoid(0, -0.86, 0, 0.085, 0.24, 0.075)(p) - valueNoise(p.x * 110 + 30, p.y * 9 + p.z * 110 + 30) * 0.022;
@@ -36,10 +37,10 @@ function broom() {
     .sculpt(v3(0, -0.86, 0), twigs, BIRCH_TWIGS, { across: 40, down: 24, reach: 0.5 });
 }
 
-// Poe-Maire sweeps the shop's step all night, and sells a kohuke to anyone with small change.
+// Poe-Maire sweeps the shop's step all night, and opens the hatch for anyone who stops.
 export class NightShop {
-  constructor(scene, { physics, game, sound, surprises, passenger, choice, purse, treats, news }) {
-    Object.assign(this, { car: physics, game, sound, surprises, passenger, choice, purse, treats, news });
+  constructor(scene, { physics, game, sound, surprises, choice, shopVisit }) {
+    Object.assign(this, { car: physics, game, sound, surprises, choice, shopVisit });
     const wool = villageMaterial({ vertexColors: true, roughness: 0.94 }, { wrap: 0.35, ambient: 2.4 });
     this.keeper = new Villager(wool, { cloth: [0.10, 0.17, 0.24], trim: [0.56, 0.52, 0.46], scarf: [[0.44, 0.10, 0.08], [0.55, 0.48, 0.36]], hat: 'kerchief', hatColor: [0.46, 0.11, 0.09], hatBand: [0.55, 0.48, 0.36], hair: [0.33, 0.20, 0.10], mitten: [0.44, 0.10, 0.08], belly: 0.05, length: 0.42 });
     this.broom = broom().build(wool);
@@ -74,11 +75,18 @@ export class NightShop {
 
   get attraction() {
     if (!this.isServing) return null;
-    return new THREE.Vector3(this.x, this.keeper.root.position.y + (this.choice.isOpen ? 0.75 : 1.2), this.z);
+    return new THREE.Vector3(this.x, this.keeper.root.position.y + (this.choice.isOpen ? 1.25 : 1.5), this.z);
   }
 
   get spectacle() {
     return this.distance < 20 ? [{ x: this.x, z: this.z, distance: this.distance, seen: true, isHushed: true }] : [];
+  }
+
+  // From round the corner the building is in the way.
+  get canServe() {
+    const { front, depth } = shop;
+    const { x, z } = this.car;
+    return this.distance < SERVES_WITHIN && (x - shop.x) * front.x + (z - shop.z) * front.z > depth / 2;
   }
 
   update(dt) {
@@ -90,7 +98,7 @@ export class NightShop {
     this.sweep(dt);
     if (this.distance > LEFT_BEHIND) this.stopServing();
     else if (this.isServing) this.takeOrder();
-    else if (this.distance < SERVES_WITHIN && !this.hasServed && !this.game.isTalking && !this.choice.isOpen && Math.hypot(this.car.vx, this.car.vz) < 0.5) this.greet();
+    else if (this.canServe && !this.hasServed && !this.game.isTalking && !this.choice.isOpen && Math.hypot(this.car.vx, this.car.vz) < 0.5) this.greet();
   }
 
   sweep(dt) {
@@ -126,16 +134,19 @@ export class NightShop {
 
   takeOrder() {
     if (this.clock < this.asksAt || this.choice.isOpen) return;
-    this.choice.ask(GOODS.map(({ order }) => order), (index) => this.serve(GOODS[index]));
+    this.choice.ask(ANSWERS.map(({ order }) => order), (index) => ANSWERS[index].does(this));
   }
 
-  serve({ cents, answer, isKohuke, perform }) {
-    const isPaid = this.purse.pay(cents);
-    this.say(isPaid ? answer : TOO_POOR, ANSWER_STAYS);
-    if (isPaid && isKohuke) this.treats.receive();
-    if (isPaid && perform) this.passenger.perform(perform);
+  showWares() {
     this.isServing = false;
     this.hasServed = true;
+    this.shopVisit.open(() => this.say(GOOD_NIGHT, ANSWER_STAYS));
+  }
+
+  finish(words) {
+    this.isServing = false;
+    this.hasServed = true;
+    this.say(words, ANSWER_STAYS);
   }
 
   stopServing() {

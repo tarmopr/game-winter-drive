@@ -25,6 +25,8 @@ const STAYS = [
   ['Ehk aitab vaikus? Ja tuled kustu?', 'Perhaps silence would help? And no headlights?'],
 ];
 const BUMPED = ['Põder ei märganud midagi.', 'The moose did not notice a thing.'];
+const SNIFFS_FOR = 3.4;
+const NOSE_DOWN = 0.55;
 const LEAVES = ['Põder läks. Omal soovil.', 'The moose has left. By its own choice.'];
 
 const [mainRoad] = roads;
@@ -76,6 +78,7 @@ export class Moose {
 
   goAway() {
     this.state = null;
+    this.sniffing = 0;
     this.distance = Infinity;
     this.animal.root.visible = false;
     this.car.grid.remove(this.body);
@@ -203,6 +206,12 @@ export class Moose {
     return true;
   }
 
+  // Something is held out. That takes a closer look.
+  sniff() {
+    this.sniffing = SNIFFS_FOR;
+    this.quiet = 0;
+  }
+
   walk(dt, pace) {
     const { animal, across, car } = this;
     const isCarInTheWay = this.distance < 4.5 && ((car.x - animal.x) * across.x + (car.z - animal.z) * across.z) > 0;
@@ -218,7 +227,8 @@ export class Moose {
     const slowNod = Math.sin(this.game.clock * 0.9) * 0.06;
     animal.gaze = damp(animal.gaze, looksAtCar ? clamp(toCar, -1.2, 1.2) : 0, 1.8, dt);
     if (animal.animate(dt, animal.speed, animal.gaze, this.distance)) this.wildlife.leavePrints(animal);
-    animal.neck.rotation.x += slowNod;
+    this.sniffing = Math.max(0, this.sniffing - dt);
+    animal.neck.rotation.x += slowNod + NOSE_DOWN * Math.sin(this.sniffing / SNIFFS_FOR * Math.PI);
     animal.y = damp(animal.y, groundHeight(animal.x, animal.z), 12, dt);
     animal.root.position.set(animal.x, animal.y, animal.z);
     animal.root.rotation.y = animal.heading;

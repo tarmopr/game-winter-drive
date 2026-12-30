@@ -87,8 +87,8 @@ function parkingFor(house) {
 export class ShopVan extends RoadVehicle {
   constructor(scene, application) {
     super(application, new VanModel(application.environment), VAN);
-    const { choice, purse, treats } = application;
-    Object.assign(this, { choice, purse, treats });
+    const { choice, purse } = application;
+    Object.assign(this, { choice, purse });
     const indoorWool = villageMaterial({ vertexColors: true, roughness: 0.94 }, { wrap: 0.35, ambient: 1.6, isVan: true });
     this.keeper = new Villager(indoorWool, { cloth: [0.075, 0.13, 0.25], trim: [0.05, 0.09, 0.18], hat: 'beanie', hatColor: [0.26, 0.05, 0.035], hatBand: [0.55, 0.50, 0.40], beard: [0.16, 0.085, 0.040], mitten: [0.52, 0.29, 0.20], belly: 0.07, length: 0.05, isSeated: true });
     this.keeper.root.position.copy(KEEPER_AT);
@@ -221,7 +221,8 @@ export class ShopVan extends RoadVehicle {
       this.sayAsKeeper(isOnTheTab ? ON_THE_TAB : ANSWERS[this.visit][index], 4.4);
       if (isLastKohuke) {
         this.surprises.found.add('last kohuke');
-        this.treats.receive();
+        this.purse.add('kohuke');
+        this.sound.wrapper();
       }
       if (index === SAUSAGE || isLastKohuke) this.passenger.perform('joy');
       else this.shrugsUntil = this.clock + 2.6;

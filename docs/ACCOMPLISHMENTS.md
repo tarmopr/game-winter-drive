@@ -34,11 +34,12 @@ To play one by hand on the live site, use the **How** column and these from the 
 | `harmakyla.placeCar(x, z, yaw)` | Moves the car. |
 | `harmakyla.game.deliver(harmakyla.game.target.marker.house)` | Makes the next delivery. |
 | `harmakyla.purse.earn(500, '')` | Five euros. |
+| `harmakyla.purse.add('candle')` | Something for the boot. The names are in `js/things.js`. |
 | `harmakyla.stories.calendar.celebrate('mardipaev')` | Another day: `kadripaev`, `naarid`, `flag-day`, `vastlapaev` or `today`. |
 
 A **sample** is a point along a road, roughly one per metre: `(await import('./js/layout.js')).roads[0].samples[762]` gives its `x` and `z`. Road 0 is the main road, road 1 the lane in the west.
 
-## Muri's album (104)
+## Muri's album (110)
 
 A picture is taken when something turns up for the first time. The album outlives the round.
 
@@ -127,10 +128,33 @@ Each place has a sign and a bench.
 | `spare key` | Kolmkümmend aastat taskus<br>Thirty years in a pocket | Once the bus runs, stop within 24 m of the bus stop and stand still. After 5 s Muri sits down to wait, and the bus sets off for you. After 10 s of waiting Arvo has something for you: two lines, the second one brings the key. |
 | `shop van` | Poe-Vello auto<br>Vello's shop van | After the first delivery Vello's van waits at the gate of the next house on the main road. Stop beside it, or honk three times. |
 | `last kohuke` | Viimane kohuke<br>The last kohuke | Order the kohuke on his second visit of the round, at least three deliveries later. |
-| `kohuke` | Päris oma kohuke<br>A kohuke of your own | Get a kohuke (shop 60 cents, van, card game, well) and eat it at once. |
-| `shared kohuke` | Pool Murile<br>Half for Muri | Get a kohuke and give half to Muri. |
+| `kohuke` | Päris oma kohuke<br>A kohuke of your own | Get a kohuke (shop 60 cents, van, card game, well). It goes into the boot. Stop, open the boot (I, or the button in the pause menu) and eat it. |
+| `shared kohuke` | Pool Murile<br>Half for Muri | The same, but give half to Muri. |
 | `errands` | Neli kummalist asja<br>Four odd things | Take the soup, the hen, the ladder and the parcel to the right doors in one round. A neighbour hands one over about 5 s after a delivery. Not on the evenings of the sauna guests and the choir. |
 | `weather report` | Ilm on lõppenud<br>The weather has ended | Tune the radio (T) to Raadio Härmaküla and listen to the weather to the end. |
+
+### The boot of the car (Pagasnik, 6)
+
+Everything you are given or buy lies in the boot. It opens with **I**, with **Boot** in the pause menu, or with a click on the purse under the small map, whenever the car stands still. Neighbours put things in with their tips: Leida coffee, Aino socks, Evi an egg, Ants a bolt, Uno a cone, Sirje an apple and Õie a kroon. Poe-Maire sells the rest at her hatch: choose **Vaatan, mis sul on** when she asks.
+
+| Sold at the hatch | Price |
+| --- | --- |
+| Kohuke | 0.60 € |
+| Sausage | 0.30 € |
+| Carrot | 0.20 € |
+| Mandarin | 0.40 € |
+| Gingerbread | 0.80 € |
+| Candle | 1.20 € |
+| Sparkler | 1.50 € |
+
+| Find | In the album | How |
+| --- | --- | --- |
+| `present` | Kingitus<br>A present | Open the boot near somebody: in a neighbour's yard after they have spoken, in front of Maire, within 9 m of the snowman, within 24 m of the standing moose, or with the pastor or Jõuluvana aboard. The first button gives them what you are holding. The first present of a round gets one back from Leida, Aino, Evi, Ants, Uno, Sirje and Õie. The moose only takes an apple, a carrot or a kohuke. The snowman holds on to his until the round ends. |
+| `three cones` | Üks läks, kolm tuli<br>One out, three back | Throw a cone (Uno's tip) for Muri. |
+| `hare supper` | Jänes lauas<br>A hare at the table | Lay a kohuke, an apple or a carrot on the snow (**Panen lumele**). Then switch the headlights off and stand still. After 4 s in the dark a hare comes. Light makes it wait, the horn or driving sends it away; the table stays laid. |
+| `fox supper` | Kiire sööja<br>A quick eater | The same with a sausage or an egg. |
+| `own lantern` | Tuli koduteele<br>A light for the way home | Build a snow lantern with a candle. It stays for good, on every evening to come. There is room for ten; the oldest gives way to the eleventh. |
+| `sparkler` | Minut sära<br>A minute of sparkle | Light a sparkler and let it burn out, 52 s. It also burns while you drive. |
 
 ### Pub and sauna (Kõrts ja saun, 10)
 
@@ -353,6 +377,8 @@ To test the garage itself, play the deed with `find`, or set the storage (`harma
 | What | How it changes | Stored as `harmakyla-…` |
 | --- | --- | --- |
 | Money | Tips for deliveries. None after a broken mailbox, fence, hedge or apple tree, more for soup that arrived hot. | `purse` |
+| Things in the boot | Tips, the shop, the van, the well, the card table. | `purse` |
+| Your snow lanterns | Built with a candle, ten at most. | `lanterns` |
 | The pub is open | The pastor got his lift. | `pub` |
 | The sauna is open | Kaja got her firewood. | `sauna` |
 | The bus runs | Arvo found his bus. | `bus` |

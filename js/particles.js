@@ -237,8 +237,10 @@ export class Puffs {
   }
 }
 
+const STREAKS_FOR = 0.022;
+
 export class Sparks {
-  constructor(scene, capacity = 160) {
+  constructor(scene, capacity = 320) {
     this.capacity = capacity;
     this.items = [];
     const quad = new THREE.PlaneGeometry(1, 1);
@@ -246,18 +248,22 @@ export class Sparks {
     this.geometry.index = quad.index;
     this.geometry.setAttribute('position', quad.attributes.position);
     this.centre = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 4), 4).setUsage(THREE.DynamicDrawUsage);
+    this.motion = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 3), 3).setUsage(THREE.DynamicDrawUsage);
     this.heat = new THREE.InstancedBufferAttribute(new Float32Array(capacity), 1).setUsage(THREE.DynamicDrawUsage);
     this.geometry.setAttribute('centre', this.centre);
+    this.geometry.setAttribute('motion', this.motion);
     this.geometry.setAttribute('heat', this.heat);
     this.geometry.instanceCount = 0;
     const material = new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
       vertexShader: /* glsl */ `
-        attribute vec4 centre; attribute float heat;
+        attribute vec4 centre; attribute vec3 motion; attribute float heat;
         varying vec2 vQuad; varying float vHeat;
         void main() {
           vec4 view = viewMatrix * vec4(centre.xyz, 1.0);
-          view.xy += position.xy * centre.w;
+          vec2 streak = (viewMatrix * vec4(motion, 0.0)).xy;
+          vec2 along = normalize(streak + vec2(1e-5, 0.0));
+          view.xy += along * position.x * (centre.w + length(streak)) + vec2(-along.y, along.x) * position.y * centre.w;
           gl_Position = projectionMatrix * view;
           vQuad = position.xy * 2.0; vHeat = heat;
         }`,
@@ -282,7 +288,8 @@ export class Sparks {
     this.items.push({ x: position.x, y: position.y, z: position.z, vx: velocity.x, vy: velocity.y, vz: velocity.z, size, life, age: 0 });
   }
 
-  update(dt) {
+  // A spark is too quick for the eye and leaves a streak, as long as it is quicker than whoever watches it.
+  update(dt, watcher) {
     this.items = this.items.filter((spark) => (spark.age += dt) < spark.life);
     this.items.forEach((spark, i) => {
       const drag = Math.exp(-1.8 * dt);
@@ -294,10 +301,12 @@ export class Sparks {
       spark.z += spark.vz * dt;
       const cooling = 1 - spark.age / spark.life;
       this.centre.setXYZW(i, spark.x, spark.y, spark.z, spark.size * (0.4 + 0.6 * cooling));
+      this.motion.setXYZ(i, (spark.vx - watcher.vx) * STREAKS_FOR, spark.vy * STREAKS_FOR, (spark.vz - watcher.vz) * STREAKS_FOR);
       this.heat.setX(i, cooling);
     });
     this.geometry.instanceCount = this.items.length;
     this.centre.needsUpdate = true;
+    this.motion.needsUpdate = true;
     this.heat.needsUpdate = true;
   }
 }

@@ -210,6 +210,8 @@ export function makeMaterials(environment) {
     vec3 n = normalize((vec4(normal, 0.0) * viewMatrix).xyz + vec3(-slope.x, 0.0, -slope.y));
     normal = normalize((viewMatrix * vec4(n, 0.0)).xyz);
   }`;
+  // Snow painted warmer than white has a candle behind it.
+  const candlelitSnow = 'totalEmissiveRadiance += vec3(3.4, 1.55, 0.42) * max(0.0, vColor.r - vColor.b);';
   return {
     boardV: textured(board(true)),
     boardH: textured(board(false)),
@@ -222,7 +224,7 @@ export function makeMaterials(environment) {
     pole: textured(plain, { roughness: 0.62, alphaToCoverage: true }, { fragmentPars: grainPars, fragmentFinish: ghostlyFinish }),
     logEnds: textured(logEndSurface(), {}, { snowCover: 0.6 }),
     metal: textured(plain, { roughness: 0.42, metalness: 0.7, envMap: environment }),
-    snow: textured(plain, { color: new THREE.Color(0.80, 0.838, 0.895), roughness: 0.85 }, { snowCover: 0, wrap: 0.25, fragmentSurface: snowGrain }),
+    snow: textured(plain, { color: new THREE.Color(0.80, 0.838, 0.895), roughness: 0.85 }, { snowCover: 0, wrap: 0.25, fragmentSurface: snowGrain, fragmentEmissive: candlelitSnow }),
     ice: villageMaterial({ vertexColors: true, color: new THREE.Color(0.55, 0.66, 0.78), roughness: 0.12, envMap: environment }, { snowCover: 0, wrap: 0.6 }),
     glow: switchableGlow(),
     window: villageMaterial({ vertexColors: true, color: 0xffffff, roughness: 0.06, envMap: environment }, {
@@ -383,7 +385,7 @@ export class Kit {
         const dv = at(i, j + 1).clone().sub(at(i, j - 1));
         const n = du.cross(dv).normalize();
         if (flip) n.negate();
-        this.addVertex(bucket, at(i, j), n, [(i / nu) * uvScale, (j / nv) * uvScale], color);
+        this.addVertex(bucket, at(i, j), n, [(i / nu) * uvScale, (j / nv) * uvScale], typeof color === 'function' ? color(at(i, j), n) : color);
       }
     }
     for (let j = 0; j < nv; j++) {

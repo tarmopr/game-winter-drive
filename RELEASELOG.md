@@ -2,6 +2,16 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.36.0 (2026-12-30)
+
+- **The boot opens.** What neighbours give you with a tip now really lies in it, and the tankard and the kohukesed too. Press I, tap the purse, or choose Boot in the pause menu.
+- **Poe-Maire has a proper counter** at the hatch of the shop: seven things to spend your money on, and a remark with each.
+- **Give things away.** Open the boot near somebody, and the first button is for them. Neighbours, Maire, the pastor, Santa, the snowman and the moose all have an opinion. Some give something back.
+- **Lay a kohuke on the snow,** switch the lights off, and keep still. Somebody with long ears likes sweets.
+- **A candle and an armful of snowballs make a snow lantern.** It stays where you build it, on every evening to come.
+- **Sparklers** burn for a minute, out of the window. They are prettier when you drive.
+- Maire no longer serves you through the wall when you stop beside the shop, and Muri's film finds the driver of the bus.
+
 ## 1.35.0 (2026-12-30)
 
 - **Two more games at the card table.** *Must notsu*, the Black Pig: eighteen pairs, one pig, and a card from your neighbour's hand. Touch it and look at them before you take it.

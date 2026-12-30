@@ -14,7 +14,7 @@ const UPRIGHT_WIDENS = 1.28;
 
 const above = (height, { x, z }) => new THREE.Vector3(x, groundHeight(x, z) + height, z);
 
-const MURI_AT_WHEEL = { seconds: 6.5, fov: 27, eye: (pose, t) => fromCar(pose, 1.15 - t * 0.07, 1.42, 3.5), aim: (pose) => fromCar(pose, 0.06, 1.06, 0.1) };
+const MURI_AT_WHEEL = { seconds: 6.5, fov: 27, eye: (pose, t, { lift, ahead }) => fromCar(pose, 1.15 - t * 0.07, 1.42 + lift, 3.5 + ahead), aim: (pose, { lift, ahead }) => fromCar(pose, 0.06, 1.06 + lift, 0.1 + ahead) };
 const BEHIND = { seconds: 10 };
 const LEADING = { seconds: 8, fov: 44, eye: (pose, t) => alongside(pose, 2.2 - t * 0.12, 1.1 + t * 0.05, 7.4), aim: (pose) => alongside(pose, 0, 0.85, 0) };
 const BY_THE_WHEEL = { seconds: 6.5, fov: 56, eye: (pose) => alongside(pose, -1.75, 0.62, -2.9), aim: (pose) => alongside(pose, -0.75, 0.75, 3) };
@@ -24,8 +24,9 @@ const REEL = [MURI_AT_WHEEL, ROADSIDE_PAN, BEHIND, LEADING, CRANE, ROADSIDE_PAN,
 
 // Cuts between cameras while somebody else drives, the way a road film does.
 export class RoadMovie {
-  constructor({ camera, chase, physics }, chauffeur) {
-    Object.assign(this, { camera, chase, car: physics, chauffeur });
+  constructor(village, chauffeur) {
+    const { camera, chase, physics } = village;
+    Object.assign(this, { village, camera, chase, car: physics, chauffeur });
     this.shot = null;
   }
 
@@ -85,8 +86,9 @@ export class RoadMovie {
     if (this.isOver(pose)) this.cut(pose);
     this.clock += dt;
     const { shot, camera } = this;
+    const { seats } = this.village.car.car;
     if (shot === BEHIND) return false;
-    const eye = shot.isFixed ? this.fixedEye.clone() : shot.eye(pose, this.clock);
+    const eye = shot.isFixed ? this.fixedEye.clone() : shot.eye(pose, this.clock, seats);
     eye.y = Math.max(eye.y, groundHeight(eye.x, eye.z) + LOWEST);
     this.blocked = this.isSeen(eye, pose) ? 0 : this.blocked + dt;
     if (dt > 0) this.chase.velocity.copy(eye).sub(this.eye ?? eye).divideScalar(dt).clampLength(0, 40);
@@ -95,7 +97,7 @@ export class RoadMovie {
     camera.updateProjectionMatrix();
     camera.up.set(0, 1, 0);
     camera.position.copy(eye);
-    camera.lookAt(shot.aim(pose));
+    camera.lookAt(shot.aim(pose, seats));
     camera.updateMatrixWorld();
     shared.uSightline.value.w = 0;
     return true;
