@@ -6,11 +6,11 @@ What the owner has asked for, cut into releases, and how far each one is. The ru
 
 ## Now
 
-### The bicycle
+### More that gives way
 
-- [ ] **19** Traffic: somebody rides an old bicycle.
+Small, and the breakable things are there already. Began as an idea of the agent, and the owner said yes on 2026-12-30.
 
-Idea for it: it is the postman, who has a cold and has only been talked about so far. He has a letter for Õie that has been on its way since 1987. It is from Uno, and it says „…“.
+- [ ] **35** More that gives way: stones from a stone wall, boards of the bus shelter, the woodpile by the sauna, a garden swing.
 
 Steps: [ ] references and causes [ ] rough version [ ] look and improve [ ] frames, keyboard, phone [ ] critic and second pass [ ] documents and checks [ ] released
 
@@ -30,12 +30,6 @@ Where it stands: what is finished, what is in the working tree but not committed
 ## Next
 
 In this order. The first one is the next release.
-
-### More that gives way
-
-Small, and the breakable things are there already. Began as an idea of the agent, and the owner said yes on 2026-12-30.
-
-- [ ] **35** More that gives way: stones from a stone wall, boards of the bus shelter, the woodpile by the sauna, a garden swing.
 
 ### Neighbours on a visit
 
@@ -87,6 +81,10 @@ None.
 ## Done
 
 Newest first, each with its version. Items keep their numbers.
+
+### The bicycle: 1.40.0 (2026-12-30)
+
+- [x] **19** Traffic: somebody rides an old bicycle.
 
 ### Traffic on the road: 1.39.0 (2026-12-30)
 

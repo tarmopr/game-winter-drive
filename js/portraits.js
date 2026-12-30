@@ -105,6 +105,7 @@ function frontOf(shape, x, y) {
   return z;
 }
 
+const SORE = [0.58, 0.075, 0.055];
 const SOOT = [0.0045, 0.0050, 0.0062];
 
 const smudge = (p, x, y, reach) => step01(1, 0.25, Math.hypot((p.x - x) / reach, (p.y - y) / (reach * 0.62)));
@@ -140,7 +141,7 @@ export function blacken({ attributes: { position, color } }, mark) {
 }
 
 // A face to be looked at from across a table. The coarser faces in occupants.js do for the road.
-export function portrait(figure, { skin, hair, cut = 'cropped', whiskers = 'none', whiskerColor = hair, iris = [0.10, 0.16, 0.20], lips = [0.40, 0.125, 0.105], blush = 0.25, brow = hair, browWeight = 1, browLift = 0, browCalm = 0, smile = 1, ...build }) {
+export function portrait(figure, { skin, hair, cut = 'cropped', whiskers = 'none', whiskerColor = hair, iris = [0.10, 0.16, 0.20], lips = [0.40, 0.125, 0.105], blush = 0.25, brow = hair, browWeight = 1, browLift = 0, browCalm = 0, smile = 1, coldNose = 0, ...build }) {
   const face = skull(build);
   const rosy = mix3(skin, [0.50, 0.12, 0.08], blush);
   const surface = (p) => {
@@ -151,7 +152,8 @@ export function portrait(figure, { skin, hair, cut = 'cropped', whiskers = 'none
     const cheek = Math.exp(-((Math.abs(p.x) - 0.040) ** 2 + (p.y + 0.018) ** 2) / 0.00045) * step01(0.02, 0.05, p.z);
     const nosy = Math.exp(-(p.x ** 2 + (p.y - NOSE_TIP) ** 2) / 0.00016) * step01(0.085, 0.095, p.z);
     const tone = 0.90 + 0.20 * bristles(p, 330);
-    const flesh = mix3(skin, rosy, Math.min(1, cheek + nosy * 0.8));
+    const runny = coldNose * step01(0.030, 0.012, Math.hypot(p.x, (p.y - NOSE_TIP) * 0.8, (p.z - 0.098) * 0.9)) * step01(0.074, 0.086, p.z);
+    const flesh = mix3(mix3(skin, rosy, Math.min(1, cheek + nosy * 0.8)), SORE, runny);
     const bearded = mix3(flesh, whiskerColor.map((c) => c * tone), WHISKERS[whiskers](p).cover);
     return mix3(bearded, hair.map((c) => c * tone), CUTS[cut](p).cover);
   };

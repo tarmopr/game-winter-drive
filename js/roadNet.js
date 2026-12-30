@@ -105,12 +105,12 @@ class Polyline {
   }
 }
 
-// The middle of the right-hand lane, metre by metre.
-function laneOf({ road, from, direction, metres }) {
+// A line along the right-hand side of the road, metre by metre: the middle of the lane, unless keepsRight says otherwise.
+function laneOf({ road, from, direction, metres }, keepsRight = KEEPS_RIGHT) {
   const { samples, closed } = road;
   const count = samples.length;
   const at = (i) => samples[closed ? ((i % count) + count) % count : clamp(i, 0, count - 1)];
-  const aside = KEEPS_RIGHT[road.kind];
+  const aside = keepsRight[road.kind];
   return Array.from({ length: metres + 1 }, (_, k) => {
     const i = from + k * direction;
     const [before, after] = [at(i - direction), at(i + direction)];
@@ -215,6 +215,14 @@ export function trackAlong(way, to, from) {
   for (let i = 2; i < lines.length; i++) lines[i] = lines[i].slice(CORNER);
   const last = lines.pop();
   return new Track(connected([...lines, last.slice(0, -CORNER), drivewayOf(homes.get(to)).slice(CORNER)]));
+}
+
+// From place to place and back to the first, over and over. The first place has to lie on a road that is driven straight past it.
+export function closedRound(places, keepsRight) {
+  const way = places.flatMap((from, i) => wayBetween(from, places[(i + 1) % places.length]));
+  const legs = joined(way);
+  const lines = legs.map((leg) => laneOf(leg, keepsRight));
+  return new Track(connected(lines.map((line, i) => line.slice(i ? CORNER : 0, i < lines.length - 1 ? -CORNER : undefined))));
 }
 
 export const lengthOf = (way) => way.reduce((sum, { metres }) => sum + metres, 0);

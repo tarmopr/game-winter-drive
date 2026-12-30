@@ -522,6 +522,29 @@ const stopInFrontOf = (find) => async () => {
   park(x + tz * PASSES_WITHIN, z - tx * PASSES_WITHIN, { x: x - tx * 9, z: z - tz * 9 });
 };
 
+// Beside the postman, who stops for whoever waits for him.
+async function meetPostman() {
+  const { postman } = stories;
+  surprises.found.delete('postman');
+  for (const other of stories.traffic.neighbours) other.stayAt(other.who.home, Infinity);
+  const ahead = postman.spotAt(postman.metres + 14, -PASSES_WITHIN);
+  park(ahead.x, ahead.z, { x: ahead.x + Math.sin(ahead.heading), z: ahead.z + Math.cos(ahead.heading) });
+  await until(() => isFound('postman') && !postman.talk.isGoing);
+}
+
+async function curePostman() {
+  await meetPostman();
+  await fromBoot('coffee', 'Postiljonile');
+  await until(() => isFound('cure') && !stories.postman.talk.isGoing);
+}
+
+const takeLetterTo = (id, ...soFar) => async () => {
+  village.album.found.delete('answer');
+  for (const find of soFar) village.album.found.add(find);
+  inYard(homeOf(id));
+  await until(() => surprises.host?.id === id, { atMost: ELF_HAS_SPOKEN });
+};
+
 const PLAYS = {
   ...each(neighbours, visit),
   kauplus: () => stopBeside(stories.nightShop),
@@ -569,6 +592,12 @@ const PLAYS = {
 
   tractor: pullTractor,
   ...each(['three sigulis', 'namesake', 'sleepwalker', 'night patrol', 'moose hunt'], stopInFrontOf),
+
+  postman: meetPostman,
+  'bless you': async () => { await meetPostman(); await until(() => stories.postman.deed); stories.postman.deed.does(); },
+  cure: curePostman,
+  'letter from 1987': async () => { village.album.found.delete('letter from 1987'); await takeLetterTo('vana', 'cure')(); },
+  answer: takeLetterTo('metsa', 'cure', 'letter from 1987'),
 
   'three cones': () => fromBoot('cone', 'Viskan Murile'),
   present: async () => { inYard(homeOf('kuuse')); await until(() => surprises.host?.id === 'kuuse', { atMost: ELF_HAS_SPOKEN }); hush(); await fromBoot('kohuke', 'Leidale'); },

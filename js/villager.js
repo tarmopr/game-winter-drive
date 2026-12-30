@@ -17,6 +17,7 @@ const LARGER_HEAD = 1.12;
 const SHOULDER = v3(0.205, 0.500, -0.005);
 const THIGH = 0.42;
 const SHIN = 0.42;
+const TO_SOLE = SHIN + 0.05;
 const UPPER_ARM = 0.27;
 const FOREARM = 0.25;
 const TO_PALM = FOREARM + 0.055;
@@ -25,7 +26,17 @@ const REACH = v3(0, 0, 0);
 
 export const AT_EASE = { sit: 0, lean: 0, nod: 0, turn: 0, tilt: 0, knees: 0, arms: [{ forward: 0.06, out: 0.10, bend: 0.22 }, { forward: 0.06, out: 0.10, bend: 0.22 }] };
 
-function coat({ cloth, trim, belly = 0, length = 0.34, isStriped = false, isFurTrimmed = false, isShaggy = false, collar = null }) {
+const ball = ({ x, y, z }, radius) => ellipsoid(x, y, z, radius, radius, radius);
+
+// Where one touches a coat from outside. turn: from the front, round to the left.
+function onSurface(shape, turn, y) {
+  const ray = v3(Math.sin(turn), 0, Math.cos(turn));
+  let out = 0.5;
+  for (let i = 0; i < 24; i++) out -= shape(v3(ray.x * out, y, ray.z * out)) * 0.8;
+  return ray.multiplyScalar(out).setY(y);
+}
+
+function coat({ cloth, trim, belly = 0, length = 0.34, isStriped = false, isFurTrimmed = false, isShaggy = false, collar = null, buttons = null }) {
   const flat = 1.28;
   const body = blend(0.09,
     ellipsoid(0, 0.40, 0, 0.205, 0.180, 0.170),
@@ -41,6 +52,7 @@ function coat({ cloth, trim, belly = 0, length = 0.34, isStriped = false, isFurT
   const stripes = (p) => (Math.sin(p.y * 62) > 0.55 ? trim : cloth);
   const figure = new Figure().sculpt(v3(0, 0.12, 0), shape, (p) => (isStriped ? stripes(p) : isTrim(p) ? trim : cloth), isShaggy ? { across: 120, down: 120, reach: 0.9 } : { across: 56, down: 60, reach: 0.9 });
   if (collar) turnUpCollar(figure, shape, collar);
+  if (buttons) for (const y of [0.42, 0.29, 0.16, 0.03]) for (const turn of [-0.36, 0.36]) figure.sculpt(onSurface(shape, turn, y), ball(onSurface(shape, turn, y), 0.0125), buttons, { across: 10, down: 8, reach: 0.03 });
   return isFurTrimmed ? trimWithFur(figure, shape, trim, length) : figure;
 }
 
@@ -56,12 +68,7 @@ function turnUpCollar(figure, shape, colour) {
 // Fur runs round the hem and up the front, and a belt holds the belly.
 function trimWithFur(figure, shape, fur, length) {
   const fluff = (p) => valueNoise(p.x * 75 + 40, p.y * 75 + p.z * 75 + 40) * 0.016;
-  const surfaceAt = (turn, y) => {
-    const ray = v3(Math.sin(turn), 0, Math.cos(turn));
-    let out = 0.5;
-    for (let i = 0; i < 24; i++) out -= shape(v3(ray.x * out, y, ray.z * out)) * 0.8;
-    return ray.multiplyScalar(out).setY(y);
-  };
+  const surfaceAt = (turn, y) => onSurface(shape, turn, y);
   const beads = 26;
   if (length > 0) {
     const hem = Array.from({ length: beads }, (_, i) => surfaceAt((i / beads) * Math.PI * 2, -length + 0.03));
@@ -201,10 +208,10 @@ export function bareHand(figure, side, colour) {
 }
 
 export class Villager {
-  constructor(material, { cloth, trim = cloth, scarf = null, trousers = [0.035, 0.036, 0.042], mitten = trim, hat = 'beanie', hatColor = [0.1, 0.1, 0.1], hatBand = hatColor, beard = null, hair = GREY_HAIR, belly = 0, length, isStriped = false, isFurTrimmed = false, isShaggy = false, isLongBearded = false, isSeated = false, looks = null, wear = coat, hand = mittenOf, shin = wellington }) {
+  constructor(material, { cloth, trim = cloth, scarf = null, trousers = [0.035, 0.036, 0.042], mitten = trim, hat = 'beanie', hatColor = [0.1, 0.1, 0.1], hatBand = hatColor, beard = null, hair = GREY_HAIR, belly = 0, length, isStriped = false, isFurTrimmed = false, isShaggy = false, isLongBearded = false, isSeated = false, buttons = null, looks = null, wear = coat, hand = mittenOf, shin = wellington }) {
     this.material = material;
     this.root = new THREE.Group();
-    this.body = this.joint(this.root, v3(0, HIP_HEIGHT, 0), this.dress(wear({ cloth, trim, belly, length, isStriped, isFurTrimmed, isShaggy, collar: scarf ? null : trim }), scarf));
+    this.body = this.joint(this.root, v3(0, HIP_HEIGHT, 0), this.dress(wear({ cloth, trim, belly, length, isStriped, isFurTrimmed, isShaggy, buttons, collar: scarf ? null : trim }), scarf));
     const face = looks ? portrait(new Figure(), looks) : beard ? beardedFace(new Figure(), SKIN, beard) : shavenFace(new Figure(), SKIN, hair);
     if (isLongBearded) longBeard(face, beard);
     this.head = this.joint(this.body, looks ? BARE_HEAD_AT : HEAD_AT, HATS[hat](face, { hat: hatColor, hatBand, hair, scarf }));
@@ -251,7 +258,7 @@ export class Villager {
     return pivot;
   }
 
-  // The arm pose that brings the palm to a point in the world.
+  // The arm pose that brings the palm to a point in the world. inward: how far the forearm turns in, which sends the elbow out.
   reachFor(index, target, inward = 0) {
     this.root.updateWorldMatrix(true, true);
     const { side, shoulder } = this.arms[index];
@@ -259,11 +266,25 @@ export class Villager {
     const distance = clamp(at.length(), Math.abs(UPPER_ARM - TO_PALM) + 0.02, UPPER_ARM + TO_PALM - 0.005);
     const bend = Math.PI - Math.acos((UPPER_ARM ** 2 + TO_PALM ** 2 - distance ** 2) / (2 * UPPER_ARM * TO_PALM));
     const straight = UPPER_ARM + TO_PALM * Math.cos(bend);
-    const out = Math.asin(clamp((side * at.x) / Math.max(straight, 0.05), -1, 1));
-    const down = -straight * Math.cos(out);
-    const ahead = TO_PALM * Math.sin(bend);
+    const across = -TO_PALM * Math.sin(bend) * Math.sin(inward);
+    const out = Math.asin(clamp((side * at.x) / Math.max(Math.hypot(straight, across), 0.05), -1, 1)) - Math.atan2(across, straight);
+    const down = across * Math.sin(out) - straight * Math.cos(out);
+    const ahead = TO_PALM * Math.sin(bend) * Math.cos(inward);
     const forward = Math.atan2(ahead, down) - Math.atan2(at.z, at.y);
     return { forward: wrapAngle(forward), out, bend, inward };
+  }
+
+  // Bends a leg so that its foot comes to a point in the world. After update, which has the legs walk.
+  stepOn(index, target) {
+    const { hip, knee } = this.legs[index];
+    const at = this.body.worldToLocal(REACH.copy(target)).sub(hip.position);
+    const distance = clamp(at.length(), Math.abs(THIGH - TO_SOLE) + 0.02, THIGH + TO_SOLE - 0.004);
+    const bend = Math.PI - Math.acos((THIGH ** 2 + TO_SOLE ** 2 - distance ** 2) / (2 * THIGH * TO_SOLE));
+    const straight = THIGH + TO_SOLE * Math.cos(bend);
+    const out = Math.asin(clamp(at.x / Math.max(straight, 0.05), -1, 1));
+    const behind = Math.atan2(-TO_SOLE * Math.sin(bend), -straight * Math.cos(out));
+    hip.rotation.set(wrapAngle(Math.atan2(at.z, at.y) - behind), 0, out);
+    knee.rotation.x = bend;
   }
 
   // A point beside the palm, as seen from the elbow.

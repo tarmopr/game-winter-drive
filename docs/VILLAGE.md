@@ -27,7 +27,7 @@ Four of them drive, and so does the forest ranger. When they are out, a note han
 | **Ants** | Põllu | Has three of everything, including three saunas, and nobody at home to tell it to. Musical ear. | On the sauna bench (`sauna bench`). First to raise the flag (`flag day`). Gave you one of his three sets of fairy lights. Drives one of three Sigulis, all with the same number plate (`three sigulis`): beige, green and blue, one after another. |
 | **Maie** | Kortermaja | Collects the post for the whole building and passes it on once she has read it | The whole building answers the horn |
 | **Tiiu** | Oja | Has to put her teeth in first. Hard of hearing. Sings when the teeth are in. | |
-| **Uno** | Metsa | Lives alone in the forest, had one visitor before you: a polite bear. Hardly speaks. | Sits in the pub and says „…“ |
+| **Uno** | Metsa | Lives alone in the forest, had one visitor before you: a polite bear. Hardly speaks. Wrote Õie a long letter in 1987 (`answer`). | Sits in the pub and says „…“ |
 | **Kaja** | Ranna | Rules the beach sauna. Warm, quick, knows what her grandmother used to say. Puts a barrel sauna on your trailer. | `ranna`, `sauna`, `sauna bench`, `sauna hens`, `last on the bench` |
 | **Rein** | Lõuna | Charges two pancakes an hour for parking. His own car is in the ditch. | His wedding is still remembered at the pub |
 | **Mall** | Järve | Lives by the lake with a cat that expects fish and believes the house is its own | |
@@ -35,7 +35,7 @@ Four of them drive, and so does the forest ranger. When they are out, a note han
 | **Heino** | Lepa | Pretends to be asleep, for his wife's sake. Sings only the chorus, but loudly. Slips out to the pub in a dark green Mossu, without lights until the bend, because light wakes his wife. | `sleepwalker` |
 | **Urmas** | Soo | Lives by the bog, where only a wrong GPS brings people. Gets love letters. | His pig wants to see the world, from your trailer |
 | **Linda** | Kivi | Mother of lively children, and the keenest sledger in the village | Waits by the road at Shrovetide (`longest ride`) |
-| **Õie** | Vana | Has been waiting since 1987: for a visitor, and for an answer to a letter. Forgets who you are, delighted all the same. | Had enough skirt cloth in her chest for a whole car |
+| **Õie** | Vana | Has been waiting since 1987: for a visitor, and for an answer to a letter. Forgets who you are, delighted all the same. The letter was in the postman's bag the whole time (`letter from 1987`), and her answer is yes. | Had enough skirt cloth in her chest for a whole car |
 
 Everybody with a house also takes a present out of your boot (`present`), and has an answer to it. Leida, Aino, Evi, Ants, Uno, Sirje and Õie give something back.
 
@@ -47,6 +47,7 @@ Everybody with a house also takes a present out of your boot (`present`), and ha
 | **Poe-Maire** | Sweeps the step of the shop all night | Tired, honest and dry: "The sign is an optimist." Always out of sour cream, always has one last kohuke. Opens the hatch for anyone who stops in front of it: kohuke, sausage, carrots, mandarins, gingerbread, candles, sparklers and strings of lights, each with a remark. Puts a present under the till. | `kauplus`, `kohuke`, `shared kohuke`, `present` |
 | **Poe-Vello** | His shop van, at a gate on the main road | Cheerful, unhurried and always in the way. Blames Maire for the sour cream, as she blames him. | `shop van`, `last kohuke` |
 | **Proua Salme** | At the hatch of Vello's van | The one customer ahead of you. Counts out her coins, loses count, starts again. | `shop van` |
+| **The postman** | On his bicycle, all round the village, keeping close to the snow. In bed on the evening of the post | Has a cold, so m is b and n is d. Finds the houses by nose, which is shut. Never complains, only mentions it. Pushes uphill. Suspicious, according to Muri, because he comes every day. Behind the lining of his bag lies a letter from Uno to Õie, on its way since 1987. | `postman`, `bless you`, `cure`, `letter from 1987`, `answer` |
 | **The pastor** (Õpetaja) | The church, the roadside, the pub | A kind, round face, dark hair combed up and over, a full beard. Patient, or practising. Wants a lift to the pub because the parish would see him walk. | `kirik`, `pastor`, `hymn`, `pastor ride`, `turakas`, `must notsu`, `usun ei usu`. At cards he looks at the ceiling when he is not quite truthful |
 | **Urmo** | Behind the bar of the Church Pub | Big, gentle, in folk costume. Used to manage access rights in the city, closed his own account by the book and took the bus home. Still thinks in passwords. Asks everybody once whether they are eighteen, with security questions. Keeps nineteen drinks on the menu, and one bottle under the bar. | `urmo`, `beer`, `koera karv`, `round`, `turakas`, `sauna hens` |
 | **Arvo** | The bus stop, later behind the wheel of his bus | Has waited at his own bus stop since 1994, because he did not want to be any trouble. Says little and needs five metres of space. Drives with both hands and greets with one finger. Has carried the spare key in his pocket for thirty years. Whoever borrows the bus takes him along, on the first bench. | `nod`, `hello`, `bus`, `spare key` |
@@ -100,7 +101,7 @@ They wait under a street lamp by the main road. `js/calendar.js` knows the dates
 
 ### Only talked about
 
-Free to use in new lines, or to bring to life one day: the **postman** with a cold (or suspicious, according to Muri), **Heino's wife**, **Urmo's grandmother** who makes the kvass and **Kaja's grandmother** who knew all the rules, the **bell-ringer**, the polite **bear** at Metsa, **Milvi** who retired in 2003 and still has a key.
+Free to use in new lines, or to bring to life one day: **Heino's wife**, **Urmo's grandmother** who makes the kvass and **Kaja's grandmother** who knew all the rules, the **bell-ringer**, the polite **bear** at Metsa, **Milvi** who retired in 2003 and still has a key.
 
 ## Places
 
@@ -173,6 +174,7 @@ The column **Evenings** shows whose round stops here. *Slipper* marks the eight 
 | Three odds and ends that glint: rake, bucket, whisk | Main road, samples 128, 386, 762 | `kratt` |
 | Lost cassettes | Main road, samples 214, 578, 905; road 1, samples 82, 262 | `fiddle tape`, `jaw harp tape`, `disco tape`, `bagpipe tape`, `choir tape` |
 | Neighbours in their cars: Ants, Sirje, Heino, Helgi and the forest ranger, at most three at once | All the roads, and the yard of whoever they visit | `three sigulis`, `namesake`, `sleepwalker`, `night patrol`, `moose hunt` |
+| The postman on his bicycle | Once round the main road, then along the western lane | `postman`, `bless you`, `cure` |
 | Prints of the lynx | Main road, samples 452, 598, 868 | `lynx tracks`, `lynx` |
 | What the village puts up, one after each round | By the southern sign, the flats, the shop, the cow barn, the western lane and the sauna lane | `lanterns by the sign`, `snow hound`, `street lights`, `bird table`, `muri road`, `snow castle`, `lanterns by the lake`, `village swing` |
 | Tonight's job, one for each day of the week | Eight stops | `gingerbread evening`, `post evening`, `firewood evening`, `sauerkraut evening`, `spruce evening`, `sauna evening`, `singers evening` |

@@ -39,7 +39,7 @@ To play one by hand on the live site, use the **How** column and these from the 
 
 A **sample** is a point along a road, roughly one per metre: `(await import('./js/layout.js')).roads[0].samples[762]` gives its `x` and `z`. Road 0 is the main road, road 1 the lane in the west.
 
-## Muri's album (119)
+## Muri's album (124)
 
 A picture is taken when something turns up for the first time. The album outlives the round.
 
@@ -246,6 +246,18 @@ Five neighbours drive about the village, at most three at a time. Stop on the ro
 
 Whoever expects one of tonight's deliveries stays at home until it has come. Somebody whose car you are driving stays at home as well.
 
+### The post (Post, 5)
+
+The postman rides the whole evening: once round the main road, then along the western lane, about 3 km in a quarter of an hour. Wait for him and he stops beside the bonnet. The horn is answered with his bell, and he stops too. He is not out on the evening of the post, because then he is in bed. Drive at him and he dives into the snow; nobody gets hurt.
+
+| Find | In the album | How |
+| --- | --- | --- |
+| `postman` | Postiljon nohus<br>The postman has a cold | Stop on the road ahead of him. He says who he is, and a little later what would help. |
+| `bless you` | Üks tänulik nina<br>One grateful nose | He sneezes every 13–24 s. Say **Terviseks!** within 6 s and 18 m, with Enter or the button. |
+| `cure` | Nina lahti<br>A clear nose | While he stands beside you, open the boot and choose **Postiljonile** for coffee, an egg, wool socks or a mandarin. Anything else only warms his heart. |
+| `letter from 1987` | Kiri aastast 1987<br>A letter from 1987 | With a clear nose he finds a letter behind the lining of his bag and holds it up: from Uno to Õie. Stop at Vana. It may be another evening. |
+| `answer` | Vastus on jah<br>The answer is yes | Take Õie's answer to Uno at Metsa. From the next evening on both have news of it at the door, and so has the postman. |
+
 ### Special days (Tähtpäevad, 5)
 
 They follow the real date. **Calendar** on the start screen picks one of them at any time.
@@ -258,9 +270,9 @@ They follow the real date. **Calendar** on the start screen picks one of them at
 | `longest ride` | Pikk liug<br>A long slide | Shrovetide: stop beside Linda, tow her sledge, get up speed on a straight and let go of the rope (Enter, the button, or the horn). It takes 40 m. |
 | `flag day` | Lipp vardasse<br>Flag day | Independence Day (24 February): honk near a house with its flag out. |
 
-## Muri's list (66)
+## Muri's list (67)
 
-The list holds the **main** accomplishments, the album holds every one. What only stands in the album is under [Side accomplishments](#side-accomplishments-7).
+The list holds the **main** accomplishments, the album holds every one. What only stands in the album is under [Side accomplishments](#side-accomplishments-8).
 
 In the pause menu, on 6 pages, and in the picture of the last house. The arrows turn the pages, and the menu opens on the page of the newest line. A tap on a line shows its hint. A line with several finds is done when all of them have turned up. Muri says a hint aloud after about two minutes of driving without any discovery.
 
@@ -334,12 +346,13 @@ Once every delivery of the evening is made, the end card and the road show how m
 | Pay for everybody. | `round` |
 | Fill the garage. | `garage` |
 
-### Every little helps (Abiks ikka, 6)
+### Every little helps (Abiks ikka, 7)
 
 | Line | Find |
 | --- | --- |
 | Pull somebody out of a long argument. | `tractor` |
 | Hold up the traffic, all of it. | `three sigulis`, `namesake`, `sleepwalker`, `night patrol`, `moose hunt` |
+| Help an answer on its way. | `postman`, `cure`, `letter from 1987`, `answer` |
 | Give something away. | `present` |
 | Feed two guests who never say thanks. | `hare supper`, `fox supper` |
 | Leave a light on for somebody. | `own lantern` |
@@ -362,7 +375,7 @@ Once every delivery of the evening is made, the end card and the road show how m
 | Send a sledge farther than it should go. | `longest ride` |
 | Salute the flag. | `flag day` |
 
-### Side accomplishments (7)
+### Side accomplishments (8)
 
 These are in the album only, each for a reason. The check `docs` fails when a find is neither on the list nor here.
 
@@ -375,6 +388,7 @@ These are in the album only, each for a reason. The check `docs` fails when a fi
 | `every gate` | The long way on from `gate lights`: eighteen times three euros is nobody's duty |
 | `koera karv` | One of the drinks |
 | `queasy` | A mishap |
+| `bless you` | Good manners, and the way to `cure` leads past it |
 
 ### What the car can wear (15)
 

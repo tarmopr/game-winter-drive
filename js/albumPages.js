@@ -170,6 +170,13 @@ export const PAGES = [
     'night patrol': ['Külas kõik korras', 'Nothing to report'],
     'moose hunt': ['Põder jäi leidmata', 'No moose tonight'],
   } },
+  { title: ['Post', 'The post'], outline: LETTER, pictures: {
+    postman: ['Postiljon nohus', 'The postman has a cold'],
+    'bless you': ['Üks tänulik nina', 'One grateful nose'],
+    cure: ['Nina lahti', 'A clear nose'],
+    'letter from 1987': ['Kiri aastast 1987', 'A letter from 1987'],
+    answer: ['Vastus on jah', 'The answer is yes'],
+  } },
   { title: ['Tähtpäevad', 'Special days'], outline: MASK, pictures: {
     mardid: ['Mardid', 'St Martin’s mummers'],
     kadrid: ['Kadrid', 'St Catherine’s mummers'],

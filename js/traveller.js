@@ -151,8 +151,8 @@ export class Traveller {
       const at = ahead > 0 ? aside : way;
       const blocker = this.blockerAt(x - tz * at, z + tx * at);
       if (!blocker) continue;
-      if (ahead > 0) return { free: ahead, isStanding: blocker.pace < STANDS && !blocker.isBacking, gap: blocker.isBacking ? LEAVES_GAP_FOR_BACKING : LEAVES_GAP };
-      if (way !== this.aside) return { free: 0, isStanding: blocker.pace < STANDS };
+      if (ahead > 0) return { free: ahead, isStanding: (blocker.pace < STANDS || blocker.isOvertaken) && !blocker.isBacking, gap: blocker.isBacking ? LEAVES_GAP_FOR_BACKING : LEAVES_GAP };
+      if (way !== this.aside) return { free: 0, isStanding: blocker.pace < STANDS || blocker.isOvertaken };
     }
     return { free: Infinity, isStanding: false };
   }
@@ -179,7 +179,7 @@ export class Traveller {
     Object.assign(playersBody, { x: player.x, z: player.z, yaw: player.yaw, pace: Math.hypot(player.vx, player.vz) });
     if (distanceToObstacle(playersBody, x, z) < NEEDS_ROOM) return playersBody;
     const solid = this.grid.near(x, z).find((one) => one !== body && one.kind !== 'brush' && distanceToObstacle(one, x, z) < NEEDS_ROOM);
-    return solid && { pace: solid.pace ?? 0, isBacking: solid.isBacking };
+    return solid && { pace: solid.pace ?? 0, isBacking: solid.isBacking, isOvertaken: solid.isOvertaken };
   }
 
   // Looks both ways before the tail is out on the road.

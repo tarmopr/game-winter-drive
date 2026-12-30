@@ -2,6 +2,14 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.40.0 (2026-12-30)
+
+- **Somebody rides an old bicycle: the postman.** He goes round the whole village, pushes uphill, and has a dreadful cold.
+- **Wait for him on the road** and he stops. Or honk, and he answers with his bell. When he sneezes, there is one polite thing to say.
+- **Something out of your boot may open his nose.** And then he smells what has been lying behind the lining of his bag since 1987.
+- He sees a careless car coming and prefers the snow. The letters stay dry.
+- Muri's list has a new line, and the album a page for the post with five pictures.
+
 ## 1.39.0 (2026-12-30)
 
 - **You are no longer alone on the road.** Five neighbours drive about in cars of their own: Ants, Sirje, Heino, Helgi and the forest ranger. They back out of their yards, visit each other, park, and drive home again. One of them is already on the way when the evening begins.

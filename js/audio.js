@@ -583,6 +583,22 @@ export class SoundScape {
     }
   }
 
+  // Two long breaths in, and all of it out at once.
+  sneeze(strength = 1) {
+    this.voice([[0, 205, 0.7], [0.03, 260, 1], [0.13, 170, 0.0001]], { filter: ['bandpass', 1100, 1.2], gain: 0.30 * strength, wet: true });
+    this.burst({ filter: 'highpass', from: 3800, to: 1400, seconds: 0.34, attack: 0.012, gain: 0.32 * strength, delay: 0.05 });
+    this.burst({ filter: 'bandpass', from: 1500, to: 500, q: 0.9, seconds: 0.22, attack: 0.01, gain: 0.22 * strength, delay: 0.06 });
+  }
+
+  // A thumb on the lever: two quick turns of the little wheels under the dome.
+  bicycleBell(strength = 1, delay = 0) {
+    for (const start of [0, 0.34]) {
+      for (let i = 0; i < 7; i++) {
+        for (const [pitch, share] of [[2210, 1], [2965, 0.6], [5230, 0.25]]) this.voice([[0, pitch, 1], [0.05, pitch, 0.45], [0.34, pitch, 0.0001]], { type: 'sine', filter: ['highpass', 900, 0.5], gain: 0.05 * share * strength, wet: true, delay: delay + start + i * 0.034 });
+      }
+    }
+  }
+
   whisper(delay = 0) {
     for (let i = 0; i < 4; i++) this.burst({ from: 2300 - i * 260, to: 1500, q: 2.2, seconds: 0.26, attack: 0.08, gain: 0.10, delay: delay + i * 0.24 });
   }

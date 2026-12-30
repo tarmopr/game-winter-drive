@@ -74,6 +74,8 @@ export class Surprises {
     this.visitors = [];
     // Each is asked whether somebody has left a note on the door instead of staying at home.
     this.notes = [];
+    // Each is asked whether something has happened in a house that is worth more than the usual greeting.
+    this.news = [];
   }
 
   update(dt, car, animals) {
@@ -112,6 +114,11 @@ export class Surprises {
     return null;
   }
 
+  newsAt({ id }) {
+    for (const news of this.news) if (news(id)) return news(id);
+    return null;
+  }
+
   answerDoor(house) {
     const visit = this.visits.get(house.id) ?? 0;
     this.visits.set(house.id, visit + 1);
@@ -122,7 +129,7 @@ export class Surprises {
       return;
     }
     this.blinkPorch(house);
-    const [estonian, english, trick] = GREETINGS[house.id];
+    const [estonian, english, trick] = this.newsAt(house) ?? GREETINGS[house.id];
     const line = visit && house.person ? AGAIN[(visit - 1) % AGAIN.length] : [estonian, english];
     const quoted = house.person ? `${house.person}: „${line[0]}“` : line[0];
     this.game.say(quoted, line[1], 5.5);
