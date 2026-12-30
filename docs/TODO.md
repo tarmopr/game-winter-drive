@@ -6,11 +6,13 @@ What the owner has asked for, cut into releases, and how far each one is. The ru
 
 ## Now
 
-### Neighbours on a visit
+### Races
 
-Stage two: they get out, knock, greet and go in.
+Needs traffic.
 
-- [ ] **20** Traffic: people drive the cars, get in and out when they stop, and go into the houses. Make that nice as well: opening the door, entering, a greeting or a few words. Nobody just appears or disappears.
+- [ ] **22** Races: stop beside a car and you are asked whether you want to race it. A race is one lap round the village together with the other car.
+- [ ] **23** Races: winning against any car, once, is a line in Muri's list. Every opponent you beat is a picture in Muri's album.
+- [ ] **24** Races: if you race a car from the garage, you cannot choose that car yourself, because it is taken.
 
 Steps: [ ] references and causes [ ] rough version [ ] look and improve [ ] frames, keyboard, phone [ ] critic and second pass [ ] documents and checks [ ] released
 
@@ -30,14 +32,6 @@ Where it stands: what is finished, what is in the working tree but not committed
 ## Next
 
 In this order. The first one is the next release.
-
-### Races
-
-Needs traffic.
-
-- [ ] **22** Races: stop beside a car and you are asked whether you want to race it. A race is one lap round the village together with the other car.
-- [ ] **23** Races: winning against any car, once, is a line in Muri's list. Every opponent you beat is a picture in Muri's album.
-- [ ] **24** Races: if you race a car from the garage, you cannot choose that car yourself, because it is taken.
 
 ### The extreme cars
 
@@ -75,6 +69,10 @@ None.
 ## Done
 
 Newest first, each with its version. Items keep their numbers.
+
+### Neighbours on a visit: 1.42.0 (2026-12-31)
+
+- [x] **20** Traffic: people drive the cars, get in and out when they stop, and go into the houses. Make that nice as well: opening the door, entering, a greeting or a few words. Nobody just appears or disappears.
 
 ### More that gives way: 1.41.0 (2026-12-31)
 

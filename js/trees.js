@@ -543,6 +543,7 @@ vPresence = presence;
 vTileUv = (tile + vec2(uv.x, uv.y)) * vec2(1.0 / 8.0, 1.0 / 2.0);
 `;
 
+const KEEPS_DOOR_CLEAR = 1.9;
 const BARE_KINDS = new Set(['birch', 'linden', 'apple', 'shrub']);
 const BARE_TILE = 5;
 const TRUNK_KINDS = new Set(['spruce', 'birch', 'linden', 'apple', 'pine']);
@@ -879,7 +880,7 @@ export function plantVegetation(vegetation) {
       const front = house.depth / 2 + random.range(0.7, 1.3);
       const x = house.x + house.right.x * along + house.front.x * front;
       const z = house.z + house.right.z * along + house.front.z * front;
-      if (roadEdge(x, z) < 1) continue;
+      if (roadEdge(x, z) < 1 || Math.abs(along - house.entrance.across) < KEEPS_DOOR_CLEAR) continue;
       plantShrub(i % 2, x, z, random.range(0.5, 0.8));
     }
   }

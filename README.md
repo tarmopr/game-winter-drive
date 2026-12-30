@@ -43,7 +43,7 @@ The buttons are see-through icons, so the road stays visible. On the start scree
 
 The village reacts to where you stop, what you light up and when you honk, and the sky has its moments too. The end card counts how many surprises you found.
 
-The pause menu holds Muri's list: 67 things to do in the village, on six pages. Tap one for a gentle hint. Crossing them off earns things for the car to wear: colours, ornaments and a trailer with something on it. **Dress the car** in the pause menu puts them on. When the last delivery is made, you see how many are done and what is still open.
+The pause menu holds Muri's list: 68 things to do in the village, on six pages. Tap one for a gentle hint. Crossing them off earns things for the car to wear: colours, ornaments and a trailer with something on it. **Dress the car** in the pause menu puts them on. When the last delivery is made, you see how many are done and what is still open.
 
 Everything you find leaves a photo in Muri's album, which opens from the pause menu. Finished rounds leave lasting marks on the village.
 

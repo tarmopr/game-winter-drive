@@ -2,7 +2,8 @@ import { houses, groundHeight } from './layout.js';
 import { villageMaterial } from './lighting.js';
 import { Villager, AT_EASE } from './villager.js';
 import { PUB_PEOPLE } from './pubPeople.js';
-import { PubDoor } from './pubDoor.js';
+import { FrontDoor } from './frontDoor.js';
+import { mayGoIndoors } from './hallway.js';
 import { RoadsideScene, isTakenByOthers } from './roadsides.js';
 import { rearDoor, seatInCar, steppingOut } from './backSeat.js';
 import { clamp, wrapAngle } from './util.js';
@@ -47,12 +48,13 @@ export class Pastor extends RoadsideScene {
     Object.assign(this, { name, pitch });
     this.person = new Villager(wool, { ...outfit, length: 0.62 });
     this.person.root.scale.set(...scale);
+    mayGoIndoors(this.person.root);
     this.root.add(this.person.root);
     scene.add(this.root);
     this.seated = seatInCar(village.car, outfit);
     this.places = this.roadsides.filter((spot) => nearChurch(spot) < STAYS_NEAR_CHURCH).sort((a, b) => nearChurch(a) - nearChurch(b));
     this.heading = 0;
-    this.pubDoor = new PubDoor(scene, pub);
+    this.pubDoor = new FrontDoor(village, pub);
     this.reset();
   }
 

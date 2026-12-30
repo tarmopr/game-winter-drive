@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { Bodywork, commonMaterials } from './carMaterials.js';
 import { Parts } from './carBody.js';
+import { CarDoor } from './carDoor.js';
 import { wheelOf } from './cockpits.js';
 import { DRAWN } from './carShape.js';
 import { buildWheel } from './carWheels.js';
@@ -54,7 +55,9 @@ export class VehicleModel {
     this.root.add(this.body);
     this.inverse = { value: new THREE.Matrix4() };
     const bodywork = new Bodywork({ isVan: true }, this.inverse);
-    this.materials = { ...commonMaterials(environment, bodywork), ...car.coachwork.materials(car, environment, bodywork) };
+    this.environment = environment;
+    this.bodywork = bodywork;
+    this.materials = this.materialsOf(bodywork);
     this.materials.aurora.uniforms.uLevel.value = 0;
     this.coach = car.coachwork.assemble(car, this.materials, this.coachRoot, bodywork);
     this.dome = bodywork.dashGlow;
@@ -63,6 +66,32 @@ export class VehicleModel {
     this.wheels = this.buildWheels(bodywork);
     this.root.add(contactShadows(car.dynamics));
     this.lean = this.dip = this.steer = 0;
+  }
+
+  materialsOf(bodywork) {
+    const { car, environment } = this;
+    return { ...commonMaterials(environment, bodywork), ...car.coachwork.materials(car, environment, bodywork) };
+  }
+
+  // The driver's door, from shut at 0 to an angle in radians.
+  openDoor(angle) {
+    if (!angle && !this.door) return;
+    this.door ??= this.markDoor();
+    this.door.swing(angle);
+  }
+
+  // Somebody will open the door before long.
+  prepareDoor() {
+    if (this.door) this.door.cutNext();
+    else this.door = this.markDoor();
+  }
+
+  markDoor() {
+    const { car, coach, coachRoot, materials } = this;
+    const inverse = { value: new THREE.Matrix4() };
+    const hingedMaterials = this.materialsOf(this.bodywork.hungAt(inverse));
+    for (const part of PAINTED) if (materials[part]) hingedMaterials[part].color = materials[part].color;
+    return new CarDoor({ car, coach, coachRoot, materials, hingedMaterials, inverse });
   }
 
   buildPlates(bodywork) {
@@ -137,6 +166,7 @@ export class VehicleModel {
   follow() {
     this.root.updateMatrixWorld(true);
     this.inverse.value.copy(this.coachRoot.matrixWorld).invert();
+    this.door?.follow();
   }
 
   roll(metres) {

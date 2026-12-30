@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { rearDoor, seatInCar, steppingOut } from './backSeat.js';
+import { mayGoIndoors } from './hallway.js';
 import { groundHeight, houses, sauna } from './layout.js';
 import { villageMaterial } from './lighting.js';
 import { smokeSources } from './buildings.js';
@@ -82,6 +83,7 @@ export class Santa {
     Object.assign(this, { car: physics, game, sound, surprises, passenger, sparks, choice, chase, errands });
     const wool = villageMaterial({ vertexColors: true, roughness: 0.94 }, { wrap: 0.3, ambient: 1.2 });
     this.person = new Villager(wool, OUTFIT);
+    mayGoIndoors(this.person.root);
     this.person.root.scale.copy(STOUT);
     this.sack = sackFigure().build(wool);
     this.seated = seatInCar(car, OUTFIT);
@@ -89,7 +91,9 @@ export class Santa {
     this.sackAboard.position.set(0.03, 1.478, -0.50);
     this.sackAboard.scale.setScalar(0.62);
     car.rack.add(this.sackAboard);
-    scene.add(this.person.root, this.sack);
+    const burden = new THREE.Group().add(this.sack);
+    mayGoIndoors(burden);
+    scene.add(this.person.root, burden);
     this.roadsides = findRoadsides(lights.streetLamps);
     this.chimney = smokeSources.reduce((best, top) => (fromSauna(top) < fromSauna(best) ? top : best));
     this.body = { x: 0, z: 0, r: 0.45, kind: 'soft' };

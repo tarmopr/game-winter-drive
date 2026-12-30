@@ -542,6 +542,19 @@ async function curePostman() {
   await until(() => isFound('cure') && !stories.postman.talk.isGoing);
 }
 
+// By the gate of somebody whose visitor has just arrived.
+async function listenAtDoor() {
+  const { neighbours } = stories.traffic;
+  for (const neighbour of neighbours) neighbour.stayAt(neighbour.who.home, Infinity);
+  const [ants] = neighbours;
+  const [host] = ants.who.errands;
+  atGate(homeOf(host));
+  ants.stayAt(host, Infinity);
+  ants.visitor.beInCar();
+  ants.visitor.goIn(host);
+  await until(() => isFound('at the door'));
+}
+
 const takeLetterTo = (id, ...soFar) => async () => {
   village.album.found.delete('answer');
   for (const find of soFar) village.album.found.add(find);
@@ -596,6 +609,7 @@ const PLAYS = {
 
   tractor: pullTractor,
   ...each(['three sigulis', 'namesake', 'sleepwalker', 'night patrol', 'moose hunt'], stopInFrontOf),
+  'at the door': listenAtDoor,
 
   postman: meetPostman,
   'bless you': async () => { await meetPostman(); await until(() => { const { deed } = stories.postman; deed?.does(); return deed; }); },

@@ -210,26 +210,27 @@ export function bareHand(figure, side, colour) {
 export class Villager {
   constructor(material, { cloth, trim = cloth, scarf = null, trousers = [0.035, 0.036, 0.042], mitten = trim, hat = 'beanie', hatColor = [0.1, 0.1, 0.1], hatBand = hatColor, beard = null, hair = GREY_HAIR, belly = 0, length, isStriped = false, isFurTrimmed = false, isShaggy = false, isLongBearded = false, isSeated = false, buttons = null, looks = null, wear = coat, hand = mittenOf, shin = wellington }) {
     this.material = material;
+    this.pieces = [];
     this.root = new THREE.Group();
-    this.body = this.joint(this.root, v3(0, HIP_HEIGHT, 0), this.dress(wear({ cloth, trim, belly, length, isStriped, isFurTrimmed, isShaggy, buttons, collar: scarf ? null : trim }), scarf));
-    const face = looks ? portrait(new Figure(), looks) : beard ? beardedFace(new Figure(), SKIN, beard) : shavenFace(new Figure(), SKIN, hair);
-    if (isLongBearded) longBeard(face, beard);
-    this.head = this.joint(this.body, looks ? BARE_HEAD_AT : HEAD_AT, HATS[hat](face, { hat: hatColor, hatBand, hair, scarf }));
-    [this.face] = this.head.children;
+    this.body = this.joint(this.root, v3(0, HIP_HEIGHT, 0), () => this.dress(wear({ cloth, trim, belly, length, isStriped, isFurTrimmed, isShaggy, buttons, collar: scarf ? null : trim }), scarf));
+    const face = () => looks ? portrait(new Figure(), looks) : beard ? beardedFace(new Figure(), SKIN, beard) : shavenFace(new Figure(), SKIN, hair);
+    const bearded = () => (isLongBearded ? longBeard(face(), beard) : face());
+    this.head = this.joint(this.body, looks ? BARE_HEAD_AT : HEAD_AT, () => HATS[hat](bearded(), { hat: hatColor, hatBand, hair, scarf }));
+    this.pieces.push(() => { [this.face] = this.head.children; });
     if (looks) {
-      this.expression = new Expression(this.head, material, looks);
+      this.pieces.push(() => { this.expression = new Expression(this.head, material, looks); });
       this.head.scale.setScalar(LARGER_HEAD);
     }
     this.arms = [1, -1].map((side) => {
-      const shoulder = this.joint(this.body, SHOULDER.clone().setX(side * SHOULDER.x), sleeve(UPPER_ARM, 0.070, 0.058, cloth));
-      const forearm = sleeve(FOREARM, 0.057, looks ? 0.040 : 0.050, (p) => (p.y < -FOREARM + (looks ? 0.006 : 0.035) ? trim : cloth));
-      const elbow = this.joint(shoulder, v3(0, -UPPER_ARM, 0), hand(forearm, side, mitten));
+      const shoulder = this.joint(this.body, SHOULDER.clone().setX(side * SHOULDER.x), () => sleeve(UPPER_ARM, 0.070, 0.058, cloth));
+      const forearm = () => sleeve(FOREARM, 0.057, looks ? 0.040 : 0.050, (p) => (p.y < -FOREARM + (looks ? 0.006 : 0.035) ? trim : cloth));
+      const elbow = this.joint(shoulder, v3(0, -UPPER_ARM, 0), () => hand(forearm(), side, mitten));
       elbow.rotation.order = 'YXZ';
       return { side, shoulder, elbow, now: { ...AT_EASE.arms[0] } };
     });
     this.legs = (isSeated ? [] : [1, -1]).map((side) => {
-      const hip = this.joint(this.body, v3(side * 0.092, 0, 0), sleeve(THIGH, 0.095, 0.072, trousers));
-      const knee = this.joint(hip, v3(0, -THIGH, 0), shin());
+      const hip = this.joint(this.body, v3(side * 0.092, 0, 0), () => sleeve(THIGH, 0.095, 0.072, trousers));
+      const knee = this.joint(hip, v3(0, -THIGH, 0), shin);
       return { side, hip, knee };
     });
     this.wanted = AT_EASE;
@@ -237,6 +238,16 @@ export class Villager {
     this.phase = 0;
     this.effort = 0;
     this.clock = Math.random() * 9;
+    this.beginSewing();
+  }
+
+  beginSewing() {
+    while (this.pieces.length) this.sewNext();
+  }
+
+  // Sculpts one more piece of the figure.
+  sewNext() {
+    this.pieces.shift()?.();
   }
 
   dress(figure, scarf) {
@@ -250,10 +261,10 @@ export class Villager {
     return figure.sculpt(v3(0.062, 0.48, 0.125), end, (p) => (Math.sin(p.y * 90) > 0.2 ? stripe : main), { across: 20, down: 30 });
   }
 
-  joint(parent, position, figure) {
+  joint(parent, position, sculpt) {
     const pivot = new THREE.Group();
     pivot.position.copy(position);
-    pivot.add(figure.build(this.material));
+    this.pieces.push(() => pivot.add(sculpt().build(this.material)));
     parent.add(pivot);
     return pivot;
   }

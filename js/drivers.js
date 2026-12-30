@@ -8,7 +8,7 @@ function carOf(id, text, paints) {
 }
 
 // Who else drives about the village: from which house, in what, how fast, and to whom. An errand to one's own house is a drive once round the village.
-// setsOutDark: metres driven before the lamps go on. A line may say how it is said. toOwner: what they say to somebody who drives the very same car.
+// setsOutDark: metres driven before the lamps go on. treadsSoftly: how loud they are about doors, from 0 to 1. A line may say how it is said. toOwner: what they say to somebody who drives the very same car.
 export const DRIVERS = [
   {
     id: 'ants', name: 'Ants', home: 'poldu', find: 'three sigulis', pitch: 118, cruises: 9, errands: ['vana', 'nurme', 'kuuse', 'oja'],
@@ -35,7 +35,7 @@ export const DRIVERS = [
     note: ['Jõuluvana! Tulen kohe. Korsten on ummistunud, kasuta ust.', 'Santa! Back soon. The chimney is blocked, use the door.'],
   },
   {
-    id: 'heino', name: 'Heino', home: 'lepa', find: 'sleepwalker', pitch: 104, cruises: 7.5, errands: ['korts'], setsOutDark: 70,
+    id: 'heino', name: 'Heino', home: 'lepa', find: 'sleepwalker', pitch: 104, cruises: 7.5, errands: ['korts'], setsOutDark: 70, treadsSoftly: 0.3,
     car: carOf('mossu', '000 ZZZ', [0x2f4a3a]),
     outfit: SINGERS.lepa,
     lines: [

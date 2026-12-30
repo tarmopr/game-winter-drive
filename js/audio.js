@@ -479,6 +479,16 @@ export class SoundScape {
     this.voice([[0, 120, 1], [0.12, 55, 0.0001]], { type: 'triangle', gain: 0.6 });
   }
 
+  carDoor(strength = 1) {
+    this.burst({ from: 2100, to: 900, q: 3, seconds: 0.05, gain: 0.35 * strength });
+    this.voice([[0, 210, 0.3], [0.25, 165, 0.6], [0.5, 190, 0.0001]], { filter: ['bandpass', 1500, 6], gain: 0.16 * strength, vibrato: 7, delay: 0.08 });
+  }
+
+  shutCarDoor(strength = 1) {
+    this.burst({ filter: 'lowpass', from: 700, to: 80, seconds: 0.22, gain: 0.55 * strength });
+    this.burst({ from: 1700, to: 700, q: 2.5, seconds: 0.06, gain: 0.30 * strength, delay: 0.02 });
+  }
+
   bareFoot(onPlanks) {
     this.burst(onPlanks ? { from: 520, to: 260, q: 1.6, seconds: 0.09, gain: 0.35 } : { from: 1500, to: 900, seconds: 0.10, gain: 0.10 });
   }

@@ -4,6 +4,9 @@ import { Figure, v3, ellipsoid, taperedCapsule, blend, mix3, step01 } from './sc
 
 export const FLESH = [0.52, 0.29, 0.20];
 const FLAT = 1.28;
+const LINEN = [0.56, 0.54, 0.49];
+const HOME_HEM = 0.44;
+const SOFT_EDGE = 0.011;
 const WAISTCOAT_BLUE = [0.030, 0.085, 0.235];
 const BELT = { red: [0.42, 0.025, 0.028], white: [0.62, 0.58, 0.48], yellow: [0.60, 0.36, 0.04], green: [0.035, 0.16, 0.06], brass: [0.60, 0.40, 0.11], silver: [0.60, 0.61, 0.63] };
 
@@ -200,4 +203,33 @@ export const bareShin = (skin) => () => {
   return new Figure()
     .sculpt(v3(0, -0.20, 0), taperedCapsule(v3(0, 0, 0), v3(0, -0.40, 0), 0.062, 0.038), skin, { across: 20, down: 26, reach: 0.4 })
     .sculpt(v3(0, -0.415, 0.03), foot, skin, { across: 22, down: 16 });
+};
+
+// What people wear at home, for whoever only shows up in the light of their own doorway: seen from the road, so cheaper than the clothes in the pub.
+export function houseDress({ cloth, trim, belly = 0.02, skin = FLESH }) {
+  const bodice = torso({ belly, shoulders: 0.94 });
+  const skirted = blend(0.06, bodice, skirt(HOME_HEM));
+  // How deep a place is inside the linen, in metres, so that its edge can be soft where the mesh is coarser than the seam.
+  const apron = (p) => Math.min(0.145 - p.y, p.y - 0.06 + HOME_HEM, 0.125 + 0.10 * step01(0.1, -HOME_HEM, p.y) - Math.abs(p.x));
+  const bib = (p) => Math.min(p.y - 0.130, 0.40 - p.y, 0.085 - Math.abs(p.x));
+  const band = (p) => 0.016 - Math.abs(p.y - 0.140);
+  const linen = (p) => step01(-SOFT_EDGE, SOFT_EDGE, Math.max(Math.min(p.z - 0.04, Math.max(apron(p), bib(p))), band(p)));
+  const dress = (p) => mix3(trim, cloth, step01(0.03 - SOFT_EDGE, 0.03 + SOFT_EDGE, p.y + HOME_HEM));
+  const colorAt = (p) => mix3(dress(p), weave(LINEN)(p), linen(p));
+  return neck(new Figure(), skin).sculpt(v3(0, -0.10, 0), (p) => skirted(p) - 0.004 * linen(p), colorAt, { across: 96, down: 96, reach: 0.9 });
+}
+
+export function houseShirt({ cloth, trim, belly = 0.03, skin = FLESH }) {
+  const shirt = torso({ belly });
+  const withCollar = blend(0.012, shirt, taperedCapsule(v3(0, 0.50, 0.002), v3(0, 0.585, 0.008), 0.080, 0.071));
+  const brace = (p) => Math.abs(Math.abs(p.x) - 0.088) < 0.017 && p.y > 0.03;
+  return neck(new Figure(), skin).sculpt(v3(0, 0.26, 0), withCollar, (p) => (brace(p) ? trim : weave(cloth)(p)), { across: 72, down: 56, reach: 0.6 });
+}
+
+// A woollen sock in a felt slipper.
+export const slipper = (sock, felt) => () => {
+  const foot = blend(0.02, ellipsoid(0, -0.425, 0.060, 0.050, 0.036, 0.108), ellipsoid(0, -0.410, -0.012, 0.044, 0.044, 0.046));
+  return new Figure()
+    .sculpt(v3(0, -0.20, 0), taperedCapsule(v3(0, 0, 0), v3(0, -0.40, 0), 0.066, 0.046), sock, { across: 18, down: 20, reach: 0.4 })
+    .sculpt(v3(0, -0.420, 0.03), foot, felt, { across: 20, down: 14 });
 };

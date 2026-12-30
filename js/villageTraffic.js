@@ -1,8 +1,12 @@
+import * as THREE from 'three';
 import { DRIVERS } from './drivers.js';
+import { FrontDoor } from './frontDoor.js';
+import { Hosts } from './hosts.js';
 import { houses } from './layout.js';
 import { NeighbourCar } from './neighbourCar.js';
 import { Traveller } from './traveller.js';
 import { clamp, lerp } from './util.js';
+import { Visitor } from './visitor.js';
 
 const FIRST_TRACK_SLOT = 20;
 const AT_ONCE = 3;
@@ -12,7 +16,7 @@ const REHEARSES_IN = 0.1;
 const YARD_IS_TAKEN_WITHIN = 13;
 const STARTS_UP_FOR = 2.2;
 const TALKS_WITHIN = 48;
-const TALKS_IN_YARD_WITHIN = 9;
+const TALKS_ON_FOOT_WITHIN = 9;
 const OFF_THE_WAY = 4.6;
 const STOOD_FOR = 0.8;
 const BRAKES_GENTLY = 1.3;
@@ -41,22 +45,26 @@ const homeOf = new Map(houses.map((house) => [house.id, house]));
 
 // One neighbour with a car: at home, on the way, or on a visit.
 class Neighbour {
-  constructor(scene, village, who, trackSlots) {
-    Object.assign(this, { who, village });
+  constructor(traffic, who, trackSlots) {
+    const { village } = traffic;
+    Object.assign(this, { who, village, traffic });
     this.traveller = new Traveller(village, who.cruises);
-    this.car = new NeighbourCar(scene, village, who, trackSlots);
+    this.car = new NeighbourCar(village.scene, village, who, trackSlots);
+    this.visitor = new Visitor(traffic, who, this.car);
     this.reset();
   }
 
   reset() {
+    Object.assign(this, { trips: 0, told: 0, driven: 0, talksAgainAt: 0, greetsUntil: 0, hailedUntil: 0, isTalking: false, hasGreeted: false, hasMentionedIt: false, hasComplained: false, hasTold: false });
     this.stayAt(this.who.home, between(FIRST_LEAVES_AFTER));
-    Object.assign(this, { trips: 0, told: 0, driven: 0, startsAt: null, talksAgainAt: 0, greetsUntil: 0, hailedUntil: 0, isTalking: false, hasGreeted: false, hasMentionedIt: false, hasComplained: false, hasTold: false });
   }
 
   stayAt(id, seconds) {
+    this.goesTo = this.startsAt = null;
     this.traveller.parkAt(id);
     this.rests = seconds;
     this.car.place(this.traveller.body);
+    this.visitor.beInside();
   }
 
   get isAtHome() {
@@ -77,25 +85,39 @@ class Neighbour {
   }
 
   get distance() {
+    if (this.visitor.isOnFoot) return this.visitor.distance;
     const { physics } = this.village;
     return Math.hypot(physics.x - this.place.x, physics.z - this.place.z);
   }
 
+  // Busy with a trip, from the front door at one end to the one at the other.
+  get isUnderWay() {
+    return this.isDriving || this.startsAt !== null || !this.visitor.isInside;
+  }
+
   setOff(to) {
-    this.driven = 0;
-    this.hasMentionedIt = false;
-    this.startsAt = STARTS_UP_FOR;
     this.goesTo = to;
+    this.traffic.hosts.expectVisitorAt(to);
+    this.visitor.comeOut(this.traveller.at);
+  }
+
+  // As if somebody had already come out of the house.
+  setOffFromCar(to) {
+    this.visitor.beInCar();
+    this.setOff(to);
   }
 
   update(dt) {
     const { traveller, who } = this;
-    if (traveller.isParked && this.startsAt === null) this.rests -= dt;
-    if (this.startsAt !== null) this.startUp(dt);
+    if (this.visitor.isInside) this.rests -= dt;
+    this.visitor.update(dt);
+    if (this.goesTo && traveller.isParked && this.visitor.isInCar) this.startUp(dt);
+    if (this.goesTo) this.car.model.prepareDoor();
     this.driven += Math.abs(traveller.update(dt));
     if (traveller.blockedFor > GETS_THERE_SOMEHOW.after && this.distance > GETS_THERE_SOMEHOW.beyond) traveller.parkAt(traveller.to);
-    if (traveller.isParked && this.goesTo && this.startsAt === null) this.arrive();
+    if (traveller.isParked && this.goesTo === traveller.at && this.driven > 0) this.arrive();
     if (this.isLentOut) {
+      if (!this.visitor.isInside) this.visitor.beInside();
       traveller.takeAway();
       this.car.hide();
       this.isAway = true;
@@ -105,11 +127,13 @@ class Neighbour {
       this.isAway = false;
       traveller.settle();
     }
-    const isManned = this.isDriving || this.startsAt !== null || !this.isAtHome;
+    const isManned = this.visitor.isInCar;
+    this.visitor.isTalking = this.isTalking && !isManned;
     this.car.live(dt, traveller, { isManned, hasLampsOn: isManned && !this.isDark, isGreeting: !this.isTalking && this.greetsUntil > this.village.time, isTalking: this.isTalking, areEyesShut: this.isTalking && this.saysWith === 'eyes shut' });
   }
 
   startUp(dt) {
+    if (this.startsAt === null) Object.assign(this, { startsAt: STARTS_UP_FOR, driven: 0, hasMentionedIt: false });
     this.startsAt -= dt;
     if (this.startsAt > 0) return;
     this.startsAt = null;
@@ -118,7 +142,10 @@ class Neighbour {
 
   arrive() {
     this.goesTo = null;
+    this.driven = 0;
     this.trips++;
+    this.car.place(this.traveller.body);
+    this.visitor.goIn(this.traveller.at);
     this.rests = between(this.isAtHome ? AT_HOME_FOR : VISITS_FOR);
     if (this.isAtHome && !this.car.isDrawn) this.car.paint(this.paintOfTrip);
   }
@@ -150,7 +177,9 @@ class Neighbour {
 export class VillageTraffic {
   constructor(scene, village) {
     Object.assign(this, { village, player: village.physics, game: village.game, sound: village.sound, choice: village.choice });
-    this.neighbours = DRIVERS.map((who, i) => new Neighbour(scene, village, who, [FIRST_TRACK_SLOT + 2 * i, FIRST_TRACK_SLOT + 2 * i + 1]));
+    this.hosts = new Hosts(scene);
+    this.doors = new Map();
+    this.neighbours = DRIVERS.map((who, i) => new Neighbour(this, who, [FIRST_TRACK_SLOT + 2 * i, FIRST_TRACK_SLOT + 2 * i + 1]));
     const travellers = this.neighbours.map(({ traveller }) => traveller);
     travellers.forEach((traveller, i) => Object.assign(traveller, { others: travellers.filter((other) => other !== traveller), goFirst: travellers.slice(0, i) }));
     village.surprises.notes.push((id) => this.noteOnDoorOf(id));
@@ -165,11 +194,21 @@ export class VillageTraffic {
     for (const { car, traveller } of this.neighbours) car.live(0, traveller, { isManned: false, hasLampsOn: false, isGreeting: false, isTalking: false, areEyesShut: false });
   }
 
+  // The pub has a door already, for everybody who goes there on foot.
+  doorOf(id) {
+    const house = homeOf.get(id);
+    if (house.type === 'pub') return this.village.stories.pastor.pubDoor;
+    if (!this.doors.has(id)) this.doors.set(id, new FrontDoor(this.village, house));
+    return this.doors.get(id);
+  }
+
   letOneBeUnderWay() {
     const free = this.neighbours.filter((neighbour) => this.mayLeave(neighbour));
     if (!free.length) return;
     const early = pickOne(free);
-    this.sendOff(early);
+    const to = this.errandFor(early);
+    if (!to) return;
+    early.setOffFromCar(to);
     const seconds = between(ALREADY_UNDER_WAY);
     for (let passed = 0; passed < seconds; passed += REHEARSES_IN) early.update(REHEARSES_IN);
   }
@@ -182,7 +221,7 @@ export class VillageTraffic {
     for (const neighbour of this.neighbours) {
       const { at, trips, told } = saved[neighbour.who.id] ?? {};
       if (!at) continue;
-      Object.assign(neighbour, { trips, told, goesTo: null, startsAt: null });
+      Object.assign(neighbour, { trips, told, driven: 0 });
       neighbour.stayAt(at, between(FIRST_LEAVES_AFTER));
     }
   }
@@ -201,7 +240,7 @@ export class VillageTraffic {
 
   isExpectingParcel(id) {
     const { evenings, game } = this.village;
-    return evenings.evening.stops.some((stop) => stop.id === id) && !game.delivered.has(id);
+    return evenings.aboard.includes(id) || (evenings.evening.stops.some((stop) => stop.id === id) && !game.delivered.has(id));
   }
 
   // Nobody drives into a yard, or out of one, while somebody else stands in the drive.
@@ -226,6 +265,8 @@ export class VillageTraffic {
   update(dt) {
     this.stoodFor = Math.hypot(this.player.vx, this.player.vz) < 0.5 ? this.stoodFor + dt : 0;
     for (const neighbour of this.neighbours) neighbour.update(dt);
+    for (const door of this.doors.values()) door.update(dt);
+    this.hosts.update(dt);
     this.letOut();
     this.talk(dt);
     this.greetInPassing();
@@ -235,9 +276,9 @@ export class VillageTraffic {
 
   letOut() {
     if (this.village.game.misdirection) return;
-    const underWay = this.neighbours.filter(({ isDriving, startsAt }) => isDriving || startsAt !== null).length;
+    const underWay = this.neighbours.filter(({ isUnderWay }) => isUnderWay).length;
     if (underWay >= AT_ONCE) return;
-    const ready = this.neighbours.find((neighbour) => neighbour.rests <= 0 && !neighbour.goesTo && neighbour !== this.talking?.neighbour && this.mayLeave(neighbour) && this.isYardFree(neighbour.traveller.at, neighbour));
+    const ready = this.neighbours.find((neighbour) => neighbour.rests <= 0 && neighbour.visitor.isInside && !neighbour.goesTo && neighbour !== this.talking?.neighbour && this.mayLeave(neighbour) && this.isYardFree(neighbour.traveller.at, neighbour));
     if (ready) this.sendOff(ready);
   }
 
@@ -250,7 +291,7 @@ export class VillageTraffic {
     return this.hasTime && !this.game.isTalking;
   }
 
-  // It is the custom to stop window to window beside somebody who stands on the road. In a yard they sit in the car and wait to be asked in.
+  // It is the custom to stop window to window beside somebody who stands on the road, and on foot one stops as well.
   talk(dt) {
     if (this.talking) {
       this.goOnTalking(dt);
@@ -266,7 +307,7 @@ export class VillageTraffic {
     const isWilling = time > neighbour.talksAgainAt || time < neighbour.hailedUntil;
     if (!isWilling || traveller.isBacking || neighbour.startsAt !== null || neighbour.distance > TALKS_WITHIN) return false;
     if (traveller.isParked) {
-      if (neighbour.isAtHome || neighbour.distance > TALKS_IN_YARD_WITHIN) return false;
+      if (!neighbour.visitor.isOnFoot || neighbour.visitor.host || neighbour.distance > TALKS_ON_FOOT_WITHIN) return false;
     } else {
       const { ahead, off } = traveller.metresTo(this.player, TALKS_WITHIN);
       if (off > OFF_THE_WAY || ahead < traveller.speed ** 2 / (2 * BRAKES_GENTLY)) return false;
@@ -305,9 +346,9 @@ export class VillageTraffic {
     this.say(who, [estonian, english]);
   }
 
-  say({ name, pitch }, [estonian, english]) {
+  say({ name, pitch }, [estonian, english], stays = LINE_STAYS) {
     this.sound.mumble(3 + Math.round(estonian.length / 9), pitch);
-    this.game.say(`${name}: „${estonian}“`, `“${english}”`, LINE_STAYS);
+    this.game.say(`${name}: „${estonian}“`, `“${english}”`, stays);
   }
 
   // One finger off the wheel, like everybody here.
@@ -374,7 +415,9 @@ export class VillageTraffic {
 
   get attraction() {
     const talking = this.talking?.neighbour;
-    return talking?.isTalking ? Object.assign(talking.car.face, { size: FACE_FILLS, viewpoint: talking.car.seenFrom }) : null;
+    if (talking?.isTalking) return Object.assign(talking.car.face, talking.visitor.isInCar ? { size: FACE_FILLS, viewpoint: talking.car.seenFrom } : {});
+    const greeting = this.neighbours.find(({ visitor }) => visitor.isGreeting && visitor.isNear);
+    return greeting ? new THREE.Vector3().copy(greeting.visitor.stage) : null;
   }
 
   get spectacle() {

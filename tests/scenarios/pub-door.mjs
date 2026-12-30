@@ -69,6 +69,7 @@ export default async (page, shot) => {
     let near = 9,
       post = 9,
       t = 0,
+      threshold = 9,
       trail = [];
     globalThis.trail = trail;
     while (P.state === 'inviting' && t < 60) {
@@ -78,16 +79,17 @@ export default async (page, shot) => {
       const { x, y, z } = P.root.position;
       const h = P.pubDoor.toHouse({ x, z });
       if (P.state !== 'inviting') break;
-      const inDoor = Math.abs(h.across) < 0.4;
+      if (h.out > pub.entrance.from) threshold = h.across;
+      const inDoor = Math.abs(h.across) < 0.4 || h.out < pub.entrance.from;
       if (!inDoor) near = Math.min(near, C.distanceToObstacle(wall, x, z));
       for (const o of posts) post = Math.min(post, C.distanceToObstacle(o, x, z));
       if (Math.round(t * 60) % 60 === 0) trail.push([+h.across.toFixed(1), +h.out.toFixed(1), +(y - L.groundHeight(x, z)).toFixed(2)]);
     }
-    return { near: +near.toFixed(2), post: +post.toFixed(2), t: +t.toFixed(1), end: trail.at(-1), state: P.state, trail: trail.length };
+    return { near: +near.toFixed(2), post: +post.toFixed(2), t: +t.toFixed(1), threshold: +threshold.toFixed(2), state: P.state, trail: trail.length };
   });
   say(
     'he goes round the walls and in by the door',
-    walk.near > 0.4 && walk.post > 0.3 && walk.state === 'done' && Math.abs(walk.end[0]) < 0.3,
+    walk.near > 0.4 && walk.post > 0.3 && walk.state === 'done' && Math.abs(walk.threshold) < 0.3,
     JSON.stringify(walk) + JSON.stringify(await ev(() => trail)),
   );
   say(
@@ -128,7 +130,7 @@ export default async (page, shot) => {
         const at = P.pubDoor.toWorld(Math.cos((i / 24) * 6.283) * 12, Math.sin((i / 24) * 6.283) * 10);
         let from = at;
         const way = P.pubDoor.wayFrom(at);
-        for (const to of way.slice(0, -1)) {
+        for (const to of way.slice(0, -2)) {
           for (let s = 0; s <= 20; s++)
             worst = Math.min(worst, C.distanceToObstacle(wall, from.x + ((to.x - from.x) * s) / 20, from.z + ((to.z - from.z) * s) / 20));
           from = to;

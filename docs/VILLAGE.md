@@ -16,6 +16,8 @@ Most of them stay indoors and speak from behind their windows and doors: when yo
 
 Four of them drive, and so does the forest ranger. When they are out, a note hangs on the door. Who drives what, how fast, to whom, and what they say through the window is in `js/drivers.js`.
 
+At the end of a drive they get out, knock and go in. Who opens the door, what they wear at home, how they answer each visitor and how they say goodbye is in `js/hosts.js`: Õie, Kalju, Leida, Tiiu, Evi, Uno and Urmas so far. These are the only neighbours one ever sees in their own doorway.
+
 | Name | Lives at | Character | Also seen or heard |
 | --- | --- | --- | --- |
 | **Leida** | Kuuse | Hospitable at any hour: offers coffee at three in the morning. Buys all twenty kohukesed. Knits. | At the card table in the pub (`turakas`, `must notsu`, `usun ei usu`), where she hums when she has something to hide. Her spinning wheel likes to travel on your trailer. |
@@ -173,7 +175,7 @@ The column **Evenings** shows whose round stops here. *Slipper* marks the eight 
 | --- | --- | --- |
 | Three odds and ends that glint: rake, bucket, whisk | Main road, samples 128, 386, 762 | `kratt` |
 | Lost cassettes | Main road, samples 214, 578, 905; road 1, samples 82, 262 | `fiddle tape`, `jaw harp tape`, `disco tape`, `bagpipe tape`, `choir tape` |
-| Neighbours in their cars: Ants, Sirje, Heino, Helgi and the forest ranger, at most three at once | All the roads, and the yard of whoever they visit | `three sigulis`, `namesake`, `sleepwalker`, `night patrol`, `moose hunt` |
+| Neighbours in their cars: Ants, Sirje, Heino, Helgi and the forest ranger, at most three at once | All the roads, and the yard of whoever they visit | `three sigulis`, `namesake`, `sleepwalker`, `night patrol`, `moose hunt`, `at the door` |
 | The postman on his bicycle | Once round the main road, then along the western lane | `postman`, `bless you`, `cure` |
 | Prints of the lynx | Main road, samples 452, 598, 868 | `lynx tracks`, `lynx` |
 | What the village puts up, one after each round | By the southern sign, the flats, the shop, the cow barn, the western lane and the sauna lane | `lanterns by the sign`, `snow hound`, `street lights`, `bird table`, `muri road`, `snow castle`, `lanterns by the lake`, `village swing` |

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { shared } from './lighting.js';
+import { depthWithStencil } from './post.js';
 import { atmosphereGlsl, atmosphereUniforms, throughAirGlsl } from './sky.js';
 
 // How far the picture behind the car reaches to either side and up and down, as tangents.
@@ -112,7 +113,7 @@ export class RearView {
   constructor() {
     const { side, up } = REACHES;
     const [width, height] = [PICTURE_WIDTH, Math.round((PICTURE_WIDTH * up) / side)];
-    this.target = new THREE.WebGLRenderTarget(width, height, { type: THREE.HalfFloatType, samples: 2, depthTexture: new THREE.DepthTexture(width, height, THREE.UnsignedIntType) });
+    this.target = new THREE.WebGLRenderTarget(width, height, { type: THREE.HalfFloatType, samples: 2, depthTexture: depthWithStencil(width, height), stencilBuffer: true });
     this.camera = new THREE.PerspectiveCamera(THREE.MathUtils.radToDeg(2 * Math.atan(up)), side / up, NEAREST, SEES_AS_FAR_AS);
     this.camera.layers.enable(1);
   }

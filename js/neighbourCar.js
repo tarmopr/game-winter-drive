@@ -13,10 +13,11 @@ const DRAWN_WITHIN = 125;
 const FIGURE_WITHIN = 60;
 const TRACKS_WITHIN = 70;
 const SHINES_WITHIN = 75;
+const JACKET = 0.12;
 const DRIVER = { size: 0.84, headAt: 1.09, z: -0.03 };
 const HEAD_ABOVE_FEET = 1.635;
 const HANDS_AT = [0.55, 2.59];
-const SITS = { ...AT_EASE, sit: 1, lean: 0.02 };
+const SITS = { ...AT_EASE, sit: 1, lean: 0.02, knees: 0.75 };
 const HELLO = { forward: 1.75, out: 0.12, bend: 1.25, inward: -0.2 };
 const NECK_TURNS = 1.35;
 const BESIDE_WINDOW = { driver: v3(1.70, 0.04, 0.42), passenger: v3(-1.62, 0.02, 0.22) };
@@ -25,6 +26,8 @@ const LAMPS_AT = v3(0, 1.25, 4.6);
 const LAMP_COLOR = new THREE.Color(9.4, 7.8, 5.4);
 const GLOW = 0.32;
 const CASTS = { centre: v3(0, 0.78, -0.05), half: v3(0.70, 0.52, 1.72) };
+const DOME_SHINES_FROM = v3(0.73, 1.28, 0.10);
+const DOME_COLOR = new THREE.Color(2.6, 1.75, 0.95);
 const LAMPS_COME_ON = 6;
 const DOME_COMES_ON = 7;
 const WINDS_DOWN = 5;
@@ -39,11 +42,11 @@ export class NeighbourCar {
     Object.assign(this, { village, trackSlots });
     this.model = new VehicleModel(village.environment, car);
     this.root = this.model.root;
-    this.driver = new Villager(this.model.materials.figure, { ...outfit, length: 0.05, isSeated: true });
-    this.model.coachRoot.add(this.driver.root);
+    this.driver = new Villager(this.model.materials.figure, { ...outfit, length: JACKET });
     this.eyelids = new Eyelids(this.driver.head, this.model.materials.figure, SKIN);
     this.windows = { driver: 0, passenger: 0 };
-    this.sitDown(car);
+    this.isDoorOpen = false;
+    this.takeSeat();
     this.flares = [1, -1].map((side) => {
       const flare = makeFlare();
       flare.position.set(side * car.lamps.x, car.lamps.y, car.shape.nose + DAZZLE.inFront);
@@ -57,8 +60,9 @@ export class NeighbourCar {
     scene.add(this.root);
   }
 
-  sitDown({ seats }) {
-    const { driver, model } = this;
+  takeSeat() {
+    const { driver, model, model: { car: { seats } } } = this;
+    model.coachRoot.add(driver.root);
     driver.root.scale.setScalar(DRIVER.size);
     driver.placeAt(seats.driver, DRIVER.headAt - HEAD_ABOVE_FEET * DRIVER.size + seats.lift, DRIVER.z + seats.ahead, 0);
     driver.wanted = SITS;
@@ -78,7 +82,7 @@ export class NeighbourCar {
     this.model.paint(color);
   }
 
-  // Where the driver's head is.
+  // Where the driver's head is, in the car or out of it.
   get face() {
     return this.driver.head.getWorldPosition(v3(0, 0, 0));
   }
@@ -129,7 +133,7 @@ export class NeighbourCar {
     if (!traveller.isParked) this.place(body);
     this.seat(dt, { isManned, isGreeting, isTalking, areEyesShut, distance });
     this.windDown(dt, isTalking);
-    this.dome = damp(this.dome, isTalking ? 1 : 0, DOME_COMES_ON, dt);
+    this.dome = damp(this.dome, isTalking || this.isDoorOpen ? 1 : 0, DOME_COMES_ON, dt);
     this.model.lightCabin(this.dome);
     if (distance < FIGURE_WITHIN) this.wipe(dt, traveller.isParked);
     if (isManned) this.smoke(dt, speed);
@@ -140,8 +144,10 @@ export class NeighbourCar {
   }
 
   seat(dt, { isManned, isGreeting, isTalking, areEyesShut, distance }) {
-    this.driver.root.visible = isManned && distance < FIGURE_WITHIN;
+    if (!isManned) return;
+    this.driver.root.visible = distance < FIGURE_WITHIN;
     if (!this.driver.root.visible) return;
+    for (const { hip } of this.driver.legs) hip.visible = this.dome > 0.02;
     const { x, y, z } = this.village.physics;
     const looksAt = this.root.worldToLocal(isTalking ? this.seenFrom : v3(x, y + 1, z)).sub(this.driver.root.position);
     const turn = isTalking || isGreeting ? clamp(Math.atan2(looksAt.x, looksAt.z), -NECK_TURNS, NECK_TURNS) : this.model.steer * 0.8;
@@ -178,7 +184,8 @@ export class NeighbourCar {
     this.glow.position.copy(at);
     this.glow.color.copy(color).multiplyScalar(GLOW);
     if (distance > SHINES_WITHIN) return;
-    limelight.askForLamp(this, { position: at, color, distance });
+    if (this.isDoorOpen) limelight.askForLamp(this, { position: DOME_SHINES_FROM.clone().applyMatrix4(this.model.coachRoot.matrixWorld), color: DOME_COLOR.clone().multiplyScalar(this.dome), distance });
+    else limelight.askForLamp(this, { position: at, color, distance });
     limelight.askForShadow(this, { ...CASTS, root: this.root, distance });
   }
 

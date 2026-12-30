@@ -167,6 +167,11 @@ export class Bodywork {
     Object.assign(this, { lighting, inverse, cabinLight: { value: new THREE.Color(0, 0, 0) }, dashLamp: { value: new THREE.Vector3() }, dashGlow: { value: new THREE.Color(0, 0, 0) }, snowGlow: { value: new THREE.Color(0, 0, 0) }, coats: new Coats() });
   }
 
+  // The same metal in the same light, for a part that swings: it carries its own coordinates along.
+  hungAt(inverse) {
+    return Object.assign(Object.create(Bodywork.prototype), this, { inverse });
+  }
+
   // For anything that is lit by the lamps in the cabin, whatever it is made of.
   get cabinLighting() {
     const { cabinLight, dashLamp, dashGlow, snowGlow, inverse } = this;

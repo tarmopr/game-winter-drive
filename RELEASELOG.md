@@ -2,6 +2,14 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.42.0 (2026-12-31)
+
+- **Neighbours get out of their cars.** The door opens, one boot after the other finds the snow, and off they go: round the house, up the steps, and a knock on the door.
+- **Somebody is at home.** Light falls on the snow, there is wallpaper and a rag rug, and the host has something to say. So has the guest, who is seen off with a wave when the coffee is finished.
+- Follow a neighbour to a gate and listen. Muri's list has a new line, and the album a new picture.
+- Whoever comes home stamps the snow off first. One of them walks very quietly.
+- Nobody appears or disappears any more. The pastor, too, now goes into a real room.
+
 ## 1.41.0 (2026-12-31)
 
 - **More things give way,** for whoever is in a hurry or drives something heavy:

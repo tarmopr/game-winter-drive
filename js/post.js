@@ -27,6 +27,9 @@ float stipple(vec2 p) {
 }
 `;
 
+// The stencil is there for the open doors, see hallway.js.
+export const depthWithStencil = (width, height) => new THREE.DepthTexture(width, height, THREE.UnsignedInt248Type, THREE.UVMapping, undefined, undefined, undefined, undefined, undefined, THREE.DepthStencilFormat);
+
 export class PostPipeline {
   constructor(renderer, samples) {
     this.renderer = renderer;
@@ -259,8 +262,8 @@ export class PostPipeline {
     this.dispose();
     const half = [Math.ceil(width / 2), Math.ceil(height / 2)];
     const hdr = { type: THREE.HalfFloatType, depthBuffer: false };
-    const depthTexture = new THREE.DepthTexture(width, height, THREE.UnsignedIntType);
-    this.sceneTarget = new THREE.WebGLRenderTarget(width, height, { type: THREE.HalfFloatType, samples, depthTexture });
+    const depthTexture = depthWithStencil(width, height);
+    this.sceneTarget = new THREE.WebGLRenderTarget(width, height, { type: THREE.HalfFloatType, samples, depthTexture, stencilBuffer: true });
     this.airTarget = new THREE.WebGLRenderTarget(...half, hdr);
     this.airBlurred = new THREE.WebGLRenderTarget(...half, hdr);
     this.compositeTarget = new THREE.WebGLRenderTarget(width, height, hdr);

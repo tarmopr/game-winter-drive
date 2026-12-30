@@ -32,7 +32,7 @@ export default async (page, shot) => {
     everybodyHome();
     farAway();
     const sirje = one('sirje');
-    sirje.setOff('mae');
+    sirje.setOffFromCar('mae');
     let hasBacked = false;
     const seconds = runTraffic(240, () => { hasBacked ||= sirje.traveller.isBacking; return !(sirje.traveller.isParked && sirje.traveller.at === 'mae'); });
     const { yard } = homeOf('mae');
@@ -69,7 +69,7 @@ export default async (page, shot) => {
     farAway();
     const heino = one('heino');
     harmakyla.surprises.found.delete('sleepwalker');
-    heino.setOff('korts');
+    heino.setOffFromCar('korts');
     untilAhead(heino, 25);
     standAhead(heino, 45, 2.1);
     for (let i = 0; i < 60 && !heino.isTalking; i++) { harmakyla.game.messageUntil = 0; adv(0.25, STOP); }
@@ -86,7 +86,7 @@ export default async (page, shot) => {
     for (const neighbour of T.neighbours) {
       everybodyHome();
       farAway();
-      neighbour.setOff(neighbour.who.errands[0]);
+      neighbour.setOffFromCar(neighbour.who.errands[0]);
       untilAhead(neighbour, 25);
       neighbour.traveller.speed = neighbour.traveller.cruises;
       standAhead(neighbour, 60, 2.1);
@@ -102,7 +102,7 @@ export default async (page, shot) => {
     everybodyHome();
     farAway();
     const heino = one('heino');
-    heino.setOff('korts');
+    heino.setOffFromCar('korts');
     untilAhead(heino, 25);
     standAhead(heino, 45, 2.1);
     for (let i = 0; i < 80 && !heino.isTalking; i++) { harmakyla.game.messageUntil = 0; adv(0.25, STOP); }
@@ -122,7 +122,7 @@ export default async (page, shot) => {
     everybodyHome();
     farAway();
     const ants = one('ants');
-    ants.setOff('vana');
+    ants.setOffFromCar('vana');
     ants.talksAgainAt = Infinity;
     untilAhead(ants, 60);
     standAhead(ants, 40, 0);
@@ -136,7 +136,7 @@ export default async (page, shot) => {
     everybodyHome();
     farAway();
     const { traveller } = one('ants');
-    one('ants').setOff('vana');
+    one('ants').setOffFromCar('vana');
     runTraffic(20, () => !traveller.isBacking);
     const { x, z, tx, tz } = traveller.track.pose(traveller.metres + 13);
     harmakyla.placeCar(x, z, Math.atan2(-tz, tx));
@@ -148,7 +148,7 @@ export default async (page, shot) => {
     everybodyHome();
     farAway();
     const helgi = one('helgi');
-    helgi.setOff('saare');
+    helgi.setOffFromCar('saare');
     untilAhead(helgi, 30);
     standAhead(helgi, 20, 2.1);
     return T.hearHorn() && helgi.greetsUntil > harmakyla.time;
@@ -172,17 +172,6 @@ export default async (page, shot) => {
     return !before && /third flowerpot/.test(harmakyla.surprises.noteOnDoorOf(homeOf('poldu'))[1]);
   }));
 
-  say('a visitor waits in the car, and has time for a word', await page.evaluate(() => {
-    everybodyHome();
-    farAway();
-    const ranger = one('ranger');
-    ranger.stayAt('soo', Infinity);
-    const { x, z, yaw } = ranger.place;
-    harmakyla.placeCar(x + Math.cos(yaw) * 4, z - Math.sin(yaw) * 4, yaw);
-    for (let i = 0; i < 60 && !ranger.isTalking; i++) { harmakyla.game.messageUntil = 0; adv(0.25, STOP); }
-    return ranger.isTalking;
-  }), await page.evaluate(() => said()));
-
   say('nobody leaves while a parcel is on its way to them', await page.evaluate(() => {
     everybodyHome();
     farAway();
@@ -196,10 +185,10 @@ export default async (page, shot) => {
     harmakyla.game.misdirection = { turn: 0 };
     for (const neighbour of T.neighbours) neighbour.rests = 0;
     T.letOut();
-    const stayed = T.neighbours.every(({ startsAt }) => startsAt === null);
+    const stayed = T.neighbours.every(({ isUnderWay }) => !isUnderWay);
     harmakyla.game.misdirection = null;
     T.letOut();
-    return stayed && T.neighbours.some(({ startsAt }) => startsAt !== null);
+    return stayed && T.neighbours.some(({ isUnderWay }) => isUnderWay);
   }));
 
   say('a round that goes on finds them where they were', await page.evaluate(() => {

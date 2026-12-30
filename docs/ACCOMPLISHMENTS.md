@@ -39,7 +39,7 @@ To play one by hand on the live site, use the **How** column and these from the 
 
 A **sample** is a point along a road, roughly one per metre: `(await import('./js/layout.js')).roads[0].samples[762]` gives its `x` and `z`. Road 0 is the main road, road 1 the lane in the west.
 
-## Muri's album (124)
+## Muri's album (125)
 
 A picture is taken when something turns up for the first time. The album outlives the round.
 
@@ -232,9 +232,9 @@ One more thing appears after every finished round, whichever evening it was. To 
 | `santa at the pub` | Jõuluvana kõrtsis<br>Santa at the pub | Stop at the pub with him in the car. For Santa the door is never locked. An evening has room for one of the two. |
 | `santa in the sauna` | Jõuluvana leilis<br>Santa in the sauna | Drive him to the beach sauna and stop. |
 
-### Oncoming traffic (Vastutulijad, 5)
+### Oncoming traffic (Vastutulijad, 6)
 
-Five neighbours drive about the village, at most three at a time. Stop on the road with one of them in sight: they stop beside you, window to window, and say something. It also works beside a visitor who waits in a yard, within 9 m. The horn brings back somebody who has just said their line. After a talk each of them keeps quiet for 75 seconds.
+Five neighbours drive about the village, at most three at a time. Stop on the road with one of them in sight: they stop beside you, window to window, and say something. It also works with somebody who is on foot between the car and a door, within 9 m. The horn brings back somebody who has just said their line. After a talk each of them keeps quiet for 75 seconds.
 
 | Find | In the album | How |
 | --- | --- | --- |
@@ -243,6 +243,7 @@ Five neighbours drive about the village, at most three at a time. Stop on the ro
 | `sleepwalker` | Heino magab<br>Heino is asleep | Heino from Lepa, plate 000 ZZZ, on his way to the pub or back. His lamps stay off for the first and the last 70 m. |
 | `night patrol` | Külas kõik korras<br>Nothing to report | Helgi from Saare, plate 123 KES, once round the village at 20 km/h |
 | `moose hunt` | Põder jäi leidmata<br>No moose tonight | The forest ranger from the hay barn, plate 404 PDR, on his way to Metsa, Soo, Järve or Kivi |
+| `at the door` | Tere, astu sisse!<br>Do come in | Follow Ants, Sirje or the ranger to somebody's gate. Within 26 m of the door one hears both lines, about 20 seconds after they have parked. Nobody drives into a yard while somebody else stands in it or in its gateway, so do not wait there for them. |
 
 Whoever expects one of tonight's deliveries stays at home until it has come. Somebody whose car you are driving stays at home as well.
 
@@ -270,7 +271,7 @@ They follow the real date. **Calendar** on the start screen picks one of them at
 | `longest ride` | Pikk liug<br>A long slide | Shrovetide: stop beside Linda, tow her sledge, get up speed on a straight and let go of the rope (Enter, the button, or the horn). It takes 40 m. |
 | `flag day` | Lipp vardasse<br>Flag day | Independence Day (24 February): honk near a house with its flag out. |
 
-## Muri's list (67)
+## Muri's list (68)
 
 The list holds the **main** accomplishments, the album holds every one. What only stands in the album is under [Side accomplishments](#side-accomplishments-8).
 
@@ -352,6 +353,7 @@ Once every delivery of the evening is made, the end card and the road show how m
 | --- | --- |
 | Pull somebody out of a long argument. | `tractor` |
 | Hold up the traffic, all of it. | `three sigulis`, `namesake`, `sleepwalker`, `night patrol`, `moose hunt` |
+| Overhear two people being polite. | `at the door` |
 | Help an answer on its way. | `postman`, `cure`, `letter from 1987`, `answer` |
 | Give something away. | `present` |
 | Feed two guests who never say thanks. | `hare supper`, `fox supper` |

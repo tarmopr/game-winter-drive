@@ -169,6 +169,7 @@ export const PAGES = [
     sleepwalker: ['Heino magab', 'Heino is asleep'],
     'night patrol': ['Külas kõik korras', 'Nothing to report'],
     'moose hunt': ['Põder jäi leidmata', 'No moose tonight'],
+    'at the door': ['Tere, astu sisse!', 'Do come in'],
   } },
   { title: ['Post', 'The post'], outline: LETTER, pictures: {
     postman: ['Postiljon nohus', 'The postman has a cold'],
