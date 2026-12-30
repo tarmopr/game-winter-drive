@@ -6,6 +6,7 @@ Read what the task needs before you change anything:
 
 | Document | Read it when you |
 | --- | --- |
+| [docs/TODO.md](docs/TODO.md) | **Start or go on with any work.** What is asked for, in work and done |
 | [docs/QUALITY.md](docs/QUALITY.md) | Make anything new, or change how something looks, sounds, moves or plays. **How to work here.** |
 | [docs/DESIGN.md](docs/DESIGN.md) | Add or change anything a player sees, hears or reads |
 | [docs/VILLAGE.md](docs/VILLAGE.md) | Write a line for somebody, or need to know who lives where |
@@ -42,6 +43,27 @@ Don't reopen these unless the owner asks:
 - Keep reports short.
 - Add a check to `tests/checks.mjs` for new behaviour.
 
+### When the owner sends a list
+
+Bugs, improvements, ideas, new content: the owner wants to play the first part while the next one is being built. So never one big release at the end. [docs/TODO.md](docs/TODO.md) is the only ledger; a task list on the screen does not survive the session.
+
+1. **Write everything down first,** before any other work. Each wish gets the next free number and stays in the owner's words. A sentence with three wishes becomes three items. Commit it.
+2. **Evaluate.** Look into the code far enough to judge the size, what depends on what, and what is already there. Reproduce the bugs.
+3. **Cut it into releases.** Each one can be played on its own and is told in about five lines of the release log.
+   - Together: things on the same subject or in the same files.
+   - Alone: anything big or risky. Too big for one release: cut it into stages, each of them whole.
+   - Order: bugs that spoil the game, then what is quick and gives joy, then the big things. What others need comes before them.
+4. **Show the plan in a few lines and start at once.** Do not wait for a yes. Questions go out together, and only the items they concern wait.
+5. **One release at a time,** through [Reach the quality](#reach-the-quality) and [Releasing](#releasing). In its last commit, tick the items and move it to Done with its version. Tell the owner in a few lines what can be played now and what comes next, and **go on with the next one without being asked.**
+6. **Keep "Now" true.** Update the steps and "Where it stands" whenever a step is finished, and before anything that may take long. Somebody without your memory must be able to go on from it after a lost session or a usage limit.
+
+- **A new list in the middle of work:** write it down, sort it into the plan, finish the release in work. Only a bug that spoils the live game goes first.
+- **A single small wish** goes through the ledger too, as a release of its own or in the next one that fits.
+- **Blocked?** Write down by what, and take the next release.
+- **Done** means that the owner's words are fulfilled, not nearly. What is left becomes a new item. A dropped item stays in Done with the reason.
+- **Your own ideas** go under Ideas and wait for a yes.
+- The file is public: no private facts about real people, no local paths. Ask the owner how to put it if a wish contains any.
+
 ### Reach the quality
 
 The aim is that somebody who does this for a living would be impressed. The owner notices small details. [docs/QUALITY.md](docs/QUALITY.md) holds the brief and explains each step; this is the short form, and it is **not optional** for anything new:
@@ -72,6 +94,7 @@ Code that runs is not yet a thing that looks right. Passing checks do not replac
 | Controls, or anything a player is told | [README.md](README.md) |
 | How we work | [docs/QUALITY.md](docs/QUALITY.md), and the short form in this file |
 | A rule, a decision of the owner, a weak spot | This file |
+| Anything the owner asked for: begun, finished, blocked, dropped | [docs/TODO.md](docs/TODO.md) |
 
 Search the documents for the old name or number: `grep -rn "<old>" docs README.md AGENTS.md`. The check `docs` only notices what is missing (finds, captions, lines of Muri's list, cars and their figures, houses, modules, links). It cannot notice a description that has become wrong, so read the rows you touched.
 
@@ -98,10 +121,11 @@ The owner's standing decision: **every finished build of the game is released, w
 
 1. Raise `js/version.js`: the last number for fixes, the middle one for new things.
 2. Add `## <version> (<date>)` at the top of `RELEASELOG.md`, written for players. The deployment fails without it.
-3. Go through the table in [Keep the documents true](#keep-the-documents-true) and update what has changed.
+3. Go through the table in [Keep the documents true](#keep-the-documents-true) and update what has changed. Tick the items in [docs/TODO.md](docs/TODO.md).
 4. Commit, then run `npm test` in `tests/` on exactly that commit. Push to `main` only when every check has passed.
 5. Watch it: `gh run watch`.
 6. Run `npm run live` in `tests/`. It must print the new version and no problems.
+7. Take the next release from [docs/TODO.md](docs/TODO.md).
 
 Changes to `docs/`, `tests/`, `README.md` and `AGENTS.md` are **not** releases: no new version, no line in the release log. The deployment only runs for files that belong to the game. This matters, because each deployment offers every installed game a new version.
 

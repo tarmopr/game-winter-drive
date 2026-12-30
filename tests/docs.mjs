@@ -1,4 +1,5 @@
 // Compares the documents with the code: finds, captions, Muri's list, cars and their figures, houses, modules and links.
+// In the list of work, no number may be lost or used twice.
 import fs from 'node:fs';
 import path from 'node:path';
 import { GAME } from './browser.mjs';
@@ -43,6 +44,14 @@ report('village', [
 const architecture = read('docs/ARCHITECTURE.md');
 const modules = fs.readdirSync(path.join(GAME, 'js')).map((file) => path.basename(file, '.js'));
 report('modules', modules.filter((module) => !architecture.includes(`\`${module}\``)));
+
+const work = read('docs/TODO.md').replace(/<!--[^]*?-->/g, '');
+const numbers = [...work.matchAll(/^- \[[ x]\] \*\*(\d+)\*\* /gm)].map(([, number]) => Number(number));
+const everyNumber = Array.from({ length: Math.max(0, ...numbers) }, (_, i) => i + 1);
+report('work', [
+  ...everyNumber.filter((number) => !numbers.includes(number)).map((number) => `item ${number}`),
+  ...everyNumber.filter((number) => numbers.indexOf(number) !== numbers.lastIndexOf(number)).map((number) => `a single item ${number}`),
+]);
 
 const documents = ['README.md', 'AGENTS.md', ...fs.readdirSync(path.join(GAME, 'docs')).map((file) => `docs/${file}`)];
 const links = documents.flatMap((file) => [...read(file).matchAll(/\]\((?!https?:)([^)#]+)[^)]*\)/g)].map(([, target]) => path.join(path.dirname(file), target)));
