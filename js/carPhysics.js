@@ -51,7 +51,7 @@ class ObstacleGrid {
   }
 }
 
-function contact(o, x, z, r) {
+export function contact(o, x, z, r) {
   if (!o.box) {
     const dx = x - o.x;
     const dz = z - o.z;
@@ -96,6 +96,8 @@ export class CarPhysics {
     // Load that sticks out beyond the car, high enough to pass over fences and shrubs.
     this.overhang = [];
     this.overhangImpact = 0;
+    // What hangs on the hook, in kilograms.
+    this.towed = 0;
     this.random = makeRandom(41);
     this.placeAt(70, 205, 0);
   }
@@ -209,12 +211,12 @@ export class CarPhysics {
     const [ahead, across] = [Math.cos(this.steer), Math.sin(this.steer)];
     let forceForward = rearLong + frontLong * ahead - frontSide * across * direction - resist - uphill;
     const forceSide = frontSide * ahead + frontLong * across + rearSide - drag * mass * side * 0.8;
-    const stop = Math.sign(forward) * Math.min(brakeForce, (Math.abs(forward) * mass) / dt);
+    const stop = Math.sign(forward) * Math.min(brakeForce, (Math.abs(forward) * (mass + this.towed)) / dt);
     forceForward -= stop;
     // On ice the tyres alone need ten seconds for a turn, so spinning wheels swing the car harder than they should.
     const swing = SPINNING_SWING * inertia * (1 - steadiness) * this.wheelSpin * (this.steer / MAX_STEER) * Math.sign(drive);
     const torque = (frontSide * ahead + frontLong * across) * toFrontAxle - rearSide * toRearAxle + handbrakeDrag * this.handbrakePull * stance.halfTrack + swing;
-    const acceleration = forceForward / mass;
+    const acceleration = forceForward / (mass + this.towed);
     const sideAcceleration = forceSide / mass;
 
     forward += (acceleration + side * this.yawRate) * dt;

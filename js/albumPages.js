@@ -19,6 +19,8 @@ const LANTERN = 'M14 26h20l-3-15H17zM24 20c-3 0-3-4 0-7 3 3 3 7 0 7M24 7V3M31 8l
 const CASSETTE = 'M8 7h32v19H8zM12 10h24v9H12zM18 14.5a2 2 0 1 0 .1 0M30 14.5a2 2 0 1 0 .1 0M16 26l2-4h12l2 4';
 const LETTER = 'M9 8h30v18H9zM9 9l15 10L39 9M31 21h5';
 const FLAMES = 'M24 28c-7 0-10-4-9-10 1-4 4-5 4-10 4 2 6 5 6 8 1-1 2-2 2-4 4 3 7 7 6 10-1 4-4 6-9 6zM24 28c-3-1-4-4-1-8 3 3 4 6 1 8z';
+const BARREL = 'M15 7h18c3 6 3 13 0 20H15c-3-7-3-14 0-20zM13.6 12h20.8M13.6 22h20.8M20 7c-2-4 8-4 7 0';
+const SPRUCE = 'M24 3l6 8h-3l6 7h-4l7 8H12l7-8h-4l6-7h-3zM24 26v4';
 const NOTES = 'M18 25a4 3 0 1 1-.1-1.6V8l15-3v16M33 21.5a4 3 0 1 1-.1-1.5M18 12.5l15-3';
 const MUG = 'M13 10h17v18H13zM30 14h5c3 0 3 9 0 9h-5M13 10c-2-5 5-6 6-4 2-3 8-2 8 1 3-1 5 1 3 3M18 14v10M22 14v10M26 14v10';
 const CARDS = 'M12 9l12-4 7 19-12 4zM27 6l9 2-4 19-3-.6M20 13c-2-2-5 0-3 3l4 2 2-4c1-3-2-4-3-1z';
@@ -106,6 +108,9 @@ export const PAGES = [
     'gingerbread evening': ['Piparkoogiõhtu', 'The gingerbread evening'],
     'post evening': { caption: ['Postiõhtu', 'The post evening'], outline: LETTER },
     'firewood evening': { caption: ['Soojad ahjud', 'Warm stoves'], outline: FLAMES },
+    'sauerkraut evening': { caption: ['Kapsas igas keldris', 'Cabbage in every cellar'], outline: BARREL },
+    'spruce evening': { caption: ['Mets tuli tuppa', 'The forest came indoors'], outline: SPRUCE },
+    'sauna evening': { caption: ['Laupäeval saunas', 'Saturday at the sauna'], outline: STEAM },
     'singers evening': { caption: ['Koor kiriku ees', 'The choir at church'], outline: NOTES },
   } },
   { title: ['Kassetid', 'Lost cassettes'], outline: CASSETTE, pictures: {
@@ -134,6 +139,7 @@ export const PAGES = [
     slipper: { caption: ['Suss aknal', 'A slipper on the sill'], outline: BOOT },
     elf: ['Päkapikk', 'An elf at work'],
     santa: ['Jõuluvana', 'Santa'],
+    'santa at the pub': { caption: ['Jõuluvana kõrtsis', 'Santa at the pub'], outline: MUG },
     'santa in the sauna': { caption: ['Jõuluvana leilis', 'Santa in the sauna'], outline: STEAM },
   } },
   { title: ['Tähtpäevad', 'Special days'], outline: MASK, pictures: {

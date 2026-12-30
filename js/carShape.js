@@ -9,10 +9,12 @@ export const SILL = 0.215;
 // Every coach and every wheel is drawn at this size, and then fitted to the figures of its car.
 export const DRAWN = { clearance: 0.17, radius: 0.292, width: 0.166 };
 const BESIDE_ARCH = 1e-4;
+const FLARE_ENDS_AT = [0.24, 0.40];
 const STEEP = 0.4;
 
 const AXLES = CAR_STANCE.axles;
-const DRIVERS_EYES = { upTheGlass: 0.65, behindGlass: 0.095, behindCabin: 0.03 };
+const DRIVERS_EYES = { upTheGlass: 0.65, behindGlass: 0.40, behindCabin: 0.03 };
+const WIPERS = { pivots: [0.36, -0.10], reach: 0.47 };
 const COVER = { beforeCabin: 0.04, behindNose: 0.145 };
 const glslFloat = (value) => value.toFixed(4);
 const soften = (a, b, k) => {
@@ -30,7 +32,20 @@ export class CarShape {
   get eyes() {
     const { upTheGlass, behindGlass, behindCabin } = DRIVERS_EYES;
     const { front, frontRun, rear, foot, roof } = this.cabin;
-    return { height: foot + (roof - foot) * upTheGlass, front: front - frontRun * upTheGlass - behindGlass, rear: rear - behindCabin };
+    return { x: 0, height: foot + (roof - foot) * upTheGlass, front: front - frontRun * upTheGlass - behindGlass, rear: rear - behindCabin };
+  }
+
+  get screen() {
+    const [from, to, share] = this.windscreen;
+    const flatAt = (z) => this.cabinSection(z, 2).x;
+    const height = this.cabinSection(from, 3).distanceTo(this.cabinSection(to, 3));
+    const point = (across, up) => {
+      const z = lerp(from, to, up / height);
+      const p = this.cabinSection(z, 3 - Math.abs(across) / flatAt(z));
+      return p.setX(across);
+    };
+    const widthAt = (up) => [-1, 1].map((side) => side * share * flatAt(lerp(from, to, up)));
+    return { ...WIPERS, glass: { point, height, panes: [widthAt] } };
   }
 
   get bonnet() {
@@ -66,9 +81,10 @@ export class CarShape {
     const { waist, tumble, flare } = this.sides;
     const belt = (y - waist) / 0.36;
     let x = this.planWidth(z) * (1 - tumble * belt * belt);
+    const flared = flare * smoothstep(...FLARE_ENDS_AT, y);
     for (const axle of AXLES) {
       const d = Math.hypot(z - axle, y - ARCH_Y);
-      x += flare * Math.exp(-(((d - ARCH_RADIUS) / 0.055) ** 2));
+      x += flared * Math.exp(-(((d - ARCH_RADIUS) / 0.055) ** 2));
     }
     return x;
   }
@@ -157,6 +173,30 @@ export class CarShape {
 
   valanceEdge(z) {
     return SILL + 0.155 * smoothstep(WHEELS[2].z - 0.23, WHEELS[2].z - 0.47, z) + 0.035 * smoothstep(this.nose - 0.27, this.nose - 0.05, z);
+  }
+
+  // Where the white of a flag ends and the blue begins: under the belt, and at the edge of the lids.
+  get flagBands() {
+    const shoulder = Math.min(...this.deck.hood, ...this.deck.boot) - this.deck.rounding * 0.85;
+    return [shoulder - 0.20, shoulder - 0.015];
+  }
+
+  // Where a string of lights hangs, from the middle of the front to the middle of the back: under the roof and along the shoulders.
+  get garlands() {
+    const { front, rear, frontRun, rearRun } = this.cabin;
+    const [over, behind] = [front - frontRun * 0.93, rear + rearRun * 0.93];
+    const steps = (count, at) => Array.from({ length: count + 1 }, (_, i) => at(i / count));
+    const eaves = [
+      ...steps(6, (k) => this.cabinSection(over, 3 - 1.7 * k)),
+      ...steps(10, (k) => this.cabinSection(lerp(over, behind, k), 1.3)).slice(1, -1),
+      ...steps(6, (k) => this.cabinSection(behind, 1.3 + 1.7 * k)),
+    ];
+    return [eaves, steps(20, (k) => this.bodySection(lerp(this.nose - 0.05, this.tail + 0.05, k), 1.15))];
+  }
+
+  // How far something may reach back from the nose, or forward from the tail, before it is in a wheel arch.
+  overhang(sign) {
+    return sign > 0 ? this.nose - AXLES[0] - ARCH_RADIUS : AXLES[1] - ARCH_RADIUS - this.tail;
   }
 
   archLow(z) {

@@ -28,13 +28,14 @@
   </section>
   <section id="gauge"><b id="speed">0</b><span>km/h</span></section>
   <section id="chart">
-    <canvas id="map" width="460" height="460" aria-label="Village map"></canvas>
+    <button id="chart-button" type="button" aria-label="Open the big map"><canvas id="map" width="460" height="460"></canvas></button>
     <p><span id="count"></span> <span id="purse"></span></p>
   </section>
   <nav id="tools">
     <button id="again" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.3-5.2"/><path d="M4.5 4v4.2h4.2"/></svg><span>New round</span></button>
     <button id="pause" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6v12M15.5 6v12" stroke-width="3"/></svg><span>Pause</span></button>
     <button id="camera" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h3.2l1.5-2.4h6.6l1.5 2.4H20v10H4z"/><circle cx="12" cy="13.2" r="3.2"/></svg><span>Camera</span></button>
+    <button id="wipers" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 17.5C4.5 10 8 6.5 12 6.5s7.5 3.5 8.5 11z"/><path d="M12 17.5 7.5 9.8" stroke-width="2.4"/></svg><span>Wipers</span></button>
     <button id="rescue" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 20 10 9.5M16.5 20 14 9.5M12 19.5v-2M12 14.5v-1.5"/><path d="M5 9C5 5.5 7.5 4 11 4h3M11.8 1.6 14.2 4l-2.4 2.4"/></svg><span>Back to road</span></button>
     <button id="sound" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.2l4.8 4v-13l-4.8 4z"/><path class="loud" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.6a7.6 7.6 0 0 1 0 10.8"/><path class="silent" d="m15.5 9.5 5 5M20.5 9.5l-5 5"/></svg><span id="sound-label">Sound on</span></button>
   </nav>
@@ -61,6 +62,8 @@
 <div id="tipsy" role="timer"><b id="tipsy-et" lang="et"></b><span id="tipsy-en"></span></div>
 
 <div id="radio-caption" role="status"><b id="radio-et" lang="et"></b><span id="radio-en"></span></div>
+
+<button id="deed" type="button"><kbd>Enter</kbd><span><b lang="et"></b><small></small></span></button>
 
 <div id="choice" role="group" aria-label="Your answer"></div>
 
@@ -111,7 +114,9 @@
     <div><dt>Handbrake</dt><dd>Space</dd></div>
     <div><dt>Look around</dt><dd>Q, E, X</dd></div>
     <div><dt>Lights: low, high, off</dt><dd>L</dd></div>
+    <div><dt>Something friendly</dt><dd>Enter</dd></div>
     <div><dt>Horn</dt><dd>H</dd></div>
+    <div><dt>Wipers: slow, fast, off</dt><dd>V</dd></div>
     <div><dt>Camera</dt><dd>C</dd></div>
     <div><dt>Back to road</dt><dd>R</dd></div>
     <div><dt>Photo</dt><dd>F</dd></div>
@@ -119,6 +124,8 @@
     <div><dt>Let Muri drive</dt><dd>K</dd></div>
     <div><dt>Garage</dt><dd>G</dd></div>
     <div><dt>Album</dt><dd>B</dd></div>
+    <div><dt>Map</dt><dd>N</dd></div>
+    <div><dt>Dress the car</dt><dd>O</dd></div>
     <div><dt>Sound off</dt><dd>M</dd></div>
     <div><dt>Pause, Muri’s list</dt><dd>P or Esc</dd></div>
   </dl>
@@ -164,6 +171,7 @@
       <button id="radio" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="9" width="17" height="10.5" rx="2"/><path d="M6.5 9 16 4.5"/><circle cx="8.6" cy="14.2" r="2.4"/><path d="M14 12.6h4M14 15.8h4"/></svg><span>Radio off</span></button>
       <button id="muri-drives" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="16" rx="4.2" ry="3.4"/><circle cx="6" cy="11.5" r="1.7"/><circle cx="9.7" cy="7.8" r="1.8"/><circle cx="14.3" cy="7.8" r="1.8"/><circle cx="18" cy="11.5" r="1.7"/></svg><span>Let Muri drive</span></button>
       <button id="open-album" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="6.5" width="13" height="10" rx="1" transform="rotate(-8 10 11.5)"/><rect x="8" y="9" width="12.5" height="10" rx="1"/><path d="m9.5 17 3.4-3.6 2.4 2.2 1.6-1.4 2.4 2.8"/></svg><span>Album</span></button>
+      <button id="open-map" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.5 9 4.5l6 2 5.5-2v13l-5.5 2-6-2-5.5 2zM9 4.5v13M15 6.5v13"/></svg><span>Map</span></button>
       <button id="garage-door" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20V9.5L12 4.5l8.5 5V20"/><path d="M7 20v-7.5h10V20M7 15h10M7 17.5h10"/></svg><span>Garage</span></button>
     </div>
     <div id="halt-options"></div>
@@ -176,13 +184,33 @@
       <nav aria-label="Pages of Muri’s list"><button id="todo-back" type="button" aria-label="Previous page">‹</button><span id="todo-page" aria-live="polite"></span><small id="todo-number"></small><button id="todo-on" type="button" aria-label="Next page">›</button></nav>
     </header>
     <div id="todo-lists"></div>
-    <div id="todo-extras"></div>
+    <div id="todo-extras"><button id="open-outfit" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9.5V8a2 2 0 1 0-2-2M12 9.5 3.5 15.5c-.9.7-.5 2 .7 2h15.6c1.2 0 1.6-1.3.7-2z"/></svg><span>Dress the car</span></button> <small id="next-piece"></small></div>
   </section>
 </div>
 
 <div id="album" role="dialog" aria-labelledby="album-title">
   <header><h2 id="album-title"><span lang="et">Muri album</span> <small id="album-count"></small></h2><button id="close-album" type="button">Close</button></header>
   <div id="album-pages"></div>
+</div>
+
+<div id="village-map" role="dialog" aria-labelledby="map-title">
+  <div id="map-sheet"></div>
+  <section>
+    <header><h2 id="map-title"><span lang="et">Muri kaart</span> <small>Muri’s map</small></h2><button id="close-map" type="button">Close</button></header>
+    <p id="map-count"></p>
+    <div id="map-place" aria-live="polite"><h3 id="map-name"></h3><ul id="map-finds"></ul></div>
+    <p id="map-wandering"></p>
+    <ul id="map-key"></ul>
+  </section>
+</div>
+
+<div id="wardrobe" role="dialog" aria-labelledby="wardrobe-title">
+  <div id="wardrobe-view"></div>
+  <section id="wardrobe-doors">
+    <header><h2 id="wardrobe-title"><span lang="et">Auto riidekapp</span> <small>The car’s wardrobe</small></h2><button id="close-wardrobe" type="button">Done</button></header>
+    <div id="wardrobe-racks"></div>
+    <p id="wardrobe-count"></p>
+  </section>
 </div>
 
 <div id="stereo" role="dialog" aria-labelledby="stereo-title">

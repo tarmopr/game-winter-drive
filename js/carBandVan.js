@@ -90,8 +90,8 @@ export const SIMMAN = {
     const chrome = parts.of('chrome');
     sideStrip(chrome, shape, { from: tail + 0.06, to: nose - 0.08, low: 0.716, high: 0.730 });
     sillStrip(parts.of('dark'), shape, 0.270);
-    chromeBumper(parts, { z: nose, sign: 1, height: 0.395, overriders: 0.40 });
-    chromeBumper(parts, { z: tail, sign: -1, height: 0.430 });
+    chromeBumper(parts, shape, { z: nose, sign: 1, height: 0.395, overriders: 0.40 });
+    chromeBumper(parts, shape, { z: tail, sign: -1, height: 0.430 });
     roundLamps(parts, { x: this.lamps.x, y: this.lamps.y, radius: this.lamps.halfWidth, z: nose - 0.018 });
     // The grille is an accordion, as far as metal can be one.
     parts.of('dark').box(0, 0.640, nose + 0.008, 0.70, 0.180, 0.030, 0.012);

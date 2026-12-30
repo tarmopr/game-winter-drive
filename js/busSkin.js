@@ -6,7 +6,7 @@ import { canvasOf, speckle, textureOf } from './coachwork.js';
 const CREAM = 0xdccfac;
 const DARK_RED = 0x7c241c;
 const FONT = '"Overpass", Arial, sans-serif';
-const PANEL_JOINTS = [1.30, 0.42, -0.50, -0.94, -2.14, -2.74];
+const PANEL_JOINTS = [0.42, -0.50, -0.94, -2.14, -2.74];
 
 const linear = (hex) => `vec3(${new THREE.Color(hex).toArray().map((v) => v.toFixed(4)).join(', ')})`;
 
@@ -37,10 +37,10 @@ export function busSkin(car, environment, bodywork) {
   const { shape, paints } = car;
   const lacquer = lacquerOf(paints[0], environment);
   const { saltGlsl, openingsGlsl } = shape;
-  const paint = bodywork.material(lacquer, { saltGlsl: LIVERY + saltGlsl, fragmentPars: roundedBoxGlsl, fragmentColor: openingsGlsl + JOINTS, fragmentMaterial: lacquerWear });
+  const paint = bodywork.painted(lacquer, { livery: LIVERY, saltGlsl, fragmentPars: roundedBoxGlsl, fragmentColor: openingsGlsl + JOINTS });
   return {
     paint,
-    paintedTrim: bodywork.material({ ...lacquer, side: THREE.DoubleSide }, { saltGlsl: LIVERY + saltGlsl, fragmentMaterial: lacquerWear }),
+    paintedTrim: bodywork.painted({ ...lacquer, side: THREE.DoubleSide }, { livery: LIVERY, saltGlsl }),
     cream: bodywork.material(lacquerOf(CREAM, environment), { saltGlsl, fragmentMaterial: lacquerWear }),
     lining: bodywork.inside({ color: 0xb9ab90, roughness: 0.7, side: THREE.BackSide }, { ambient: 0.35, fragmentPars: roundedBoxGlsl, fragmentColor: openingsGlsl }),
     laminate: bodywork.inside({ color: 0x8d7450, roughness: 0.7 }, { ambient: 0.4 }),

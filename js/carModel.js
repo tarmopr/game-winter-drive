@@ -39,7 +39,7 @@ export class CarModel {
     this.body.add(this.rack);
     this.root.add(this.body);
     this.occupants = new Occupants(this.materials.figure, this.body);
-    this.parcels = buildRack(this.materials, this.rack);
+    Object.assign(this, buildRack(this.materials, this.rack));
     this.wheels = car.dynamics.stance.wheels.map(({ x }) => {
       const steer = new THREE.Group();
       const spin = new THREE.Group();
@@ -134,6 +134,17 @@ export class CarModel {
 
   paint(color) {
     for (const part of PAINTED) this.coach.skin[part]?.color.set(color);
+  }
+
+  // Wool or gold instead of lacquer.
+  putOnCoat(worn) {
+    const { finish, colour } = this.bodywork.coats.putOn(worn, this.car.shape);
+    if (colour) this.paint(colour);
+    for (const part of PAINTED) Object.assign(this.coach.skin[part] ?? {}, finish);
+  }
+
+  get windscreen() {
+    return this.coach.windscreen;
   }
 
   setLamps({ low, high, brake, reversing }) {

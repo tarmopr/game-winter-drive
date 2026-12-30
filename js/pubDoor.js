@@ -48,6 +48,14 @@ export class PubDoor {
     scene.add(this.root);
   }
 
+  get middle() {
+    return this.toWorld(0, this.house.gallery.from);
+  }
+
+  get outward() {
+    return this.house.front;
+  }
+
   toWorld(across, out) {
     const { x, z, right, front } = this.house;
     return { x: x + right.x * across + front.x * out, z: z + right.z * across + front.z * out };
@@ -91,6 +99,14 @@ export class PubDoor {
     this.angle = damp(this.angle, this.wanted, 5, dt);
     this.root.visible = this.angle > 0.02;
     this.hinge.rotation.y = -this.angle;
+  }
+
+  // Keeps somebody's feet on the steps. Returns whether the door has just opened for them.
+  letIn(position) {
+    position.y = this.heightAt(position);
+    if (this.wanted || !this.isNear(position)) return false;
+    this.open();
+    return true;
   }
 
   open() {

@@ -1,7 +1,7 @@
 const DIRECTIONS = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
 const PRESSES = ['Enter', 'Space'];
 const CONTROLS = 'button, select, a[href], [tabindex="0"]';
-const ASIDE_COUNTS = 6;
+const ASIDE_COUNTS = { alongRow: 24, betweenRows: 6 };
 const SCROLL_STEP = 140;
 
 const knowsOpenLists = CSS.supports('selector(:open)');
@@ -81,7 +81,7 @@ export class MenuKeys {
       const aside = dx ? gap(from, to, 'top', 'bottom') : gap(from, to, 'left', 'right');
       if (dx && aside > from.height) continue;
       const nudge = Math.abs(dx ? y - fromY : x - fromX) * 0.05;
-      const length = ahead + aside * ASIDE_COUNTS + nudge;
+      const length = ahead + aside * (dx ? ASIDE_COUNTS.alongRow : ASIDE_COUNTS.betweenRows) + nudge;
       if (length < shortest) [best, shortest] = [control, length];
     }
     return best;

@@ -16,24 +16,24 @@ They stay indoors and speak from behind their windows and doors: when you stop i
 
 | Name | Lives at | Character | Also seen or heard |
 | --- | --- | --- | --- |
-| **Leida** | Kuuse | Hospitable at any hour: offers coffee at three in the morning. Buys all twenty kohukesed. Knits. | At the card table in the pub (`turakas`) |
+| **Leida** | Kuuse | Hospitable at any hour: offers coffee at three in the morning. Buys all twenty kohukesed. Knits. | At the card table in the pub (`turakas`). Her spinning wheel likes to travel on your trailer. |
 | **Aino** | Kase | Gentle, calls you *kullake*, "dear". Bakes, gives wool socks. Sings alto, sometimes even the tune. | Newspaper advertisement about a lost boot |
-| **Jaan** | Tamme | Practical. Snow shovel, tractor, advice instead of a tip. Sings bass. | Looks for the fallen star in the snow (news). Found the paint for your car. |
-| **Helgi** | Saare | Watches everything through the curtain, together with her cat | The "zero trust" of Urmo's tale |
-| **Kalju** | Nurme | An old man for whom everything was better in his day. Says he is younger than your car. Keeps his comments to himself, and says so. | Plays Turakas in the pub (`turakas`). His tab is on the wall. |
+| **Jaan** | Tamme | Practical. Snow shovel, tractor, advice instead of a tip. Sings bass. | Looks for the fallen star in the snow (news). Found the paint for your car, and turned his garden bench into its spoiler. |
+| **Helgi** | Saare | Watches everything through the curtain, together with her cat | The "zero trust" of Urmo's tale. Made the spruce wreath without looking away from her window. |
+| **Kalju** | Nurme | An old man for whom everything was better in his day. Says he is younger than your car. Keeps his comments to himself, and says so. | Plays Turakas in the pub (`turakas`). His tab is on the wall. Lends you his trailer, potatoes and all. |
 | **Evi** | Mäe | Lives for her hens. Pays with an egg. | Wants to swap a rooster for an alarm clock (newspaper) |
-| **Ants** | Põllu | Has three of everything, including three saunas, and nobody at home to tell it to. Musical ear. | On the sauna bench (`sauna bench`). First to raise the flag (`flag day`). |
+| **Ants** | Põllu | Has three of everything, including three saunas, and nobody at home to tell it to. Musical ear. | On the sauna bench (`sauna bench`). First to raise the flag (`flag day`). Gave you one of his three sets of fairy lights. |
 | **Maie** | Kortermaja | Collects the post for the whole building and passes it on once she has read it | The whole building answers the horn |
 | **Tiiu** | Oja | Has to put her teeth in first. Hard of hearing. Sings when the teeth are in. | |
 | **Uno** | Metsa | Lives alone in the forest, had one visitor before you: a polite bear. Hardly speaks. | Sits in the pub and says „…“ |
-| **Kaja** | Ranna | Rules the beach sauna. Warm, quick, knows what her grandmother used to say. | `ranna`, `sauna`, `sauna bench`, `sauna hens`, `last on the bench` |
+| **Kaja** | Ranna | Rules the beach sauna. Warm, quick, knows what her grandmother used to say. Puts a barrel sauna on your trailer. | `ranna`, `sauna`, `sauna bench`, `sauna hens`, `last on the bench` |
 | **Rein** | Lõuna | Charges two pancakes an hour for parking. His own car is in the ditch. | His wedding is still remembered at the pub |
 | **Mall** | Järve | Lives by the lake with a cat that expects fish and believes the house is its own | |
 | **Sirje** | Pihla | Her chimney is blocked, which matters when Santa is due. Sure that she has been a good child. | Not the car of the same name |
 | **Heino** | Lepa | Pretends to be asleep, for his wife's sake. Sings only the chorus, but loudly. | |
-| **Urmas** | Soo | Lives by the bog, where only a wrong GPS brings people. Gets love letters. | |
+| **Urmas** | Soo | Lives by the bog, where only a wrong GPS brings people. Gets love letters. | His pig wants to see the world, from your trailer |
 | **Linda** | Kivi | Mother of lively children, and the keenest sledger in the village | Waits by the road at Shrovetide (`longest ride`) |
-| **Õie** | Vana | Has been waiting since 1987: for a visitor, and for an answer to a letter. Forgets who you are, delighted all the same. | |
+| **Õie** | Vana | Has been waiting since 1987: for a visitor, and for an answer to a letter. Forgets who you are, delighted all the same. | Had enough skirt cloth in her chest for a whole car |
 
 ### People about the village
 
@@ -42,12 +42,13 @@ They stay indoors and speak from behind their windows and doors: when you stop i
 | **Poe-Maire** | Sweeps the step of the shop all night | Tired, honest and dry: "The sign is an optimist." Always out of sour cream, always has one last kohuke. | `kauplus`, `kohuke`, `shared kohuke` |
 | **Poe-Vello** | His shop van, at a gate on the main road | Cheerful, unhurried and always in the way. Blames Maire for the sour cream, as she blames him. | `shop van`, `last kohuke` |
 | **Proua Salme** | At the hatch of Vello's van | The one customer ahead of you. Counts out her coins, loses count, starts again. | `shop van` |
-| **The pastor** (Õpetaja) | The church, the roadside, the pub | Patient, or practising. Wants a lift to the pub because the parish would see him walk. | `kirik`, `pastor`, `hymn`, `pastor ride`, `turakas` |
-| **Urmo** | Behind the bar of the Church Pub | Big, gentle, in folk costume. Used to manage access rights in the city, closed his own account by the book and took the bus home. Still thinks in passwords. | `urmo`, `beer`, `turakas`, `sauna hens` |
+| **The pastor** (Õpetaja) | The church, the roadside, the pub | A kind, round face, dark hair combed up and over, a full beard. Patient, or practising. Wants a lift to the pub because the parish would see him walk. | `kirik`, `pastor`, `hymn`, `pastor ride`, `turakas` |
+| **Urmo** | Behind the bar of the Church Pub | Big, gentle, in folk costume. Used to manage access rights in the city, closed his own account by the book and took the bus home. Still thinks in passwords. Asks everybody once whether they are eighteen, with security questions. | `urmo`, `beer`, `turakas`, `sauna hens` |
 | **Arvo** | The bus stop, later behind the wheel of his bus | Has waited at his own bus stop since 1994, because he did not want to be any trouble. Says little and needs five metres of space. Drives with both hands and greets with one finger. Has carried the spare key in his pocket for thirty years. Whoever borrows the bus takes him along, on the first bench. | `nod`, `hello`, `bus`, `spare key` |
 | **Pekka** | The sauna bench | A Finn. In Finland it is hotter. Once stopped visiting a man who had said hello: too talkative. | `sauna bench`, `last on the bench` |
 | **The sauna guest** | Runs out of the beach sauna and into the ice hole | Ginger beard, felt hat and a well-placed birch whisk. Claims that the water is lovely and warm. | `sauna` |
 | **The choir** | Seven gates, then your back seat | Neighbours with candles, who warm up their voices on the way | `singers evening` |
+| **The sauna guests** | Seven gates on a Saturday, then your car, then the path to the beach sauna | Leida, Evi, Ants, Kalju, Urmas, Mall and Rein with felt hats, towels and a whisk each. They walk in one after another, and the sauna sighs. | `sauna evening` |
 | **The village band** | Only heard | Four musicians and an accordion, one of them missing. They play on the radio. | The car Simmanibuss |
 | **The radio voices** | Raadio Härmaküla 98.4 | Read out what you did tonight as news, then the weather | `weather report` |
 
@@ -57,7 +58,7 @@ They wait under a street lamp by the main road. `js/calendar.js` knows the dates
 
 | Name | When | Character | Finds |
 | --- | --- | --- | --- |
-| **Santa** (Jõuluvana) | Any evening but the choir's, after two deliveries | Off duty, reindeer on holiday. Wants a poem first and then the sauna. Leaves through a chimney, out of habit. | `santa`, `santa in the sauna` |
+| **Santa** (Jõuluvana) | Any evening without passengers, after two deliveries | Off duty, reindeer on holiday. Wants a poem first and then the sauna, but his nose points to the pub. Leaves the sauna through the chimney, out of habit, and takes the door at the pub. | `santa`, `santa in the sauna`, `santa at the pub` |
 | **Mardid** | 9–10 November | Three shaggy, dark mummers with frozen fingernails and a riddle. Bring luck with grain. | `mardid` |
 | **Kadrid** | 24–25 November | The same riddles, all in white, with wet feet. Bring luck with sheep. | `kadrid` |
 | **Näärisokk** | 28 December – 6 January | The New Year goat: a neighbour under a fleece. No butting, no new year. | `näärisokk` |
@@ -78,7 +79,7 @@ They wait under a street lamp by the main road. `js/calendar.js` knows the dates
 
 | Name | Where | Character | Finds |
 | --- | --- | --- | --- |
-| **Muri** | The seat next to you | A hound. Looks at everything interesting, keeps the album and the list, loves sausage, drives better than you after a beer. Speaks at midnight, and has three remarks. | `midnight`, `muri road`, `shared kohuke`, `returned boot` |
+| **Muri** | The seat next to you | A hound. Looks at everything interesting, keeps the album and the list, loves sausage, drives better than you after a beer. Speaks at midnight, and has three remarks. Walks beside you to the door of the pub and the sauna. | `midnight`, `muri road`, `shared kohuke`, `returned boot` |
 | **The cow** | The cow barn | Sour cream was her idea | `kuur`, `gossip` |
 | **The hens and the rooster** | Mäe | A square egg is art. The rooster cannot tell the time, he guesses. | `mae`, `egg`, `gossip` |
 | **The hen on the errand** | Your roof rack | Leaves when you drive badly, comes back for an apology | `errands`, `egg` |
@@ -106,32 +107,32 @@ The column **Evenings** shows whose round stops here. *Slipper* marks the eight 
 
 | Place | Id | Who | Description | x, z | Evenings | Finds |
 | --- | --- | --- | --- | --- | --- | --- |
-| **Kuuse talu** | `kuuse` | Leida | Yellow farm in the south-west | -39, 140 | Post, firewood, slipper | `kuuse` |
-| **Kase talu** | `kase` | Aino | Red cottage | -46, 100 | Gingerbread, choir | `kase` |
-| **Tamme talu** | `tamme` | Jaan | Log farm with a tractor that takes a while to start | -43, 38 | Post, choir, slipper | `tamme` |
-| **Saare talu** | `saare` | Helgi | Green cottage with a curtain that moves | -39, -30 | Firewood, choir, slipper | `saare` |
-| **Nurme talu** | `nurme` | Kalju | Brown farm | -45, -64 | Post, slipper | `nurme` |
-| **Mäe talu** | `mae` | Evi | Blue cottage with the hens | 4, 124 | Post | `mae`, `gossip` |
-| **Põllu talu** | `poldu` | Ants | Farm with three of everything in the shed | -7, 88 | Firewood, slipper | `poldu` |
-| **Kortermaja** | `korterid` | Maie | The block of flats, with thin walls | 6, -44 | Post, choir | `snowman`, `snow hound` and `snow castle` in front of it |
-| **Oja talu** | `oja` | Tiiu | Yellow cottage | 5, -84 | Gingerbread, choir | `oja` |
-| **Metsa talu** | `metsa` | Uno | Log farm alone in the northern forest | 152, -124 | Gingerbread, post | `metsa` |
-| **Lõuna talu** | `lounatalu` | Rein | Large red farm in the far south, with paid parking | 97, 187 | Gingerbread, firewood | `lounatalu`, `nakk`: the well |
-| **Järve talu** | `jarve` | Mall | Cottage by the western shore of the lake | 45, 14 | Gingerbread, firewood | `jarve`, `gossip` |
-| **Pihla talu** | `pihla` | Sirje | Cottage on the western lane | -82, 78 | Firewood, choir, slipper | `pihla` |
-| **Lepa talu** | `lepa` | Heino | Farm on the western lane | -108, 12 | Gingerbread, choir | `lepa` |
-| **Soo talu** | `soo` | Urmas | Log farm by the bog, at the western end of everything | -167, -16 | Post, slipper | `soo`, `nakk`: the well |
+| **Kuuse talu** | `kuuse` | Leida | Yellow farm in the south-west | -39, 140 | Post, firewood, spruces, sauna, slipper | `kuuse` |
+| **Kase talu** | `kase` | Aino | Red cottage | -46, 100 | Gingerbread, spruces, choir | `kase` |
+| **Tamme talu** | `tamme` | Jaan | Log farm with a tractor that takes a while to start | -43, 38 | Post, spruces, choir, slipper | `tamme` |
+| **Saare talu** | `saare` | Helgi | Green cottage with a curtain that moves | -39, -30 | Firewood, sauerkraut, choir, slipper | `saare` |
+| **Nurme talu** | `nurme` | Kalju | Brown farm | -45, -64 | Post, sauerkraut, spruces, sauna, slipper | `nurme` |
+| **Mäe talu** | `mae` | Evi | Blue cottage with the hens | 4, 124 | Post, sauerkraut, sauna | `mae`, `gossip` |
+| **Põllu talu** | `poldu` | Ants | Farm with three of everything in the shed | -7, 88 | Firewood, sauerkraut, sauna, slipper | `poldu` |
+| **Kortermaja** | `korterid` | Maie | The block of flats, with thin walls | 6, -44 | Post, spruces, choir | `snowman`, `snow hound` and `snow castle` in front of it |
+| **Oja talu** | `oja` | Tiiu | Yellow cottage | 5, -84 | Gingerbread, sauerkraut, choir | `oja` |
+| **Metsa talu** | `metsa` | Uno | Log farm alone in the northern forest | 152, -124 | Gingerbread, post, spruces | `metsa` |
+| **Lõuna talu** | `lounatalu` | Rein | Large red farm in the far south, with paid parking | 97, 187 | Gingerbread, firewood, sauerkraut, sauna | `lounatalu`, `nakk`: the well |
+| **Järve talu** | `jarve` | Mall | Cottage by the western shore of the lake | 45, 14 | Gingerbread, firewood, sauna | `jarve`, `gossip` |
+| **Pihla talu** | `pihla` | Sirje | Cottage on the western lane | -82, 78 | Firewood, spruces, choir, slipper | `pihla` |
+| **Lepa talu** | `lepa` | Heino | Farm on the western lane | -108, 12 | Gingerbread, spruces, choir | `lepa` |
+| **Soo talu** | `soo` | Urmas | Log farm by the bog, at the western end of everything | -167, -16 | Post, sauerkraut, sauna, slipper | `soo`, `nakk`: the well |
 | **Kivi talu** | `kivi` | Linda | Cottage full of children | -126, -96 | Gingerbread, firewood | `kivi` |
-| **Vana talu** | `vana` | Õie | Dark brown farm at the end of the western lane | -78, -110 | Post, slipper | `vana` |
+| **Vana talu** | `vana` | Õie | Dark brown farm at the end of the western lane | -78, -110 | Post, sauerkraut, slipper | `vana` |
 
 ### Public places
 
 | Place | Id | Description | x, z | What happens there | Finds |
 | --- | --- | --- | --- | --- | --- |
 | **The shop** (Kauplus) | `kauplus` | Long plastered building in the middle of the village, "open" according to its sign | -36, 7 | Poe-Maire sells a kohuke for 60 cents and sausage for Muri | `kauplus`, `kohuke`, `shared kohuke`, `street lights` nearby |
-| **The church** (Härma kirik) | `kirik` | White, with a tower and bells, in the north | -4, -161 | Reacts to the high beam and the horn. Last stop of the choir evening. | `kirik`, `pastor`, `hymn`, `singers evening` |
-| **The Church Pub** (Kirikukõrts) | `korts` | Log house beside the church, bar, corner table, tab on the wall | -17, -130 | Urmo, beer, kvass, tales, Turakas, a tankard to go. Opens once you bring the pastor. | `urmo`, `beer`, `turakas` |
-| **The beach sauna** (Ranna saun) | `ranna` | Small log sauna on the eastern shore, with a jetty, an ice hole and ice lanterns. Kaja's home ground. | 181, 65 | Stop on the gingerbread and firewood evenings. The bench opens for firewood. Santa's destination. | `ranna`, `sauna`, `sauna bench`, `sauna hens`, `last on the bench`, `santa in the sauna` |
+| **The church** (Härma kirik) | `kirik` | White, with a tower and bells, in the north | -4, -161 | Reacts to the high beam and the horn. Last stop on Sunday, the choir evening. | `kirik`, `pastor`, `hymn`, `singers evening` |
+| **The Church Pub** (Kirikukõrts) | `korts` | Log house beside the church, bar, corner table, tab on the wall | -17, -130 | Urmo, beer, kvass, tales, Turakas, a tankard to go. Opens once you bring the pastor, and to Santa at any time. Beer and stakes are for grown-ups. | `urmo`, `beer`, `turakas`, `santa at the pub` |
+| **The beach sauna** (Ranna saun) | `ranna` | Small log sauna on the eastern shore, with a jetty, an ice hole and ice lanterns. Kaja's home ground. | 181, 65 | Stop on the gingerbread and firewood evenings, and the last one on Saturday. The bench opens for firewood. Santa's destination. | `ranna`, `sauna`, `sauna bench`, `sauna hens`, `last on the bench`, `sauna evening`, `santa in the sauna` |
 | **The bus stop** | – | Shelter on the main road, with a street lamp across from it | -15, -22 | Arvo waits. Later the bus stops here and opens its door, with Heino asleep, Helgi, Tiiu and Maie aboard. Stop here with the bus yourself, and the door opens too. | `nod`, `hello`, `bus`, `spare key` |
 | **The cow barn** (Kuur) | `kuur` | Log barn with a stack of birch wood | 0, 50 | Firewood for the sauna | `kuur`, `gossip`, `sauna bench` |
 | **The hay barn** (Ait) | `ait` | Red barn on the western lane | -139, 42 | The owl. The car Mossu was found under its hay. | `ait`, `gossip` |
@@ -153,7 +154,7 @@ The column **Evenings** shows whose round stops here. *Slipper* marks the eight 
 | **Rest place in the fields** | A bench with a view of the whole village | Road 1, sample 150 | `tea by the fields` |
 | **Rest place by the church** | A bench facing the church | Main road, sample 392 | `tea by the church` |
 | **Rest place by the lake** | A bench facing the sauna across the ice | Main road, sample 795 | `tea by the lake` |
-| **The bus in the snowdrift** | A large drift with a tail light. Gone once the bus runs. | Main road, sample 3, near Lõuna | `bus` |
+| **The bus in the snowdrift** | A large drift with a tail light. Gone once the bus runs. | Main road, sample 56, some way after the start | `bus` |
 | **The sky** | Clear between the snow showers | Look north for the lights | `langev täht`, `virmalised` |
 | **Anywhere near houses** | The whole village listens | – | `tune`, `boot`, `returned boot` |
 
@@ -165,7 +166,7 @@ The column **Evenings** shows whose round stops here. *Slipper* marks the eight 
 | Lost cassettes | Main road, samples 214, 578, 905; road 1, samples 82, 262 | `fiddle tape`, `jaw harp tape`, `disco tape`, `bagpipe tape`, `choir tape` |
 | Prints of the lynx | Main road, samples 452, 598, 868 | `lynx tracks`, `lynx` |
 | What the village puts up, one after each round | By the southern sign, the flats, the shop, the cow barn, the western lane and the sauna lane | `lanterns by the sign`, `snow hound`, `street lights`, `bird table`, `muri road`, `snow castle`, `lanterns by the lake`, `village swing` |
-| Tonight's job | Eight stops | `gingerbread evening`, `post evening`, `firewood evening`, `singers evening` |
+| Tonight's job, one for each day of the week | Eight stops | `gingerbread evening`, `post evening`, `firewood evening`, `sauerkraut evening`, `spruce evening`, `sauna evening`, `singers evening` |
 
 ## Cars and their owners
 

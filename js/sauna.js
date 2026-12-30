@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { sauna, saunaPath, groundHeight, besideIceHole, ICE_HOLE } from './layout.js';
 import { shared, SAUNA_DOOR_GROUP, villageMaterial } from './lighting.js';
-import { damp, clamp, wrapAngle } from './util.js';
+import { damp, clamp, lerp, smoothstep, wrapAngle } from './util.js';
 import { Bather } from './bather.js';
 import { Figure } from './sculpt.js';
 import { stirWater, calmWater } from './iceHole.js';
@@ -11,6 +11,9 @@ const DASH_AT_LATEST = 5;
 const PACE = { out: 4.7, back: 5.6 };
 const SAFE_GAP = 1.9;
 const WAITS_FOR_CAR = 3.4;
+const APPROACH = 4.2;
+const THRESHOLD = 0.7;
+const OPENS_WITHIN = 1.9;
 const LEAP_SECONDS = 0.72;
 const LEAP_HEIGHT = 1.05;
 const UNDER_SECONDS = 1.5;
@@ -104,6 +107,7 @@ export class Sauna {
   reset() {
     this.stage = null;
     this.quietHonks = 0;
+    this.isHeldOpen = false;
     this.doorOpen = 0;
     this.peekFrom = 0;
     this.peekUntil = 0;
@@ -112,6 +116,22 @@ export class Sauna {
     this.guest.show(false);
     this.guest.floatingHat.visible = false;
     this.swingDoor();
+  }
+
+  // The door as whoever comes on foot finds it.
+  get doorstep() {
+    const { middle, floor } = sauna.doorway;
+    const outward = { x: -sauna.right.x, z: -sauna.right.z };
+    const inFront = (out) => ({ x: middle.x + outward.x * out, z: middle.z + outward.z * out });
+    return {
+      middle: { x: middle.x, z: middle.z },
+      outward,
+      wayFrom: () => [inFront(APPROACH), inFront(-THRESHOLD)],
+      heightAt: ({ x, z }) => Math.max(footing(x, z).y, lerp(floor, groundHeight(x, z), smoothstep(0, THRESHOLD, (x - middle.x) * outward.x + (z - middle.z) * outward.z))),
+      isNear: ({ x, z }) => Math.hypot(x - middle.x, z - middle.z) < OPENS_WITHIN,
+      open: () => { this.isHeldOpen = true; },
+      close: () => { this.isHeldOpen = false; },
+    };
   }
 
   // What the dog in the passenger seat gets to stare at.
@@ -385,7 +405,7 @@ export class Sauna {
       this.surprises.letSteamOut(sauna);
     }
     this.peeking = peeking;
-    const wish = this.stage ? 1 : peeking ? 0.32 : 0;
+    const wish = this.stage || this.isHeldOpen ? 1 : peeking ? 0.32 : 0;
     const moved = damp(this.doorOpen, wish, this.stage ? 9 : 6, dt);
     if (Math.abs(moved - this.doorOpen) < 1e-5) return;
     this.doorOpen = moved < 0.004 && !wish ? 0 : moved;

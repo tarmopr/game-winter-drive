@@ -8,6 +8,7 @@ Who owns which car and how it is earned is also in [VILLAGE.md](VILLAGE.md#cars-
 - [How real it should be](#how-real-it-should-be)
 - [How a car drives](#how-a-car-drives)
 - [What each figure does](#what-each-figure-does)
+- [The trailer](#the-trailer)
 - [What is simplified](#what-is-simplified)
 - [The figures](#the-figures)
 - [What comes out of them](#what-comes-out-of-them)
@@ -84,6 +85,22 @@ All of them are arguments of `Dynamics` in `js/carDynamics.js`.
 `clearance` and `wheels` are also what the car is drawn by: `js/carModel.js` fits the coach and the wheels to them. All cars share the same wheel arches, which have room for a radius of 0.30 on a low car. On a bump or on the brakes the tyre goes up behind the wing. Give a car larger wheels, and it has to stand higher as well. The floor is drawn 4 cm above the clearance, because that is measured at the lowest part, under the axles.
 
 `height` is where the weight sits, `clearance` is where the car ends below. A car on tall wheels has both, but nothing works one out from the other.
+
+## The trailer
+
+Kalju's trailer can be hitched to any car. Its load is a figure like the others: `mass` in `LOADS` (`js/trailerLoads.js`), with the trailer itself.
+
+| Load | Mass, kg | Siguli after 4 s of full gas | Metsis | Paasik |
+| --- | --- | --- | --- | --- |
+| None | 0 | 40 km/h | 44 km/h | 28 km/h |
+| Spinning wheel | 170 | 33 km/h | 41 km/h | 27 km/h |
+| Pig | 260 | 30 km/h | 39 km/h | 27 km/h |
+| Potatoes | 420 | 26 km/h | 37 km/h | 26 km/h |
+| Barrel sauna | 520 | 24 km/h | 35 km/h | 26 km/h |
+
+- **It is felt in the pull and in the brakes,** and only there: the car has more to move and more to stop.
+- **It follows and never leads.** The trailer cuts the corners, hops over ridges and folds up to 70° when somebody reverses without thinking. It does not push the car round and bumps into nothing. Muri can still drive, Linda's sledge ties on behind it, and nobody has to learn to reverse with it.
+- **It goes back in the shed** in the wardrobe, at any time.
 
 ## What is simplified
 

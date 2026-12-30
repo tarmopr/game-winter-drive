@@ -18,7 +18,9 @@ The game should feel like a drive home on a winter night with the radio on: warm
 
 ## The tools of the player
 
-New things are built from what the driver can already do: **stop, wait, honk, light up, go dark, drive fast or slowly, answer**. That keeps the game playable with two thumbs and lets people discover things by accident. Think twice before adding a button.
+New things are built from what the driver can already do: **stop, wait, honk, light up, go dark, drive fast or slowly, answer, do something friendly**. That keeps the game playable with two thumbs and lets people discover things by accident. Think twice before adding a button.
+
+The friendly key (Enter) and its button only show up when there is something to do, and say what it is: *say hello*, *knock on the parcel*, *let go of the rope*. The horn is noise, and the village minds.
 
 ## Humour
 
@@ -66,7 +68,9 @@ Houses, roads, wells and the lake are laid out in `js/layout.js`. Before you inv
 
 **Muri** is a hound who sits in the front, looks at whatever is interesting, and can drive. Muri says very little: a word when taking the wheel, a hint now and then, and rather more at midnight.
 
-**Urmo** stands behind the bar with a gentle face, a high, soft hairline and an old folk waistcoat. He is hospitable and tells long stories with short endings. Keep him kind.
+**Urmo** stands behind the bar with a gentle face, a high, soft hairline and an old folk waistcoat. He is hospitable and tells long stories with short endings. Keep him kind. He asks for your age because the law does, and makes a joke of it. Whoever is too young gets the coldest kvass in the village and misses nothing on the list.
+
+**The pastor** has a warm, round face, dark hair combed up from the forehead and a full beard. He is patient company, never a target.
 
 ## How it looks
 
@@ -84,6 +88,10 @@ Everything is synthesised in the browser; there are no sound files. The music is
 ## The cars
 
 Nine cars, each a nod to something that stood in Estonian yards, always under a village name and without badges. Each is earned by a deed that fits it, is described by a dry sentence, and drives differently. A new car must differ in how it drives, not only in how it looks. Its character comes from weight, power, wheelbase, height, driven axle and where the engine sits: [CARS.md](CARS.md) explains the physics and describes each car.
+
+## What the car wears
+
+Fifteen pieces, each from somebody in the village, so that a car tells whom its driver has met. They are made of what a village has: skirt cloth, a mitten pattern, a garden bench, a pig. The stripes and the mitten stars follow the way such things are made and copy no real pattern. Everything is worn by choice, and nothing makes a car better.
 
 ## Before you add something
 

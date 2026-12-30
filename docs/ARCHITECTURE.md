@@ -35,6 +35,7 @@ A story is anything that can happen in the village. It is a class that takes `(s
 | `reset()` | A new round |
 | `save()`, `restore(saved)` | The unfinished round in the storage |
 | `hearHorn()` | Optional: the driver honked |
+| `deed` | Optional: one friendly thing to do here and now, `{ says: [estonian, english], does() }`, or `null`. The first story that has one gets the button and the Enter key (`js/deeds.js`). The horn is for noise. |
 | `hit(impact)` | Optional: the car ran into something |
 | `attraction` | Optional: a point the camera turns to while the car stands still |
 | `spectacle` | Optional: things Muri looks at |
@@ -44,7 +45,7 @@ A story is anything that can happen in the village. It is a class that takes `(s
 Two base classes save work:
 
 - **`RoadsideScene`** (`js/roadsides.js`): somebody who waits under a street lamp until the car stops. The state is the name of the method called each frame: `away`, `waiting`, `content`, `done`, and your own. You write `greet()` and `perform(dt)`. Used by the pastor, the mummers, the goat and the sledge.
-- **`Venue`** (`js/venue.js`): a house you can walk into. You write `standsAtDoor()`, `openDoor(pause)`, `arrive(room)`, `leave()` and `press(code)`. Used by the pub and the sauna.
+- **`Venue`** (`js/venue.js`): a house you can walk into. It walks the hero and Muri to its `doorstep`, `{ middle, wayFrom(at), heightAt(at), isNear(at), open(), close() }`. You write `standsAtDoor()`, `openDoor(pause)`, `arrive(room)`, `leave()` and `press(code)`. Used by the pub and the sauna.
 
 ## How to add things
 
@@ -57,7 +58,11 @@ Two base classes save work:
 
 | To add | Change |
 | --- | --- |
-| An evening | An entry in `EVENINGS` (`js/evenings.js`), its load in `js/roofLoad.js` |
+| An evening | An entry in `EVENINGS` (`js/evenings.js`), its load in `js/roofLoad.js`. If people ride along instead, a `party` that extends `Carpool` (`js/carpool.js`). |
+| Something the car can wear | An entry in `PIECES` (`js/outfit.js`) with the places it `takes`, and its look in `js/carExtras.js` or `js/carCoats.js`. Two pieces that take the same place exclude each other, without further code. |
+| A load for the trailer | An entry in `LOADS` (`js/trailerLoads.js`), and a piece of the same name that takes the `hitch` |
+| A security question | An entry in `QUESTIONS` (`js/ageCheck.js`), the right answer first |
+| A place on the big map | `js/villagePlaces.js`, with the finds that can turn up there. `DRAWN_ASIDE` moves a sign that would sit on a road or on another one |
 | A special day | An entry in `HOLIDAYS` (`js/calendar.js`), an option in `#calendar` in `index.html` |
 | A lasting mark on the village | An entry in `KEEPSAKES` (`js/keepsakes.js`), and raise `KEEPSAKES` in `js/lighting.js` |
 | A line on Muri's list | An entry in `TODO_PAGES` (`js/todoPages.js`) with its clue and its hint. A page has room for twelve. |
@@ -73,21 +78,23 @@ Two base classes save work:
 
 | Area | Modules |
 | --- | --- |
-| Start, page, input | `main`, `controls` (touch, tilt), `menuKeys`, `phone`, `install`, `storage`, `version`, `changelog`, `tour`, `views`, `util` |
-| The round | `game` (deliveries, speech, chase camera), `evenings`, `roofLoad`, `choir`, `weather`, `tips`, `purse`, `news` |
+| Start, page, input | `main`, `controls` (touch, tilt), `menuKeys`, `deeds` (the friendly key), `phone`, `install`, `storage`, `version`, `changelog`, `tour`, `views`, `util` |
+| The round | `game` (deliveries, speech, chase camera), `evenings`, `roofLoad`, `carpool` (neighbours who ride along), `choir`, `saunaGoers`, `weather`, `tips`, `purse`, `news` |
 | Land | `layout` (houses, roads, lake, wells: the map), `terrain`, `textures`, `trees`, `treeDetail`, `vegetationAtlas`, `snowDebris` |
 | Buildings and things | `kit`, `buildings`, `props`, `coachwork`, `partMesh`, `colliders`, `breakables`, `lostThings`, `restPlaces`, `keepsakes`, `iceHole` |
+| Map | `chart` (the drawing, shared by both), `villageMap` (the big one), `villagePlaces` |
 | Light and picture | `lighting`, `bakedShadows`, `sky`, `nightSky`, `post`, `flare`, `particles`, `resolution` |
-| The car | `carPhysics`, `carDynamics`, `carModel`, `carShape`, `carBody`, `carFittings`, `carWheels`, `carMaterials`, `carVolume`, `carExtras`, `stance` (where the wheels stand), `backSeat`, `cargo`; one car or two each in `carSiguli`, `carSedans`, `carEighties`, `carBandVan`, `carMetsis`, `carPaasik`; `cars` lists them |
+| The car | `carPhysics`, `carDynamics`, `carModel`, `carShape`, `carBody`, `carFittings`, `carWheels`, `carMaterials`, `carVolume`, `windscreen` (snow on the glass), `wipers`, `stance` (where the wheels stand), `backSeat`, `cargo`; one car or two each in `carSiguli`, `carSedans`, `carEighties`, `carBandVan`, `carMetsis`, `carPaasik`; `cars` lists them |
+| What the car wears | `outfit` (what is earned and worn), `dressing` (the wardrobe), `carExtras`, `carOrnaments`, `carCoats`, `mittenPattern`, `trailer`, `trailerLoads` |
 | Garage | `garage` (what is earned), `garageVisit`, `garageRoom`, `dustSheet`, `kartTalk` |
-| People | `sculpt` (soft shapes), `villager`, `wardrobe`, `portraits`, `occupants`, `guest`, `company`, `talk`, `choice`, `poems` |
+| People | `sculpt` (soft shapes), `villager`, `wardrobe`, `portraits`, `occupants`, `guest`, `company`, `talk`, `choice`, `poems`, `stroll` (the walk from the car to a door), `way` |
 | Muri | `passenger`, `chauffeur`, `roadMovie`, `fur`, `hints`, `midnight` |
 | Animals | `wildlife`, `animals`, `moose`, `lynx`, `pike` |
 | Folklore | `kratt`, `krattModel`, `eksitaja`, `wells`, `wellTalk`, `slippers`, `santa`, `calendar`, `mummers`, `goat`, `sledgeRide`, `flagDay` |
 | Village life | `surprises`, `horn`, `errands`, `sauna`, `bather`, `snowman`, `doughnuts`, `iceRoad`, `quietStops`, `nightShop`, `treats`, `shopVan`, `vanModel`, `roadsides`, `traffic` |
 | Bus | `busStop`, `busRide`, `bus` (Arvo's rounds), `busModel` (his bus), `busShape`, `busSkin`, `busCoach` (the metal, shared with Paasik), `busPeople`, `borrowedBus` (who rides along when you drive it), `lostBus`, `snowdrift` |
 | Rooms | `venue`, `indoors`, `interior` |
-| Pub | `pastor`, `pub`, `pubDoor`, `pubRoom`, `pubCompany`, `pubPeople`, `pubTales`, `beer`, `tankard`, `tipsy` |
+| Pub | `pastor`, `pub`, `ageCheck`, `pubDoor`, `pubRoom`, `pubCompany`, `pubPeople`, `pubTales`, `beer`, `tankard`, `tipsy` |
 | Turakas | `turakas` (the rules), `cardGame`, `cardTable`, `cardHand`, `cardFaces`, `cardTalk`, `playingCards` |
 | Sauna bench | `saunaVisit`, `saunaRoom`, `saunaCompany`, `saunaPeople`, `saunaTalk`, `saunaHens`, `steam`, `whisk` |
 | Sound | `audio` (everything synthesised), `band`, `tunes`, `stations`, `radio`, `stereo`, `cassettes` |

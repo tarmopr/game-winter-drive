@@ -32,7 +32,7 @@ export class Indoors {
 
   // The host runs the visit: startsAt, arrive(room), updateIndoors(dt), press(code), hurry() and leave().
   async enter(host, prepare, words) {
-    if (this.isMoving) return;
+    if (this.isAway || this.isMoving) return;
     this.isMoving = this.isEntering = true;
     const { village } = this;
     await this.drawCurtain(words);

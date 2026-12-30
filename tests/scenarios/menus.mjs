@@ -125,24 +125,23 @@ export default async (page, shot) => {
   say(
     'colour button shows it is on',
     await ev(() => {
-      const a = harmakyla,
-        b = () => a.todo.buttons.get('paint');
-      a.todo.done = new Set([...a.todo.entries.keys()].slice(0, 9));
-      a.todo.paints = {};
-      a.todo.dress();
-      const out = [b().getAttribute('aria-pressed')];
+      const a = harmakyla;
+      const paint = [...document.querySelectorAll('#wardrobe-racks button')][0];
+      a.outfit.earn(9);
+      a.outfit.paints = {};
+      a.wardrobe.open(() => {});
+      const out = [paint.getAttribute('aria-pressed')];
       for (let i = 0; i < a.car.car.paints.length; i++) {
-        b().click();
-        out.push(b().getAttribute('aria-pressed'));
+        paint.click();
+        out.push(paint.getAttribute('aria-pressed'));
       }
       globalThis.pressed = out;
+      paint.click();
+      a.wardrobe.close();
       return out[0] === 'false' && out.at(-1) === 'false' && out.slice(1, -1).every((p) => p === 'true') && out.length > 3;
     }),
     await ev(() => pressed.join()),
   );
-  await ev(() => {
-    harmakyla.todo.buttons.get('paint').click();
-  });
   await shot('paint');
   // new evening
   await ev(() => {

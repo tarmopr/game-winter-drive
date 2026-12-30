@@ -108,6 +108,7 @@ async function leaveRoom() {
 }
 
 async function goInto(venue) {
+  stories.pub.memory.age ??= 'grown';
   venue.goIn();
   while (indoors.isMoving) await new Promise((resolve) => setTimeout(resolve, 50));
 }
@@ -275,6 +276,8 @@ async function playTurakas() {
   await goInto(pub);
   await answer(2);
   if (!pub.memory.games) await answer(0);
+  await until(() => pub.cards.isOn || choice.isOpen);
+  if (choice.isOpen) await answer(0);
   await until(() => pub.cards.isOn);
   const { cards } = pub;
   while (cards.isOn) {
@@ -413,7 +416,7 @@ async function towSledge() {
 const neighbours = ['kuuse', 'kase', 'tamme', 'saare', 'nurme', 'mae', 'poldu', 'kuur', 'oja', 'metsa', 'ranna', 'lounatalu', 'jarve', 'pihla', 'lepa', 'soo', 'kivi', 'ait', 'vana'];
 const tapes = ['fiddle tape', 'jaw harp tape', 'choir tape', 'disco tape', 'bagpipe tape'];
 const keepsakes = ['lanterns by the sign', 'snow hound', 'street lights', 'bird table', 'muri road', 'snow castle', 'lanterns by the lake', 'village swing'];
-const evenings = ['gingerbread', 'post', 'firewood', 'singers'];
+const evenings = ['gingerbread', 'post', 'firewood', 'sauerkraut', 'spruce', 'sauna', 'singers'];
 const each = (names, play, find = (name) => name) => Object.fromEntries(names.map((name) => [find(name), play(name)]));
 
 const PLAYS = {
@@ -466,7 +469,7 @@ const PLAYS = {
   beer: async () => { village.purse.earn(120, ''); await goInto(stories.pub); await answer(1); await answer(0); },
   turakas: playTurakas,
   'sauna bench': () => goInto(stories.saunaVisit),
-  'sauna hens': async () => { village.purse.addTankard(); await goInto(stories.saunaVisit); await pickFrom('Kapp ringi!'); if (stories.saunaVisit.memory.spells) await answer(1); },
+  'sauna hens': async () => { village.purse.addTankard('beer'); await goInto(stories.saunaVisit); await pickFrom('Kapp ringi!'); if (stories.saunaVisit.memory.spells) await answer(1); },
   'last on the bench': async () => { await goInto(stories.saunaVisit); await throwWaterUntil(() => isFound('last on the bench')); },
 
   ...each(evenings, spend, (evening) => `${evening} evening`),
@@ -481,6 +484,7 @@ const PLAYS = {
   slipper: () => fillSlippers(1),
   elf: () => fillSlippers(5),
   santa: meetSanta,
+  'santa at the pub': async () => { await meetSanta(); atGate(homeOf('korts')); },
   'santa in the sauna': async () => { await meetSanta(); inYard(sauna); },
 
   mardid: () => celebrate('mardipaev'),

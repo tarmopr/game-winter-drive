@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { roads, nearestOnRoad, groundHeight } from './layout.js';
 import { shared } from './lighting.js';
-import { clamp, wrapAngle } from './util.js';
+import { clamp, shuffled, wrapAngle } from './util.js';
 import { VIEWS, roadside } from './views.js';
 
 const STARTS_AFTER = 30;
@@ -18,15 +18,6 @@ const SPINNING = { ...PARKED, handbrake: false, steer: 1, throttle: 1 };
 const prefersStillness = matchMedia('(prefers-reduced-motion: reduce)');
 const $ = (id) => document.getElementById(id);
 const veil = $('dissolve');
-
-function shuffled(items) {
-  const deck = [...items];
-  for (let i = deck.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [deck[i], deck[j]] = [deck[j], deck[i]];
-  }
-  return deck;
-}
 
 // While nobody starts driving, the title screen wanders around the village.
 export class Tour {

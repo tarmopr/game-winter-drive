@@ -2,6 +2,21 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.30.0 (2026-12-30)
+
+- **Seven evenings, one for each day of the week.** The three new ones bring sauerkraut, Christmas trees and, on Saturday, a car full of neighbours with whisks who want to go to the sauna. Each has its own picture in the album.
+- **A friendly key:** **Enter**, or a button on the phone, shows up only when there is something to do, and says what it is: greet somebody, knock, go in. The horn is for noise again.
+- **Wipers** on **V**: slow, fast and off. Snow settles on the glass, and the wipers clear it. Best seen from the driver's seat.
+- **The car has a wardrobe** on **O**, with fifteen things to earn: coats from skirt stripes to gold, lights, a wreath, a spoiler, and a **trailer** with potatoes, a pig, a spinning wheel or a sauna on it. Some of them do not go together. A trailer has a weight, and the car feels it.
+- **A big map** on **N**, or with a click on the small one. It shows who has been visited, where something is left to find, and where a delivery is waiting. The small one marks the houses you have been to.
+- You and Muri have **legs**, and use them: you walk from the car to the pub and to the sauna.
+- **Urmo asks how old you are** on the first visit, with two questions to prove it. Grown-ups may have a beer and play cards for money. Everybody else gets kvass and plays for fun.
+- **Santa** gets thirsty too. Take him to the pub.
+- **The pastor** has a new face, a full beard and proper ears.
+- The start screen shows the house and the village again, not the back of a snowed-in bus.
+- **All cars** went through an inspection: lamps no longer hide behind bumpers, bumpers no longer run through the wheel arches, and loads no longer stand in the parcel crate.
+- The door of the bus hangs straight.
+
 ## 1.29.1 (2026-12-30)
 
 - The people of the village have hair and ears under their hats, collars they can turn up, and kerchiefs with a printed border. They take no more work to draw than before.

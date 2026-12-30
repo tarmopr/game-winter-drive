@@ -87,7 +87,11 @@ export const ASIDES = [
 export const WELCOMES = {
   first: [
     ['Tere tulemast Kirikukõrtsi! Mina olen Urmo.', 'Welcome to the Church Pub! I am Urmo.'],
-    ['Esimene õlu on maja poolt. Vaikus on alati tasuta.', 'The first beer is on the house. Silence is always free.'],
+    ['Istu, kuhu tahad. Vaikus on alati tasuta.', 'Sit wherever you like. Silence is always free.'],
+  ],
+  afterSanta: [
+    ['Jõuluvana käis. Jõi kolm kalja, kiitis sülti ja küsis, kas ma olen hea poiss olnud.', 'Santa was here. Three glasses of kvass, praise for the meat jelly, and had I been a good boy.'],
+    ['Näitasin logisid. Ta uskus.', 'I showed him the logs. He believed me.'],
   ],
   again: [
     ['Näe, jälle sina. Ligipääs kinnitatud.', 'Look, you again. Access granted.'],
@@ -97,11 +101,13 @@ export const WELCOMES = {
 };
 
 export const BAR_LINES = {
+  firstOnHouse: ['Esimene klaas on maja poolt.', 'The first glass is on the house.'],
   beer: ['Üks külm õlu. Autovõtmed Murile, eks?', 'One cold beer. Car keys to Muri, all right?'],
   secondBeer: ['Teine ka? Siis sõidab Muri pikema ringi.', 'A second one? Then Muri takes the long way round.'],
   enoughBeer: ['Kaks on Härmaküla norm. Kolmandaga hakkad laulma.', 'Two is the Härmaküla limit. With a third you would start singing.'],
   kvass: ['Kali! Vanaema tehtud. Roolis võib juua.', 'Kvass! Made by my grandmother. You may drink it and drive.'],
   toGo: ['Panen sulle kappi, kaas peale. Kapp on laenuks, õlu ei ole.', 'I will put it in a wooden tankard with a lid. The tankard is a loan, the beer is not.'],
+  kvassToGo: ['Panen kalja kappi, kaas peale. Kapp on laenuks, kali ei ole.', 'I will put the kvass in a wooden tankard with a lid. The tankard is a loan, the kvass is not.'],
   whereToGo: ['Üksi ei maitse. Rannasaunas läheb kapp ringi. Aga jäta tilk ka vanadele.', 'It is no good alone. In the beach sauna a tankard goes round. But leave a drop for the old ones.'],
   oneTankard: ['Üks kapp korraga. Las see käib enne ringi ära.', 'One tankard at a time. Let that one go round first.'],
   onTheWall: ['Kirjutan võla seinale, Kalju kõrvale. Seal on ruumi.', "I will chalk it up on the wall, next to Kalju's. There is room."],

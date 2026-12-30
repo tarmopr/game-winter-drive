@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { rearDoor, seatInCar } from './backSeat.js';
-import { groundHeight, sauna } from './layout.js';
+import { rearDoor, seatInCar, steppingOut } from './backSeat.js';
+import { groundHeight, houses, sauna } from './layout.js';
 import { villageMaterial } from './lighting.js';
 import { smokeSources } from './buildings.js';
 import { Villager, AT_EASE } from './villager.js';
@@ -14,7 +14,9 @@ const HEARS_WITHIN = 11;
 const LEFT_BEHIND = 17;
 const PASSES_WITHIN = 9;
 const WALKS = 1.7;
-const GETS_OFF_WITHIN = 30;
+const GETS_OFF_WITHIN = { sauna: 30, pub: 16 };
+const SACK_BEHIND = 0.42;
+const SAYS_THANKS_FOR = 2.6;
 const CHATS_EVERY = 17;
 const BELLS_NEED = 2.2;
 const BELLS_REST = 0.45;
@@ -42,6 +44,7 @@ const REACTIONS = {
 const ABOARD = ['Saunani, palun. Tööpäev on läbi.', 'To the sauna, please. My working day is done.'];
 const CHATTER = [
   ['Siin on soojem kui saanis. Lõhnab koera järele.', 'Warmer than the sleigh. Smells of dog.'],
+  ['Kõrtsi juurest tuleb süldi lõhna. Ma ainult mainin.', 'There is a smell of meat jelly from the pub. I am only mentioning it.'],
   ['Korstnad lähevad iga aastaga kitsamaks.', 'The chimneys get narrower every year.'],
   ['Ära päkapikkudele räägi, et ma hääletasin.', 'Do not tell the elves I was hitchhiking.'],
   ['Üks laps soovis sel aastal traktorit. Päris oma.', 'One child asked for a tractor this year. A real one.'],
@@ -53,10 +56,12 @@ const REMARKS = {
   speeds: ['Rudolf oleks siin juba pidurdanud.', 'Rudolf would have been braking by now.'],
 };
 const FAREWELL = ['Aitäh! Kuljused jäävad sulle. Ust pole vaja.', 'Thank you! Keep the sleigh bells. I will not need the door.'];
+const TO_THE_PUB = ['Aitäh! Täna lähen uksest. Kõrtsi korstnast tulen välja suitsulihana.', 'Thank you! Tonight I will use the door. Down that chimney I would come out as smoked ham.'];
 const VANISHED = ['Korstnast. Harjumuse asi.', 'Through the chimney. Force of habit.'];
 
 const said = ([estonian, english]) => [`Jõuluvana: „${estonian}“`, `“${english}”`];
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
+const pub = houses.find(({ type }) => type === 'pub');
 const fromSauna = ({ x, z }) => Math.hypot(x - sauna.x, z - sauna.z);
 
 function sackFigure() {
@@ -103,7 +108,8 @@ export class Santa {
   }
 
   save() {
-    return { state: ['aboard', 'done'].includes(this.state) ? this.state : 'away', hasBells: this.hasBells };
+    const state = this.state === 'enteringPub' ? 'atPub' : this.state;
+    return { state: ['aboard', 'done', 'atPub'].includes(state) ? state : 'away', hasBells: this.hasBells };
   }
 
   restore({ state, hasBells }) {
@@ -124,6 +130,10 @@ export class Santa {
 
   get isAboard() {
     return this.state === 'aboard';
+  }
+
+  get isAtPub() {
+    return this.state === 'atPub';
   }
 
   get isOnRoad() {
@@ -295,17 +305,23 @@ export class Santa {
       return;
     }
     const door = rearDoor(this.car, this.person.root.position);
+    if (this.walkTowards(door, dt) < 0.25) this.climbIn();
+  }
+
+  // Returns how far there is still to go.
+  walkTowards(goal, dt) {
     const { x, z } = this.person.root.position;
-    const left = Math.hypot(door.x - x, door.z - z);
-    this.heading += wrapAngle(Math.atan2(door.x - x, door.z - z) - this.heading) * (1 - Math.exp(-5 * dt));
+    const left = Math.hypot(goal.x - x, goal.z - z);
+    const step = Math.min(left, WALKS * dt);
+    this.heading += wrapAngle(Math.atan2(goal.x - x, goal.z - z) - this.heading) * (1 - Math.exp(-5 * dt));
     this.person.wanted = AT_EASE;
-    const nx = x + ((door.x - x) / left) * WALKS * dt;
-    const nz = z + ((door.z - z) / left) * WALKS * dt;
+    const nx = x + ((goal.x - x) / (left || 1)) * step;
+    const nz = z + ((goal.z - z) / (left || 1)) * step;
     this.person.placeAt(nx, groundHeight(nx, nz), nz, this.heading);
     this.person.update(dt, WALKS);
-    this.sack.position.lerp(new THREE.Vector3(nx - Math.sin(this.heading) * 0.42, groundHeight(nx, nz) + 0.62, nz - Math.cos(this.heading) * 0.42), 1 - Math.exp(-7 * dt));
+    this.sack.position.lerp(new THREE.Vector3(nx - Math.sin(this.heading) * SACK_BEHIND, groundHeight(nx, nz) + 0.62, nz - Math.cos(this.heading) * SACK_BEHIND), 1 - Math.exp(-7 * dt));
     Object.assign(this.body, { x: nx, z: nz });
-    if (left < 0.25) this.climbIn();
+    return left - step;
   }
 
   climbIn() {
@@ -323,8 +339,12 @@ export class Santa {
     seated.wanted = { ...AT_EASE, nod: 0.05, turn: 0.35 * Math.sin(this.clock * 0.37), tilt: clamp(-(car.yawRate ?? 0) * 0.10, -0.2, 0.2), arms: [{ forward: 0.5, out: 0.05, bend: 1.2 }, { forward: 0.5, out: 0.05, bend: 1.2 }] };
     seated.update(dt);
     if (this.game.isTalking) return;
-    if (Math.hypot(car.x - sauna.x, car.z - sauna.z) < GETS_OFF_WITHIN && this.isCarStill) {
-      this.getOff();
+    if (this.isCarStill && Math.hypot(car.x - sauna.x, car.z - sauna.z) < GETS_OFF_WITHIN.sauna) {
+      this.getOffAtSauna();
+      return;
+    }
+    if (this.isCarStill && Math.min(...[pub.gate, pub.doorstep].map(({ x, z }) => Math.hypot(car.x - x, car.z - z))) < GETS_OFF_WITHIN.pub) {
+      this.getOffAtPub();
       return;
     }
     if (car.slip > 0.75 && car.speed > 5) this.remark('slides');
@@ -352,28 +372,67 @@ export class Santa {
     return this.remark('honks');
   }
 
-  getOff() {
+  getOffAtSauna() {
     this.state = 'thanking';
-    this.show({ onRoad: true });
     const { x, z, yaw } = this.car;
     const side = Math.sign((sauna.x - x) * Math.cos(yaw) - (sauna.z - z) * Math.sin(yaw)) || 1;
     const at = { x: x + Math.cos(yaw) * side * 1.7 + Math.sin(yaw) * 6.4, z: z - Math.sin(yaw) * side * 1.7 + Math.cos(yaw) * 6.4 };
-    this.heading = Math.atan2(x - at.x, z - at.z);
-    this.person.placeAt(at.x, groundHeight(at.x, at.z), at.z, this.heading);
-    this.sack.position.set(at.x + Math.cos(yaw) * side * 0.6, groundHeight(at.x, at.z), at.z - Math.sin(yaw) * side * 0.6);
-    Object.assign(this.body, at);
-    this.sound.thump(1.8);
-    this.sound.sleighBells(1.2);
-    this.hasBells = true;
+    this.stepOut(at, { x: at.x + Math.cos(yaw) * side * 0.6, z: at.z - Math.sin(yaw) * side * 0.6 });
     this.surprises.found.add('santa in the sauna');
     this.say(FAREWELL, 4.6);
     this.vanishesAt = this.clock + 4.4;
   }
 
-  thanking(dt) {
+  // Either way the sleigh bells stay with the car.
+  stepOut(at, sackAt) {
+    this.show({ onRoad: true });
+    this.heading = Math.atan2(this.car.x - at.x, this.car.z - at.z);
+    this.person.placeAt(at.x, groundHeight(at.x, at.z), at.z, this.heading);
+    this.sack.position.set(sackAt.x, groundHeight(sackAt.x, sackAt.z), sackAt.z);
+    Object.assign(this.body, at);
+    this.sound.thump(1.8);
+    this.sound.sleighBells(1.2);
+    this.hasBells = true;
+  }
+
+  getOffAtPub() {
+    this.state = 'enteringPub';
+    const at = steppingOut(this.car, pub.doorstep);
+    this.stepOut(at, { x: at.x + SACK_BEHIND, z: at.z + SACK_BEHIND });
+    this.pubDoor = this.village.stories.pastor.pubDoor;
+    this.way = this.pubDoor.wayFrom(at);
+    this.leavesAt = this.clock + SAYS_THANKS_FOR;
+    this.surprises.found.add('santa at the pub');
+    this.sound.santaLaughs(0.4);
+    this.say(TO_THE_PUB, 5.5);
+  }
+
+  // Urmo has known him for years. For Santa the door is never locked.
+  enteringPub(dt) {
+    if (this.clock < this.leavesAt) {
+      this.wave(dt);
+      return;
+    }
+    const { pubDoor, person: { root: { position } }, way } = this;
+    if (this.walkTowards(way[0], dt) < 0.15) way.shift();
+    if (pubDoor.letIn(position)) this.sound.creak();
+    this.sack.position.y = position.y + 0.62;
+    if (way.length) return;
+    pubDoor.close();
+    this.show({});
+    this.state = 'atPub';
+  }
+
+  atPub() {}
+
+  wave(dt) {
     const wave = Math.sin(this.clock * 7);
     this.person.wanted = { ...AT_EASE, nod: 0.05, arms: [AT_EASE.arms[0], { forward: 0.2, out: 2.3 + 0.18 * wave, bend: 0.5 + 0.2 * wave }] };
     this.person.update(dt);
+  }
+
+  thanking(dt) {
+    this.wave(dt);
     if (this.clock < this.vanishesAt) return;
     const from = this.person.root.position.clone().add(v3(0, 0.9, 0));
     this.trail = { from, at: from.clone(), clock: 0 };

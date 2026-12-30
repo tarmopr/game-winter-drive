@@ -4,10 +4,13 @@ import { Venue } from './venue.js';
 import { TALES, ASIDES, WELCOMES, BAR_LINES, TOAST } from './pubTales.js';
 import { CardGame } from './cardGame.js';
 import { CARD_LINES, REMARKS } from './cardTalk.js';
+import { AGE_ANSWERS, AGE_LINES, securityQuestions } from './ageCheck.js';
 
 const LOOKS_AROUND = 2.2;
 const NAME = ['Kirikukõrts', 'The Church Pub'];
-const PRICES = { beer: 120, toGo: 150, kvass: 40 };
+const PRICES = { beer: 120, toGo: 150, kvass: 40, kvassToGo: 60 };
+const STAKES = [10, 50];
+const OTHERS_AT_TABLE = 3;
 const BEERS_AT_MOST = 2;
 const SIP = 0.24;
 const ASIDE_EVERY = 2;
@@ -45,6 +48,10 @@ export class Pub extends Venue {
     else this.game.say(...LOCKED, 6);
   }
 
+  get doorstep() {
+    return this.village.stories.pastor.pubDoor;
+  }
+
   openDoor(pause) {
     return PubRoom.build(this.village, pause);
   }
@@ -59,8 +66,8 @@ export class Pub extends Venue {
     this.keepInMind({ visits: this.memory.visits + 1 });
     this.talesTonight = 0;
     this.surprises.found.add('urmo');
-    const welcome = isFirst ? WELCOMES.first : [WELCOMES.again[(this.memory.visits - 1) % WELCOMES.again.length]];
-    this.after(LOOKS_AROUND, () => this.tell(welcome.map((says) => ({ by: 'urmo', says })), () => this.atBar()));
+    const welcome = isFirst ? WELCOMES.first : this.village.stories.santa.isAtPub ? WELCOMES.afterSanta : [WELCOMES.again[(this.memory.visits - 1) % WELCOMES.again.length]];
+    this.after(LOOKS_AROUND, () => this.tell(welcome.map((says) => ({ by: 'urmo', says })), () => (this.memory.age ? this.atBar() : this.askAge())));
     this.sound.creak();
   }
 
@@ -74,6 +81,34 @@ export class Pub extends Venue {
 
   press(code) {
     return this.cards.press(code);
+  }
+
+  get isGrown() {
+    return this.memory.age === 'grown';
+  }
+
+  askAge() {
+    this.pose('urmo', AGE_LINES.asks, [
+      { text: AGE_ANSWERS.yes, does: () => this.proveAge() },
+      { text: AGE_ANSWERS.notYet, does: () => this.noteAge('young', AGE_LINES.honest) },
+    ]);
+  }
+
+  proveAge() {
+    this.tell([{ by: 'urmo', says: AGE_LINES.doubts }], () => this.askSecurityQuestions(securityQuestions()));
+  }
+
+  askSecurityQuestions([question, ...rest]) {
+    if (!question) {
+      this.noteAge('grown', AGE_LINES.grown);
+      return;
+    }
+    this.pose('urmo', question.asks, question.answers.map(({ text, isRight }) => ({ text, does: () => (isRight ? this.askSecurityQuestions(rest) : this.noteAge('young', AGE_LINES.wrong)) })));
+  }
+
+  noteAge(age, says) {
+    this.keepInMind({ age });
+    this.tell([says, ...(this.isFirstDrinkFree ? [BAR_LINES.firstOnHouse] : [])].map((line) => ({ by: 'urmo', says: line })), () => this.atBar());
   }
 
   say(by, says, then = () => this.atBar()) {
@@ -93,16 +128,29 @@ export class Pub extends Venue {
   }
 
   atTaps() {
-    const isFree = this.isFirstBeerFree;
-    this.ask([
-      { text: isFree ? ['Õlu, maja poolt', 'A beer, on the house'] : [`Õlu, ${inEuros(PRICES.beer)}`, `A beer, ${inEuros(PRICES.beer)} €`], does: () => this.orderBeer(isFree ? 0 : PRICES.beer) },
-      { text: [`Kali, ${inEuros(PRICES.kvass)}`, `Kvass, ${inEuros(PRICES.kvass)} € (bread drink, fine for drivers)`], does: () => this.order('kvass', PRICES.kvass, BAR_LINES.kvass) },
-      { text: [`Õlu kaasa, ${inEuros(PRICES.toGo)}`, `A beer to go, ${inEuros(PRICES.toGo)} € (to share, not to drive on)`], does: () => this.orderToGo() },
-      { text: ['Praegu mitte', 'Nothing just now'], does: () => this.atBar() },
-    ]);
+    const notNow = { text: ['Praegu mitte', 'Nothing just now'], does: () => this.atBar() };
+    this.ask([...(this.isGrown ? this.drinksForGrownUps : this.drinksForTheYoung), notNow]);
   }
 
-  get isFirstBeerFree() {
+  get drinksForGrownUps() {
+    const isFree = this.isFirstDrinkFree;
+    return [
+      { text: isFree ? ['Õlu, maja poolt', 'A beer, on the house'] : [`Õlu, ${inEuros(PRICES.beer)}`, `A beer, ${inEuros(PRICES.beer)} €`], does: () => this.orderBeer(isFree ? 0 : PRICES.beer) },
+      { text: [`Kali, ${inEuros(PRICES.kvass)}`, `Kvass, ${inEuros(PRICES.kvass)} € (bread drink, fine for drivers)`], does: () => this.order('kvass', PRICES.kvass, BAR_LINES.kvass) },
+      { text: [`Õlu kaasa, ${inEuros(PRICES.toGo)}`, `A beer to go, ${inEuros(PRICES.toGo)} € (to share, not to drive on)`], does: () => this.orderToGo('beer', PRICES.toGo, BAR_LINES.toGo) },
+    ];
+  }
+
+  get drinksForTheYoung() {
+    const isFree = this.isFirstDrinkFree;
+    return [
+      { text: isFree ? ['Kali, maja poolt', 'A kvass, on the house'] : [`Kali, ${inEuros(PRICES.kvass)}`, `Kvass, ${inEuros(PRICES.kvass)} € (a sweet bread drink)`], does: () => this.order('kvass', isFree ? 0 : PRICES.kvass, BAR_LINES.kvass) },
+      { text: [`Kali kaasa, ${inEuros(PRICES.kvassToGo)}`, `Kvass to go, ${inEuros(PRICES.kvassToGo)} € (to share)`], does: () => this.orderToGo('kvass', PRICES.kvassToGo, BAR_LINES.kvassToGo) },
+      { text: AGE_ANSWERS.afterAll, does: () => this.proveAge() },
+    ];
+  }
+
+  get isFirstDrinkFree() {
     return !this.memory.hadFreeBeer;
   }
 
@@ -115,16 +163,16 @@ export class Pub extends Venue {
   }
 
   // The tankard is on loan, and one at a time.
-  orderToGo() {
+  orderToGo(drink, cents, line) {
     if (this.purse.hasTankard) {
       this.say('urmo', BAR_LINES.oneTankard);
       return;
     }
-    const isPaid = this.purse.pay(PRICES.toGo);
-    if (!isPaid && !this.canOwe(PRICES.toGo)) return;
-    this.purse.addTankard();
+    const isPaid = this.purse.pay(cents);
+    if (!isPaid && !this.canOwe(cents)) return;
+    this.purse.addTankard(drink);
     this.sound.glass();
-    this.tell([...(isPaid ? [] : [BAR_LINES.onTheWall]), BAR_LINES.toGo, BAR_LINES.whereToGo].map((says) => ({ by: 'urmo', says })), () => this.atBar());
+    this.tell([...(isPaid ? [] : [BAR_LINES.onTheWall]), line, BAR_LINES.whereToGo].map((says) => ({ by: 'urmo', says })), () => this.atBar());
   }
 
   // One debt fits on the wall.
@@ -140,17 +188,15 @@ export class Pub extends Venue {
   order(kind, cents, line) {
     const isPaid = this.purse.pay(cents);
     if (!isPaid && !this.canOwe(cents)) return;
-    if (kind === 'beer') {
-      this.beers++;
-      this.keepInMind({ hadFreeBeer: true });
-    }
+    if (kind === 'beer') this.beers++;
+    if (!cents) this.keepInMind({ hadFreeBeer: true });
     this.say('urmo', isPaid ? line : BAR_LINES.onTheWall, () => {
       this.village.indoors.lookAt('taps');
-      this.company.serve(kind, () => this.raiseGlasses(kind));
+      this.company.serve(kind, () => this.raiseGlasses());
     });
   }
 
-  raiseGlasses(kind) {
+  raiseGlasses() {
     this.village.indoors.lookAt('toast');
     this.company.listenTo('pastor');
     this.talk.tell([{ by: this.company.guests.pastor, says: TOAST.says }]);
@@ -158,7 +204,7 @@ export class Pub extends Venue {
       this.company.toast();
       this.after(1.5, () => {
         this.company.drink(SIP, () => this.sound.swallow());
-        if (kind === 'beer') this.surprises.found.add('beer');
+        this.surprises.found.add('beer');
         this.after(4.2, () => {
           this.talk.stop();
           this.company.listenTo(null);
@@ -191,28 +237,57 @@ export class Pub extends Venue {
 
   joinCards() {
     if (this.memory.games) {
-      this.cards.start();
+      this.startCards();
       return;
     }
     this.village.indoors.lookAt('table');
     this.tell([{ by: 'kalju', says: CARD_LINES.invitation }], () => this.ask([
-      { text: ['Oskan küll', 'I know the game'], does: () => this.cards.start() },
-      { text: ['Õpetage mind', 'Teach me'], does: () => this.tell(CARD_LINES.teach, () => this.cards.start()) },
+      { text: ['Oskan küll', 'I know the game'], does: () => this.startCards() },
+      { text: ['Õpetage mind', 'Teach me'], does: () => this.tell(CARD_LINES.teach, () => this.startCards()) },
       { text: ['Teine kord', 'Some other time'], does: () => this.atBar() },
     ]));
+  }
+
+  // Only grown-ups play for money, and only for what they have on them.
+  startCards() {
+    this.stake = 0;
+    const affordable = this.isGrown ? STAKES.filter((cents) => this.purse.cents >= cents * OTHERS_AT_TABLE) : [];
+    if (!affordable.length) {
+      this.cards.start();
+      return;
+    }
+    this.pose('kalju', CARD_LINES.stakes, [
+      { text: ['Niisama', 'Just for fun'], does: () => this.cards.start() },
+      ...affordable.map((cents) => ({ text: [`Panus ${inEuros(cents)}`, `For ${inEuros(cents)} €`], does: () => this.playFor(cents) })),
+    ]);
+  }
+
+  playFor(cents) {
+    this.stake = cents;
+    this.tell([CARD_LINES.collection], () => this.cards.start());
+  }
+
+  // The turakas pays each of the others.
+  settleStake({ isYou, isDraw }) {
+    if (!this.stake || isDraw) return;
+    if (isYou) this.purse.pay(this.stake * OTHERS_AT_TABLE);
+    else this.purse.earn(this.stake, 'at cards');
   }
 
   leaveCards() {
     this.cards.stop();
     this.company.backToBar();
-    this.tell([CARD_LINES.leaving], () => this.atBar());
+    this.settleStake({ isYou: true });
+    this.tell([this.stake ? CARD_LINES.walksOut : CARD_LINES.leaving], () => this.atBar());
   }
 
-  afterCards({ isYou, isDraw, loser }) {
+  afterCards(result) {
+    const { isYou, isDraw, loser } = result;
+    this.settleStake(result);
     this.keepInMind({ games: (this.memory.games ?? 0) + 1 });
     this.surprises.found.add('turakas');
     const playAgain = () => this.ask([
-      { text: ['Üks veel', 'One more game'], does: () => this.cards.start() },
+      { text: ['Üks veel', 'One more game'], does: () => this.startCards() },
       { text: ['Tagasi leti äärde', 'Back to the bar'], does: () => this.backToBar() },
     ]);
     if (isYou) this.tell(CARD_LINES.youLose, () => this.tellTale(playAgain));

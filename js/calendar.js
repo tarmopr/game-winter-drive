@@ -102,6 +102,10 @@ export class Calendar {
     for (const festivity of this.festivities) festivity.update(dt);
   }
 
+  get deed() {
+    return this.festivities.map(({ deed }) => deed).find(Boolean) ?? null;
+  }
+
   hearHorn() {
     return this.festivities.some((festivity) => festivity.hearHorn?.());
   }

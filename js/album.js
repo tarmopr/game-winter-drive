@@ -17,9 +17,9 @@ const homes = new Map(houses.map((house) => [house.id, new THREE.Vector3(house.x
 
 // Muri takes a picture whenever something turns up for the first time. The album outlives the round.
 export class Album {
-  constructor(village) {
+  constructor(village, onChange) {
     const { surprises, game, slip } = village;
-    Object.assign(this, { game, slip, village });
+    Object.assign(this, { game, slip, village, onChange });
     const stored = recall('album');
     this.found = new Set(Array.isArray(stored) ? stored.filter((find) => PICTURES.has(find)) : []);
     this.waiting = [];
@@ -72,6 +72,7 @@ export class Album {
 
   count() {
     $('album-count').textContent = this.tally;
+    this.onChange(this.found);
   }
 
   // Takes in finds from before there was an album.

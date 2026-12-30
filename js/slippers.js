@@ -3,7 +3,7 @@ import { houses, SLIPPER_HOUSES } from './layout.js';
 import { busStop } from './props.js';
 import { villageMaterial } from './lighting.js';
 import { Figure, v3, ellipsoid, taperedCapsule, blend, mix3, step01 } from './sculpt.js';
-import { valueNoise } from './util.js';
+import { shuffled, valueNoise } from './util.js';
 
 const SLIPPERS_OUT = 5;
 const SILL = 1.355;
@@ -64,7 +64,6 @@ function sweetsModel(material) {
   return figure.build(material);
 }
 
-const shuffled = (items) => items.map((item) => ({ item, order: Math.random() })).sort((a, b) => a.order - b.order).map(({ item }) => item);
 
 export class Slippers {
   constructor(scene, { physics, game, sound, surprises, passenger, sparks }) {

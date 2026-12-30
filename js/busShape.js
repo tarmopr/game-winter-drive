@@ -64,7 +64,13 @@ export class BusShape {
   cabin = { front: 0, rear: 0, roof: SHOULDER + DOME.height, halfWidths: [HALF_WIDTH, 0.56] };
   // Where a knitted cover lies when there is no bonnet.
   bonnet = { from: 1.55, to: 2.60 };
-  eyes = { height: 1.90, front: 3.62, rear: -3.62 };
+  eyes = { x: 0.50, height: 1.86, front: 2.76, rear: -3.62 };
+
+  get screen() {
+    const [{ from, to, low, high }] = WINDSCREENS;
+    const point = (across, up) => this.skin(Math.abs(across), low + up, Math.sign(across) || 1);
+    return { pivots: [0.90, -0.26], reach: 0.62, glass: { point, height: high - low, panes: [() => [-to, -from], () => [from, to]] } };
+  }
 
   wall(along, y) {
     const [half, nose, tail] = [halfWidthAt(y), noseAt(y), tailAt(y)];
@@ -128,6 +134,16 @@ export class BusShape {
 
   topAt(z) {
     return this.heightOver(0, z);
+  }
+
+  // Where a string of lights hangs, from the middle of the front to the middle of the back.
+  get garlands() {
+    return [SHOULDER + 0.06, BELT].map((y) => Array.from({ length: 41 }, (_, i) => this.skin((i / 40) * HALF_ROUND, y)));
+  }
+
+  // Where the white of a flag ends and the blue begins.
+  get flagBands() {
+    return [1.02, 1.78];
   }
 
   get arches() {

@@ -1,0 +1,123 @@
+import { roads, houses, LAKE, lakeDistance } from './layout.js';
+
+const SIZE = 460;
+const VILLAGE = 500;
+const NOT_VISITED = '#8fa5bc';
+const VISITED = '#ffdf9e';
+
+const at = (v) => ((v + VILLAGE / 2) / VILLAGE) * SIZE;
+
+// The small round map in the corner. A house nobody has looked in on is only an outline.
+export class Chart {
+  constructor(canvas) {
+    this.ctx = canvas.getContext('2d');
+    this.land = this.drawLand();
+    this.visited = new Set();
+  }
+
+  drawLand() {
+    const canvas = Object.assign(document.createElement('canvas'), { width: SIZE, height: SIZE });
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#3d6488';
+    ctx.beginPath();
+    for (let i = 0; i <= 80; i++) {
+      const a = (i / 80) * Math.PI * 2;
+      let r = 80;
+      while (lakeDistance(LAKE.x + Math.cos(a) * r, LAKE.z + Math.sin(a) * r) > 0) r -= 1;
+      ctx.lineTo(at(LAKE.x + Math.cos(a) * r), at(LAKE.z + Math.sin(a) * r));
+    }
+    ctx.fill();
+    ctx.lineJoin = ctx.lineCap = 'round';
+    for (const road of [...roads].reverse()) {
+      if (road.kind === 'drive') continue;
+      ctx.strokeStyle = road.kind === 'main' ? '#f2f7fc' : '#b3c4d6';
+      ctx.lineWidth = road.kind === 'main' ? 7 : 5;
+      ctx.setLineDash(road.kind === 'ice' ? [3, 9] : []);
+      ctx.beginPath();
+      road.samples.forEach((s, i) => (i ? ctx.lineTo(at(s.x), at(s.z)) : ctx.moveTo(at(s.x), at(s.z))));
+      if (road.closed) ctx.closePath();
+      ctx.stroke();
+    }
+    return canvas;
+  }
+
+  drawHouse({ id, x, z, yaw, length, depth }) {
+    const { ctx } = this;
+    const outline = [-length * 0.46, -depth * 0.46, length * 0.92, depth * 0.92];
+    ctx.save();
+    ctx.translate(at(x), at(z));
+    ctx.rotate(-yaw);
+    if (this.visited.has(id)) {
+      ctx.fillStyle = VISITED;
+      ctx.fillRect(...outline);
+    } else {
+      ctx.strokeStyle = NOT_VISITED;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(...outline);
+    }
+    ctx.restore();
+  }
+
+  drawBus(x, y) {
+    const { ctx } = this;
+    ctx.fillStyle = '#e0a03a';
+    ctx.strokeStyle = '#0b1522';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(x - 13, y - 9, 26, 18, 5);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#0b1522';
+    for (const across of [-9, -2.5, 4]) ctx.fillRect(x + across, y - 5, 5, 6);
+  }
+
+  drawGate({ house }, isDone, isNext, clock) {
+    const { ctx } = this;
+    ctx.beginPath();
+    if (isDone) {
+      ctx.arc(at(house.x), at(house.z), 12, 0, 7);
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#ffc36b';
+      ctx.stroke();
+      return;
+    }
+    ctx.arc(at(house.x), at(house.z), isNext ? 11 + Math.sin(clock * 4) * 1.5 : 8, 0, 7);
+    ctx.fillStyle = '#e2463a';
+    ctx.globalAlpha = isNext ? 1 : 0.75;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    if (!isNext) return;
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#fff';
+    ctx.stroke();
+  }
+
+  drawCar({ x, z, yaw }) {
+    const { ctx } = this;
+    ctx.save();
+    ctx.translate(at(x), at(z));
+    ctx.rotate(-yaw);
+    ctx.fillStyle = '#fff';
+    ctx.strokeStyle = '#0b1522';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(0, 15);
+    ctx.lineTo(10, -11);
+    ctx.lineTo(0, -5);
+    ctx.lineTo(-10, -11);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  draw({ car, clock, gateMarkers, delivered, landmarks }, target) {
+    const { ctx } = this;
+    ctx.clearRect(0, 0, SIZE, SIZE);
+    ctx.drawImage(this.land, 0, 0);
+    for (const house of houses) this.drawHouse(house);
+    for (const marker of gateMarkers) this.drawGate(marker, delivered.has(marker.house.id), target?.marker === marker, clock);
+    for (const { x, z, isShown } of landmarks) if (isShown) this.drawBus(at(x), at(z));
+    this.drawCar(car);
+  }
+}

@@ -8,10 +8,11 @@ const DRIVES_OFF_BEYOND = 2;
 const ASKS_AGAIN_BEYOND = 8;
 const ASKS_AFTER = 1.1;
 const INVITATION_STAYS = 90;
+const QUESTION_STAYS = 600;
 const HAS_COMPANY = ['Autos juba istub keegi. Vii ta enne kohale.', 'Somebody is already sitting in the car. Take them where they are going first.'];
 
 // A house the driver can walk into: asks at the door, and runs the conversation inside.
-// A venue says what happens there: standsAtDoor(), openDoor(pause) -> room, arrive(room), leave() and press(code).
+// A venue says what happens there: doorstep, standsAtDoor(), openDoor(pause) -> room, arrive(room), leave() and press(code).
 export class Venue {
   constructor(village, { house, entrance, name, storedAs, memory, atDoor, viewOf }) {
     const { physics, game, sound, surprises, choice, purse } = village;
@@ -62,6 +63,12 @@ export class Venue {
     else this.standsAtDoor();
   }
 
+  // For whoever said no at first.
+  get deed() {
+    const canAskAgain = this.stoodFor > ASKS_AFTER && this.askedFrom && !this.game.isTalking && !this.hasOtherPlans && !this.village.isCarFull;
+    return canAskAgain ? { says: this.atDoor[0], does: () => this.standsAtDoor() } : null;
+  }
+
   noteAsking() {
     this.askedFrom = { x: this.car.x, z: this.car.z };
   }
@@ -73,7 +80,7 @@ export class Venue {
     this.choice.ask(this.atDoor, (index) => {
       this.isInviting = false;
       this.game.messageUntil = 0;
-      if (index === 0) this.goIn();
+      if (index === 0) this.walkIn();
     });
   }
 
@@ -83,6 +90,10 @@ export class Venue {
     this.askedFrom = null;
     this.choice.close();
     this.game.messageUntil = 0;
+  }
+
+  walkIn() {
+    this.village.stroll.to(this.doorstep, () => this.goIn());
   }
 
   goIn() {
@@ -125,6 +136,19 @@ export class Venue {
 
   ask(answers) {
     this.choice.ask(answers.map(({ text }) => text), (index) => answers[index].does());
+  }
+
+  // A question stays in sight until it is answered.
+  pose(by, [estonian, english], answers) {
+    const { name, pitch } = this.company.guests[by];
+    this.lookAt(by);
+    this.sound.mumble(6, pitch);
+    this.game.say(`${name}: „${estonian}“`, `“${english}”`, QUESTION_STAYS);
+    this.choice.ask(answers.map(({ text }) => text), (index) => {
+      this.company.listenTo(null);
+      this.game.messageUntil = 0;
+      answers[index].does();
+    });
   }
 
   updateIndoors() {

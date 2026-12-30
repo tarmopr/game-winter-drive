@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { villageMaterial, shared } from './lighting.js';
+import { Coats, coatPars, coatColor } from './carCoats.js';
 
 const paintColor = /* glsl */ `
 vec3 bodyAt = (uBodyInverse * vec4(vWorldPoint, 1.0)).xyz;
@@ -148,22 +149,32 @@ totalEmissiveRadiance += diffuseColor.rgb * underCabinLight(bodyAt, mat3(uBodyIn
 // What a body is lit as, how to get from the world into its coordinates, and the light inside it.
 export class Bodywork {
   constructor(lighting, inverse) {
-    Object.assign(this, { lighting, inverse, cabinLight: { value: new THREE.Color(0, 0, 0) } });
+    Object.assign(this, { lighting, inverse, cabinLight: { value: new THREE.Color(0, 0, 0) }, coats: new Coats() });
   }
 
-  material(parameters, { salt = 1, saltGlsl = '', fragmentPars = '', fragmentColor = '', ...options } = {}) {
+  material(parameters, { salt = 1, saltGlsl = '', fragmentPars = '', fragmentColor = '', uniforms = {}, ...options } = {}) {
     return villageMaterial(parameters, {
       ...this.lighting, wrap: 0, ...options,
       vertexPars: partPars, vertexAfter: 'vPart = uv;',
       fragmentPars: `${partPars}\n${shutLinePars}\n${fragmentPars}\nuniform float uSalt;\nuniform mat4 uBodyInverse;`,
-      uniforms: { uSalt: { value: salt }, uBodyInverse: this.inverse, uCabinLight: this.cabinLight },
+      uniforms: { ...uniforms, uSalt: { value: salt }, uBodyInverse: this.inverse, uCabinLight: this.cabinLight },
       fragmentColor: paintColor + saltGlsl + soiled + fragmentColor, fragmentSurface: paintSurface,
     });
+  }
+
+  // The metal that takes paint: first its own livery, then whatever is worn over it, and the salt on top.
+  painted(parameters, { livery = '', saltGlsl = '', fragmentPars = '', ...options }) {
+    return this.material(parameters, { ...options, saltGlsl: livery + coatColor + saltGlsl, fragmentPars: coatPars + fragmentPars, fragmentMaterial: lacquerWear, uniforms: this.coats.uniforms });
   }
 
   // A sign painted on the metal.
   picture(map) {
     return villageMaterial({ map, transparent: true, roughness: 0.5 }, { ...this.lighting, wrap: 0 });
+  }
+
+  // What lies on a window and is seen from both sides of it.
+  onGlass({ uniforms, ...options }) {
+    return villageMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, roughness: 0.95 }, { ...this.lighting, wrap: 0.8, ...options, uniforms: { ...uniforms, uBodyInverse: this.inverse } });
   }
 
   // For what the passengers see: seats, linings and the passengers.
@@ -214,9 +225,9 @@ export function skinMaterials({ shape, paints, livery = '', lamps, tailLamps }, 
   const lacquer = lacquerOf(paints[0], environment);
   const { saltGlsl } = shape;
   return {
-    paint: carMaterial(lacquer, { saltGlsl, fragmentColor: livery + shape.shutLinesGlsl, fragmentMaterial: lacquerWear }),
-    cabin: carMaterial(lacquer, { saltGlsl, fragmentColor: livery + shape.windowsGlsl, fragmentMaterial: lacquerWear }),
-    paintedTrim: carMaterial({ ...lacquer, side: THREE.DoubleSide }, { fragmentMaterial: lacquerWear }),
+    paint: bodywork.painted(lacquer, { livery, saltGlsl, fragmentColor: shape.shutLinesGlsl }),
+    cabin: bodywork.painted(lacquer, { livery, saltGlsl, fragmentColor: shape.windowsGlsl }),
+    paintedTrim: bodywork.painted({ ...lacquer, side: THREE.DoubleSide }, {}),
     lining: carMaterial({ color: 0x14110f, roughness: 0.95, side: THREE.BackSide }, { salt: 0, ambient: 0.25, fragmentColor: shape.windowsGlsl }),
     ...lampMaterials({ lamps, tailLamps }, bodywork),
   };

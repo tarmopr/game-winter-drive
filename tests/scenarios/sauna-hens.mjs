@@ -9,6 +9,7 @@ export default async (page, shot) => {
     const a = harmakyla;
     globalThis.V = a.stories.saunaVisit;
     globalThis.U = a.stories.pub;
+    U.memory.age = 'grown';
     const L = await import('/js/layout.js');
     globalThis.L = L;
     globalThis.until = (f, most = 60) => {
@@ -74,7 +75,7 @@ export default async (page, shot) => {
   await out();
   say(
     'may drive on',
-    await ev(() => !harmakyla.chauffeur.isDriving && JSON.parse(localStorage.getItem('harmakyla-purse')).hasTankard),
+    await ev(() => !harmakyla.chauffeur.isDriving && JSON.parse(localStorage.getItem('harmakyla-purse')).tankard === 'beer'),
     await ev(() => {
       adv(6);
       return document.querySelector('#purse').textContent;
@@ -160,7 +161,7 @@ export default async (page, shot) => {
   // the second time, the first sip is for the stones
   await ev(() => {
     const a = harmakyla;
-    a.purse.addTankard();
+    a.purse.addTankard('beer');
     a.choice.close();
     V.onBench();
     pick('Pass the tankard');

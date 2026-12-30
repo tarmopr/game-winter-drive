@@ -44,12 +44,11 @@ export class Pastor extends RoadsideScene {
     const wool = villageMaterial({ vertexColors: true, roughness: 0.9 }, { wrap: 0.32, ambient: 1.6 });
     const { name, pitch, scale, outfit } = PUB_PEOPLE.pastor;
     Object.assign(this, { name, pitch });
-    const outdoors = { ...outfit, hat: 'ushanka', hatColor: [0.030, 0.028, 0.028], hatBand: [0.075, 0.065, 0.060] };
-    this.person = new Villager(wool, { ...outdoors, length: 0.62 });
+    this.person = new Villager(wool, { ...outfit, length: 0.62 });
     this.person.root.scale.set(...scale);
     this.root.add(this.person.root);
     scene.add(this.root);
-    this.seated = seatInCar(village.car, outdoors);
+    this.seated = seatInCar(village.car, outfit);
     this.places = this.roadsides.filter((spot) => nearChurch(spot) < STAYS_NEAR_CHURCH).sort((a, b) => nearChurch(a) - nearChurch(b));
     this.heading = 0;
     this.pubDoor = new PubDoor(scene, pub);
@@ -237,11 +236,7 @@ export class Pastor extends RoadsideScene {
     }
     const { pubDoor, root: { position }, way } = this;
     if (this.walkTowards(way[0], dt) < 0.15) way.shift();
-    position.y = pubDoor.heightAt(position);
-    if (!pubDoor.wanted && pubDoor.isNear(position)) {
-      pubDoor.open();
-      this.sound.creak();
-    }
+    if (pubDoor.letIn(position)) this.sound.creak();
     if (!way.length) this.leave();
   }
 

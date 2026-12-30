@@ -303,6 +303,11 @@ export class Wells {
     yield* this.say(WELL_LINES.midnightKvass, 6);
   }
 
+  get deed() {
+    const isOffered = this.stoodFor > ASKS_AFTER && this.askedFrom && !this.doing && !this.isAsking;
+    return isOffered ? { says: WELL_LINES.leanOver, does: () => this.ask() } : null;
+  }
+
   hearHorn() {
     if (!this.near || this.doing || this.isAsking || this.honked.has(this.near) || this.distanceTo(this.near) > HONKS_BACK_WITHIN) return false;
     this.honked.add(this.near);

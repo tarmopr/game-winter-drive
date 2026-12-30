@@ -44,8 +44,8 @@ export const MOSSU = {
     const chrome = parts.of('chrome');
     sideStrip(chrome, shape, { from: tail + 0.05, to: nose - 0.05, low: 0.728, high: 0.746 });
     sillStrip(chrome, shape, 0.240);
-    chromeBumper(parts, { z: nose, sign: 1, height: 0.395 });
-    chromeBumper(parts, { z: tail, sign: -1, height: 0.445 });
+    chromeBumper(parts, shape, { z: nose, sign: 1, height: 0.395 });
+    chromeBumper(parts, shape, { z: tail, sign: -1, height: 0.445 });
     grilleBars(parts, { y: 0.632, z: nose, width: 0.86, height: 0.165, bars: 5, bar: 0.011 });
     for (let i = -7; i <= 7; i++) chrome.box(i * 0.055, 0.632, nose + 0.044, 0.005, 0.150, 0.010, 0.002);
     squareLamps(parts, { ...this.lamps, z: nose });
@@ -105,8 +105,8 @@ export const SAPAKAS = {
     const [chrome, dark] = [parts.of('chrome'), parts.of('dark')];
     sideStrip(chrome, shape, { from: -1.30, to: 1.42, low: 0.660, high: 0.674 });
     sillStrip(dark, shape, 0.262);
-    chromeBumper(parts, { z: nose, sign: 1, height: 0.365, width: 0.700, thickness: 0.036, overriders: 0.30 });
-    chromeBumper(parts, { z: tail, sign: -1, height: 0.410, width: 0.700, thickness: 0.036, overriders: 0.38 });
+    chromeBumper(parts, shape, { z: nose, sign: 1, height: 0.365, width: 0.700, thickness: 0.036, overriders: 0.30 });
+    chromeBumper(parts, shape, { z: tail, sign: -1, height: 0.410, width: 0.700, thickness: 0.036, overriders: 0.38 });
     roundLamps(parts, { x: this.lamps.x, y: this.lamps.y, radius: this.lamps.halfWidth, z: nose - 0.022 });
     // A moustache instead of a grille: there is nothing behind it to cool.
     for (const s of [-1, 1]) {

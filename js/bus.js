@@ -48,6 +48,8 @@ const DRIFT_ANSWERS = ['Hang vastas. Väga vaikselt.', 'The snowdrift answered. 
 const HAS_COME = ['Buss tuli.', 'The bus has come.'];
 const NEXT_STOP = ['Arvo: „Järgmine peatus: Härmaküla. Hoidke kinni.“', '“Next stop: Härmaküla. Hold on.”'];
 const ON_TIME = ['Buss tuli õigel ajal. Kolmkümmend aastat hiljem.', 'The bus was on time. Thirty years later.'];
+const RAISE_FINGER = ['Tõstan ühe sõrme', 'Lift one finger'];
+const KNOCK_ON_DRIFT = ['Koputan hangele', 'Knock on the snowdrift'];
 const LIFTS_FINGER = ['Arvo tõstis ühe sõrme roolilt. Vana sõprus.', 'Arvo lifted one finger off the wheel. An old friendship.'];
 const BLOCKED = ['Arvo: „Buss ei oota.“ … Buss ootab.', '“The bus does not wait.” … The bus is waiting.'];
 const TOUCHED = ['Arvo: „Viis meetrit. Palun.“', '“Five metres. Please.”'];
@@ -78,7 +80,7 @@ export class Bus extends RoadVehicle {
   }
 
   reset() {
-    this.greetsUntil = this.hasGrumbled = this.hasWondered = this.hasComplained = this.hasSatDown = false;
+    this.greetsUntil = this.hasGrumbled = this.hasKnocked = this.hasWondered = this.hasComplained = this.hasSatDown = false;
     this.lamps = this.openness = this.brakes = 0;
     this.last = null;
     this.waitedFor = 0;
@@ -163,7 +165,7 @@ export class Bus extends RoadVehicle {
     if (!this.isHere) return;
     this.moveOnSprings(dt);
     this.model.live(dt, { isGreeting: this.clock < this.greetsUntil, car: this.model.root.worldToLocal(new THREE.Vector3(this.car.x, 0, this.car.z)) });
-    this.model.show({ lamps: this.lamps, brakes: this.brakes, openness: this.openness, isFull: this.memory.hasStopped, isDriven: this.isDriven, elsewhere: this.village.evenings.choir.aboard });
+    this.model.show({ lamps: this.lamps, brakes: this.brakes, openness: this.openness, isFull: this.memory.hasStopped, isDriven: this.isDriven, elsewhere: this.village.evenings.aboard });
     this.light();
     if (this.isOnTheRoad) this.sound.hearBus(this.lamps * clamp(1 - this.distance / HEARD_WITHIN, 0, 1), this.speed);
   }
@@ -214,9 +216,20 @@ export class Bus extends RoadVehicle {
     this.game.say(...IS_IT_A_DRIFT, 5);
   }
 
+  get deed() {
+    if (!this.isCarStill || this.distance > NOTICED_WITHIN) return null;
+    if (this.state === 'asleep') return this.hasKnocked ? null : { says: KNOCK_ON_DRIFT, does: () => this.answerFromUnderSnow() };
+    return this.isDriven && this.isHere && this.clock > this.greetsUntil ? { says: RAISE_FINGER, does: () => this.greetBack() } : null;
+  }
+
   hearHorn() {
     if (this.state === 'asleep') return this.answerFromUnderSnow();
     if (!this.isDriven || !this.isHere || this.distance > HEARS_WITHIN) return false;
+    this.greetBack();
+    return true;
+  }
+
+  greetBack() {
     this.greetsUntil = this.clock + GREETS_FOR;
     this.sound.busHorn({ delay: 0.6, strength: 0.6 });
     for (const find of ['hello', 'nod']) this.surprises.found.add(find);
@@ -224,13 +237,12 @@ export class Bus extends RoadVehicle {
       this.keepInMind({ hasGreeted: true });
       this.game.say(...LIFTS_FINGER, 4.8);
     }
-    return true;
   }
 
   answerFromUnderSnow() {
     if (this.distance > HEARS_WITHIN) return false;
     this.sound.busHorn({ delay: 1.1, strength: 0.16 });
-    this.hasWondered = true;
+    this.hasWondered = this.hasKnocked = true;
     this.wondersUntil = this.clock + 4.5;
     this.game.say(...DRIFT_ANSWERS, 4.5);
     return true;
@@ -397,7 +409,7 @@ export class Bus extends RoadVehicle {
 
   get isRoadTaken() {
     const { stories, evenings, game } = this.village;
-    return stories.borrowedBus.isOut || !['driving', 'finished'].includes(game.state) || stories.moose.isHere || stories.shopVan.isHere || Boolean(evenings.choir.stage) || Boolean(game.misdirection);
+    return stories.borrowedBus.isOut || !['driving', 'finished'].includes(game.state) || stories.moose.isHere || stories.shopVan.isHere || Boolean(evenings.stage) || Boolean(game.misdirection);
   }
 
   appear(along) {

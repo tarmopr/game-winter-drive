@@ -78,12 +78,15 @@ export default async (page, shot) => {
     return { opens, speaks, closes: until(() => borrowed.openness < 0.05, 12) };
   });
   say('opens the door at the stop, and closes it', served.opens && served.speaks && served.closes, JSON.stringify(served));
-  say('the choir finds its own seats', await page.evaluate(() => {
-    harmakyla.evenings.choir.aboard = ['lepa'];
+  say('neighbours who come along find their own seats', await page.evaluate(() => {
+    const { evenings } = harmakyla;
+    const isInBus = () => borrowed.passengers.aboard.get('lepa').root.visible;
+    evenings.start(evenings.named('singers'));
+    evenings.party.board('lepa');
     adv(0.2);
-    const isGone = !borrowed.passengers.aboard.get('lepa').root.visible;
-    harmakyla.evenings.choir.aboard = [];
+    const isGone = !isInBus();
+    evenings.start(evenings.named('post'));
     adv(0.2);
-    return isGone && borrowed.passengers.aboard.get('lepa').root.visible;
+    return isGone && isInBus();
   }));
 };

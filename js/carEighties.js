@@ -51,13 +51,13 @@ export const TAATSUN = {
     const { nose, tail } = shape;
     const [chrome, dark] = [parts.of('chrome'), parts.of('dark')];
     sillStrip(dark, shape, 0.330);
-    chromeBumper(parts, { z: nose - 0.045, sign: 1, height: 0.470, width: 0.735, thickness: 0.026, overriders: 0 });
-    chromeBumper(parts, { z: tail - 0.010, sign: -1, height: 0.430, width: 0.735, thickness: 0.026, overriders: 0 });
+    chromeBumper(parts, shape, { z: nose - 0.045, sign: 1, height: 0.470, width: 0.735, thickness: 0.026, overriders: 0 });
+    chromeBumper(parts, shape, { z: tail - 0.010, sign: -1, height: 0.430, width: 0.735, thickness: 0.026, overriders: 0 });
     // One wide mouth under the bumper, for swallowing air and slow hares.
     dark.box(0, 0.375, nose - 0.002, 0.92, 0.125, 0.050, 0.030);
     chrome.box(0, 0.372, nose + 0.028, 0.88, 0.008, 0.008, 0.003);
     dark.box(0, 0.560, nose + 0.004, 0.62, 0.070, 0.026, 0.016);
-    roundLamps(parts, { x: this.lamps.x, y: this.lamps.y, radius: this.lamps.halfWidth, z: nose - 0.062 });
+    roundLamps(parts, { x: this.lamps.x, y: this.lamps.y, radius: this.lamps.halfWidth, z: nose - 0.012 });
     for (const s of [-1, 1]) {
       parts.of('amber').box(s * 0.560, 0.412, nose + 0.012, 0.120, 0.036, 0.034, 0.010);
       dark.box(s * 0.460, 0.678, tail - 0.012, 0.330, 0.130, 0.030, 0.012);
@@ -120,8 +120,8 @@ export const SIRJE = {
   fit(parts, shape) {
     const { nose, tail } = shape;
     const plastic = parts.of('plastic');
-    mouldedBumper(plastic, shape, { sign: 1, low: 0.262, high: 0.500, reach: 0.40 });
-    mouldedBumper(plastic, shape, { sign: -1, low: 0.380, high: 0.570, reach: 0.38 });
+    mouldedBumper(plastic, shape, { sign: 1, low: 0.262, high: 0.500 });
+    mouldedBumper(plastic, shape, { sign: -1, low: 0.380, high: 0.570 });
     sillStrip(plastic, shape, 0.420);
     sideStrip(parts.of('ribbon'), shape, { from: -0.755, to: 0.785, low: 0.428, high: 0.440, offset: 0.006 });
     // No grille at all: in 1983 that was the future.
@@ -184,8 +184,8 @@ export const KART = {
   fit(parts, shape) {
     const { nose, tail } = shape;
     const dark = parts.of('dark');
-    mouldedBumper(dark, shape, { sign: 1, low: 0.262, high: 0.432, reach: 0.38, bulge: 0.028 });
-    mouldedBumper(dark, shape, { sign: -1, low: 0.380, high: 0.560, reach: 0.38, bulge: 0.028 });
+    mouldedBumper(dark, shape, { sign: 1, low: 0.262, high: 0.432, bulge: 0.028 });
+    mouldedBumper(dark, shape, { sign: -1, low: 0.380, high: 0.560, bulge: 0.028 });
     for (const [from, to] of [[tail + 0.40, -1.46], [-0.80, 0.83], [1.49, nose - 0.40]]) sideStrip(dark, shape, { from, to, low: 0.446, high: 0.462 });
     // Its voice: a band of northern lights from one corner of the nose to the other.
     dark.box(0, 0.572, nose + 0.006, 1.36, 0.062, 0.030, 0.012);

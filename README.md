@@ -1,6 +1,6 @@
 # Härmaküla
 
-A small Three.js driving game: deliver gingerbread, post, firewood and a choir around a snowy Estonian village at night.
+A small Three.js driving game: deliver gingerbread, post, firewood, sauerkraut, Christmas trees, sauna guests and a choir around a snowy Estonian village at night.
 
 **Play:** https://tarmopr.github.io/game-winter-drive/
 
@@ -12,6 +12,8 @@ A small Three.js driving game: deliver gingerbread, post, firewood and a choir a
 | Look back | X |
 | Lights: low, high, off | L |
 | Horn | H |
+| Something friendly, when a button offers it | Enter |
+| Wipers: slow, fast, off | V |
 | Camera | C |
 | Back to road | R |
 | Answer | 1, 2, 3 |
@@ -19,6 +21,8 @@ A small Three.js driving game: deliver gingerbread, post, firewood and a choir a
 | Next station or cassette | T |
 | Let Muri drive | K |
 | Garage | G |
+| Dress the car | O |
+| Map | N |
 | Album | B |
 | Pause, Muri's list | P or Esc |
 | Sound | M |
@@ -38,11 +42,13 @@ The buttons are see-through icons, so the road stays visible. On the start scree
 
 The village reacts to where you stop, what you light up and when you honk, and the sky has its moments too. The end card counts how many surprises you found.
 
-The pause menu holds Muri's list: 57 things to do in the village, on five pages. Tap one for a gentle hint. Crossing them off unlocks dressing for the car. When the last delivery is made, you see how many are done and what is still open.
+The pause menu holds Muri's list: 58 things to do in the village, on five pages. Tap one for a gentle hint. Crossing them off earns things for the car to wear: colours, ornaments and a trailer with something on it. **Dress the car** in the pause menu puts them on. When the last delivery is made, you see how many are done and what is still open.
 
 Everything you find leaves a photo in Muri's album, which opens from the pause menu. Finished rounds leave lasting marks on the village.
 
-The first round is gingerbread. After it the evenings take turns: post, firewood, singers for the church, then gingerbread again. **Evening** on the start screen picks one.
+There is an evening for each day of the week. The first round is gingerbread. After it they take turns: post, firewood, sauerkraut, Christmas trees, guests for the Saturday sauna, singers for the church, then gingerbread again. **Evening** on the start screen picks one.
+
+Click the small map, or press N, to see the whole village: which houses you have looked in on, and where something is still waiting to be found.
 
 Rest places have a sign by the road. Stop there, switch the headlights off and wait.
 
@@ -54,7 +60,7 @@ The weather follows the round: the more doors you have knocked on, the later the
 
 The pause menu also holds a camera, the car radio and a button that lets Muri drive. A photo can be saved, copied or shared as a postcard, a snapshot or a newspaper page.
 
-Neighbours tip for deliveries, and the shop sells kohuke. The pub beside the church opens for whoever brings the pastor, the sauna by the lake for whoever brings firewood, and the man at the bus stop has a reason to wait. The pub has a free seat for a game of Turakas.
+Neighbours tip for deliveries, and the shop sells kohuke. The pub beside the church opens for whoever brings the pastor, the sauna by the lake for whoever brings firewood, and the man at the bus stop has a reason to wait. The pub has a free seat for a game of Turakas. Urmo asks once whether you are eighteen: beer and playing for money are for grown-ups, kvass and playing for fun for everybody.
 
 Things done in the village earn cars. **Garage** in the pause menu, and on the start screen once there is a choice, shows them all and hints at the ones still under a sheet. They differ in weight, height, ground clearance, wheels, wheelbase, power and in which wheels are driven; one of them drives all four, and one is seven metres long.
 

@@ -16,7 +16,7 @@ const { find, begin, deliver, drive, park, pass, shortcuts } = await import('/te
 | --- | --- |
 | `await find('pike')` | Starts a fresh round, plays that accomplishment in fast motion and answers `true` when it turned up. Works for every find below. |
 | `shortcuts` | Lists all the names. |
-| `await begin('post')` | A fresh evening: `gingerbread`, `post`, `firewood` or `singers`. |
+| `await begin('post')` | A fresh evening: `gingerbread`, `post`, `firewood`, `sauerkraut`, `spruce`, `sauna` or `singers`. |
 | `deliver(4)` | Makes the next four deliveries. |
 | `drive('metsis')` | Puts any car on the road, earned or not. |
 | `park(149, 50)` | Puts the car at a place (x, z). |
@@ -38,9 +38,11 @@ To play one by hand on the live site, use the **How** column and these from the 
 
 A **sample** is a point along a road, roughly one per metre: `(await import('./js/layout.js')).roads[0].samples[762]` gives its `x` and `z`. Road 0 is the main road, road 1 the lane in the west.
 
-## Muri's album (96)
+## Muri's album (100)
 
 A picture is taken when something turns up for the first time. The album outlives the round.
+
+The big map (**N**, or a click on the small one) marks every house, corner, bench and well: not seen yet, something still to find, or nothing left there. It counts the houses you have looked in on, a red flag marks where a delivery is waiting, and for what is still missing it repeats the clue from Muri's list.
 
 ### Neighbours (Naabrid, 20)
 
@@ -119,14 +121,14 @@ Each place has a sign and a bench.
 | `returned boot` | Saabas kodus<br>The boot came home | Stop right beside the boot in the snow. Muri fetches it and chews it for 3 s. Then stop at the house it came from. |
 | `sauna` | Kiire lahkumine<br>A hurried exit | Honk at the beach sauna again and again. By the sixth time somebody runs out. |
 | `nod` | Noogutus<br>The nod | Stop near the man at the bus stop, not closer than 5 m, and share the silence for 15 s. |
-| `hello` | Tere<br>Hello | Honk at him. Once the bus runs, honk at the bus: that gives both `hello` and `nod`. |
-| `bus` | Buss tuli<br>The bus has come | Wait beside him until he can be asked. Ask three questions, or give him a kohuke. Then offer to go to his bus, drive to the big snowdrift by the main road in the south and stop beside it. |
+| `hello` | Tere<br>Hello | Stop near him and say hello (Enter, or the button that appears), or honk. Once the bus runs, do the same to the bus: that gives both `hello` and `nod`. |
+| `bus` | Buss tuli<br>The bus has come | Wait beside him until he can be asked. Ask three questions, or give him a kohuke. Then offer to go to his bus, drive to the big snowdrift by the main road (sample 56) and stop beside it. |
 | `spare key` | Kolmkümmend aastat taskus<br>Thirty years in a pocket | Once the bus runs, stop within 24 m of the bus stop and stand still. After 5 s Muri sits down to wait, and the bus sets off for you. After 10 s of waiting Arvo has something for you: two lines, the second one brings the key. |
 | `shop van` | Poe-Vello auto<br>Vello's shop van | After the first delivery Vello's van waits at the gate of the next house on the main road. Stop beside it, or honk three times. |
 | `last kohuke` | Viimane kohuke<br>The last kohuke | Order the kohuke on his second visit of the round, at least three deliveries later. |
 | `kohuke` | Päris oma kohuke<br>A kohuke of your own | Get a kohuke (shop 60 cents, van, card game, well) and eat it at once. |
 | `shared kohuke` | Pool Murile<br>Half for Muri | Get a kohuke and give half to Muri. |
-| `errands` | Neli kummalist asja<br>Four odd things | Take the soup, the hen, the ladder and the parcel to the right doors in one round. A neighbour hands one over about 5 s after a delivery. Not on the choir evening. |
+| `errands` | Neli kummalist asja<br>Four odd things | Take the soup, the hen, the ladder and the parcel to the right doors in one round. A neighbour hands one over about 5 s after a delivery. Not on the evenings of the sauna guests and the choir. |
 | `weather report` | Ilm on lõppenud<br>The weather has ended | Tune the radio (T) to Raadio Härmaküla and listen to the weather to the end. |
 
 ### Pub and sauna (Kõrts ja saun, 7)
@@ -135,21 +137,24 @@ Each place has a sign and a bench.
 | --- | --- | --- |
 | `pastor ride` | Õpetaja küüdis<br>A lift for the pastor | After the first delivery the pastor waits by the road near the church. Stop, and say yes. |
 | `urmo` | Urmo leti taga<br>Urmo behind the bar | Take the pastor to the pub and go in. After that the pub is open for good. |
-| `beer` | Terviseks!<br>Cheers! | Order a beer. The first is free, then 1.20 €. Muri drives home. |
-| `turakas` | Turaka partii<br>A game of Turakas | Play one game at the card table to the end. Losing counts. |
+| `beer` | Terviseks!<br>Cheers! | Order a drink at the bar. On the first visit Urmo asks whether you are eighteen, and whoever says yes gets two questions that only somebody who pays bills can answer. Grown-ups get beer, everybody else kvass, and both count. The first glass is free, then a beer is 1.20 € and a kvass 0.40 €. After a beer Muri drives home. The answer is remembered; the young can try again at the bar. |
+| `turakas` | Turaka partii<br>A game of Turakas | Play one game at the card table to the end. Losing counts. Grown-ups with enough in the purse may play for 0.10 € or 0.50 €: the turakas pays each of the other three, and so does whoever leaves in the middle. |
 | `sauna bench` | Tere lavale!<br>Welcome to the bench | Kaja asks for firewood at the sauna door. Take it from the stack at the cow barn (`kuur`), or deliver the firewood here on the firewood evening. A fence you drove through also counts. Then go in. |
-| `sauna hens` | Kolm kana laval<br>Three hens on the bench | Buy a beer to go at the pub (1.50 €) and pass the tankard round on the bench. |
+| `sauna hens` | Kolm kana laval<br>Three hens on the bench | Buy a drink to go at the pub (beer 1.50 €, kvass 0.60 €) and pass the tankard round on the bench. |
 | `last on the bench` | Viimane laval<br>Last one on the bench | Keep throwing water on the stones until everybody else has left. |
 
-### Evening jobs (Õhtutööd, 4)
+### Evening jobs (Õhtutööd, 7)
 
-The evenings take turns. Once one round is finished, **Evening** on the start screen picks one.
+One for each day of the week, from Monday's gingerbread to Sunday's choir. They take turns, one after each finished round. Once one round is finished, **Evening** on the start screen picks one.
 
 | Find | In the album | How |
 | --- | --- | --- |
 | `gingerbread evening` | Piparkoogiõhtu<br>The gingerbread evening | Finish the round with the gingerbread. |
 | `post evening` | Postiõhtu<br>The post evening | Finish the round with the post. |
 | `firewood evening` | Soojad ahjud<br>Warm stoves | Finish the round with the firewood. |
+| `sauerkraut evening` | Kapsas igas keldris<br>Cabbage in every cellar | Finish the round with the sauerkraut. |
+| `spruce evening` | Mets tuli tuppa<br>The forest came indoors | Finish the round with the Christmas trees. |
+| `sauna evening` | Laupäeval saunas<br>Saturday at the sauna | Fetch seven neighbours at their gates and take them to the beach sauna, which comes last. |
 | `singers evening` | Koor kiriku ees<br>The choir at church | Finish the round with the choir (the church comes last). |
 
 ### Lost cassettes (Kassetid, 5)
@@ -190,7 +195,8 @@ One more thing appears after every finished round, whichever evening it was. To 
 | `nakk` | Näkk kaevus<br>The näkk in the well | Stop beside a well and throw in a coin (10 cents), or call down: every third call is answered in person. |
 | `slipper` | Suss aknal<br>A slipper on the sill | Five houses a night have a slipper on the windowsill. Roll up within 12 m with the headlights off and wait, without honking. |
 | `elf` | Päkapikk<br>An elf at work | Fill all five slippers in one round. |
-| `santa` | Jõuluvana<br>Santa | After the second delivery Santa waits under a street lamp. Stop, and finish his poem with two rhymes. Not on the choir evening. |
+| `santa` | Jõuluvana<br>Santa | After the second delivery Santa waits under a street lamp. Stop, and finish his poem with two rhymes. Not on the evenings of the sauna guests and the choir, when the car is full. |
+| `santa at the pub` | Jõuluvana kõrtsis<br>Santa at the pub | Stop at the pub with him in the car. For Santa the door is never locked. An evening has room for one of the two. |
 | `santa in the sauna` | Jõuluvana leilis<br>Santa in the sauna | Drive him to the beach sauna and stop. |
 
 ### Special days (Tähtpäevad, 5)
@@ -202,10 +208,10 @@ They follow the real date. **Calendar** on the start screen picks one of them at
 | `mardid` | Mardid<br>St Martin’s mummers | St Martin’s day (9–10 November): after the first delivery, stop beside the mummers in the lamplight. |
 | `kadrid` | Kadrid<br>St Catherine’s mummers | St Catherine’s day (24–25 November): the same, dressed in white. |
 | `näärisokk` | Näärisokk<br>The New Year goat | New Year (28 December – 6 January): stop beside the goat. |
-| `longest ride` | Pikk liug<br>A long slide | Shrovetide: stop beside Linda, tow her sledge, get up speed on a straight and honk. It takes 40 m. |
+| `longest ride` | Pikk liug<br>A long slide | Shrovetide: stop beside Linda, tow her sledge, get up speed on a straight and let go of the rope (Enter, the button, or the horn). It takes 40 m. |
 | `flag day` | Lipp vardasse<br>Flag day | Independence Day (24 February): honk near a house with its flag out. |
 
-## Muri's list (57)
+## Muri's list (58)
 
 In the pause menu, on 5 pages, and in the picture of the last house. The arrows turn the pages, and the menu opens on the page of the newest line. A tap on a line shows its hint. A line with several finds is done when all of them have turned up. Muri says a hint aloud after about two minutes of driving without any discovery.
 
@@ -267,17 +273,17 @@ Once every delivery of the evening is made, the end card and the road show how m
 | Line | Find |
 | --- | --- |
 | Take a thirsty man to the pub. | `pastor ride`, `urmo` |
-| Let somebody else drive you home. | `beer` |
+| Raise a glass with Urmo. | `beer` |
 | Find out who the fool is. | `turakas` |
 | Earn a seat on the bench. | `sauna bench` |
 | Stand a round in the heat. | `sauna hens` |
 | Be the last one sitting. | `last on the bench` |
-| Finish all four kinds of evening. | `gingerbread evening`, `post evening`, `firewood evening`, `singers evening` |
+| Live through a whole week. | `gingerbread evening`, `post evening`, `firewood evening`, `sauerkraut evening`, `spruce evening`, `sauna evening`, `singers evening` |
 | Find five lost songs. | `fiddle tape`, `jaw harp tape`, `choir tape`, `disco tape`, `bagpipe tape` |
 | Give the village a memory. | `lanterns by the sign`, `snow hound`, `street lights`, `bird table`, `muri road`, `snow castle`, `lanterns by the lake`, `village swing` |
 | Fill the garage. | `garage` |
 
-### Wonders and feasts (Imed ja pühad, 11)
+### Wonders and feasts (Imed ja pühad, 12)
 
 | Line | Find |
 | --- | --- |
@@ -285,6 +291,7 @@ Once every delivery of the evening is made, the end card and the road show how m
 | Work an elf's whole night shift. | `elf` |
 | Finish somebody's poem. | `santa` |
 | Give Santa an evening off. | `santa in the sauna` |
+| Show Santa where the locals sit. | `santa at the pub` |
 | Get lost on a road you know. | `eksitaja` |
 | Spoil somebody's sums. | `lost count` |
 | Answer a beggar in a fur coat. | `mardid` |
@@ -293,14 +300,31 @@ Once every delivery of the evening is made, the end card and the road show how m
 | Send a sledge farther than it should go. | `longest ride` |
 | Salute the flag. | `flag day` |
 
-| Lines done | Reward for the car |
-| --- | --- |
-| 3 | Knitted cover for the bonnet |
-| 6 | Antlers and a red nose |
-| 9 | Paint: every car in its own set of colours |
-| 12 | Golden pike on the bonnet |
+### What the car can wear (15)
 
-To test the rewards: `localStorage['harmakyla-todo'] = JSON.stringify(['pastor', 'returned boot', 'leap'])` with as many finds as you need, then reload.
+Every few lines somebody in the village gives the car something. **Dress the car** in the pause menu, or **O**, opens its wardrobe. Two pieces that need the same place are never worn together: putting one on takes the other off. A new piece is put on at once if its place is free.
+
+| Lines done | Piece | Place it takes |
+| --- | --- | --- |
+| 3 | Knitted cover | Bonnet |
+| 6 | Antlers and a red nose | Roof and grille |
+| 9 | Paint: every car in its own set of colours. Press again for the next tin. | Skin |
+| 12 | Golden pike | Nose |
+| 15 | Spruce wreath | Grille |
+| 18 | Fairy lights | Under the roof |
+| 22 | Trailer with potatoes | Hitch |
+| 26 | Skirt stripes | Skin |
+| 30 | Spoiler, once a garden bench | Tail |
+| 34 | Trailer with a pig | Hitch |
+| 38 | Blue, black and white | Skin |
+| 42 | Trailer with a spinning wheel, which turns as you drive | Hitch |
+| 46 | Mitten pattern | Skin and bonnet |
+| 50 | Trailer with a barrel sauna, which steams as you go | Hitch |
+| 58 | Gold | Skin |
+
+What rides on the trailer answers every other honk. How it drives: [CARS.md](CARS.md#the-trailer).
+
+To test them: `harmakyla.outfit.earn(58)`, then press O. The next line that gets done, or a reload, puts the true number back.
 
 ## Cars (9)
 
@@ -329,5 +353,7 @@ To test the garage itself, play the deed with `find`, or set the storage (`harma
 | The sauna is open | Kaja got her firewood. | `sauna` |
 | The bus runs | Arvo found his bus. | `bus` |
 | The kratt | Stays built, and stays at his job. | `kratt` |
-| Best times | One for each evening. | `best`, `best-post`, `best-firewood`, `best-singers` |
+| What you told Urmo about your age | Asked once, before the first drink. | `pub` |
+| What the car wears | See [the wardrobe](#what-the-car-can-wear-15). | `extras`, `paints`, `outfit-lines` |
+| Best times | One for each evening. | `best`, `best-post`, `best-firewood`, `best-sauerkraut`, `best-spruce`, `best-sauna`, `best-singers` |
 | Records | Doughnuts in a row, longest slide. | `doughnuts`, `longest-ride` |

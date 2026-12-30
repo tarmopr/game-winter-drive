@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { houses, nearestRoad, driveHeight } from './layout.js';
 import { Cargo, Hen, LADDER_ENDS } from './cargo.js';
-import { clamp, damp, lerp, wrapAngle } from './util.js';
+import { clamp, damp, lerp, shuffled, wrapAngle } from './util.js';
 
 const HANDS_OVER_AFTER = 4.8;
 const TO_NEIGHBOUR = { kase: 'Ainole', oja: 'Tiiule', metsa: 'Unole', ranna: 'Kajale', lounatalu: 'Reinule', jarve: 'Mallele', lepa: 'Heinole', kivi: 'Lindale', kuuse: 'Leidale', mae: 'Evile', tamme: 'Jaanile', nurme: 'Kaljule', korterid: 'Maiele', soo: 'Urmasele', vana: 'Õiele', poldu: 'Antsule', saare: 'Helgile', pihla: 'Sirjele' };
@@ -40,6 +40,9 @@ const HEN_CALM_WITHIN = 20;
 const HEN_CALM_AFTER = 1.3;
 const HOP_SECONDS = 0.6;
 const HEN_HEARS_WITHIN = 30;
+const KNOCK_ON_PARCEL = ['Koputan pakile', 'Knock on the parcel'];
+const CALL_HEN = ['Kutsun kana', 'Call the hen'];
+const TIBU_TIBU = ['„Tibu-tibu-tibu!“ Kana teeb näo, et tuleb ise.', '“Here, chick, chick!” The hen makes it look like her own idea.'];
 const HEN_ESCAPED = ['Kana läks jalutama! Peatu ja oota, küll ta tagasi tuleb.', 'The hen has gone for a walk! Stop and wait, and she will come back.'];
 const HEN_BACK = ['Kana on tagasi. Ta ootab vabandust.', 'The hen is back. She expects an apology.'];
 const HEN_LAID = ['Kana munes ehmatusest muna. Kandilise.', 'The hen laid an egg in fright. A square one, nearly.'];
@@ -81,10 +84,6 @@ const KINDS = Object.keys(REQUESTS);
 const CARRY = { soup: 'carrySoup', hen: 'carryHen', ladder: 'carryLadder', parcel: 'carryParcel' };
 const HEN_MOVES = { jumping: 'henInFlight', running: 'henRuns', returning: 'henReturns', hopping: 'henInFlight', home: 'henPecks' };
 const byThreshold = (table, value) => table.find(([atLeast]) => value >= atLeast)[1];
-
-function shuffled(items) {
-  return items.map((item) => ({ item, order: Math.random() })).sort((a, b) => a.order - b.order).map(({ item }) => item);
-}
 
 export class Errands {
   constructor(scene, { car, physics, game, sound, surprises, passenger, puffs, horn, evenings }) {
@@ -221,6 +220,18 @@ export class Errands {
     this.frightenHen();
     if (!this.hen.egg.visible) this.layEgg();
     return true;
+  }
+
+  get deed() {
+    if (this.current?.kind === 'parcel' && !this.current.state.awake) return { says: KNOCK_ON_PARCEL, does: () => this.wakeParcel(this.current.state) };
+    const isAtHand = this.runner?.mode === 'running' && this.runner.distance < HEN_CALM_WITHIN && Math.hypot(this.car.vx, this.car.vz) < 0.8;
+    return isAtHand ? { says: CALL_HEN, does: () => this.callHen() } : null;
+  }
+
+  callHen() {
+    this.runner.mode = 'returning';
+    this.sound.cluck();
+    this.game.say(...TIBU_TIBU, 3.5);
   }
 
   carrySoup(dt, state) {

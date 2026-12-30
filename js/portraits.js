@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { valueNoise } from './util.js';
+import { ear } from './occupants.js';
 import { Figure, v3, ellipsoid, taperedCapsule, blend, mix3, step01 } from './sculpt.js';
 
 const PUPIL = [0.006, 0.005, 0.005];
@@ -24,9 +25,7 @@ function skull({ width = 1, jaw = 1, nose = 1, cheeks = 0 }) {
     ellipsoid(0, -0.082, 0.056, 0.020 * jaw, 0.014, 0.022),
     taperedCapsule(v3(0, 0.016, 0.079), v3(0, NOSE_TIP, 0.096 + nose * 0.006), 0.0075, 0.0075 * nose + 0.0030),
     ellipsoid(0.0105 * nose, -0.021, 0.0865, 0.0068 * nose, 0.0062, 0.0085),
-    ellipsoid(-0.0105 * nose, -0.021, 0.0865, 0.0068 * nose, 0.0062, 0.0085),
-    ellipsoid(0.075 * w, -0.002, -0.006, 0.010, 0.027, 0.017),
-    ellipsoid(-0.075 * w, -0.002, -0.006, 0.010, 0.027, 0.017));
+    ellipsoid(-0.0105 * nose, -0.021, 0.0865, 0.0068 * nose, 0.0062, 0.0085));
 }
 
 // How far hair covers the head at a point, and how thick it lies there.
@@ -43,6 +42,21 @@ const CUTS = {
   thinning: (p) => {
     const cover = step01(0.020, -0.012, p.z) * step01(-0.055, -0.040, p.y) * step01(0.066, 0.050, p.y);
     return { cover, thick: cover * 0.010 };
+  },
+  // Short at the sides, long on top, combed up from the forehead and over to one side.
+  swept: (p) => {
+    const aside = Math.abs(p.x);
+    const forehead = 0.073 - 0.040 * step01(0.036, 0.070, aside) + 0.05 * p.x;
+    const line = mixed(-0.052, forehead, step01(-0.020, 0.046, p.z));
+    const front = step01(-0.020, 0.046, p.z);
+    // The colour begins below the volume, or the skin would be smeared up the front of the quiff.
+    const roots = line - mixed(0.016, 0.005, front);
+    const cover = step01(roots, line + 0.002, p.y + 0.0030 * bristles(p, 190));
+    const onTop = step01(0.036, 0.080, p.y + 0.012 * step01(0.02, 0.07, p.z));
+    const quiff = step01(-0.02, 0.060, p.z) * (0.60 + 0.45 * step01(-0.055, 0.035, p.x)) * step01(0.078, 0.046, aside);
+    const rises = step01(line, line + 0.050, p.y);
+    const locks = 0.0030 * Math.sin(p.x * 150 - p.z * 60 + 2.2 * Math.sin(p.z * 45)) * onTop;
+    return { cover: cover * (0.80 + 0.20 * step01(-0.02, 0.040, p.y)), thick: cover * (0.0012 + rises * (onTop * (0.012 + 0.018 * quiff) + locks)), smooth: 0.90 };
   },
   tousled: (p) => {
     const line = mixed(-0.055, 0.058, step01(-0.020, 0.050, p.z));
@@ -70,6 +84,14 @@ const WHISKERS = {
     const cover = step01(cheekLine + 0.006, cheekLine - 0.004, p.y) * step01(-0.020, 0.005, p.z) * step01(0.95, 1.30, mouthDistance(p));
     return { cover, thick: cover * (0.011 + 0.012 * step01(-0.04, -0.09, p.y)) };
   },
+  bushy: (p) => {
+    const aside = Math.abs(p.x);
+    const cheekLine = mixed(-0.0325, -0.020, step01(0.022, 0.058, aside)) + 0.034 * step01(0.062, 0.072, aside);
+    const behind = mixed(0.004, 0.018, step01(-0.045, -0.010, p.y));
+    const cover = step01(cheekLine + 0.008, cheekLine - 0.006, p.y + 0.0025 * bristles(p, 190)) * step01(behind - 0.018, behind, p.z) * step01(0.84, 1.04, mouthDistance(p));
+    const lip = step01(0.011, 0.003, Math.abs(p.y + 0.0365 + aside * 0.20)) * step01(0.038, 0.026, aside);
+    return { cover, thick: cover * (0.0035 + 0.0065 * lip + 0.024 * step01(-0.042, -0.088, p.y) * (1 - 0.45 * step01(0.03, 0.06, aside))) };
+  },
   moustache: (p) => {
     const line = -0.0385 - Math.abs(p.x) * 0.22;
     const cover = step01(0.038, 0.030, Math.abs(p.x)) * step01(0.0085, 0.006, Math.abs(p.y - line)) * step01(0.05, 0.06, p.z);
@@ -84,7 +106,7 @@ function frontOf(shape, x, y) {
 }
 
 // A face to be looked at from across a table. The coarser faces in occupants.js do for the road.
-export function portrait(figure, { skin, hair, cut = 'cropped', whiskers = 'none', whiskerColor = hair, iris = [0.10, 0.16, 0.20], lips = [0.40, 0.125, 0.105], blush = 0.25, brow = hair, browWeight = 1, browLift = 0, smile = 1, ...build }) {
+export function portrait(figure, { skin, hair, cut = 'cropped', whiskers = 'none', whiskerColor = hair, iris = [0.10, 0.16, 0.20], lips = [0.40, 0.125, 0.105], blush = 0.25, brow = hair, browWeight = 1, browLift = 0, browCalm = 0, smile = 1, ...build }) {
   const face = skull(build);
   const rosy = mix3(skin, [0.50, 0.12, 0.08], blush);
   const surface = (p) => {
@@ -102,6 +124,7 @@ export function portrait(figure, { skin, hair, cut = 'cropped', whiskers = 'none
   figure.sculpt(v3(0, 0, 0), surface, colorAt, { across: 132, down: 96 });
 
   for (const s of [-1, 1]) {
+    ear(figure, s, skin, build.width);
     const z = frontOf(face, s * EYE.x, EYE.y) - 0.0052;
     const eye = v3(s * EYE.x, EYE.y, z);
     const gaze = (p) => Math.hypot(p.x - eye.x + s * 0.0008, p.y - eye.y);
@@ -112,10 +135,10 @@ export function portrait(figure, { skin, hair, cut = 'cropped', whiskers = 'none
       taperedCapsule(eye.clone().add(v3(0, 0.0070, 0.0072)), eye.clone().add(v3(s * 0.0125, 0.0012, 0.0020)), 0.0030, 0.0022));
     figure.sculpt(eye.clone().add(v3(0, 0.0055, 0.0062)), lid, (p) => mix3(skin.map((c) => c * 0.80), LASHES, step01(0.0066, 0.0052, p.y - eye.y) * step01(0.004, 0.008, p.z - eye.z)), { across: 34, down: 16 });
 
-    const at = (x, y) => v3(s * x, y, frontOf(face, s * x, y));
-    const [from, top, to] = [at(0.0130, 0.0285 + browLift), at(0.031, 0.0325 + browLift), at(0.0475, 0.0262)];
+    const at = (x, y) => v3(s * x, y, frontOf(face, s * x, y) - 0.0020 * Math.max(0, browWeight - 1));
+    const [from, top, to] = [at(0.0130, 0.0285 + browLift + browCalm), at(0.031, 0.0325 + browLift), at(0.0475, 0.0262)];
     const arch = blend(0.004, taperedCapsule(from, top, 0.0036 * browWeight, 0.0034 * browWeight), taperedCapsule(top, to, 0.0034 * browWeight, 0.0014));
-    figure.sculpt(top.clone().add(v3(-s * 0.004, -0.002, 0)), (p) => arch(p) - 0.0016 * bristles(p, 420), brow, { across: 34, down: 14 });
+    figure.sculpt(top.clone().add(v3(-s * 0.004, -0.002, 0)), (p) => arch(p) - 0.0011 * bristles(p, 420), brow, { across: 44, down: 20 });
   }
 
   const corner = 0.0225;

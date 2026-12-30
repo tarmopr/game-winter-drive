@@ -3,6 +3,7 @@ import { villageMaterial } from './lighting.js';
 import { furMaterials, growCoat } from './fur.js';
 import { clamp, lerp as mix, valueNoise } from './util.js';
 import { Figure, v3, ellipsoid, taperedCapsule, blend, mix3, step01 } from './sculpt.js';
+import { BLACK_FUR, TAN_FUR, WHITE_FUR, TONGUE, PATTERN, dogFur } from './occupants.js';
 
 const EYE_BASE = [0.01, 0.009, 0.008];
 const HOOF = [0.03, 0.026, 0.024];
@@ -27,6 +28,7 @@ const ANTLER = [0.30, 0.205, 0.120];
 const LYNX_COAT = [0.200, 0.142, 0.095];
 const LYNX_WHITE = [0.40, 0.37, 0.33];
 const LYNX_SPOT = [0.080, 0.052, 0.036];
+const HOUND_LEG = [0.200, 0.092, 0.040];
 const LYNX_TUFT = [0.014, 0.012, 0.012];
 
 // Bulls shed their antlers around New Year, seldom both on the same day.
@@ -77,7 +79,34 @@ const lynxHead = (p) => {
   return mix3(mix3(LYNX_COAT, LYNX_WHITE, Math.max(muzzle, throat)), LYNX_SPOT, Math.max(ruffStripe, brow));
 };
 
+const houndBody = (p) => mix3(BLACK_FUR, WHITE_FUR, step01(0.365, 0.335, p.y) * step01(-0.05, 0.10, p.z) + step01(0.290, 0.320, p.z) * step01(0.50, 0.46, p.y));
+// Lies square across the neck, which fills its middle.
+const COLLAR = v3(0, -0.075, -0.059);
+const collar = (p) => {
+  const [y, z] = [p.y - COLLAR.y, p.z - COLLAR.z];
+  const [along, around] = [y * 0.77 + z * 0.63, z * 0.77 - y * 0.63];
+  return Math.hypot(Math.max(0, Math.hypot(p.x, around) - 0.064), Math.max(0, Math.abs(along) - 0.006)) - 0.006;
+};
+
 const SPECIES = {
+  hound: {
+    body: { centre: v3(0, 0.45, 0), shape: blend(0.06, ellipsoid(0, 0.440, 0.175, 0.092, 0.130, 0.165), ellipsoid(0, 0.468, -0.195, 0.080, 0.098, 0.140), ellipsoid(0, 0.462, 0, 0.078, 0.090, 0.25)), color: houndBody, fur: [0.0024, 60], pile: 0.012 },
+    neck: { at: v3(0, 0.515, 0.290), from: v3(0, -0.04, -0.05), to: v3(0, 0.125, 0.085), radii: [0.082, 0.056], color: (p) => mix3(BLACK_FUR, WHITE_FUR, step01(0.030, 0.055, p.z - p.y * 0.55)), pile: 0.011 },
+    skull: { at: v3(0, 0.165, 0.115), scale: 1.14 },
+    head: [
+      { centre: v3(0, 0, 0.012), shape: blend(0.030, ellipsoid(0, 0.012, -0.004, 0.056, 0.052, 0.066), ellipsoid(0, -0.018, 0.030, 0.044, 0.032, 0.044), taperedCapsule(v3(0, -0.010, 0.052), v3(0, -0.018, 0.122), 0.029, 0.021)), color: dogFur, across: 60, down: 44, pile: (p) => 0.0055 * step01(0.150, 0.085, p.z) },
+      { centre: v3(0, -0.004, 0.140), shape: ellipsoid(0, -0.004, 0.140, 0.012, 0.009, 0.009), color: LIPS, across: 14, down: 10 },
+      { centre: v3(0, -0.040, 0.075), shape: taperedCapsule(v3(0, -0.032, 0.045), v3(0, -0.040, 0.105), 0.018, 0.012), color: WHITE_FUR, across: 20, down: 14 },
+      { centre: v3(0, -0.044, 0.118), shape: ellipsoid(0, -0.044, 0.118, 0.012, 0.006, 0.020), color: TONGUE, across: 14, down: 10 },
+      ...[-1, 1].map((s) => ({ centre: v3(s * 0.066, -0.006, -0.004), shape: blend(0.02, taperedCapsule(v3(s * 0.045, 0.040, -0.012), v3(s * 0.064, 0.018, -0.004), 0.014, 0.017), ellipsoid(s * 0.070, -0.026, 0.000, 0.0095, 0.052, 0.031)), color: (p) => mix3(TAN_FUR, BLACK_FUR, step01(-0.045, 0.020, p.y) * 0.75), pile: 0.004, comb: DOWNWARD })),
+      { centre: COLLAR, shape: collar, color: PATTERN, across: 64, down: 40 },
+    ],
+    eyes: { x: 0.030, y: 0.018, z: 0.052, radius: 0.0112 },
+    tail: { at: v3(0, 0.505, -0.315), centre: v3(0, 0.055, -0.10), shape: blend(0.03, taperedCapsule(v3(0, 0, 0), v3(0, 0.040, -0.125), 0.027, 0.024), taperedCapsule(v3(0, 0.040, -0.125), v3(0, 0.150, -0.205), 0.024, 0.009)), color: (p) => mix3(BLACK_FUR, WHITE_FUR, step01(0.090, 0.115, p.y)), pile: 0.014, rest: -0.25 },
+    legs: { front: { x: 0.060, y: 0.42, z: 0.205, upper: 0.20, lower: 0.22, radii: [0.050, 0.027, 0.020] }, hind: { x: 0.062, y: 0.45, z: -0.215, upper: 0.22, lower: 0.23, radii: [0.078, 0.032, 0.020] }, thigh: (p) => mix3(BLACK_FUR, HOUND_LEG, step01(-0.05, -0.15, p.y)), color: HOUND_LEG, sock: HOUND_LEG, foot: WHITE_FUR, pile: [0.012, 0.004] },
+    gait: { style: 'trot', stride: 0.95, swing: 0.52, flex: 0.95, hop: 0.02, pitch: 0.025 },
+    print: [0.08, 0.07],
+  },
   moose: {
     body: { centre: v3(0, 1.44, 0), shape: blend(0.16, ellipsoid(0, 1.42, 0.42, 0.265, 0.40, 0.44), ellipsoid(0, 1.68, 0.36, 0.14, 0.20, 0.36), ellipsoid(0, 1.43, -0.48, 0.270, 0.335, 0.40), ellipsoid(0, 1.42, 0, 0.265, 0.325, 0.58)), color: mooseBody, fur: [0.010, 17], pile: (p) => 0.032 + 0.035 * step01(1.60, 1.88, p.y) + 0.02 * step01(1.22, 1.08, p.y) },
     neck: { at: v3(0, 1.58, 0.74), from: v3(0, -0.08, -0.16), to: v3(0, 0.13, 0.30), radii: [0.255, 0.165], color: MOOSE_COAT, pile: 0.045 },
@@ -274,7 +303,7 @@ export class Animal {
         const shin = new THREE.Group();
         hip.position.set((i ? 1 : -1) * x, y, z);
         shin.position.y = -upper;
-        hip.add(sculpted([{ centre: v3(0, -upper / 2, 0), shape: taperedCapsule(v3(0, 0, 0), v3(0, -upper, 0), thigh, knee), color: spec.legs.color, pile: (p) => mix(...spec.legs.pile, step01(0, -upper, p.y)), comb: DOWNWARD, across: 16, down: 20 }]), shin);
+        hip.add(sculpted([{ centre: v3(0, -upper / 2, 0), shape: taperedCapsule(v3(0, 0, 0), v3(0, -upper, 0), thigh, knee), color: spec.legs.thigh ?? spec.legs.color, pile: (p) => mix(...spec.legs.pile, step01(0, -upper, p.y)), comb: DOWNWARD, across: 16, down: 20 }]), shin);
         shin.add(sculpted([{ centre: v3(0, -lower / 2, 0), shape: blend(0.01, taperedCapsule(v3(0, 0, 0), v3(0, -lower + ankle, 0), knee * 0.95, ankle), ellipsoid(0, -lower + ankle * 0.8, ankle * 0.7, ankle * 1.25, ankle * 0.9, ankle * 1.9)), color: (p) => mix3(mix3(spec.legs.color, spec.legs.sock ?? spec.legs.color, step01(-lower * 0.05, -lower * 0.25, p.y)), spec.legs.foot, step01(-lower * (spec.legs.sock ? 0.86 : 0.55), -lower * (spec.legs.sock ? 0.90 : 0.8), p.y)), pile: spec.legs.pile[1], comb: DOWNWARD, across: 14, down: 20 }]));
         inner.add(hip);
         this.legs.push({ hip, shin, offset, stance, hind: end === 'hind', side: i ? 1 : -1 });

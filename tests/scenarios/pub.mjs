@@ -7,7 +7,7 @@ export default async (page) => {
   await page.evaluate(async () => {
     const a = harmakyla;
     for (const k of ['pub', 'purse']) localStorage.removeItem('harmakyla-' + k);
-    Object.assign(a.stories.pub.memory, { isOpen: false, visits: 0, told: 0, debt: 0 });
+    Object.assign(a.stories.pub.memory, { isOpen: false, visits: 0, told: 0, debt: 0, age: 'grown' });
     a.purse.cents = 0;
     const L = await import('/js/layout.js');
     globalThis.pub = L.houses.find((h) => h.id === 'korts');
@@ -78,7 +78,10 @@ export default async (page) => {
       return until(() => a.choice.isOpen && a.stories.pub.isInviting, 30);
     }),
   );
-  await page.evaluate(() => harmakyla.choice.pick(0));
+  await page.evaluate(() => {
+    harmakyla.choice.pick(0);
+    until(() => !harmakyla.stroll.isGoing, 8);
+  });
   await enter();
   say(
     'inside, welcomed',
@@ -182,7 +185,7 @@ export default async (page) => {
       atPub();
       until(() => a.choice.isOpen, 30);
       a.choice.pick(0);
-      return true;
+      return until(() => !a.stroll.isGoing, 8);
     }),
   );
   await enter();

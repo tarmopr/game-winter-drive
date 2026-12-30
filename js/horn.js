@@ -107,8 +107,8 @@ function feltBoot(material) {
 }
 
 export class Horn {
-  constructor(scene, { game, sound, surprises, wildlife, passenger, puffs, sauna, snowman, physics }) {
-    Object.assign(this, { game, sound, surprises, wildlife, passenger, puffs, sauna, snowman, car: physics });
+  constructor(scene, { game, sound, surprises, wildlife, passenger, puffs, sauna, snowman, trailer, physics }) {
+    Object.assign(this, { game, sound, surprises, wildlife, passenger, puffs, sauna, snowman, trailer, car: physics });
     const felt = villageMaterial({ vertexColors: true, roughness: 0.95 }, { wrap: 0.3 });
     this.boots = Array.from({ length: BOOTS }, () => ({ mesh: feltBoot(felt), flight: null, whereabouts: 'home' }));
     for (const { mesh } of this.boots) scene.add(mesh);
@@ -226,7 +226,13 @@ export class Horn {
     else if (awayFromHome(nearest) < HOUSE_REACH) this.wake(nearest, x, z);
     else if (away(church) < CHURCH_REACH) this.disturbPastor();
     else if (lakeDistance(x, z) < LAKE_REACH) this.echoOverLake();
-    else this.shakeForest(x, z);
+    else this.askTrailer() || this.shakeForest(x, z);
+  }
+
+  askTrailer() {
+    const answer = this.trailer.answer();
+    if (answer) this.say(null, answer);
+    return Boolean(answer);
   }
 
   wake(house, x, z) {

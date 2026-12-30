@@ -6,16 +6,19 @@ import { Figure, v3, ellipsoid, taperedCapsule, blend, mix3, step01 } from './sc
 const SKIN = [0.50, 0.27, 0.17];
 const BEARD = [0.52, 0.49, 0.45];
 const KNIT = [0.58, 0.51, 0.40];
-const PATTERN = [0.36, 0.035, 0.03];
+export const PATTERN = [0.36, 0.035, 0.03];
 const COAT = [0.050, 0.085, 0.10];
-const TONGUE = [0.52, 0.10, 0.11];
+const TROUSERS = [0.045, 0.043, 0.048];
+const BOOT = [0.110, 0.060, 0.032];
+const SOLE = [0.018, 0.016, 0.015];
+export const TONGUE = [0.52, 0.10, 0.11];
 const EYE = [0.006, 0.005, 0.005];
 const DOG_IRIS = [0.16, 0.070, 0.022];
 const EAR_SHADE = [0.22, 0.075, 0.05];
 const EYE_GLINT = [1.6, 1.6, 1.7];
-const BLACK_FUR = [0.020, 0.017, 0.016];
-const TAN_FUR = [0.30, 0.125, 0.045];
-const WHITE_FUR = [0.62, 0.57, 0.50];
+export const BLACK_FUR = [0.020, 0.017, 0.016];
+export const TAN_FUR = [0.30, 0.125, 0.045];
+export const WHITE_FUR = [0.62, 0.57, 0.50];
 
 export function shavenFace(figure, skin, hairColor) {
   const face = blend(0.03,
@@ -31,7 +34,8 @@ export function shavenFace(figure, skin, hairColor) {
   return headOfHair(figure, hairColor);
 }
 
-function ear(figure, s, skin) {
+export function ear(figure, side, skin, headWidth = 1) {
+  const s = side * headWidth;
   const shell = blend(0.008, ellipsoid(s * 0.080, 0.004, -0.010, 0.0075, 0.024, 0.0165), ellipsoid(s * 0.077, -0.020, -0.002, 0.0065, 0.011, 0.009));
   const hollow = ellipsoid(s * 0.091, 0.004, -0.007, 0.0075, 0.0145, 0.0090);
   const depth = (p) => step01(0, 0.004, -hollow(p) + 0.004);
@@ -59,8 +63,7 @@ export function beardedFace(figure, skin, beardColor) {
   return figure.sculpt(v3(0, -0.066, 0.040), (p) => beard(p) - whiskers(p), beardColor, { across: 60, down: 36 });
 }
 
-function driverHead() {
-  const figure = beardedFace(new Figure(), SKIN, BEARD);
+export function knittedHat(figure) {
   const ribs = (p, count, depth) => Math.cos(Math.atan2(p.x, p.z + 0.008) * count) * depth;
   const crown = ellipsoid(0, 0.040, -0.008, 0.089, 0.094, 0.103);
   figure.sculpt(v3(0, 0.055, -0.008), (p) => Math.max(crown(p) - ribs(p, 22, 0.0022), 0.036 - p.y), (p) => {
@@ -73,6 +76,9 @@ function driverHead() {
   figure.sculpt(v3(0, 0.150, -0.010), (p) => ellipsoid(0, 0.150, -0.010, 0.030, 0.027, 0.030)(p) - valueNoise(p.x * 190 + 9, p.y * 190 + p.z * 230 + 30) * 0.010, PATTERN, { across: 40, down: 26 });
   return figure;
 }
+
+// What the driver wears when seen on foot.
+export const DRIVER = { cloth: COAT, trim: PATTERN, scarf: [PATTERN, KNIT], trousers: TROUSERS, mitten: PATTERN, hat: 'knitted', beard: BEARD, length: 0.10 };
 
 function driverBody() {
   const figure = new Figure();
@@ -98,7 +104,22 @@ function driverBody() {
   return figure;
 }
 
-function dogFur(p) {
+// Sitting on a cushion, with both boots on the floor by the pedals.
+function driverLegs() {
+  const figure = new Figure();
+  const seat = blend(0.05, ellipsoid(0, 0.695, -0.085, 0.165, 0.090, 0.115), ellipsoid(0, 0.660, -0.040, 0.150, 0.070, 0.110));
+  figure.sculpt(v3(0, 0.69, -0.07), seat, COAT, { across: 36, down: 26 });
+  for (const s of [-1, 1]) {
+    const [hip, knee, ankle] = [v3(s * 0.085, 0.665, -0.05), v3(s * 0.125, 0.655, 0.340), v3(s * 0.120, 0.265, 0.385)];
+    figure.sculpt(hip.clone().lerp(knee, 0.5), taperedCapsule(hip, knee, 0.082, 0.063), TROUSERS, { across: 24, down: 24, reach: 0.4 });
+    figure.sculpt(knee.clone().lerp(ankle, 0.45), taperedCapsule(knee, ankle, 0.063, 0.048), TROUSERS, { across: 20, down: 26, reach: 0.4 });
+    const boot = blend(0.03, taperedCapsule(ankle.clone().setY(0.34), ankle, 0.060, 0.056), ellipsoid(ankle.x, 0.195, ankle.z + 0.075, 0.050, 0.045, 0.115));
+    figure.sculpt(v3(ankle.x, 0.235, ankle.z + 0.03), (p) => Math.max(boot(p), 0.152 - p.y), (p) => (p.y < 0.172 ? SOLE : BOOT), { across: 28, down: 26, reach: 0.4 });
+  }
+  return figure;
+}
+
+export function dogFur(p) {
   const blaze = step01(0.016, 0.010, Math.abs(p.x)) * step01(-0.02, 0.02, p.z);
   const muzzle = step01(0.074, 0.090, p.z);
   const cheek = step01(0.012, -0.006, p.y) * step01(-0.05, -0.01, p.z);
@@ -166,6 +187,24 @@ function dogBody() {
   return figure;
 }
 
+// Sits the way dogs do: haunches down, front legs straight.
+function dogHaunches() {
+  const figure = new Figure();
+  const coat = (p) => valueNoise(p.x * 160 + 50, p.y * 80 + p.z * 160 + 50) * 0.006;
+  const back = blend(0.05, taperedCapsule(v3(0, 0.900, -0.110), v3(0, 0.700, -0.185), 0.092, 0.098), ellipsoid(0, 0.670, -0.190, 0.088, 0.075, 0.085));
+  figure.sculpt(v3(0, 0.78, -0.150), (p) => back(p) - coat(p), BLACK_FUR, { across: 44, down: 40, pile: 0.011, comb: DOWNWARD });
+  for (const s of [-1, 1]) {
+    const thigh = blend(0.03, ellipsoid(s * 0.088, 0.680, -0.120, 0.046, 0.088, 0.092), taperedCapsule(v3(s * 0.100, 0.630, -0.080), v3(s * 0.104, 0.612, -0.010), 0.036, 0.026));
+    figure.sculpt(v3(s * 0.092, 0.665, -0.100), (p) => thigh(p) - coat(p), (p) => mix3(BLACK_FUR, TAN_FUR, step01(0.655, 0.625, p.y)), { across: 26, down: 26, pile: 0.008, comb: DOWNWARD });
+    figure.sculpt(v3(s * 0.105, 0.602, 0.012), ellipsoid(s * 0.105, 0.602, 0.012, 0.027, 0.020, 0.042), WHITE_FUR, { across: 18, down: 12, pile: 0.003 });
+    const [shoulder, paw] = [v3(s * 0.052, 0.860, -0.040), v3(s * 0.050, 0.612, 0.018)];
+    figure.sculpt(shoulder.clone().lerp(paw, 0.5), taperedCapsule(shoulder, paw, 0.036, 0.021), (p) => mix3(TAN_FUR, WHITE_FUR, step01(0.720, 0.680, p.y)), { across: 20, down: 28, pile: 0.006, comb: DOWNWARD, reach: 0.3 });
+    figure.sculpt(v3(s * 0.050, 0.602, 0.036), ellipsoid(s * 0.050, 0.602, 0.036, 0.026, 0.019, 0.036), WHITE_FUR, { across: 18, down: 12, pile: 0.003 });
+  }
+  const tail = blend(0.03, taperedCapsule(v3(0, 0.625, -0.255), v3(0.130, 0.602, -0.245), 0.026, 0.024), taperedCapsule(v3(0.130, 0.602, -0.245), v3(0.185, 0.602, -0.140), 0.024, 0.012));
+  return figure.sculpt(v3(0.10, 0.605, -0.230), tail, (p) => mix3(BLACK_FUR, WHITE_FUR, step01(-0.175, -0.150, p.z)), { across: 26, down: 24, pile: 0.012, comb: BACKWARD, reach: 0.35 });
+}
+
 const DOG_SEAT = -0.31;
 const SITS_TALLER = 0.045;
 const PAPER = [0.52, 0.50, 0.44];
@@ -210,7 +249,8 @@ export class Occupants {
     this.cab = new THREE.Group();
     root.add(this.cab);
     this.driver = part(driverBody(), v3(0, 0, 0), this.cab);
-    this.driverHead = part(driverHead(), v3(0, 1.120, -0.045), this.driver);
+    this.legs = [part(driverLegs(), v3(0, 0, 0), this.driver)];
+    this.driverHead = part(knittedHat(beardedFace(new Figure(), SKIN, BEARD)), v3(0, 1.120, -0.045), this.driver);
     this.newspaper = part(newspaper(), v3(0, 0.985, 0.300), this.driver);
     this.newspaper.rotation.x = -0.30;
 
@@ -221,6 +261,7 @@ export class Occupants {
     this.dog.position.copy(DOG_HIP).setX(DOG_SEAT);
     this.dogSide.add(this.dog);
     const torso = part(dogBody(), DOG_HIP.clone().negate(), this.dog);
+    this.legs.push(part(dogHaunches(), v3(0, 0, 0), torso));
     this.dogHead = part(dogHead(), v3(0, 1.118, -0.022), torso);
     this.dogEars = [1, -1].map((s) => ({ side: s, pivot: part(dogEar(s), v3(s * EAR_ROOT.x, EAR_ROOT.y, EAR_ROOT.z), this.dogHead) }));
     this.dogJaw = part(dogJaw(), v3(0, -0.030, 0.052), this.dogHead);
@@ -229,6 +270,7 @@ export class Occupants {
   sitIn(seats) {
     this.seats = seats;
     this.cab.position.set(0, seats.lift, seats.ahead);
+    for (const legs of this.legs) legs.visible = Boolean(seats.legroom);
     this.changeSeats(this.dogDrives ?? false);
   }
 

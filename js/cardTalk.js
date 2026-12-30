@@ -45,6 +45,8 @@ export const REMARKS = {
 
 export const CARD_LINES = {
   invitation: ['Üks koht on vaba. Kas turakat oskad?', 'There is one seat free. Do you know how to play Turakas?'],
+  stakes: ['Mängime niisama või raha peale? Turakas maksab igaühele panuse.', 'For fun or for money? The turakas pays everybody else the stake.'],
+  collection: { by: 'pastor', says: ['Raha peale? Mina nimetan seda korjanduseks.', 'For money? I prefer to call it a collection.'] },
   teach: [
     { by: 'kalju', says: ['Turakas on lihtne. Võitjat ei ole. On ainult see, kes üle jääb.', 'Turakas is simple. There is no winner. There is only the one who is left over.'] },
     { by: 'leida', says: ['Kaardi lööd üle sama masti kõrgemaga. Või trumbiga.', 'You beat a card with a higher one of its suit. Or with a trump.'] },
@@ -58,5 +60,6 @@ export const CARD_LINES = {
   ],
   draw: { by: 'pastor', says: ['Viik! Imesid juhtub tihedamini.', 'A draw! Miracles happen more often.'] },
   treat: { by: 'urmo', says: ['Turakas teeb välja. Sulle üks kohuke.', 'The turakas pays. One kohuke for you.'] },
+  walksOut: { by: 'kalju', says: ['Kes lahkub, see maksab. Nii on alati olnud.', 'Whoever leaves, pays. It has always been so.'] },
   leaving: { by: 'kalju', says: ['Kaardid ootavad. Nagu meiegi.', 'The cards will wait. So will we.'] },
 };

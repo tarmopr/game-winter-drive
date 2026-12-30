@@ -9,10 +9,10 @@ const inEuros = (cents) => `${(cents / 100).toFixed(2)} €`;
 export class Purse {
   constructor({ game, sound }) {
     Object.assign(this, { game, sound });
-    const { cents = 0, kohukesed = 0, hasTankard = false } = recall('purse') ?? {};
+    const { cents = 0, kohukesed = 0, hasTankard = false, tankard = hasTankard ? 'beer' : null } = recall('purse') ?? {};
     this.cents = cents;
     this.kohukesed = kohukesed;
-    this.hasTankard = hasTankard;
+    this.tankard = tankard;
     this.newsUntil = 0;
     this.show();
   }
@@ -45,14 +45,20 @@ export class Purse {
     return true;
   }
 
-  addTankard() {
-    this.hasTankard = true;
+  get hasTankard() {
+    return this.tankard !== null;
+  }
+
+  addTankard(drink) {
+    this.tankard = drink;
     this.changed();
   }
 
   takeTankard() {
-    this.hasTankard = false;
+    const drink = this.tankard;
+    this.tankard = null;
     this.changed();
+    return drink;
   }
 
   tell(news) {
@@ -62,7 +68,7 @@ export class Purse {
   }
 
   changed() {
-    remember('purse', { cents: this.cents, kohukesed: this.kohukesed, hasTankard: this.hasTankard });
+    remember('purse', { cents: this.cents, kohukesed: this.kohukesed, tankard: this.tankard });
     this.show();
   }
 

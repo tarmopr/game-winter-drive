@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { valueNoise, clamp, damp, lerp, wrapAngle } from './util.js';
-import { shavenFace, beardedFace } from './occupants.js';
+import { shavenFace, beardedFace, knittedHat } from './occupants.js';
 import { portrait, Expression } from './portraits.js';
 import { Figure, v3, ellipsoid, taperedCapsule, blend, mix3, step01 } from './sculpt.js';
 
@@ -71,11 +71,11 @@ function trimWithFur(figure, shape, fur, length) {
       figure.sculpt(at.clone().lerp(next, 0.5), (p) => roll(p) - fluff(p), fur, { across: 14, down: 12, reach: 0.12 });
     });
   }
-  const front = Array.from({ length: 12 }, (_, i) => surfaceAt(0, lerp(Math.max(-length + 0.04, 0.10), 0.54, i / 11)));
-  const band = blend(0.03, ...front.slice(1).map((at, i) => taperedCapsule(front[i], at, 0.030, 0.030)));
-  const middle = front[6];
-  figure.sculpt(middle.clone().setZ(middle.z - 0.02), (p) => band(p) - fluff(p) * 0.7, fur, { across: 26, down: 60, reach: 0.6 });
-
+  const front = Array.from({ length: 14 }, (_, i) => surfaceAt(0, lerp(-length + 0.04, 0.54, i / 13)));
+  front.slice(1).forEach((at, i) => {
+    const roll = taperedCapsule(front[i], at, 0.030, 0.030);
+    figure.sculpt(at.clone().lerp(front[i], 0.5), (p) => roll(p) - fluff(p), fur, { across: 16, down: 14, reach: 0.12 });
+  });
   const waist = 0.17;
   const strap = (p) => Math.max(shape(p) - 0.011, Math.abs(p.y - waist) - 0.026);
   figure.sculpt(v3(0, waist, 0), strap, [0.012, 0.011, 0.011], { across: 60, down: 40, reach: 0.5 });
@@ -105,6 +105,7 @@ function hangingCorner() {
 
 export const HATS = {
   none: (figure) => figure,
+  knitted: knittedHat,
   beanie: (figure, { hat, hatBand }) => {
     const ribs = (p) => Math.cos(Math.atan2(p.x, p.z) * 24) * 0.0025;
     const dome = ellipsoid(0, 0.040, -0.008, 0.088, 0.100, 0.102);
@@ -166,7 +167,7 @@ HATS.felt = (figure, { hat, hatBand }) => {
 };
 
 function longBeard(figure, colour) {
-  const flow = blend(0.05, ellipsoid(0, -0.085, 0.050, 0.074, 0.060, 0.050), ellipsoid(0, -0.155, 0.075, 0.082, 0.080, 0.046), taperedCapsule(v3(0, -0.17, 0.085), v3(0, -0.275, 0.112), 0.066, 0.026));
+  const flow = blend(0.05, ellipsoid(0, -0.080, 0.046, 0.088, 0.062, 0.054), ellipsoid(0, -0.160, 0.078, 0.112, 0.086, 0.050), taperedCapsule(v3(0, -0.18, 0.092), v3(0, -0.305, 0.122), 0.084, 0.024));
   const strands = (p) => valueNoise(p.x * 95 + 40, p.y * 22 + p.z * 40 + 40) * 0.016;
   return figure.sculpt(v3(0, -0.145, 0.072), (p) => flow(p) - strands(p), colour, { across: 64, down: 44 });
 }

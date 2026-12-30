@@ -14,10 +14,10 @@ export const PUB_PEOPLE = {
     },
   },
   pastor: {
-    name: 'Õpetaja', pitch: 122, scale: [0.97, 1.04, 0.97],
+    name: 'Õpetaja', pitch: 110, scale: [1.05, 1.03, 1.05],
     outfit: {
       ...indoors, cloth: [0.017, 0.017, 0.020], trim: WHITE, trousers: [0.015, 0.015, 0.018], wear: cassock,
-      looks: { skin: [0.53, 0.32, 0.235], hair: [0.42, 0.41, 0.39], cut: 'parted', iris: [0.16, 0.24, 0.32], width: 0.94, jaw: 0.90, nose: 1.25, smile: 0.7, blush: 0.55, browWeight: 0.8, browLift: 0.003 },
+      looks: { skin: [0.56, 0.33, 0.245], hair: [0.045, 0.030, 0.022], cut: 'swept', whiskers: 'bushy', whiskerColor: [0.030, 0.021, 0.017], brow: [0.018, 0.012, 0.010], iris: [0.085, 0.040, 0.018], browWeight: 1.45, browLift: -0.001, browCalm: 0.0028, width: 1.09, jaw: 1.12, nose: 1.12, cheeks: 0.9, smile: 1.7, blush: 0.42, lips: [0.46, 0.15, 0.125] },
     },
   },
   kalju: {

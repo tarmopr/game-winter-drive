@@ -58,7 +58,7 @@ function feltHat() {
     (p) => (Math.hypot(p.x, p.z) > 0.124 ? TRIM : WOOL), { across: 56, down: 44 });
 }
 
-function birchWhisk() {
+export function birchWhisk() {
   const bundle = blend(0.05, ellipsoid(0, -0.36, 0, 0.115, 0.19, 0.062), taperedCapsule(v3(0, -0.12, 0), v3(0, -0.30, 0), 0.022, 0.07));
   const leaves = (p) => valueNoise(p.x * 52 + 30, p.y * 46 + p.z * 38 + 30);
   return new Figure()

@@ -310,6 +310,10 @@ export class SoundScape {
     this.voice([[0, 92, 0.3], [0.12, 138, 1], [0.42, 118, 0.8], [0.62, 84, 0.0001]], { filter: ['bandpass', 430, 1.8], gain: 0.75, vibrato: 14, wet: true, delay });
   }
 
+  oink() {
+    for (const delay of [0, 0.34]) this.voice([[0, 150, 0.2], [0.05, 235, 1], [0.13, 175, 0.9], [0.22, 105, 0.0001]], { filter: ['bandpass', 640, 1.5], gain: 0.65, vibrato: 34, delay });
+  }
+
   crow() {
     this.voice([[0, 520, 0.5], [0.14, 760, 0.9], [0.24, 640, 0.3], [0.32, 900, 1], [0.62, 1040, 1], [0.95, 760, 0.8], [1.5, 480, 0.0001]], { filter: ['bandpass', 1500, 1.2], gain: 0.40, vibrato: 12, wet: true });
   }
@@ -328,6 +332,11 @@ export class SoundScape {
 
   thump(strength) {
     this.burst({ filter: 'lowpass', from: 900, to: 90, seconds: 0.3, gain: clamp(strength * 0.22, 0.05, 0.9) });
+  }
+
+  wiperStroke(seconds) {
+    this.burst({ filter: 'bandpass', from: 700, to: 1500, q: 1.1, seconds: seconds * 0.9, attack: seconds * 0.3, gain: 0.05 });
+    this.burst({ filter: 'lowpass', from: 260, to: 120, seconds: 0.07, gain: 0.16, delay: seconds * 0.95 });
   }
 
   splinter(strength, kind) {

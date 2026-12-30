@@ -6,6 +6,7 @@ import { BUS_STANCE } from './stance.js';
 import { BUS_SOLID } from './carVolume.js';
 import { DRAWN } from './carShape.js';
 import { BUS_BELT, BUS_SILL, DOG_WINDOW, DOOR, HALF_ROUND, PANES, REAR_DOOR, WINDSCREENS, placeOn, roundTo } from './busShape.js';
+import { Windscreen } from './windscreen.js';
 import { apology, busSkin, destination, litSign, routeAlongSide } from './busSkin.js';
 
 const FLOOR = 0.80;
@@ -16,6 +17,7 @@ const BENCH_AT = 0.66;
 const INNER_WALL = 0.035;
 const RAIL_HEIGHT = 2.16;
 const DOOR_SWINGS = 1.42;
+const DOOR_FRAME = { half: 0.017, stands: 0.008 };
 const MIRROR_AT = { along: 1.27, y: 2.085 };
 export const CAB = { driver: 0.62, conductor: -0.74, cushion: 1.24, wheel: { x: 0.62, y: 1.574, z: 2.582, radius: 0.175 } };
 const FACE = { grille: { from: 0.42, to: 0.98, low: 0.82, high: 1.17, radius: 0.09 }, slots: [0.90, 1.08] };
@@ -178,8 +180,6 @@ function buildTrim(parts, shape) {
     chrome.tube([bracket, v3(side * 1.21, 2.06, 3.24), v3(side * 1.31, 1.99, 3.30), v3(side * 1.31, 1.91, 3.295)], 0.017, 8);
     dark.box(side * 1.31, 1.76, 3.29, 0.185, 0.330, 0.050, 0.022);
     mirror.box(side * 1.31, 1.76, 3.262, 0.160, 0.300, 0.006, 0.002);
-    dark.tube([[0.18, 1.40], [0.42, 1.52], [0.72, 1.60]].map(([along, y]) => shape.skin(along, y, side).add(v3(0, 0, 0.030))), 0.0075, 6);
-    dark.tube([[0.50, 1.47], [0.72, 1.60], [1.00, 1.76]].map(([along, y]) => shape.skin(along, y, side).add(v3(side * 0.012, 0, 0.028))), 0.0065, 6);
     const back = HALF_ROUND - 0.99;
     outward(chrome, 6, 10, (a, b) => shape.skin(back + (a - 0.5) * 0.150, lerp(0.76, 1.19, b), side), { offset: 0.010 });
     for (const [part, low, high] of [[amber, 1.075, 1.175], [tail, 0.900, 1.065], [reverse, 0.775, 0.890]]) outward(part, 5, 5, (a, b) => shape.skin(back + (a - 0.5) * 0.118, lerp(low, high, b), side), { offset: 0.026 });
@@ -232,7 +232,7 @@ function buildCab({ laminate, vinyl, rail, dash }) {
   laminate.box(0.62, 1.30, 2.90, 0.52, 0.10, 0.16, 0.04, [0.35, 0, 0]);
   vinyl.box(-0.02, 1.02, 2.62, 0.52, 0.48, 0.86, 0.12);
   for (const x of [CAB.driver, CAB.conductor]) {
-    vinyl.box(x, CAB.cushion - 0.06, 2.30, 0.48, 0.12, 0.46, 0.05).box(x, CAB.cushion + 0.26, 2.04, 0.46, 0.62, 0.09, 0.045, [-0.12, 0, 0]);
+    vinyl.box(x, CAB.cushion - 0.06, 2.30, 0.48, 0.12, 0.46, 0.05).box(x, CAB.cushion + 0.26, 2.13, 0.46, 0.62, 0.09, 0.045, [-0.12, 0, 0]);
     laminate.box(x, 0.98, 2.28, 0.34, 0.36, 0.34, 0.03);
   }
   const { x, y, z } = CAB.wheel;
@@ -241,6 +241,17 @@ function buildCab({ laminate, vinyl, rail, dash }) {
   for (const turn of [0, 2.1, 4.2]) dash.add(new THREE.BoxGeometry(0.018, 0.16, 0.012).translate(0, 0.085, 0).applyMatrix4(new THREE.Matrix4().makeRotationZ(turn)), wheelAt);
   dash.tube([v3(x, y, z), v3(x, y - 0.25, z + 0.17), v3(x, y - 0.55, z + 0.38)], 0.022, 8);
   rail.tube([v3(0.20, 1.24, 2.50), v3(0.23, 1.42, 2.46), v3(0.26, 1.50, 2.44)], 0.012, 7);
+}
+
+// The windows lean with the ends of the bus, but a door has to stand straight.
+function frameDoor(rubber, shape) {
+  const strip = (z0, z1, y0, y1) => outwardLeft(rubber, (a, b) => {
+    const [z, y] = [lerp(z0, z1, a), lerp(y0, y1, b)];
+    return v3(-shape.sideX(z, y) - DOOR_FRAME.stands, y, z);
+  });
+  const { half } = DOOR_FRAME;
+  for (const z of [DOOR.from, DOOR.to]) strip(z - half, z + half, DOOR.low - half, DOOR.high + half);
+  for (const y of [DOOR.low, DOOR.high]) strip(DOOR.from, DOOR.to, y - half, y + half);
 }
 
 // Two leaves that fold in and out of the way.
@@ -311,7 +322,7 @@ function assembleBus(car, materials, root, bodywork) {
   }
   for (const pane of WINDSCREENS) frame(parts.of('chrome'), shape, pane, 0.028, 0.038, 0.009);
   frame(parts.of('rubber'), shape, DOG_WINDOW, -0.012, 0.030, 0.007);
-  frame(parts.of('rubber'), shape, { from: roundTo(DOOR.from), to: roundTo(DOOR.to), low: DOOR.low, high: DOOR.high, side: -1, radius: 0.02 }, -0.004, 0.026, 0.006);
+  frameDoor(parts.of('rubber'), shape);
   buildArches(parts, shape);
   buildFace(parts, shape, car);
   buildTrim(parts, shape);
@@ -336,6 +347,7 @@ function assembleBus(car, materials, root, bodywork) {
   const leaves = buildDoor(shape, materials, root, bodywork);
   return {
     passengerWindow,
+    windscreen: new Windscreen(shape.screen, bodywork, materials.dark, root),
     windsDown: v3(0.05, -0.56, 0),
     light(level) {
       bodywork.cabinLight.value.copy(CABIN_GLOW).multiplyScalar(CABIN_BRIGHTNESS * level);

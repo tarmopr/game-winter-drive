@@ -7,7 +7,7 @@ export default async (page, shot) => {
     a.game.begin();
     for (const f of ['tune', 'leap', 'kratt']) a.surprises.found.add(f);
     a.todo.unfinished.slice(0, 11).forEach(({ id }) => a.todo.done.add(id));
-    a.todo.dress();
+    a.outfit.earn(a.todo.done.size);
     for (let i = 0; i < 30; i++) a.advance(1 / 60);
   });
   await page.waitForTimeout(300);

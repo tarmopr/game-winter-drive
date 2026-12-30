@@ -1,0 +1,41 @@
+import { LAKE, WELLS, houses } from './layout.js';
+import { PAGES } from './albumPages.js';
+import { busStop } from './props.js';
+import { restPlaces } from './restPlaces.js';
+
+const neighbours = new Set(Object.keys(PAGES.find(({ title: [, english] }) => english === 'Neighbours').pictures));
+const memories = PAGES.find(({ title: [, english] }) => english === 'The village remembers').pictures;
+
+// What turns up at a house besides the person who lives there.
+const ALSO_AT = {
+  kirik: ['kirik', 'pastor', 'hymn'],
+  korterid: ['snowman'],
+  korts: ['pastor ride', 'urmo', 'beer', 'turakas', 'santa at the pub'],
+  ranna: ['sauna', 'sauna bench', 'sauna hens', 'last on the bench', 'santa in the sauna'],
+};
+
+const homes = houses.map(({ id, name, person, type, tint, x, z }) => ({
+  id, kind: type, tint, x, z, name: [name, person], finds: [...(neighbours.has(id) ? [id] : []), ...(ALSO_AT[id] ?? [])],
+}));
+
+// What stands so close to a road or a house that its sign needs room of its own on the map: metres to the east and the south.
+const DRAWN_ASIDE = { 'bus stop': [24, 7], 'well 0': [-34, 2], 'well 1': [-2, -9], 'well 2': [-18, 0], 'tea by the fields': [-12, 16], 'tea by the church': [22, 4], 'tea by the lake': [22, 0] };
+
+// The bus stop finds its place while the village is being built.
+const corners = () => [
+  { id: 'bus stop', kind: 'stop', x: busStop.queue.x, z: busStop.queue.z, name: ['Bussipeatus', 'Bus stop'], finds: ['nod', 'hello', 'bus', 'spare key'] },
+  { id: 'lake', kind: 'lake', x: LAKE.x, z: LAKE.z + 14, name: ['Järv', 'The lake'], finds: ['ice road', 'pike', 'doughnut', 'echo'] },
+  ...WELLS.map(({ x, z }, i) => ({ id: `well ${i}`, kind: 'well', x, z, name: ['Kaev', 'A well'], finds: ['nakk'] })),
+  ...restPlaces.map(({ find, bench }) => ({ id: find, kind: 'bench', x: bench.x, z: bench.z, name: ['Pink', 'A bench'], finds: [find] })),
+];
+
+// Everywhere that has an address. What the village has built after a finished round joins in once it stands there.
+export function placesIn({ keepsakes }) {
+  const built = keepsakes.standing.map(({ find, at: { x, z } }) => ({ id: find, kind: 'memory', x, z, name: memories[find].caption ?? memories[find], finds: [find] }));
+  return [...homes, ...corners(), ...built].map((place) => {
+    const [east, south] = DRAWN_ASIDE[place.id] ?? [0, 0];
+    return { ...place, drawnAt: { x: place.x + east, z: place.z + south } };
+  });
+}
+
+export const visitedHouses = (found) => new Set(homes.filter(({ finds }) => finds.some((find) => found.has(find))).map(({ id }) => id));

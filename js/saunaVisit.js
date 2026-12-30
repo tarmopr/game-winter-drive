@@ -70,7 +70,7 @@ export class SaunaVisit extends Venue {
   // What there is to burn, if anything.
   get wood() {
     const { evenings, breakables } = this.village;
-    const hasDelivered = evenings.evening.name === 'firewood' && this.game.delivered.has(sauna.id);
+    const hasDelivered = evenings.evening.givesSaunaWood && this.game.delivered.has(sauna.id);
     if (this.hasLogs || hasDelivered) return 'logs';
     return breakables.broken.some(({ kind }) => kind === 'fence') ? 'pickets' : null;
   }
@@ -89,6 +89,10 @@ export class SaunaVisit extends Venue {
     const [estonian, english] = this.isWoodWanted ? DOOR_LINES.stillNoWood : DOOR_LINES.needsWood;
     this.isWoodWanted = true;
     this.game.say(`${sauna.person}: „${estonian}“`, `“${english}”`, 8);
+  }
+
+  get doorstep() {
+    return this.village.sauna.doorstep;
   }
 
   openDoor(pause) {
@@ -197,12 +201,12 @@ export class SaunaVisit extends Venue {
   }
 
   passRound(then) {
-    this.purse.takeTankard();
+    const drink = this.purse.takeTankard();
     this.village.indoors.lookAt('company');
     this.company.passRound({
       onSip: (id) => {
         this.sound.swallow();
-        if (id === 'you') this.beers = 1;
+        if (id === 'you') this.beers = drink === 'beer' ? 1 : 0;
         else this.game.say(...TANKARD.sips[id], 4);
       },
       onDone: () => this.after(1.2, then),

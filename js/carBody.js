@@ -5,6 +5,7 @@ import { textureOf } from './coachwork.js';
 import { WHEELS, ARCH_RADIUS, ARCH_Y, SILL, DRAWN } from './carShape.js';
 import { skinMaterials } from './carMaterials.js';
 import { CAR_SOLID } from './carVolume.js';
+import { Windscreen } from './windscreen.js';
 
 const GLOWING_PARTS = ['lens', 'tail', 'reverse', 'aurora', 'tube', 'marker'];
 const AXLES = [WHEELS[0], WHEELS[2]];
@@ -206,19 +207,21 @@ export const rackLift = ({ cabin }) => cabin.roof - RACK_AT;
 
 // The slats, the crate and the parcels, measured from a roof of ordinary height.
 export function buildRack(materials, rack) {
-  const wood = new PartMesh();
-  for (let i = 0; i < 7; i++) wood.box(-0.42 + i * 0.14, 1.470, -0.24, 0.075, 0.016, 0.98, 0.004);
+  const slats = new PartMesh();
+  for (let i = 0; i < 7; i++) slats.box(-0.42 + i * 0.14, 1.470, -0.24, 0.075, 0.016, 0.98, 0.004);
+  const boards = new PartMesh();
   for (const h of [1.522, 1.597]) {
     for (const s of [-1, 1]) {
-      wood.box(CRATE.x, h, CRATE.z + (s * CRATE.d) / 2, CRATE.w, 0.058, 0.014, 0.003);
-      wood.box(CRATE.x + (s * CRATE.w) / 2, h, CRATE.z, 0.014, 0.058, CRATE.d, 0.003);
+      boards.box(CRATE.x, h, CRATE.z + (s * CRATE.d) / 2, CRATE.w, 0.058, 0.014, 0.003);
+      boards.box(CRATE.x + (s * CRATE.w) / 2, h, CRATE.z, 0.014, 0.058, CRATE.d, 0.003);
     }
   }
-  rack.add(wood.build(materials.wood));
+  const crate = boards.build(materials.wood);
+  rack.add(slats.build(materials.wood), crate);
 
   const random = makeRandom(4);
   const spots = [[-0.27, 0.24], [0.02, 0.25], [0.28, 0.22], [-0.26, -0.06], [0.03, -0.04], [0.29, -0.07], [-0.14, -0.29], [0.14, -0.29]];
-  return spots.map(([x, z]) => {
+  const parcels = spots.map(([x, z]) => {
     const w = random.range(0.21, 0.26);
     const h = random.range(0.13, 0.21);
     const d = random.range(0.19, 0.25);
@@ -232,20 +235,24 @@ export function buildRack(materials, rack) {
     rack.add(parcel);
     return parcel;
   });
+  return { crate, parcels };
 }
 
-function buildInside(materials, root) {
+function buildInside(shape, materials, root) {
   const at = (x, y, z, tilt) => new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(tilt, 0, 0)).setPosition(x, y, z);
   const dark = new PartMesh();
   dark.box(0, 0.914, -0.19, 1.26, 0.02, 1.52, 0.004);
   dark.box(0, 0.935, 0.50, 1.18, 0.07, 0.20, 0.03);
   dark.add(new THREE.TorusGeometry(0.17, 0.012, 8, 36), at(0.32, 0.93, 0.31, -0.45));
-  dark.box(0, 1.235, 0.27, 0.19, 0.045, 0.02, 0.01);
+  const mirrorAt = shape.windscreen[1] - 0.055;
+  const mirrorHeight = shape.roofLine(mirrorAt) - 0.052;
+  dark.box(0, mirrorHeight, mirrorAt, 0.17, 0.046, 0.018, 0.009).box(0, mirrorHeight + 0.028, mirrorAt + 0.012, 0.014, 0.05, 0.012, 0.004);
+  const mirror = new PartMesh().box(0, mirrorHeight, mirrorAt - 0.009, 0.158, 0.036, 0.004, 0.002);
 
   const seat = new PartMesh();
   for (const x of [0.32, -0.32]) seat.box(x, 0.965, -0.21, 0.44, 0.19, 0.10, 0.045, [-0.2, 0, 0]);
   seat.box(0, 0.94, -0.83, 1.10, 0.14, 0.12, 0.05, [-0.25, 0, 0]);
-  root.add(dark.build(materials.dashboard), seat.build(materials.seat));
+  root.add(dark.build(materials.dashboard), mirror.build(materials.mirror), seat.build(materials.seat));
 }
 
 // How every car is put together that has a bonnet, a cabin and a boot.
@@ -254,8 +261,8 @@ export const SALOON = {
   materials: skinMaterials,
   assemble(car, materials, root, bodywork) {
     const passengerWindow = buildOutside(car, materials, root, bodywork);
-    buildInside(materials, root);
+    buildInside(car.shape, materials, root);
     root.add(buildSnow(car, materials.snow), buildRackFeet(car, materials.chrome));
-    return { passengerWindow, windsDown: v3(0.045, -0.39, 0), light: () => bodywork.cabinLight.value.setScalar(0) };
+    return { passengerWindow, windscreen: new Windscreen(car.shape.screen, bodywork, materials.dark, root), windsDown: v3(0.045, -0.39, 0), light: () => bodywork.cabinLight.value.setScalar(0) };
   },
 };

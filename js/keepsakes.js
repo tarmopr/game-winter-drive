@@ -342,6 +342,10 @@ export class Keepsakes {
     return this.items[this.rounds - 1]?.rumour ?? null;
   }
 
+  get standing() {
+    return this.items.filter(({ isUp }) => isUp);
+  }
+
   placeOf(find) {
     const item = this.items.find((other) => other.find === find);
     return item ? new THREE.Vector3(item.at.x, groundHeight(item.at.x, item.at.z) + 1.2, item.at.z) : null;

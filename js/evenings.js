@@ -1,20 +1,24 @@
 import * as THREE from 'three';
-import { houses, groundHeight } from './layout.js';
+import { houses, groundHeight, sauna } from './layout.js';
 import { Choir } from './choir.js';
+import { SaunaGoers } from './saunaGoers.js';
 import { RoofLoad } from './roofLoad.js';
 
 const CANDLELIGHT = 0.10;
+const LAMPLIGHT = 0.30;
 const NIGHTLIGHT = 0.03;
 const LAST_PICTURE_HEIGHT = 2.2;
 
 const housesOf = (...ids) => ids.map((id) => houses.find((house) => house.id === id));
 const church = houses.find((house) => house.type === 'church');
 
-// Each evening has one small job with eight stops, because the weather turns with every stop.
+// One evening for each day of the week. Each has one small job with eight stops, because the weather turns with every stop.
+// party: who rides along instead of a load on the roof. The last stop is where they are going.
 export const EVENINGS = [
   {
     name: 'gingerbread',
-    label: 'Gingerbread',
+    day: 'Monday',
+    label: 'gingerbread',
     find: 'gingerbread evening',
     bestTime: 'best',
     cargo: 'parcels',
@@ -41,6 +45,7 @@ export const EVENINGS = [
   },
   {
     name: 'post',
+    day: 'Tuesday',
     label: 'Christmas post',
     find: 'post evening',
     bestTime: 'best-post',
@@ -68,10 +73,13 @@ export const EVENINGS = [
   },
   {
     name: 'firewood',
-    label: 'Firewood',
+    day: 'Wednesday',
+    label: 'firewood',
     find: 'firewood evening',
     bestTime: 'best-firewood',
     cargo: 'logs',
+    chimneysAreCold: true,
+    givesSaunaWood: true,
     stops: housesOf('kuuse', 'poldu', 'saare', 'pihla', 'kivi', 'jarve', 'ranna', 'lounatalu'),
     treesAreLit: true,
     lightChange: (house) => ({ group: house.windowGroup, from: CANDLELIGHT, to: 1 }),
@@ -94,11 +102,101 @@ export const EVENINGS = [
     news: ['Külas lõhnab kasesuitsu järele. Kassid on rahul.', 'The village smells of birch smoke. The cats are content.'],
   },
   {
+    name: 'sauerkraut',
+    day: 'Thursday',
+    label: 'sauerkraut',
+    find: 'sauerkraut evening',
+    bestTime: 'best-sauerkraut',
+    cargo: 'barrels',
+    stops: housesOf('saare', 'nurme', 'mae', 'poldu', 'oja', 'soo', 'vana', 'lounatalu'),
+    treesAreLit: true,
+    lightChange: (house) => ({ group: house.windowGroup, from: LAMPLIGHT, to: 1 }),
+    title: 'A quiet night, fresh snow, and eight barrels of sauerkraut on the roof. Muri would like the window open.',
+    begins: (neighbours) => ['Kapsas on valmis. Seda on tunda.', `The sauerkraut is ready, as you can smell, and ${neighbours} waiting. Stop at each gate.`],
+    goesOn: (neighbours) => ['Kapsas läheb aina paremaks.', `The sauerkraut only gets better, and ${neighbours} waiting.`],
+    handing: 'Rolling out a barrel',
+    count: (left) => `${left} ${left === 1 ? 'barrel' : 'barrels'} to go`,
+    words: {
+      saare: ['Kass läks uksest välja. Kapsas tuli sisse.', 'The cat went out as the cabbage came in.'],
+      nurme: ['Minu ajal oli kapsas hapum. Aga käib küll.', 'Cabbage was more sour in my day. But this will do.'],
+      mae: ['Kanad ei söö seda. Rohkem mulle!', "The hens won't touch it. All the more for me!"],
+      poldu: ['Mul on kolm tünni juba. Neljas on naabritele.', 'I have three barrels already. The fourth is for the neighbours.'],
+      oja: ['Hapukapsas! Selleks panen hambad suhu.', 'Sauerkraut! For this I put my teeth in.'],
+      soo: ['Kirjutasin talle, et mul on kapsas. Nüüd ta tuleb.', 'I wrote to her that I have sauerkraut. Now she is coming.'],
+      vana: ['Mina tellisin kurgi. Aga see oli 1987.', 'I ordered pickles. But that was in 1987.'],
+      lounatalu: ['Pane kuuri. Mitte tuppa. Jumala eest, mitte tuppa.', 'Put it in the shed. Not indoors. For heaven’s sake, not indoors.'],
+    },
+    ends: ['Kõik tünnid käes', 'Every cellar has its sauerkraut. The car will remember it until Easter.'],
+    news: ['Külas on tunda hapukapsast. Tuul puhub Läti poole.', 'There is a smell of sauerkraut. The wind is blowing towards Latvia.'],
+  },
+  {
+    name: 'spruce',
+    day: 'Friday',
+    label: 'Christmas trees',
+    find: 'spruce evening',
+    bestTime: 'best-spruce',
+    cargo: 'spruces',
+    stops: housesOf('kuuse', 'kase', 'tamme', 'pihla', 'lepa', 'korterid', 'nurme', 'metsa'),
+    treesAreLit: true,
+    lightChange: (house) => ({ group: house.windowGroup, from: LAMPLIGHT, to: 1 }),
+    title: 'A quiet night, fresh snow, and a small forest on the roof. Everybody wants a tree, and nobody wants to go and get one.',
+    begins: (neighbours) => ['Kuused on katusel. Mets sõidab külla.', `The forest is on its way into the village, and ${neighbours} waiting for a tree. Stop at each gate.`],
+    goesOn: (neighbours) => ['Kuused ei ole veel okkaid ajanud.', `The trees still have their needles, and ${neighbours} waiting.`],
+    handing: 'Untying a tree',
+    count: (left) => `${left} ${left === 1 ? 'tree' : 'trees'} to go`,
+    words: {
+      kuuse: ['Kuuse talu, ja oma kuuske ei ole. Ära kellelegi ütle.', 'The farm is called Spruce, and we have no spruce. Tell nobody.'],
+      kase: ['Aitäh, kullake! Kask oleks toas natuke hõre.', 'Thank you, dear! A birch would look a little thin indoors.'],
+      tamme: ['Väike viltu. Nagu ma isegi. Sobib.', 'Slightly crooked. So am I. It will do.'],
+      pihla: ['Kes selle korstnast alla toob? Ah, uksest. Ka võimalus.', 'And who brings it down the chimney? Oh, the door. That works too.'],
+      lepa: ['Mina magan. Pane nurka. Rohkem paremale.', 'I am asleep. Put it in the corner. More to the right.'],
+      korterid: ['Üks kuusk, kaksteist korterit. Teeme graafiku.', 'One tree, twelve flats. We shall make a rota.'],
+      nurme: ['Minu ajal käidi metsas ise. Ja eksiti ära.', 'In my day we went to the forest ourselves. And got lost.'],
+      metsa: ['Ma elan metsas. Sa tõid mulle puu.', 'I live in the forest. You have brought me a tree.'],
+    },
+    ends: ['Kõik kuused toas', 'Every house has its tree, and the forest has some peace and quiet.'],
+    news: ['Külast sõitis läbi väike mets. Mets pidas kiirusest kinni.', 'A small forest drove through the village. It kept to the speed limit.'],
+  },
+  {
+    name: 'sauna',
+    day: 'Saturday',
+    label: 'sauna guests',
+    find: 'sauna evening',
+    bestTime: 'best-sauna',
+    cargo: null,
+    party: 'saunaGoers',
+    givesSaunaWood: true,
+    stops: housesOf('kuuse', 'mae', 'poldu', 'nurme', 'soo', 'jarve', 'lounatalu', 'ranna'),
+    lastStop: sauna,
+    treesAreLit: true,
+    lightChange: (house) => (house === sauna ? null : { group: house.windowGroup, from: 1, to: NIGHTLIGHT }),
+    title: 'Saturday night, fresh snow, and the beach sauna is hot. Seven neighbours have a whisk each, and no car.',
+    begins: () => ['Laupäev. Saun on kuum.', 'It is Saturday and the sauna is hot. Fetch the neighbours at their gates, then drive them to the beach sauna.'],
+    goesOn: () => ['Saun ei jahtu, aga rahvas ootab.', 'The sauna keeps its heat, but people are waiting.'],
+    handing: 'Making room',
+    count: (left) => (left > 1 ? `${left - 1} to fetch` : 'To the beach sauna'),
+    words: {
+      kuuse: ['Võtsin kaasa viha ja kohvi. Kumbki on kange.', 'I have brought a whisk and some coffee. Both are strong.'],
+      mae: ['Kanad jäid koju. Nad ei usu sauna.', 'The hens stayed at home. They do not believe in saunas.'],
+      poldu: ['Mul on kodus kolm sauna. Aga seltskonda ei ole.', 'I have three saunas at home. But no company.'],
+      nurme: ['Ma pesin ennast eelmisel laupäeval. Juba uuesti?', 'I washed last Saturday. What, again?'],
+      soo: ['Kas ta tuleb ka? Ei? Mina niisama küsin.', 'Is she coming too? No? I am only asking.'],
+      jarve: ['Kass valvab maja. Kass arvab, et see on tema maja.', 'The cat is guarding the house. The cat believes it is his.'],
+      lounatalu: ['Istun kuhugi. Või kellelegi.', 'I shall sit on something. Or on somebody.'],
+      ranna: ['Seitse inimest ja viis kohta! Mahute küll, kui välja hingate!', 'Seven people and five seats! You will fit if you all breathe out!'],
+    },
+    restsAfter: 19,
+    ends: ['Saun on täis', 'Everybody is on the bench, and the snow on the sauna roof is melting.'],
+    news: ['Ranna saunas nähti auru. Aurus nähti seitset inimest.', 'Steam was seen at the beach sauna. In the steam, seven people.'],
+  },
+  {
     name: 'singers',
-    label: 'The church choir',
+    day: 'Sunday',
+    label: 'the church choir',
     find: 'singers evening',
     bestTime: 'best-singers',
     cargo: null,
+    party: 'choir',
     stops: housesOf('kase', 'tamme', 'saare', 'oja', 'korterid', 'pihla', 'lepa', 'kirik'),
     lastStop: church,
     treesAreLit: true,
@@ -128,12 +226,13 @@ const $ = (id) => document.getElementById(id);
 
 // Decides what tonight's job is, and shows it on the roof, over the chimneys and on the title screen.
 export class Evenings {
-  constructor(scene, { car, physics, game, sound, keepsakes, chimneySmoke }) {
-    Object.assign(this, { car: physics, game, keepsakes, chimneySmoke });
+  constructor(scene, village) {
+    const { car, game, keepsakes, chimneySmoke } = village;
+    Object.assign(this, { game, keepsakes, chimneySmoke });
     this.roofLoad = new RoofLoad(car);
-    this.choir = new Choir(scene, car, physics, sound);
+    this.parties = { choir: new Choir(scene, village), saunaGoers: new SaunaGoers(scene, village) };
     this.picker = $('evening');
-    this.picker.append(...EVENINGS.map(({ name, label }) => new Option(label, name)));
+    this.picker.append(...EVENINGS.map(({ name, day, label }) => new Option(`${day}: ${label}`, name)));
     this.picker.addEventListener('change', () => this.start(this.named(this.picker.value)));
     if (keepsakes.rounds) this.offerChoice();
     this.start(this.next);
@@ -151,8 +250,26 @@ export class Evenings {
     return EVENINGS.find((evening) => evening.name === name) ?? EVENINGS[0];
   }
 
+  get party() {
+    return this.parties[this.evening.party];
+  }
+
   get carriesPeople() {
-    return this.evening.name === 'singers';
+    return Boolean(this.party);
+  }
+
+  // Neighbours who are out with you tonight.
+  get aboard() {
+    return this.party?.aboard ?? [];
+  }
+
+  // Where they are to be seen once they have arrived.
+  get stage() {
+    return this.party?.stage ?? null;
+  }
+
+  get attraction() {
+    return this.party?.attraction ?? null;
   }
 
   offerChoice() {
@@ -167,27 +284,26 @@ export class Evenings {
     $('tonight').textContent = evening.title;
   }
 
-  // Puts the load, the singers and the smoke where they belong after so many stops.
+  // Puts the load, the passengers and the smoke where they belong after so many stops.
   settle() {
     const { delivered } = this.game;
     this.roofLoad.stack(this.evening.cargo);
-    this.choir.leave();
-    if (this.carriesPeople && this.game.remaining) for (const id of delivered) this.choir.board(id);
-    const isCold = ({ id }) => this.evening.name === 'firewood' && !delivered.has(id);
-    for (const house of houses) this.chimneySmoke.burn(house.lightGroup, !(this.evening.stops.includes(house) && isCold(house)), true);
+    for (const party of Object.values(this.parties)) party.leave();
+    if (this.party && this.game.remaining) for (const id of delivered) this.party.board(id);
+    const isCold = (house) => this.evening.chimneysAreCold && this.evening.stops.includes(house) && !delivered.has(house.id);
+    for (const house of houses) this.chimneySmoke.burn(house.lightGroup, !isCold(house), true);
   }
 
   delivered(house) {
     this.lastHouse = house;
     this.chimneySmoke.burn(house.lightGroup, true);
-    if (!this.carriesPeople) return;
-    if (house === church) this.choir.performAtChurch();
-    else this.choir.board(house.id);
+    if (house === this.evening.lastStop) this.party.arrive();
+    else this.party?.board(house.id);
   }
 
   placeOf(find) {
     if (find !== this.evening.find || !this.lastHouse) return null;
-    if (this.choir.stage) return this.choir.stage;
+    if (this.stage) return this.stage;
     const { x, z } = this.lastHouse;
     return new THREE.Vector3(x, groundHeight(x, z) + LAST_PICTURE_HEIGHT, z);
   }
@@ -195,6 +311,6 @@ export class Evenings {
   update(dt, isRadioOn) {
     this.roofLoad.show(this.game.remaining);
     this.chimneySmoke.update(dt);
-    if (this.carriesPeople) this.choir.update(dt, isRadioOn || this.game.isTalking);
+    this.party?.update(dt, isRadioOn || this.game.isTalking);
   }
 }

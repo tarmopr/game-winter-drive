@@ -45,8 +45,8 @@ export const SIGULI = {
     const [chrome, amber, tailLamps, reverse] = ['chrome', 'amber', 'tail', 'reverse'].map((name) => parts.of(name));
     sideStrip(chrome, shape, { from: -1.70, to: 1.70, low: 0.6595, high: 0.6765 });
     sillStrip(parts.of('dark'), shape);
-    chromeBumper(parts, { z: nose, sign: 1, height: 0.395 });
-    chromeBumper(parts, { z: tail, sign: -1, height: 0.445 });
+    chromeBumper(parts, shape, { z: nose, sign: 1, height: 0.395 });
+    chromeBumper(parts, shape, { z: tail, sign: -1, height: 0.445 });
     grilleBars(parts, { y: 0.618, z: nose, width: 0.80, height: 0.19, bars: 7 });
     chrome.box(0, 0.618, nose + 0.055, 0.075, 0.055, 0.012, 0.006);
     roundLamps(parts, { x: LAMPS.x, y: LAMPS.y, radius: LAMPS.halfWidth, z: nose });

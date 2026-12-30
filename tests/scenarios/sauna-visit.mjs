@@ -94,6 +94,7 @@ export default async (page, shot) => {
   await page.evaluate(() => {
     document.querySelector('#title').style.display = 'none';
     harmakyla.choice.pick(0);
+    until(() => !harmakyla.stroll.isGoing, 8);
   });
   await enter();
   say(
@@ -180,7 +181,10 @@ export default async (page, shot) => {
       return until(() => harmakyla.choice.isOpen && V.isInviting, 40);
     }),
   );
-  await page.evaluate(() => harmakyla.choice.pick(0));
+  await page.evaluate(() => {
+    harmakyla.choice.pick(0);
+    until(() => !harmakyla.stroll.isGoing, 8);
+  });
   await enter();
   say(
     'everybody is back',

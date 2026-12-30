@@ -55,6 +55,7 @@ export class GarageVisit {
   open() {
     const { village } = this;
     if (village.indoors.isAway || village.indoors.isMoving) return;
+    village.stroll.stop();
     if (village.game.state === 'title') village.tour.end();
     else village.driveOn();
     village.indoors.enter(this, async (pause) => {

@@ -3,6 +3,9 @@ import { lerp } from './util.js';
 import { v3 } from './partMesh.js';
 import { WHEELS, ARCH_RADIUS, SILL } from './carShape.js';
 
+const LONGEST_WRAP = 0.30;
+const BESIDE_WHEEL = 0.012;
+
 const at = (x, y, z) => new THREE.Matrix4().setPosition(x, y, z);
 const squashed = (x, y, z, depth) => new THREE.Matrix4().makeScale(1, 1, depth).setPosition(x, y, z);
 
@@ -15,27 +18,31 @@ export function sideStrip(part, shape, { from, to, low, high, offset = 0.006 }) 
   }, { offset, flip: true });
 }
 
-export const sillStrip = (part, shape, high = 0.285) => sideStrip(part, shape, { from: WHEELS[2].z + ARCH_RADIUS + 0.015, to: WHEELS[0].z - ARCH_RADIUS - 0.015, low: SILL, high, offset: 0.004 });
+export const sillStrip = (part, shape, high = 0.285) => sideStrip(part, shape, { from: WHEELS[2].z + ARCH_RADIUS + 0.002, to: WHEELS[0].z - ARCH_RADIUS - 0.002, low: SILL, high, offset: 0.010 });
 
-export function chromeBumper(parts, { z, sign, height, width = 0.752, thickness = 0.047, overriders = 0.36 }) {
-  const half = width - 0.735;
-  const points = [[0.735, -0.30], [0.752, -0.10], [0.70, 0.045], [0.45, 0.075], [0, 0.085], [-0.45, 0.075], [-0.70, 0.045], [-0.752, -0.10], [-0.735, -0.30]].map(([x, d]) => v3(x + Math.sign(x) * (half - 0.017), height, z + sign * (0.02 + d)));
-  parts.of('chrome').tube(points, thickness, 10, 1.25);
+// Bends round the corners as far as there is metal to bend round, and tucks its ends in behind it.
+export function chromeBumper(parts, shape, { z, sign, height, width = 0.752, thickness = 0.047, overriders = 0.36 }) {
+  const room = sign * z + 0.02 - (sign > 0 ? shape.nose : -shape.tail) + shape.overhang(sign) - thickness - BESIDE_WHEEL;
+  const wrap = Math.min(LONGEST_WRAP, room);
+  const half = [[0, 0.085], [0.45, 0.075], [width - 0.052, 0.045], [width, -wrap / 3], [width - 0.012, -wrap * 0.85], [shape.sideX(z - sign * wrap, height) - 0.03, -wrap]];
+  const at = (side) => ([x, d]) => v3(side * x, height, z + sign * (0.02 + d));
+  parts.of('chrome').tube([...half.slice(1).reverse().map(at(1)), ...half.map(at(-1))], thickness, 10, 1.25);
   if (overriders) for (const s of [-1, 1]) parts.of('rubber').box(s * overriders, height, z + sign * 0.148, 0.055, 0.125, 0.045, 0.015);
 }
 
 // A band of plastic wrapped round one end of the car, from one wheel to the other.
-export function mouldedBumper(part, shape, { sign, low, high, reach, bulge = 0.035, offset = 0.012 }) {
+export function mouldedBumper(part, shape, { sign, high, low, bulge = 0.035, offset = 0.012 }) {
   const end = sign > 0 ? shape.nose : shape.tail;
-  const start = end - sign * reach;
+  const start = end - sign * (shape.overhang(sign) - BESIDE_WHEEL);
   part.patch(44, 8, (a, b) => {
-    const y = lerp(low, high, b);
     const swell = bulge * Math.sqrt(Math.sin(Math.PI * Math.min(1, Math.max(0, b))));
     if (a < 0.7) {
       const z = lerp(start, end, Math.sin((a / 0.7) * Math.PI * 0.5));
+      const y = lerp(Math.min(low, shape.valanceEdge(z) - 0.004), high, b);
       const grown = Math.min(1, a / 0.12);
       return v3(shape.sideX(z, y) + swell * grown * 0.6, y, z + sign * swell * (a / 0.7) ** 4);
     }
+    const y = lerp(Math.min(low, shape.valanceEdge(end) - 0.004), high, b);
     return v3(shape.sideX(end, y) * (1 - (a - 0.7) / 0.3) + swell * 0.6 * (1 - (a - 0.7) / 0.3), y, end + sign * (swell + 0.014 * ((a - 0.7) / 0.3)));
   }, { offset, flip: sign > 0 });
 }
@@ -76,16 +83,6 @@ export function doorMirrors(parts, frame, { z = 0.605, x = 0.865, y = 0.955 } = 
   }
 }
 
-// They rest on the glass, so they follow the slope of the windscreen.
-export function wipers(parts, shape) {
-  const { front, frontRun } = shape.cabin;
-  const rest = (share, x) => {
-    const p = shape.cabinSection(front - frontRun * share, 3 - Math.abs(x));
-    return v3(x, p.y + 0.014, p.z + 0.012);
-  };
-  for (const s of [-1, 1]) parts.of('dark').tube([rest(0.03, s * 0.10 + 0.14), rest(0.24, s * 0.18 + 0.12), rest(0.42, s * 0.27 + 0.10)], 0.0045, 5);
-}
-
 export function mudFlaps(parts) {
   for (const s of [-1, 1]) parts.of('rubber').box(s * 0.655, 0.385, WHEELS[2].z - 0.372, 0.18, 0.06, 0.010, 0.004);
 }
@@ -106,7 +103,6 @@ export function plateHolder(parts, { y, z }) {
 
 // What no car in the village goes without.
 export function commonFittings(parts, shape, { plate }) {
-  wipers(parts, shape);
   mudFlaps(parts);
   exhaust(parts, shape);
   plateHolder(parts, { y: plate.rear.y, z: shape.tail });

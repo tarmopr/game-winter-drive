@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { deliveries, roads, houses, groundHeight, LAKE, lakeDistance, WORLD_HALF } from './layout.js';
+import { deliveries, houses, groundHeight, WORLD_HALF } from './layout.js';
+import { Chart } from './chart.js';
 import { shared } from './lighting.js';
 import { damp, lerp, wrapAngle } from './util.js';
 import { distanceToObstacle } from './colliders.js';
@@ -35,8 +36,7 @@ export class Game {
     this.hold = 0;
     this.lightUp = new Map();
     this.point = new THREE.Vector3();
-    this.mapBase = this.drawMapBase();
-    this.map = $('map').getContext('2d');
+    this.chart = new Chart($('map'));
     this.messageUntil = 0;
     this.noticeStuck = 0;
     this.showEndAt = Infinity;
@@ -215,7 +215,7 @@ export class Game {
       $('dest-arrow').style.display = 'none';
     }
     $('count').textContent = this.remaining ? this.evening.count(this.remaining) : this.listProgress();
-    this.drawMap(target);
+    this.chart.draw(this, target);
     if (!this.isTalking && (this.car.stuckTime > 2.5 || this.isPennedIn(dt, target)) && this.clock > this.noticeStuck) {
       this.noticeStuck = this.clock + 14;
       this.say('Kinni jäid?', 'Stuck? Reverse out, or use “Back to road” (R).', 5);
@@ -224,6 +224,11 @@ export class Game {
 
   get isWrappingUp() {
     return this.showEndAt < Infinity || $('end').classList.contains('on');
+  }
+
+  // Where a delivery is still expected tonight.
+  get waitingAt() {
+    return this.state === 'driving' ? this.evening.stops.filter(({ id }) => !this.delivered.has(id)) : [];
   }
 
   awaits(house) {
@@ -251,94 +256,6 @@ export class Game {
     if (!visible) return;
     flag.style.transform = `translate(${((this.point.x * 0.5 + 0.5) * viewport.x).toFixed(1)}px, ${((-this.point.y * 0.5 + 0.5) * viewport.y).toFixed(1)}px) translate(-50%, -100%)`;
     flag.textContent = near ? `${target.marker.house.person || 'The pastor'} is waiting` : target.marker.house.name;
-  }
-
-  drawMapBase() {
-    const size = 460;
-    const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = size;
-    const ctx = canvas.getContext('2d');
-    const at = (v) => ((v + 250) / 500) * size;
-    ctx.fillStyle = '#3d6488';
-    ctx.beginPath();
-    for (let i = 0; i <= 80; i++) {
-      const a = (i / 80) * Math.PI * 2;
-      let r = 80;
-      while (lakeDistance(LAKE.x + Math.cos(a) * r, LAKE.z + Math.sin(a) * r) > 0) r -= 1;
-      ctx.lineTo(at(LAKE.x + Math.cos(a) * r), at(LAKE.z + Math.sin(a) * r));
-    }
-    ctx.fill();
-    ctx.lineJoin = ctx.lineCap = 'round';
-    for (const road of [...roads].reverse()) {
-      if (road.kind === 'drive') continue;
-      ctx.strokeStyle = road.kind === 'main' ? '#f2f7fc' : '#b3c4d6';
-      ctx.lineWidth = road.kind === 'main' ? 7 : 5;
-      ctx.setLineDash(road.kind === 'ice' ? [3, 9] : []);
-      ctx.beginPath();
-      road.samples.forEach((s, i) => (i ? ctx.lineTo(at(s.x), at(s.z)) : ctx.moveTo(at(s.x), at(s.z))));
-      if (road.closed) ctx.closePath();
-      ctx.stroke();
-    }
-    for (const house of houses) {
-      ctx.save();
-      ctx.translate(at(house.x), at(house.z));
-      ctx.rotate(-house.yaw);
-      ctx.fillStyle = house.type === 'church' ? '#ffffff' : '#93a8be';
-      ctx.fillRect(-house.length * 0.46, -house.depth * 0.46, house.length * 0.92, house.depth * 0.92);
-      ctx.restore();
-    }
-    return canvas;
-  }
-
-  drawBus(ctx, x, y) {
-    ctx.fillStyle = '#e0a03a';
-    ctx.strokeStyle = '#0b1522';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.roundRect(x - 13, y - 9, 26, 18, 5);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = '#0b1522';
-    for (const across of [-9, -2.5, 4]) ctx.fillRect(x + across, y - 5, 5, 6);
-  }
-
-  drawMap(target) {
-    const ctx = this.map;
-    const size = ctx.canvas.width;
-    const at = (v) => ((v + 250) / 500) * size;
-    ctx.clearRect(0, 0, size, size);
-    ctx.drawImage(this.mapBase, 0, 0, size, size);
-    for (const marker of this.gateMarkers) {
-      const done = this.delivered.has(marker.house.id);
-      const active = target?.marker === marker;
-      ctx.beginPath();
-      ctx.arc(at(marker.house.x), at(marker.house.z), active ? 11 + Math.sin(this.clock * 4) * 1.5 : 8, 0, 7);
-      ctx.fillStyle = done ? '#ffd27a' : '#e2463a';
-      ctx.globalAlpha = done ? 0.95 : active ? 1 : 0.75;
-      ctx.fill();
-      if (active) {
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = '#fff';
-        ctx.stroke();
-      }
-      ctx.globalAlpha = 1;
-    }
-    for (const { x, z, isShown } of this.landmarks) if (isShown) this.drawBus(ctx, at(x), at(z));
-    ctx.save();
-    ctx.translate(at(this.car.x), at(this.car.z));
-    ctx.rotate(-this.car.yaw);
-    ctx.fillStyle = '#fff';
-    ctx.strokeStyle = '#0b1522';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(0, 15);
-    ctx.lineTo(10, -11);
-    ctx.lineTo(0, -5);
-    ctx.lineTo(-10, -11);
-    ctx.closePath();
-    ctx.stroke();
-    ctx.fill();
-    ctx.restore();
   }
 }
 
@@ -390,16 +307,31 @@ export class ChaseCamera {
     this.seenFrom = -Infinity;
     this.risen = 0;
     this.attraction = new THREE.Vector3();
+    this.tow({ back: 0, up: 0 });
   }
 
   // room: how much more of everything a larger vehicle needs.
   sitIn({ shape: { eyes }, dynamics: { clearance }, room }) {
     this.eyes = { ...eyes, height: eyes.height + clearance - DRAWN.clearance };
-    this.room = room;
+    this.vehicleRoom = room;
+  }
+
+  // How much more a trailer needs, which the camera has to see over.
+  tow(room) {
+    this.towRoom = room;
+  }
+
+  get room() {
+    const { vehicleRoom, towRoom } = this;
+    return { ...vehicleRoom, back: vehicleRoom.back + towRoom.back, up: vehicleRoom.up + towRoom.up };
   }
 
   next() {
     this.mode = (this.mode + 1) % VIEWS.length;
+  }
+
+  get isInside() {
+    return Boolean(VIEWS[this.mode].hood);
   }
 
   snap(car, pose) {
@@ -504,7 +436,7 @@ export class ChaseCamera {
     if (view.hood) {
       const facing = this.turnedBack > 0.5 ? -1 : 1;
       const forward = new THREE.Vector3(0, 0, facing).applyQuaternion(pose.orientation);
-      this.position.set(0, this.eyes.height, facing > 0 ? this.eyes.front : this.eyes.rear).applyQuaternion(pose.orientation).add(new THREE.Vector3(pose.x, pose.y, pose.z));
+      this.position.set(facing > 0 ? this.eyes.x : 0, this.eyes.height, facing > 0 ? this.eyes.front : this.eyes.rear).applyQuaternion(pose.orientation).add(new THREE.Vector3(pose.x, pose.y, pose.z));
       this.look.copy(this.position).addScaledVector(forward, 10).add(new THREE.Vector3(0, -0.5, 0));
       camera.up.set(0, 1, 0).applyQuaternion(pose.orientation).lerp(new THREE.Vector3(0, 1, 0), 0.5).normalize();
     } else {

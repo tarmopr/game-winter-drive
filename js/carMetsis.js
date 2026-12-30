@@ -101,8 +101,8 @@ export const METSIS = {
     const { nose, tail } = shape;
     const [dark, chrome, plastic] = ['dark', 'chrome', 'plastic'].map((name) => parts.of(name));
     sillStrip(plastic, shape, 0.360);
-    chromeBumper(parts, { z: nose, sign: 1, height: 0.440, thickness: 0.052, overriders: 0.42 });
-    chromeBumper(parts, { z: tail, sign: -1, height: 0.420, thickness: 0.046, overriders: 0 });
+    chromeBumper(parts, shape, { z: nose, sign: 1, height: 0.440, thickness: 0.052, overriders: 0.42 });
+    chromeBumper(parts, shape, { z: tail, sign: -1, height: 0.420, thickness: 0.046, overriders: 0 });
     this.fitFace(parts, shape);
     this.fitSpareWheel(parts, shape);
     for (const s of [-1, 1]) {

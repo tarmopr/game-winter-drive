@@ -28,6 +28,7 @@ const MOMENT_LINES = {
   crowded: ['Viis meetrit. Palun.', 'Five metres. Please.'],
   walks: ['Siis juba parem jala.', 'Rather walk, then.'],
 };
+const SAY_HELLO = ['Ütlen tere', 'Say hello'];
 const HELLO = [
   ['„Tere.“ Selle nädala jutud on nüüd räägitud.', '“Hello.” That is all the talking done for this week.'],
   ['Mütsi alt kostis ohe.', 'There was a sigh from under the hat.'],
@@ -73,7 +74,7 @@ export class BusStop {
     this.heading = busStop.facing;
     this.company = 0;
     this.seenTonight = new Set();
-    this.honks = 0;
+    this.greetings = 0;
     this.script = [];
     this.isAsking = this.hasTalked = this.hasRefusedLift = false;
     this.ride.reset();
@@ -281,14 +282,23 @@ export class BusStop {
 
   hearHorn() {
     if (!this.isWaiting || this.distance > NOTICES_WITHIN) return false;
+    this.answerWith('startled');
+    return true;
+  }
+
+  get deed() {
+    if (!this.isWaiting || this.isLeftAlone || this.greetings) return null;
+    return { says: SAY_HELLO, does: () => this.answerWith('nods') };
+  }
+
+  answerWith(gesture) {
     this.surprises.found.add('hello');
     this.company = Math.min(this.company, MOMENTS.introduced);
-    this.gesture = 'startled';
+    this.gesture = gesture;
     this.toldAt = this.game.clock;
-    if (this.honks === 0) this.sound.mumble(2, 118);
+    if (this.greetings === 0) this.sound.mumble(2, 118);
     else this.sound.sigh();
-    this.game.say(...HELLO[Math.min(this.honks++, HELLO.length - 1)], 4.8);
-    return true;
+    this.game.say(...HELLO[Math.min(this.greetings++, HELLO.length - 1)], 4.8);
   }
 
   pose(dt) {

@@ -1,17 +1,17 @@
 import { houses, obstacles, clearings, roadEdge } from './layout.js';
 import { distanceToObstacle } from './colliders.js';
 import { busStop } from './props.js';
-import { alongMainRoadAt, poseAt } from './traffic.js';
+import { poseAt } from './traffic.js';
 
 export const LOST_OFF_CENTRE = 5.1;
 export const DRIFT = { left: 2.35, right: 3.4, halfLength: 5.9 };
 
+// Down the road from where every evening starts, because the title screen looks back over the village and a drift would hide it.
+const LOOKS_FROM = 56;
 const SEARCHES_WITHIN = 90;
 const FAR_FROM_GATES = 16;
 const FAR_FROM_LANES = 3.5;
 const SWEEPS = [-1, -0.5, 0, 0.5, 1];
-
-const southernmost = houses.find(({ id }) => id === 'lounatalu');
 
 // Where the last bus was left in 1994: beside the main road in the south, on the same side as the bus stop.
 export const lostBus = {};
@@ -30,9 +30,8 @@ function isRoomAt(along, direction) {
 // Has to happen before the forest is planted, which then leaves the place open.
 export function reserveBusPlace() {
   const { direction } = busStop;
-  const from = alongMainRoadAt(southernmost.gate);
   const steps = Array.from({ length: SEARCHES_WITHIN }, (_, i) => [i, -i]).flat();
-  const along = from + steps.find((step) => isRoomAt(from + step, direction));
+  const along = LOOKS_FROM + steps.find((step) => isRoomAt(LOOKS_FROM + step, direction));
   const { x, z, yaw } = poseAt(along, direction, LOST_OFF_CENTRE);
   Object.assign(lostBus, { along, direction, x, z });
   clearings.push({ box: true, x, z, yaw, hx: DRIFT.right, hz: DRIFT.halfLength + 2, kind: 'house' });

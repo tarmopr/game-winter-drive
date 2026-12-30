@@ -6,7 +6,10 @@ export default async (page, shot) => {
   for (const [k, rounds] of [
     ['post', 1],
     ['firewood', 2],
-    ['singers', 3],
+    ['sauerkraut', 3],
+    ['spruce', 4],
+    ['sauna', 5],
+    ['singers', 6],
   ].filter(([k]) => k === process.env.EVE)) {
     await page.evaluate(
       ([PRE, rounds]) => {
@@ -68,7 +71,7 @@ export default async (page, shot) => {
           e.evening.name,
           document.getElementById('say-en').textContent,
           document.getElementById('count').textContent,
-          'aboard ' + L.choir.aboard.length,
+          'aboard ' + L.aboard.length,
           'pieces ' + L.roofLoad.pile.filter((p) => p.visible).length,
           'smoke ' + a.chimneySmoke.draught.value.join('').slice(0, 30),
           'next ' + a.game.target.marker.house.id,
@@ -97,9 +100,9 @@ export default async (page, shot) => {
           a.stories.santa.state,
           a.stories.santa.sackAboard.visible,
           JSON.stringify(a.errands.current),
-          a.evenings.choir.aboard
+          a.evenings.aboard
             .map((id) => {
-              const r = a.evenings.choir.people[id].root;
+              const r = a.evenings.party.people[id].root;
               return id + r.parent?.uuid?.slice(0, 4) + r.position.toArray().map((v) => v.toFixed(2)) + r.visible;
             })
             .join(' '),
@@ -107,7 +110,7 @@ export default async (page, shot) => {
       }),
     );
   }
-  // seven fetched: only then the church
+  // where the party is going comes last
   console.log(
     'EVE',
     await page.evaluate(() => {
@@ -120,7 +123,8 @@ export default async (page, shot) => {
         a.physics.placeAt(h.gate.x, h.gate.z, 0);
         adv(1.2);
       }
-      return 'order ' + seen + ' state ' + a.game.state;
+      const comesTooEarly = a.evenings.carriesPeople && seen.indexOf(a.evenings.evening.lastStop.id) !== seen.length - 1;
+      return 'order ' + seen + ' state ' + a.game.state + (comesTooEarly ? ' BAD last stop too early' : '');
     }),
   );
 };

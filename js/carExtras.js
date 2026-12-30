@@ -1,67 +1,28 @@
 import * as THREE from 'three';
 import { villageMaterial } from './lighting.js';
 import { rackLift } from './carBody.js';
+import { textureOf } from './coachwork.js';
+import { knit } from './mittenPattern.js';
+import { clamp } from './util.js';
+import { FairyLights, benchPlace, gardenBench, spruceWreath } from './carOrnaments.js';
 import { Figure, v3, ellipsoid, taperedCapsule, blend, mix3, step01 } from './sculpt.js';
 
 const COVER = { halfWidth: 0.985, thickness: 0.014 };
 const PIKE_BEHIND_NOSE = 0.23;
 const ANTLERS_APART = 0.60;
 const NOSE_AT = { aboveLamps: 0.037, ahead: 0.09 };
-const WOOL = { ground: '#20386e', light: '#efe9da', accent: '#a51d22' };
 const STITCHES = { across: 78, along: 52, pixels: 12 };
 const ANTLER = [0.20, 0.115, 0.055];
 const ANTLER_TIP = [0.42, 0.29, 0.17];
+const WREATH_AT = { aboveLamps: 0.015, ahead: 0.075, fitsAbovePlate: 0.27, smallest: 0.62, bowHangs: 0.32 };
 const NOSE_RED = [0.62, 0.012, 0.010];
 
 const placed = (x, y, z, rx = 0, ry = 0, rz = 0) => new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx, ry, rz)).setPosition(x, y, z);
 
-// The eight-petalled star of Estonian mittens, between bands of zigzag.
-function mittenPattern(column, row) {
-  const band = row % STITCHES.along;
-  if (band < 2 || band >= STITCHES.along - 2) return WOOL.accent;
-  if (band < 4 || band >= STITCHES.along - 4) return WOOL.light;
-  if (band < 11 || band >= STITCHES.along - 11) {
-    const depth = band < 11 ? band - 4 : STITCHES.along - 5 - band;
-    return Math.abs(((column + 3) % 12) - 6) === depth || Math.abs(((column + 3) % 12) - 6) === depth - 1 ? WOOL.accent : WOOL.ground;
-  }
-  if (band === 11 || band === STITCHES.along - 12) return column % 2 ? WOOL.light : WOOL.ground;
-  const x = Math.abs((column % 26) - 13);
-  const y = Math.abs(band - (STITCHES.along - 1) / 2) | 0;
-  if (x === 13) return y % 3 === 1 ? WOOL.accent : WOOL.ground;
-  const isPetal = x !== y && Math.min(x, y) >= 1 && Math.max(x, y) <= 9 && x + y <= 12;
-  return isPetal ? WOOL.light : x + y === 14 && x < 12 ? WOOL.accent : WOOL.ground;
-}
-
-function knittedTexture() {
-  const { across, along, pixels } = STITCHES;
-  const canvas = Object.assign(document.createElement('canvas'), { width: across * pixels, height: along * pixels });
-  const ctx = canvas.getContext('2d');
-  ctx.fillStyle = '#0d1420';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.lineCap = 'round';
-  ctx.lineWidth = pixels * 0.42;
-  for (let row = 0; row < along; row++) {
-    for (let column = 0; column < across; column++) {
-      const x = (column + 0.5) * pixels;
-      const y = row * pixels;
-      ctx.strokeStyle = mittenPattern(column, row);
-      ctx.beginPath();
-      ctx.moveTo(x - pixels * 0.30, y + pixels * 0.05);
-      ctx.lineTo(x, y + pixels * 0.95);
-      ctx.lineTo(x + pixels * 0.30, y + pixels * 0.05);
-      ctx.stroke();
-    }
-  }
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 8;
-  return texture;
-}
-
 class KnittedCover {
   constructor(figureMaterial) {
     this.geometry = new THREE.PlaneGeometry(1, 1, 40, 30);
-    const wool = villageMaterial({ map: knittedTexture(), roughness: 1, side: THREE.DoubleSide }, { isCar: true, wrap: 0.35, ambient: 1.2 });
+    const wool = villageMaterial({ map: textureOf(knit(STITCHES)), roughness: 1, side: THREE.DoubleSide }, { isCar: true, wrap: 0.35, ambient: 1.2 });
     const bobble = new Figure().sculpt(v3(0, 0, 0), ellipsoid(0, 0, 0, 0.034, 0.030, 0.034), [0.78, 0.74, 0.66], { across: 16, down: 12 }).build(figureMaterial);
     this.bobbles = [0, 1, 2, 3].map(() => bobble.clone());
     this.model = new THREE.Group().add(new THREE.Mesh(this.geometry, wool), ...this.bobbles);
@@ -129,27 +90,31 @@ export class CarExtras {
     const cover = new KnittedCover(figure);
     const horns = antlers(figure);
     const nose = redNose(figure);
-    this.models = { cover: [cover.model], antlers: [horns, nose], pike: [goldenPike(environment)] };
-    this.everything = Object.values(this.models).flat();
+    const wreath = spruceWreath(car.bodywork);
+    const bench = gardenBench(car.bodywork);
+    this.lights = new FairyLights();
+    this.models = { cover: [cover.model], antlers: [horns, nose], pike: [goldenPike(environment)], wreath: [wreath], spoiler: [bench] };
+    this.everything = [...Object.values(this.models).flat(), this.lights.model];
     for (const model of this.everything) model.visible = false;
     car.body.add(...this.everything);
-    car.whenChanged(({ shape, lamps }) => {
+    car.whenChanged(({ shape, lamps, plate }) => {
       cover.layOver(shape);
       horns.position.y = rackLift(shape);
       horns.scale.x = (shape.cabin.halfWidths[1] + 0.055) / ANTLERS_APART;
       nose.position.set(0, lamps.y + NOSE_AT.aboveLamps, shape.nose + NOSE_AT.ahead);
+      // On a low nose it is a smaller one and hangs higher, or the bow would cover the number plate.
+      const size = clamp((lamps.y - plate.front.y) / WREATH_AT.fitsAbovePlate, WREATH_AT.smallest, 1);
+      wreath.scale.setScalar(size);
+      wreath.position.set(0, Math.max(lamps.y + WREATH_AT.aboveLamps, plate.front.y + WREATH_AT.bowHangs * size), shape.nose + WREATH_AT.ahead);
+      bench.position.copy(benchPlace(shape));
+      this.lights.hangOn(shape);
       const perch = shape.nose - PIKE_BEHIND_NOSE;
       this.models.pike[0].position.set(0, shape.deckPoint(perch, 0).y + 0.088 + COVER.thickness, perch);
     });
   }
 
-  wear({ cover = false, antlers = false, pike = false }) {
-    for (const [name, isWorn] of Object.entries({ cover, antlers, pike })) for (const model of this.models[name]) model.visible = isWorn;
-  }
-
-  // Every car has its own tins of paint.
-  repaint(index) {
-    const { paints } = this.car.car;
-    this.car.paint(paints[index]);
+  wear(worn) {
+    for (const [name, models] of Object.entries(this.models)) for (const model of models) model.visible = worn.has(name);
+    this.lights.light(worn.has('lights'));
   }
 }

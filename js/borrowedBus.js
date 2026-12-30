@@ -70,7 +70,7 @@ export class BorrowedBus {
     if (!this.isOut) return;
     this.clock += dt;
     this.serveStop(dt);
-    this.passengers.show(this.evenings.choir.aboard);
+    this.passengers.show(this.evenings.aboard);
     this.passengers.follow(dt, ROAD_AHEAD);
     const { car } = this;
     if (this.isServing) this.remark('stops');

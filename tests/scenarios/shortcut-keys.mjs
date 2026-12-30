@@ -15,8 +15,8 @@ export default async (page, shot) => {
     seen.push(await lights());
   }
   say('L goes low, high, off and round again', seen.join() === 'true/false,true/true,false/false,true/false', seen.join(' '));
-  await k.press('KeyN');
-  say('N does nothing', (await lights()) === seen[0]);
+  await k.press('KeyY');
+  say('Y does nothing', (await lights()) === seen[0]);
 
   const station = () => ev(() => document.querySelector('#radio span').textContent + (harmakyla.radio.station?.id ?? harmakyla.radio.isOn));
   const before = await station();
@@ -39,6 +39,11 @@ export default async (page, shot) => {
   say('B opens the album', /leafing/.test(await body()));
   await k.press('Escape');
   await ev(() => harmakyla.setHalted(false));
+
+  await k.press('KeyN');
+  say('N opens the map', /mapping/.test(await body()));
+  await k.press('KeyN');
+  say('and N folds it, back on the road', !/mapping|halted/.test(await body()));
 
   const openPrint = async () => {
     await k.press('KeyF');

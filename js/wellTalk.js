@@ -4,6 +4,7 @@ export const WELL_LINES = {
   throwCoin: ['Viska münt, 0.10', 'Throw in a coin, 0.10 €'],
   callDown: ['Hüüa kaevu', 'Call down the well'],
   taste: ['Maitse vett', 'Taste the water'],
+  leanOver: ['Kummardun kaevu kohale', 'Lean over the well'],
   leaveBe: ['Jäta rahule', 'Leave it be'],
   noCoin: ['Rahakott on tühi. Viskad kaevu nööbi.', 'Your purse is empty. You throw in a button instead.'],
   button: ['Nööp! Seda mul veel ei olnud. Raha viskavad kõik.', 'A button! I did not have one of those. Everybody throws money.'],

@@ -22,6 +22,7 @@ const CHEERS = [
   ['Kiiremini! Nii saab ainult taskurätiku!', 'Faster! This is only enough for a handkerchief!'],
   ['Sirge tee peal lase lahti! Tuut!', 'Let me go on a straight bit! Honk!'],
 ];
+const LET_GO = ['Lasen nööri lahti', 'Let go of the rope'];
 const TOO_SLOW = ['Nii ei liugle isegi tigu! Hoogu, hoogu!', 'Not even a snail slides like that! Faster, faster!'];
 const RESULTS = [
   [70, ['Linad kasvavad üle kirikutorni!', 'The flax will outgrow the church tower!']],
@@ -124,6 +125,8 @@ export class SledgeRide extends RoadsideScene {
   }
 
   hitch() {
+    const { trailer } = this.village;
+    if (trailer.isHitched) return trailer.tail;
     const { x, z, yaw } = this.car;
     return { x: x - Math.sin(yaw) * HITCH.back, z: z - Math.cos(yaw) * HITCH.back };
   }
@@ -168,12 +171,21 @@ export class SledgeRide extends RoadsideScene {
     this.rope.scale.set(1, 1, from.distanceTo(to));
   }
 
+  get deed() {
+    return this.state === 'towed' && this.speed >= WORTH_RELEASING ? { says: LET_GO, does: () => this.release() } : null;
+  }
+
   hearHorn() {
     if (this.state !== 'towed') return false;
     if (this.speed < WORTH_RELEASING) {
       this.say(TOO_SLOW, 3.4);
       return true;
     }
+    this.release();
+    return true;
+  }
+
+  release() {
     this.state = 'gliding';
     this.rope.visible = false;
     this.from = { x: this.root.position.x, z: this.root.position.z };
@@ -181,7 +193,6 @@ export class SledgeRide extends RoadsideScene {
     this.sound.whoosh();
     this.sound.giggle(0.2);
     this.passenger.perform('joy');
-    return true;
   }
 
   gliding(dt) {

@@ -5,7 +5,7 @@ export default async (page) => {
   await page.evaluate(() => {
     const a = harmakyla;
     for (const k of ['pub', 'purse']) localStorage.removeItem('harmakyla-' + k);
-    Object.assign(a.stories.pub.memory, { isOpen: true, visits: 2, told: 0, debt: 0 });
+    Object.assign(a.stories.pub.memory, { isOpen: true, visits: 2, told: 0, debt: 0, age: 'young' });
     delete a.stories.pub.memory.games;
     a.purse.kohukesed = 0;
     globalThis.P = a.stories.pub;

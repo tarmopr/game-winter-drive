@@ -410,7 +410,7 @@ export class TrackPainter {
     this.mesh.frustumCulled = false;
     this.scene = new THREE.Scene().add(this.mesh);
     this.camera = new THREE.Camera();
-    this.wheels = [null, null, null, null];
+    this.wheels = [];
     this.arc = 0;
     this.count = 0;
     this.origin = null;

@@ -13,6 +13,7 @@ const ACTS = {
   perk: { seconds: 0.9 },
   choir: { seconds: 11, howls: [1.6, 4.6, 7.8] },
   startle: { seconds: 1.1 },
+  watchWipers: { seconds: 7 },
   talk: { seconds: 2.6 },
 };
 
@@ -30,6 +31,7 @@ export class Passenger {
     this.lean = { value: 0, rate: 0 };
     this.surge = { value: 0, rate: 0 };
     this.lastSpeed = 0;
+    this.wiperSwing = 0;
     this.pose = { lean: 0, surge: 0, out: 0, toDriver: 0, yaw: 0, pitch: 0, roll: 0, ears: 0, flap: 0, jaw: 0, bounce: 0, sleep: 0, driverGlance: 0, driverShake: 0, window: 0 };
   }
 
@@ -145,6 +147,7 @@ export class Passenger {
       return { toDriver: pawing ? 1 : 0, yaw: pawing ? 0.5 : 1.0, pitch: pawing ? 0.35 : -0.05, ears: 0.4, driverGlance: clock > 0.8 ? 1 : 0, driverShake: clock > 1.8 ? 1 : 0 };
     }
     if (name === 'perk') return { yaw: 0.95, pitch: -0.12, ears: 1, driverGlance: 0.4 };
+    if (name === 'watchWipers') return { yaw: -0.15 - 0.55 * this.wiperSwing, pitch: -0.10, roll: 0.10 * this.wiperSwing, ears: 0.6, driverGlance: clock > 5.8 ? 0.5 : 0 };
     if (name === 'talk') return { yaw: 1.15 + 0.08 * Math.sin(clock * 5), pitch: 0.05 * Math.sin(clock * 9), jaw: 0.22 + 0.24 * Math.sin(clock * 19), ears: 0.5, driverGlance: clock > 0.4 ? 1 : 0 };
     if (name === 'startle') return { yaw: 0.5 * Math.sin(clock * 9), pitch: -0.25, ears: 1 };
     return { out: name === 'sing' ? 1 : 0.8, yaw: -0.3, pitch: -0.95, jaw: 0.5, ears: -0.2, driverGlance: 0.6 };

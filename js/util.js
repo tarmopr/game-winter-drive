@@ -7,6 +7,8 @@ export const smoothstep = (a, b, v) => {
 export const damp = (current, target, rate, dt) => lerp(current, target, 1 - Math.exp(-rate * dt));
 export const wrapAngle = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
+export const shuffled = (items) => items.map((item) => ({ item, order: Math.random() })).sort((a, b) => a.order - b.order).map(({ item }) => item);
+
 export function makeRandom(seed) {
   let state = seed >>> 0;
   const next = () => {
