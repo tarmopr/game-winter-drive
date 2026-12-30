@@ -38,7 +38,7 @@ To play one by hand on the live site, use the **How** column and these from the 
 
 A **sample** is a point along a road, roughly one per metre: `(await import('./js/layout.js')).roads[0].samples[762]` gives its `x` and `z`. Road 0 is the main road, road 1 the lane in the west.
 
-## Muri's album (101)
+## Muri's album (102)
 
 A picture is taken when something turns up for the first time. The album outlives the round.
 
@@ -132,16 +132,17 @@ Each place has a sign and a bench.
 | `errands` | Neli kummalist asja<br>Four odd things | Take the soup, the hen, the ladder and the parcel to the right doors in one round. A neighbour hands one over about 5 s after a delivery. Not on the evenings of the sauna guests and the choir. |
 | `weather report` | Ilm on lõppenud<br>The weather has ended | Tune the radio (T) to Raadio Härmaküla and listen to the weather to the end. |
 
-### Pub and sauna (Kõrts ja saun, 7)
+### Pub and sauna (Kõrts ja saun, 8)
 
 | Find | In the album | How |
 | --- | --- | --- |
 | `pastor ride` | Õpetaja küüdis<br>A lift for the pastor | After the first delivery the pastor waits by the road near the church. Stop, and say yes. |
 | `urmo` | Urmo leti taga<br>Urmo behind the bar | Take the pastor to the pub and go in. After that the pub is open for good. |
-| `beer` | Terviseks!<br>Cheers! | Order a drink at the bar. On the first visit Urmo asks whether you are eighteen, and whoever says yes gets two questions that only somebody who pays bills can answer. Grown-ups get beer, everybody else kvass, and both count. The first glass is free, then a beer is 1.20 € and a kvass 0.40 €. After a beer Muri drives home. The answer is remembered; the young can try again at the bar. |
+| `beer` | Terviseks!<br>Cheers! | Order a drink at the bar. On the first visit Urmo asks whether you are eighteen, and whoever says yes gets two questions that only somebody who pays bills can answer. Grown-ups choose from nineteen drinks, everybody else from the three without alcohol, and any of them counts. The first glass is free, then they cost from 0.40 € (kvass) to 2.60 €. Muri drives home for six seconds for each per cent, so 25 s after a Pilku and over a minute after the strongest. Urmo stops pouring at 14 per cent an evening, all glasses together. The answer is remembered; the young can try again at the bar. |
+| `koera karv` | Leti alt<br>From under the bar | Taste everything on the menu, over as many visits as it takes; the menu remembers what was tasted. Then one more drink stands at the end of it: Muri's own, 0.30 €. The young get it after their three. |
 | `turakas` | Turaka partii<br>A game of Turakas | Play one game at the card table to the end. Losing counts. Grown-ups with enough in the purse may play for 0.10 € or 0.50 €: the turakas pays each of the other three, and so does whoever leaves in the middle. |
 | `sauna bench` | Tere lavale!<br>Welcome to the bench | Kaja asks for firewood at the sauna door. Take it from the stack at the cow barn (`kuur`), or deliver the firewood here on the firewood evening. A fence you drove through also counts. Then go in. |
-| `sauna hens` | Kolm kana laval<br>Three hens on the bench | Buy a drink to go at the pub (beer 1.50 €, kvass 0.60 €) and pass the tankard round on the bench. |
+| `sauna hens` | Kolm kana laval<br>Three hens on the bench | Buy a drink to take along at the pub (**Kaasa** on the menu, 0.20 € more than a glass) and pass the tankard round on the bench. |
 | `last on the bench` | Viimane laval<br>Last one on the bench | Keep throwing water on the stones until everybody else has left. |
 
 ### Evening jobs (Õhtutööd, 7)

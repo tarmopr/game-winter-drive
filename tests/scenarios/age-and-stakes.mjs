@@ -1,6 +1,6 @@
 import { setup } from '../helpers.mjs';
 
-// Urmo asks how old you are, once. The young get kvass and cards, grown-ups also beer and small stakes.
+// Urmo asks how old you are, once. The young get kvass, birch sap and cards, grown-ups also beer and small stakes.
 export default async (page, shot) => {
   await setup(page, { hud: true });
   const say = (name, ok, extra = '') => console.log(`AGE ${ok ? 'ok' : 'BAD'} ${name} ${extra}`);
@@ -25,6 +25,7 @@ export default async (page, shot) => {
       if (at < 0) throw Error(`no ${text} in ${offered()}`);
       a.choice.pick(at);
     };
+    globalThis.listed = () => [...document.querySelectorAll('#drinks section button small')].map(({ textContent }) => textContent);
     globalThis.said = () => document.querySelector('#say-en').textContent;
     globalThis.answerQuestion = (isRight) => {
       asked();
@@ -41,15 +42,15 @@ export default async (page, shot) => {
   await page.evaluate(() => { pick('I am'); asked(); harmakyla.render(); });
   await shot('question');
   say('a wrong answer means young', await page.evaluate(() => { answerQuestion(false); asked(); return P.memory.age === 'young'; }));
-  say('the young are offered kvass, no beer', await page.evaluate(() => { pick('drink'); return offered().every((text) => !/beer/i.test(text)) && offered()[0].includes('kvass'); }));
+  say('the menu of the young has no beer', await page.evaluate(() => { pick('drink'); pick('menu'); return listed().join('|') === "Grandmother's Kvass|Bottled Spring|The Secret of the Bog"; }), await page.evaluate(() => listed().join('|')));
   await page.evaluate(() => harmakyla.render());
   await shot('young');
-  say('kvass clinks as well', await page.evaluate(() => { harmakyla.choice.pick(0); asked(); return harmakyla.surprises.found.has('beer') && P.beers === 0; }));
-  say('kvass to go', await page.evaluate(() => { pick('drink'); pick('to go'); asked(); return harmakyla.purse.tankard === 'kvass' && harmakyla.purse.cents === 40; }));
+  say('kvass clinks as well', await page.evaluate(() => { document.querySelector('#drinks section button').click(); asked(); return harmakyla.surprises.found.has('beer') && P.drunk === 0; }));
+  say('kvass to go', await page.evaluate(() => { pick('drink'); pick('menu'); document.querySelector('#drinks-tankard').click(); document.querySelector('#drinks section button').click(); asked(); return harmakyla.purse.tankard === 'kvass' && harmakyla.purse.cents === 40; }));
   say('no stakes for the young', await page.evaluate(() => { harmakyla.purse.cents = 500; pick('card table'); return P.cards.isOn && !harmakyla.choice.isOpen; }));
   await page.evaluate(() => { P.leaveCards(); asked(); });
   say('two right answers prove it', await page.evaluate(() => { pick('drink'); pick('grown-up'); answerQuestion(true); answerQuestion(true); asked(); return P.memory.age === 'grown' && JSON.parse(localStorage.getItem('harmakyla-pub')).age === 'grown'; }));
-  say('grown-ups get beer', await page.evaluate(() => { pick('drink'); const texts = offered(); pick('just now'); return texts[0].startsWith('A beer') && !texts.some((text) => /grown-up/.test(text)); }));
+  say('grown-ups get the whole menu', await page.evaluate(() => { pick('drink'); const names = listed(); document.querySelector('#close-drinks').click(); return names.length === 19 && names[0] === 'The Glance' && asked(); }));
   say('grown-ups choose a stake', await page.evaluate(() => { pick('card table'); return offered().join('|') === 'Just for fun|For 0.10 €|For 0.50 €'; }));
   await page.evaluate(() => harmakyla.render());
   await shot('stakes');

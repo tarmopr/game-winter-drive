@@ -98,7 +98,7 @@ export const WHISK_LINES = {
 export const TANKARD = {
   noticed: { by: 'kaja', says: ['Oot, mis sul seal on? Urmo puukapp? Saunas käib kapp ringi!', "Wait, what have you got there? Urmo's tankard? In the sauna a tankard goes round!"] },
   sips: {
-    ants: ['Ants: „Aah. Mul on kodus kolm sauna, aga mitte ühtegi kappi.“', 'Ants: “Aah. I have three saunas at home, but not one tankard.”'],
+    ants: ['Ants: „Aah. Mul on kodus kolm sauna, aga mitte ühtegi kappa.“', 'Ants: “Aah. I have three saunas at home, but not one tankard.”'],
     pekka: ['Pekka: „Meil Soomes joome vaikides.“', 'Pekka: “In Finland we drink in silence.”'],
     kaja: ['Kaja: „Ongi otsas. Vanadele ei jäänud tilkagi.“', 'Kaja: “All gone. Not a drop left for the old ones.”'],
   },

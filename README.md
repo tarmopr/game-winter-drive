@@ -64,7 +64,7 @@ The weather follows the round: the more doors you have knocked on, the later the
 
 The pause menu also holds a camera, the car radio and a button that lets Muri drive. A photo can be saved, copied or shared as a postcard, a snapshot or a newspaper page.
 
-Neighbours tip for deliveries, and the shop sells kohuke. The pub beside the church opens for whoever brings the pastor, the sauna by the lake for whoever brings firewood, and the man at the bus stop has a reason to wait. The pub has a free seat for a game of Turakas. Urmo asks once whether you are eighteen: beer and playing for money are for grown-ups, kvass and playing for fun for everybody.
+Neighbours tip for deliveries, and the shop sells kohuke. The pub beside the church opens for whoever brings the pastor, the sauna by the lake for whoever brings firewood, and the man at the bus stop has a reason to wait. The pub has a free seat for a game of Turakas. Urmo asks once whether you are eighteen: beer and playing for money are for grown-ups, kvass and playing for fun for everybody. The stronger the drink, the longer Muri drives.
 
 Things done in the village earn cars. **Garage** in the pause menu, and on the start screen once there is a choice, shows them all and hints at the ones still under a sheet. They differ in weight, height, ground clearance, wheels, wheelbase, power and in which wheels are driven; one of them drives all four, and one is seven metres long.
 

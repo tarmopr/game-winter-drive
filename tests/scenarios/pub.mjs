@@ -90,21 +90,22 @@ export default async (page) => {
       return until(() => a.choice.isOpen, 30) && a.surprises.found.has('urmo') && a.renderer.shadowMap.enabled;
     }),
   );
-  const drink = () =>
-    page.evaluate(() => {
+  const drink = (id) =>
+    page.evaluate(async (id) => {
       const a = harmakyla;
+      const { drinkOf } = await import('/js/drinks.js');
       a.choice.pick(1);
-      a.choice.pick(0);
-      const before = a.stories.pub.beers;
+      a.drinksMenu.pick(drinkOf(id));
+      const before = a.stories.pub.drunk.toFixed(1);
       const ok = until(() => a.choice.isOpen && !a.stories.pub.company.barman.isBusy, 50);
       return JSON.stringify([ok, before, a.stories.pub.memory.debt, en()]);
-    });
-  let d = JSON.parse(await drink());
-  say('first beer free', d[0] && d[1] === 1 && d[2] === 0);
-  d = JSON.parse(await drink());
-  say('second on the tab', d[0] && d[1] === 2 && d[2] === 120);
-  d = JSON.parse(await drink());
-  say('no third', d[1] === 2 && /limit/.test(d[3]));
+    }, id);
+  let d = JSON.parse(await drink('pilku'));
+  say('first beer free', d[0] && d[1] === '4.2' && d[2] === 0);
+  d = JSON.parse(await drink('vaikus'));
+  say('second on the tab', d[0] && d[1] === '9.8' && d[2] === 140);
+  d = JSON.parse(await drink('oovaht'));
+  say('no third', d[1] === '9.8' && /limit/.test(d[3]));
   say(
     'story to its end',
     await page.evaluate(() => {
@@ -191,13 +192,14 @@ export default async (page) => {
   await enter();
   say(
     'kvass and debt',
-    await page.evaluate(() => {
+    await page.evaluate(async () => {
       const a = harmakyla;
+      const { drinkOf } = await import('/js/drinks.js');
       until(() => a.choice.isOpen, 30);
       a.choice.pick(1);
-      a.choice.pick(1);
+      a.drinksMenu.pick(drinkOf('kvass'));
       until(() => a.choice.isOpen, 50);
-      return a.purse.cents === 340 && a.stories.pub.memory.debt === 0;
+      return a.purse.cents === 320 && a.stories.pub.memory.debt === 0;
     }),
     await page.evaluate(() => harmakyla.purse.cents + ''),
   );

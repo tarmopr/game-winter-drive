@@ -71,6 +71,7 @@ Two base classes save work:
 | A car | An object in a `car*.js`, listed in `js/cars.js`. Take the one most like it as a pattern: it needs everything Mossu has, from `id` and `key` to `shape` and `fit`. [CARS.md](CARS.md) tells what each figure does. The check `car-dynamics` measures them. |
 | A radio station or cassette | `STATIONS` in `js/stations.js`, `TAPES` and the tunes in `js/tunes.js`; `js/cassettes.js` decides where a cassette lies |
 | Something from the well | `GIFTS` or `CALLS` in `js/wellTalk.js` |
+| A drink in the pub | An entry in `DRINKS` (`js/drinks.js`): strength, price, words, how it looks and which vessel of `js/vessels.js` it stands in. Its mat takes an emblem from `EMBLEMS` in `js/beerMats.js`. |
 | A tale in the pub | `TALES` in `js/pubTales.js` |
 | Something a house shouts | `js/surprises.js` for a visit, `js/horn.js` for a honk |
 | Something that can be knocked over | `breakable(...)` from `js/colliders.js` where it is built if it goes to pieces, `addBreakable(...)` with a `Toppling` if it falls over whole. How much it takes is in `js/strengths.js`; add what is said about it to `OUTCRIES` in `js/breakables.js`. |
@@ -101,7 +102,7 @@ Two base classes save work:
 | Village life | `surprises`, `horn`, `errands`, `sauna`, `bather`, `snowman`, `doughnuts`, `queasy` (who has had too many of them), `iceRoad`, `quietStops`, `nightShop`, `treats`, `shopVan`, `vanModel`, `roadsides`, `traffic` |
 | Bus | `busStop`, `busRide`, `bus` (Arvo's rounds), `busModel` (his bus), `busShape`, `busSkin`, `busCoach` (the metal, shared with Paasik), `busPeople`, `borrowedBus` (who rides along when you drive it), `lostBus`, `snowdrift` |
 | Rooms | `venue`, `indoors`, `interior` |
-| Pub | `pastor`, `pub`, `ageCheck`, `pubDoor`, `pubRoom`, `pubCompany`, `pubPeople`, `pubTales`, `beer`, `tankard`, `tipsy` |
+| Pub | `pastor`, `pub`, `ageCheck`, `pubDoor`, `pubRoom`, `pubCompany`, `pubPeople`, `pubTales`, `drinks` (what there is, and how strong), `drinksMenu`, `drinkPictures`, `beerMats`, `vessels` (the shapes, shared by the pictures and the glasses), `beer` (the glass and the mat on the bar), `tankard`, `tipsy` |
 | Turakas | `turakas` (the rules), `cardGame`, `cardTable`, `cardHand`, `cardFaces`, `cardTalk`, `playingCards` |
 | Sauna bench | `saunaVisit`, `saunaRoom`, `saunaCompany`, `saunaPeople`, `saunaTalk`, `saunaHens`, `steam`, `whisk` |
 | Sound | `audio` (everything synthesised), `band`, `tunes`, `stations`, `radio`, `stereo`, `cassettes` |

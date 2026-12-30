@@ -17,7 +17,7 @@ export default async (page, shot) => {
   });
   await shot('sober');
   await ev(() => {
-    harmakyla.chauffeur.takeHome(1);
+    harmakyla.chauffeur.takeHome(5);
     adv(3);
     harmakyla.render();
   });
@@ -43,5 +43,9 @@ export default async (page, shot) => {
   const end = await uni();
   say('strong, weaker, gone', first > 0.8 && mid < first && late < mid && end === 0, [first, mid, late, end].map((x) => x.toFixed(2)).join(' '));
   say('text', /Sober in 2\d s/.test(text), text.replace(/\n/g, ' / '));
+  const secondsAfter = (strength) => ev((strength) => { harmakyla.chauffeur.takeHome(strength); return harmakyla.chauffeur.secondsToSober; }, strength);
+  const [weak, strong] = [await secondsAfter(2.2), await secondsAfter(11)];
+  say('a strong drink lasts longer than a weak one', weak > 8 && strong > weak * 4, `${weak.toFixed(0)} s, ${strong.toFixed(0)} s`);
+  await ev(() => { for (let i = 0; i < 200 && harmakyla.chauffeur.isDriving; i++) adv(1); adv(1); harmakyla.render(); });
   say('no pill afterwards', !(await ev(() => document.body.classList.contains('tipsy'))));
 };

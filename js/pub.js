@@ -1,6 +1,7 @@
 import { houses } from './layout.js';
 import { PubRoom } from './pubRoom.js';
 import { Venue } from './venue.js';
+import { DRINKS, SECRET_DRINK, isForYoung, isStrong } from './drinks.js';
 import { TALES, ASIDES, WELCOMES, BAR_LINES, TOAST } from './pubTales.js';
 import { CardGame } from './cardGame.js';
 import { CARD_LINES, REMARKS } from './cardTalk.js';
@@ -8,10 +9,12 @@ import { AGE_ANSWERS, AGE_LINES, securityQuestions } from './ageCheck.js';
 
 const LOOKS_AROUND = 2.2;
 const NAME = ['Kirikukõrts', 'The Church Pub'];
-const PRICES = { beer: 120, toGo: 150, kvass: 40, kvassToGo: 60 };
+const TANKARD_COSTS = 20;
 const STAKES = [10, 50];
 const OTHERS_AT_TABLE = 3;
-const BEERS_AT_MOST = 2;
+const ENOUGH_FOR_ONE_EVENING = 14;
+const STRONG_FROM = 7;
+const WEAK_BELOW = 3;
 const SIP = 0.24;
 const ASIDE_EVERY = 2;
 const VIEW_OF = { urmo: 'bar', uno: 'corner', kalju: 'guests', leida: 'guests', pastor: 'guests' };
@@ -26,21 +29,21 @@ const inEuros = (cents) => (cents / 100).toFixed(2);
 // The Church Pub: who may come in, and what happens at the bar.
 export class Pub extends Venue {
   constructor(village) {
-    super(village, { house: pub, entrance: pub.doorstep, name: NAME, storedAs: 'pub', memory: { isOpen: false, visits: 0, told: 0, debt: 0 }, atDoor: AT_DOOR, viewOf: VIEW_OF });
+    super(village, { house: pub, entrance: pub.doorstep, name: NAME, storedAs: 'pub', memory: { isOpen: false, visits: 0, told: 0, debt: 0, tasted: [] }, atDoor: AT_DOOR, viewOf: VIEW_OF });
     this.reset();
   }
 
   reset() {
     super.reset();
-    this.beers = 0;
+    this.drunk = 0;
   }
 
   save() {
-    return { beers: this.beers };
+    return { drunk: this.drunk };
   }
 
-  restore({ beers }) {
-    this.beers = beers;
+  restore({ drunk = 0 }) {
+    this.drunk = drunk;
   }
 
   standsAtDoor() {
@@ -73,10 +76,11 @@ export class Pub extends Venue {
 
   leave() {
     this.cards.stop();
+    if (this.village.drinksMenu.isOpen) this.village.drinksMenu.putAway();
     super.leave();
-    if (!this.beers) return;
-    this.village.chauffeur.takeHome(this.beers);
-    this.beers = 0;
+    if (!this.drunk) return;
+    this.village.chauffeur.takeHome(this.drunk);
+    this.drunk = 0;
   }
 
   press(code) {
@@ -108,7 +112,7 @@ export class Pub extends Venue {
 
   noteAge(age, says) {
     this.keepInMind({ age });
-    this.tell([says, ...(this.isFirstDrinkFree ? [BAR_LINES.firstOnHouse] : [])].map((line) => ({ by: 'urmo', says: line })), () => this.atBar());
+    this.tell([says, ...(this.memory.hadFreeBeer ? [] : [BAR_LINES.firstOnHouse])].map((line) => ({ by: 'urmo', says: line })), () => this.atBar());
   }
 
   say(by, says, then = () => this.atBar()) {
@@ -128,51 +132,53 @@ export class Pub extends Venue {
   }
 
   atTaps() {
-    const notNow = { text: ['Praegu mitte', 'Nothing just now'], does: () => this.atBar() };
-    this.ask([...(this.isGrown ? this.drinksForGrownUps : this.drinksForTheYoung), notNow]);
-  }
-
-  get drinksForGrownUps() {
-    const isFree = this.isFirstDrinkFree;
-    return [
-      { text: isFree ? ['Õlu, maja poolt', 'A beer, on the house'] : [`Õlu, ${inEuros(PRICES.beer)}`, `A beer, ${inEuros(PRICES.beer)} €`], does: () => this.orderBeer(isFree ? 0 : PRICES.beer) },
-      { text: [`Kali, ${inEuros(PRICES.kvass)}`, `Kvass, ${inEuros(PRICES.kvass)} € (bread drink, fine for drivers)`], does: () => this.order('kvass', PRICES.kvass, BAR_LINES.kvass) },
-      { text: [`Õlu kaasa, ${inEuros(PRICES.toGo)}`, `A beer to go, ${inEuros(PRICES.toGo)} € (to share, not to drive on)`], does: () => this.orderToGo('beer', PRICES.toGo, BAR_LINES.toGo) },
-    ];
-  }
-
-  get drinksForTheYoung() {
-    const isFree = this.isFirstDrinkFree;
-    return [
-      { text: isFree ? ['Kali, maja poolt', 'A kvass, on the house'] : [`Kali, ${inEuros(PRICES.kvass)}`, `Kvass, ${inEuros(PRICES.kvass)} € (a sweet bread drink)`], does: () => this.order('kvass', isFree ? 0 : PRICES.kvass, BAR_LINES.kvass) },
-      { text: [`Kali kaasa, ${inEuros(PRICES.kvassToGo)}`, `Kvass to go, ${inEuros(PRICES.kvassToGo)} € (to share)`], does: () => this.orderToGo('kvass', PRICES.kvassToGo, BAR_LINES.kvassToGo) },
-      { text: AGE_ANSWERS.afterAll, does: () => this.proveAge() },
-    ];
-  }
-
-  get isFirstDrinkFree() {
-    return !this.memory.hadFreeBeer;
-  }
-
-  orderBeer(cents) {
-    if (this.beers >= BEERS_AT_MOST) {
-      this.say('urmo', BAR_LINES.enoughBeer);
+    if (this.isGrown) {
+      this.openMenu();
       return;
     }
-    this.order('beer', cents, this.beers ? BAR_LINES.secondBeer : BAR_LINES.beer);
+    this.ask([
+      { text: ['Joogikaart', 'The drinks menu (the part without beer)'], does: () => this.openMenu() },
+      { text: AGE_ANSWERS.afterAll, does: () => this.proveAge() },
+      { text: ['Praegu mitte', 'Nothing just now'], does: () => this.atBar() },
+    ]);
+  }
+
+  get menu() {
+    const listed = this.isGrown ? DRINKS : DRINKS.filter(isForYoung);
+    return this.hasTasted(listed) ? [...listed, SECRET_DRINK] : listed;
+  }
+
+  hasTasted(drinks) {
+    return drinks.every(({ id }) => this.memory.tasted.includes(id));
+  }
+
+  openMenu() {
+    this.village.drinksMenu.open({
+      drinks: this.menu,
+      tasted: this.memory.tasted,
+      cents: this.purse.cents,
+      glass: { priceOf: (drink) => this.priceOf(drink), does: (drink) => this.order(drink) },
+      tankard: { priceOf: ({ cents }) => cents + TANKARD_COSTS, does: (drink) => this.orderToGo(drink) },
+      onClose: () => this.atBar(),
+    });
+  }
+
+  priceOf({ cents }) {
+    return this.memory.hadFreeBeer ? cents : 0;
   }
 
   // The tankard is on loan, and one at a time.
-  orderToGo(drink, cents, line) {
+  orderToGo(drink) {
     if (this.purse.hasTankard) {
       this.say('urmo', BAR_LINES.oneTankard);
       return;
     }
+    const cents = drink.cents + TANKARD_COSTS;
     const isPaid = this.purse.pay(cents);
     if (!isPaid && !this.canOwe(cents)) return;
-    this.purse.addTankard(drink);
+    this.purse.addTankard(drink.id);
     this.sound.glass();
-    this.tell([...(isPaid ? [] : [BAR_LINES.onTheWall]), line, BAR_LINES.whereToGo].map((says) => ({ by: 'urmo', says })), () => this.atBar());
+    this.tell([...(isPaid ? [] : [BAR_LINES.onTheWall]), BAR_LINES.toGo, BAR_LINES.whereToGo].map((says) => ({ by: 'urmo', says })), () => this.atBar());
   }
 
   // One debt fits on the wall.
@@ -185,18 +191,32 @@ export class Pub extends Venue {
     return true;
   }
 
-  order(kind, cents, line) {
+  order(drink) {
+    if (isStrong(drink) && this.drunk + drink.strength > ENOUGH_FOR_ONE_EVENING) {
+      this.say('urmo', BAR_LINES.enough);
+      return;
+    }
+    const cents = this.priceOf(drink);
     const isPaid = this.purse.pay(cents);
     if (!isPaid && !this.canOwe(cents)) return;
-    if (kind === 'beer') this.beers++;
+    const line = this.remarkOn(drink);
+    this.drunk += drink.strength;
     if (!cents) this.keepInMind({ hadFreeBeer: true });
     this.say('urmo', isPaid ? line : BAR_LINES.onTheWall, () => {
       this.village.indoors.lookAt('taps');
-      this.company.serve(kind, () => this.raiseGlasses());
+      this.company.serve(drink, () => this.raiseGlasses(drink));
     });
   }
 
-  raiseGlasses() {
+  remarkOn(drink) {
+    if (drink === SECRET_DRINK) return BAR_LINES.secret;
+    if (!isStrong(drink)) return BAR_LINES.sober;
+    if (this.drunk) return BAR_LINES.another;
+    if (drink.strength < WEAK_BELOW) return BAR_LINES.weak;
+    return drink.strength < STRONG_FROM ? BAR_LINES.usual : BAR_LINES.strong;
+  }
+
+  raiseGlasses(drink) {
     this.village.indoors.lookAt('toast');
     this.company.listenTo('pastor');
     this.talk.tell([{ by: this.company.guests.pastor, says: TOAST.says }]);
@@ -204,14 +224,27 @@ export class Pub extends Venue {
       this.company.toast();
       this.after(1.5, () => {
         this.company.drink(SIP, () => this.sound.swallow());
-        this.surprises.found.add('beer');
+        this.surprises.found.add(drink === SECRET_DRINK ? 'koera karv' : 'beer');
         this.after(4.2, () => {
           this.talk.stop();
           this.company.listenTo(null);
-          this.settleDebt(() => this.atBar());
+          this.settleDebt(() => this.taste(drink));
         });
       });
     });
+  }
+
+  // Whoever has been through the whole menu is told what else there is.
+  taste({ id }) {
+    const { tasted } = this.memory;
+    if (tasted.includes(id)) {
+      this.atBar();
+      return;
+    }
+    const before = this.menu.length;
+    this.keepInMind({ tasted: [...tasted, id] });
+    if (this.menu.length > before) this.say('urmo', BAR_LINES.underTheBar);
+    else this.atBar();
   }
 
   settleDebt(then) {
@@ -308,7 +341,7 @@ export class Pub extends Venue {
   }
 
   sayGoodbye() {
-    this.say('urmo', this.beers ? BAR_LINES.goodbyeToMuri : BAR_LINES.goodbye, () => this.village.indoors.leave());
+    this.say('urmo', this.drunk ? BAR_LINES.goodbyeToMuri : BAR_LINES.goodbye, () => this.village.indoors.leave());
   }
 
   updateIndoors(dt) {

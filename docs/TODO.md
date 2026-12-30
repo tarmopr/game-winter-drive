@@ -6,14 +6,12 @@ What the owner has asked for, cut into releases, and how far each one is. The ru
 
 ## Now
 
-### The pub
+### The pub: the card table
 
-New games and new beers, all in one room.
+Stage two. All three games end the same way: one is left over.
 
-- [ ] **10** Pub: add the card game "Must notsu".
-- [ ] **11** Pub: suggest a third card game popular in Estonia and add it. Be creative.
-- [ ] **12** Pub: more beers. When choosing beer, there is a choice of different ones with pictures, funny names and descriptions: home beer (koduõlu), mead (mõdu), dark beer (tume õlu), pilsner (Pilku), porter and so on. Add plenty and don't hold back.
-- [ ] **13** Pub: how long you are drunk depends on how strong the beer is.
+- [ ] **10** Pub: add the card game "Must notsu". Decided: the family of Must Peeter, one black pig without a partner, draw from your neighbour. In Rõuge the loser gets a moustache drawn with coal, and so it is here.
+- [ ] **11** Pub: suggest a third card game popular in Estonia and add it. Be creative. Suggested: "Usun, ei usu", cards face down and a claim to believe or not. The villagers are bad at lying, each in their own way.
 
 Steps: [ ] references and causes [ ] rough version [ ] look and improve [ ] frames, keyboard, phone [ ] critic and second pass [ ] documents and checks [ ] released
 
@@ -107,6 +105,11 @@ Suggested by an agent or left over from earlier work. **Not to be built before t
 ## Done
 
 Newest first, each with its version. Items keep their numbers.
+
+### The pub: the drinks: 1.34.0 (2026-12-30)
+
+- [x] **12** Pub: more beers. When choosing beer, there is a choice of different ones with pictures, funny names and descriptions: home beer (koduõlu), mead (mõdu), dark beer (tume õlu), pilsner (Pilku), porter and so on. Add plenty and don't hold back.
+- [x] **13** Pub: how long you are drunk depends on how strong the beer is.
 
 ### Inside the car: 1.33.0 (2026-12-30)
 

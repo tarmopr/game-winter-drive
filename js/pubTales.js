@@ -102,13 +102,16 @@ export const WELCOMES = {
 
 export const BAR_LINES = {
   firstOnHouse: ['Esimene klaas on maja poolt.', 'The first glass is on the house.'],
-  beer: ['Üks külm õlu. Autovõtmed Murile, eks?', 'One cold beer. Car keys to Muri, all right?'],
-  secondBeer: ['Teine ka? Siis sõidab Muri pikema ringi.', 'A second one? Then Muri takes the long way round.'],
-  enoughBeer: ['Kaks on Härmaküla norm. Kolmandaga hakkad laulma.', 'Two is the Härmaküla limit. With a third you would start singing.'],
-  kvass: ['Kali! Vanaema tehtud. Roolis võib juua.', 'Kvass! Made by my grandmother. You may drink it and drive.'],
-  toGo: ['Panen sulle kappi, kaas peale. Kapp on laenuks, õlu ei ole.', 'I will put it in a wooden tankard with a lid. The tankard is a loan, the beer is not.'],
-  kvassToGo: ['Panen kalja kappi, kaas peale. Kapp on laenuks, kali ei ole.', 'I will put the kvass in a wooden tankard with a lid. The tankard is a loan, the kvass is not.'],
-  whereToGo: ['Üksi ei maitse. Rannasaunas läheb kapp ringi. Aga jäta tilk ka vanadele.', 'It is no good alone. In the beach sauna a tankard goes round. But leave a drop for the old ones.'],
+  weak: ['Selle klaasiga ei jõua Muri istetki soojaks teha.', 'On this one Muri will hardly get the seat warm.'],
+  usual: ['Hea valik. Autovõtmed Murile, eks?', 'Good choice. Car keys to Muri, all right?'],
+  strong: ['See on kange. Muri sõidab täna pikema ringi.', 'That is a strong one. Muri takes the long way round tonight.'],
+  another: ['Veel üks? Muri juba sirutab käppi.', 'Another one? Muri is stretching already.'],
+  enough: ['Härmaküla norm on täis. Järgmisega hakkad laulma.', 'That is the Härmaküla limit. One more and you will sing.'],
+  sober: ['Pärast seda võid ise sõita. Muri võib tukkuda.', 'After this one you may drive yourself. Muri can have a nap.'],
+  underTheBar: ['Kaart sai läbi! Üks pudel on veel leti all. Muri palus mitte küsida.', 'That was the whole menu! There is one more bottle under the bar. Muri asked me not to ask.'],
+  secret: ['Muri pruulis selle ise. Ma ei tea, kuidas. Ma ei tea, kus.', 'Muri brewed this personally. I do not know how. I do not know where.'],
+  toGo: ['Panen sulle kappa, kaas peale. Kapp on laenuks, sisu ei ole.', 'I will put it in a wooden tankard with a lid. The tankard is a loan, what is in it is not.'],
+  whereToGo: ['Üksi ei maitse. Rannasaunas läheb kapp ringi. Aga jäta tilk ka vanadele.', 'It is no good on your own. In the beach sauna a tankard goes round. But leave a drop for the old ones.'],
   oneTankard: ['Üks kapp korraga. Las see käib enne ringi ära.', 'One tankard at a time. Let that one go round first.'],
   onTheWall: ['Kirjutan võla seinale, Kalju kõrvale. Seal on ruumi.', "I will chalk it up on the wall, next to Kalju's. There is room."],
   tooPoor: ['Seinal sinu veerus ruumi enam pole. Aga vesi on tasuta.', 'Your column on the wall is full. But water is free.'],
@@ -116,4 +119,4 @@ export const BAR_LINES = {
   goodbye: ['Tule jälle. Parool on sama.', 'Come again. The password has not changed.'],
   goodbyeToMuri: ['Muri ootab juba rooli taga. Hea koer.', 'Muri is behind the wheel already. Good dog.'],
 };
-export const TOAST = { by: 'pastor', says: ['Terviseks! See on kõige lühem jutlus, mis ma oskan.', 'Cheers! That is the shortest sermon I know.'] };
+export const TOAST = { by: 'pastor', says: ['Terviseks! See on kõige lühem jutlus, mida ma oskan.', 'Cheers! That is the shortest sermon I know.'] };

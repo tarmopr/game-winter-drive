@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { Company } from './company.js';
-import { DrinkGlass } from './beer.js';
+import { DrinkGlass, BeerMat } from './beer.js';
+import { isStrong } from './drinks.js';
 import { PUB_PEOPLE } from './pubPeople.js';
 
 const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -11,6 +12,8 @@ const BESIDE_TAP = 0.16;
 const BEHIND_TAP = 0.45;
 const SIPS_EVERY = [9, 24];
 const FILLS_IN = 2.7;
+const SPOUT = 0.205;
+const USUAL = { urmo: 'kvass', pastor: 'kvass', kalju: 'vaikus', leida: 'morss', uno: 'udu' };
 
 const CROSSED = [{ forward: 0.50, out: 0.17, bend: 1.62, inward: 1.32 }, { forward: 0.60, out: 0.15, bend: 1.80, inward: 1.38 }];
 const IN_LAP = [{ forward: 0.42, out: 0.06, bend: 1.05, inward: 0.55 }, { forward: 0.42, out: 0.06, bend: 1.05, inward: 0.55 }];
@@ -30,13 +33,15 @@ export class PubCompany extends Company {
     this.sitInCorner(uno);
     this.barman = this.guests.urmo;
     this.barman.resting = CROSSED;
-    this.glasses.urmo = this.place('kvass', v3(1.30, barTop, -1.88));
+    this.glasses.urmo = this.place(USUAL.urmo, v3(1.30, barTop, -1.88));
     this.stream = room.add(new THREE.Mesh(new THREE.CylinderGeometry(0.0035, 0.0028, 1, 8).translate(0, -0.5, 0), new THREE.MeshStandardMaterial({ color: 0xc87a1c, roughness: 0.1 })));
     this.stream.visible = false;
+    this.mat = new BeerMat();
+    room.add(this.mat.root);
   }
 
-  place(kind, at, level = 0.9) {
-    const glass = new DrinkGlass(kind);
+  place(id, at, level = 0.9) {
+    const glass = new DrinkGlass(id);
     glass.level = level;
     this.room.add(glass.root, at.x, at.y, at.z);
     this.room.castShadowsOf(glass.root);
@@ -50,7 +55,7 @@ export class PubCompany extends Company {
     const onTable = (forward, sideways, up) => v3(x, top + up, z).addScaledVector(ahead, forward).addScaledVector(aside, sideways);
     guest.resting = [onTable(0.37, 0.105, 0.035), onTable(0.40, -0.095, 0.035)];
     guest.pose = { sit: 1, lean: 0.10 };
-    this.glasses[id] = this.place(id === 'pastor' ? 'kvass' : 'beer', onTable(0.46, 0.245, 0), 0.55 + Math.random() * 0.4);
+    this.glasses[id] = this.place(USUAL[id], onTable(0.46, 0.245, 0), 0.55 + Math.random() * 0.4);
     guest.sipsAt = between([2, 14]);
   }
 
@@ -58,7 +63,7 @@ export class PubCompany extends Company {
     const { uno } = this.guests;
     uno.pose = { sit: 1, lean: 0.06 };
     uno.resting = IN_LAP;
-    this.glasses.uno = this.place('beer', glassAt, 0.4);
+    this.glasses.uno = this.place(USUAL.uno, glassAt, 0.4);
   }
 
   // Whoever is out driving is not sitting here.
@@ -85,28 +90,33 @@ export class PubCompany extends Company {
     guest.do(guest.sip(glass));
   }
 
-  // Your glass goes where you go.
+  // Your glass goes where you go, and its mat under it.
   bringYourGlass(place) {
-    this.yourPlace = place;
-    this.yours?.root.position.copy(place);
+    this.bringYourMat(place);
+    this.yours?.root.position.copy(this.yourPlace);
+  }
+
+  bringYourMat(place) {
+    this.mat.root.position.copy(place);
+    this.yourPlace = place.clone().add(v3(0, this.mat.height, 0));
   }
 
   backToBar() {
     this.bringYourGlass(YOURS_STANDS_AT.clone().setY(this.barTop + 0.001));
   }
 
-  serve(kind, onServed) {
+  serve(drink, onServed) {
     this.yours?.root.removeFromParent();
-    this.barman.do(this.pour(kind, onServed));
+    this.barman.do(this.pour(drink, onServed));
   }
 
-  *pour(kind, onServed) {
+  *pour(drink, onServed) {
     const { barman, barTop, sound } = this;
-    const tap = this.tap.clone().setX(this.tap.x - (kind === 'kvass' ? 0.13 : 0));
+    const tap = this.tap.clone().setX(this.tap.x - (isStrong(drink) ? 0 : 0.13));
     barman.resting = [{ forward: 0.15, out: 0.10, bend: 0.5 }, { forward: 0.15, out: 0.10, bend: 0.5 }];
     barman.put(1, v3(HOME.x - 0.18, barTop - 0.13, HOME.z + 0.38));
     yield* barman.wait(0.45);
-    const glass = this.yours = this.place(kind, v3(0, 0, 0), 0);
+    const glass = this.yours = this.place(drink.id, v3(0, 0, 0), 0);
     sound.glass();
     barman.hold(glass, 1);
     barman.put(1, () => barman.root.position.clone().add(v3(-0.17, 1.22, 0.36)));
@@ -117,11 +127,11 @@ export class PubCompany extends Company {
     yield* barman.wait(0.4);
     sound.pourTea();
     this.stream.visible = true;
-    this.stream.material.color.set(kind === 'kvass' ? 0x3a1608 : 0xc87a1c);
+    this.stream.material.color.set(drink.look.liquid);
     for (let filled = 0; filled < 1; filled += (yield) / FILLS_IN) {
       glass.level = filled;
-      this.stream.position.set(tap.x, tap.y + 0.205, tap.z);
-      this.stream.scale.y = Math.max(0.01, 0.205 - 0.135 * filled);
+      this.stream.position.set(tap.x, tap.y + SPOUT, tap.z);
+      this.stream.scale.y = Math.max(0.01, SPOUT - glass.surface);
     }
     glass.level = 1;
     this.stream.visible = false;
@@ -134,7 +144,8 @@ export class PubCompany extends Company {
     yield* barman.give(glass, HANDS_OVER_AT.clone().setY(barTop + 0.001));
     barman.pose = {};
     sound.slideGlass();
-    this.yourPlace = YOURS_STANDS_AT.clone().setY(barTop + 0.001);
+    this.mat.show(drink);
+    this.bringYourMat(YOURS_STANDS_AT.clone().setY(barTop + 0.001));
     yield* this.slide(glass, this.yourPlace);
     yield* barman.walkTo(HOME.x, HOME.z);
     barman.resting = CROSSED;

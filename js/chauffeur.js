@@ -29,7 +29,7 @@ const WAS_THE_PLAN = ['Muri: „Nii oligi mõeldud.“', 'Muri: “That was the 
 const SMELLS_BEER = ['Muri: „Urr. Lõhnad õlle järele.“', 'Muri: “Grr. You smell of beer.”'];
 const SOBER_AGAIN = ['Värske õhk tegi oma töö. Rool on jälle sinu.', 'The fresh air has done its work. The wheel is yours again.'];
 const REFUSES_EVERY = 7;
-const SECONDS_PER_BEER = 30;
+const SECONDS_PER_CENT = 6;
 const HAS_HAD_ENOUGH = ['Muri: „Sõida ise.“', 'Muri: “Drive yourself.”'];
 
 const offer = document.querySelector('#muri-drives span');
@@ -85,10 +85,10 @@ export class Chauffeur {
     this.game.say(...TAKES_WHEEL, 3.5);
   }
 
-  // After a beer nobody else gets near the wheel for a while.
-  takeHome(beers) {
+  // After a beer nobody else gets near the wheel for a while. The stronger it was, the longer.
+  takeHome(strength) {
     this.takeWheel();
-    this.soberingUpTakes = beers * SECONDS_PER_BEER;
+    this.soberingUpTakes = strength * SECONDS_PER_CENT;
     this.soberAt = this.clock + this.soberingUpTakes;
   }
 

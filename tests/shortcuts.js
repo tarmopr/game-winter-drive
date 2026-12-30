@@ -4,6 +4,7 @@ import { PICTURES } from '../js/albumPages.js';
 import { restPlaces } from '../js/restPlaces.js';
 import { busStop } from '../js/props.js';
 import { CARS } from '../js/cars.js';
+import { DRINKS } from '../js/drinks.js';
 
 const STEP = 1 / 60;
 const LONGEST = 240;
@@ -209,6 +210,7 @@ function bringArvoBack() {
   stories.busStop.reset();
 }
 
+const drinkFromMenu = (estonian) => [...document.querySelectorAll('#drinks section button')].find(({ innerText }) => innerText.includes(estonian)).click();
 const pickFrom = async (estonian) => {
   await until(() => choice.answers.some(([text]) => text === estonian));
   choice.pick(choice.answers.findIndex(([text]) => text === estonian));
@@ -475,10 +477,11 @@ const PLAYS = {
   'pastor ride': drivePastor,
   queasy: spinPastor,
   urmo: () => goInto(stories.pub),
-  beer: async () => { village.purse.earn(120, ''); await goInto(stories.pub); await answer(1); await answer(0); },
+  beer: async () => { village.purse.earn(120, ''); await goInto(stories.pub); await answer(1); drinkFromMenu('Pilku'); },
+  'koera karv': async () => { stories.pub.keepInMind({ age: 'grown', tasted: DRINKS.map(({ id }) => id) }); village.purse.earn(30, ''); await goInto(stories.pub); await answer(1); drinkFromMenu('Koera karv'); },
   turakas: playTurakas,
   'sauna bench': () => goInto(stories.saunaVisit),
-  'sauna hens': async () => { village.purse.addTankard('beer'); await goInto(stories.saunaVisit); await pickFrom('Kapp ringi!'); if (stories.saunaVisit.memory.spells) await answer(1); },
+  'sauna hens': async () => { village.purse.addTankard('pilku'); await goInto(stories.saunaVisit); await pickFrom('Kapp ringi!'); if (stories.saunaVisit.memory.spells) await answer(1); },
   'last on the bench': async () => { await goInto(stories.saunaVisit); await throwWaterUntil(() => isFound('last on the bench')); },
 
   ...each(evenings, spend, (evening) => `${evening} evening`),

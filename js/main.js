@@ -54,6 +54,7 @@ import { Kratt } from './kratt.js';
 import { Midnight } from './midnight.js';
 import { Moose } from './moose.js';
 import { Lynx } from './lynx.js';
+import { DrinksMenu } from './drinksMenu.js';
 import { Choice } from './choice.js';
 import { Indoors } from './indoors.js';
 import { Pub } from './pub.js';
@@ -263,6 +264,7 @@ class Application {
     this.driversSeat = new DriversSeat(this);
     this.car.whenChanged((car) => this.chase.sitIn(car));
     this.choice = new Choice();
+    this.drinksMenu = new DrinksMenu();
     this.indoors = new Indoors(this);
     this.iceRoad = new IceRoad(scene, this);
     this.errands = new Errands(scene, this);
@@ -396,12 +398,13 @@ class Application {
 
   // The one that lies on top comes first.
   menus() {
-    const { changelog, album, map, stereo, photo, wardrobe, indoors, game } = this;
+    const { changelog, album, drinksMenu, map, stereo, photo, wardrobe, indoors, game } = this;
     const { classList } = document.body;
     const end = $('end');
     return [
       { isOpen: () => changelog.isOpen, back: () => changelog.close(), coversGame: true, scrollsByItself: true },
       { isOpen: () => album.isOpen, root: $('album'), first: $('close-album'), scroller: $('album-pages'), press: (code) => album.press(code), back: () => album.close(), coversGame: true },
+      { isOpen: () => drinksMenu.isOpen, root: $('drinks'), first: $('close-drinks'), scroller: $('drinks-list'), back: () => drinksMenu.close(), coversGame: true },
       { isOpen: () => map.isOpen, root: $('village-map'), first: $('close-map'), press: (code) => map.press(code), back: () => map.close(), coversGame: true },
       { isOpen: () => wardrobe.isOpen, root: $('wardrobe'), first: $('close-wardrobe'), scroller: $('wardrobe-racks'), press: (code) => wardrobe.press(code), back: () => wardrobe.close(), coversGame: true },
       { isOpen: () => stereo.isOpen, root: $('stereo'), first: $('close-stereo'), scroller: $('stereo'), back: () => stereo.close(), coversGame: true },

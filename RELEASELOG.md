@@ -2,6 +2,13 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.34.0 (2026-12-30)
+
+- **The pub has a menu:** nineteen drinks on slate, from grandmother's kvass over pilsner, home beer, porter and mead to a barley wine for three. Each has its picture, its own mat, its own glass and a word of warning.
+- **It matters what you drink.** The stronger it is, the longer Muri drives you home. After a small beer he hardly gets the seat warm.
+- **Any of them comes along in the tankard,** also to the sauna.
+- **The menu remembers what you have tasted.** Rumour has it that Urmo does not list everything.
+
 ## 1.33.0 (2026-12-30)
 
 - **Three doughnuts are one too many** for whoever sits in the back. They ask you to stop, get out, and need two minutes of fresh air before they trust you again. Muri could go on all night.

@@ -19,6 +19,7 @@ export default async (page, shot) => {
       }
       return f();
     };
+    globalThis.takeAlong = (name) => { document.querySelector('#drinks-tankard').click(); [...document.querySelectorAll('#drinks section button')].find(({ innerText }) => innerText.includes(name)).click(); };
     globalThis.en = () => document.querySelector('#say-en').textContent;
     globalThis.pick = (t) => {
       const b = [...document.querySelectorAll('#choice button')].findIndex((x) => x.innerText.includes(t));
@@ -51,9 +52,9 @@ export default async (page, shot) => {
   say(
     'a beer to go',
     await ev(() => {
-      pick('to go');
+      takeAlong('The Glance');
       until(() => harmakyla.choice.isOpen, 40);
-      return harmakyla.purse.hasTankard && harmakyla.purse.cents === 50 && U.beers === 0;
+      return harmakyla.purse.hasTankard && harmakyla.purse.cents === 60 && U.drunk === 0;
     }),
   );
   say(
@@ -61,11 +62,11 @@ export default async (page, shot) => {
     await ev(() => {
       pick('Something to drink');
       adv(0.2);
-      pick('to go');
+      takeAlong('The Night Watchman');
       adv(0.2);
       const t = en();
       until(() => harmakyla.choice.isOpen, 40);
-      return /One tankard/.test(t) && harmakyla.purse.cents === 50;
+      return /One tankard/.test(t) && harmakyla.purse.cents === 60;
     }),
   );
   await ev(() => {
@@ -75,7 +76,7 @@ export default async (page, shot) => {
   await out();
   say(
     'may drive on',
-    await ev(() => !harmakyla.chauffeur.isDriving && JSON.parse(localStorage.getItem('harmakyla-purse')).tankard === 'beer'),
+    await ev(() => !harmakyla.chauffeur.isDriving && JSON.parse(localStorage.getItem('harmakyla-purse')).tankard === 'pilku'),
     await ev(() => {
       adv(6);
       return document.querySelector('#purse').textContent;
@@ -153,7 +154,7 @@ export default async (page, shot) => {
       () =>
         until(() => harmakyla.choice.isOpen, 60) &&
         !harmakyla.purse.hasTankard &&
-        V.beers === 1 &&
+        V.drunk === 4.2 &&
         harmakyla.surprises.found.has('sauna hens') &&
         /Say something/.test(document.querySelector('#choice').innerText),
     ),
@@ -161,7 +162,7 @@ export default async (page, shot) => {
   // the second time, the first sip is for the stones
   await ev(() => {
     const a = harmakyla;
-    a.purse.addTankard('beer');
+    a.purse.addTankard('vaikus');
     a.choice.close();
     V.onBench();
     pick('Pass the tankard');

@@ -100,6 +100,7 @@ export const PAGES = [
     'pastor ride': { caption: ['Õpetaja küüdis', 'A lift for the pastor'], outline: CHURCH },
     urmo: ['Urmo leti taga', 'Urmo behind the bar'],
     beer: ['Terviseks!', 'Cheers!'],
+    'koera karv': ['Leti alt', 'From under the bar'],
     turakas: { caption: ['Turaka partii', 'A game of Turakas'], outline: CARDS },
     'sauna bench': { caption: ['Tere lavale!', 'Welcome to the bench'], outline: STEAM },
     'sauna hens': { caption: ['Kolm kana laval', 'Three hens on the bench'], outline: STEAM },

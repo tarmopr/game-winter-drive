@@ -1,6 +1,6 @@
 import { damp, smoothstep } from './util.js';
 
-const PER_BEER_INDOORS = 0.32;
+const PER_CENT_INDOORS = 0.064;
 const STRONGEST = 0.9;
 const FADES_OVER = 24;
 const COMES_ON = 1.4;
@@ -18,7 +18,7 @@ export class Tipsy {
   }
 
   get wanted() {
-    if (this.indoors.isAway) return Math.min(STRONGEST, (this.indoors.host?.beers ?? 0) * PER_BEER_INDOORS);
+    if (this.indoors.isAway) return Math.min(STRONGEST, (this.indoors.host?.drunk ?? 0) * PER_CENT_INDOORS);
     return STRONGEST * smoothstep(0, FADES_OVER, this.chauffeur.secondsToSober);
   }
 

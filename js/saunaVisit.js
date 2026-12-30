@@ -1,3 +1,4 @@
+import { drinkOf } from './drinks.js';
 import { houses, sauna } from './layout.js';
 import { SaunaRoom } from './saunaRoom.js';
 import { Venue } from './venue.js';
@@ -35,7 +36,7 @@ export class SaunaVisit extends Venue {
     this.atStackFor = 0;
     this.steamsFor = 0;
     this.puffAt = 0;
-    this.beers = 0;
+    this.drunk = 0;
     this.peeping = null;
   }
 
@@ -106,7 +107,7 @@ export class SaunaVisit extends Venue {
     this.room.showPeeper(0);
     this.degrees = DEGREES.atRest;
     this.throws = 0;
-    this.beers = 0;
+    this.drunk = 0;
     this.hadHens = false;
     const { visits } = this.memory;
     this.keepInMind({ visits: visits + 1 });
@@ -206,7 +207,7 @@ export class SaunaVisit extends Venue {
     this.company.passRound({
       onSip: (id) => {
         this.sound.swallow();
-        if (id === 'you') this.beers = drink === 'beer' ? 1 : 0;
+        if (id === 'you') this.drunk = drinkOf(drink).strength;
         else this.game.say(...TANKARD.sips[id], 4);
       },
       onDone: () => this.after(1.2, then),
@@ -292,8 +293,8 @@ export class SaunaVisit extends Venue {
     this.sound.yell(0.35);
     this.steamsFor = STEAMS_FOR;
     this.peeping = null;
-    if (this.beers) this.village.chauffeur.takeHome(this.beers);
-    this.beers = 0;
+    if (this.drunk) this.village.chauffeur.takeHome(this.drunk);
+    this.drunk = 0;
     this.game.say(...(this.hadHens ? TANKARD.inTheSnow : IN_THE_SNOW[(this.memory.visits - 1) % IN_THE_SNOW.length]), 6);
   }
 

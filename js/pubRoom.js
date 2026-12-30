@@ -30,8 +30,8 @@ const HIP_ABOVE_SEAT = 0.90 - 0.09;
 
 export const PUB_VIEWS = {
   door: { eye: [0.55, 1.66, 2.75], aim: [-0.35, 1.13, -1.2], fov: 56, upright: { eye: [1.20, 1.66, 2.75], aim: [0.55, 1.20, -2.0], fov: 50 } },
-  bar: { eye: [0.95, 1.58, -0.42], aim: [0.95, 1.43, -2.52], fov: 40 },
-  taps: { eye: [0.86, 1.56, -0.52], aim: [0.52, 1.36, -2.40], fov: 46 },
+  bar: { eye: [0.95, 1.58, -0.42], aim: [0.95, 1.50, -2.52], fov: 40 },
+  taps: { eye: [0.86, 1.56, -0.52], aim: [0.52, 1.42, -2.40], fov: 46 },
   table: { eye: [-1.95, 1.50, 1.78], aim: [-1.95, 0.93, 0.10], fov: 56 },
   cards: { eye: [-1.95, 1.62, 1.68], aim: [-1.95, 0.87, 0.42], fov: 49, wide: { eye: [-1.95, 1.78, 1.66], aim: [-1.95, 0.70, 0.40], fov: 58 }, upright: { eye: [-1.95, 2.02, 2.42], aim: [-1.95, 0.60, 0.62], fov: 47 } },
   guests: { eye: [-0.62, 1.50, 1.98], aim: [-2.05, 1.05, 0.10], fov: 50 },
@@ -113,7 +113,7 @@ function slate(lines) {
 
 const MENU = slate([
   { text: 'KIRIKUKÕRTS', size: 46, y: 62, weight: 800, ink: '#f0c873' },
-  { text: 'Õlu 1.20', size: 40, y: 130 },
+  { text: 'Õlu, mitut sorti', size: 36, y: 130 },
   { text: 'Kali 0.40', size: 40, y: 182 },
   { text: 'Vaikus tasuta', size: 40, y: 234 },
   { text: 'Võlg: Kalju', size: 30, y: 292, ink: '#e08a78' },
@@ -300,7 +300,7 @@ export class PubRoom extends Interior {
   }
 
   emptyGlass(x, y, z) {
-    const glass = new DrinkGlass('beer');
+    const glass = new DrinkGlass('pilku');
     glass.level = 0;
     this.add(glass.root, x, y, z);
   }
