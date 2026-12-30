@@ -598,7 +598,7 @@ const PLAYS = {
   ...each(['three sigulis', 'namesake', 'sleepwalker', 'night patrol', 'moose hunt'], stopInFrontOf),
 
   postman: meetPostman,
-  'bless you': async () => { await meetPostman(); await until(() => stories.postman.deed); stories.postman.deed.does(); },
+  'bless you': async () => { await meetPostman(); await until(() => { const { deed } = stories.postman; deed?.does(); return deed; }); },
   cure: curePostman,
   'letter from 1987': async () => { village.album.found.delete('letter from 1987'); await takeLetterTo('vana', 'cure')(); },
   answer: takeLetterTo('metsa', 'cure', 'letter from 1987'),
