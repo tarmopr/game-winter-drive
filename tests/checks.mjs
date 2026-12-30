@@ -36,7 +36,7 @@ export const CHECKS = [
   { name: 'evening-firewood', about: 'The firewood evening, saved halfway and finished', ...scenario('evenings', { ...SMALL, quality: 'low', env: { EVE: 'firewood' } }), expects: /state finished/, times: 1 },
   { name: 'evening-singers', about: 'The singers evening, saved halfway and finished at the church', ...scenario('evenings', { ...SMALL, quality: 'low', env: { EVE: 'singers' } }), expects: /state finished/, times: 1 },
   { name: 'shortcut-keys', about: 'The keys for lights, radio, garage, album and Muri, and the buttons under a photo', ...scenario('shortcut-keys'), expects: /KEYS ok/, times: 11 },
-  { name: 'muri-list', about: "The pages of Muri's list, and its progress when the round is over", ...scenario('muri-list'), expects: /LIST ok/, times: 8 },
+  { name: 'muri-list', about: "The pages of Muri's list, and its progress when the round is over", ...scenario('muri-list'), expects: /LIST ok/, times: 9 },
   { name: 'cassettes', about: 'All five cassettes can be seen, picked up and played', ...scenario('cassettes', SMALL), expects: /guest true/, times: 5 },
   { name: 'hints', about: 'Hints come where they fit, and not too often', ...scenario('hints', SMALL), expects: /by church: early 0, says pastor|by sauna: early 0, says sauna|by midnight: early 0, says gossip|parked says 0|13 in the end|Muri drives: 0/, times: 6 },
   { name: 'parked-car', about: 'A parked car stays parked, whatever the steering wheel does', ...scenario('parked-car', { size: '480 270' }), expects: /STILL /, times: 5 },

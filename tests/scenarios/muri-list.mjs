@@ -19,6 +19,8 @@ export default async (page, shot) => {
     return tasks.every(({ id, tally, finds = [id] }) => tally || finds.every((find) => PICTURES.has(find)));
   }));
 
+  say('nobody can touch it while it is put away', await ev(() => getComputedStyle(document.querySelector('#todo ul.on')).visibility === 'hidden'));
+
   await ev(() => {
     for (const find of ['deer', 'fox', 'nod', 'hello']) harmakyla.surprises.found.add(find);
     adv(14);
