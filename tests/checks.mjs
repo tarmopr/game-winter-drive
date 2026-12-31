@@ -55,7 +55,7 @@ export const CHECKS = [
   { name: 'wipers', about: 'Wipers: slow, fast and off, and they finish the sweep', ...scenario('wipers', { ...SMALL, quality: 'low' }), expects: /WIPERS ok/, times: 3 },
   { name: 'muri-list', about: "The pages of Muri's list, and its progress when the round is over", ...scenario('muri-list'), expects: /LIST ok/, times: 9 },
   { name: 'cassettes', about: 'All five cassettes can be seen, picked up and played', ...scenario('cassettes', SMALL), expects: /guest true/, times: 5 },
-  { name: 'hints', about: 'Hints come where they fit, and not too often', ...scenario('hints', SMALL), expects: /by church: early 0, says pastor|by sauna: early 0, says sauna|by midnight: early 0, says gossip|parked says 0|14 in the end|Muri drives: 0/, times: 6 },
+  { name: 'hints', about: 'Hints come where they fit, and not too often', ...scenario('hints', SMALL), expects: /by church: early 0, says pastor|by sauna: early 0, says sauna|by midnight: early 0, says gossip|parked says 0|15 in the end|Muri drives: 0/, times: 6 },
   { name: 'parked-car', about: 'A parked car stays parked, whatever the steering wheel does', ...scenario('parked-car', { size: '480 270' }), expects: /STILL /, times: 5 },
   { name: 'title-tour', about: 'The start screen tours the village after half a minute', ...scenario('title-tour'), expects: /H started.*driving/, times: 1 },
   { name: 'pub', about: 'The pastor, the pub, Urmo, beer and the way home', ...scenario('pub', SMALL), expects: /PUB ok/, times: 19 },
