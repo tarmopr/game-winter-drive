@@ -282,7 +282,7 @@ export class Evenings {
   announce() {
     const { delivers } = this.game;
     this.picker.parentElement.hidden = !delivers || !this.mayChoose;
-    $('tonight').textContent = delivers ? this.evening.title : NOTHING_TO_DO;
+    $('tonight').textContent = delivers ? this.evening.title : (this.game.mode.chosen.title ?? NOTHING_TO_DO);
   }
 
   start(evening) {

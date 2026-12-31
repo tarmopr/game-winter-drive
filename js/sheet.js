@@ -15,7 +15,7 @@ export class Sheet {
     this.root.classList.add('on');
     document.body.classList.add('at-sheet');
     this.draw();
-    this.root.querySelector('[aria-pressed=true]').focus();
+    [...this.root.querySelectorAll('[aria-pressed=true]')].find((button) => button.checkVisibility()).focus();
   }
 
   close() {

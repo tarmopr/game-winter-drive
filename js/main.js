@@ -773,7 +773,7 @@ class Application {
   offer(...offers) {
     this.offers = offers;
     this.savedRound = offers.find(({ round }) => round)?.round;
-    $('start').textContent = offers[0].label;
+    $('start').textContent = this.mode.chosen.start ?? offers[0].label;
     $('fresh').textContent = offers[1]?.label;
     $('fresh').hidden = !offers[1];
   }

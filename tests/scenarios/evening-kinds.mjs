@@ -94,6 +94,6 @@ export default async (page, shot) => {
   await page.keyboard.press('Enter');
   say('arrows and Enter choose', await page.evaluate(() => harmakyla.mode.chosen.id === 'explorer') && (await focused()).startsWith('Explorer'), await focused());
   await page.keyboard.press('Escape');
-  say('Escape goes back to the button', await page.evaluate(() => document.activeElement.matches('#title .plan') && !harmakyla.eveningSheet.isOpen) && (await focused()) === 'Explorer');
+  say('Escape goes back to the button', await page.evaluate(() => document.activeElement.matches('#title .plan') && !harmakyla.eveningSheet.isOpen) && (await focused()).endsWith('Explorer'));
   await check('the start screen has nothing to deliver', () => /nowhere you have to be/.test(text('tonight')));
 };

@@ -43,7 +43,7 @@ For everybody, and worth a look when a phone gets warm or slow:
 
 - **Graphics**: phones start on Low, the lightest. High and Medium are sharper.
 - **Battery**: *Save it* draws 30 pictures a second instead of 60.
-- **Frame rate**: shows how many pictures a second you get, how long the processor works on each, and how sharp they are.
+- **Speed figures**: show how many pictures a second you get, how long the processor works on each, and how sharp they are.
 
 ## Things to find
 
@@ -64,7 +64,7 @@ There is an evening for each day of the week. The first round is gingerbread. Af
 | Delivery | ✓ | | | ✓ | |
 | Races | | | ✓, straight to the start line | | |
 | Quiet drive | | | | | |
-| My own | as you like | as you like | as you like | as you like | as you like |
+| My own mix | as you like | as you like | as you like | as you like | as you like |
 
 Whoever is new begins *step by step*: the village shows more with each of the first evenings. *Let finished things rest* keeps away what you have already found. Whatever is switched off can still be visited.
 

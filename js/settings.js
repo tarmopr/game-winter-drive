@@ -3,6 +3,8 @@ import { recall, remember } from './storage.js';
 
 const $ = (id) => document.getElementById(id);
 
+const RESTARTS = 'The game restarts when you press Done. Your round is kept.';
+
 // Everything that can be set, in words for somebody who has never set anything. The first value is the usual one.
 const SETTINGS = [
   {
@@ -21,7 +23,7 @@ const SETTINGS = [
     ],
   },
   {
-    id: 'quality', name: 'Graphics', about: 'How fine the picture is. If the game stutters or the phone gets warm, choose a lower one. The game opens anew, and your round waits.',
+    id: 'quality', name: 'Graphics', about: 'How fine the picture is. Choose a lower one if the game stutters or gets the phone warm.', restarts: true,
     values: [
       { id: 'low', name: 'Low', about: 'The lightest. Best for phones.' },
       { id: 'medium', name: 'Medium', about: 'Sharper, with finer shadows.' },
@@ -29,17 +31,17 @@ const SETTINGS = [
     ],
   },
   {
-    id: 'battery', name: 'Battery', about: 'Fewer pictures a second keep the phone cool and make the battery last.',
+    id: 'battery', name: 'Battery', about: 'Fewer pictures a second make less heat, and the battery lasts.',
     values: [
       { id: 'normal', name: 'Normal', about: 'The smoothest driving.' },
       { id: 'save', name: 'Save it', about: '30 pictures a second. A little less smooth.' },
     ],
   },
   {
-    id: 'frame-rate', name: 'Frame rate', about: 'Small figures in the corner, for finding out why it stutters. Nobody needs them for playing.',
+    id: 'frame-rate', name: 'Speed figures', about: 'Small numbers in the corner that help to find out why a game stutters.',
     values: [
-      { id: 'hidden', name: 'Hidden', about: 'Nothing but the village.' },
-      { id: 'shown', name: 'Shown', about: 'Pictures a second, work for each, and sharpness.' },
+      { id: 'hidden', name: 'Off', about: 'Nothing but the village.' },
+      { id: 'shown', name: 'On', about: 'How many pictures a second, how much work each one is, and how sharp.' },
     ],
   },
 ];
@@ -49,6 +51,7 @@ export class Settings extends Sheet {
   constructor() {
     super($('settings'), document.querySelectorAll('.set'));
     this.offered = new Map();
+    this.restart = null;
     this.rows = new Map(SETTINGS.map((setting) => [setting.id, this.row(setting)]));
     $('settings-rows').append(...this.rows.values());
   }
@@ -66,8 +69,17 @@ export class Settings extends Sheet {
   choose(id, value) {
     const setting = this.offered.get(id);
     if (setting.chosen === value) return;
-    this.put(id, value);
-    setting.apply(value);
+    const { restarts } = SETTINGS.find((one) => one.id === id);
+    setting.usedNow ??= setting.chosen;
+    this.put(id, value, restarts && value !== setting.usedNow ? RESTARTS : null);
+    if (!restarts) setting.apply(value);
+    else this.restart = value === setting.usedNow ? null : () => setting.apply(value);
+  }
+
+  close() {
+    super.close();
+    this.restart?.();
+    this.restart = null;
   }
 
   // Without telling anybody. The remark stands there instead of the explanation.
@@ -89,6 +101,7 @@ export class Settings extends Sheet {
       const { chosen, remark } = this.offered.get(id) ?? {};
       const [, text, buttons] = this.rows.get(id).children;
       text.textContent = remark ?? about;
+      text.classList.toggle('remark', Boolean(remark));
       this.fill(buttons, values.map((value) => choiceButton(value, value.id === chosen, () => this.choose(id, value.id))));
     }
   }

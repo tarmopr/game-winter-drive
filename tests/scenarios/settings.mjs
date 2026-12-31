@@ -29,15 +29,18 @@ export default async (page, shot) => {
   await stored('battery', 'save');
   await page.click('#start');
   await page.evaluate(() => { harmakyla.advance(1 / 30); harmakyla.setHalted(true); });
-  await choose(page, 'Frame rate', 'Shown');
+  await choose(page, 'Speed figures', 'On');
   await stored('frame-rate', 'shown');
   await check('and the pause goes on', () => harmakyla.halted && !document.body.classList.contains('at-sheet'));
   await page.evaluate(() => {
     const { game } = harmakyla;
     game.deliver(game.evening.stops[0]);
   });
-  await Promise.all([page.waitForEvent('load'), page.locator('#halt .set').click().then(() => page.locator('#settings button:has(b:text-is("Medium"))').click())]);
+  await page.click('#halt .set');
+  await page.click('#settings button:has(b:text-is("Medium"))');
+  await check('another picture says that the game will restart', () => /restarts/.test(document.querySelector('#settings .remark').textContent) && harmakyla.halted);
+  await Promise.all([page.waitForEvent('load'), page.click('#settings .done')]);
   await ready();
-  await check('another picture opens the game anew, and the round waits', () => harmakyla.qualityName === 'medium' && /^Continue/.test(document.getElementById('start').textContent));
-  await check('and everything is as it was set', () => [...document.querySelectorAll('#settings [aria-pressed=true] b')].map((value) => value.textContent).join() === 'Buttons,Right thumb,Medium,Save it,Shown');
+  await check('and so it does, and the round waits', () => harmakyla.qualityName === 'medium' && /^Continue/.test(document.getElementById('start').textContent));
+  await check('and everything is as it was set', () => [...document.querySelectorAll('#settings [aria-pressed=true] b')].map((value) => value.textContent).join() === 'Buttons,Right thumb,Medium,Save it,On');
 };

@@ -122,16 +122,18 @@
   <h1>Härmaküla</h1>
   <p id="tonight">A quiet night, fresh snow, and a roof rack full of gingerbread for the neighbours.</p>
   <p id="holiday"></p>
-  <div class="actions">
-    <button id="start" type="button">Start driving</button>
-    <button class="plan" type="button" title="What shall we do tonight?"><b></b></button>
-  </div>
-  <div class="actions more">
-    <button id="fresh" type="button" hidden>New round</button>
-    <button id="title-garage" type="button" hidden>Garage</button>
-    <button class="set" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.7"/><circle cx="8" cy="17" r="2.7"/></svg>Settings</button>
-    <button id="install" type="button" hidden>Install</button>
-    <button id="update" class="update" type="button" hidden>Get the new version</button>
+  <div class="buttons">
+    <div class="actions">
+      <button id="start" type="button">Start driving</button>
+      <button class="plan" type="button" title="What shall we do tonight?"><small>Tonight</small> <b></b></button>
+    </div>
+    <div class="actions more">
+      <button id="fresh" type="button" hidden>New round</button>
+      <button id="title-garage" type="button" hidden>Garage</button>
+      <button class="set" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.7"/><circle cx="8" cy="17" r="2.7"/></svg>Settings</button>
+      <button id="install" type="button" hidden>Install</button>
+      <button id="update" class="update" type="button" hidden>Get the new version</button>
+    </div>
   </div>
   <p id="install-how" hidden>Tap Share, then “Add to Home Screen”. The game then opens full screen and works offline.</p>
   <dl>
@@ -177,7 +179,7 @@
 
 <div id="halt" role="dialog" aria-labelledby="halt-title">
   <div id="halt-menu">
-    <h2><span id="halt-title" lang="et">Paus</span> <button class="plan" type="button" title="What shall we do tonight?"><b></b></button></h2>
+    <h2><span id="halt-title" lang="et">Paus</span> <button class="plan" type="button" title="What shall we do tonight?"><small>Tonight</small> <b></b></button></h2>
     <p>The village holds its breath.</p>
     <div class="actions">
       <button id="resume" type="button">Keep driving</button>
@@ -247,7 +249,7 @@
     <div id="plans-switches" role="group" aria-label="What comes along"></div>
     <div id="plans-tonight">
       <label hidden><b>Tonight’s round</b><small>What lies on the roof, and for whom.</small><select id="evening"></select></label>
-      <label><b>Calendar</b><small>Special days bring guests of their own.</small><select id="calendar"><option value="today">Today</option><option value="mardipaev">10 November</option><option value="kadripaev">25 November</option><option value="naarid">New Year</option><option value="vastlapaev">Shrovetide</option><option value="flag-day">24 February</option></select></label>
+      <label><b>Calendar</b><small>Special days bring guests of their own.</small><select id="calendar"><option value="today">Today</option><option value="mardipaev">St Martin’s Day, 10 November</option><option value="kadripaev">St Catherine’s Day, 25 November</option><option value="naarid">New Year</option><option value="vastlapaev">Shrovetide</option><option value="flag-day">Independence Day, 24 February</option></select></label>
     </div>
     <button id="plans-rest" type="button"><b>Let finished things rest</b><small>What you have already found no longer comes to you. You can still go there.</small></button>
   </div>

@@ -20,9 +20,9 @@ export const MODES = [
   { id: EVERYTHING, name: 'Everything', about: 'Deliveries, and a village full of surprises on the way.', on: SWITCHES.map(({ id }) => id) },
   { id: 'explorer', name: 'Explorer', about: 'Nothing to deliver. The village and its secrets, one idea at a time.', on: ['strangers', 'traffic', 'hints'], greeting: ['Täna ei oota keegi pakki. Vaatame, mis külas teoksil on.', 'Nobody is waiting for a parcel tonight. Let us see what the village is up to.'] },
   { id: 'delivery', name: 'Delivery', about: 'Just the round. Nobody waits by the road, nobody wants to race.', on: ['deliveries', 'traffic'] },
-  { id: 'races', name: 'Races', about: 'Straight to the start line, against whichever neighbour you like.', on: ['races'], startsRacing: true },
+  { id: 'races', name: 'Races', about: 'Straight to the start line, against whichever neighbour you like.', on: ['races'], startsRacing: true, start: 'To the start line', title: 'A quiet night, fresh snow, and a start line with nobody on it.' },
   { id: 'quiet', name: 'Quiet drive', about: 'Snow, lamps and the road. Nobody wants anything from you.', on: [], greeting: ['Head teed. Muud ei olegi täna vaja.', 'Have a good drive. Nothing else is needed tonight.'] },
-  { id: OWN, name: 'My own', about: 'You choose what comes along.' },
+  { id: OWN, name: 'My own mix', about: 'You choose what comes along.' },
 ];
 
 // Who comes unasked, what switches them off, when they first come, and what there is to find with them. Whoever roams leaves the village at once.
@@ -107,6 +107,11 @@ export class Mode {
   brings(visitor) {
     const { needs: wanted, finds } = VISITORS[visitor];
     return this.has(wanted) && this.isOpenYet(VISITORS[visitor]) && !this.isDoneWith(finds);
+  }
+
+  // Before that there is nothing to choose.
+  get hasSomethingToRest() {
+    return this.letsRest || Object.values(VISITORS).some(({ finds }) => finds.length > 0 && finds.every(this.hasFound));
   }
 
   // Finished things come back only as long as the player wants them to.

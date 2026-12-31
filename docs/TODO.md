@@ -16,9 +16,9 @@ Decided by the owner. A mode is a ready-made setting of five switches: deliverie
 - [x] **52** "When I have finished something, then I might not be interested in that anymore and could switch it off." One switch, "Let finished things rest", off to begin with.
 - [x] **58** "The title screen is messy now as so many things to select. Can the "settings" be added under one button that you can tap/click and that opens settings where you can choose and where you have more space to explain the settings and the values as well, so that in-experienced players would not be overwhelmed with the information and the unknowns."
 
-Steps: [x] rough version [x] look and improve [x] frames, keyboard, phone [ ] critic and second pass [ ] documents and checks [ ] released
+Steps: [x] rough version [x] look and improve [x] frames, keyboard, phone [x] critic and second pass [x] documents and checks [ ] released
 
-Where it stands: the kinds of evening (49 to 52) are built and checked, a table in `js/modes.js`. So is 58: a sheet for the settings (`js/settings.js`), and Tonight’s round and Calendar on the sheet for tonight. Next: a fresh critic, a second pass, the whole suite, the release.
+Where it stands: the kinds of evening (49 to 52) are built and checked, a table in `js/modes.js`. So is 58: a sheet for the settings (`js/settings.js`), and Tonight’s round and Calendar on the sheet for tonight. A critic has looked, and most of it is mended. Next: the whole suite, the release.
 
 <!-- The one release in work, moved here from Next:
 
@@ -27,7 +27,7 @@ Where it stands: the kinds of evening (49 to 52) are built and checked, a table 
 - [ ] **12** What was asked, in the owner's words.
 - [ ] **15** Another one.
 
-Steps: [x] references [x] rough version [ ] look and improve [ ] frames, keyboard, phone [ ] critic and second pass [ ] documents and checks [ ] released
+Steps: [x] references [x] rough version [ ] look and improve [ ] frames, keyboard, phone [x] critic and second pass [x] documents and checks [ ] released
 Where it stands: what is finished, what is in the working tree but not committed, what comes next, what is in the way.
 -->
 

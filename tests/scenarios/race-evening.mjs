@@ -21,6 +21,7 @@ export default async (page, shot) => {
   await check('asks at once whom to race', () => runFor(4, () => harmakyla.choice.isOpen) && answers().length === 4 && /start line/.test(document.querySelector('#say-en').textContent));
   await page.evaluate(() => harmakyla.render());
   await shot('asked');
+  await check('and asks once more when somebody has talked in between', () => { harmakyla.game.say('Vahele', 'In between', 1); adv(1.5, STOP); return /start line/.test(document.querySelector('#say-en').textContent) && harmakyla.choice.isOpen; });
   await check('somebody else means other names', () => { const before = answers(); harmakyla.choice.pick(3); return answers().length === 4 && answers().slice(0, 3).every((name) => !before.slice(0, 3).includes(name)); });
   const chosen = await page.evaluate(() => { const [name] = answers(); harmakyla.choice.pick(0); return name; });
   await curtain();

@@ -54,6 +54,7 @@ export class RaceEvening {
     }
     if (this.isAsking) {
       if (!this.village.mode.startsRacing || this.village.physics.speed > DRIVES_OFF_AT) this.stopAsking();
+      else if (!this.village.game.isTalking) this.sayQuestion();
       return;
     }
     const isInterrupting = this.hasRaced && this.village.game.isTalking;
@@ -72,7 +73,7 @@ export class RaceEvening {
     const offered = Array.from({ length: OFFERS_AT_ONCE }, (_, i) => rivals[(this.from + i) % rivals.length]);
     this.isDue = false;
     this.answers = [...offered.map(answerOf), SOMEBODY_ELSE];
-    game.say(...(this.hasRaced ? ONCE_MORE : FREE), LINE_STAYS);
+    this.sayQuestion();
     choice.ask(this.answers, (index) => {
       this.answers = null;
       game.messageUntil = 0;
@@ -82,6 +83,11 @@ export class RaceEvening {
         this.ask();
       }
     });
+  }
+
+  // Whoever else has something to say comes in between. The question belongs to its answers.
+  sayQuestion() {
+    this.village.game.say(...(this.hasRaced ? ONCE_MORE : FREE), LINE_STAYS);
   }
 
   stopAsking() {

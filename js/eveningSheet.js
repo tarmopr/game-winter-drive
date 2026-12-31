@@ -21,6 +21,7 @@ export class EveningSheet extends Sheet {
     this.fill($('plans-switches'), SWITCHES.map((one) => choiceButton(one, mode.has(one.id), () => mode.turn(one.id))));
     $('plans-switches').hidden = !mode.isOwn;
     if (mode.isOwn && this.isOpen) $('plans-switches').scrollIntoView({ block: 'nearest' });
+    $('plans-rest').hidden = !mode.hasSomethingToRest;
     $('plans-rest').setAttribute('aria-pressed', mode.letsRest);
   }
 }
