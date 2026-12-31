@@ -6,13 +6,13 @@ What the owner has asked for, cut into releases, and how far each one is. The ru
 
 ## Now
 
-### The forest, 2: those who live there
+### The bog, 1: the place
 
-- [ ] **36** The rest of 31: the bear, the wolf that nobody calls by its name, and trees that walk when nobody looks.
+- [ ] **32** Bog: we are missing a raised bog (raba). Research how it looks and feels and its Estonian folklore, and add fitting items, characters and so on. Here: the place, how it feels to drive on, and the items.
 
-Steps: [x] references and causes [x] rough version [x] look and improve [x] frames, keyboard, phone [x] critic and second pass [x] documents and checks [ ] released
+Steps: [x] references and causes [ ] rough version [ ] look and improve [ ] frames, keyboard, phone [ ] critic and second pass [ ] documents and checks [ ] released
 
-Where it stands: finished and committed as 1.49.0. Next: `npm test` on that commit, push, `npm run live`.
+Where it stands: the land, frozen pools, pines, tower, boardwalk and winter road are in the working tree, not committed. Next: the ground that sways, cranberries under the snow, what the open water gives back, and a bench for tea.
 
 <!-- The one release in work, moved here from Next:
 
@@ -29,11 +29,9 @@ Where it stands: what is finished, what is in the working tree but not committed
 
 In this order. The first one is the next release.
 
-### The bog
+### The bog, 2: those who live there
 
-A place, its people and its story.
-
-- [ ] **32** Bog: we are missing a raised bog (raba). Research how it looks and feels and its Estonian folklore, and add fitting items, characters and so on.
+- [ ] **37** The rest of 32: the characters of Estonian bog folklore. Will-o'-the-wisps and the bog king.
 
 ## Questions for the owner
 
@@ -48,6 +46,10 @@ None.
 ## Done
 
 Newest first, each with its version. Items keep their numbers.
+
+### The forest, 2: those who live there: 1.49.0 (2026-12-31)
+
+- [x] **36** The rest of 31: the bear, the wolf that nobody calls by its name, and trees that walk when nobody looks.
 
 ### The forest, 1: the grove: 1.48.0 (2026-12-31)
 
