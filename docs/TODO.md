@@ -6,16 +6,15 @@ What the owner has asked for, cut into releases, and how far each one is. The ru
 
 ## Now
 
-### The extreme cars, 3: on the lake
+### The extreme cars, 4: a reason to drive them all
 
-Items 25 and 28 end here. Kahlaja (balloon tyres, made at home, Mall's), with Mall fishing beside it: earned by another means than a race.
+- [ ] **26** Cars: accomplishments for driving different cars and reaching a specific objective with them, so that there is a reason to unlock and drive them all.
+- [ ] **27** Cars: unlocking and driving all the cars is a line in Muri's list.
+- [ ] **29** Muri's list and the album: the list has the main, general accomplishments, such as driving all cars or winning all races. The album has an item for every single car unlocked and every single race won.
 
-- [ ] **25** More cars in the present manner (cult, TV, recognisable classics) but with more extreme differences in size, height, power and balance, so that each is a totally different thing to drive. Here: the lightest and highest one, which deep snow cannot hold.
-- [ ] **28** Cars: the new ones are unlocked in the garage by winning a race against them, or by some other means. Here: by some other means.
+Steps: [ ] references and causes [ ] rough version [ ] look and improve [ ] frames, keyboard, phone [ ] critic and second pass [ ] documents and checks [ ] released
 
-Steps: [x] references and causes [x] rough version [x] look and improve [x] frames, keyboard, phone [x] critic and second pass [x] documents and checks [ ] released
-
-Where it stands: finished and committed. What is left is the full run of the checks, the release, and moving this to Done.
+Where it stands: not begun.
 
 <!-- The one release in work, moved here from Next:
 
@@ -31,12 +30,6 @@ Where it stands: what is finished, what is in the working tree but not committed
 ## Next
 
 In this order. The first one is the next release.
-
-### The extreme cars, 4: a reason to drive them all
-
-- [ ] **26** Cars: accomplishments for driving different cars and reaching a specific objective with them, so that there is a reason to unlock and drive them all.
-- [ ] **27** Cars: unlocking and driving all the cars is a line in Muri's list.
-- [ ] **29** Muri's list and the album: the list has the main, general accomplishments, such as driving all cars or winning all races. The album has an item for every single car unlocked and every single race won.
 
 ### The forest
 
@@ -64,6 +57,11 @@ None.
 ## Done
 
 Newest first, each with its version. Items keep their numbers.
+
+### The extreme cars, 3: on the lake: 1.46.0 (2026-12-31)
+
+- [x] **25** More cars in the present manner (cult, TV, recognisable classics) but with more extreme differences in size, height, power and balance, so that each is a totally different thing to drive. Here: the lightest and highest one, which deep snow cannot hold.
+- [x] **28** Cars: the new ones are unlocked in the garage by winning a race against them, or by some other means. Here: by some other means.
 
 ### The extreme cars, 2: the racing car: 1.45.0 (2026-12-31)
 
