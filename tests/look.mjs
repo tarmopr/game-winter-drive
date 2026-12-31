@@ -5,11 +5,17 @@ import { GAME, OUT, launch, serve, needNoNetwork } from './browser.mjs';
 import { failOnBrokenMaths } from './strict-shaders.mjs';
 
 const [scenario, width = 960, height = 540, quality = 'high'] = process.argv.slice(2);
-const { NAME = path.basename(scenario, '.mjs'), TOUCH, STRICT, NEWCOMER } = process.env;
+const { NAME = path.basename(scenario, '.mjs'), TOUCH, STRICT, NEWCOMER, SAME } = process.env;
 
 const stop = (why) => {
   console.log(why);
   process.exit(1);
+};
+
+// Chance decides who is out tonight. This makes it decide the same way every time.
+const throwTheSameDice = () => {
+  let last = 1;
+  Math.random = () => (last = (last * 16807) % 2147483647) / 2147483647;
 };
 
 const { url } = serve(GAME);
@@ -27,6 +33,7 @@ page.on('pageerror', (error) => {
   else stop(report);
 });
 await needNoNetwork(page);
+if (SAME) await page.addInitScript(throwTheSameDice);
 if (STRICT) await page.addInitScript(failOnBrokenMaths);
 await page.addInitScript((chosen) => {
   if (!localStorage.getItem('harmakyla-quality')) localStorage.setItem('harmakyla-quality', chosen);
@@ -42,6 +49,7 @@ await page.waitForFunction(() => document.body.classList.contains('ready') || /c
 if (!(await page.evaluate(() => document.body.classList.contains('ready')))) stop(`did not start: ${await page.textContent('#load-text')}`);
 hasStarted = true;
 await page.evaluate(() => Object.assign(harmakyla, { paused: true, scale: 1, adaptResolution: () => {} }));
+if (SAME) await page.evaluate(throwTheSameDice);
 
 const shot = (name) => page.screenshot({ path: path.join(OUT, `${NAME}-${name}.jpg`), type: 'jpeg', quality: 92 });
 const { default: play } = await import(pathToFileURL(path.resolve(scenario)));
