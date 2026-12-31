@@ -127,6 +127,7 @@ export default async (page, shot) => {
     await page.setViewportSize({ width, height });
     say(`${width}x${height}: the garage keeps its card and buttons on the screen`, await outOfReach('#garage'));
   }
-  say('a room is seen anew when the phone is turned', await page.evaluate(() => (harmakyla.indoors.view === harmakyla.indoors.place.upright ? '' : 'still the view of a phone on its side')));
+  const isSeenAnew = page.waitForFunction(() => harmakyla.indoors.view === harmakyla.indoors.place.upright, null, { timeout: 3000 });
+  say('a room is seen anew when the phone is turned', await isSeenAnew.then(() => '', () => 'still the view of a phone on its side'));
   await shot('garage');
 };
