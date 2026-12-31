@@ -24,14 +24,18 @@ const WINDOW_GROUPS = GROVE_GROUP + 1;
 export const MAX_GROUPS = WINDOW_GROUPS + houses.length;
 houses.forEach((house, i) => { house.windowGroup = WINDOW_GROUPS + i; });
 
-function makeShadowTarget(width, height) {
-  const depth = new THREE.DepthTexture(width, height, THREE.UnsignedIntType);
+// How far apart two depths must be to be told from each other. The headlights look so far that they need the finer one.
+const COARSE = THREE.UnsignedShortType;
+const FINE = THREE.UnsignedIntType;
+
+function makeShadowTarget(width, height, precision) {
+  const depth = new THREE.DepthTexture(width, height, precision);
   depth.compareFunction = THREE.LessEqualCompare;
   depth.minFilter = depth.magFilter = THREE.LinearFilter;
   return new THREE.WebGLRenderTarget(width, height, { depthTexture: depth, format: THREE.RedFormat, type: THREE.UnsignedByteType });
 }
 
-const blankShadow = makeShadowTarget(4, 4);
+const blankShadow = makeShadowTarget(4, 4, COARSE);
 
 export function prepareShadows(renderer) {
   renderer.setRenderTarget(blankShadow);
@@ -558,6 +562,9 @@ export function asSilhouettes(scene, draw) {
   for (const [object, material] of dressed) object.material = material;
 }
 
+// What nobody can see from the road lies on this layer. The shadows of the moon and the lamps are drawn once for all, so they need it.
+export const UNSEEN = 5;
+
 function renderDepth(renderer, scene, camera, target, viewport) {
   renderer.setRenderTarget(target);
   if (viewport) {
@@ -575,9 +582,10 @@ const clipToUnit = new THREE.Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0,
 
 // Returns a function that draws the shadow afresh around one point.
 export function bakeMoonShadow(renderer, scene, resolution) {
-  const target = makeShadowTarget(resolution, resolution);
+  const target = makeShadowTarget(resolution, resolution, COARSE);
   const direction = shared.uMoonDirection.value;
   const camera = new THREE.OrthographicCamera(-MOON_REACH, MOON_REACH, MOON_REACH, -MOON_REACH, 1, 900);
+  camera.layers.enable(UNSEEN);
   camera.position.copy(MOON_LOOKS_AT).addScaledVector(direction, 450);
   camera.lookAt(MOON_LOOKS_AT);
   camera.updateMatrixWorld();
@@ -607,8 +615,9 @@ export function bakeLampShadows(renderer, scene, registry, tileSize) {
   const count = registry.streetLamps.length;
   const columns = Math.ceil(Math.sqrt(count));
   const rows = Math.ceil(count / columns);
-  const target = makeShadowTarget(columns * tileSize, rows * tileSize);
+  const target = makeShadowTarget(columns * tileSize, rows * tileSize, COARSE);
   const camera = new THREE.PerspectiveCamera(THREE.MathUtils.radToDeg(2 * Math.atan(LAMP_TAN_HALF_FOV)), 1, LAMP_NEAR, LAMP_FAR);
+  camera.layers.enable(UNSEEN);
   camera.up.set(0, 0, -1);
   const draw = ({ position, tile }) => {
     shared.uLampShadow.value = blankShadow.depthTexture;
@@ -625,7 +634,7 @@ export function bakeLampShadows(renderer, scene, registry, tileSize) {
 
 export class HeadlightShadow {
   constructor(resolution) {
-    this.target = makeShadowTarget(resolution, Math.round(resolution / 2));
+    this.target = makeShadowTarget(resolution, Math.round(resolution / 2), FINE);
     this.camera = new THREE.PerspectiveCamera(42, 2, HEAD_NEAR, HEAD_FAR);
     this.aim = new THREE.Vector3();
   }

@@ -4,7 +4,6 @@ import { AT_EASE, Villager } from './villager.js';
 import { FLESH, houseDress, houseShirt, slipper } from './wardrobe.js';
 
 const HOST_TROUSERS = [0.045, 0.045, 0.055];
-const SEWS_EVERY = 0.35;
 
 const woman = { hat: 'none', wear: houseDress, mitten: FLESH, shin: slipper([0.36, 0.33, 0.28], [0.20, 0.05, 0.05]), trousers: [0.20, 0.13, 0.10] };
 const man = { hat: 'none', wear: houseShirt, mitten: FLESH, shin: slipper([0.20, 0.20, 0.21], [0.07, 0.06, 0.05]), trousers: HOST_TROUSERS };
@@ -83,7 +82,7 @@ export const HOSTS = {
   },
 };
 
-// Sewn together a piece at a time while the visitor is still on the road, so that nobody notices it in the pictures per second.
+// Sewn together stitch by stitch while the visitor is still on the road, so that nobody notices it in the pictures per second.
 class LateVillager extends Villager {
   beginSewing() {}
 }
@@ -94,7 +93,6 @@ export class Hosts {
     this.scene = scene;
     this.wool = villageMaterial({ vertexColors: true, roughness: 0.94 }, { wrap: 0.35, ambient: 1.5 });
     this.people = {};
-    this.sewsIn = 0;
   }
 
   expectVisitorAt(id) {
@@ -108,10 +106,8 @@ export class Hosts {
     this.people[id] = person;
   }
 
-  update(dt) {
-    this.sewsIn -= dt;
-    if (this.sewsIn > 0) return;
-    this.sewsIn = SEWS_EVERY;
+  // A stitch each time, so that nobody notices.
+  update() {
     Object.values(this.people).find(({ pieces }) => pieces.length)?.sewNext();
   }
 

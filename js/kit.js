@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { groundHeight } from './layout.js';
 import { villageMaterial, shared, grainPars, MAX_GROUPS } from './lighting.js';
 import * as surfaces from './textures.js';
+import { keepOnce } from './keptOnce.js';
 
 const CHUNK = 60;
 const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -250,7 +251,9 @@ export function makeSignMaterial(canvas, reflective) {
 }
 
 export class Kit {
-  constructor() {
+  // With a name, its pieces can be left out where nobody sees them.
+  constructor(name = '') {
+    this.name = name;
     this.chunks = new Map();
     this.lightGroup = -1;
     this.piece = null;
@@ -305,6 +308,7 @@ export class Kit {
     const { startsAt, isLeftStanding } = piece.open;
     piece.open = null;
     if (isLeftStanding || !startsAt.size) return;
+    for (const bucket of startsAt.keys()) bucket.comesApart = true;
     piece.bits.push([...startsAt].map(([bucket, start]) => ({ bucket, start, end: bucket.index.length })));
   }
 
@@ -482,9 +486,15 @@ export class Kit {
     bucket.index.push(i[0], i[1], i[2], i[0], i[2], i[3]);
   }
 
+  // Whatever may still come apart reads its corners from the same numbers that are drawn.
+  slimDown(bucket, geometry) {
+    if (bucket.comesApart) for (const name of ['position', 'normal', 'uv', 'color']) bucket[name] = geometry.attributes[name].array;
+    else if (this.name) keepOnce(geometry);
+  }
+
   finish(scene, materials) {
     const group = new THREE.Group();
-    for (const bucket of this.chunks.values()) {
+    for (const [key, bucket] of this.chunks) {
       const geometry = new THREE.BufferGeometry();
       geometry.setAttribute('position', new THREE.Float32BufferAttribute(bucket.position, 3));
       geometry.setAttribute('normal', new THREE.Float32BufferAttribute(bucket.normal, 3));
@@ -500,8 +510,11 @@ export class Kit {
       bucket.mesh = mesh;
       mesh.matrixAutoUpdate = false;
       if (bucket.material === 'glow') mesh.layers.set(1);
+      if (this.name) mesh.name = `${this.name} ${key}`;
+      this.slimDown(bucket, geometry);
       group.add(mesh);
     }
+    this.chunks.clear();
     scene.add(group);
     return group;
   }

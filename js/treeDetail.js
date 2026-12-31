@@ -102,25 +102,30 @@ export class TreeDetail {
     this.commit();
   }
 
+  // Good until the next question: the frusta are used again.
   isIn(cameras) {
     const frusta = cameras.map((camera, i) => (this.frusta[i] ??= new THREE.Frustum()).setFromProjectionMatrix(viewProjection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)));
     return ({ sphere }) => frusta.some((frustum) => frustum.intersectsSphere(sphere));
   }
 
-  // The trees that only a mirror shows stand last in the pools, none of them in detail, and are drawn for the mirror alone.
-  update(eye, cameras, mirrors) {
-    const isAhead = this.isIn(cameras);
+  // The trees in the beam of the headlights stand first in the pools, because only they are drawn for its shadow.
+  // Those that only a mirror shows stand last, none of them in detail, and are drawn for the mirror alone.
+  update(eye, camera, beam, mirrors) {
+    const isAhead = this.isIn([camera, beam]);
     const visible = this.trees.filter(isAhead);
+    const others = mirrors.length ? this.trees.filter((tree) => !isAhead(tree)) : [];
     for (const tree of visible) tree.distance = Math.hypot(tree.x - eye.x, tree.z - eye.z) / this.share;
     visible.sort((a, b) => a.distance - b.distance);
+    const isLit = this.isIn([beam]);
 
     for (const pool of this.pools) pool.count = 0;
-    for (const tree of visible) this.place(tree);
+    for (const tree of visible) if (isLit(tree)) this.place(tree);
+    for (const pool of this.pools) pool.countInBeam = pool.count;
+    for (const tree of visible) if (!isLit(tree)) this.place(tree);
     for (const pool of this.pools) pool.countAhead = pool.count;
     if (mirrors.length) {
-      const onlyBehind = this.trees.filter((tree) => !isAhead(tree));
       const isMirrored = this.isIn(mirrors);
-      for (const tree of onlyBehind) if (isMirrored(tree)) this.place({ ...tree, distance: Math.max(COARSE_ENOUGH_FOR_A_MIRROR, Math.hypot(tree.x - eye.x, tree.z - eye.z)) });
+      for (const tree of others) if (isMirrored(tree)) this.place({ ...tree, distance: Math.max(COARSE_ENOUGH_FOR_A_MIRROR, Math.hypot(tree.x - eye.x, tree.z - eye.z)) });
     }
     this.tiles.needsUpdate = true;
     this.commit();
@@ -143,8 +148,16 @@ export class TreeDetail {
     for (const pool of this.pools) pool.commit();
   }
 
+  withTreesInBeam(draw) {
+    this.withSome('countInBeam', draw);
+  }
+
   withMirroredTrees(draw) {
-    for (const pool of this.pools) pool.show(pool.count);
+    this.withSome('count', draw);
+  }
+
+  withSome(count, draw) {
+    for (const pool of this.pools) pool.show(pool[count]);
     this.withCoarseTrees(draw);
     for (const pool of this.pools) pool.show(pool.countAhead);
   }

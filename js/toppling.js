@@ -237,7 +237,7 @@ function cutOut(bits, material) {
   const corners = bits.flat().filter(({ bucket }) => bucket.material === material).flatMap(({ bucket, start, end }) => bucket.index.slice(start, end).map((i) => ({ bucket, i })));
   if (!corners.length) return null;
   const geometry = new THREE.BufferGeometry();
-  for (const [name, size] of [['position', 3], ['normal', 3], ['uv', 2], ['color', 3]]) geometry.setAttribute(name, new THREE.Float32BufferAttribute(corners.flatMap(({ bucket, i }) => bucket[name].slice(i * size, i * size + size)), size));
+  for (const [name, size] of [['position', 3], ['normal', 3], ['uv', 2], ['color', 3]]) geometry.setAttribute(name, new THREE.Float32BufferAttribute(corners.flatMap(({ bucket, i }) => [...bucket[name].subarray(i * size, i * size + size)]), size));
   return geometry;
 }
 

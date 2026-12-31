@@ -34,6 +34,7 @@ import { OwnWays } from './ownWays.js';
 import { Races } from './races.js';
 import { Radio } from './radio.js';
 import { Settings } from './settings.js';
+import { Sightlines } from './sightlines.js';
 import { Stereo } from './stereo.js';
 import { Changelog } from './changelog.js';
 import { EveningSheet } from './eveningSheet.js';
@@ -225,7 +226,7 @@ class Application {
     await buildTerrain(scene, ground, (f) => progress(0.05 + f * 0.35, 'Ploughing the road'));
     await progress(0.42, 'Growing spruces');
     await shadersReady;
-    const kit = new Kit();
+    const kit = new Kit('village');
     const lights = new LightRegistry();
     const addSign = addSignFactory(scene);
     this.resolution = { value: new THREE.Vector2(1, 1) };
@@ -370,10 +371,13 @@ class Application {
     this.stories.tractor = new TractorChore(scene, this);
     this.weather = new Weather(this);
     await progress(0.90, 'Waking the neighbours');
+    this.sightlines = new Sightlines(scene);
     this.stories.greyOne = new GreyOne(scene, this);
     this.stories.sleeper = new Sleeper(this);
     this.stories.walkingTrees = new WalkingTrees(scene, this);
     this.stories.traffic = new VillageTraffic(scene, this);
+    this.sightlines.follow(this.bus.model.root, 5.8);
+    for (const root of [this.stories.tractor.tractor.root, ...this.stories.traffic.neighbours.map(({ car }) => car.root)]) this.sightlines.follow(root, 2.8);
     this.stories.races = new Races(scene, this);
     this.stories.raceEvening = new RaceEvening(this);
     this.stories.postman = new Postman(scene, this);
@@ -423,7 +427,8 @@ class Application {
   compileHidden(objects) {
     const hidden = objects.filter(({ visible }) => !visible);
     for (const object of hidden) object.visible = true;
-    drawAll(this.scene, () => this.render());
+    this.settleView();
+    drawAll(this.scene, () => this.drawVillage());
     for (const object of hidden) object.visible = false;
   }
 
@@ -590,6 +595,8 @@ class Application {
     addEventListener('pointerdown', () => this.halted || this.game.state === 'title' || this.sound.resume());
     document.addEventListener('visibilitychange', () => document.hidden && this.setHalted(true));
     addEventListener('pagehide', () => this.saveRound());
+    // A phone may take the graphics away from a game in the background. Everything is built afresh then, and the round goes on where it was.
+    this.canvas.addEventListener('webglcontextrestored', () => location.reload());
     $('end-close').addEventListener('click', () => $('end').classList.remove('on'));
     $('end-todo').addEventListener('click', () => this.setHalted(true));
     for (const id of ['end-again', 'again']) $(id).addEventListener('click', (event) => { this.newRound(); event.currentTarget.blur(); });
@@ -1149,14 +1156,23 @@ class Application {
       this.post.render(this.indoors.room.scene, this.camera);
       return;
     }
+    this.settleView();
+    this.sightlines.look(this.camera.position);
+    this.sightlines.draw(() => this.drawVillage());
+  }
+
+  settleView() {
     const lookingBack = this.driversSeat.settle();
     this.tracks.flush(this.renderer, this.pose.x, this.pose.z);
     settlePlaces(this.scene);
     this.bakedShadows.update();
     updateTerrainDetail(this.camera.position.x, this.camera.position.z);
-    this.vegetation.detail.update(this.camera.position, [this.camera, this.headShadow.camera], lookingBack);
+    this.vegetation.detail.update(this.camera.position, this.camera, this.headShadow.camera, lookingBack);
     updateClods(this.camera.position.x, this.camera.position.z);
-    if (this.headlights) this.vegetation.detail.withCoarseTrees(() => this.headShadow.render(this.renderer, this.scene));
+  }
+
+  drawVillage() {
+    if (this.headlights) this.vegetation.detail.withTreesInBeam(() => this.headShadow.render(this.renderer, this.scene));
     this.driversSeat.drawMirrors();
     this.post.render(this.scene, this.camera);
   }

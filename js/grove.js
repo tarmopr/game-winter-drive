@@ -185,7 +185,7 @@ export class Grove {
     this.root.rotation.y = GROVE.yaw;
     this.root.updateMatrixWorld(true);
     this.snowOnLimbs = { value: 1 };
-    const kit = new Kit();
+    const kit = new Kit('grove');
     kit.lightGroup = GROVE_GROUP;
 
     this.oak = growOldOak(vegetation, this.snowOnLimbs);

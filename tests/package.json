@@ -5,7 +5,8 @@
   "scripts": {
     "test": "node run.mjs",
     "look": "node look.mjs",
-    "live": "node live.mjs"
+    "live": "node live.mjs",
+    "sightlines": "node sightlines.mjs"
   },
   "dependencies": {
     "playwright-core": "1.66.1",

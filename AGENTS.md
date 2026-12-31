@@ -108,6 +108,7 @@ For each new thing that can be found or earned, decide **what type it is** befor
 | A module, a pattern, a way to add things, the deployment | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
 | The checks or the test tools | [docs/TESTING.md](docs/TESTING.md) |
 | Controls, or anything a player is told | [README.md](README.md) |
+| Anything that stands still: a house, a tree, a fence, the ground | `js/sightlinesRecord.js`: run `npm run sightlines` in `tests/` |
 | How we work | [docs/QUALITY.md](docs/QUALITY.md), and the short form in this file |
 | A rule, a decision of the owner, a weak spot | This file |
 | Anything the owner asked for: begun, finished, blocked, dropped | [docs/TODO.md](docs/TODO.md) |

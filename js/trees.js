@@ -794,19 +794,21 @@ export class Vegetation {
 
   finish(scene) {
     const group = new THREE.Group();
-    for (const { geometry, material, matrices } of this.batches.values()) {
+    for (const [key, { geometry, material, matrices }] of this.batches) {
       const mesh = new THREE.InstancedMesh(geometry, material, matrices.length);
       matrices.forEach((m, i) => mesh.setMatrixAt(i, m));
       mesh.computeBoundingSphere();
+      mesh.name = `plants ${key}`;
       group.add(mesh);
     }
     this.detail.build(group);
-    for (const items of this.far.values()) {
+    for (const [chunk, items] of this.far) {
       const geometry = this.quad.clone();
       geometry.setAttribute('tile', new THREE.InstancedBufferAttribute(new Float32Array(items.flatMap((i) => [i.tile, i.view])), 2));
       const mesh = new THREE.InstancedMesh(geometry, this.farMaterial, items.length);
       items.forEach(({ tile, x, y, z, scale }, i) => mesh.setMatrixAt(i, this.impostorMatrix(tile, x, y, z, scale)));
       mesh.computeBoundingSphere();
+      mesh.name = `far trees ${chunk}`;
       group.add(mesh);
     }
     scene.add(group);

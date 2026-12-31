@@ -19,7 +19,7 @@ class FallingSnowman extends Shattering {
     const turned = new THREE.Matrix3().setFromMatrix4(matrixWorld);
     const moved = new Map();
     const inTheVillage = (bucket) => {
-      if (!moved.has(bucket)) moved.set(bucket, { ...bucket, position: [...new THREE.Float32BufferAttribute(bucket.position, 3).applyMatrix4(matrixWorld).array], normal: [...new THREE.Float32BufferAttribute(bucket.normal, 3).applyMatrix3(turned).array] });
+      if (!moved.has(bucket)) moved.set(bucket, { ...bucket, position: new THREE.Float32BufferAttribute(bucket.position, 3).applyMatrix4(matrixWorld).array, normal: new THREE.Float32BufferAttribute(bucket.normal, 3).applyMatrix3(turned).array });
       return moved.get(bucket);
     };
     const bits = this.bits.map((ranges) => ranges.map((range) => ({ ...range, bucket: inTheVillage(range.bucket) })));

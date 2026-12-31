@@ -112,7 +112,7 @@ function skirt(length) {
 export function cassock({ cloth, trim, belly, length = 0, skin = FLESH }) {
   const robe = length > 0 ? blend(0.07, torso({ belly }), skirt(length)) : torso({ belly });
   const withCollar = blend(0.012, robe, taperedCapsule(v3(0, 0.50, 0.002), v3(0, 0.600, 0.008), 0.078, 0.070));
-  const figure = neck(new Figure(), skin).sculpt(v3(0, 0.26, 0), withCollar, weave(cloth, 0.3), { across: 72, down: 72 + 60 * length, reach: 0.6 + length });
+  const figure = neck(new Figure(), skin).sculpt(v3(0, 0.26, 0), withCollar, weave(cloth, 0.3), { across: 72, down: Math.round(72 + 60 * length), reach: 0.6 + length });
   figure.sculpt(v3(0, 0.602, 0.008), (p) => Math.max(taperedCapsule(v3(0, 0.55, 0.005), v3(0, 0.65, 0.010), 0.073, 0.067)(p), Math.abs(p.y - 0.603) - 0.016), trim, { across: 40, down: 14 });
   for (const s of [-1, 1]) figure.drape(withCollar, row([[[s * 0.013 - 0.010, 0.592], [s * 0.013 + 0.010, 0.592]], [[s * 0.022 - 0.015, 0.470], [s * 0.022 + 0.015, 0.470]]]), 0.007, trim, { across: 6, down: 16 });
   for (let i = 0; i < 8; i++) {

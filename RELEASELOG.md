@@ -2,6 +2,15 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.54.0 (2026-12-31)
+
+Nothing looks different. The game has less to do for it.
+
+- **What stands behind a house is no longer drawn.** The village used to be painted whole, with everything behind the houses and the forest, and then painted over. About a sixth of that work is gone on the road.
+- **Neighbours don't make you stumble.** Their clothes were sewn in one go just before they came into sight, and the picture stopped for a moment. Now they are sewn stitch by stitch.
+- **Less memory,** so a phone has less reason to throw the game out while you answer a call. If it takes the graphics away all the same, the game comes back by itself, and the round goes on where it was.
+- **The headlights** throw the same shadows as before with a third less effort.
+
 ## 1.53.0 (2026-12-31)
 
 - **What shall we do tonight?** A new button on the start screen and in the pause menu lets you choose: *Everything*, *Explorer* (no parcels, only the village and one idea of Muri's at a time), *Delivery* (just the round), *Races* (straight to the start line, pick a neighbour, go again) or *Quiet drive*, where nobody wants anything from you.

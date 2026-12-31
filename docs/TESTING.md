@@ -68,6 +68,16 @@ Falling stars, northern lights and animals come at random and may talk over the 
 
 Look at whatever you changed the way a player sees it, not only from close by. Try it on Low and in a phone's shape as well. [QUALITY.md](QUALITY.md) tells what to look for, and how to take frames that follow each other.
 
+## Write down what can be seen
+
+The game leaves out what houses and forest hide from the road, and reads from a record what that is. After you have added, moved or removed anything that stands still, write the record again and commit it with your change:
+
+```bash
+npm run sightlines
+```
+
+It drives every road and takes about a minute. It also writes `tests/fingerprints.json`: how large each piece is and where it stands. The check `sightlines` compares that with the village and names what has changed since. Commit both files.
+
 ## Play it by hand
 
 Serve the repository and open http://localhost:8000:

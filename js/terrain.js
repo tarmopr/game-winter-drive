@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { WORLD_HALF, FIELD_SIZE, ICE_LEVEL, ICE_ROAD_HALF_WIDTH, RINK, groundHeight, roadEdge, packRoadField } from './layout.js';
 import { bogDistance } from './bogLand.js';
+import { keepOnce } from './keptOnce.js';
 import { villageMaterial } from './lighting.js';
 import { quakeLifts, quakePars, quakeTurns, quakeUniforms } from './quake.js';
 import { smoothstep, valueNoise } from './util.js';
@@ -172,6 +173,13 @@ const snowFinish = /* glsl */ `
 }
 `;
 
+const bordersOf = (n) => [
+  Array.from({ length: n }, (_, i) => i),
+  Array.from({ length: n }, (_, i) => (n - 1) * n + (n - 1 - i)),
+  Array.from({ length: n }, (_, i) => (n - 1 - i) * n),
+  Array.from({ length: n }, (_, i) => i * n + n - 1),
+];
+
 function gridGeometry(originX, originZ, size, segments) {
   const n = segments + 1;
   const vertexCount = n * n + n * 4;
@@ -198,21 +206,26 @@ function gridGeometry(originX, originZ, size, segments) {
       put(...surface[surface.length - 1]);
     }
   }
-  const borders = [
-    Array.from({ length: n }, (_, i) => i),
-    Array.from({ length: n }, (_, i) => (n - 1) * n + (n - 1 - i)),
-    Array.from({ length: n }, (_, i) => (n - 1 - i) * n),
-    Array.from({ length: n }, (_, i) => i * n + n - 1),
-  ];
-  const skirtStarts = borders.map((border) => {
-    const start = cursor;
-    for (const v of border) {
-      const [x, y, z, nx, ny, nz] = surface[v];
-      put(x, y - 0.5 - size * 0.01, z, nx, ny, nz);
-    }
-    return start;
-  });
-  const indexAtStride = (stride) => {
+  for (const v of bordersOf(n).flat()) {
+    const [x, y, z, nx, ny, nz] = surface[v];
+    put(x, y - 0.5 - size * 0.01, z, nx, ny, nz);
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.BufferAttribute(position, 3));
+  geometry.setAttribute('normal', new THREE.BufferAttribute(normal, 3));
+  const levels = levelsOf(segments);
+  geometry.setIndex(levels[0]);
+  keepOnce(geometry);
+  return { geometry, levels };
+}
+
+const sharedLevels = new Map();
+
+// Tiles with the same grid share one list of triangles for each level of detail.
+function levelsOf(segments) {
+  if (sharedLevels.has(segments)) return sharedLevels.get(segments);
+  const n = segments + 1;
+  const levels = LOD_STRIDES.filter((stride) => segments % stride === 0).map((stride) => {
     const index = [];
     for (let j = 0; j < segments; j += stride) {
       for (let i = 0; i < segments; i += stride) {
@@ -221,19 +234,14 @@ function gridGeometry(originX, originZ, size, segments) {
         index.push(a, below, a + stride, a + stride, below, below + stride);
       }
     }
-    borders.forEach((border, k) => {
-      const start = skirtStarts[k];
+    bordersOf(n).forEach((border, k) => {
+      const start = n * n + n * k;
       for (let i = 0; i < segments; i += stride) index.push(border[i], border[i + stride], start + i, border[i + stride], start + i + stride, start + i);
     });
     return new THREE.Uint16BufferAttribute(index, 1);
-  };
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.BufferAttribute(position, 3));
-  geometry.setAttribute('normal', new THREE.BufferAttribute(normal, 3));
-  const levels = LOD_STRIDES.filter((stride) => segments % stride === 0).map(indexAtStride);
-  geometry.setIndex(levels[0]);
-  geometry.computeBoundingSphere();
-  return { geometry, levels };
+  });
+  sharedLevels.set(segments, levels);
+  return levels;
 }
 
 function nearestEdgeInTile(x, z, size) {
@@ -291,6 +299,7 @@ export async function buildTerrain(scene, { snow, ice }, onProgress) {
   for (const tile of tiles) {
     const { geometry, levels } = gridGeometry(tile.x, tile.z, tile.size, tile.segments);
     const mesh = new THREE.Mesh(geometry, snow);
+    mesh.name = `ground ${tile.x}:${tile.z}`;
     mesh.matrixAutoUpdate = false;
     detailTiles.push({ x: tile.x + tile.size / 2, z: tile.z + tile.size / 2, reach: tile.size * 0.7, levels, geometry, level: 0 });
     group.add(mesh);

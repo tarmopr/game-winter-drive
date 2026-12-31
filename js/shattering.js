@@ -104,7 +104,7 @@ class Wreck {
   draw(name, material) {
     const points = this.bits.flatMap((bit) => bit.parts.filter(({ bucket }) => bucket.material === name).flatMap(({ bucket, index }) => index.map((i) => ({ bit, bucket, i }))));
     if (!points.length) return null;
-    const read = (list, size) => new THREE.Float32BufferAttribute(points.flatMap(({ bucket, i }) => bucket[list].slice(i * size, i * size + size)), size);
+    const read = (list, size) => new THREE.Float32BufferAttribute(points.flatMap(({ bucket, i }) => [...bucket[list].subarray(i * size, i * size + size)]), size);
     const geometry = new THREE.BufferGeometry();
     for (const [attribute, size] of [['position', 3], ['normal', 3], ['uv', 2], ['color', 3]]) geometry.setAttribute(attribute, read(attribute, size));
     const mesh = new THREE.Mesh(geometry, material);

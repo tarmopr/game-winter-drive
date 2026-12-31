@@ -283,7 +283,7 @@ export class VillageTraffic {
     this.stoodFor = Math.hypot(this.player.vx, this.player.vz) < 0.5 ? this.stoodFor + dt : 0;
     for (const neighbour of this.neighbours) neighbour.update(dt);
     for (const door of this.doors.values()) door.update(dt);
-    this.hosts.update(dt);
+    this.hosts.update();
     this.letOut();
     this.talk(dt);
     this.greetInPassing();

@@ -720,39 +720,40 @@ function treeStar() {
 
 function buildDeliveryTrees(scene, lights, vegetation, resolution) {
   const random = makeRandom(88);
-  const cable = new WireSet(0.009);
-  const bulbs = [];
-  const stars = [];
   const treeHeight = 5 * DELIVERY_TREE_SCALE;
   const string = lightString(vegetation.models.spruce[3].userData.branchEnds.map((p) => p.clone().multiplyScalar(DELIVERY_TREE_SCALE)), treeHeight);
+  const bulb = [new THREE.SphereGeometry(0.0165, 8, 6), bulbMaterial(shared.uGroupLevel)];
+  const star = [treeStar(), groupGlowMaterial({ GROW: '0.0', UNLIT: '0.012', SHOWN_OFF: '1.0', CORE: '0.5' }, shared.uGroupLevel)];
+  const decorations = new THREE.Group();
+  const decorate = ([geometry, material], items) => {
+    const own = geometry.clone().setAttribute('bulb', new THREE.InstancedBufferAttribute(new Float32Array(items.flatMap(({ data }) => data)), 3));
+    const mesh = new THREE.InstancedMesh(own, material, items.length);
+    items.forEach(({ matrix }, i) => mesh.setMatrixAt(i, matrix));
+    mesh.layers.set(1);
+    return mesh;
+  };
   deliveries.forEach((house, group) => {
     const { x, z, facing } = house.tree;
     const foot = v3(x, groundHeight(x, z) - 0.06, z);
+    const cable = new WireSet(0.009);
     vegetation.place('spruce', 3, x, z, DELIVERY_TREE_SCALE, { yaw: 0 });
-    string.forEach((p, i) => {
+    const bulbs = string.map((p, i) => {
       const at = p.clone().add(foot);
-      bulbs.push({ matrix: new THREE.Matrix4().setPosition(at), data: [group, i / string.length, random.range(5, 13)] });
       const next = string[i + 1];
       if (next && next.distanceTo(p) < 1.1) cable.span(at, next.clone().add(foot), 0.05, 4);
+      return { matrix: new THREE.Matrix4().setPosition(at), data: [group, i / string.length, random.range(5, 13)] };
     });
     const top = foot.clone().add(v3(0, treeHeight * 1.022 + 0.09, 0));
-    for (const quarter of [0, Math.PI / 2]) stars.push({ matrix: new THREE.Matrix4().makeRotationY(facing + quarter).setPosition(top), data: [group, 0, 2.6] });
+    const stars = [0, Math.PI / 2].map((quarter) => ({ matrix: new THREE.Matrix4().makeRotationY(facing + quarter).setPosition(top), data: [group, 0, 2.6] }));
     for (const [h, share] of [[0.9, 0.42], [2.4, 0.36], [3.9, 0.30]]) lights.add({ position: [x, foot.y + h, z], color: [13, 7.6, 3.2].map((c) => c * share), radius: 17, group, softness: 1.4 });
     shared.uGroupLevel.value[group] = 0;
+    for (const piece of [decorate(bulb, bulbs), decorate(star, stars), cable.build(resolution)]) {
+      piece.name = `tree lights ${house.id}`;
+      piece.frustumCulled = true;
+      decorations.add(piece);
+    }
   });
-  const sphere = new THREE.SphereGeometry(0.0165, 8, 6);
-  for (const [geometry, material, items] of [
-    [sphere, bulbMaterial(shared.uGroupLevel), bulbs],
-    [treeStar(), groupGlowMaterial({ GROW: '0.0', UNLIT: '0.012', SHOWN_OFF: '1.0', CORE: '0.5' }, shared.uGroupLevel), stars],
-  ]) {
-    geometry.setAttribute('bulb', new THREE.InstancedBufferAttribute(new Float32Array(items.flatMap((item) => item.data)), 3));
-    const mesh = new THREE.InstancedMesh(geometry, material, items.length);
-    items.forEach((item, i) => mesh.setMatrixAt(i, item.matrix));
-    mesh.frustumCulled = false;
-    mesh.layers.set(1);
-    scene.add(mesh);
-  }
-  scene.add(cable.build(resolution));
+  scene.add(decorations);
 }
 
 export function buildProps(scene, kit, lights, vegetation, addSign, resolution) {

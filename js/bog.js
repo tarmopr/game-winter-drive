@@ -311,7 +311,7 @@ function putUpSign(scene, kit) {
 
 export class Bog {
   constructor(scene, environment, materials, vegetation) {
-    const kit = new Kit();
+    const kit = new Kit('bog');
     buildTower(kit);
     layBoards(kit);
     fenceWater(kit);
