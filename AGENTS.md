@@ -11,6 +11,7 @@ Read what the task needs before you change anything:
 | [docs/DESIGN.md](docs/DESIGN.md) | Add or change anything a player sees, hears or reads |
 | [docs/VILLAGE.md](docs/VILLAGE.md) | Write a line for somebody, or need to know who lives where |
 | [docs/CARS.md](docs/CARS.md) | Touch a car or how cars drive, or write something about one |
+| [docs/SEASONS.md](docs/SEASONS.md) | Work on spring, summer or autumn, or need to know what Estonia looks like then |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Touch the code |
 | [docs/PERFORMANCE.md](docs/PERFORMANCE.md) | **Add or change anything that is drawn or runs in every frame:** a house, a car, a person, a story, an effect |
 | [docs/TESTING.md](docs/TESTING.md) | Check your work, by script or by looking |

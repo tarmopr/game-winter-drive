@@ -38,6 +38,8 @@ Everything from here on is approved. The owner asked for small releases, "more v
 
 **For everything in the village:** "Research the folklore first, give each its accomplishments, and measure the frame rate on phone settings."
 
+**So that nothing has to be made twice when the seasons come (92):** the snow on a new thing is a piece of its own and not part of the thing. Nothing new depends on the road over the ice.
+
 **For every car:** "Study photos, sizes, weight and how the original drives before designing each one. Each must be clearly different to drive." "Each car needs an owner, a deed to earn it, a cockpit, a line in the garage and one thing it likes to do." Village names only: no brands, no copied numbers, paint schemes or logos. Which originals to study is kept outside this repository; ask the owner.
 
 ### Pisuhänd
@@ -174,16 +176,43 @@ Drives much like Sapakas.
 
 ### All four seasons
 
-The biggest wish on this list: "basically like a totally different game, but in the same village with the same people and the same cars." It comes last, and it will be many releases. Nothing is built before the research is done and the plan stands here.
+The biggest wish on this list: "basically like a totally different game, but in the same village with the same people and the same cars." It comes last, and it is many releases. What is known about the Estonian year stands in [SEASONS.md](SEASONS.md): read it first.
 
 - [ ] **92** All four seasons: the player can also choose the season first, not only winter. The season then decides which special days there are to choose from.
 - [ ] **93** Every season looks and feels different: everything in nature, the fog, the roads, how the houses look (not the houses themselves), the people and what they wear. Summer days are long, sunny and hot. Different models where they are needed, and only the chosen season is there, so that it runs in an optimised way.
 - [ ] **94** What can be done and achieved is different in each season. In summer, for example, you can swim in the lake.
-- [ ] **95** First of all "really, really deep research" into the Estonian seasons: the weather, nature, animals, what people wear, and the special days in folklore. Then a plan of what to do, written here.
+- [x] **95** First of all "really, really deep research" into the Estonian seasons: the weather, nature, animals, what people wear, and the special days in folklore. Then a plan of what to do, written here.
+
+**How it will be when it is finished.** The title screen offers the season first, then the special day and the kind of evening. Winter is chosen beforehand, so starting stays one tap. The season is known before the land is laid out, and another one means loading again. It is one entry in a table, and brings the sky and the sun, the ground and what the wheels find on it, leaves, clothes, sounds, animals, visitors, loads and special days. The roads, the houses, the people and the cars ask the season for what they need, and never which one it is. All seasons are stored for playing offline, about a megabyte of code; only the chosen one is built.
+
+**What names no season belongs to winter.** Each season takes in only what somebody has looked at for it, so no snowball flies in July. Every season has its own round and its own lasting marks in the village. The album, Muri's list, the money and the cars are shared. Old saves are winter.
+
+**The order.** The largest risk comes first: whether a phone can draw a bright green day, because night hides the far land and the simple trees for nothing. Then the groundwork. Then a small autumn, which keeps the dark evenings and still needs what summer needs: ground without snow, an open lake, other clothes. Then all of summer, the largest step and the largest reward. Spring is made of parts of both. The stages up to the groundwork show nothing new; every later one can be played.
+
+The stages are a plan and not the owner's words. What is named in them is a proposal from SEASONS.md. A stage gets its single items when it is the next one.
+
+- [ ] **96** The trial: a summer day in one corner of the village, thrown away afterwards, on a real phone with the speed figures on. It decides how green the summer gets.
+- [ ] **97** Groundwork, 1: the table of seasons, one round and one set of marks for each, and what every story, evening, special day, find and line of Muri's list belongs to. Winter looks and plays as before.
+- [ ] **98** Groundwork, 2: the snow comes off. The land, the roofs, sills, fences, trees and cars get it from the season. Pictures before and after are the same.
+- [ ] **99** Groundwork, 3: what the wheels find becomes a table: packed snow, deep snow, ice, gravel, asphalt, mud, grass, water. Every car drives as before.
+- [ ] **100** Autumn, the land: the choice on the title screen. An evening in October, with wet gravel and puddles, yellow birches before black spruces, fallen leaves, rain, low fog over the fields. Coats, rubber boots, headscarves, reflectors. The lines that fit, and apples and potatoes on the roof.
+- [ ] **101** Autumn, the lake: water with a shore and a jetty, steam in the cold, no road across it. A car that drives in stops in the shallows and is helped out. The map, the rescue and the bog pools know that it is water. One special day and one deed of its own.
+- [ ] **102** Summer, the light: a high sun and blue sky, far green land, heat over the road. Every stop makes it later, from a hot afternoon through a long golden evening to the pale midnight of June.
+- [ ] **103** Summer, the green: leaves, grass, flowers on the verges, hay and rye, dry gravel with dust behind every car.
+- [ ] **104** Summer, the lake: swimming, a beach and a diving tower, the sauna with fresh whisks and from there into the water, a rowing boat. Everybody covered and comic, and Muri goes in first.
+- [ ] **105** Summer, who is about: the stork on its pole, swallows, cows on the road, mosquitoes, city people. A swarm of bees to fetch, a cake through the heat, hay before the rain.
+- [ ] **106** Summer, its days: Midsummer Eve with the fire, the swing, glow-worms and everybody driven home; the village dance; the night of fires round the lake.
+- [ ] **107** Autumn, who is about, and its days: geese and cranes, a mushroom picker who will not say where, apples to the press, the Michaelmas fair with a ram on the trailer.
+- [ ] **108** Spring, the thaw: the ice breaks up, meltwater runs over the road, mud and holes, the last snow in the shade. Then everything turns green.
+- [ ] **109** Spring, who is about, and its days: frogs to be carried over the road, the cuckoo, black grouse on the bog, the bear who gets up in spring as his board says. Easter eggs over a road full of holes, St George's Day, Volbriöö, the clean-up day.
+- [ ] **110** The whole year: Muri's album and list tell it, and every car shows in each season what it likes.
 
 ## Questions for the owner
 
-None.
+Nobody waits for these: until there is an answer, what stands in brackets holds.
+
+- **107** The museum counts St Martin's and St Catherine's as autumn, and today they come in the winter game. Shall they move once there is an autumn? (They stay in winter.) All Souls' time (78) and the libahunt (79) are planned earlier than the seasons. Shall they wait for the autumn they belong to? (They come when it is their turn.)
+- **97** Which season should somebody see who has never played? (Winter.)
 
 ## Ideas
 
