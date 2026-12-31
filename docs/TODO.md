@@ -14,7 +14,7 @@ The same players, every minute of play.
 
 Steps: [ ] references and causes [ ] rough version [ ] look and improve [ ] frames, keyboard, phone [ ] critic and second pass [ ] documents and checks [ ] released
 
-Where it stands: not begun.
+Where it stands: measured, nothing built. On eight phone sizes every panel was opened over the driving screen with a long spoken line. Upright phones are fine. On their side: a long line runs into the reverse and brake buttons below 740 x 360, answers to pick from reach 2 to 17 pixels over the brake below 844 x 390, and at 667 x 331 and 568 x 320 the line and its answers cover each other, with four answers at 568 x 320 completely. Next: references, then the other screens (map, boot, photo, garage, cards).
 
 <!-- The one release in work, moved here from Next:
 
