@@ -275,7 +275,7 @@ function buildHedge(vegetation, house, random, high) {
     points.forEach((p, i) => {
       if (i % 2 || !clearForFence(p)) return;
       const [from, to] = [points[Math.max(0, i - 1)], points[Math.min(points.length - 1, i + 1)]];
-      growSmallTree(vegetation, { species: 'hedge', x: p.x, z: p.z, yaw: Math.atan2(from.z - to.z, to.x - from.x) + (random() < 0.5 ? Math.PI : 0), scale: 1, stretch: high * random.range(0.98, 1.02), radius: HEDGE_SOLID, solidKind: 'fence', kind: 'hedge', house });
+      growSmallTree(vegetation, { species: 'hedge', variant: (i / 2) % 2, x: p.x, z: p.z, yaw: Math.atan2(from.z - to.z, to.x - from.x) + (random() < 0.5 ? Math.PI : 0), scale: 1, stretch: high * random.range(0.98, 1.02), radius: HEDGE_SOLID, solidKind: 'fence', kind: 'hedge', house });
     });
   });
 }

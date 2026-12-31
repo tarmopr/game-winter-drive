@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { groundHeight, houses } from './layout.js';
 import { breakable, solidBox, solidPost } from './colliders.js';
 import { growSmallTree } from './trees.js';
-import { makeRandom, clamp } from './util.js';
+import { makeRandom } from './util.js';
 import { SHAPES } from './washingLine.js';
 import { fieldstone } from './fieldstone.js';
 
@@ -140,14 +140,22 @@ function snowLoaf(kit, { x = 0, y, z = 0, wide, deep, high, slope = 0 }) {
   }, SNOW);
 }
 
-// Boards on four sides, higher in front than at the back.
-function shed(kit, { wide, deep, front, back, foot = 0, paint, material = 'boardV' }) {
+// Boards on four sides, higher in front than at the back. Each side is in a few pieces, because they fly apart.
+function boardedWalls(kit, { wide, deep, front, back, foot = 0, paint }) {
   const [w, d] = [wide / 2, deep / 2];
-  const face = (a, b, topA, topB) => kit.quad(material, v3(a[0], foot, a[1]), v3(b[0], foot, b[1]), v3(b[0], topB, b[1]), v3(a[0], topA, a[1]), paint);
-  face([-w, d], [w, d], front, front);
-  face([w, -d], [-w, -d], back, back);
-  face([w, d], [w, -d], front, back);
-  face([-w, -d], [-w, d], back, front);
+  const side = (a, b, topA, topB) => {
+    const count = Math.max(2, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.33));
+    for (let i = 0; i < count; i++) {
+      const [s, t] = [i / count, (i + 1) / count];
+      const at = (k, y) => v3(a[0] + (b[0] - a[0]) * k, y, a[1] + (b[1] - a[1]) * k);
+      kit.startBit();
+      kit.quad('boardV', at(s, foot), at(t, foot), at(t, topA + (topB - topA) * t), at(s, topA + (topB - topA) * s), paint.clone().multiplyScalar(0.9 + 0.2 * ((i * 7 + 3) % 5) / 5));
+    }
+  };
+  side([-w, d], [w, d], front, front);
+  side([w, -d], [-w, -d], back, back);
+  side([w, d], [w, -d], front, back);
+  side([-w, -d], [-w, d], back, front);
 }
 
 function leanToRoof(kit, { wide, deep, front, back, overhang = 0.09, snow = 0.2, paint = TAR_PAPER }) {
@@ -173,7 +181,7 @@ const OUTHOUSES = {
   grey: { paint: GREY_BOARDS, door: tint(0x6a6258), trim: OLD_WOOD },
   red: { paint: tint(0x7f2f25), door: tint(0x8d3a2d), trim: tint(0xb9b2a4) },
   green: { paint: tint(0x47604a), door: tint(0x556f57), trim: tint(0xb9b2a4) },
-  white: { paint: tint(0xb7b2a6), door: tint(0x35506f), trim: tint(0x35506f) },
+  white: { paint: tint(0xb7b2a6), door: tint(0x3f6488), trim: tint(0xc9c5ba) },
   boat: { paint: GREY_BOARDS, door: tint(0x4f7388), trim: tint(0xc9c5ba) },
 };
 const OUTHOUSE = { wide: 1.02, deep: 1.28, front: 2.02, back: 1.74 };
@@ -194,29 +202,11 @@ function outhouse(kit, options) {
   standAt(kit, options);
   kit.mound(0, -0.1, 1.05, 0.14);
   breakable(kit, { kind: 'outhouse', house }, () => {
-    solidBox(kit, 0, 0, wide / 2 + 0.04, deep / 2 + 0.04, 'fence');
+    solidBox(kit, 0, 0, wide / 2 + 0.04, deep / 2 + 0.04, 'house');
     boardedWalls(kit, { ...OUTHOUSE, paint: OUTHOUSES[look].paint });
     kit.asOneBit(() => doorWithHeart(kit, OUTHOUSES[look], deep / 2 + 0.02));
     kit.asOneBit(() => leanToRoof(kit, { wide, deep, front, back }));
   });
-}
-
-// The same walls as a shed, but each in a few pieces, because they fly apart.
-function boardedWalls(kit, { wide, deep, front, back, paint }) {
-  const [w, d] = [wide / 2, deep / 2];
-  const board = (a, b, topA, topB) => {
-    const count = Math.max(2, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.33));
-    for (let i = 0; i < count; i++) {
-      const [s, t] = [i / count, (i + 1) / count];
-      const at = (k, y) => v3(a[0] + (b[0] - a[0]) * k, y, a[1] + (b[1] - a[1]) * k);
-      kit.startBit();
-      kit.quad('boardV', at(s, 0), at(t, 0), at(t, topA + (topB - topA) * t), at(s, topA + (topB - topA) * s), paint.clone().multiplyScalar(0.9 + 0.2 * ((i * 7 + 3) % 5) / 5));
-    }
-  };
-  board([-w, d], [w, d], front, front);
-  board([w, -d], [-w, -d], back, back);
-  board([w, d], [w, -d], front, back);
-  board([-w, -d], [-w, d], back, front);
 }
 
 function oar(kit, blade, grip) {
@@ -235,7 +225,7 @@ function boatOuthouse(kit, options) {
   standAt(kit, options);
   kit.mound(0, -0.3, 1.15, 0.16);
   breakable(kit, { kind: 'outhouse', house }, () => {
-    solidBox(kit, 0, -0.35, half + 0.04, 0.55, 'fence');
+    solidBox(kit, 0, -0.35, half + 0.04, 0.55, 'house');
     const strakes = 7;
     for (let k = 0; k < strakes; k++) {
       const shade = tar.clone().multiplyScalar(k % 2 ? 0.9 : 1.15);
@@ -244,7 +234,7 @@ function boatOuthouse(kit, options) {
         const w = fullness(v);
         const lap = 1 + 0.03 * (1 - u);
         return v3(Math.cos(turn) * half * w * lap, tall * v, -(Math.sin(turn) ** 0.8) * keel * w ** 0.8 * lap);
-      }, shade, { flip: true });
+      }, shade);
     }
     const steps = 12;
     const edge = Array.from({ length: steps }, (_, i) => [half * fullness(i / steps), tall * i / steps]);
@@ -285,10 +275,11 @@ function hive(kit, options) {
       kit.box('paint', 0, (eaves + ridge) / 2 + 0.012, s * (deep / 4 + 0.02), wide + 0.14, 0.025, 0.41, tint(0x4a241d), { tilt: new THREE.Euler(s * pitch, 0, 0), skipBottom: false });
     }
     kit.grid('snow', 10, 8, (u, v) => {
-      const across = (u - 0.5) * (wide + 0.17);
       const t = 1 - v * 2;
+      const end = Math.abs(u * 2 - 1);
+      const across = (u - 0.5) * (wide + 0.19) * (1 - 0.07 * Math.abs(t) ** 5);
       const crown = Math.sqrt(Math.max(0, 1 - Math.abs(u * 2 - 1) ** 5)) * Math.sqrt(Math.max(0, 1 - Math.abs(t) ** 3));
-      return v3(across, eaves - 0.02 + (ridge - eaves) * (1 - Math.abs(t) ** 1.6) + 0.27 * crown * (0.94 + 0.08 * Math.sin(across * 6 + paint)), t * (deep / 2 + 0.13));
+      return v3(across, eaves + 0.035 - 0.05 * Math.abs(t) ** 6 + (ridge - eaves) * (1 - Math.abs(t) ** 1.6) + 0.24 * crown * (0.94 + 0.08 * Math.sin(across * 6 + paint)), t * (deep / 2 + 0.13) * (1 - 0.10 * end ** 6));
     }, SNOW);
   });
 }
@@ -335,7 +326,7 @@ function kennel(kit, options) {
   kit.mound(0, -0.05, 0.95, 0.13);
   breakable(kit, { kind: 'kennel', house }, () => {
     solidBox(kit, 0, 0, wide / 2 + 0.04, deep / 2 + 0.04, 'fence');
-    kit.asOneBit(() => shed(kit, { wide, deep, front, back, foot, paint }));
+    kit.asOneBit(() => boardedWalls(kit, { wide, deep, front, back, foot, paint }));
     const z = deep / 2;
     kit.box('paint', (left + right) / 2, (foot + top) / 2 + 0.02, z + 0.003, right - left, top - foot, 0.01, DARKNESS);
     for (const x of [left, right]) kit.box('paint', x, (foot + top) / 2 + 0.02, z + 0.015, 0.05, top - foot + 0.05, 0.035, OLD_WOOD);
@@ -356,6 +347,8 @@ const CELLAR = { wide: 5.4, high: 1.95, long: 4.7, thick: 0.62, door: { wide: 0.
 
 const MORTAR = tint(0x55504a);
 const LIP = 0.2;
+// Where the hill meets the ground: the wind has filled the corner.
+const SKIRT = { from: 0.78, under: 0.35, wide: 1.15 };
 
 const archOver = (x) => CELLAR.high * Math.max(0, 1 - Math.abs(x / (CELLAR.wide / 2)) ** 2.1);
 
@@ -406,18 +399,23 @@ function cellar(kit, options) {
   kit.box('metal', 0.30, 0.70, recess + 0.055, 0.035, 0.12, 0.03, tint(0x35322f));
 
   kit.startBit();
-  kit.grid('snow', 26, 16, (u, v) => {
+  kit.grid('snow', 34, 18, (u, v) => {
     const back = Math.max(0, (v - LIP) / (1 - LIP));
     const lip = Math.min(1, v / LIP);
     const swell = Math.sin(lip * Math.PI / 2);
     const half = wide / 2 - 0.10 + 0.30 * swell + 0.75 * back;
-    const x = (u * 2 - 1) * half;
+    const side = Math.abs(u * 2 - 1);
+    const x = Math.sign(u - 0.5) * (side < SKIRT.from ? half * (side / SKIRT.from) : half + SKIRT.wide * (side - SKIRT.from) / (1 - SKIRT.from));
     const over = archOver(x * (wide / 2) / half);
-    const sink = 1 - back ** 2.3;
-    const y = over * sink - 0.14 + 0.38 * swell * Math.min(1, sink * 3) + 0.03 * Math.sin(x * 2.1 + back * 8) * sink * lip;
+    const sink = Math.max(0, Math.cos(back ** 1.4 * Math.PI / 2)) ** 1.5;
+    const outside = Math.max(0, Math.abs(x) - half + SKIRT.under) / (SKIRT.wide + SKIRT.under);
+    const drift = 0.42 * (1 - outside) ** 2 * (1 + 0.25 * Math.sin(back * 9 + Math.sign(x)));
+    const thickness = 0.38 * Math.min(1, over * 2.5);
+    const y = -0.14 * (1 - swell) + (over + Math.max(thickness, drift) * swell) * sink + 0.03 * Math.sin(x * 2.1 + back * 8) * sink * lip;
     const z = -0.10 + 0.32 * Math.sin(lip * Math.PI * 0.62) - 0.16 * lip - back * long;
-    const level = groundAt(x, z);
-    return v3(x, Math.max(y + level * (1 - Math.min(1, over * sink / high)), level - 0.10), z);
+    const isRim = outside >= 1 || back >= 1 || (over === 0 && v === 0);
+    const level = groundAt(x, z) - (isRim ? 0.06 : 0);
+    return v3(x, Math.max(y + level * (1 - Math.min(1, over * sink / high)), level), z);
   }, SNOW);
 
   const vent = v3(0.7, high * 0.82, -long * 0.42);

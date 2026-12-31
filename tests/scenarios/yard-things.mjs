@@ -30,6 +30,8 @@ export default async (page) => {
     };
     const inRoad = things.filter(({ solids }) => solids.some((solid) => pointsOf(solid).some(([x, z]) => roadEdge(x, z) < 0.4)));
     check('nothing stands in a road or a drive', !inRoad.length, inRoad.map(nameOf).join(', '));
+    const cellars = obstacles.filter(({ box, hx, hz }) => box && Math.abs(hx - 2.7) < 0.01 && Math.abs(hz - 0.62) < 0.01);
+    check('both cellars are clear of roads and houses', cellars.length === 2 && cellars.every((cellar) => pointsOf(cellar).every(([x, z]) => roadEdge(x, z) > 0.4 && isClearOfHouses(x, z, 0.1))), cellars.length);
     const inWall = things.filter(({ kind, solids }) => kind !== 'lilac' && solids.some((solid) => pointsOf(solid).some(([x, z]) => !isClearOfHouses(x, z, 0.1))));
     check('nothing stands in a house', !inWall.length, inWall.map(nameOf).join(', '));
     const grown = ['hedge', 'lilac'];

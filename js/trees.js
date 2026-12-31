@@ -5,7 +5,7 @@ import { makeVegetationAtlas, atlasUv } from './vegetationAtlas.js';
 import { cutoutTexture } from './textures.js';
 import { WORLD_HALF, groundHeight, roadEdge, lakeDistance, forestDensity, isClearOfHouses, nearestRoad, obstacles, clearings, houses, saunaPathDistance, isByBog, isInGrove, isKeptClear } from './layout.js';
 import { BOG, bogDistance } from './bogLand.js';
-import { distanceToObstacle, addBreakable } from './colliders.js';
+import { distanceToObstacle, addBreakable, breakables } from './colliders.js';
 import { PlantMesh, PAINTED_SNOW, rootFlare, needleSpray, snowClump, twigCard } from './plantMesh.js';
 import { buildSpruceHedge, buildLilac, buildOldAppleTree, buildYoungAppleTree } from './gardenPlants.js';
 import { TreeDetail } from './treeDetail.js';
@@ -455,7 +455,7 @@ export class Vegetation {
       ],
       apple: [buildOldAppleTree(41), buildYoungAppleTree(42)],
       lilac: [buildLilac(43)],
-      hedge: [buildSpruceHedge(44)],
+      hedge: [buildSpruceHedge(44), buildSpruceHedge(45)],
       pine: [buildPine(51, 16), buildPine(52, 18)],
       shrub: [buildCards('shrub', 4, 1.7, 61, 0.72), buildCards('shrub', 5, 2.3, 62, 0.72)],
       grass: [buildCards('grass', 3, 0.62, 71), buildCards('grass', 3, 0.82, 72)],
@@ -649,6 +649,10 @@ export function growSmallTree(vegetation, { species, variant = 0, x, z, yaw, sca
   addBreakable({ kind, house, strength, solids: [solid], body: new TopplingTree(tree, { height: max.y * scale * stretch, crown: max.x * scale * CROWN_WHEN_LYING, buried: -min.y * scale * stretch }) });
 }
 
+const APPLE_TREES_APART = 4.2;
+const isUnderAppleTree = (x, z) => breakables.some(({ kind, solids: [trunk] }) => kind === 'appleTree' && Math.hypot(trunk.x - x, trunk.z - z) < APPLE_TREES_APART);
+const standsInYardThing = (house, x, z) => breakables.some((thing) => thing.house === house && thing.solids.some((solid) => distanceToObstacle(solid, x, z) < 1));
+
 export function plantVegetation(vegetation) {
   const random = makeRandom(5150);
   const farTile = { spruce: [0, 1, 2], pine: [3, 4], birch: [5, 6], linden: [7] };
@@ -761,7 +765,7 @@ export function plantVegetation(vegetation) {
       const back = -random.range(house.depth / 2 + 3.5, house.depth / 2 + 12);
       const x = house.x + house.right.x * along + house.front.x * back;
       const z = house.z + house.right.z * along + house.front.z * back;
-      if (roadEdge(x, z) < 2 || !isClearOfHouses(x, z, 2)) continue;
+      if (roadEdge(x, z) < 2 || !isClearOfHouses(x, z, 2) || isUnderAppleTree(x, z) || standsInYardThing(house, x, z)) continue;
       growSmallTree(vegetation, { species: 'apple', x, z, scale: random.range(0.75, 1.1), radius: 0.2, kind: 'appleTree', house });
     }
     for (let i = 0; i < 4; i++) {

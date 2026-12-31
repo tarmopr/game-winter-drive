@@ -8,16 +8,19 @@ const towards = (yaw, y = 0) => v3(Math.cos(yaw), y, Math.sin(yaw));
 const SNOW_LIES_HERE = 2;
 const HOARFROST = 0.5;
 
+// How far up, and how wide there: all of it comes out of one place.
+const FAN = [[0, 0.06], [0.22, 0.46], [0.5, 0.84], [1, 1]];
+
 const HEDGE = { long: 1.0, high: 1.72, foot: 0.58, top: 0.40, sprays: 40, roof: 0.17 };
 const GREENEST = { from: [0.28, 0.455], to: [0.56, 0.535] };
 
 // A card that stands on p like a fan of shoots.
 function fanCard(mesh, p, up, yaw, { width, height, shade }) {
   const across = towards(yaw).multiplyScalar(width / 2);
-  const top = p.clone().addScaledVector(up.clone().normalize(), height);
+  const grows = up.clone().normalize().multiplyScalar(height);
   const outward = v3(p.x, 0, p.z).multiplyScalar(0.3).add(v3(0, 0.8, 0));
-  const corners = [[p, -1, 0, 1], [p, 1, 1, 1], [top, -1, 0, 0], [top, 1, 1, 0]].map(([at, side, u, v]) => mesh.vertex(at.clone().addScaledVector(across, side), outward, atlasUv('shrub', u, v), shade, HOARFROST * (1 - v * 0.6)));
-  mesh.quad(...corners);
+  const rows = FAN.map(([t, spread]) => [-1, 1].map((side) => mesh.vertex(p.clone().addScaledVector(grows, t).addScaledVector(across, side * spread), outward, atlasUv('shrub', side * 0.5 + 0.5, 1 - t), shade, HOARFROST * (0.4 + t * 0.6))));
+  for (let i = 1; i < rows.length; i++) mesh.quad(...rows[i - 1], ...rows[i]);
 }
 
 // A metre of clipped spruce. Dead and brown inside, green for as deep as the shears leave it.
@@ -37,6 +40,9 @@ export function buildSpruceHedge(seed) {
         mesh.quad(corner(0, 0), corner(1, 0), corner(0, 1), corner(1, 1));
       }
     }
+    // The needles let a little light through. The dead wood behind them does not.
+    const heart = [0, high - 0.02].flatMap((y) => [-1, 1].map((along) => mesh.vertex(wallAt(along, y, side).add(v3(0, 0, -0.07 * side)), v3(0, 0.2, side), atlasUv('darkBark', 0.5 + along * 0.4, y / high), 0.16, PAINTED_SNOW)));
+    mesh.quad(...heart);
     const end = [0, high - 0.08].map((y) => [1, -1].map((across) => mesh.vertex(v3(side * long * 0.5, y, across * side * (outAt(y) - 0.10)), v3(side, 0.2, 0), green(across * 0.5 + 0.5, y / high), 0.4, PAINTED_SNOW)));
     mesh.quad(end[0][0], end[0][1], end[1][0], end[1][1]);
 
@@ -45,9 +51,14 @@ export function buildSpruceHedge(seed) {
       const y = high * (0.04 + 0.92 * (i + 0.5) / sprays);
       const root = v3((t - 0.5) * 1.06 * long, y, side * (outAt(y) - 0.13));
       const direction = v3(random.range(-0.9, 0.9), random.range(-0.5, 0.35), side * random.range(0.4, 0.8));
-      const isSnowy = random() < 0.06 + 0.26 * (y / high);
+      const isSnowy = random() < 0.03 + 0.14 * (y / high);
       const spray = needleSpray(mesh, root, direction, { cell: isSnowy ? 'snowySpray' : 'spray', length: random.range(0.32, 0.48), width: random.range(0.26, 0.36), sag: 0.14, roll: random.range(-0.4, 0.4), shade: random.range(0.7, 1.1) * (0.6 + 0.4 * (y / high)), flipped: random() < 0.5 });
       if (i % 3 === 0) mesh.distantQuad(...spray);
+    }
+    for (let i = 0; i < 7; i++) {
+      const root = v3(((i + random()) / 7 - 0.5) * long, high - 0.10, side * (outAt(high) - 0.12));
+      const spray = needleSpray(mesh, root, v3(random.range(-0.5, 0.5), random.range(0.15, 0.6), side), { cell: i % 3 ? 'spray' : 'snowySpray', length: random.range(0.24, 0.34), width: random.range(0.24, 0.32), sag: 0.5, roll: random.range(-0.3, 0.3), shade: random.range(0.8, 1.1) });
+      if (i % 2) mesh.distantQuad(...spray);
     }
     for (let i = 0; i < 6; i++) {
       const y = high * random.range(0.1, 0.9);
@@ -123,17 +134,21 @@ export function buildOldAppleTree(seed) {
     const swing = random.range(-0.5, 0.5);
     const along = (t) => start.clone().addScaledVector(towards(yaw), reach * t).addScaledVector(towards(yaw + Math.PI / 2), swing * Math.sin(t * 3.4) * 0.6).add(v3(0, rise * Math.sin(t * 2.0) + 0.09 * Math.sin(t * 11 + i), 0));
     const limb = [0, 0.2, 0.4, 0.6, 0.8, 1].map(along);
+    const onLimb = (t) => {
+      const joint = Math.min(4, Math.floor(t * 5));
+      return limb[joint].clone().lerp(limb[joint + 1], t * 5 - joint);
+    };
     mesh.tube(limb, [0.066, 0.056, 0.044, 0.032, 0.02, 0.007], 5, 'darkBark', 0.9, 0.9, true);
     mesh.branchEnds.push(limb[5]);
 
     for (const [from, to] of [[0.12, 0.36], [0.44, 0.66]]) {
-      const slopes = snowClump(mesh, (t) => along(from + (to - from) * t).add(v3(0, 0.045, 0)), towards(yaw + Math.PI / 2), 0.13, 0.05, random() < 0.5);
+      const slopes = snowClump(mesh, (t) => onLimb(from + (to - from) * t).add(v3(0, 0.035, 0)), towards(yaw + Math.PI / 2), 0.13, 0.05, random() < 0.5);
       for (const slope of slopes) mesh.distantQuad(...slope);
     }
 
     for (let b = 0; b < 6; b++) {
       const t = 0.3 + 0.65 * ((b + random() * 0.7) / 6);
-      const from = along(t);
+      const from = onLimb(t);
       const side = b % 2 ? 1 : -1;
       const long = (1.15 - 0.55 * t) * random.range(0.8, 1.25);
       const heading = towards(yaw + side * random.range(0.6, 1.25), random.range(0.05, 0.6)).normalize();
@@ -144,7 +159,7 @@ export function buildOldAppleTree(seed) {
         twigCard(mesh, random, root, heading.clone().applyAxisAngle(v3(0, 1, 0), turn), { length: random.range(0.55, 0.85), width: random.range(0.45, 0.65), sag: random.range(-0.1, 0.12), shade: random.range(0.8, 1.1) });
       }
     }
-    for (const t of [0.45, 0.68, 0.9]) fanCard(mesh, along(t), v3(random.range(-0.2, 0.2), 1, random.range(-0.2, 0.2)).addScaledVector(towards(yaw), 0.35 * t), random() * Math.PI, { width: random.range(0.85, 1.2), height: random.range(0.75, 1.15), shade: random.range(1.0, 1.3) });
+    for (const t of [0.45, 0.68, 0.9]) fanCard(mesh, onLimb(t), v3(random.range(-0.2, 0.2), 1, random.range(-0.2, 0.2)).addScaledVector(towards(yaw), 0.35 * t), random() * Math.PI, { width: random.range(0.85, 1.2), height: random.range(0.75, 1.15), shade: random.range(1.0, 1.3) });
   }
   return mesh.build();
 }
@@ -154,9 +169,8 @@ export function buildYoungAppleTree(seed) {
   const random = makeRandom(seed);
   const mesh = new PlantMesh();
   const trunk = [v3(0, -0.2, 0), v3(0.02, 0.5, 0), v3(0.03, 1.0, 0.02), v3(0.03, 1.25, 0.03)];
-  const stem = trunk.map((p) => p);
   const painted = mesh.tint.length;
-  mesh.tube(stem, [0.036, 0.032, 0.028, 0.026], 6, 'darkBark', 1);
+  mesh.tube(trunk, [0.036, 0.032, 0.028, 0.026], 6, 'darkBark', 1);
   for (let i = painted + 1; i < mesh.tint.length; i += 2) mesh.tint[i] = SNOW_LIES_HERE;
   for (let i = 0; i < 7; i++) {
     const yaw = i * 2.399;

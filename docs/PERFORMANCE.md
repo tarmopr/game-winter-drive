@@ -71,7 +71,7 @@ Whatever looks small is drawn with fewer triangles, and nobody writes a second m
 - **It comes by itself** with `Figure.sculpt` for people and animals, and with `patch`, `ring`, `tube` and `box` of `PartMesh` for vehicles.
 - **What is put in ready made has only one level:** `add(new THREE.SphereGeometry(...))`. Keep those shapes small and simple.
 - **What is thin, or lies close on something else, stays one level finer:** `finerBy: 1`. A belt slips between two rows, snow sinks into the roof under it, and paint glints at its edges. So does a pattern that is painted on the points of the shape, such as the zigzag of a knitted hat: a row that is left out takes its colour with it.
-- **What stands still** (houses, fences) and the ground have no levels. Build them simply from the start. Trees have their own in `js/treeDetail.js`.
+- **What stands still** (houses, fences) and the ground have no levels. Build them simply from the start. Trees have their own in `js/treeDetail.js`. Hedges, lilacs and apple trees have no flat picture for afar, so they stay shapes at any distance: plant them by the piece, not by the hundred.
 - **Whoever swaps a mesh's geometry loses the levels.** A car whose door has been cut out wears its whole sheets again as soon as the door is shut (`showCut` in `js/carDoor.js`).
 - The check `detail` compares every car, seen from behind, and a neighbour at three distances with the full shapes, pixel by pixel.
 

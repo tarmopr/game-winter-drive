@@ -125,22 +125,22 @@ The column **Evenings** shows whose round stops here. *Slipper* marks the eight 
 | Place | Id | Who | Description | In the yard | x, z | Evenings | Finds |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Kuuse talu** | `kuuse` | Leida | Yellow farm in the south-west | Washing frozen stiff on the line, an old apple tree and a young one in a skirt of spruce | -39, 140 | Post, firewood, spruces, sauna, slipper | `kuuse` |
-| **Kase talu** | `kase` | Aino | Red cottage | Four beehives in a row, each in another colour | -46, 100 | Gingerbread, spruces, choir | `kase` |
-| **Tamme talu** | `tamme` | Jaan | Log farm with a tractor that takes a while to start. It stands behind the house, with a storm lantern on its bonnet and Jaan bent over the engine, until somebody pulls it | The milk stand of the village by the main road, with three cans that nobody has fetched for thirty years; a kennel, empty, because the dog sleeps on the sofa | -43, 38 | Post, spruces, choir, slipper | `tamme`, `tractor` |
+| **Kase talu** | `kase` | Aino | Red cottage | Four beehives in a row, each in another colour, under two old apple trees | -46, 100 | Gingerbread, spruces, choir | `kase` |
+| **Tamme talu** | `tamme` | Jaan | Log farm with a tractor that takes a while to start. It stands behind the house, with a storm lantern on its bonnet and Jaan bent over the engine, until somebody pulls it | The milk stand of the village by the main road, with three cans that nobody has fetched for thirty years; a kennel, empty, because the dog sleeps on the sofa; two old apple trees | -43, 38 | Post, spruces, choir, slipper | `tamme`, `tractor` |
 | **Saare talu** | `saare` | Helgi | Green cottage with a curtain that moves | A spruce hedge, cut low, or she would miss somebody; lilacs on the shop side | -39, -30 | Firewood, sauerkraut, choir, slipper | `saare` |
 | **Nurme talu** | `nurme` | Kalju | Brown farm | A potato cellar with a front of boulders, an outhouse behind the house, old apple trees | -45, -64 | Post, sauerkraut, spruces, sauna, slipper | `nurme` |
 | **Mäe talu** | `mae` | Evi | Blue cottage with the hens | A high spruce hedge, a red outhouse, one old apple tree and two young ones | 4, 124 | Post, sauerkraut, sauna | `mae`, `gossip` |
 | **Põllu talu** | `poldu` | Ants | Farm with three of everything in the shed | Three outhouses in three colours and three apple trees | -7, 88 | Firewood, sauerkraut, sauna, slipper | `poldu` |
 | **Kortermaja** | `korterid` | Maie | The block of flats, with thin walls. In the stairwell: oil paint, tiles and twelve letterboxes. |  | 6, -44 | Post, spruces, choir | `snowman`, `snow hound` and `snow castle` in front of it |
-| **Oja talu** | `oja` | Tiiu | Yellow cottage | Lilacs, and long johns on the line | 5, -84 | Gingerbread, sauerkraut, choir | `oja` |
-| **Metsa talu** | `metsa` | Uno | Log farm alone in the northern forest | Three hives of the old kind, hollowed out of tree trunks | 152, -124 | Gingerbread, post, spruces | `metsa` |
+| **Oja talu** | `oja` | Tiiu | Yellow cottage | Lilacs, long johns on the line, an old apple tree | 5, -84 | Gingerbread, sauerkraut, choir | `oja` |
+| **Metsa talu** | `metsa` | Uno | Log farm alone in the northern forest | Three hives of the old kind, hollowed out of tree trunks; an outhouse at the edge of the forest | 152, -124 | Gingerbread, post, spruces | `metsa` |
 | **Lõuna talu** | `lounatalu` | Rein | Large red farm in the far south, with paid parking | A white outhouse that nobody may use before it has been inspected, three young apple trees in line, a kennel | 97, 187 | Gingerbread, firewood, sauerkraut, sauna | `lounatalu`, `nakk`: the well |
-| **Järve talu** | `jarve` | Mall | Cottage by the western shore of the lake | Lilacs, and two mittens on the line | 45, 14 | Gingerbread, firewood, sauna | `jarve`, `gossip` |
-| **Pihla talu** | `pihla` | Sirje | Cottage on the western lane | A row of lilacs, washing | -82, 78 | Firewood, spruces, choir, slipper | `pihla` |
+| **Järve talu** | `jarve` | Mall | Cottage by the western shore of the lake | Lilacs, and two mittens on the line between a sheet and a towel | 45, 14 | Gingerbread, firewood, sauna | `jarve`, `gossip` |
+| **Pihla talu** | `pihla` | Sirje | Cottage on the western lane | A row of lilacs, washing, an old apple tree | -82, 78 | Firewood, spruces, choir, slipper | `pihla` |
 | **Lepa talu** | `lepa` | Heino | Farm on the western lane | A potato cellar, a kennel, two apple trees | -108, 12 | Gingerbread, spruces, choir | `lepa` |
-| **Soo talu** | `soo` | Urmas | Log farm by the bog, at the western end of everything | An outhouse made of half a rowing boat stood on end, as on the coast, with the oar beside it | -167, -16 | Post, sauerkraut, sauna, slipper | `soo`, `nakk`: the well |
-| **Kivi talu** | `kivi` | Linda | Cottage full of children, with a garden swing in front and a stone wall by the road | Children's clothes on the line, in three sizes | -126, -96 | Gingerbread, firewood | `kivi` |
-| **Vana talu** | `vana` | Õie | Dark brown farm at the end of the western lane | Lilacs that nobody has cut since 1987, and an outhouse behind them | -78, -110 | Post, sauerkraut, slipper | `vana` |
+| **Soo talu** | `soo` | Urmas | Log farm by the bog, at the western end of everything | An outhouse made of half a rowing boat stood on end, as on the coast, with the oar beside it; long johns, a shirt and three socks on the line | -167, -16 | Post, sauerkraut, sauna, slipper | `soo`, `nakk`: the well |
+| **Kivi talu** | `kivi` | Linda | Cottage full of children, with a garden swing in front and a stone wall by the road | Children's clothes on the line, in three sizes; an old apple tree and a young one | -126, -96 | Gingerbread, firewood | `kivi` |
+| **Vana talu** | `vana` | Õie | Dark brown farm at the end of the western lane | Lilacs that nobody has cut since 1987, an outhouse behind them, an old apple tree | -78, -110 | Post, sauerkraut, slipper | `vana` |
 
 ### Public places
 

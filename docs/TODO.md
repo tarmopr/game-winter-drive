@@ -6,16 +6,15 @@ What the owner has asked for, cut into releases, and how far each one is. The ru
 
 ## Now
 
-### Yards, 1: what stands in them
+### Pisuhänd
 
-Seen by everybody, from the first minute of every evening. Has to stay cheap to draw.
+Small, and anybody may see it from the road.
 
-- [ ] **59** Lilac and spruce hedges, and more visible apple trees.
-- [ ] **60** Beehives, a kennel, frozen washing, a potato cellar, an outhouse, a milk churn stand.
+- [ ] **68** Pisuhänd in the sky.
 
-Steps: [ ] references and causes [ ] rough version [ ] look and improve [ ] frames, keyboard, phone [ ] critic and second pass [ ] documents and checks [ ] released
+Steps: [x] references and causes [x] rough version [ ] look and improve [ ] frames, keyboard, phone [ ] critic and second pass [ ] documents and checks [ ] released
 
-Where it stands: not begun.
+Where it stands: the rough version flies from a neighbour's gable to Põllu and drops its load. It is not committed yet. Next: look at it, the drop, Muri's list and album, documents.
 
 <!-- The one release in work, moved here from Next:
 
@@ -41,12 +40,6 @@ Everything from here on is approved. The owner asked for small releases, "more v
 **So that nothing has to be made twice when the seasons come (92):** the snow on a new thing is a piece of its own and not part of the thing. Nothing new depends on the road over the ice.
 
 **For every car:** "Study photos, sizes, weight and how the original drives before designing each one. Each must be clearly different to drive." "Each car needs an owner, a deed to earn it, a cockpit, a line in the garage and one thing it likes to do." Village names only: no brands, no copied numbers, paint schemes or logos. Which originals to study is kept outside this repository; ask the owner.
-
-### Pisuhänd
-
-Small, and anybody may see it from the road.
-
-- [ ] **68** Pisuhänd in the sky.
 
 ### Külgkorv
 
@@ -224,6 +217,11 @@ Suggested by an agent or left over from earlier work. **Not to be built before t
 ## Done
 
 Newest first, each with its version. Items keep their numbers.
+
+### Yards, 1: what stands in them: 1.61.0 (2026-12-31)
+
+- [x] **59** Lilac and spruce hedges, and more visible apple trees.
+- [x] **60** Beehives, a kennel, frozen washing, a potato cellar, an outhouse, a milk churn stand.
 
 ### Built when it is needed: 1.60.0 (2026-12-31)
 
