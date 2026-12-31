@@ -33,7 +33,7 @@ const BADGES = { unseen: '', open: '?', finished: `<svg viewBox="5 5 22 21"><pat
 const BUS = 'M2 24V9h24l4 7v8zM5 12h5v5H5zM12 12h5v5h-5zM19 12h5l2 5h-7z';
 
 // Turns up on the way to another find, which is the one Muri's list knows.
-const ON_THE_WAY_TO = { kirik: 'pastor', 'koera karv': 'beer', round: 'beer', 'must notsu': 'turakas', 'usun ei usu': 'turakas', tractor: 'garage', 'own present': 'raffle', rooster: 'raffle' };
+const ON_THE_WAY_TO = { kirik: 'pastor', 'koera karv': 'beer', round: 'beer', 'must notsu': 'turakas', 'usun ei usu': 'turakas', tractor: 'garage', 'own present': 'raffle', rooster: 'raffle', 'prompter did it': 'play', 'every ending': 'play' };
 
 const FINGER = 26;
 const LOOK_IN = 'Nobody has looked in here yet.';

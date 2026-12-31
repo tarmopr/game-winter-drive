@@ -136,6 +136,14 @@ export const THINGS = {
       ],
     }],
   },
+  sourCream: {
+    name: ['Purk hapukoort', 'A jar of sour cream'], about: ['Päris. Käekiri sildil on Milvi oma: „Rekvisiit“.', 'Real. The label is in Milvi\'s hand: “Prop”.'], guest: 'fox',
+    uses: [
+      eaten(['Söön lusikaga', 'Eat it with a spoon'], ['Nüüd on hapukoor päriselt kadunud. Vurrud reedavad.', 'Now the sour cream really is missing. The moustache tells all.']),
+      forMuri(['Purk on puhas. Puhtam, kui poes oli.', 'The jar is clean. Cleaner than it was in the shop.']),
+      inTheSnow,
+    ],
+  },
   jug: {
     name: ['Õllekann, 1703', 'A beer jug, 1703'], about: ['Keegi peitis selle rappa ja läks kaarti tooma.', 'Somebody hid it in the bog and went to fetch a map.'],
     uses: [{ says: ['Puhun sisse', 'Blow across it'], line: ['Huu. Aidast vastati: huu.', 'Hoo. Something in the barn answered: hoo.'], sound: 'hoot', keeps: true }],

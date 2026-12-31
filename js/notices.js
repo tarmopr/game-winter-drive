@@ -18,6 +18,7 @@ const notice = (style, title, lines, estonian, english, more) => ({ style, title
 
 // Somebody in the village wants something. It hangs there until that has been found.
 export const WANTED = [
+  notice('handwritten', 'Näitering', ['otsib suflööri,', 'publikut ja', 'hapukoort.', 'Milvi'], 'NÄITERING otsib suflööri, publikut ja hapukoort. Milvi.', 'THE DRAMA CLUB is looking for a prompter, an audience and some sour cream. Milvi.', { until: 'play' }),
   notice('handwritten', 'Vahetan', ['kuke', 'äratuskella vastu', 'Endiselt kiire!', 'Evi'], 'VAHETAN kuke äratuskella vastu. Endiselt kiire! Evi.', 'WILL SWAP: a rooster for an alarm clock. Still urgent! Evi.', { until: 'rooster' }),
   notice('squared', 'Kadunud', ['suusk, üks', 'Nähtud Kivi õues,', 'lipp otsas', 'Leena'], 'KADUNUD: üks suusk. Nähtud Kivi õues, lipp otsas. Leena, ranna sauna juures.', 'LOST: one ski. Last seen in the yard of Kivi, with a flag on it. Leena, by the beach sauna.', { until: 'one ski' }),
   notice('typed', 'Vaikust!', ['Metsa ääres', 'magab keegi.', 'Äratada tohib', 'üks kord.'], 'VAIKUST! Metsa ääres magab keegi. Äratada tohib üks kord. Metsavaht.', 'QUIET, PLEASE! Somebody is asleep by the forest. You may wake him once. The forest ranger.', { until: 'bear' }),
@@ -32,7 +33,6 @@ export const WANTED = [
 export const ALWAYS_THERE = [
   notice('typed', 'Redel', ['Kes võttis redeli,', 'see tulgu alla.', '', 'Rein'], 'Kes võttis redeli, see tulgu alla. Rein.', 'Whoever took the ladder: please come down. Rein.'),
   notice('typed', 'Laulukoor', ['otsib bassi.', 'Tenor on olemas', 'ja teab seda.'], 'LAULUKOOR otsib bassi. Tenor on olemas ja teab seda.', 'THE CHOIR is looking for a bass. We have a tenor, and he knows it.'),
-  notice('handwritten', 'Näitering', ['otsib peaosalist,', 'publikut ja', 'hapukoort.', 'Milvi'], 'NÄITERING otsib peaosalist, publikut ja hapukoort. Milvi.', 'THE DRAMA CLUB is looking for a lead, an audience and some sour cream. Milvi.'),
   notice('squared', 'Klaver', ['Palun klaverit', 'mitte toita.', '', 'Juhatus'], 'Palun klaverit mitte toita. Juhatus.', 'Please do not feed the piano. The committee.'),
   notice('typed', 'Koosolek', ['algab siis,', 'kui eelmine', 'lõpeb.', 'Rein'], 'KOOSOLEK algab siis, kui eelmine lõpeb. Rein.', 'THE MEETING will begin when the last one ends. Rein.'),
   notice('handwritten', 'Leitud', ['teine kinnas.', 'Ootan esimest.'], 'LEITUD teine kinnas. Ootan esimest.', 'FOUND: the other mitten. Waiting for the first one.'),

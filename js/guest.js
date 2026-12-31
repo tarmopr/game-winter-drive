@@ -12,6 +12,12 @@ const WALKS = 1.15;
 const ARRIVED = 0.03;
 
 // Somebody in a room: looks at whoever speaks, holds things, walks about. What they are busy with is a generator that gets the seconds passed.
+// What is under way already can't be begun again with yield*: that would hand it no time at all.
+export function* inOrder(underWay, next) {
+  for (let dt = 0; !underWay.next(dt).done;) dt = yield;
+  yield* next;
+}
+
 export class Guest {
   constructor(person, { name, pitch }) {
     Object.assign(this, { person, name, pitch });
@@ -38,13 +44,8 @@ export class Guest {
     this.busy = task;
   }
 
-  *afterwards(first, next) {
-    if (first) yield* first;
-    yield* next;
-  }
-
   doNext(task) {
-    this.do(this.afterwards(this.busy, task));
+    this.do(this.busy ? inOrder(this.busy, task) : task);
   }
 
   put(index, goal) {

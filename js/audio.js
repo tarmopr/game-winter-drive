@@ -792,6 +792,32 @@ export class SoundScape {
     }
   }
 
+  // Old rings on an iron rod. share: how much of the way.
+  curtainRings(share) {
+    const seconds = 0.35 + share * 1.1;
+    this.burst({ from: 620, to: 420, q: 0.9, seconds, attack: 0.08, gain: 0.13 });
+    for (let delay = 0.05; delay < seconds; delay += this.random.range(0.03, 0.08)) this.voice([[0, this.random.range(2100, 3300), 1], [0.03, 2300, 0.4], [0.07, 2100, 0.0001]], { type: 'triangle', filter: ['bandpass', 2700, 3], gain: 0.05, delay });
+  }
+
+  // Warms up, then roars, and never quite sounds like the real thing.
+  tinThunder() {
+    for (let i = 0; i < 9; i++) this.voice([[0, 88 + this.random() * 40, 0.4], [0.10, 128 + this.random() * 60, 1], [0.42, 70, 0.0001]], { filter: ['bandpass', 420 + this.random() * 500, 2.2], gain: 0.34 * (1 - i * 0.07), vibrato: 14, delay: i * 0.13 });
+    this.burst({ from: 340, to: 120, q: 0.6, seconds: 2.4, attack: 0.18, gain: 0.55 });
+    this.burst({ from: 1900, to: 700, q: 3.5, seconds: 1.5, attack: 0.10, gain: 0.12 });
+  }
+
+  // Slats against sailcloth: the faster, the higher.
+  windMachine() {
+    for (const [delay, from, to] of [[0, 380, 900], [0.9, 860, 520], [1.7, 560, 980], [2.5, 900, 300]]) this.burst({ from, to, q: 4.5, seconds: 1.4, attack: 0.45, gain: 0.30, delay });
+    for (let i = 0; i < 34; i++) this.burst({ from: 1500, to: 900, q: 1.5, seconds: 0.03, gain: 0.03, delay: 0.1 + i * 0.09 });
+  }
+
+  // A sack of paper, emptied over somebody.
+  paperSnow() {
+    this.burst({ filter: 'highpass', from: 2600, to: 1700, seconds: 0.9, attack: 0.12, gain: 0.10 });
+    for (let i = 0; i < 20; i++) this.burst({ filter: 'highpass', from: 3000 + this.random() * 1500, q: 0.8, seconds: 0.03, gain: 0.03, delay: 0.3 + i * 0.09 });
+  }
+
   stampThud() {
     this.burst({ filter: 'lowpass', from: 420, to: 90, seconds: 0.13, gain: 0.55 });
     this.burst({ from: 1500, to: 700, q: 1.2, seconds: 0.03, gain: 0.14 });

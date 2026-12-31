@@ -2,6 +2,14 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.66.0 (2027-01-01)
+
+- **The village hall puts on a play: “The Missing Sour Cream”.** Evi, Rein, Tiiu and Milvi act. You do the rest. Pull the curtain, whisper when somebody forgets a line, and make the weather.
+- **Whatever you whisper, they will say,** or whatever they thought they heard. So whom they catch in the end is up to you. There are five endings, and none is wrong.
+- If somebody is out tonight, a mop takes the part.
+- **Prompters are paid in sour cream.** Somebody in the village has been waiting for some for a very long time.
+- Four new pictures for the album and a new line on Muri's list.
+
 ## 1.65.0 (2027-01-01)
 
 - **The village hall is open.** Rahvamaja, the yellow house by the main road, south-east of the village. The lights are on and somebody is clapping, so go in. Milvi ran it until she retired in 2003, and still has the key.

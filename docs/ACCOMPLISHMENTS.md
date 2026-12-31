@@ -39,7 +39,7 @@ To play one by hand on the live site, use the **How** column and these from the 
 
 A **sample** is a point along a road, roughly one per metre: `(await import('./js/layout.js')).roads[0].samples[762]` gives its `x` and `z`. Road 0 is the main road, road 1 the lane in the west.
 
-## Muri's album (202)
+## Muri's album (206)
 
 A picture is taken when something turns up for the first time. The album outlives the round.
 
@@ -179,7 +179,7 @@ Everything you are given or buy lies in the boot. It opens with **I**, with **Bo
 | `sauna hens` | Kolm kana laval<br>Three hens on the bench | Buy a drink to take along at the pub (**Kaasa** on the menu, 0.20 € more than a glass) and pass the tankard round on the bench. |
 | `last on the bench` | Viimane laval<br>Last one on the bench | Keep throwing water on the stones until everybody else has left. |
 
-### The village hall (Rahvamaja, 5)
+### The village hall (Rahvamaja, 9)
 
 The yellow house by the main road, at 51, 180. Stop at its gate and choose **Astun sisse**. It is open on every evening, but not with a passenger in the car, so on an evening of fetching people home only once all are there.
 
@@ -189,9 +189,13 @@ The yellow house by the main road, at 51, 180. Stop at its gate and choose **Ast
 | `raffle` | Iga loos võidab<br>Every ticket wins | Choose **Võtan loosi**, then one of three rolls on the plate. The first ticket ever is free, then they cost 0.50 €, three an evening at most. The number says which prize on the table is yours. Whoever cannot pay is treated by Evi once. After that, anything from the boot, given at the gate (**Loteriile**), is worth a ticket. |
 | `grand prize` | Peavõit, mis ei mahu<br>The prize that never fits | Win everything on the table, five prizes or more, over as many evenings as it takes. The next ticket is a ten: a washing machine without its drum, which is what the tickets come out of. It stays, and you take home the knob. Later wins bring a jar of coffee and a kohuke in turn. Then the next table is laid, one of four. |
 | `own present` | Tuli tagasi<br>It came back | Give something from the boot for the raffle. It lies on the next table, among the others, or on the one after that if it is full. Two of the same thing are two tickets but one prize. Win it. |
+| `play` | Kadunud hapukoor<br>The missing sour cream | Choose **Aitan näitemänguga**. Pull the rope three times; after the second it sticks. Three times somebody forgets a line: whisper one of three words, and they say it, or what they took it for. Each word throws suspicion on somebody. At the thunder shake the tin, tip out the snow or crank the wind; too early gets a complaint, and all three will do. At the end Rein forgets who the thief is. Call out one of those your whispers have made suspicious. The picture is taken when they bow. **Lõpetame siin** ends it at any whisper, and does not count. |
+| `prompter did it` | Suflöör!<br>It was the prompter | At the end choose **Ei ütle midagi**. |
+| `every ending` | Viis lõppu<br>Solved five times | See all five: the cat, the constable, Granny, nobody and the prompter. From one play to the next there are two sets of words, so whoever wants somebody caught may have to look for another word. |
+| `sour cream` | Poes on hapukoort!<br>The shop has sour cream | Milvi pays the prompter with a jar of sour cream after the first play, and with another one whenever there is none in the boot. Give it to Poe-Maire. |
 | `rooster` | Kukk ütles ei<br>The rooster said no | Win the alarm clock, which lies on the first table and on the fourth, and give it to Evi at Mäe. |
 
-To test them: `harmakyla.stories.hall.keepInMind({ laid: [] })` empties the table, so that the next ticket is the grand prize.
+To test them: `harmakyla.stories.hall.keepInMind({ laid: [] })` empties the table, so that the next ticket is the grand prize. `keepInMind({ endings: ['cat', 'constable', 'nobody', 'prompter'] })` leaves only Granny.
 
 ### Evening jobs (Õhtutööd, 7)
 
@@ -415,9 +419,9 @@ They follow the real date. **Calendar** in *What shall we do tonight?* on the st
 | `longest ride` | Pikk liug<br>A long slide | Shrovetide: stop beside Linda, tow her sledge, get up speed on a straight and let go of the rope (Enter, the button, or the horn). It takes 40 m. |
 | `flag day` | Lipp vardasse<br>Flag day | Independence Day (24 February): honk near a house with its flag out. |
 
-## Muri's list (86)
+## Muri's list (87)
 
-The list holds the **main** accomplishments, the album holds every one. What only stands in the album is under [Side accomplishments](#side-accomplishments-25).
+The list holds the **main** accomplishments, the album holds every one. What only stands in the album is under [Side accomplishments](#side-accomplishments-28).
 
 In the pause menu, on 8 pages, and in the picture of the last house. The arrows turn the pages, and the menu opens on the page of the newest line. A tap on a line shows its hint. A line with several finds is done when all of them have turned up. Muri says a hint aloud after about two minutes of driving without any discovery.
 
@@ -485,12 +489,12 @@ Once every delivery of the evening is made, the end card and the road show how m
 | Be the last one sitting. | `last on the bench` |
 | Win something. It is unavoidable. | `rahvamaja`, `raffle` |
 | Win what nobody can carry. | `grand prize` |
+| Whisper, and hear it said aloud. | `play` |
 | Live through a whole week. | `gingerbread evening`, `post evening`, `firewood evening`, `sauerkraut evening`, `spruce evening`, `sauna evening`, `singers evening` |
-| Find five lost songs. | `fiddle tape`, `jaw harp tape`, `choir tape`, `disco tape`, `bagpipe tape` |
 | Win or lose at everything there is. | `turakas`, `must notsu`, `usun ei usu` |
 | Pay for everybody. | `round` |
 
-### On the road (Teel, 7)
+### On the road (Teel, 8)
 
 | Line | Find |
 | --- | --- |
@@ -499,6 +503,7 @@ Once every delivery of the evening is made, the end card and the road show how m
 | Get home before a neighbour does. | Any one of those below |
 | Beat them all to the washing line. | `beat ants`, `beat sirje`, `beat heino`, `beat helgi`, `beat ranger`, `beat maie`, `beat rein`, `beat linda` |
 | Drive every car the way it likes. | `tail first`, `rolls by itself`, `engine in front`, `granddad dances`, `folders stayed`, `accordion asleep`, `mushroom spot`, `no pulse`, `all thirteen`, `motorcade`, `said its name`, `no road`, `line 94`, `argues back`, `basket flies` |
+| Find five lost songs. | `fiddle tape`, `jaw harp tape`, `choir tape`, `disco tape`, `bagpipe tape` |
 | Fill the garage. | `new mossu`, `new sapakas`, `new taatsun`, `new sirje`, `new simman`, `new metsis`, `new kärt`, `new mull`, `new esimees`, `new viuh`, `new kahlaja`, `new paasik`, `new jonnipunn` |
 | See what only a horse can see. | `cross on the road` |
 
@@ -549,7 +554,7 @@ Once every delivery of the evening is made, the end card and the road show how m
 | Send a sledge much too far. | `longest ride` |
 | Salute the flag. | `flag day` |
 
-### Side accomplishments (25)
+### Side accomplishments (28)
 
 These are in the album only, each for a reason. The check `docs` fails when a find is neither on the list nor here.
 
@@ -562,6 +567,9 @@ These are in the album only, each for a reason. The check `docs` fails when a fi
 | `every gate` | The long way on from `gate lights`: eighteen times three euros is nobody's duty |
 | `koera karv` | One of the drinks |
 | `own present` | One of the ways on from `raffle`, and only luck brings it |
+| `prompter did it` | One of the endings of `play` |
+| `every ending` | The long way on from `play` |
+| `sour cream` | One of the answers to a present, and Milvi all but says whom it is for |
 | `rooster` | One of the answers to a present. A notice at the village hall gives it away. |
 | `queasy` | A mishap |
 | `one horsepower` | The first step to `cross on the road` |

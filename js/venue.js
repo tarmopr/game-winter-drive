@@ -137,12 +137,16 @@ export class Venue {
     this.choice.ask(answers.map(({ text }) => text), (index) => answers[index].does());
   }
 
-  // A question stays in sight until it is answered.
-  pose(by, [estonian, english], answers) {
+  // Stays in sight until something happens.
+  remark(by, [estonian, english]) {
     const { name, pitch } = this.company.guests[by];
     this.lookAt(by);
     this.sound.mumble(6, pitch);
     this.game.say(`${name}: „${estonian}“`, `“${english}”`, QUESTION_STAYS);
+  }
+
+  pose(by, says, answers) {
+    this.remark(by, says);
     this.choice.ask(answers.map(({ text }) => text), (index) => {
       this.company.listenTo(null);
       this.game.messageUntil = 0;

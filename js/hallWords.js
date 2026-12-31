@@ -120,6 +120,7 @@ export const FOR_THE_RAFFLE = {
   thanks: ['Loteriile? Tore! Läheb järgmisele lauale, ja sulle üks loos vastu.', 'For the raffle? Lovely! It goes on the next table, and you get a ticket for it.'],
   loves: {
     doily: ['Ma teadsin! Iga aasta tuleb see tagasi. Üks loos sulle.', 'I knew it! It comes back every year. One ticket for you.'],
+    sourCream: ['Oma palga annad loosi! … Mida ma sellele sildile kirjutan? „Suflöörilt, sosinal.“', 'You give away your own pay! … What shall I write on the label? “From the prompter, in a whisper.”'],
     knob: ['Nupp! Nüüd on peavõit jälle peaaegu terve. Üks loos sulle.', 'The knob! Now the grand prize is very nearly whole again. One ticket for you.'],
     egg: ['Muna! Evi rõõmustab. Ta võidab selle alati ise. Üks loos sulle.', 'An egg! Evi will be pleased. She always wins it herself. One ticket for you.'],
   },

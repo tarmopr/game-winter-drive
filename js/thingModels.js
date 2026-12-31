@@ -162,7 +162,7 @@ const coinFace = () => painted(256, 256, (ctx, w) => {
   ctx.fillText('KROON', w / 2, 200);
 });
 
-const jarLabel = () => painted(512, 256, (ctx, w, h) => {
+const handLabel = (name, remark) => painted(512, 256, (ctx, w, h) => {
   ctx.fillStyle = '#efe6cd';
   ctx.fillRect(0, 0, w, h);
   ctx.strokeStyle = '#7d2a1c';
@@ -171,9 +171,9 @@ const jarLabel = () => painted(512, 256, (ctx, w, h) => {
   ctx.fillStyle = '#33241a';
   ctx.textAlign = 'center';
   ctx.font = 'italic 700 104px Georgia, serif';
-  ctx.fillText('Kohv', w / 2, 142);
+  ctx.fillText(name, w / 2, 142, w - 70);
   ctx.font = 'italic 500 42px Georgia, serif';
-  ctx.fillText('kange', w / 2, 200);
+  ctx.fillText(remark, w / 2, 200);
 });
 
 const clockFace = () => painted(512, 512, (ctx, w) => {
@@ -376,7 +376,7 @@ const MODELS = {
     work.of('glossy').add(lathe([[0, 0.001], [radius - 0.004, 0.001], [radius, 0.006], [radius, height - 0.018], [radius - 0.007, height - 0.004], [radius - 0.007, height]]), (p) => mix3([0.018, 0.008, 0.004], [0.10, 0.12, 0.12], step01(height - 0.026, height - 0.022, p.y)));
     work.of('metal').add(lathe([[0, height + 0.012], [radius - 0.006, height + 0.012], [radius - 0.003, height + 0.009], [radius - 0.003, height - 0.004]].reverse()), [0.62, 0.20, 0.12]);
     const label = new THREE.CylinderGeometry(radius + 0.0006, radius + 0.0006, 0.046, 40, 1, true, -1.05, 2.1).translate(0, 0.048, 0);
-    work.printed(label, jarLabel());
+    work.printed(label, handLabel('Kohv', 'kange'));
     work.of('matte').add(tube([0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => v3(Math.sin(i / 8 * Math.PI * 2) * (radius + 0.001), 0.078, Math.cos(i / 8 * Math.PI * 2) * (radius + 0.001))), 0.0014), STRING);
     work.of('metal')
       .add(tube([v3(radius + 0.004, 0.036, 0), v3(radius + 0.005, 0.090, 0), v3(radius + 0.007, 0.138, 0.001)], 0.0024), STEEL)
@@ -594,6 +594,13 @@ const MODELS = {
     work.of('metal').add(lathe([[0.0200, 0.0076], [0.0200, 0.0105], [0.0190, 0.0112], [0, 0.0112]], 48), STEEL);
     work.of('glossy').add(new THREE.BoxGeometry(0.0095, 0.015, 0.0385, 2, 4, 8), [0.030, 0.034, 0.042], at(0, 0.0185, 0));
     work.of('glossy').add(new THREE.BoxGeometry(0.0022, 0.0006, 0.013), [0.75, 0.10, 0.06], at(0, 0.0262, -0.012));
+  },
+  sourCream(work) {
+    const [cream, glass, lid] = [[0.80, 0.77, 0.68], [0.60, 0.68, 0.66], [0.50, 0.055, 0.045]];
+    work.of('glossy').add(lathe([[0, 0.001], [0.036, 0.001], [0.040, 0.005], [0.041, 0.084], [0, 0.084]], 48), cream);
+    work.of('glossy').add(lathe([[0.041, 0.084], [0.041, 0.096], [0.034, 0.106], [0.034, 0.112], [0, 0.112]], 48), glass);
+    work.of('waxy').add(lathe([[0.0372, 0.106], [0.0380, 0.108], [0.0380, 0.121], [0.0365, 0.123], [0, 0.123]], 48), lid);
+    work.printed(new THREE.CylinderGeometry(0.0416, 0.0416, 0.046, 24, 1, true, -0.95, 1.9).translate(0, 0.048, 0), handLabel('Hapukoor', 'rekvisiit'));
   },
   jug(work) {
     const profile = [[0, 0.001], [0.044, 0.001], [0.050, 0.005], [0.066, 0.040], [0.073, 0.074], [0.069, 0.106], [0.053, 0.136], [0.041, 0.156], [0.039, 0.176], [0.044, 0.196], [0.046, 0.200], [0.043, 0.202], [0.036, 0.194], [0.033, 0.170], [0.034, 0.150], [0, 0.146]];

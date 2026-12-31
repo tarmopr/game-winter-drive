@@ -34,7 +34,8 @@ const AGAIN = [['Veel? Kas sa kolid välja?', 'More? Are you moving out?'], ['N�
 
 const MAIRE = {
   to: ['Poe-Mairele', 'For Maire'], thanks: ['Mulle? Öösel? … Panen kassa alla. Aitäh.', 'For me? In the middle of the night? … It goes under the till. Thank you.'],
-  loves: { kohuke: ['Ma just müüsin selle sulle! … Nüüd on see jälle viimane.', 'I only just sold you that! … Now it is the last one again.'] },
+  loves: { kohuke: ['Ma just müüsin selle sulle! … Nüüd on see jälle viimane.', 'I only just sold you that! … Now it is the last one again.'], sourCream: ['Hapukoor! … Panen akna peale. Müüa seda muidugi ei saa. See on viimane.', 'Sour cream! … It goes in the window. I cannot sell it, of course. It is the last one.'] },
+  delights: { sourCream: 'sour cream' },
 };
 const PASTOR = {
   to: ['Õpetajale', 'For the pastor'], thanks: ['Andja käsi ei väsi. Võtja oma ka mitte, nagu näha.', 'The hand that gives never tires. Nor does the one that takes, it seems.'],

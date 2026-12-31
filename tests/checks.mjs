@@ -85,6 +85,7 @@ export const CHECKS = [
   { name: 'tipsy', about: 'The view after a beer, its countdown, its end, and what the strength does to it', ...scenario('tipsy', { size: '1280 720' }), expects: /TIPSY ok/, times: 5 },
   { name: 'sauna-visit', about: 'Firewood for Kaja, the bench, the steam and the snow', ...scenario('sauna-visit', SMALL), expects: /SAUNA ok/, times: 17 },
   { name: 'village-hall', about: 'The village hall: the raffle from the first ticket to the grand prize, an empty purse, the notice board, and who is missing tonight', ...scenario('village-hall', { ...SMALL, quality: 'low' }), expects: /HALL ok/, times: 18 },
+  { name: 'village-play', about: 'The play at the village hall: the rope, the whispers, the weather, all five endings, a mop for whoever is away, and leaving in the middle', ...scenario('village-play', { ...SMALL, quality: 'low' }), expects: /PLAY ok/, times: 17 },
   { name: 'sauna-hens', about: 'A tankard to go, and who is still a person afterwards', ...scenario('sauna-hens', SMALL), expects: /HENS ok/, times: 10 },
   { name: 'bus', about: 'Arvo, his bus under the snow and the line afterwards', ...scenario('bus', SMALL), expects: /BUS ok/, times: 19 },
   { name: 'spare-key', about: 'Waiting for the bus, its spare key, and driving it', ...scenario('spare-key', SMALL), expects: /KEY ok/, times: 10 },

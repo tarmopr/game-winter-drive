@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { Company } from './company.js';
 import { HALL_PEOPLE } from './hallPeople.js';
 import { keyRing, readingGlasses } from './hallTrinkets.js';
+import { Troupe } from './troupe.js';
 
 const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
 
@@ -44,6 +45,8 @@ export class HallCompany extends Company {
     const { x, z } = rein.root.position;
     rein.pose = { sit: 1, lean: 0.12, knees: FEET_ON_FLOOR };
     rein.resting = [v3(x + 0.16, room.stampsAt.y + 0.03, z + 0.42), v3(x - 0.18, room.stampsAt.y + 0.03, z + 0.42)];
+    this.usually = new Map(Object.values(this.guests).map((guest) => [guest, { place: guest.root.position.clone(), wantedHeading: guest.heading, pose: guest.pose, resting: guest.resting }]));
+    this.troupe = new Troupe(this, room);
   }
 
   dressUp({ head, body }) {
@@ -64,17 +67,20 @@ export class HallCompany extends Company {
     return this.guests[id].root.visible;
   }
 
+  watchedBy(guest) {
+    return this.troupe.isOnStage ? this.troupe.watchedBy(guest) : super.watchedBy(guest);
+  }
+
   idlyWatches(guest) {
     return guest === this.host ? this.you : super.idlyWatches(guest) ?? this.headOf(this.host);
   }
 
   // Back to where everybody was when the evening began, whatever they were in the middle of.
   settleDown() {
-    for (const guest of Object.values(this.guests)) {
-      Object.assign(guest, { busy: null, speed: 0, holding: null, hands: [null, null] });
+    for (const [guest, { place, ...usual }] of this.usually) {
+      Object.assign(guest, { busy: null, speed: 0, holding: null, hands: [null, null], ...usual });
+      guest.root.position.copy(place);
     }
-    this.host.root.position.copy(this.hostStands);
-    this.host.wantedHeading = 0;
     this.stamp.root.position.copy(this.stamp.standsAt);
     this.stamp.root.rotation.set(0, 0, 0);
     this.room.drum.rest();

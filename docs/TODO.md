@@ -6,11 +6,11 @@ What the owner has asked for, cut into releases, and how far each one is. The ru
 
 ## Now
 
-### The village hall, 2: the play
+### Eilne
 
-The biggest laugh on the list. Alone, because it is big. It joins the raffle as one more item of the hall's `programme` (`js/hall.js`). Three things to settle first: the programme passes on neither `updateIndoors(dt)` nor `press(code)` yet; Milvi's question has room for four answers and three are taken, so only what is on tonight may be offered; and the poster (`TONIGHT` in `js/notices.js`) promises dancing, a film and a choir as jokes, so whatever becomes real has to bring its own line for it. For all releases of the hall: nobody can lose, no points, original music and text only. "Research real village halls, folk dances and amateur theatre first."
+A car with jokes of its own, and no new physics.
 
-- [ ] **73** A funny play by the villagers, "Kadunud hapukoor", with the player as prompter and stage crew, and several endings.
+- [ ] **82** Eilne (Yesterday's), Õie's, who has been waiting since 1987. Bare steel, doors that open upwards and freeze shut. Heavy engine behind the rear axle, weak for its looks, the tail swings late but far. At exactly 88 km/h the radio plays an old programme and all clocks are wrong.
 
 Steps: [ ] references and causes [ ] rough version [ ] look and improve [ ] frames, keyboard, phone [ ] critic and second pass [ ] documents and checks [ ] released
 
@@ -41,12 +41,6 @@ Everything from here on is approved. The owner asked for small releases, "more v
 
 **For every car:** "Study photos, sizes, weight and how the original drives before designing each one. Each must be clearly different to drive." "Each car needs an owner, a deed to earn it, a cockpit, a line in the garage and one thing it likes to do." Village names only: no brands, no copied numbers, paint schemes or logos. Which originals to study is kept outside this repository; ask the owner.
 
-### Eilne
-
-A car with jokes of its own, and no new physics.
-
-- [ ] **82** Eilne (Yesterday's), Õie's, who has been waiting since 1987. Bare steel, doors that open upwards and freeze shut. Heavy engine behind the rear axle, weak for its looks, the tail swings late but far. At exactly 88 km/h the radio plays an old programme and all clocks are wrong.
-
 ### Yards, 2: they answer
 
 Makes the yards of the first part worth stopping at, and gives them their accomplishments: the first part has none.
@@ -74,7 +68,7 @@ Swapping is something new to do. Folklore, but the grove, the forest and the bog
 
 ### The village hall, 3: dance and song
 
-Good fun for those who go to the hall. Two rhythm games are much work.
+Good fun for those who go to the hall. Two rhythm games are much work. Milvi's question is full: a phone has room for four answers, and she has four. So the dance and the song need a way in of their own, such as the piano, a couple on the floor or the notice board.
 
 - [ ] **74** Folk dance as a small rhythm game.
 - [ ] **75** Choir rehearsal as a small rhythm game.
@@ -192,6 +186,10 @@ Suggested by an agent or left over from earlier work. **Not to be built before t
 ## Done
 
 Newest first, each with its version. Items keep their numbers.
+
+### The village hall, 2: the play: 1.66.0 (2027-01-01)
+
+- [x] **73** A funny play by the villagers, "Kadunud hapukoor", with the player as prompter and stage crew, and several endings.
 
 ### The village hall, 1: the door opens: 1.65.0 (2027-01-01)
 

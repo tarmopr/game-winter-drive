@@ -44,6 +44,12 @@ export class Talk {
     if (this.speaker?.person?.expression) this.speaker.person.expression.isTalking = false;
   }
 
+  // Somebody cuts in.
+  interject(line) {
+    this.lines.unshift(line);
+    this.next();
+  }
+
   hurry() {
     if (this.isGoing) this.next();
   }

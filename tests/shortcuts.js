@@ -174,6 +174,21 @@ async function pullTicket(table) {
   await answer(1);
 }
 
+// The play from the first pull of the rope to the bow. Whispers by their number, and who did it by what is called out.
+async function playTo(ending, whispers = [0, 0, 0], memory = {}) {
+  stories.hall.keepInMind({ plays: 0, ...memory });
+  await goInto(stories.hall);
+  await answer(1);
+  for (const pull of [0, 0, 0]) await answer(pull);
+  const [first, second, third] = whispers;
+  await answer(first);
+  await answer(second);
+  await until(() => choice.isOpen && !stories.hall.talk.isGoing);
+  await answer(0);
+  await answer(third);
+  await pickFrom(ending);
+}
+
 // Something out of the boot, and what is said when choosing what to do with it.
 async function fromBoot(thing, estonian) {
   const { bootVisit, purse } = village;
@@ -937,6 +952,10 @@ const PLAYS = {
   raffle: () => pullTicket({}),
   'grand prize': () => pullTicket({ laid: [] }),
   'own present': () => pullTicket({ laid: ['jug'], yours: ['jug'] }),
+  play: () => playTo('Kass!'),
+  'prompter did it': () => playTo('Ei ütle midagi'),
+  'every ending': () => playTo('Vanaema!', [0, 0, 1], { endings: ['cat', 'constable', 'nobody', 'prompter'] }),
+  'sour cream': async () => { stopBeside(stories.nightShop); await until(() => stories.nightShop.canServe); hush(); await fromBoot('sourCream', 'Poe-Mairele'); },
   rooster: () => giveAtDoor('mae', 'alarm', 'Evile'),
   urmo: () => goInto(stories.pub),
   beer: async () => { village.purse.earn(120, ''); await goInto(stories.pub); await answer(1); drinkFromMenu('Pilku'); },

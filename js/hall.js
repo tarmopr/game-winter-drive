@@ -3,6 +3,7 @@ import { HallRoom } from './hallRoom.js';
 import { houses } from './layout.js';
 import { ALWAYS_THERE, TONIGHT, WANTED } from './notices.js';
 import { inTurn } from './inTurn.js';
+import { Play } from './play.js';
 import { Raffle } from './raffle.js';
 import { Venue } from './venue.js';
 import { ASKS, FOR_THE_RAFFLE, GOODBYE, WELCOMES } from './hallWords.js';
@@ -24,15 +25,16 @@ export class Hall extends Venue {
   constructor(village) {
     super(village, {
       house: hall, entrance: hall.doorstep, name: NAME, storedAs: 'hall', atDoor: AT_DOOR, viewOf: VIEW_OF, hearsWithin: HEARS_WITHIN,
-      memory: { visits: 0, lot: 0, laid: null, yours: [], given: [], tickets: 0, unseen: null, owed: 0, grandWins: 0, wasTreated: false },
+      memory: { visits: 0, lot: 0, laid: null, yours: [], given: [], tickets: 0, unseen: null, owed: 0, grandWins: 0, wasTreated: false, plays: 0, endings: [], unseenEnding: null, wasPaid: false },
     });
     this.raffle = new Raffle(this);
+    this.play = new Play(this);
     this.reset();
   }
 
-  // What there is to do here. Whatever else comes to the hall one evening joins in with an answer of its own.
+  // What there is to do here. A phone has room for four answers, and Milvi has four: whatever comes next needs a way in of its own.
   get programme() {
-    return [this.raffle];
+    return [this.raffle, this.play];
   }
 
   reset() {
@@ -113,6 +115,11 @@ export class Hall extends Venue {
 
   show(view) {
     this.village.indoors.lookAt(view);
+  }
+
+  // Without the walk in between.
+  cutTo(view) {
+    this.village.indoors.showView(view);
   }
 
   // Everything ends up here again.

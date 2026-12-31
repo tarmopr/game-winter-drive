@@ -53,7 +53,7 @@ export default async (page, shot) => {
 
   say('three notices hang on the board, and the last one leads back', await page.evaluate(() => {
     heard.length = 0;
-    pick(1);
+    pick(2);
     pick(0);
     pick(0);
     const read = heard.length;

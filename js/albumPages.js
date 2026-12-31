@@ -143,6 +143,10 @@ export const PAGES = [
     raffle: ['Iga loos võidab', 'Every ticket wins'],
     'grand prize': ['Peavõit, mis ei mahu', 'The prize that never fits'],
     'own present': ['Tuli tagasi', 'It came back'],
+    play: { caption: ['Kadunud hapukoor', 'The missing sour cream'], outline: MASK },
+    'prompter did it': { caption: ['Suflöör!', 'It was the prompter'], outline: MASK },
+    'every ending': { caption: ['Viis lõppu', 'Solved five times'], outline: MASK },
+    'sour cream': { caption: ['Poes on hapukoort!', 'The shop has sour cream'], outline: HOUSE },
     rooster: { caption: ['Kukk ütles ei', 'The rooster said no'], outline: HOUSE },
   } },
   { title: ['Õhtutööd', 'Evening jobs'], outline: PARCEL, pictures: {

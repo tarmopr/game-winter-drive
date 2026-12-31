@@ -7,6 +7,7 @@ import { HallCompany } from './hallCompany.js';
 import { RaffleDrum } from './raffleDrum.js';
 import { RaffleTickets } from './raffleTickets.js';
 import { numbersSheet, onSheet } from './raffleNumbers.js';
+import { STAGE, STAGE_VIEWS, Stage } from './stage.js';
 import { drawPaper } from './noticePapers.js';
 import { makeRandom } from './util.js';
 
@@ -16,14 +17,13 @@ const lit = (r, g, b) => new THREE.Color().setRGB(r, g, b);
 
 const FONT = '"Overpass", Arial, sans-serif';
 const [LEFT, RIGHT, FRONT, CEILING] = [-4.5, 4.5, 5.0, 4.0];
-const STAGE = { at: -3.2, floor: 0.90, from: -3.05, to: 3.05, top: 3.28 };
 const TABLE = { x: 1.02, z: -1.52, width: 1.94, depth: 0.76, top: 0.77 };
 const DRUM_AT = { x: -0.42, z: -1.62 };
 const MACHINE_AT = { x: -1.22, z: -2.36, width: 0.60, height: 0.85, depth: 0.55 };
 const BOARD = { x: LEFT + 0.045, y: 1.62, z: 2.35, width: 1.90, height: 1.16 };
 const SEAT = 0.46;
 const HIP_ABOVE_SEAT = 0.90 - 0.09;
-const [CREAM, OIL_GREEN, WOOD, DARK_WOOD, WHITE, VELVET, GOLD, BRASS] = [0xe6d8b4, 0x6f8f7c, 0x9a6a3c, 0x5a3118, 0xe9e4d6, 0x7c1418, 0xc99a3a, 0xc9a24a].map(color);
+const [CREAM, OIL_GREEN, WOOD, DARK_WOOD, WHITE, GOLD, BRASS] = [0xe6d8b4, 0x6f8f7c, 0x9a6a3c, 0x5a3118, 0xe9e4d6, 0xc99a3a, 0xc9a24a].map(color);
 const HAND = { x: TABLE.x, towards: 0.35, y: 1.17, z: -1.04 };
 const CLOTH_FALLS = 0.42;
 const LAMPS = [[-2.0, -0.4], [2.0, -0.4], [-2.0, 2.9], [2.0, 2.9]];
@@ -52,13 +52,14 @@ const paperView = ({ across, up, height }) => {
 
 const HALL_VIEWS = {
   door: { eye: [0.25, 1.68, 4.45], aim: [0.10, 1.52, -2.4], fov: 58, upright: { eye: [0.55, 1.68, 4.3], aim: [0.45, 1.55, -2.4], fov: 52 } },
-  milvi: { eye: [0.62, 1.56, -0.42], aim: [0.62, 1.30, -2.30], fov: 46, upright: { eye: [0.62, 1.56, -0.42], aim: [0.62, 1.42, -2.30], fov: 44 } },
+  milvi: { eye: [0.62, 1.56, -0.42], aim: [0.62, 1.30, -2.30], fov: 46, upright: { eye: [0.62, 1.56, -0.42], aim: [0.62, 1.14, -2.30], fov: 44 } },
   rein: { eye: [1.46, 1.44, -0.56], aim: [1.78, 1.16, -2.28], fov: 42, upright: { eye: [1.46, 1.44, -0.50], aim: [1.78, 1.36, -2.28], fov: 46 } },
-  audience: { eye: [0.25, 1.46, -0.15], aim: [-1.98, 1.06, 0.44], fov: 42, upright: { eye: [0.35, 1.46, -0.40], aim: [-1.98, 1.27, 0.54], fov: 46 } },
+  audience: { eye: [0.25, 1.46, -0.15], aim: [-1.98, 1.06, 0.44], fov: 42, upright: { eye: [0.35, 1.46, -0.40], aim: [-1.98, 0.78, 0.54], fov: 46 } },
   drum: { eye: [-0.02, 1.56, -0.16], aim: [-0.20, 1.26, -2.0], fov: 52, upright: { eye: [-0.02, 1.56, -0.10], aim: [-0.16, 1.50, -2.0], fov: 52 } },
   tickets: { eye: [0.32, 1.36, -0.72], aim: [0.24, 0.82, -1.40], fov: 40 },
   table: { eye: [1.02, 1.62, -0.55], aim: [1.04, 0.92, -1.58], fov: 57, upright: { eye: [1.16, 2.02, 0.42], aim: [1.16, 1.16, -1.55], fov: 48 } },
   machine: { eye: [-0.92, 1.42, -0.62], aim: [-1.20, 0.66, -2.36], fov: 44 },
+  ...STAGE_VIEWS,
   ...Object.fromEntries(PAPERS.map((paper, i) => [`paper ${i}`, paperView(paper)])),
 };
 
@@ -133,6 +134,8 @@ export class HallRoom extends Showroom {
     const room = new HallRoom(village);
     room.buildShell();
     room.buildStage();
+    await pause();
+    room.stage = new Stage(room);
     await pause();
     room.buildFurniture();
     room.buildTable();
@@ -214,35 +217,12 @@ export class HallRoom extends Showroom {
     kit.box('paint', 0, top + 0.05, at + 0.05, to - from + 0.36, 0.22, 0.13, WHITE, { skipBottom: false });
     this.picture(painted(1400, 120, lettered('KES TULI, SEE ON OMA', { ground: '#2f4a3e', ink: '#e8c877', size: 84, font: 'Georgia, serif' })), 0, top + 0.42, at + 0.035, 4.4, 0.377, 0);
     kit.box('varnish', 0, top + 0.42, at + 0.015, 4.52, 0.49, 0.03, DARK_WOOD, { skipBottom: false });
-    this.hangCurtain();
     for (let i = 0; i < 9; i++) {
       const x = from + 0.45 + (i * (to - from - 0.9)) / 8;
       kit.cylinder('metal', v3(x, floor + 0.01, at + 0.05), v3(x, floor + 0.10, at + 0.02), 0.055, 0.075, 12, color(0x8c8f92), { caps: false });
       kit.blob('glow', x, floor + 0.055, at + 0.02, 0.030, 0.034, 0.030, lit(1.9, 1.25, 0.6), 10);
     }
     for (const [i, x] of [-3.98, -3.98, -3.98].entries()) kit.box('varnish', x, floor * (0.25 + i * 0.25) / 2, at + 0.92 - i * 0.28, 0.72, floor * (0.25 + i * 0.25), 0.28, i % 2 ? WOOD : color(0x8a5c33));
-  }
-
-  // Red velvet, bought in 1961 with the money of a pancake morning. The moths paid nothing.
-  hangCurtain() {
-    const { kit } = this;
-    const { at, floor, from, to, top } = STAGE;
-    const folds = (x) => 0.052 * Math.sin(x * 21) + 0.022 * Math.sin(x * 47 + 1);
-    for (const s of [-1, 1]) {
-      const [x0, x1] = s < 0 ? [from + 0.02, 0.03] : [-0.03, to - 0.02];
-      kit.grid('cloth', 130, 12, (u, v) => {
-        const x = x0 + (x1 - x0) * u;
-        return v3(x, top - v * (top - floor - 0.02), at - 0.17 + (s < 0 ? 0 : -0.04) + folds(x) * (0.55 + 0.45 * v));
-      }, (p, n) => VELVET.clone().multiplyScalar(0.62 + 0.55 * Math.max(0, n.z) ** 2), { flip: true });
-      kit.grid('cloth', 130, 1, (u, v) => {
-        const x = x0 + (x1 - x0) * u;
-        return v3(x, floor + 0.13 - v * 0.10, at - 0.155 + (s < 0 ? 0 : -0.04) + folds(x));
-      }, GOLD, { flip: true });
-    }
-    const scallop = (x) => 0.36 + 0.13 * Math.abs(Math.sin(((x - from) / (to - from)) * Math.PI * 6));
-    const drop = (u) => from + 0.10 + (to - from - 0.20) * u;
-    kit.grid('cloth', 150, 5, (u, v) => v3(drop(u), top - v * scallop(drop(u)), at - 0.05 + 0.020 * Math.sin(drop(u) * 34)), (p, n) => VELVET.clone().multiplyScalar(0.72 + 0.5 * Math.max(0, n.z) ** 2), { flip: true });
-    kit.grid('cloth', 150, 1, (u, v) => v3(drop(u), top - scallop(drop(u)) + 0.02 - v * 0.055, at - 0.043 + 0.020 * Math.sin(drop(u) * 34)), GOLD, { flip: true });
   }
 
   buildFurniture() {
@@ -486,15 +466,17 @@ export class HallRoom extends Showroom {
 
   light() {
     const { kit } = this;
-    this.scene.add(new THREE.HemisphereLight(0xffe9cc, 0x7a5a3c, 0.85));
-    for (const [x, z] of LAMPS) {
+    const daylight = new THREE.HemisphereLight(0xffe9cc, 0x7a5a3c, 0.85);
+    this.scene.add(daylight);
+    const lamps = LAMPS.map(([x, z]) => {
       kit.cylinder('metal', v3(x, 3.36, z), v3(x, CEILING, z), 0.010, 0.010, 8, BRASS);
       kit.cylinder('metal', v3(x, 3.30, z), v3(x, 3.37, z), 0.070, 0.042, 20, BRASS);
       kit.blob('glow', x, 3.18, z, 0.145, 0.135, 0.145, lit(2.9, 2.15, 1.25), 24);
-      this.pointLight(x, 2.92, z, 0xffd6a0, 6.5, 7);
       this.halo(x, 3.18, z, [0.060, 0.042, 0.022]);
-    }
-    this.shadowLight(0.55, 3.55, 0.75, [0.75, 0.7, -1.75], 0xffe2ba, 46, { angle: 0.80, distance: 8, size: 1024 });
+      return this.pointLight(x, 2.92, z, 0xffd6a0, 6.5, 7);
+    });
+    const spot = this.shadowLight(0.55, 3.55, 0.75, [0.75, 0.7, -1.75], 0xffe2ba, 46, { angle: 0.80, distance: 8, size: 1024 });
+    this.stage.borrow({ lamps, spot, daylight });
     this.pointLight(0.4, 2.0, -2.75, 0xffc890, 1.8, 4);
     this.pointLight(BOARD.x + 0.9, 2.35, BOARD.z, 0xffe0b0, 2.6, 3.5);
     kit.cylinder('metal', v3(BOARD.x, 2.62, BOARD.z), v3(BOARD.x + 0.32, 2.58, BOARD.z), 0.010, 0.010, 6, BRASS);
@@ -522,6 +504,7 @@ export class HallRoom extends Showroom {
     this.clock += dt;
     this.drum.update(dt);
     this.tickets.update(dt);
+    this.stage.update(dt);
     this.company.update(dt);
     this.stoveLight.intensity = 0.9 * (1 + 0.2 * Math.sin(this.clock * 9.1));
   }
