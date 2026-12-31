@@ -33,6 +33,7 @@ export default async (page, shot) => {
           start = 1;
         }
         at(road, ((start % S.length) + S.length) % S.length, 1.2, dir);
+        a.stories.postman.rideOnUnseen();
         let t = 0;
         const before = G.delivered.size;
         while (t < 25 && !G.delivered.has(h.id)) {

@@ -805,7 +805,10 @@ const PLAYS = {
   grove: hearKnock,
   hiievana: meetOldMan,
   ribbon: tieRibbon,
-  hobbled: () => follow(GROVE.track, { from: 10, speed: 5 }, () => nearestOnRoad(GROVE.track, car.x, car.z).index > IN_THE_GROVE - 4).then(() => pass(3, { ...HANDS_OFF, handbrake: true })),
+  hobbled: async () => {
+    onRoad(GROVE.track, IN_THE_GROVE - 12);
+    await steer(() => ({ steer: steerAlong(GROVE.track), throttle: car.speed < 3 ? 0.8 : 0, handbrake: true }), () => isFound('hobbled'), 30);
+  },
   'grove snow': async () => { await hearKnock(); await honk(); await pass(1); },
 
   mardid: () => celebrate('mardipaev'),

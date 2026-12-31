@@ -24,6 +24,7 @@ const FORGETS_BEYOND = 70;
 const SHINES_WITHIN = 60;
 const LINE_STAYS = 5.5;
 const HOBBLED_FOR = 6;
+const CALLS_AFTER = 40;
 const SNOWFALL_LASTS = 100;
 const QUIET_LASTS = 75;
 const AT_MOST_FROM_BOOT = 3;
@@ -402,7 +403,8 @@ export class GroveStory {
 
   // Horses had to go past in hobbles, or they went lame.
   watchHobbles(dt) {
-    if (this.distance > NEAR) {
+    const isStillToHear = this.inHobbles >= HOBBLED_FOR && this.distance < CALLS_AFTER;
+    if (this.distance > NEAR && !isStillToHear) {
       this.inHobbles = 0;
       return;
     }
