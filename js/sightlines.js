@@ -12,12 +12,21 @@ const bitsOf = (packed) => Uint8Array.from(atob(packed), (letter) => letter.char
 // Whatever glows is always drawn: a lamp between two trees is easily missed when the record is written, and easily seen when it is not there.
 export const mayBeLeftOut = ({ name, layers }) => Boolean(name) && !layers.isEnabled(1);
 
-function nearest(places, { x, z }, within) {
-  let [best, shortest] = [-1, within];
-  places.forEach((place, i) => {
-    const distance = Math.hypot(place.x - x, place.z - z);
-    if (distance < shortest) [best, shortest] = [i, distance];
-  });
+function squaredDistance(place, x, z) {
+  const dx = place.x - x;
+  const dz = place.z - z;
+  return dx * dx + dz * dz;
+}
+
+function nearest(places, x, z, within) {
+  let best = -1;
+  let shortest = within * within;
+  for (let i = 0; i < places.length; i++) {
+    const distance = squaredDistance(places[i], x, z);
+    if (distance >= shortest) continue;
+    best = i;
+    shortest = distance;
+  }
   return best;
 }
 
@@ -47,7 +56,7 @@ export class Sightlines {
   }
 
   look({ x, y, z }) {
-    const spot = y - groundHeight(x, z) < EYE_BELOW ? this.spots[nearest(this.spots, { x, z }, EYE_WITHIN)] : null;
+    const spot = y - groundHeight(x, z) < EYE_BELOW ? this.spots[nearest(this.spots, x, z, EYE_WITHIN)] : null;
     if (spot === this.spot) return;
     this.spot = spot;
     this.pieces.forEach((meshes, i) => {
@@ -72,7 +81,10 @@ export class Sightlines {
   }
 
   isAreaHidden({ x, z }, reach) {
-    if (nearest(this.places, { x, z }, STANDS_WITHIN) < 0) return false;
-    return this.places.every((place, i) => Math.hypot(place.x - x, place.z - z) > reach + STANDS_WITHIN || this.isHidden(PIECES.length + i));
+    const { places } = this;
+    if (nearest(places, x, z, STANDS_WITHIN) < 0) return false;
+    const touches = (reach + STANDS_WITHIN) ** 2;
+    for (let i = 0; i < places.length; i++) if (squaredDistance(places[i], x, z) <= touches && !this.isHidden(PIECES.length + i)) return false;
+    return true;
   }
 }

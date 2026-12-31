@@ -6,16 +6,15 @@ What the owner has asked for, cut into releases, and how far each one is. The ru
 
 ## Now
 
-### Nothing drawn for nothing
+### No roof rack when there is nothing to carry
 
-- [ ] **43** Skip what stands behind houses and forest: more than half of the drawing orders leave no pixel on the screen.
-- [ ] **44** Simpler shapes in the headlight shadow.
-- [ ] **45** Less memory: smaller shapes, not kept twice, and stories built when they are needed.
-- [ ] **46** Hitches: clothes of a neighbour that are sewn while driving, and throwaway data in every frame.
+Small and quick, so it comes before the lighter models.
+
+- [ ] **89** "The extra carry platform in the roof or in the wing in the Formula (Viuh) is not needed when racing or not doing any delivery. So, when in Races or Quiet drive, Explorer mode or all items are delivered or/and in Everything (basically when there is nothing to deliver anymore), then it should not be shown for the model." Then the owner widened it: "for all car model, not only for Viuh - do not show that roof-rack or platform on car when not needed (keep the car model simpler and players can see the car without)."
 
 Steps: [ ] references and causes [ ] rough version [ ] look and improve [ ] frames, keyboard, phone [ ] critic and second pass [ ] documents and checks [ ] released
 
-Where it stands: 43, 45 and the clothes of 46 are written and not yet tried: a record of what the road can see (`npm run sightlines`), shapes kept once, sewing a stitch at a time. Next: write the record, check that nothing is missing from the picture, measure, then 44.
+Where it stands: not begun.
 
 <!-- The one release in work, moved here from Next:
 
@@ -32,16 +31,11 @@ Where it stands: what is finished, what is in the working tree but not committed
 
 In this order. The first one is the next release.
 
-### No roof rack when there is nothing to carry
-
-Small and quick, so it comes before the lighter models.
-
-- [ ] **89** "The extra carry platform in the roof or in the wing in the Formula (Viuh) is not needed when racing or not doing any delivery. So, when in Races or Quiet drive, Explorer mode or all items are delivered or/and in Everything (basically when there is nothing to deliver anymore), then it should not be shown for the model." Then the owner widened it: "for all car model, not only for Viuh - do not show that roof-rack or platform on car when not needed (keep the car model simpler and players can see the car without)."
-
 ### Lighter models
 
 - [ ] **47** The own car and Muri simpler when seen from outside, the full model in the garage, in photos and close by. The owner sees before and after first.
 - [ ] **48** Neighbours' cars simpler when far away.
+- [ ] **90** Stories built when they are needed, left over from 45: today all of them are built before the evening begins.
 
 ### New things, the most valuable first
 
@@ -222,6 +216,13 @@ Suggested by an agent or left over from earlier work. **Not to be built before t
 ## Done
 
 Newest first, each with its version. Items keep their numbers.
+
+### Nothing drawn for nothing: 1.54.0 (2026-12-31)
+
+- [x] **43** Skip what stands behind houses and forest: more than half of the drawing orders leave no pixel on the screen.
+- [x] **44** Simpler shapes in the headlight shadow.
+- [x] **45** Less memory: smaller shapes, not kept twice. (Building the stories when they are needed is now 90.)
+- [x] **46** Hitches: clothes of a neighbour that are sewn while driving, and throwaway data in every frame.
 
 ### What shall we do tonight: 1.53.0 (2026-12-31)
 

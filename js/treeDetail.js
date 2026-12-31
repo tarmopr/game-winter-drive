@@ -45,6 +45,7 @@ class InstancePool {
 const weightWithin = (reach, distance) => Math.min(1, Math.max(0, (reach + FADE_BAND - distance) / FADE_BAND));
 const reachesOf = ({ middle, distant }, near, last) => [...(distant ? [near] : []), ...(middle ? [near + MIDDLE_DEPTH] : []), last];
 const fadingOut = (weight) => (weight < 1 ? weight : 0);
+const byDistance = (a, b) => a.distance - b.distance;
 const fadingIn = (weight) => (weight > 0 ? -weight : 0);
 
 // Each tree picks its own detail level, and neighbouring levels cross-fade through complementary dither patterns.
@@ -55,6 +56,8 @@ export class TreeDetail {
     this.trees = [];
     this.kinds = new Map();
     this.frusta = [];
+    this.visible = [];
+    this.others = [];
     this.share = 1;
   }
 
@@ -102,40 +105,53 @@ export class TreeDetail {
     this.commit();
   }
 
-  // Good until the next question: the frusta are used again.
+  // Good until the next question: the frusta are used again. Asked for every tree in every frame, so the answer makes nothing new.
   isIn(cameras) {
-    const frusta = cameras.map((camera, i) => (this.frusta[i] ??= new THREE.Frustum()).setFromProjectionMatrix(viewProjection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)));
-    return ({ sphere }) => frusta.some((frustum) => frustum.intersectsSphere(sphere));
+    const { frusta } = this;
+    cameras.forEach((camera, i) => (frusta[i] ??= new THREE.Frustum()).setFromProjectionMatrix(viewProjection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)));
+    return (tree) => {
+      for (let i = 0; i < cameras.length; i++) if (frusta[i].intersectsSphere(tree.sphere)) return true;
+      return false;
+    };
+  }
+
+  sortByDistance(eye, isAhead) {
+    const { visible, others } = this;
+    visible.length = others.length = 0;
+    for (const tree of this.trees) {
+      const dx = tree.x - eye.x;
+      const dz = tree.z - eye.z;
+      tree.distance = Math.sqrt(dx * dx + dz * dz);
+      (isAhead(tree) ? visible : others).push(tree);
+    }
+    visible.sort(byDistance);
   }
 
   // The trees in the beam of the headlights stand first in the pools, because only they are drawn for its shadow.
   // Those that only a mirror shows stand last, none of them in detail, and are drawn for the mirror alone.
   update(eye, camera, beam, mirrors) {
-    const isAhead = this.isIn([camera, beam]);
-    const visible = this.trees.filter(isAhead);
-    const others = mirrors.length ? this.trees.filter((tree) => !isAhead(tree)) : [];
-    for (const tree of visible) tree.distance = Math.hypot(tree.x - eye.x, tree.z - eye.z) / this.share;
-    visible.sort((a, b) => a.distance - b.distance);
+    this.sortByDistance(eye, this.isIn([camera, beam]));
+    const { visible, others } = this;
     const isLit = this.isIn([beam]);
 
     for (const pool of this.pools) pool.count = 0;
-    for (const tree of visible) if (isLit(tree)) this.place(tree);
+    for (const tree of visible) if (isLit(tree)) this.place(tree, tree.distance / this.share);
     for (const pool of this.pools) pool.countInBeam = pool.count;
-    for (const tree of visible) if (!isLit(tree)) this.place(tree);
+    for (const tree of visible) if (!isLit(tree)) this.place(tree, tree.distance / this.share);
     for (const pool of this.pools) pool.countAhead = pool.count;
     if (mirrors.length) {
       const isMirrored = this.isIn(mirrors);
-      for (const tree of others) if (isMirrored(tree)) this.place({ ...tree, distance: Math.max(COARSE_ENOUGH_FOR_A_MIRROR, Math.hypot(tree.x - eye.x, tree.z - eye.z)) });
+      for (const tree of others) if (isMirrored(tree)) this.place(tree, Math.max(COARSE_ENOUGH_FOR_A_MIRROR, tree.distance));
     }
     this.tiles.needsUpdate = true;
     this.commit();
     for (const pool of this.pools) pool.show(pool.countAhead);
   }
 
-  place({ kind, matrix, impostor, reaches, distance }) {
+  place({ kind, matrix, impostor, reaches }, distance) {
     let finerWeight = 0;
-    for (const [i, reach] of reaches.entries()) {
-      const weight = weightWithin(reach, distance);
+    for (let i = 0; i < reaches.length; i++) {
+      const weight = weightWithin(reaches[i], distance);
       if (weight > 0) kind.pools[i].push(matrix, finerWeight > 0 ? fadingIn(finerWeight) : fadingOut(weight));
       if (weight === 1) return;
       finerWeight = weight;

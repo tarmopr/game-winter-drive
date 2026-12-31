@@ -549,17 +549,22 @@ function dataTexture(array, width, height) {
   return texture;
 }
 
+const [dressed, clothes] = [[], []];
+
 // Draws with every village material replaced by its silhouette.
 export function asSilhouettes(scene, draw) {
-  const dressed = [];
-  scene.traverseVisible((object) => {
-    const silhouette = object.material && silhouettes.get(object.material);
-    if (!silhouette) return;
-    dressed.push([object, object.material]);
-    object.material = silhouette;
-  });
+  dressed.length = clothes.length = 0;
+  scene.traverseVisible(undress);
   draw();
-  for (const [object, material] of dressed) object.material = material;
+  for (let i = 0; i < dressed.length; i++) dressed[i].material = clothes[i];
+}
+
+function undress(object) {
+  const silhouette = object.material && silhouettes.get(object.material);
+  if (!silhouette) return;
+  dressed.push(object);
+  clothes.push(object.material);
+  object.material = silhouette;
 }
 
 // What nobody can see from the road lies on this layer. The shadows of the moon and the lamps are drawn once for all, so they need it.

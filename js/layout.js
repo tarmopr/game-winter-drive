@@ -278,9 +278,11 @@ const pads = Float64Array.from(houses.flatMap(({ x, z, length, depth }) => [x, z
 function groundWithPads(x, z) {
   let y = hills(x, z);
   for (let i = 0; i < pads.length; i += PAD_FIGURES) {
-    const d = Math.hypot(x - pads[i], z - pads[i + 1]);
+    const dx = x - pads[i];
+    const dz = z - pads[i + 1];
     const radius = pads[i + 3];
-    if (d < radius + PAD_ENDS) y = lerp(pads[i + 2], y, smoothstep(radius + PAD_LEVEL, radius + PAD_ENDS, d));
+    const ends = radius + PAD_ENDS;
+    if (dx * dx + dz * dz < ends * ends) y = lerp(pads[i + 2], y, smoothstep(radius + PAD_LEVEL, ends, Math.hypot(dx, dz)));
   }
   return y;
 }

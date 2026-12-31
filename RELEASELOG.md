@@ -7,7 +7,7 @@ What each version of Härmaküla brought. The version is shown on the start scre
 Nothing looks different. The game has less to do for it.
 
 - **What stands behind a house is no longer drawn.** The village used to be painted whole, with everything behind the houses and the forest, and then painted over. About a sixth of that work is gone on the road.
-- **Neighbours don't make you stumble.** Their clothes were sewn in one go just before they came into sight, and the picture stopped for a moment. Now they are sewn stitch by stitch.
+- **Neighbours don't make you stumble.** Their clothes were sewn in one go just before they came into sight, and the picture stopped for a moment. Now they are sewn stitch by stitch. The game also makes a third less litter in every picture, which had to be swept up while you drove.
 - **Less memory,** so a phone has less reason to throw the game out while you answer a call. If it takes the graphics away all the same, the game comes back by itself, and the round goes on where it was.
 - **The headlights** throw the same shadows as before with a third less effort.
 

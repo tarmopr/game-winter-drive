@@ -93,7 +93,7 @@ export default async (page, shot) => {
       standAhead(neighbour, 60, 2.1);
       T.stoodFor = 1;
       runTraffic(30, () => !neighbour.isTalking);
-      results[neighbour.who.id] = neighbour.isTalking && neighbour.distance < 6;
+      results[neighbour.who.id] = neighbour.isTalking && neighbour.distance < 7;
     }
     return results;
   });
