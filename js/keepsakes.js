@@ -41,11 +41,11 @@ function lanternsAt(spots) {
 }
 
 function welcome({ kit, lights, group }) {
-  for (const [index, out] of [[25, 1.7], [25, -1.7]]) {
+  for (const [index, out] of [[38, 1.7], [38, -1.7]]) {
     stand(kit, verge(0, index, out), { x: 0, z: 1 });
     snowballLantern(kit, lights, group);
   }
-  lanternsAt([verge(0, 28, 1.5), verge(0, 28, -1.5), verge(0, 31, 1.5), verge(0, 31, -1.5)])({ kit, lights, group });
+  lanternsAt([verge(0, 41, 1.5), verge(0, 41, -1.5), verge(0, 44, 1.5), verge(0, 44, -1.5)])({ kit, lights, group });
 }
 
 function snowHound({ kit }, spot) {
@@ -229,7 +229,7 @@ const HOUND_SPOT = { x: -7.6, z: -35.2, toRoad: { x: -0.93, z: 0.36 } };
 // One for each finished round, in this order, and they stay for good.
 const KEEPSAKES = [
   {
-    find: 'lanterns by the sign', at: verge(0, 26, 1.6), build: welcome,
+    find: 'lanterns by the sign', at: verge(0, 39, 1.6), build: welcome,
     rumour: 'Somebody has lit a few flames by the village sign.',
     line: ['Lumelaternad. Muri tunneb, et teda oodati.', 'Snow lanterns. Muri feels expected.'],
   },

@@ -84,6 +84,7 @@ Use real folklore and treat it as an ordinary part of village life. Creatures ar
 | Sookuningas | The king of the bogs: crowned, like a frog. He lifted the bog of Pusu and rowed it through the sky to its place. Where he holds court, creatures as black as soot and shaped like oven forks dance on a bridge in a great light, and in the morning there is no bridge. | Has rowed this bog here in three nights and is tired. His musician fell out on the way, so your radio has to do. Rows it one metre further before he goes. |
 | A horse that will not go on | A *kurivaim*, an evil spirit, stands in its way, and only the horse can see it. Make a cross on the road in front of it and the spirit is gone. | Raudi stops, and snow settles for a moment on somebody who is not there. The ruts are one track, your car makes the other. |
 | Mardid and kadrid | Mummers in November, dark and white | Ask to be let into the car, set you a riddle and wish you luck either way |
+| Rahvamaja | Built by the villagers themselves, for plays, choirs, dances and lotteries where the neighbours give the prizes | Everybody wins, because the neighbours gave too much. The grand prize has never left the building. |
 | Näärisokk | The New Year goat | Butts the car for luck |
 | Õnnevalamine | On the night the year turns, molten tin (once lead) goes into cold water. The lump, or its shadow by candlelight, tells the year: a ship means travel. Everybody argues about what it is. | Tiiu pours by the road. The shadow on her sheet is never quite clear, the driver says what it is, and that decides the year. No answer is wrong, except the ladle: that one is in her hand. |
 | Vastlapäev | Shrovetide: whoever slides farthest gets the longest flax | Tow Linda's sledge |
@@ -92,7 +93,7 @@ Use real folklore and treat it as an ordinary part of village life. Creatures ar
 
 ## The village
 
-Eighteen neighbours, a pastor, an innkeeper, a shopkeeper with a rival, a bus driver without a bus, and everybody who comes round on special days. [VILLAGE.md](VILLAGE.md) lists them all with their character, their homes and what happens there.
+Eighteen neighbours, a pastor, an innkeeper, a manager of the village hall who retired long ago, a shopkeeper with a rival, a bus driver without a bus, and everybody who comes round on special days. [VILLAGE.md](VILLAGE.md) lists them all with their character, their homes and what happens there.
 
 Houses, roads, wells and the lake are laid out in `js/layout.js`. Before you invent somebody new, look whether one of them would do. The village is small, and everybody knows everybody.
 

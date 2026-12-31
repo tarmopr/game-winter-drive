@@ -5,7 +5,7 @@ export default async (page) => {
   await page.evaluate(() => {
     const { stories, game, deeds, choice, surprises, purse, weather, grove } = harmakyla;
     const story = stories.grove;
-    const roads = { village: 1, grove: 26 };
+    const roads = { village: 1, grove: 27 };
     const COAST = { steer: 0, throttle: 0, brake: 0 };
     const hush = () => { game.messageUntil = 0; };
     const text = () => document.getElementById('say').innerText;
@@ -46,6 +46,6 @@ export default async (page) => {
   await ev(() => adv(5, { ...G.COAST, throttle: 1 }));
   say('driving off takes the question back', await ev(() => !G.choice.isOpen && ['goes', 'hidden'].includes(G.story.state)));
 
-  await ev(() => { at(1, 40, 0, 1); adv(1); G.hush(); at(26, 14, 0, 1); adv(2.2, { ...G.COAST, throttle: 1 }); adv(3, { ...G.COAST, handbrake: true }); G.wait(() => G.surprises.found.has('hobbled'), 20); });
+  await ev(() => { at(1, 40, 0, 1); adv(1); G.hush(); at(27, 14, 0, 1); adv(2.2, { ...G.COAST, throttle: 1 }); adv(3, { ...G.COAST, handbrake: true }); G.wait(() => G.surprises.found.has('hobbled'), 20); });
   say('whoever slides past with the handbrake on is praised', (await isFound('hobbled')) && (await ev(() => G.text().startsWith('Tamme tagant'))));
 };

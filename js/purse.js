@@ -3,7 +3,8 @@ import { THINGS, inEuros } from './things.js';
 
 const NEWS_STAYS = 5;
 
-const count = document.getElementById('purse');
+const panel = document.getElementById('purse');
+const [sum, boot] = panel.children;
 
 // Small change, and what lies in the boot, kept from one evening to the next.
 export class Purse {
@@ -85,9 +86,10 @@ export class Purse {
   show() {
     const isNews = this.game.clock < this.newsUntil;
     const aboard = this.aboard.reduce((sum, id) => sum + this.count(id), 0);
-    const holding = [this.cents && inEuros(this.cents), aboard && `${aboard} in the boot`].filter(Boolean).join(', ');
-    count.textContent = isNews ? this.news : holding;
-    count.classList.toggle('news', isNews);
+    const money = this.cents ? inEuros(this.cents) : '';
+    sum.textContent = isNews ? this.news : money;
+    boot.textContent = aboard && !isNews ? `${money && ', '}${aboard} in the boot` : '';
+    panel.classList.toggle('news', isNews);
   }
 
   update() {

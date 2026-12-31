@@ -6,12 +6,11 @@ What the owner has asked for, cut into releases, and how far each one is. The ru
 
 ## Now
 
-### The village hall, 1: the door opens
+### The village hall, 2: the play
 
-The raffle is small, so there is something to do from the first day. The hall takes the place of "the village hall and its Christmas play" in the owner's first list. For all its releases: nobody can lose, no points, original music and text only. "Research real village halls, folk dances and amateur theatre first."
+The biggest laugh on the list. Alone, because it is big. It joins the raffle as one more item of the hall's `programme` (`js/hall.js`). Three things to settle first: the programme passes on neither `updateIndoors(dt)` nor `press(code)` yet; Milvi's question has room for four answers and three are taken, so only what is on tonight may be offered; and the poster (`TONIGHT` in `js/notices.js`) promises dancing, a film and a choir as jokes, so whatever becomes real has to bring its own line for it. For all releases of the hall: nobody can lose, no points, original music and text only. "Research real village halls, folk dances and amateur theatre first."
 
-- [ ] **72** A village hall (rahvamaja), to be entered like the pub and the sauna. A notice board says what is on tonight.
-- [ ] **77** A raffle.
+- [ ] **73** A funny play by the villagers, "Kadunud hapukoor", with the player as prompter and stage crew, and several endings.
 
 Steps: [ ] references and causes [ ] rough version [ ] look and improve [ ] frames, keyboard, phone [ ] critic and second pass [ ] documents and checks [ ] released
 
@@ -41,12 +40,6 @@ Everything from here on is approved. The owner asked for small releases, "more v
 **So that nothing has to be made twice when the seasons come (92):** the snow on a new thing is a piece of its own and not part of the thing. Nothing new depends on the road over the ice. Leena's story does depend on winter: the fort of the children is made of snow, so in summer her ski needs another flagpole.
 
 **For every car:** "Study photos, sizes, weight and how the original drives before designing each one. Each must be clearly different to drive." "Each car needs an owner, a deed to earn it, a cockpit, a line in the garage and one thing it likes to do." Village names only: no brands, no copied numbers, paint schemes or logos. Which originals to study is kept outside this repository; ask the owner.
-
-### The village hall, 2: the play
-
-The biggest laugh on the list. Alone, because it is big.
-
-- [ ] **73** A funny play by the villagers, "Kadunud hapukoor", with the player as prompter and stage crew, and several endings.
 
 ### Eilne
 
@@ -199,6 +192,11 @@ Suggested by an agent or left over from earlier work. **Not to be built before t
 ## Done
 
 Newest first, each with its version. Items keep their numbers.
+
+### The village hall, 1: the door opens: 1.65.0 (2027-01-01)
+
+- [x] **72** A village hall (rahvamaja), to be entered like the pub and the sauna. A notice board says what is on tonight.
+- [x] **77** A raffle.
 
 ### The horse, 1: met on the road: 1.64.0 (2026-12-31)
 

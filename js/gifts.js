@@ -16,8 +16,8 @@ const NEIGHBOURS = {
   tamme: { to: ['Jaanile', 'For Jaan'], thanks: ['Aitäh. Vastu annan nõu: ära pidurda jääl.', 'Thanks. Here is some advice in return: do not brake on ice.'] },
   saare: { to: ['Helgile', 'For Helgi'], thanks: ['Ma nägin juba ristmikult, et sul on midagi kaasas.', 'I could see from the crossroads that you had something with you.'] },
   nurme: { to: ['Kaljule', 'For Kalju'], thanks: ['Minu ajal olid need suuremad. Aitäh.', 'In my day they were bigger. Thank you.'] },
-  mae: { to: ['Evile', 'For Evi'], thanks: ['Kanad arutasid. Nad on nõus.', 'The hens have talked it over. They accept.'], gives: 'egg', loves: { egg: ['See on ju meie oma! Kana tahab seletust.', 'But that is one of ours! The hen would like an explanation.'] } },
-  poldu: { to: ['Antsule', 'For Ants'], thanks: ['Kolmas sel nädalal! Nüüd on komplekt.', 'The third one this week! Now I have the set.'], gives: 'bolt', loves: { bolt: ['Siin see ongi! Traktor sõidab juba kuu aega ainult vasakule.', 'There it is! For a month now the tractor has only turned left.'] } },
+  mae: { to: ['Evile', 'For Evi'], thanks: ['Kanad arutasid. Nad on nõus.', 'The hens have talked it over. They accept.'], gives: 'egg', delights: { alarm: 'rooster' }, loves: { alarm: ['Äratuskell! Kukk on sinu! … Kukk ütles ei.', 'An alarm clock! The rooster is yours! … The rooster says no.'], egg: ['See on ju meie oma! Kana tahab seletust.', 'But that is one of ours! The hen would like an explanation.'] } },
+  poldu: { to: ['Antsule', 'For Ants'], thanks: ['Kolmas sel nädalal! Nüüd on komplekt.', 'The third one this week! Now I have the set.'], gives: 'bolt', loves: { knob: ['Minu nupp! Nüüd on puudu ainult masin.', 'My knob! Now the only thing missing is the machine.'], bolt: ['Siin see ongi! Traktor sõidab juba kuu aega ainult vasakule.', 'There it is! For a month now the tractor has only turned left.'] } },
   korterid: { to: ['Maiele', 'For Maie'], thanks: ['Annan edasi. Kohe, kui olen ise proovinud.', 'I shall pass it on. As soon as I have tried it myself.'] },
   oja: { to: ['Tiiule', 'For Tiiu'], thanks: ['Mis? Kingitus? Oota, ma panen hambad suhu!', 'What? A present? Wait, let me put my teeth in!'] },
   metsa: { to: ['Unole', 'For Uno'], thanks: ['…', '… (For Uno, that was a speech.)'], gives: 'cone', loves: { cone: ['… !', '… ! (It was one of his favourites.)'] } },
@@ -25,10 +25,10 @@ const NEIGHBOURS = {
   lounatalu: { to: ['Reinule', 'For Rein'], thanks: ['Hea küll. Täna on parkimine tasuta.', 'Very well. Tonight the parking is free.'] },
   jarve: { to: ['Mallele', 'For Mall'], thanks: ['Kass vaatas üle. Kala ei ole, aga sobib.', 'The cat has inspected it. It is no fish, but it will do.'] },
   pihla: { to: ['Sirjele', 'For Sirje'], thanks: ['Näed! Ma ju ütlesin, et olin hea laps!', 'You see! I told you I had been a good child!'], gives: 'apple' },
-  lepa: { to: ['Heinole', 'For Heino'], thanks: ['Tasa! Selle ma peidan naise eest ära.', 'Shh! I shall hide this one from my wife.'] },
-  soo: { to: ['Urmasele', 'For Urmas'], thanks: ['Kas kiri oli ka juures? … Ei midagi, niisama küsin.', 'Was there a letter with it? … Never mind, just asking.'], loves: { wellington: ['Vasak! Ma olen üheksa aastat ainult paremal jalal käinud!', 'The left one! For nine years I have been hopping on the right!'] }, delights: { wellington: 'both boots' } },
+  lepa: { to: ['Heinole', 'For Heino'], thanks: ['Tasa! Selle ma peidan naise eest ära.', 'Shh! I shall hide this one from my wife.'], loves: { alarm: ['Ei! … Ma alles sain sellest lahti.', 'No! … I had only just got rid of it.'] } },
+  soo: { to: ['Urmasele', 'For Urmas'], thanks: ['Kas kiri oli ka juures? … Ei midagi, niisama küsin.', 'Was there a letter with it? … Never mind, just asking.'], loves: { pigPortrait: ['Näe, siga! Ta küsis just, kellele see läks.', 'Look, it is her! She was asking who had won it.'], wellington: ['Vasak! Ma olen üheksa aastat ainult paremal jalal käinud!', 'The left one! For nine years I have been hopping on the right!'] }, delights: { wellington: 'both boots' } },
   kivi: { to: ['Lindale', 'For Linda'], thanks: ['Lastele! Kümme sekundit vaikust. Aitäh sulle.', 'For the children! Ten whole seconds of quiet. Thank you.'] },
-  vana: { to: ['Õiele', 'For Õie'], thanks: ['Nii ilus! … Kes sa oled?', 'How lovely! … Who are you?'], gives: 'kroon', loves: { kroon: ['Näed, ma ju ütlesin, et see tuleb tagasi!', 'There, I told you it would come back!'] } },
+  vana: { to: ['Õiele', 'For Õie'], thanks: ['Nii ilus! … Kes sa oled?', 'How lovely! … Who are you?'], gives: 'kroon', loves: { calendar: ['1987! See on ju täiesti uus!', '1987! But this is brand new!'], kroon: ['Näed, ma ju ütlesin, et see tuleb tagasi!', 'There, I told you it would come back!'] } },
 };
 const AGAIN = [['Veel? Kas sa kolid välja?', 'More? Are you moving out?'], ['Nüüd aitab, muidu pean su lapsendama.', 'That will do, or I shall have to adopt you.']];
 
@@ -125,7 +125,7 @@ export class Gifts {
   // Who would take it: the one in the car first, then whoever stands outside, then the house whose yard this is.
   get taker() {
     const { stories, surprises, snowman, physics } = this.village;
-    const { pastor, santa, nightShop, moose, postman, kaljusRide, iceFishing, grove, sleeper } = stories;
+    const { pastor, santa, nightShop, moose, postman, kaljusRide, iceFishing, grove, sleeper, hall } = stories;
     const awayFrom = ({ x, z }) => Math.hypot(physics.x - x, physics.z - z);
     if (santa.isAboard) return { ...SANTA, id: 'santa', pitch: 88, voice: quoted('Jõuluvana') };
     if (pastor.isAboard) return { ...PASTOR, id: 'pastor', pitch: 110, voice: quoted('Õpetaja') };
@@ -135,6 +135,7 @@ export class Gifts {
     if (iceFishing.taker) return iceFishing.taker;
     if (grove.taker) return grove.taker;
     if (sleeper.taker) return sleeper.taker;
+    if (hall.taker) return hall.taker;
     if (nightShop.canServe) return { ...MAIRE, id: 'maire', pitch: 205, voice: quoted('Poe-Maire') };
     if (!snowman.piece.isBroken && awayFrom(snowman.place) < SNOWMAN_REACH) return { ...SNOWMAN, id: 'snowman', voice: asTold };
     const { host } = surprises;

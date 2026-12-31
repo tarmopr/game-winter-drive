@@ -100,7 +100,7 @@ select { min-height: 32px; margin-left: 6px; padding: 4px 8px 1px; border: 0; bo
 #chart-button:hover canvas { box-shadow: 0 0 0 2.5px var(--lamp); }
 #chart p { margin: 8px 6px 0 0; font-size: 15px; text-shadow: 0 1px 10px rgb(4 10 20 / .9); }
 #purse { display: inline-block; margin: -6px -6px -6px -2px; padding: 6px; background: none; color: var(--mist); font: inherit; text-shadow: inherit; font-variant-numeric: tabular-nums; transition: color .6s; }
-#purse:empty { display: none; }
+#purse:not(:has(span:not(:empty))), .indoors #purse .boot { display: none; }
 .driving #purse { pointer-events: auto; }
 #purse:hover { color: var(--snow); }
 #purse.news { color: var(--lamp); }
@@ -724,6 +724,9 @@ body:has(:is(#deed, #choice, #cards, #slip, #end).on) #radio-caption, .halted #r
 body:has(#choice.on) #slip, .indoors #slip { left: max(20px, env(safe-area-inset-left)); top: 96px; bottom: auto; max-width: min(320px, calc(100% - 150px)); transform: translate(-40px, 0) rotate(-1.2deg); }
 body:has(#choice.on) #slip.on, .indoors #slip.on { transform: rotate(-1.2deg); }
 body.indoors:has(#choice.on) #slip, .indoors #slip { top: max(20px, env(safe-area-inset-top)); }
+@media (orientation: landscape) and (max-height: 480px) {
+  .indoors #slip { max-width: 176px; }
+}
 .in-garage #slip { top: max(20px, env(safe-area-inset-top)); bottom: auto; }
 #halt p, #turn p { max-width: 34ch; margin: 0 0 22px; font-size: 17px; text-wrap: balance; }
 h2 { margin: 0 0 10px; font-size: 32px; line-height: 1.1; }

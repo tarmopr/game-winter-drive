@@ -63,6 +63,14 @@ const CUTS = {
     const cover = step01(line, line + 0.010, p.y);
     return { cover, thick: cover * (0.020 + 0.012 * bristles(p, 60)) };
   },
+  // Set in curlers every other Friday. The colour begins below the volume here too.
+  permed: (p) => {
+    const line = mixed(-0.052, 0.054, step01(0.004, 0.062, p.z));
+    const cover = step01(line - 0.012, line - 0.004, p.y + 0.003 * bristles(p, 190));
+    const rises = step01(line, line + 0.034, p.y);
+    const curls = Math.min(1, 1.5 * Math.abs(valueNoise(p.x * 58 + 9, p.y * 58 + p.z * 40 + 20)));
+    return { cover, thick: rises * (0.017 + 0.011 * curls) + cover * 0.002, smooth: 0.94, shade: 0.50 + 0.80 * curls };
+  },
   parted: (p) => {
     const line = mixed(-0.062, 0.062, step01(0.000, 0.055, p.z)) + 0.010 * Math.abs(p.x) / 0.05 * -step01(0.02, 0.06, p.z);
     const cover = step01(line, line + 0.008, p.y);
@@ -155,7 +163,8 @@ export function portrait(figure, { skin, hair, cut = 'cropped', whiskers = 'none
     const runny = coldNose * step01(0.030, 0.012, Math.hypot(p.x, (p.y - NOSE_TIP) * 0.8, (p.z - 0.098) * 0.9)) * step01(0.074, 0.086, p.z);
     const flesh = mix3(mix3(skin, rosy, Math.min(1, cheek + nosy * 0.8)), SORE, runny);
     const bearded = mix3(flesh, whiskerColor.map((c) => c * tone), WHISKERS[whiskers](p).cover);
-    return mix3(bearded, hair.map((c) => c * tone), CUTS[cut](p).cover);
+    const { cover, shade = 1 } = CUTS[cut](p);
+    return mix3(bearded, hair.map((c) => c * tone * shade), cover);
   };
   figure.sculpt(v3(0, 0, 0), surface, colorAt, { across: 132, down: 96 });
 

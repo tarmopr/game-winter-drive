@@ -2,6 +2,15 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.65.0 (2027-01-01)
+
+- **The village hall is open.** Rahvamaja, the yellow house by the main road, south-east of the village. The lights are on and somebody is clapping, so go in. Milvi ran it until she retired in 2003, and still has the key.
+- **There is a raffle, and every ticket wins.** The first one is free. The neighbours have given what they could spare. Whoever wins everything on the table gets the grand prize, and may try to take it home.
+- **Give something for the raffle** out of the boot, and it lies on the next table. Somebody will win it. Possibly you.
+- **A notice board** says what is on tonight, what somebody is still looking for, and who took the ladder.
+- Five new things for the boot, five new pictures for the album, and two new lines on Muri's list.
+- The village sign has moved a few metres, so that it does not stand in front of the porch.
+
 ## 1.64.0 (2026-12-31)
 
 - **Kalju has a horse.** Raudi is a small Estonian chestnut with a flaxen mane, a painted bow over his neck and a bell. He pulls Kalju's green sleigh round the village, at a trot, and uphill at a walk.

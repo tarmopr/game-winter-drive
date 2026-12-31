@@ -39,7 +39,7 @@ To play one by hand on the live site, use the **How** column and these from the 
 
 A **sample** is a point along a road, roughly one per metre: `(await import('./js/layout.js')).roads[0].samples[762]` gives its `x` and `z`. Road 0 is the main road, road 1 the lane in the west.
 
-## Muri's album (197)
+## Muri's album (202)
 
 A picture is taken when something turns up for the first time. The album outlives the round.
 
@@ -110,7 +110,7 @@ Each place has a sign and a bench.
 | `tea by the fields` | Tee põldude ääres<br>Tea by the fields | Stop at the bench on the western lane (road 1, sample 150), headlights off, hands off, 7 s. |
 | `tea by the church` | Tee kiriku juures<br>Tea by the church | The same at the bench by the church (main road, sample 392). |
 | `tea by the lake` | Tee järve ääres<br>Tea by the lake | The same at the bench by the lake (main road, sample 795). |
-| `tea by the bog` | Tee raba ääres<br>Tea by the bog | The same at the bench on the winter road across the bog (road 27, sample 92). |
+| `tea by the bog` | Tee raba ääres<br>Tea by the bog | The same at the bench on the winter road across the bog (road 28, sample 92). |
 
 ### Village life (Külaelu, 20)
 
@@ -179,6 +179,20 @@ Everything you are given or buy lies in the boot. It opens with **I**, with **Bo
 | `sauna hens` | Kolm kana laval<br>Three hens on the bench | Buy a drink to take along at the pub (**Kaasa** on the menu, 0.20 € more than a glass) and pass the tankard round on the bench. |
 | `last on the bench` | Viimane laval<br>Last one on the bench | Keep throwing water on the stones until everybody else has left. |
 
+### The village hall (Rahvamaja, 5)
+
+The yellow house by the main road, at 51, 180. Stop at its gate and choose **Astun sisse**. It is open on every evening, but not with a passenger in the car, so on an evening of fetching people home only once all are there.
+
+| Find | In the album | How |
+| --- | --- | --- |
+| `rahvamaja` | Kes tuli, see on oma<br>Whoever comes belongs | Go in. |
+| `raffle` | Iga loos võidab<br>Every ticket wins | Choose **Võtan loosi**, then one of three rolls on the plate. The first ticket ever is free, then they cost 0.50 €, three an evening at most. The number says which prize on the table is yours. Whoever cannot pay is treated by Evi once. After that, anything from the boot, given at the gate (**Loteriile**), is worth a ticket. |
+| `grand prize` | Peavõit, mis ei mahu<br>The prize that never fits | Win everything on the table, five prizes or more, over as many evenings as it takes. The next ticket is a ten: a washing machine without its drum, which is what the tickets come out of. It stays, and you take home the knob. Later wins bring a jar of coffee and a kohuke in turn. Then the next table is laid, one of four. |
+| `own present` | Tuli tagasi<br>It came back | Give something from the boot for the raffle. It lies on the next table, among the others, or on the one after that if it is full. Two of the same thing are two tickets but one prize. Win it. |
+| `rooster` | Kukk ütles ei<br>The rooster said no | Win the alarm clock, which lies on the first table and on the fourth, and give it to Evi at Mäe. |
+
+To test them: `harmakyla.stories.hall.keepInMind({ laid: [] })` empties the table, so that the next ticket is the grand prize.
+
 ### Evening jobs (Õhtutööd, 7)
 
 One for each day of the week, from Monday's gingerbread to Sunday's choir. They take turns, one after each finished round. Once one round is finished, **Tonight’s round** in *What shall we do tonight?* on the start screen picks one.
@@ -241,7 +255,7 @@ One more thing appears after every finished round, whichever evening it was. To 
 
 ### The grove (Hiis, 5)
 
-An old track leaves the main road at samples 566 and 606, a little way past Metsa, and passes the oak and the stone in the middle: road 26, samples 25–32, about 197, -157. Candlelight in a hollow oak shows the way.
+An old track leaves the main road at samples 566 and 606, a little way past Metsa, and passes the oak and the stone in the middle: road 27, samples 25–32, about 197, -157. Candlelight in a hollow oak shows the way.
 
 | Find | In the album | How |
 | --- | --- | --- |
@@ -268,7 +282,7 @@ Honking sends the one who runs along away. The bear takes presents: the paw come
 
 ### The bog (Raba, 8)
 
-A winter road, marked with straw-topped poles, leaves the western lane at its samples 200 and 132, on both sides of Soo, and crosses the bog: road 27. The bog begins at sample 69 and ends at sample 153.
+A winter road, marked with straw-topped poles, leaves the western lane at its samples 200 and 132, on both sides of Soo, and crosses the bog: road 28. The bog begins at sample 69 and ends at sample 153.
 
 | Find | In the album | How |
 | --- | --- | --- |
@@ -401,9 +415,9 @@ They follow the real date. **Calendar** in *What shall we do tonight?* on the st
 | `longest ride` | Pikk liug<br>A long slide | Shrovetide: stop beside Linda, tow her sledge, get up speed on a straight and let go of the rope (Enter, the button, or the horn). It takes 40 m. |
 | `flag day` | Lipp vardasse<br>Flag day | Independence Day (24 February): honk near a house with its flag out. |
 
-## Muri's list (84)
+## Muri's list (86)
 
-The list holds the **main** accomplishments, the album holds every one. What only stands in the album is under [Side accomplishments](#side-accomplishments-23).
+The list holds the **main** accomplishments, the album holds every one. What only stands in the album is under [Side accomplishments](#side-accomplishments-25).
 
 In the pause menu, on 8 pages, and in the picture of the last house. The arrows turn the pages, and the menu opens on the page of the newest line. A tap on a line shows its hint. A line with several finds is done when all of them have turned up. Muri says a hint aloud after about two minutes of driving without any discovery.
 
@@ -469,14 +483,14 @@ Once every delivery of the evening is made, the end card and the road show how m
 | Earn a seat on the bench. | `sauna bench` |
 | Stand a round in the heat. | `sauna hens` |
 | Be the last one sitting. | `last on the bench` |
+| Win something. It is unavoidable. | `rahvamaja`, `raffle` |
+| Win what nobody can carry. | `grand prize` |
 | Live through a whole week. | `gingerbread evening`, `post evening`, `firewood evening`, `sauerkraut evening`, `spruce evening`, `sauna evening`, `singers evening` |
 | Find five lost songs. | `fiddle tape`, `jaw harp tape`, `choir tape`, `disco tape`, `bagpipe tape` |
-| Give the village a memory. | `lanterns by the sign`, `snow hound`, `street lights`, `bird table`, `muri road`, `snow castle`, `lanterns by the lake`, `village swing` |
 | Win or lose at everything there is. | `turakas`, `must notsu`, `usun ei usu` |
 | Pay for everybody. | `round` |
-| Fill the garage. | `new mossu`, `new sapakas`, `new taatsun`, `new sirje`, `new simman`, `new metsis`, `new kärt`, `new mull`, `new esimees`, `new viuh`, `new kahlaja`, `new paasik`, `new jonnipunn` |
 
-### On the road (Teel, 6)
+### On the road (Teel, 7)
 
 | Line | Find |
 | --- | --- |
@@ -485,12 +499,14 @@ Once every delivery of the evening is made, the end card and the road show how m
 | Get home before a neighbour does. | Any one of those below |
 | Beat them all to the washing line. | `beat ants`, `beat sirje`, `beat heino`, `beat helgi`, `beat ranger`, `beat maie`, `beat rein`, `beat linda` |
 | Drive every car the way it likes. | `tail first`, `rolls by itself`, `engine in front`, `granddad dances`, `folders stayed`, `accordion asleep`, `mushroom spot`, `no pulse`, `all thirteen`, `motorcade`, `said its name`, `no road`, `line 94`, `argues back`, `basket flies` |
+| Fill the garage. | `new mossu`, `new sapakas`, `new taatsun`, `new sirje`, `new simman`, `new metsis`, `new kärt`, `new mull`, `new esimees`, `new viuh`, `new kahlaja`, `new paasik`, `new jonnipunn` |
 | See what only a horse can see. | `cross on the road` |
 
-### Every little helps (Abiks ikka, 7)
+### Every little helps (Abiks ikka, 8)
 
 | Line | Find |
 | --- | --- |
+| Give the village a memory. | `lanterns by the sign`, `snow hound`, `street lights`, `bird table`, `muri road`, `snow castle`, `lanterns by the lake`, `village swing` |
 | Pull somebody out of a long argument. | `tractor` |
 | Help an answer on its way. | `postman`, `cure`, `letter from 1987`, `answer` |
 | Give something away. | `present` |
@@ -533,7 +549,7 @@ Once every delivery of the evening is made, the end card and the road show how m
 | Send a sledge much too far. | `longest ride` |
 | Salute the flag. | `flag day` |
 
-### Side accomplishments (23)
+### Side accomplishments (25)
 
 These are in the album only, each for a reason. The check `docs` fails when a find is neither on the list nor here.
 
@@ -545,6 +561,8 @@ These are in the album only, each for a reason. The check `docs` fails when a fi
 | `sparkler` | Bought and lit, nothing more |
 | `every gate` | The long way on from `gate lights`: eighteen times three euros is nobody's duty |
 | `koera karv` | One of the drinks |
+| `own present` | One of the ways on from `raffle`, and only luck brings it |
+| `rooster` | One of the answers to a present. A notice at the village hall gives it away. |
 | `queasy` | A mishap |
 | `one horsepower` | The first step to `cross on the road` |
 | `tipped hat` | Good manners, and it happens by itself |

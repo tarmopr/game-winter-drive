@@ -96,6 +96,46 @@ export const THINGS = {
     name: ['Vasak kummik', 'A left wellington'], about: ['Rabast. Seest kuiv. See teebki kahtlaseks.', 'From the bog. Dry inside, which is the suspicious part.'],
     uses: [{ says: ['Proovin jalga', 'Try it on'], line: ['Parajasti minu number. Kahju, et jalgu on kaks.', 'Just my size. A pity about the other foot.'], sound: 'card', keeps: true }],
   },
+  alarm: {
+    name: ['Äratuskell', 'An alarm clock'], about: ['Heliseb ainult siis, kui keegi magab.', 'It only rings when somebody is asleep.'],
+    uses: [{ says: ['Keeran üles', 'Wind it up'], line: ['Trrrr! Muri on ärkvel. Külas läks kolm tuld põlema.', 'Brrring! Muri is awake. Three lights came on in the village.'], sound: 'alarmClock', keeps: true }],
+  },
+  calendar: {
+    name: ['Kalender, 1987', 'A calendar, 1987'], about: ['Ajakohane. Umbes iga kümne aasta tagant.', 'Up to date. About once every ten years.'],
+    uses: [{
+      says: ['Vaatan, mis päev on', 'See what day it is'], sound: 'card', keeps: true,
+      lines: [
+        ['Kolmapäev. Lepime kokku, et on kolmapäev.', 'Wednesday. Let us agree that it is Wednesday.'],
+        ['Punane püha! Muri võtab päeva vabaks.', 'A public holiday! Muri is taking the day off.'],
+        ['Siin on kirjas „Vello, 3 rubla“. Vello ei mäleta.', 'It says “Vello, 3 roubles”. Vello does not remember.'],
+      ],
+    }],
+  },
+  doily: {
+    name: ['Heegeldatud linik', 'A crocheted doily'], about: ['Milvi heegeldatud. Sobib kõige alla ja mitte kuhugi.', 'Crocheted by Milvi. It goes under everything and with nothing.'],
+    uses: [{ says: ['Panen armatuurile', 'Put it on the dashboard'], line: ['Auto on nüüd viisakas. Muri ei julge sinna peale hingata.', 'The car is respectable now. Muri does not dare to breathe on it.'], sound: 'card', keeps: true }],
+  },
+  pigPortrait: {
+    name: ['Sea portree', 'A portrait of a pig'], about: ['Soo Urmase siga. Allkiri on ehtne.', 'The pig at Soo. The signature is genuine.'],
+    uses: [{
+      says: ['Vaatan silma', 'Look it in the eye'], sound: 'oink', keeps: true,
+      lines: [
+        ['Silmad käivad kaasa. Kärss ka.', 'The eyes follow you round. So does the snout.'],
+        ['Muri ja siga vaatasid teineteist kaua. Viik.', 'Muri and the pig looked at each other for a long time. It was a draw.'],
+      ],
+    }],
+  },
+  knob: {
+    name: ['Pesumasina nupp', 'The knob of a washing machine'], about: ['Peavõit. Ülejäänu ei mahtunud.', 'The grand prize. The rest of it did not fit.'],
+    uses: [{
+      says: ['Valin programmi', 'Choose a programme'], sound: 'relay', keeps: true,
+      lines: [
+        ['Programm 1: valge pesu. Väljas juba töötab.', 'Programme 1: whites. It is running already, outside.'],
+        ['Programm 4: villased. Muri astus sammu eemale.', 'Programme 4: woollens. Muri took a step back.'],
+        ['Programm 7: tsentrifuug. Seda teed järgmises kurvis ise.', 'Programme 7: spin. You will do that one yourself in the next bend.'],
+      ],
+    }],
+  },
   jug: {
     name: ['Õllekann, 1703', 'A beer jug, 1703'], about: ['Keegi peitis selle rappa ja läks kaarti tooma.', 'Somebody hid it in the bog and went to fetch a map.'],
     uses: [{ says: ['Puhun sisse', 'Blow across it'], line: ['Huu. Aidast vastati: huu.', 'Hoo. Something in the barn answered: hoo.'], sound: 'hoot', keeps: true }],

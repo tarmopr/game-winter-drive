@@ -760,7 +760,7 @@ export function buildProps(scene, kit, lights, vegetation, addSign, resolution) 
 
   lampHeads.push(buildBusStop(kit, lights, addSign));
 
-  const entry = roadPoint(main, 22);
+  const entry = roadPoint(main, 35);
   roadSign(kit, addSign, entry.x - entry.tz * 5.4, entry.z + entry.tx * 5.4, -entry.tx, -entry.tz, signTexture(['HÄRMAKÜLA'], { w: 1024, h: 230, font: '700 138px "Overpass", "Helvetica Neue", Arial, sans-serif' }), 2.5, 0.56, 1.75);
   const northIndex = main.samples.reduce((best, s, i) => (Math.hypot(s.x - 62, s.z + 163) < Math.hypot(main.samples[best].x - 62, main.samples[best].z + 163) ? i : best), 0);
   const north = roadPoint(main, northIndex);

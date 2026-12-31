@@ -36,7 +36,7 @@ export class Stroll {
     return [this.hero.root, this.muri.root];
   }
 
-  // The doorstep knows its own way in: middle, outward, wayFrom(place), heightAt(place), isNear(place), open() and close().
+  // The doorstep knows its own way in: middle, outward, wayFrom(place), heightAt(place), isNear(place), open() and close(). It may have a filmedFrom of its own.
   to(doorstep, then) {
     const { physics } = this.village;
     this.doorstep = doorstep;
@@ -60,12 +60,13 @@ export class Stroll {
 
   // Films from the side they do not come from.
   settleCamera() {
-    const { middle, outward } = this.doorstep;
+    const { middle, outward, filmedFrom } = this.doorstep;
     const across = { x: outward.z, z: -outward.x };
     const start = this.way.at(this.travelled);
     const side = Math.sign((start.x - middle.x) * across.x + (start.z - middle.z) * across.z) || 1;
-    const { out, up } = FILMED_FROM;
-    const aside = -side * FILMED_FROM.side;
+    const from = { ...FILMED_FROM, ...filmedFrom };
+    const { out, up } = from;
+    const aside = -side * from.side;
     this.eye.set(middle.x + outward.x * out + across.x * aside, 0, middle.z + outward.z * out + across.z * aside);
     this.eye.y = groundHeight(this.eye.x, this.eye.z) + up;
   }

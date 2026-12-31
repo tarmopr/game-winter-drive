@@ -216,10 +216,12 @@ const STEP_DEPTH = 0.70;
 
 const FLOOR = 0.46;
 const FLATS = { base: 0.75, storey: 2.85 };
+const HALL = { base: 0.62, walls: 3.9 };
 const LOFT_HOLE = { wide: 0.36, high: 0.44, upTheGable: 0.67 };
 
 function heightsOf({ type, depth }) {
   if (type === 'flats') return { eave: FLATS.base + FLATS.storey * 2 + 0.25, rise: depth * 0.27 };
+  if (type === 'hall') return { eave: HALL.base + HALL.walls, rise: depth * 0.36 };
   const farm = type === 'farm';
   return { eave: FLOOR + (farm ? 2.55 : 2.7), rise: depth * (farm ? 0.43 : 0.50) };
 }
@@ -729,7 +731,141 @@ function pub(kit, lights, house, addSign) {
   solidBox(kit, 0, 0, L / 2 + 0.1, D / 2 + 0.1);
 }
 
-const builders = { pub, farm: dwelling, cottage: dwelling, barn, shop, flats, church, sauna };
+// Turned by a quarter, for a roof whose ridge runs from front to back.
+function crosswise(kit, x, z, build) {
+  const saved = kit.frame.clone();
+  kit.frame.multiply(new THREE.Matrix4().makeRotationY(Math.PI / 2).setPosition(x, 0, z));
+  kit.rotation.setFromMatrix4(kit.frame);
+  build();
+  kit.frame.copy(saved);
+  kit.rotation.setFromMatrix4(kit.frame);
+}
+
+// What hangs outside, for whoever does not come in.
+function posters() {
+  const canvas = Object.assign(document.createElement('canvas'), { width: 512, height: 610 });
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#8a6a42';
+  ctx.fillRect(0, 0, 512, 610);
+  ctx.textAlign = 'center';
+  const paper = (x, y, w, h, tilt, background, ink, lines) => {
+    ctx.save();
+    ctx.translate(x + w / 2, y + h / 2);
+    ctx.rotate(tilt);
+    ctx.fillStyle = background;
+    ctx.fillRect(-w / 2, -h / 2, w, h);
+    ctx.fillStyle = ink;
+    for (const [text, size, at] of lines) {
+      ctx.font = `800 ${size}px "Overpass", Arial, sans-serif`;
+      ctx.fillText(text, 0, at - h / 2, w * 0.9);
+    }
+    ctx.fillStyle = '#b8402c';
+    ctx.beginPath();
+    ctx.arc(0, 12 - h / 2, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  };
+  paper(26, 24, 460, 300, -0.012, '#f1e6c8', '#8c1f16', [['TÄNA', 58, 84], ['LOTERII', 104, 188], ['Iga loos võidab!', 48, 258]]);
+  paper(36, 350, 206, 236, 0.03, '#e7ecef', '#22323c', [['Laulukoor', 36, 70], ['otsib bassi.', 32, 118], ['Kell on', 30, 172], ['juba olemas.', 30, 208]]);
+  paper(270, 344, 212, 214, -0.035, '#f3e3a2', '#2c2a1c', [['Kadunud:', 36, 70], ['üks kinnas.', 32, 116], ['Leitud:', 36, 166], ['teine kinnas.', 32, 200]]);
+  return canvas;
+}
+
+// What the villages built for themselves between the wars: tall windows for the hall, a porch on pillars for the speeches, and a low end for the stage.
+function villageHall(kit, lights, house, addSign) {
+  const { length: L, depth: D } = house;
+  const { base, walls } = HALL;
+  const { eave, rise } = heightsOf(house);
+  const front = v3(0, 0, 1);
+  const tint = color(house.tint);
+  const trim = color(0xe2ddd0);
+  const stone = color(0xb3aea4);
+  const roofTint = color(0x7e4a3c);
+  const cornerBoards = (length, depth, top, middle = 0) => {
+    for (const s of [-1, 1]) for (const f of [-1, 1]) {
+      kit.box('paint', middle + s * (length / 2 + 0.015), (base + top) / 2, f * (depth / 2 - 0.09), 0.05, top - base, 0.22, trim);
+      kit.box('paint', middle + s * (length / 2 - 0.09), (base + top) / 2, f * (depth / 2 + 0.015), 0.22, top - base, 0.05, trim);
+    }
+  };
+
+  kit.box('stone', 0, base / 2 - 0.6, 0, L + 0.16, base + 1.2, D + 0.16, stone);
+  kit.box(house.wall, 0, base + walls / 2, 0, L, walls, D, tint);
+  kit.box('paint', 0, base + 0.09, 0, L + 0.07, 0.18, D + 0.07, trim);
+  kit.box('paint', 0, eave - 0.16, 0, L + 0.06, 0.30, D + 0.06, trim);
+  cornerBoards(L, D, eave);
+  for (const s of [-1, 1]) kit.triangle('boardV', v3((s * L) / 2, eave, s * D * 0.5), v3((s * L) / 2, eave, -s * D * 0.5), v3((s * L) / 2, eave + rise, 0), tint.clone().multiplyScalar(0.92));
+  gableRoof(kit, { length: L, depth: D, eave, rise, trim, seed: 27, snow: 0.34, tint: roofTint });
+  icicles(kit, makeRandom(27), L, eave - 0.36, D / 2 + 0.49, 26);
+
+  const [tall, wide] = [2.15, 1.25];
+  for (const x of [-L * 0.40, -L * 0.265, L * 0.265, L * 0.40]) {
+    addWindow(kit, { x, y: base + 0.95 + tall / 2, z: D / 2, facing: front, w: wide, h: tall, trim, bars: 'six', seed: 31 + x, level: 1.2, type: 3, group: kit.windowGroup, tint: color(0xe6b468) });
+    litWindowLight(lights, kit, x, base + 1.9, D / 2, front, 2.5);
+  }
+  for (const x of [-L * 0.36, -L * 0.12, L * 0.12, L * 0.36]) {
+    addWindow(kit, { x, y: base + 0.95 + tall / 2, z: -D / 2, facing: v3(0, 0, -1), w: wide, h: tall, trim, bars: 'six', seed: 41 + x, level: 0.9, type: 3, group: kit.windowGroup, tint: color(0xe6b468) });
+  }
+  addWindow(kit, { x: (house.driveSide * L) / 2, y: base + 1.95, z: 0, facing: v3(house.driveSide, 0, 0), w: 1.05, h: 1.45, trim, bars: 'six', seed: 5, level: 0.9, type: 3, group: kit.windowGroup, tint: color(0xd9a35f) });
+  addWindow(kit, { x: (house.driveSide * L) / 2, y: eave + rise * 0.38, z: 0, facing: v3(house.driveSide, 0, 0), w: 0.9, h: 0.9, trim, bars: 'cross', seed: 6, level: 0, type: 0, group: kit.windowGroup, tint: color(0xd9a35f) });
+
+  const porch = { width: 5.0, depth: 2.2, eave: base + 3.05, rise: 1.25 };
+  const porchZ = D / 2 + porch.depth / 2;
+  const edge = D / 2 + porch.depth;
+  kit.box('stone', 0, base / 2 - 0.6, porchZ, porch.width + 0.2, base + 1.2, porch.depth + 0.2, stone);
+  for (const x of [-porch.width / 2 + 0.2, -0.98, 0.98, porch.width / 2 - 0.2]) {
+    kit.box('paint', x, (base + porch.eave) / 2, edge - 0.2, 0.24, porch.eave - base, 0.24, trim);
+    kit.box('paint', x, base + 0.14, edge - 0.2, 0.34, 0.28, 0.34, trim);
+    kit.box('paint', x, porch.eave - 0.30, edge - 0.2, 0.34, 0.10, 0.34, trim, { skipBottom: false });
+    solidPost(kit, x, edge - 0.2, 0.18);
+  }
+  kit.box('paint', 0, porch.eave - 0.02, porchZ, porch.width + 0.1, 0.46, porch.depth + 0.06, trim, { skipBottom: false });
+  kit.triangle('boardV', v3(-porch.width / 2, porch.eave + 0.2, edge), v3(porch.width / 2, porch.eave + 0.2, edge), v3(0, porch.eave + 0.2 + porch.rise, edge), tint);
+  crosswise(kit, 0, porchZ, () => gableRoof(kit, { length: porch.depth, depth: porch.width, eave: porch.eave + 0.2, rise: porch.rise, overhang: 0.32, gableOver: 0.3, trim, seed: 8, snow: 0.26, tint: roofTint }));
+  addSign(signTexture(['RAHVAMAJA'], { w: 1024, h: 120, background: '#e9e3d3', ink: '#6d1f17', border: false, font: '800 104px "Overpass", Arial, sans-serif' }), kit, 0, porch.eave - 0.02, edge + 0.045, 3.5, 0.41, 0, 0.45);
+  addSign(signTexture(['1934'], { w: 256, h: 128, background: '#e9e3d3', ink: '#6d1f17', border: false, font: '800 96px "Overpass", Arial, sans-serif' }), kit, 0, porch.eave + 0.62, edge + 0.03, 0.72, 0.36, 0, 0.3);
+  for (let i = 0; i < 14; i++) kit.blob('glow', -porch.width / 2 + 0.25 + i * 0.346, porch.eave - 0.31 - 0.05 * Math.sin((i % 7) / 6 * Math.PI), edge + 0.02, 0.026, 0.034, 0.026, new THREE.Color(...[[7, 1.0, 0.5], [6, 3.6, 0.7], [0.7, 4.2, 1.0], [0.9, 1.9, 7]][i % 4]), 6);
+
+  const entry = { width: 1.7, height: 2.3 };
+  door(kit, 0, base, D / 2, front, color(0x5b2d22), trim, { w: entry.width, h: entry.height, glass: true });
+  kit.box('paint', 0, base + entry.height / 2, D / 2 + 0.045, 0.05, entry.height, 0.03, color(0x3a1c14));
+  steps(kit, 0, edge, front, base, 3.2);
+  porchLamp(kit, lights, 1.35, base + 2.2, D / 2, front, 5);
+
+  const board = { x: -1.72, y: base + 1.52, width: 0.94, height: 1.12 };
+  kit.box('paint', board.x, board.y, D / 2 + 0.05, board.width + 0.10, board.height + 0.10, 0.09, color(0x6d1f17), { skipBottom: false });
+  addSign(posters(), kit, board.x, board.y, D / 2 + 0.098, board.width, board.height, 0, 0.16);
+
+  const annex = { length: 4.2, depth: D * 0.72, eave: base + 2.7 };
+  const annexX = -house.driveSide * (L / 2 + annex.length / 2);
+  kit.box('stone', annexX, base / 2 - 0.6, 0, annex.length + 0.12, base + 1.2, annex.depth + 0.12, stone);
+  kit.box(house.wall, annexX, (base + annex.eave) / 2, 0, annex.length, annex.eave - base, annex.depth, tint);
+  cornerBoards(annex.length, annex.depth, annex.eave, annexX);
+  const outer = annexX - house.driveSide * annex.length / 2;
+  const s = Math.sign(outer);
+  const annexRise = annex.depth * 0.30;
+  kit.triangle('boardV', v3(outer, annex.eave, s * annex.depth / 2), v3(outer, annex.eave, -s * annex.depth / 2), v3(outer, annex.eave + annexRise, 0), tint.clone().multiplyScalar(0.92));
+  kit.setFrame(house.x + house.right.x * annexX, house.groundY, house.z + house.right.z * annexX, house.yaw);
+  gableRoof(kit, { length: annex.length, depth: annex.depth, eave: annex.eave, rise: annexRise, gableOver: 0.02, trim, seed: 14, snow: 0.3, tint: roofTint });
+  kit.setFrame(house.x, house.groundY, house.z, house.yaw);
+  addWindow(kit, { x: annexX, y: base + 1.55, z: annex.depth / 2, facing: front, w: 1.0, h: 1.1, trim, bars: 'cross', seed: 77, level: 0.55, type: 3, group: kit.windowGroup, tint: color(0xd3a07a) });
+  solidBox(kit, annexX, 0, annex.length / 2 + 0.1, annex.depth / 2 + 0.1);
+
+  chimney(kit, -L * 0.24, eave + rise, 0.3, { tall: 1.2, tint: 0x8a4a36 });
+  chimney(kit, L * 0.3, eave + rise, 0.3, { tall: 0.9, tint: 0x8a4a36, smoke: false });
+
+  const pole = { x: -house.driveSide * 5.2, z: edge + 1.6, height: 8.4 };
+  kit.cylinder('paint', v3(pole.x, 0, pole.z), v3(pole.x, pole.height, pole.z), 0.065, 0.035, 10, color(0xe8e6de));
+  kit.blob('metal', pole.x, pole.height + 0.06, pole.z, 0.08, 0.08, 0.08, color(0xc9a24a), 10);
+  kit.mound(pole.x, pole.z, 0.6, 0.2);
+  solidPost(kit, pole.x, pole.z, 0.12);
+
+  house.doorstep = kit.toWorld(0, 0, edge + 1.5);
+  const betweenPillars = { side: 1.3, out: 6.2 };
+  house.entrance = { across: 0, floor: base, from: D / 2, to: edge, stairs: 0.9, ...entry, proud: 0.075, tint: [0.105, 0.034, 0.020], glass: true, filmedFrom: betweenPillars };
+  solidBox(kit, 0, 0, L / 2 + 0.1, D / 2 + 0.1);
+}
+
+const builders = { pub, hall: villageHall, farm: dwelling, cottage: dwelling, barn, shop, flats, church, sauna };
 
 export function buildHouses(kit, lights, addSign) {
   for (const house of houses) {

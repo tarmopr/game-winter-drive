@@ -115,6 +115,7 @@ export const houses = [
   { id: 'ait', name: 'Ait', person: '', x: -139, z: 42, type: 'barn', wall: 'boardV', tint: 0x6d3b2b, length: 14 },
   { id: 'vana', name: 'Vana talu', person: 'Õie', x: -78, z: -110, type: 'farm', wall: 'boardV', tint: 0x5a463a, length: 15 },
   { id: 'korts', name: 'Kirikukõrts', person: 'Urmo', x: -17.5, z: -130, type: 'pub', wall: 'log', tint: 0x74492c, length: 15, driveSide: -1 },
+  { id: 'rahvamaja', name: 'Rahvamaja', person: 'Milvi', x: 51, z: 180, type: 'hall', wall: 'boardH', tint: 0xf2bd52, length: 18, driveSide: 1 },
 ];
 
 // Where somebody has left a slipper on the windowsill for the elves, in the light of the candles.
@@ -127,7 +128,7 @@ export function nearestRoad(x, z, kinds = ['main', 'lane']) {
     .reduce((best, hit) => (hit.distance - hit.road.halfWidth < best.distance - best.road.halfWidth ? hit : best));
 }
 
-const depthByType = { farm: 8, cottage: 7.4, shop: 9, barn: 8, flats: 10.5, church: 9, sauna: 5.5, pub: 8.4 };
+const depthByType = { farm: 8, cottage: 7.4, shop: 9, barn: 8, flats: 10.5, church: 9, sauna: 5.5, pub: 8.4, hall: 10 };
 
 for (const house of houses) {
   const hit = nearestRoad(house.x, house.z);

@@ -67,6 +67,7 @@ import { DrinksMenu } from './drinksMenu.js';
 import { Choice } from './choice.js';
 import { Indoors } from './indoors.js';
 import { Pub } from './pub.js';
+import { Hall } from './hall.js';
 import { SaunaVisit } from './saunaVisit.js';
 import { Pastor } from './pastor.js';
 import { Santa } from './santa.js';
@@ -365,6 +366,7 @@ class Application {
     this.stories.nightShop = new NightShop(scene, this);
     this.stories.pastor = soon(() => new Pastor(scene, this));
     this.stories.pub = new Pub(this);
+    this.stories.hall = new Hall(this);
     this.stories.saunaVisit = new SaunaVisit(this);
     this.stories.wells = soon(() => new Wells(scene, this));
     this.stories.queasy = soon(() => new Queasy(scene, this));

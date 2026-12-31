@@ -30,6 +30,7 @@ const BOG_PINE = 'M23 25c2-4 1-7 0-10-1-4 1-6 1-9M23.500 17c4 0 6-2 9-3M24 21c-4
 const OAK = 'M20 29c1-4 1-8 0-12M28 29c-1-4-1-8 0-12M22 22.5a2 3.2 0 1 0 4 0a2 3.2 0 1 0-4 0M20 17c-8 2-12-1-11-5 0-3 3-4 5-4 1-4 6-6 10-4 4-2 9 0 10 4 3 0 5 2 5 5 0 4-4 6-11 4M12 17v5M15 17.5v3.5M16 29h16';
 const NOTES = 'M18 25a4 3 0 1 1-.1-1.6V8l15-3v16M33 21.5a4 3 0 1 1-.1-1.5M18 12.5l15-3';
 const MUG = 'M13 10h17v18H13zM30 14h5c3 0 3 9 0 9h-5M13 10c-2-5 5-6 6-4 2-3 8-2 8 1 3-1 5 1 3 3M18 14v10M22 14v10M26 14v10';
+const TICKET = 'M8 8h32v5a3.500 3.500 0 0 0 0 7v5H8v-5a3.500 3.500 0 0 0 0-7zM17 8v17M29 12.500l1.200 2.500 2.800.3-2 1.900.5 2.700-2.500-1.300-2.500 1.300.5-2.700-2-1.900 2.800-.3z';
 const CARDS = 'M12 9l12-4 7 19-12 4zM27 6l9 2-4 19-3-.6M20 13c-2-2-5 0-3 3l4 2 2-4c1-3-2-4-3-1z';
 const TRACTOR = 'M20 21V6h15v15M18 6h19M6 14h14v8H6zM10 14V8M9 26a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0M24 23a8 8 0 1 0 16 0a8 8 0 1 0-16 0M29 23a3 3 0 1 0 6 0a3 3 0 1 0-6 0';
 const LID = 'M7 15l5-9h24l5 9M7 15h34v11H7zM11 20h5M32 20h5M20 21h8v5h-8z';
@@ -136,6 +137,13 @@ export const PAGES = [
     'sauna bench': { caption: ['Tere lavale!', 'Welcome to the bench'], outline: STEAM },
     'sauna hens': { caption: ['Kolm kana laval', 'Three hens on the bench'], outline: STEAM },
     'last on the bench': { caption: ['Viimane laval', 'Last one on the bench'], outline: STEAM },
+  } },
+  { title: ['Rahvamaja', 'The village hall'], outline: TICKET, pictures: {
+    rahvamaja: ['Kes tuli, see on oma', 'Whoever comes belongs'],
+    raffle: ['Iga loos võidab', 'Every ticket wins'],
+    'grand prize': ['Peavõit, mis ei mahu', 'The prize that never fits'],
+    'own present': ['Tuli tagasi', 'It came back'],
+    rooster: { caption: ['Kukk ütles ei', 'The rooster said no'], outline: HOUSE },
   } },
   { title: ['Õhtutööd', 'Evening jobs'], outline: PARCEL, pictures: {
     'gingerbread evening': ['Piparkoogiõhtu', 'The gingerbread evening'],

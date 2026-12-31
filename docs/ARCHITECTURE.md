@@ -48,7 +48,7 @@ A story is anything that can happen in the village. It is a class that takes `(s
 Two base classes save work:
 
 - **`RoadsideScene`** (`js/roadsides.js`): somebody who waits under a street lamp until the car stops. The state is the name of the method called each frame: `away`, `waiting`, `content`, `done`, and your own. You write `greet()` and `perform(dt)`. Used by the pastor, the mummers, the goat, the sledge and the pouring of luck. `placesByRoad(room)` finds a place for whoever brings a light along.
-- **`Venue`** (`js/venue.js`): a house you can walk into. It walks the hero and Muri to its `doorstep`, `{ middle, wayFrom(at), heightAt(at), isNear(at), open(), close() }`. You write `standsAtDoor()`, `openDoor(pause)`, `arrive(room)`, `leave()` and `press(code)`. Used by the pub and the sauna.
+- **`Venue`** (`js/venue.js`): a house you can walk into. It walks the hero and Muri to its `doorstep`, `{ middle, wayFrom(at), heightAt(at), isNear(at), open(), close() }`. It asks whoever stops within `hearsWithin` metres of the gate or the door. A `doorstep` may have a `filmedFrom` for the walk in, if something stands in front of it. You write `standsAtDoor()`, `openDoor(pause)`, `arrive(room)`, `leave()` and `press(code)`. Used by the pub, the sauna and the village hall.
 
 ## How to add things
 
@@ -131,6 +131,7 @@ Whatever is drawn or worked out in every frame follows [PERFORMANCE.md](PERFORMA
 | Rooms | `venue`, `indoors`, `interior` |
 | Pub | `pastor`, `pub`, `ageCheck`, `pubRoom`, `pubCompany`, `pubPeople`, `pubTales`, `drinks` (what there is, and how strong), `drinksMenu`, `drinkPictures`, `beerMats`, `vessels` (the shapes, shared by the pictures and the glasses), `beer` (the glass and the mat on the bar), `tankard`, `tipsy` |
 | Card table | The rules, which know nothing of the screen: `deck`, `turakas`, `blackPig`, `bluff`. The evening: `cardGame` (what all games share: dealing, waiting for you, remarks) with `turakasGame`, `pigGame` and `bluffGame`. What is seen: `cardTable` (where the cards lie), `playingCards`, `cardHand` and `cardRow` (on the screen), `cardFaces`. What is said: `cardTalk`, `cardNames`, `cardTells` (what gives somebody away). A new game is its rules, a subclass of `CardGame` and an entry in `GAMES` and `PLAYED_BY` |
+| Village hall | `hall` (who is there tonight, and what there is to do: its `programme` is a list, and whatever comes to the hall later joins it with a `name`, `answer`, `arrive(room)`, `leave()`, `reset()`, `save()` and `restore(saved)`), `hallRoom`, `hallCompany`, `hallPeople`, `hallTrinkets` (glasses and keys), `hallWords`, `notices` (what hangs on the board, and until when), `noticePapers` (how a notice looks). The raffle: `raffle` (how a ticket is pulled and read out), `rafflePrizes` (what lies on the table, what a ticket costs, what is won), `raffleDrum`, `raffleTickets`, `raffleNumbers`. `inTurn` (one line after the other, for lines that go round) |
 | Sauna bench | `saunaVisit`, `saunaRoom`, `saunaCompany`, `saunaPeople`, `saunaTalk`, `saunaHens`, `steam`, `whisk` |
 | Sound | `audio` (everything synthesised), `band`, `tunes`, `stations`, `radio`, `stereo`, `cassettes` |
 | Collecting | `album`, `albumPages`, `todo`, `todoPages`, `slip`, `photo`, `prints` |

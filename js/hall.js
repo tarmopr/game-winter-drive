@@ -1,0 +1,153 @@
+import { FrontDoor } from './frontDoor.js';
+import { HallRoom } from './hallRoom.js';
+import { houses } from './layout.js';
+import { ALWAYS_THERE, TONIGHT, WANTED } from './notices.js';
+import { inTurn } from './inTurn.js';
+import { Raffle } from './raffle.js';
+import { Venue } from './venue.js';
+import { ASKS, FOR_THE_RAFFLE, GOODBYE, WELCOMES } from './hallWords.js';
+
+const LOOKS_AROUND = 2.4;
+const READS_FOR = 600;
+// Every evening begins eleven metres from the gate.
+const HEARS_WITHIN = 8;
+const NAME = ['Rahvamaja', 'The village hall'];
+const VIEW_OF = { milvi: 'milvi', rein: 'rein', tiiu: 'audience', evi: 'audience' };
+const LIVES_AT = { rein: 'lounatalu', tiiu: 'oja', evi: 'mae' };
+const INVITE = ['Rahvamajas põlevad tuled ja keegi plaksutab.', 'The lights are on in the village hall, and somebody is clapping.'];
+const AT_DOOR = [['Astun sisse', 'Step inside'], ['Teine kord', 'Some other time']];
+
+const hall = houses.find(({ type }) => type === 'hall');
+
+// The village hall: who is there tonight, what is on, and what hangs on the notice board.
+export class Hall extends Venue {
+  constructor(village) {
+    super(village, {
+      house: hall, entrance: hall.doorstep, name: NAME, storedAs: 'hall', atDoor: AT_DOOR, viewOf: VIEW_OF, hearsWithin: HEARS_WITHIN,
+      memory: { visits: 0, lot: 0, laid: null, yours: [], given: [], tickets: 0, unseen: null, owed: 0, grandWins: 0, wasTreated: false },
+    });
+    this.raffle = new Raffle(this);
+    this.reset();
+  }
+
+  // What there is to do here. Whatever else comes to the hall one evening joins in with an answer of its own.
+  get programme() {
+    return [this.raffle];
+  }
+
+  reset() {
+    super.reset();
+    for (const item of this.programme) item.reset();
+  }
+
+  save() {
+    return Object.fromEntries(this.programme.map((item) => [item.name, item.save()]));
+  }
+
+  restore(saved) {
+    for (const item of this.programme) item.restore(saved[item.name]);
+  }
+
+  update(dt) {
+    super.update(dt);
+    this.frontDoor?.update(dt);
+  }
+
+  get doorstep() {
+    this.frontDoor ??= new FrontDoor(this.village, hall);
+    return this.frontDoor;
+  }
+
+  standsAtDoor() {
+    this.invite(INVITE);
+  }
+
+  openDoor(pause) {
+    return HallRoom.build(this.village, pause);
+  }
+
+  // Not at the hall: whoever is out driving, or has been taken somewhere else tonight.
+  isElsewhere(home) {
+    const { stories, evenings, game } = this.village;
+    return stories.traffic.out.includes(home) || (evenings.carriesPeople && game.delivered.has(home));
+  }
+
+  arrive(room) {
+    this.company = room.company;
+    this.company.settleDown();
+    for (const [id, home] of Object.entries(LIVES_AT)) this.company.setAbsent(id, this.isElsewhere(home));
+    for (const item of this.programme) item.arrive(room);
+    const { visits } = this.memory;
+    this.keepInMind({ visits: visits + 1 });
+    this.papers = this.papersTonight(visits);
+    room.pinUp(this.papers);
+    this.sound.creak();
+    this.after(LOOKS_AROUND, () => {
+      this.surprises.found.add('rahvamaja');
+      this.tell(this.welcome(visits), () => this.atDesk());
+    });
+  }
+
+  welcome(visits) {
+    const lines = [...(visits ? inTurn(WELCOMES.again, visits - 1) : WELCOMES.first)];
+    if (this.village.stories.calendar.visitors.has('pouring-luck')) lines.push(WELCOMES.poursTin);
+    if (this.raffle.prizes.hasPresentOfYours) lines.push(WELCOMES.yours);
+    return lines;
+  }
+
+  // Tonight's programme, something that somebody still wants, and something that will hang there for ever.
+  papersTonight(visits) {
+    const { found } = this.village.album;
+    const wanted = WANTED.filter(({ until }) => !found.has(until));
+    const always = (after) => inTurn(ALWAYS_THERE, visits + after);
+    return [TONIGHT[this.village.evenings.evening.name], inTurn(wanted, visits) ?? always(1), always(0)];
+  }
+
+  // Lines of whoever is not here tonight are left out.
+  tell(lines, onEnd) {
+    super.tell(lines.filter(({ by }) => this.company.isHere(by)).map(({ shows, does, ...line }) => ({ ...line, does: () => {
+      if (shows) this.show(shows);
+      does?.();
+    } })), onEnd);
+  }
+
+  show(view) {
+    this.village.indoors.lookAt(view);
+  }
+
+  // Everything ends up here again.
+  atDesk() {
+    this.pose('milvi', ASKS, [
+      ...this.programme.map((item) => item.answer),
+      { text: ['Loen teadetetahvlit', 'Read the notice board'], does: () => this.read(0) },
+      { text: ['Lähen edasi', 'Back to the road'], does: () => this.sayGoodbye() },
+    ]);
+  }
+
+  read(index) {
+    this.show(`paper ${index}`);
+    this.sound.card();
+    this.game.say(...this.papers[index].reads, READS_FOR);
+    const next = { text: ['Järgmine teade', 'The next notice'], does: () => this.read(index + 1) };
+    const back = { text: ['Tagasi Milvi juurde', 'Back to Milvi'], does: () => this.atDesk() };
+    this.ask(this.papers[index + 1] ? [next, back] : [back]);
+  }
+
+  sayGoodbye() {
+    const line = inTurn(GOODBYE, this.memory.visits);
+    this.tell([line], () => this.village.indoors.leave());
+  }
+
+  leave() {
+    for (const item of this.programme) item.leave();
+    this.company.settleDown();
+    super.leave();
+  }
+
+  // The raffle takes whatever comes out of a boot, at the gate.
+  get taker() {
+    if (!this.stoodFor) return null;
+    const { to, thanks, loves } = FOR_THE_RAFFLE;
+    return { to, thanks, loves, id: hall.id, pitch: 192, voice: ([estonian, english]) => [`Milvi: „${estonian}“`, `“${english}”`], receives: (id) => this.raffle.prizes.accept(id) };
+  }
+}

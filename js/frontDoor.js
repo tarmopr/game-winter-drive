@@ -56,6 +56,10 @@ export class FrontDoor {
     return Math.atan2(-front.x, -front.z);
   }
 
+  get filmedFrom() {
+    return this.house.entrance.filmedFrom;
+  }
+
   get isOpen() {
     return this.wanted > 0;
   }

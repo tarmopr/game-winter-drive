@@ -176,6 +176,137 @@ const jarLabel = () => painted(512, 256, (ctx, w, h) => {
   ctx.fillText('kange', w / 2, 200);
 });
 
+const clockFace = () => painted(512, 512, (ctx, w) => {
+  ctx.fillStyle = '#f2ecd8';
+  ctx.fillRect(0, 0, w, w);
+  ctx.translate(w / 2, w / 2);
+  ctx.fillStyle = ctx.strokeStyle = '#1e2226';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = `700 62px ${FONT}`;
+  for (let hour = 1; hour <= 12; hour++) ctx.fillText(hour, Math.sin((hour / 6) * Math.PI) * 182, -Math.cos((hour / 6) * Math.PI) * 182);
+  for (let minute = 0; minute < 60; minute++) {
+    ctx.save();
+    ctx.rotate((minute / 30) * Math.PI);
+    ctx.fillRect(-2, -238, minute % 5 ? 3 : 7, minute % 5 ? 12 : 20);
+    ctx.restore();
+  }
+  for (const [turn, length, width, colour] of [[4 / 12, 100, 15, '#1e2226'], [0.80, 165, 9, '#1e2226'], [0.5, 90, 5, '#a8231f']]) {
+    ctx.save();
+    ctx.rotate(turn * Math.PI * 2);
+    ctx.fillStyle = colour;
+    ctx.fillRect(-width / 2, -length, width, length + 24);
+    ctx.restore();
+  }
+  ctx.beginPath();
+  ctx.arc(0, 0, 13, 0, 7);
+  ctx.fill();
+});
+
+// January, with a lake that looks better in the picture.
+const calendarSheet = () => painted(720, 900, (ctx, w, h) => {
+  ctx.fillStyle = '#efe8d4';
+  ctx.fillRect(0, 0, w, h);
+  const sky = ctx.createLinearGradient(0, 40, 0, 420);
+  sky.addColorStop(0, '#3a6ea0');
+  sky.addColorStop(1, '#f0b98a');
+  ctx.fillStyle = sky;
+  ctx.fillRect(40, 40, w - 80, 400);
+  ctx.fillStyle = '#e9eef2';
+  ctx.fillRect(40, 330, w - 80, 110);
+  const random = makeRandom(1987);
+  ctx.fillStyle = '#24402f';
+  for (let i = 0; i < 26; i++) {
+    const [x, tall] = [40 + random() * (w - 80), 50 + random() * 90];
+    ctx.beginPath();
+    ctx.moveTo(Math.max(40, x - tall * 0.24), 334);
+    ctx.lineTo(x, 334 - tall);
+    ctx.lineTo(Math.min(w - 40, x + tall * 0.24), 334);
+    ctx.fill();
+  }
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#a8231f';
+  ctx.font = `800 118px ${FONT}`;
+  ctx.fillText('1987', w / 2, 550);
+  ctx.font = `700 40px ${FONT}`;
+  ctx.fillStyle = '#23262b';
+  ctx.fillText('JAANUAR', w / 2, 602);
+  ctx.font = `600 36px ${FONT}`;
+  for (let day = 1; day <= 31; day++) {
+    const cell = day + 2;
+    const [column, row] = [cell % 7, Math.floor(cell / 7)];
+    ctx.fillStyle = column === 6 || day === 1 ? '#a8231f' : '#23262b';
+    ctx.fillText(day, 96 + column * 88, 662 + row * 50);
+  }
+  ctx.strokeStyle = '#24407a';
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.ellipse(96 + 2 * 88, 700, 36, 26, -0.15, 0, 7);
+  ctx.stroke();
+});
+
+// Oil on board, by somebody who liked the pig.
+const pigPainting = () => painted(640, 780, (ctx, w, h) => {
+  const shape = (colour, x, y, rx, ry, turn = 0) => {
+    ctx.fillStyle = colour;
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, ry, turn, 0, 7);
+    ctx.fill();
+  };
+  const ground = ctx.createRadialGradient(w * 0.4, h * 0.3, 40, w / 2, h / 2, h * 0.7);
+  ground.addColorStop(0, '#5d7a62');
+  ground.addColorStop(1, '#1f3329');
+  ctx.fillStyle = ground;
+  ctx.fillRect(0, 0, w, h);
+  shape('#c98a78', w / 2, h * 1.02, 270, 250);
+  shape('#d99c88', w / 2, h * 1.00, 230, 215);
+  for (const s of [-1, 1]) {
+    shape('#c07f6e', w / 2 + s * 150, h * 0.25, 62, 112, s * 0.75);
+    shape('#a8604f', w / 2 + s * 146, h * 0.265, 36, 78, s * 0.75);
+  }
+  shape('#e2a893', w / 2, h * 0.45, 196, 206);
+  shape('#ecb9a4', w / 2 - 34, h * 0.36, 118, 84, -0.3);
+  for (const s of [-1, 1]) {
+    shape('#d98f7c', w / 2 + s * 126, h * 0.53, 46, 40);
+    shape('#f6efe2', w / 2 + s * 74, h * 0.385, 25, 21);
+    shape('#2b1c16', w / 2 + s * 70, h * 0.39, 15, 17);
+    shape('#ffffff', w / 2 + s * 70 - 5, h * 0.38, 5, 5);
+  }
+  shape('#cf8370', w / 2, h * 0.545, 94, 72);
+  shape('#df9a86', w / 2, h * 0.535, 84, 60);
+  for (const s of [-1, 1]) shape('#7d3f33', w / 2 + s * 30, h * 0.54, 13, 21, s * 0.15);
+  ctx.strokeStyle = '#8d4a3c';
+  ctx.lineWidth = 8;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.arc(w / 2, h * 0.545, 122, 0.24 * Math.PI, 0.76 * Math.PI);
+  ctx.stroke();
+  ctx.fillStyle = '#a8231f';
+  for (const s of [-1, 1]) {
+    ctx.beginPath();
+    ctx.moveTo(w / 2, h * 0.80);
+    ctx.lineTo(w / 2 + s * 104, h * 0.745);
+    ctx.lineTo(w / 2 + s * 104, h * 0.865);
+    ctx.fill();
+  }
+  shape('#7a1613', w / 2, h * 0.803, 24, 27);
+  for (const s of [-1, 1]) shape('#f0dfae', w * 0.86 + s * 15, h * 0.925, 12, 25, s * 0.18);
+});
+
+const programmes = () => painted(512, 512, (ctx, w) => {
+  ctx.fillStyle = '#e8e6dc';
+  ctx.fillRect(0, 0, w, w);
+  ctx.translate(w / 2, w / 2);
+  ctx.fillStyle = '#23303e';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = `800 76px ${FONT}`;
+  for (let i = 1; i <= 8; i++) ctx.fillText(i, Math.sin((i / 4) * Math.PI) * 196, -Math.cos((i / 4) * Math.PI) * 196);
+});
+
+const ENAMEL = [0.035, 0.20, 0.215];
+const COTTON = [0.80, 0.77, 0.68];
+const GILT = [0.55, 0.36, 0.10];
 const ORANGE = [0.86, 0.27, 0.025];
 const LEAF = [0.09, 0.20, 0.045];
 const WOOL = [0.40, 0.385, 0.35];
@@ -392,6 +523,77 @@ const MODELS = {
       return mix3(RUBBER, PEAT, step01(0.56, 0.74, speckle(p, 34)) * step01(0.20, 0.06, q.y));
     };
     work.of('waxy').sculpt(v3(0.02, 0.050, 0.004), boot, colour, { across: 120, down: 90, reach: 0.30 });
+  },
+  alarm(work) {
+    const [radius, depth, up] = [0.043, 0.036, 0.054];
+    const facing = at(0, up, 0, turned(Math.PI / 2, 0, 0));
+    const body = [[0, -depth / 2], [radius * 0.86, -depth / 2], [radius, -depth / 2 + 0.006], [radius, depth / 2 - 0.003], [radius - 0.004, depth / 2], [radius - 0.006, depth / 2 - 0.004]];
+    work.of('glossy').add(lathe(body, 48), ENAMEL, facing);
+    work.of('metal').add(new THREE.TorusGeometry(radius - 0.0025, 0.0024, 10, 48), STEEL, at(0, up, depth / 2 - 0.001));
+    work.printed(new THREE.CircleGeometry(radius - 0.004, 48).translate(0, up, depth / 2 - 0.0035), clockFace(), [0.5, 0]);
+    for (const s of [-1, 1]) {
+      const tilt = turned(0, 0, -s * 0.62);
+      const bell = at(s * 0.0235, up + radius - 0.001, 0, tilt);
+      work.of('metal').add(lathe([[0.0195, 0.004], [0.0188, 0.010], [0.0130, 0.0175], [0.005, 0.0205], [0, 0.021]], 28), [0.62, 0.46, 0.20], bell);
+      work.of('metal').add(lathe([[0, 0.0045], [0.0185, 0.0045]], 28), [0.20, 0.14, 0.06], bell);
+      work.of('metal').add(new THREE.CylinderGeometry(0.002, 0.002, 0.012, 8), STEEL, bell.clone().multiply(at(0, 0.001, 0)));
+      work.of('metal').add(tube([v3(s * 0.024, up - 0.034, 0.004), v3(s * 0.033, 0.010, 0.010), v3(s * 0.036, 0.003, 0.012)], 0.0032, 9, 12), STEEL);
+      work.of('metal').add(new THREE.SphereGeometry(0.0042, 12, 8), STEEL, at(s * 0.036, 0.0042, 0.012));
+    }
+    work.of('metal').add(tube([v3(-0.0235, up + 0.062, 0), v3(-0.012, up + 0.077, 0), v3(0.012, up + 0.077, 0), v3(0.0235, up + 0.062, 0)], 0.0019, 8, 30), STEEL);
+    work.of('metal').add(new THREE.CylinderGeometry(0.0016, 0.0016, 0.020, 8), STEEL, at(0, up + 0.051, 0)).add(new THREE.SphereGeometry(0.0046, 12, 8), STEEL, at(0, up + 0.060, 0));
+  },
+  // It stands by itself, like a tent.
+  calendar(work) {
+    const [width, height, lean] = [0.118, 0.148, 0.30];
+    for (const s of [1, -1]) {
+      const leaf = at(0, 0, s * Math.sin(lean) * height, turned(-s * lean, 0, 0));
+      if (s > 0) work.printed(new THREE.PlaneGeometry(width, height).translate(0, height / 2, 0.0012).applyMatrix4(leaf), calendarSheet());
+      work.of('matte').add(new THREE.BoxGeometry(width, height, 0.002).translate(0, height / 2, 0), [0.60, 0.55, 0.44], leaf);
+    }
+    const top = Math.cos(lean) * height;
+    for (let i = 0; i < 13; i++) work.of('metal').add(new THREE.TorusGeometry(0.0055, 0.0008, 6, 18).rotateY(Math.PI / 2), [0.75, 0.75, 0.76], at((i - 6) * 0.0082, top, 0));
+  },
+  // Six rounds of loops, starched.
+  doily(work) {
+    const cotton = work.of('matte');
+    const up = 0.0022;
+    const thread = (points, radius = 0.0013) => cotton.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points, true), points.length * 3, radius, 5, true), COTTON);
+    const petals = (count, inner, outer, sway) => thread(Array.from({ length: count * 6 }, (_, i) => {
+      const [turn, wave] = [(i / (count * 6)) * Math.PI * 2, (i / 6) * Math.PI * 2];
+      const radius = (inner + outer) / 2 - ((outer - inner) / 2) * Math.cos(wave);
+      return v3(Math.sin(turn + sway * Math.sin(wave)) * radius, up + 0.0012 * Math.sin(wave * 2), Math.cos(turn + sway * Math.sin(wave)) * radius);
+    }));
+    const ring = (radius, thick = 0.0016) => thread(Array.from({ length: 40 }, (_, i) => v3(Math.sin(i / 20 * Math.PI) * radius, up, Math.cos(i / 20 * Math.PI) * radius)), thick);
+    ring(0.006, 0.0022);
+    petals(8, 0.007, 0.022, 0.24);
+    ring(0.0225);
+    petals(16, 0.0225, 0.036, 0.10);
+    ring(0.0365, 0.0020);
+    petals(12, 0.0365, 0.056, 0.17);
+    petals(24, 0.040, 0.057, 0.05);
+    ring(0.0575);
+    petals(20, 0.057, 0.074, 0.13);
+  },
+  pigPortrait(work) {
+    const [width, height, lean] = [0.112, 0.137, 0.22];
+    const place = at(0, 0.0065, 0.012, turned(-lean, 0, 0));
+    work.printed(new THREE.PlaneGeometry(width, height).translate(0, height / 2, 0.002).applyMatrix4(place), pigPainting(), [0.45, 0]);
+    work.of('matte').add(new THREE.BoxGeometry(width, height, 0.003).translate(0, height / 2, 0), [0.16, 0.10, 0.06], place);
+    const carved = (p) => mix3(GILT, [0.26, 0.14, 0.04], speckle(p, 190));
+    for (const s of [-1, 1]) {
+      work.of('waxy').add(new THREE.CylinderGeometry(0.0075, 0.0075, width + 0.018, 12, 20).rotateZ(Math.PI / 2).translate(0, height / 2 + s * height / 2, 0), carved, place);
+      work.of('waxy').add(new THREE.CylinderGeometry(0.0075, 0.0075, height + 0.004, 12, 20).translate(s * width / 2, height / 2, 0), carved, place);
+      for (const t of [-1, 1]) work.of('waxy').add(new THREE.SphereGeometry(0.0095, 14, 10).translate(s * width / 2, height / 2 + t * height / 2, 0), carved, place);
+    }
+    work.of('matte').add(new THREE.BoxGeometry(0.022, 0.115, 0.0025).translate(0, 0.0575, 0), [0.16, 0.10, 0.06], at(0, 0.001, -0.056, turned(0.26, 0, 0)));
+  },
+  knob(work) {
+    work.of('glossy').add(lathe([[0, 0.0005], [0.0330, 0.0005], [0.0345, 0.002], [0.0345, 0.006], [0.0335, 0.0075], [0, 0.0075]], 56), [0.70, 0.69, 0.64]);
+    work.printed(new THREE.CircleGeometry(0.0332, 56).rotateX(-Math.PI / 2).translate(0, 0.0078, 0), programmes(), [0.3, 0]);
+    work.of('metal').add(lathe([[0.0200, 0.0076], [0.0200, 0.0105], [0.0190, 0.0112], [0, 0.0112]], 48), STEEL);
+    work.of('glossy').add(new THREE.BoxGeometry(0.0095, 0.015, 0.0385, 2, 4, 8), [0.030, 0.034, 0.042], at(0, 0.0185, 0));
+    work.of('glossy').add(new THREE.BoxGeometry(0.0022, 0.0006, 0.013), [0.75, 0.10, 0.06], at(0, 0.0262, -0.012));
   },
   jug(work) {
     const profile = [[0, 0.001], [0.044, 0.001], [0.050, 0.005], [0.066, 0.040], [0.073, 0.074], [0.069, 0.106], [0.053, 0.136], [0.041, 0.156], [0.039, 0.176], [0.044, 0.196], [0.046, 0.200], [0.043, 0.202], [0.036, 0.194], [0.033, 0.170], [0.034, 0.150], [0, 0.146]];

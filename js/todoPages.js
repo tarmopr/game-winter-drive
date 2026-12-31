@@ -8,6 +8,7 @@ const [NEIGHBOURS] = ALBUM_PAGES;
 const RACES = Object.values(RIVALS).map(({ find }) => find);
 const racesWon = ({ found }) => RACES.filter((find) => found.has(find)).length;
 const church = houses.find((house) => house.type === 'church');
+const hall = houses.find((house) => house.type === 'hall');
 const tamme = houses.find(({ id }) => id === 'tamme');
 const isWithin = (reach, ...places) => ({ physics }) => places.some(({ x, z }) => Math.hypot(physics.x - x, physics.z - z) < reach);
 const isByIceRoad = ({ physics }) => nearestOnRoad(iceRoad, physics.x, physics.z).distance < 30;
@@ -70,12 +71,12 @@ export const TODO_PAGES = [
     { id: 'sauna bench', clue: 'Earn a seat on the bench.', hint: ['Saunauksel küsitakse puid. Lauda juures on terve virn.', 'They want firewood at the sauna door. There is a whole stack by the cow barn.'], suits: isWithin(60, sauna) },
     { id: 'sauna hens', clue: 'Stand a round in the heat.', hint: ['Laval maitseb iga jook paremini. Urmo annab kaasa ka.', 'Every drink tastes better on the bench. Urmo also does takeaway.'] },
     { id: 'last on the bench', clue: 'Be the last one sitting.', hint: ['Viska leili, kuni teistele tulevad kodused tööd meelde.', 'Keep throwing water until the others remember things to do at home.'] },
+    { id: 'raffle', finds: ['rahvamaja', 'raffle'], clue: 'Win something. It is unavoidable.', hint: ['Suure tee ääres on kollane maja, kus iga loos võidab. Loos number üks on tasuta.', 'By the main road stands a yellow house where every ticket wins. The first one is free.'], suits: isWithin(60, hall) },
+    { id: 'grand prize', clue: 'Win what nobody can carry.', hint: ['Rahvamaja peavõit loositakse välja siis, kui laud on tühi. Iga õhtu kolm loosi.', 'The grand prize at the village hall comes last, when the table is empty. Three tickets an evening.'], isUseful: ({ album }) => album.found.has('raffle') },
     { id: 'evenings', finds: ['gingerbread evening', 'post evening', 'firewood evening', 'sauerkraut evening', 'spruce evening', 'sauna evening', 'singers evening'], clue: 'Live through a whole week.', hint: ['Nädalas on seitse õhtut ja igal oma töö. Pühapäeval lauldakse.', 'A week has seven evenings, and each has its own job. On Sunday there is singing.'] },
     { id: 'cassettes', finds: ['fiddle tape', 'jaw harp tape', 'choir tape', 'disco tape', 'bagpipe tape'], clue: 'Find five lost songs.', hint: ['Hangedes läigib midagi kahe ümmarguse auguga. Raadio teab, mis sellega teha.', 'Something with two round holes glints in the snowbanks. The radio knows what to do with it.'] },
-    { id: 'memories', finds: ['lanterns by the sign', 'snow hound', 'street lights', 'bird table', 'muri road', 'snow castle', 'lanterns by the lake', 'village swing'], clue: 'Give the village a memory.', hint: ['Iga lõpetatud ring jätab külla midagi uut. Sõida mööda ja vaata.', 'Every finished round leaves something new in the village. Drive past and look.'] },
     { id: 'card games', finds: ['turakas', 'must notsu', 'usun ei usu'], clue: 'Win or lose at everything there is.', hint: ['Kaardilauas osatakse kolme mängu. Kaotada saab igaühes isemoodi.', 'They know three games at the card table. Each has its own way of losing.'] },
     { id: 'round', clue: 'Pay for everybody.', hint: ['Kui rahakott on raske, aitab Urmo seda kergendada. Tal on selle jaoks kell.', 'When a purse gets heavy, Urmo can help. He has a bell for it.'] },
-    { id: 'garage', finds: Object.values(GARAGE_PICTURES).map(({ find }) => find), clue: 'Fill the garage.', hint: ['Iga lina all on auto ja iga sildi peal vihje.', 'There is a car under every sheet, and a hint on every label.'] },
   ] },
   { title: ['Teel', 'On the road'], tasks: [
     { id: 'window to window', finds: ['three sigulis', 'namesake', 'sleepwalker', 'night patrol', 'moose hunt', 'not a pram', 'two places', 'one seat'], clue: 'Hold up the traffic, all of it.', hint: ['Sinu auto ei ole külas ainus. Jää teele seisma, ja aken keritakse alla.', 'Yours is not the only car in the village. Stop on the road, and a window will be wound down.'] },
@@ -83,9 +84,11 @@ export const TODO_PAGES = [
     { id: 'first race', tally: ({ album }) => [Math.min(1, racesWon(album)), 1], clue: 'Get home before a neighbour does.', hint: ['Peatu vastutulija kõrval ja aja juttu. Mõnel on pärast juttu ettepanek.', 'Stop beside an oncoming car and have a chat. After it, some have a suggestion.'] },
     { id: 'every race', finds: RACES, clue: 'Beat them all to the washing line.', hint: ['Palju naabreid, palju autosid, üks pesunöör. Kes kaotab, võib alati uuesti proovida.', 'Many neighbours, many cars, one washing line. Whoever loses can always have another go.'] },
     { id: 'own ways', finds: Object.keys(OWN_WAYS), clue: 'Drive every car the way it likes.', hint: ['Igal autol on üks asi, mida ta tahaks korra teha. Garaažis on see sildi peal kirjas.', 'Every car has one thing it would like to do. In the garage it says so on the label.'] },
+    { id: 'garage', finds: Object.values(GARAGE_PICTURES).map(({ find }) => find), clue: 'Fill the garage.', hint: ['Iga lina all on auto ja iga sildi peal vihje.', 'There is a car under every sheet, and a hint on every label.'] },
     { id: 'cross on the road', clue: 'See what only a horse can see.', hint: ['Kalju sõidab hobusega ringi. Peatu ja oota teda. Hobune näeb rohkem kui juht.', 'Kalju is out with his horse. Stop, and wait for him. A horse sees more than a driver does.'], isUseful: ({ stories }) => stories.kaljusRide.isOut },
   ] },
   { title: ['Abiks ikka', 'Every little helps'], tasks: [
+    { id: 'memories', finds: ['lanterns by the sign', 'snow hound', 'street lights', 'bird table', 'muri road', 'snow castle', 'lanterns by the lake', 'village swing'], clue: 'Give the village a memory.', hint: ['Iga lõpetatud ring jätab külla midagi uut. Sõida mööda ja vaata.', 'Every finished round leaves something new in the village. Drive past and look.'] },
     { id: 'tractor', clue: 'Pull somebody out of a long argument.', hint: ['Tamme Jaan ja tema traktor ei räägi omavahel juba aastaid. Keegi peaks sikutama.', 'Jaan at Tamme and his tractor have not been on speaking terms for years. Somebody ought to give a pull.'], suits: isWithin(70, tamme) },
     { id: 'letter from 1987', finds: ['postman', 'cure', 'letter from 1987', 'answer'], clue: 'Help an answer on its way.', hint: ['Postiljon sõidab rattaga ja nina on tal kinni. Kohv, muna või villased sokid on ennegi imet teinud.', 'The postman is out on his bicycle with his nose shut. Coffee, an egg or wool socks have worked wonders before.'] },
     { id: 'present', clue: 'Give something away.', hint: ['Peatu kellegi juures ja tee pagasnik lahti. Edasi teab käsi ise.', 'Stop beside somebody and open the boot. Your hand will know the rest.'] },

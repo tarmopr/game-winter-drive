@@ -16,7 +16,7 @@ const RIGHT_LANE = 1.2;
 const PASSES_WITHIN = 2.1;
 const WITHIN_EARSHOT = 8;
 const OUT_OF_EARSHOT = 60;
-const AT_THE_BALL = 13;
+const AT_THE_BALL = 14;
 const MAIN = 0;
 const VILLAGE_ROAD = 1;
 const FACING_NORTH = 300;
@@ -164,6 +164,14 @@ async function goInto(venue) {
   stories.pub.memory.age ??= 'grown';
   venue.goIn();
   while (indoors.isMoving) await new Promise((resolve) => setTimeout(resolve, 50));
+}
+
+// A ticket of the raffle at the village hall, with something of our own choice on the table.
+async function pullTicket(table) {
+  stories.hall.keepInMind(table);
+  await goInto(stories.hall);
+  await answer(0);
+  await answer(1);
 }
 
 // Something out of the boot, and what is said when choosing what to do with it.
@@ -729,7 +737,8 @@ const takeLetterTo = (id, ...soFar) => async () => {
 const STRAIGHT = 520;
 const OPEN_FIELD = { x: 75, z: 255 };
 const MUSHROOM_SPOT = [-10, 250];
-const alongMain = (speed, isDone, from = STRAIGHT) => follow(roads[MAIN], { from, speed, atMost: 120 }, isDone);
+// Nobody slow is in front of whoever drives a round without looking.
+const alongMain = (speed, isDone, from = STRAIGHT) => follow(roads[MAIN], { from, speed, atMost: 120 }, () => { sendTravellersOff(); return isDone(); });
 
 // Full gas, and the wheel over to the other side as soon as the nose leaves the line of the road.
 const sway = (isDone) => {
@@ -924,6 +933,11 @@ const PLAYS = {
 
   'pastor ride': drivePastor,
   queasy: spinPastor,
+  rahvamaja: () => goInto(stories.hall),
+  raffle: () => pullTicket({}),
+  'grand prize': () => pullTicket({ laid: [] }),
+  'own present': () => pullTicket({ laid: ['jug'], yours: ['jug'] }),
+  rooster: () => giveAtDoor('mae', 'alarm', 'Evile'),
   urmo: () => goInto(stories.pub),
   beer: async () => { village.purse.earn(120, ''); await goInto(stories.pub); await answer(1); drinkFromMenu('Pilku'); },
   'koera karv': async () => { stories.pub.keepInMind({ age: 'grown', tasted: DRINKS.map(({ id }) => id) }); village.purse.earn(30, ''); await goInto(stories.pub); await answer(1); drinkFromMenu('Koera karv'); },

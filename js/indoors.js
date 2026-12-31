@@ -7,7 +7,7 @@ const STAYS_CLOSED = 900;
 const REFERENCE_ASPECT = 1.45;
 const WIDEST = 78;
 const PAD_KEYS = { 0: 'Enter', 13: 'ArrowDown', 14: 'ArrowLeft', 15: 'ArrowRight' };
-const UPRIGHT_BELOW = 0.8;
+export const UPRIGHT_BELOW = 0.8;
 const WIDE_ABOVE = 1.95;
 
 const $ = (id) => document.getElementById(id);

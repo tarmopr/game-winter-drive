@@ -677,6 +677,14 @@ export class SoundScape {
     }
   }
 
+  // Two bells and a hammer in a hurry. It comes to an end like somebody has sat on it.
+  alarmClock() {
+    for (let i = 0; i < 34; i++) for (const [pitch, share] of [[i % 2 ? 2480 : 2690, 1], [i % 2 ? 4110 : 4390, 0.4]]) {
+      this.voice([[0, pitch, 1], [0.03, pitch, 0.4], [0.16, pitch, 0.0001]], { type: 'sine', filter: ['highpass', 900, 0.5], gain: 0.045 * share, delay: i * 0.041 });
+    }
+    this.burst({ filter: 'lowpass', from: 500, to: 160, seconds: 0.09, gain: 0.3, delay: 1.42 });
+  }
+
   // The bell under the shaft bow: a small one, cast rather than turned.
   bowBell(strength = 1) {
     const pitch = 1180 * (0.985 + this.random() * 0.03);
@@ -773,6 +781,25 @@ export class SoundScape {
 
   riffle() {
     for (let i = 0; i < 26; i++) this.burst({ filter: 'highpass', from: 2000 + this.random() * 1200, q: 0.8, seconds: 0.02, gain: 0.07, delay: i * 0.021 + (i > 12 ? 0.22 : 0) });
+  }
+
+  // Tickets tumbling round in the drum of a washing machine.
+  raffleDrum(seconds) {
+    for (let delay = 0.15; delay < seconds; delay += this.random.range(0.035, 0.075)) this.burst({ filter: 'highpass', from: this.random.range(1800, 3600), q: 0.8, seconds: 0.035, gain: this.random.range(0.02, 0.07), delay });
+    for (let turn = 0; turn < seconds / 1.37; turn++) {
+      this.burst({ from: 240, to: 170, q: 2.5, seconds: 0.4, attack: 0.12, gain: 0.10, delay: turn * 1.37 });
+      this.voice([[0, 610, 0.3], [0.09, 760, 1], [0.2, 640, 0.0001]], { filter: ['bandpass', 1500, 7], gain: 0.10, delay: 0.3 + turn * 1.37 });
+    }
+  }
+
+  stampThud() {
+    this.burst({ filter: 'lowpass', from: 420, to: 90, seconds: 0.13, gain: 0.55 });
+    this.burst({ from: 1500, to: 700, q: 1.2, seconds: 0.03, gain: 0.14 });
+  }
+
+  // Two pairs of hands, not quite together.
+  applause() {
+    for (let i = 0; i < 7; i++) for (const [from, gain, beat] of [[1300, 0.16, 0.36], [620, 0.13, 0.38]]) this.burst({ from, to: from * 0.8, q: 1.4, seconds: 0.05, gain: gain * (1 - i * 0.08), delay: 0.25 + i * beat + this.random() * 0.04 });
   }
 
   slideGlass() {

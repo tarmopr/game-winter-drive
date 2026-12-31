@@ -758,7 +758,7 @@ export function plantVegetation(vegetation) {
   }
 
   for (const house of houses) {
-    if (['shop', 'flats', 'church', 'sauna', 'pub'].includes(house.type)) continue;
+    if (['shop', 'flats', 'church', 'sauna', 'pub', 'hall'].includes(house.type)) continue;
     const count = house.type === 'barn' ? 0 : 3 + Math.floor(random() * 3);
     for (let i = 0; i < count; i++) {
       const along = random.range(-0.9, 0.9) * house.length;
