@@ -157,7 +157,7 @@ export class CarPhysics {
   }
 
   rescue() {
-    const hit = nearestRoad(this.x, this.z, ['main', 'lane', 'ice']);
+    const hit = nearestRoad(this.x, this.z, ['main', 'lane', 'ice', 'track']);
     const facing = Math.sin(this.yaw) * hit.tx + Math.cos(this.yaw) * hit.tz >= 0 ? 1 : -1;
     const right = hit.road.kind === 'main' ? 1.2 : 0;
     this.placeAt(hit.x - hit.tz * facing * right, hit.z + hit.tx * facing * right, Math.atan2(hit.tx * facing, hit.tz * facing));

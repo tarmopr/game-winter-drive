@@ -31,7 +31,7 @@ export class Chart {
     ctx.fill();
     ctx.lineJoin = ctx.lineCap = 'round';
     for (const road of [...roads].reverse()) {
-      if (road.kind === 'drive') continue;
+      if (road.kind === 'drive' || road.kind === 'track') continue;
       ctx.strokeStyle = road.kind === 'main' ? '#f2f7fc' : '#b3c4d6';
       ctx.lineWidth = road.kind === 'main' ? 7 : 5;
       ctx.setLineDash(road.kind === 'ice' ? [3, 9] : []);

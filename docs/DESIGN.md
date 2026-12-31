@@ -58,11 +58,12 @@ Use real folklore and treat it as an ordinary part of village life. Creatures ar
 | Näkk | Lures people into water | Lives in the wells, collects coins and gives odd things back |
 | Muri at midnight | Animals speak on Christmas night | Has opinions about your driving. All other animals join in, and the wells turn to kvass. |
 | Päkapikk | An elf who fills the slipper on the windowsill in December | That is you, with the headlights off |
+| Hiis and hiievana | A sacred grove. Nobody breaks a twig there, a stone takes small offerings, ribbons are tied to a tree, and horses were led past in hobbles. | An oak that bangs in the frost, and an old man behind it who mistakes himself for a tree. Any gift will do, and the ribbon stays. The handbrake counts as hobbles. |
 | Mardid and kadrid | Mummers in November, dark and white | Ask to be let into the car, set you a riddle and wish you luck either way |
 | Näärisokk | The New Year goat | Butts the car for luck |
 | Vastlapäev | Shrovetide: whoever slides farthest gets the longest flax | Tow Linda's sledge |
 
-*Vanapagan* is only talked about: his joke turns the sauna guests into hens for a while. Not used yet: *libahunt*, *metsavana*, *hingedeaeg* and *kiigelaulud*.
+*Vanapagan* is only talked about: his joke turns the sauna guests into hens for a while. Not used yet: *libahunt*, *hingedeaeg* and *kiigelaulud*.
 
 ## The village
 

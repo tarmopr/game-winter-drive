@@ -200,7 +200,7 @@ HATS.felt = (figure, { hat, hatBand }) => {
   return figure.sculpt(v3(0, 0.100, -0.012), (p) => Math.max(crown(p), 0.044 - p.y) - wool(p), (p) => (Math.hypot(p.x, p.z + 0.010) > 0.116 ? hatBand : hat), { across: 60, down: 48 });
 };
 
-function longBeard(figure, colour) {
+export function longBeard(figure, colour) {
   const flow = blend(0.05, ellipsoid(0, -0.080, 0.046, 0.088, 0.062, 0.054), ellipsoid(0, -0.160, 0.078, 0.112, 0.086, 0.050), taperedCapsule(v3(0, -0.18, 0.092), v3(0, -0.305, 0.122), 0.084, 0.024));
   const strands = (p) => valueNoise(p.x * 95 + 40, p.y * 22 + p.z * 40 + 40) * 0.016;
   return figure.sculpt(v3(0, -0.145, 0.072), (p) => flow(p) - strands(p), colour, { across: 64, down: 44 });
@@ -235,13 +235,13 @@ export function bareHand(figure, side, colour) {
 }
 
 export class Villager {
-  constructor(material, { cloth, trim = cloth, scarf = null, trousers = [0.035, 0.036, 0.042], mitten = trim, hat = 'beanie', hatColor = [0.1, 0.1, 0.1], hatBand = hatColor, beard = null, hair = GREY_HAIR, belly = 0, length, isStriped = false, isFurTrimmed = false, isShaggy = false, isLongBearded = false, isSeated = false, buttons = null, looks = null, wear = coat, hand = mittenOf, shin = wellington }) {
+  constructor(material, { cloth, trim = cloth, scarf = null, trousers = [0.035, 0.036, 0.042], mitten = trim, hat = 'beanie', hatColor = [0.1, 0.1, 0.1], hatBand = hatColor, beard = null, beardShape = null, hair = GREY_HAIR, belly = 0, length, isStriped = false, isFurTrimmed = false, isShaggy = false, isSeated = false, buttons = null, looks = null, wear = coat, hand = mittenOf, sleeveShape = sleeve, shin = wellington }) {
     this.material = material;
     this.pieces = [];
     this.root = new THREE.Group();
     this.body = this.joint(this.root, v3(0, HIP_HEIGHT, 0), () => this.dress(wear({ cloth, trim, belly, length, isStriped, isFurTrimmed, isShaggy, buttons, collar: scarf ? null : trim }), scarf));
     const face = () => looks ? portrait(new Figure(), looks) : beard ? beardedFace(new Figure(), SKIN, beard) : shavenFace(new Figure(), SKIN, hair);
-    const bearded = () => (isLongBearded ? longBeard(face(), beard) : face());
+    const bearded = () => (beardShape ? beardShape(face(), beard) : face());
     this.head = this.joint(this.body, looks ? BARE_HEAD_AT : HEAD_AT, () => HATS[hat](bearded(), { hat: hatColor, hatBand, hair, scarf }));
     this.pieces.push(() => { [this.face] = this.head.children; });
     if (looks) {
@@ -249,8 +249,8 @@ export class Villager {
       this.head.scale.setScalar(LARGER_HEAD);
     }
     this.arms = [1, -1].map((side) => {
-      const shoulder = this.joint(this.body, SHOULDER.clone().setX(side * SHOULDER.x), () => sleeve(UPPER_ARM, 0.070, 0.058, cloth));
-      const forearm = () => sleeve(FOREARM, 0.057, looks ? 0.040 : 0.050, (p) => (p.y < -FOREARM + (looks ? 0.006 : 0.035) ? trim : cloth));
+      const shoulder = this.joint(this.body, SHOULDER.clone().setX(side * SHOULDER.x), () => sleeveShape(UPPER_ARM, 0.070, 0.058, cloth));
+      const forearm = () => sleeveShape(FOREARM, 0.057, looks ? 0.040 : 0.050, (p) => (p.y < -FOREARM + (looks ? 0.006 : 0.035) ? trim : cloth));
       const elbow = this.joint(shoulder, v3(0, -UPPER_ARM, 0), () => hand(forearm(), side, mitten));
       elbow.rotation.order = 'YXZ';
       return { side, shoulder, elbow, now: { ...AT_EASE.arms[0] } };

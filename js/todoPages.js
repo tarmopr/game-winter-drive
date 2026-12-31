@@ -1,5 +1,5 @@
 import { PAGES as ALBUM_PAGES } from './albumPages.js';
-import { WELLS, houses, iceRoad, nearestOnRoad, rinkDistance, sauna } from './layout.js';
+import { GROVE, WELLS, houses, iceRoad, nearestOnRoad, rinkDistance, sauna } from './layout.js';
 import { GARAGE_PICTURES, OWN_WAYS } from './ownWayPictures.js';
 import { RIVALS } from './rivals.js';
 
@@ -90,6 +90,10 @@ export const TODO_PAGES = [
     { id: 'burbot', clue: 'Get a cat the supper it ordered.', hint: ['Järvel istub keegi augu ääres, kass kõrval. Luts võtab öösel, aga mitte leiba.', 'Somebody sits by a hole in the lake, with a cat. The burbot bite at night, but not on bread.'], suits: isByLake, isUseful: ({ stories }) => stories.iceFishing.isOut },
     { id: 'own lantern', clue: 'Leave a light on for somebody.', hint: ['Küünal ja sületäis lumepalle. Rohkem üks latern ei vajagi.', 'A candle and an armful of snowballs. A lantern needs nothing more.'] },
     { id: 'gate lights', clue: 'Hang lights over a dark gate.', hint: ['Poe-Mairel on letil terve pesa tulukesi. Pimedaid väravaid on külas küll.', 'Maire has a whole nest of little lights on her counter. There is no shortage of dark gates.'] },
+  ] },
+  { title: ['Sügaval metsas', 'Deep in the woods'], tasks: [
+    { id: 'hiievana', clue: 'Wake somebody who looks like a tree.', hint: ['Metsas on kivi, mis ei ole kunagi tühi. Jäta sinna midagi ja oota, kes köhatab.', 'There is a stone in the woods that is never empty. Leave something on it, and wait for a cough.'], suits: isWithin(90, GROVE) },
+    { id: 'ribbon', clue: 'Hang a wish on a branch.', hint: ['Ühel vanal oksal on lindid. Seal on ruumi veel ühele.', 'An old branch wears ribbons. It has room for one more.'], suits: isWithin(90, GROVE) },
   ] },
   { title: ['Imed ja pühad', 'Wonders and feasts'], tasks: [
     { id: 'slipper', clue: 'Leave something on a windowsill.', hint: ['Kui aknalaual seisab suss, tule hiilides. Ilma tuledeta.', 'Where a slipper stands on the windowsill, creep up. Without lights.'] },

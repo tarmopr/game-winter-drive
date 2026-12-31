@@ -4,6 +4,7 @@ import { skyEvents } from './sky.js';
 import { damp } from './util.js';
 
 const CHANGES_AT = 0.055;
+const WISHES_COME_AT = 0.22;
 const STAYS_QUIET = 3;
 const SETTLED_WITHIN = 0.002;
 const AURORA_ON_SNOW = new THREE.Color(0.002, 0.030, 0.013);
@@ -42,6 +43,8 @@ const NIGHT = [
   { from: 8, sky: MORNING, name: 'dawn' },
 ];
 
+const BROUGHT = { snow: SNOWFALL, clear: CLEAR };
+
 // The weather follows the round, so a saved night comes back under the same sky.
 export class Weather {
   constructor({ game, sound, snowfall, stories, relightReflections }) {
@@ -58,7 +61,13 @@ export class Weather {
     return this.stage.name ?? 'clear';
   }
 
+  // For a while it is not up to the round.
+  bring(name, seconds) {
+    this.brought = { sky: BROUGHT[name], left: seconds };
+  }
+
   settle() {
+    this.brought = null;
     const { sky } = this.stage;
     this.now = Object.fromEntries(Object.entries(sky).map(([key, value]) => [key, value.clone?.() ?? value]));
     this.announced = this.stage;
@@ -67,8 +76,9 @@ export class Weather {
   }
 
   update(dt) {
-    const { sky } = this.stage;
-    const share = damp(0, 1, CHANGES_AT, dt);
+    if (this.brought && (this.brought.left -= dt) < 0) this.brought = null;
+    const { sky } = this.brought ?? this.stage;
+    const share = damp(0, 1, this.brought ? WISHES_COME_AT : CHANGES_AT, dt);
     for (const [key, wanted] of Object.entries(sky)) {
       if (wanted.clone) this.now[key].lerp(wanted, share);
       else this.now[key] += (wanted - this.now[key]) * (Math.abs(wanted - this.now[key]) < SETTLED_WITHIN * Math.abs(wanted) ? 1 : share);

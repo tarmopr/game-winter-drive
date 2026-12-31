@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { groundHeight } from './layout.js';
 import { villageMaterial } from './lighting.js';
-import { Villager, AT_EASE } from './villager.js';
+import { Villager, AT_EASE, longBeard } from './villager.js';
 import { Figure } from './sculpt.js';
 import { wrapAngle, clamp, shuffled } from './util.js';
 import { RoadsideScene } from './roadsides.js';
@@ -27,7 +27,7 @@ export const MARDID = {
   setting: ['See pole küll tare, aga käib kah. Arva ära!', 'It is no cottage, but it will do. Now guess!'],
   right: ['Õige! Olgu sul viljaõnne!', 'Right! May your grain grow well!'],
   wrong: ['Vale! Aga nii ilus, et viljaõnne ikkagi!', 'Wrong! But so lovely that you get the luck anyway!'],
-  dress: (i) => ({ cloth: FURS[i], trim: FURS[i], isShaggy: true, hat: i === 2 ? 'beanie' : 'ushanka', hatColor: FURS[(i + 1) % 3], hatBand: [0.20, 0.15, 0.10], beard: [[0.30, 0.27, 0.23], [0.10, 0.07, 0.05], [0.45, 0.33, 0.16]][i], isLongBearded: true, mitten: [0.12, 0.05, 0.03], belly: 0.05, length: 0.42 }),
+  dress: (i) => ({ cloth: FURS[i], trim: FURS[i], isShaggy: true, hat: i === 2 ? 'beanie' : 'ushanka', hatColor: FURS[(i + 1) % 3], hatBand: [0.20, 0.15, 0.10], beard: [[0.30, 0.27, 0.23], [0.10, 0.07, 0.05], [0.45, 0.33, 0.16]][i], beardShape: longBeard, mitten: [0.12, 0.05, 0.03], belly: 0.05, length: 0.42 }),
 };
 
 export const KADRID = {

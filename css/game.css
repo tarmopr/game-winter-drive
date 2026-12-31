@@ -262,8 +262,8 @@ body:not(.finished) #again, body:not(.inside) #wipers { display: none; }
 #map-sheet .main.way { stroke-width: 6.6; }
 #map-sheet .lane.edge { stroke-width: 5.6; }
 #map-sheet .lane.way { stroke-width: 4; }
-#map-sheet .drive.edge { stroke-width: 2.6; }
-#map-sheet .drive.way { stroke-width: 1.4; }
+#map-sheet .drive.edge, #map-sheet .track.edge { stroke-width: 2.6; }
+#map-sheet .drive.way, #map-sheet .track.way { stroke-width: 1.4; }
 #map-sheet .ice { stroke: #6d8790; stroke-width: 1.6; stroke-dasharray: 1.5 4; }
 #map-sheet :is(button, i.bus) { position: absolute; width: 38px; height: 38px; margin: -20px 0 0 -19px; padding: 0; background: none; color: var(--ink); }
 #map-sheet button svg, #map-key svg { display: block; width: 100%; height: 100%; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }

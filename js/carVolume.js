@@ -119,7 +119,7 @@ float carDistance(vec3 local) {
   return (texture(uCarVolume, (local - uCarVolumeCentre) / uCarVolumeHalf * 0.5 + 0.5).r - 0.2) * ${(REACH / 0.8).toFixed(4)};
 }
 
-float carShadow(vec3 worldPoint, vec3 toLight, float hardness) {
+float carShadow(vec3 worldPoint, vec3 toLight, float reach, float hardness) {
   vec3 ro = (uCarInverse * vec4(worldPoint, 1.0)).xyz - uCarVolumeCentre;
   if (dot(ro, ro) > 220.0) return 1.0;
   vec3 rd = mat3(uCarInverse) * toLight;
@@ -129,7 +129,7 @@ float carShadow(vec3 worldPoint, vec3 toLight, float hardness) {
   vec3 entry = middle - spread;
   vec3 leave = middle + spread;
   float t = max(max(max(entry.x, entry.y), entry.z), 0.0);
-  float end = min(min(leave.x, leave.y), leave.z);
+  float end = min(min(min(leave.x, leave.y), leave.z), reach);
   if (t >= end) return 1.0;
   ro += uCarVolumeCentre;
   float open = 1.0;

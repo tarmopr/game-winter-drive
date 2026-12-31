@@ -124,13 +124,14 @@ export class Gifts {
   // Who would take it: the one in the car first, then whoever stands outside, then the house whose yard this is.
   get taker() {
     const { stories, surprises, snowman, physics } = this.village;
-    const { pastor, santa, nightShop, moose, postman, iceFishing } = stories;
+    const { pastor, santa, nightShop, moose, postman, iceFishing, grove } = stories;
     const awayFrom = ({ x, z }) => Math.hypot(physics.x - x, physics.z - z);
     if (santa.isAboard) return { ...SANTA, id: 'santa', pitch: 88, voice: quoted('Jõuluvana') };
     if (pastor.isAboard) return { ...PASTOR, id: 'pastor', pitch: 110, voice: quoted('Õpetaja') };
     if (moose.state === 'standing' && moose.distance < MOOSE_REACH) return { ...MOOSE, id: 'moose', voice: asTold, takesOnly: Object.keys(MOOSE.loves) };
     if (postman.taker) return postman.taker;
     if (iceFishing.taker) return iceFishing.taker;
+    if (grove.taker) return grove.taker;
     if (nightShop.canServe) return { ...MAIRE, id: 'maire', pitch: 205, voice: quoted('Poe-Maire') };
     if (!snowman.piece.isBroken && awayFrom(snowman.place) < SNOWMAN_REACH) return { ...SNOWMAN, id: 'snowman', voice: asTold };
     const { host } = surprises;

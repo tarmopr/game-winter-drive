@@ -13,9 +13,9 @@ An old track, an oak that bangs in the frost, a stone where one leaves something
 - [ ] **30** Forest: something interesting from Estonian folklore, such as a sacrificial stone (ohvrikivi), a sacred grove (hiis) or similar, with accomplishments, a story and animation.
 - [ ] **31** Forest: characters for it: a bear, a wolf, Hiievana (the old wise man of the grove), metshaldjad (forest spirits), or others from Estonian folklore. Here: Hiievana.
 
-Steps: [x] references and causes [ ] rough version [ ] look and improve [ ] frames, keyboard, phone [ ] critic and second pass [ ] documents and checks [ ] released
+Steps: [x] references and causes [x] rough version [x] look and improve [x] frames, keyboard, phone [x] critic and second pass [x] documents and checks [ ] released
 
-Where it stands: in the working tree are the old track and the clearing (`js/layout.js`, `js/trees.js`), the oak (`js/oldOak.js`), the stone and the ribbons (`js/grove.js`) and the old man (`js/hiievana.js`). Next: put them into the scene, look at them, then the story (`js/groveStory.js`).
+Where it stands: finished and committed as 1.48.0. Next: `npm test` on that commit, push, `npm run live`.
 
 <!-- The one release in work, moved here from Next:
 
@@ -34,7 +34,7 @@ In this order. The first one is the next release.
 
 ### The forest, 2: those who live there
 
-- [ ] **31** The rest of it: the bear, the wolf that nobody calls by its name, and trees that walk when nobody looks.
+- [ ] **36** The rest of 31: the bear, the wolf that nobody calls by its name, and trees that walk when nobody looks.
 
 ### The bog
 

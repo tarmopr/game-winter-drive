@@ -39,7 +39,7 @@ To play one by hand on the live site, use the **How** column and these from the 
 
 A **sample** is a point along a road, roughly one per metre: `(await import('./js/layout.js')).roads[0].samples[762]` gives its `x` and `z`. Road 0 is the main road, road 1 the lane in the west.
 
-## Muri's album (164)
+## Muri's album (169)
 
 A picture is taken when something turns up for the first time. The album outlives the round.
 
@@ -233,6 +233,20 @@ One more thing appears after every finished round, whichever evening it was. To 
 | `santa at the pub` | Jõuluvana kõrtsis<br>Santa at the pub | Stop at the pub with him in the car. For Santa the door is never locked. An evening has room for one of the two. |
 | `santa in the sauna` | Jõuluvana leilis<br>Santa in the sauna | Drive him to the beach sauna and stop. |
 
+### The grove (Hiis, 5)
+
+An old track leaves the main road at samples 566 and 606, a little way past Metsa, and passes the oak and the stone in the middle: road 26, samples 25–32, about 197, -157. Candlelight in a hollow oak shows the way.
+
+| Find | In the album | How |
+| --- | --- | --- |
+| `grove` | Keegi koputab<br>Somebody is knocking | Come within 13 m of the middle, slower than 15 km/h. The oak goes bang. |
+| `hiievana` | Hiievana<br>The old man of the grove | Stand still in the grove and choose **Jätan midagi kivile**, with Enter or the button. A button from your pocket will do. Up to three things from the boot are offered too, and the boot itself has **Hiiekivile**. He comes out from behind the oak and has something to say about every gift. |
+| `ribbon` | Oma lint<br>A ribbon of one’s own | Hear him out and choose one of four wishes. He ties the ribbon, and it stays there for good, up to fourteen of them. Snow falls for 100 seconds, a clear sky brings a falling star and northern lights, quiet turns the music down for 75 seconds, and the last one is answered by a bell far away. |
+| `hobbled` | Kammitsas<br>In hobbles | Slide 6 m through the grove with the handbrake on. |
+| `grove snow` | Lumi krae vahel<br>Snow down the neck | Honk within 20 m of the middle while nobody is talking. The oak lets go of all its snow. |
+
+He leaves when you do. After 70 m he has forgotten you, and the oak bangs again.
+
 ### Oncoming traffic (Vastutulijad, 9)
 
 Eight neighbours drive about the village, at most three at a time. Stop on the road with one of them in sight: they stop beside you, window to window, and say something. It also works with somebody who is on foot between the car and a door, within 9 m. The horn brings back somebody who has just said their line. After a talk each of them keeps quiet for 75 seconds.
@@ -338,11 +352,11 @@ They follow the real date. **Calendar** on the start screen picks one of them at
 | `longest ride` | Pikk liug<br>A long slide | Shrovetide: stop beside Linda, tow her sledge, get up speed on a straight and let go of the rope (Enter, the button, or the horn). It takes 40 m. |
 | `flag day` | Lipp vardasse<br>Flag day | Independence Day (24 February): honk near a house with its flag out. |
 
-## Muri's list (72)
+## Muri's list (74)
 
-The list holds the **main** accomplishments, the album holds every one. What only stands in the album is under [Side accomplishments](#side-accomplishments-8).
+The list holds the **main** accomplishments, the album holds every one. What only stands in the album is under [Side accomplishments](#side-accomplishments-11).
 
-In the pause menu, on 6 pages, and in the picture of the last house. The arrows turn the pages, and the menu opens on the page of the newest line. A tap on a line shows its hint. A line with several finds is done when all of them have turned up. Muri says a hint aloud after about two minutes of driving without any discovery.
+In the pause menu, on 7 pages, and in the picture of the last house. The arrows turn the pages, and the menu opens on the page of the newest line. A tap on a line shows its hint. A line with several finds is done when all of them have turned up. Muri says a hint aloud after about two minutes of driving without any discovery.
 
 Once every delivery of the evening is made, the end card and the road show how many lines are done, and the end card names three that are still open.
 
@@ -431,6 +445,13 @@ Once every delivery of the evening is made, the end card and the road show how m
 | Leave a light on for somebody. | `own lantern` |
 | Hang lights over a dark gate. | `gate lights` |
 
+### Deep in the woods (Sügaval metsas, 2)
+
+| Line | Find |
+| --- | --- |
+| Wake somebody who looks like a tree. | `hiievana` |
+| Hang a wish on a branch. | `ribbon` |
+
 ### Wonders and feasts (Imed ja pühad, 12)
 
 | Line | Find |
@@ -448,7 +469,7 @@ Once every delivery of the evening is made, the end card and the road show how m
 | Send a sledge much too far. | `longest ride` |
 | Salute the flag. | `flag day` |
 
-### Side accomplishments (8)
+### Side accomplishments (11)
 
 These are in the album only, each for a reason. The check `docs` fails when a find is neither on the list nor here.
 
@@ -462,6 +483,9 @@ These are in the album only, each for a reason. The check `docs` fails when a fi
 | `koera karv` | One of the drinks |
 | `queasy` | A mishap |
 | `bless you` | Good manners, and the way to `cure` leads past it |
+| `grove` | The first step to `hiievana` |
+| `hobbled` | An old custom that only luck or a history lesson brings back |
+| `grove snow` | A mishap |
 
 ### What the car can wear (15)
 

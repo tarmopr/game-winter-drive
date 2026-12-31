@@ -152,6 +152,29 @@ const asPoint = ({ x, z }) => [x, z];
 export const iceRoad = makeRoad('ice', [asPoint(shoreEnd(westShoreLane)), [73, 32], [98, 26], [124, 24], [150, 29], [169, 39], asPoint(shoreEnd(eastShoreLane))], ICE_ROAD_HALF_WIDTH);
 roads.push(iceRoad);
 
+// "out" metres from the middle of the main road, on the side that turns away from the village.
+function outsideMain(index, out) {
+  const [before, here, after] = [-1, 0, 1].map((step) => mainRoad.samples[index + step]);
+  const length = Math.hypot(after.x - before.x, after.z - before.z);
+  return { x: here.x + ((after.z - before.z) / length) * out, z: here.z - ((after.x - before.x) / length) * out };
+}
+
+// Nobody ploughs it, and it is never snowed in. It leaves the main road in the forest and comes back to it a little further on.
+const groveTrack = makeRoad('track', [[566, 0], [571, 8], [578, 15], [586, 18.5], [594, 15], [601, 8], [606, 0]].map(([index, out]) => asPoint(outsideMain(index, out))), DRIVE_HALF_WIDTH);
+roads.push(groveTrack);
+
+const groveMiddle = outsideMain(586, 26);
+const roadByGrove = mainRoad.samples[586];
+// Local z looks towards the road.
+export const GROVE = { ...groveMiddle, yaw: Math.atan2(roadByGrove.x - groveMiddle.x, roadByGrove.z - groveMiddle.z), radius: 10.5, track: groveTrack };
+const GROVE_REACH = 40;
+const TREES_KEEP_OFF_TRACK = 4.2;
+
+export function isInGrove(x, z) {
+  const fromMiddle = Math.hypot(x - GROVE.x, z - GROVE.z);
+  return fromMiddle < GROVE.radius || (fromMiddle < GROVE_REACH && nearestOnRoad(groveTrack, x, z).distance < TREES_KEEP_OFF_TRACK);
+}
+
 export const deliveries = houses.filter((house) => house.deliver);
 export const sauna = houses.find((house) => house.type === 'sauna');
 
@@ -247,9 +270,10 @@ function smoothProfile(heights, closed, radius) {
   });
 }
 
+const SMOOTHED_OVER = { main: 22, lane: 22, ice: 22, track: 9, drive: 4 };
 for (const road of roads) {
   const raw = road.samples.map((s) => groundWithPads(s.x, s.z));
-  const smooth = smoothProfile(raw, road.closed, road.kind === 'drive' ? 4 : 22);
+  const smooth = smoothProfile(raw, road.closed, SMOOTHED_OVER[road.kind]);
   road.samples.forEach((s, i) => { s.y = smooth[i]; });
 }
 
@@ -265,6 +289,7 @@ for (const road of roads.filter((r) => r.kind === 'lane')) {
   const last = road.samples[road.samples.length - 1];
   if (nearestOnRoad(mainRoad, last.x, last.z).distance < 1.5) pinEnd(road, false, heightOnMain(last), 26);
 }
+for (const fromStart of [true, false]) pinEnd(groveTrack, fromStart, heightOnMain(groveTrack.samples.at(fromStart ? 0 : -1)), JOINS_SHORE_OVER);
 pinEnd(iceRoad, true, shoreEnd(westShoreLane).y, JOINS_SHORE_OVER);
 pinEnd(iceRoad, false, shoreEnd(eastShoreLane).y, JOINS_SHORE_OVER);
 for (const house of houses) {

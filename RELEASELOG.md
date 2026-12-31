@@ -2,6 +2,14 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.48.0 (2026-12-31)
+
+- **There is an old track into the forest.** At the end of it stand an oak that was already old when the church was new, and a stone with a hollow in it. People leave something there. Nobody quite says for whom.
+- **Somebody lives there.** He is wearing half a birch, and he has been in one position for four hundred years. He has an opinion about every present.
+- Tie a ribbon and make a wish. There are four of them, and each one comes true for a while. The ribbon stays on the branch.
+- It is a quiet place. Honk there once, if you must, and look up.
+- Muri's list has a seventh page for what is deep in the woods, the album has five new pictures, and the big map shows where the oak stands.
+
 ## 1.47.0 (2026-12-31)
 
 - **Every car has a wish.** One thing it would like to do once, because it can: roll, dance, whisper, push, or simply be looked at. It stands on the card in the garage, next to a star.

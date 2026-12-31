@@ -27,13 +27,13 @@ export default async (page, shot) => {
     harmakyla.setHalted(true);
   });
   say('counts what is done', await ev((total) => document.querySelector('#todo-count').textContent.trim() === `2 of ${total}`, total));
-  say('opens on the page of the newest line', /2\/6/.test(await whichPage()), await whichPage());
+  say('opens on the page of the newest line', /2\/7/.test(await whichPage()), await whichPage());
   const seen = [];
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 7; i++) {
     seen.push(`${await whichPage()} ${await linesShown()}`);
     await page.click('#todo-on');
   }
-  say('the pages go round', new Set(seen).size === 6 && /2\/6/.test(await whichPage()), seen.join(', '));
+  say('the pages go round', new Set(seen).size === 7 && /2\/7/.test(await whichPage()), seen.join(', '));
   await shot('page');
 
   await ev(async () => {

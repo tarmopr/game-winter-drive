@@ -1,4 +1,4 @@
-import { LAKE, WELLS, houses } from './layout.js';
+import { GROVE, LAKE, WELLS, houses } from './layout.js';
 import { PAGES } from './albumPages.js';
 import { busStop } from './props.js';
 import { restPlaces } from './restPlaces.js';
@@ -28,6 +28,7 @@ const DRAWN_ASIDE = { 'bus stop': [24, 7], 'well 0': [-34, 2], 'well 1': [-2, -9
 const corners = () => [
   { id: 'bus stop', kind: 'stop', x: busStop.queue.x, z: busStop.queue.z, name: ['Bussipeatus', 'Bus stop'], finds: ['nod', 'hello', 'bus', 'spare key'] },
   { id: 'lake', kind: 'lake', x: LAKE.x, z: LAKE.z + 14, name: ['Järv', 'The lake'], finds: ['ice road', 'pike', 'burbot', 'doughnut', 'echo'] },
+  { id: 'grove', kind: 'grove', x: GROVE.x, z: GROVE.z, name: ['Hiis', 'The grove'], finds: ['hiievana', 'ribbon'] },
   ...WELLS.map(({ x, z }, i) => ({ id: `well ${i}`, kind: 'well', x, z, name: ['Kaev', 'A well'], finds: ['nakk'] })),
   ...restPlaces.map(({ find, bench }) => ({ id: find, kind: 'bench', x: bench.x, z: bench.z, name: ['Pink', 'A bench'], finds: [find] })),
 ];

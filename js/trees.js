@@ -3,7 +3,7 @@ import { makeRandom, clamp, smoothstep, valueNoise } from './util.js';
 import { villageMaterial, shared, grainPars } from './lighting.js';
 import { makeVegetationAtlas, atlasUv } from './vegetationAtlas.js';
 import { cutoutTexture } from './textures.js';
-import { WORLD_HALF, groundHeight, roadEdge, lakeDistance, forestDensity, isClearOfHouses, nearestRoad, obstacles, clearings, houses, saunaPathDistance } from './layout.js';
+import { WORLD_HALF, groundHeight, roadEdge, lakeDistance, forestDensity, isClearOfHouses, nearestRoad, obstacles, clearings, houses, saunaPathDistance, isInGrove } from './layout.js';
 import { distanceToObstacle, addBreakable } from './colliders.js';
 import { TreeDetail } from './treeDetail.js';
 import { strengthOfSpruce, strengthOfAppleTree } from './strengths.js';
@@ -38,7 +38,7 @@ function withRingsAtMirrorSeams(corners, cornerRadii, repeat) {
   return { path, radii };
 }
 
-class PlantMesh {
+export class PlantMesh {
   constructor() {
     this.position = [];
     this.normal = [];
@@ -341,7 +341,7 @@ function buildSpruce(seed, { height, whorls, perWhorl, withSprays, slender = 1 }
   return mesh.build();
 }
 
-function twigCard(mesh, random, p, direction, { length, width, sag, shade }) {
+export function twigCard(mesh, random, p, direction, { length, width, sag, shade }) {
   const d = direction.clone().normalize();
   const side = new THREE.Vector3().crossVectors(d, UP);
   if (side.lengthSq() < 0.01) side.set(1, 0, 0);
@@ -778,7 +778,7 @@ export function plantVegetation(vegetation) {
       const variant = species === 'spruce' && random() < 0.16 ? 3 : Math.floor(random() * Math.min(variants, 3));
       const stretch = random.range(0.92, 1.1);
       const clearance = species === 'spruce' ? 2.0 : 0.9;
-      if (fences.some((o) => distanceToObstacle(o, x, z) < clearance)) return;
+      if (isInGrove(x, z) || fences.some((o) => distanceToObstacle(o, x, z) < clearance)) return;
       if (variant === 3) {
         growSmallTree(vegetation, { species, variant, x, z, scale, stretch, radius: 0.35, kind: 'youngSpruce' });
         return;
@@ -787,13 +787,13 @@ export function plantVegetation(vegetation) {
       obstacles.push({ x, z, r: 0.24 * scale, kind: 'tree' });
       return;
     }
+    const isNear = distance < 30;
+    const kind = !isNear ? 'far' : species === 'spruce' ? 'spruceMid' : species;
+    const variant = isNear ? Math.floor(random() * vegetation.models[kind].length) : random.pick(farTile[species]);
+    const [size, stretch] = isNear ? [scale, random.range(0.92, 1.1)] : [scale * random.range(0.9, 1.15), 1];
+    if (isInGrove(x, z)) return;
     obstacles.push({ x, z, r: 0.24 * scale, kind: 'tree' });
-    if (distance < 30) {
-      const midKind = species === 'spruce' ? 'spruceMid' : species;
-      vegetation.place(midKind, Math.floor(random() * vegetation.models[midKind].length), x, z, scale, { stretch: random.range(0.92, 1.1) });
-    } else {
-      vegetation.place('far', random.pick(farTile[species]), x, z, scale * random.range(0.9, 1.15));
-    }
+    vegetation.place(kind, variant, x, z, size, { stretch });
   };
 
   const plantShrub = (variant, x, z, scale) => {
@@ -801,6 +801,12 @@ export function plantVegetation(vegetation) {
     obstacles.push({ x, z, r: 0.55 * scale, kind: 'brush' });
   };
 
+  // The forest drew its lots before anybody knew of the grove, so every other tree stands where it always has.
+  const edgeOfOldRoads = (x, z) => {
+    if (!isInGrove(x, z)) return roadEdge(x, z);
+    const { distance, road } = nearestRoad(x, z);
+    return distance - road.halfWidth;
+  };
   const spacing = 4.1;
   const reach = WORLD_HALF + 70;
   for (let gz = -reach; gz < reach; gz += spacing) {
@@ -811,7 +817,7 @@ export function plantVegetation(vegetation) {
       const density = forestDensity(x, z);
       if (density < 0.05) continue;
       const inWorld = Math.abs(x) < WORLD_HALF - 2 && Math.abs(z) < WORLD_HALF - 2;
-      const edge = inWorld ? roadEdge(x, z) : 15;
+      const edge = inWorld ? edgeOfOldRoads(x, z) : 15;
       const clearance = 2.7 + 1.7 * valueNoise(x / 9, z / 9);
       if (edge < clearance || (inWorld && lakeDistance(x, z) < 4)) continue;
       if (!isClearOfHouses(x, z, 6.5)) continue;
@@ -823,7 +829,8 @@ export function plantVegetation(vegetation) {
       const pick = random();
       const species = patch > 0.42 && pick < 0.72 ? 'pine' : pick < (distance < 8 ? 0.60 : 0.76) ? 'spruce' : 'birch';
       const edgeYoung = smoothstep(9, 2.5, distance);
-      plant(species, x, z, random.range(0.78, 1.18) * (1 - edgeYoung * random() * 0.35), distance);
+      const scale = random.range(0.78, 1.18) * (1 - edgeYoung * random() * 0.35);
+      plant(species, x, z, scale, distance);
     }
   }
 
@@ -836,10 +843,10 @@ export function plantVegetation(vegetation) {
   for (let i = 0; i < 2600; i++) {
     const x = random.range(-225, 240);
     const z = random.range(-215, 235);
-    const edge = roadEdge(x, z);
+    const edge = edgeOfOldRoads(x, z);
     if (edge < 1.5 || edge > 9 || lakeDistance(x, z) < 1 || !isClearOfHouses(x, z, 1.2)) continue;
     if (random() < 0.80) placeTuft(random() < 0.5 ? 0 : 1, x, z, random.range(0.6, 1.15));
-    else if (edge > 3 && forestDensity(x, z) > 0.2) plantShrub(random() < 0.5 ? 0 : 1, x, z, random.range(0.6, 1.1));
+    else if (edge > 3 && forestDensity(x, z) > 0.2 && !isInGrove(x, z)) plantShrub(random() < 0.5 ? 0 : 1, x, z, random.range(0.6, 1.1));
   }
   for (let i = 0; i < 210; i++) {
     const angle = random() * Math.PI * 2;

@@ -116,7 +116,7 @@ const ACCORDION_COMPLAINS_FROM = 0.15;
 
 const FAR = 22;
 const isFarFromRoads = ({ x, z }) => {
-  const { distance, road } = nearestRoad(x, z, ['main', 'lane', 'drive', 'ice']);
+  const { distance, road } = nearestRoad(x, z, ['main', 'lane', 'drive', 'ice', 'track']);
   return distance - road.halfWidth > FAR && lakeDistance(x, z) > 4;
 };
 

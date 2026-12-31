@@ -1,5 +1,5 @@
 // Plays any accomplishment in the browser: const { find } = await import('/tests/shortcuts.js'); await find('pike')
-import { WELLS, RINK, houses, iceRoad, nearestOnRoad, roads, sauna } from '../js/layout.js';
+import { GROVE, WELLS, RINK, houses, iceRoad, nearestOnRoad, roads, sauna } from '../js/layout.js';
 import { PICTURES } from '../js/albumPages.js';
 import { restPlaces } from '../js/restPlaces.js';
 import { busStop } from '../js/props.js';
@@ -686,6 +686,25 @@ const driveNewCar = (find) => async () => {
   await alongMain(8, () => isFound(find));
 };
 
+const IN_THE_GROVE = 27;
+async function hearKnock() {
+  onRoad(GROVE.track, IN_THE_GROVE);
+  await until(() => stories.grove.hasKnocked);
+}
+
+async function meetOldMan() {
+  await hearKnock();
+  await until(() => { hush(); const { deed } = stories.grove; deed?.does(); return deed; });
+  choice.pick(choice.answers.length - 1);
+  await until(() => isFound('hiievana'));
+}
+
+async function tieRibbon() {
+  await meetOldMan();
+  await until(() => { stories.grove.talk.hurry(); return stories.grove.isAsking; });
+  choice.pick(0);
+}
+
 const PLAYS = {
   ...each(neighbours, visit),
   kauplus: () => stopBeside(stories.nightShop),
@@ -782,6 +801,12 @@ const PLAYS = {
   santa: meetSanta,
   'santa at the pub': async () => { await meetSanta(); atGate(homeOf('korts')); },
   'santa in the sauna': async () => { await meetSanta(); inYard(sauna); },
+
+  grove: hearKnock,
+  hiievana: meetOldMan,
+  ribbon: tieRibbon,
+  hobbled: () => follow(GROVE.track, { from: 10, speed: 5 }, () => nearestOnRoad(GROVE.track, car.x, car.z).index > IN_THE_GROVE).then(() => pass(3, { ...HANDS_OFF, handbrake: true })),
+  'grove snow': async () => { await hearKnock(); await honk(); await pass(1); },
 
   mardid: () => celebrate('mardipaev'),
   kadrid: () => celebrate('kadripaev'),

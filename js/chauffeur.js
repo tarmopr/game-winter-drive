@@ -148,7 +148,7 @@ export class Chauffeur {
   // The road under the car, and which way along it to go.
   chooseRoad() {
     const { x, z, yaw } = this.car;
-    let hit = nearestRoad(x, z, ['main', 'lane', 'ice', 'drive']);
+    let hit = nearestRoad(x, z, ['main', 'lane', 'ice', 'drive', 'track']);
     if (hit.road !== mainRoad) {
       const wayOut = waysOut.get(hit.road) ?? this.direction ?? 1;
       const end = endOf(hit.road, wayOut);

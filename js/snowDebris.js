@@ -40,7 +40,7 @@ function scatterClods(scene, material) {
   const random = makeRandom(6021);
   const chunks = new Map();
   for (const road of roads) {
-    if (road.kind === 'drive') continue;
+    if (road.kind === 'drive' || road.kind === 'track') continue;
     road.samples.forEach((sample, i) => {
       const next = road.samples[(i + 1) % road.samples.length];
       const length = Math.hypot(next.x - sample.x, next.z - sample.z) || 1;

@@ -4,7 +4,7 @@ import { mayGoIndoors } from './hallway.js';
 import { groundHeight, houses, sauna } from './layout.js';
 import { villageMaterial } from './lighting.js';
 import { smokeSources } from './buildings.js';
-import { Villager, AT_EASE } from './villager.js';
+import { Villager, AT_EASE, longBeard } from './villager.js';
 import { Figure, v3, ellipsoid, taperedCapsule, blend } from './sculpt.js';
 import { clamp, damp, valueNoise, wrapAngle } from './util.js';
 import { findRoadsides, roadsideAhead } from './roadsides.js';
@@ -25,7 +25,7 @@ const TRAIL_SECONDS = 2.1;
 const RED = [0.42, 0.018, 0.018];
 const WHITE = [0.66, 0.64, 0.60];
 const SACKCLOTH = [0.27, 0.185, 0.10];
-const OUTFIT = { cloth: RED, trim: WHITE, trousers: RED, mitten: [0.03, 0.028, 0.03], hat: 'santa', hatColor: RED, hatBand: WHITE, beard: [0.70, 0.68, 0.64], belly: 0.075, isFurTrimmed: true, isLongBearded: true };
+const OUTFIT = { cloth: RED, trim: WHITE, trousers: RED, mitten: [0.03, 0.028, 0.03], hat: 'santa', hatColor: RED, hatBand: WHITE, beard: [0.70, 0.68, 0.64], belly: 0.075, isFurTrimmed: true, beardShape: longBeard };
 const STOUT = v3(1.15, 0.97, 1.15);
 
 const HELLO = ['Sõidutad? Põhjapõdrad on puhkusel. Aga enne salm!', 'Give me a lift? The reindeer are on holiday. But first, a poem!'];

@@ -11,13 +11,16 @@ const LAMP_TAN_HALF_FOV = 3.2;
 const LAMP_NEAR = 0.45;
 const LAMP_FAR = 40;
 const MOON_REACH = 250;
+// The middle of all the roads, as the moon sees them.
+const MOON_LOOKS_AT = new THREE.Vector3(73, 0, -11);
 export const HEAD_FAR = 70;
 const HEAD_NEAR = 0.4;
 export const SAUNA_DOOR_GROUP = houses.length + deliveries.length;
 export const KEEPSAKE_GROUP = SAUNA_DOOR_GROUP + 1;
 const KEEPSAKES = 8;
 export const CHOIR_GROUP = KEEPSAKE_GROUP + KEEPSAKES;
-const WINDOW_GROUPS = CHOIR_GROUP + 1;
+export const GROVE_GROUP = CHOIR_GROUP + 1;
+const WINDOW_GROUPS = GROVE_GROUP + 1;
 export const MAX_GROUPS = WINDOW_GROUPS + houses.length;
 houses.forEach((house, i) => { house.windowGroup = WINDOW_GROUPS + i; });
 
@@ -289,7 +292,7 @@ const lightingBody = /* glsl */ `
   if (moonFacing > -uWrap) {
     float shade = moonVisibility(vWorldPoint, worldNormal) * vanVisibility(vWorldPoint, uMoonDirection, 99.0, 0.45);
     #ifndef IS_CAR
-      shade *= mix(0.17, 1.0, carShadow(vWorldPoint, uMoonDirection, 9.0));
+      shade *= mix(0.17, 1.0, carShadow(vWorldPoint, uMoonDirection, 99.0, 9.0));
     #endif
     villageLight.color = uMoonColor * PI * shade;
     villageLight.direction = (viewMatrix * vec4(uMoonDirection, 0.0)).xyz;
@@ -329,7 +332,7 @@ const lightingBody = /* glsl */ `
     if (window > 0.0 && facing > -uWrap) {
       vec3 energy = uVanLampColor * window * window / (d2 + 1.1) * vanVisibility(vWorldPoint, toLight, sqrt(d2), 1.3);
       #ifndef IS_CAR
-        energy *= carShadow(vWorldPoint, toLight, 7.0);
+        energy *= carShadow(vWorldPoint, toLight, sqrt(d2), 7.0);
       #endif
       villageLight.color = energy;
       villageLight.direction = (viewMatrix * vec4(toLight, 0.0)).xyz;
@@ -353,11 +356,12 @@ const lightingBody = /* glsl */ `
         irradiance += energy * bounce * ambientVisibility * 3.0;
       }
       if (facing > -uWrap) {
+        float lampDistance = distance(vWorldPoint, light.position);
         if (light.tile >= 0.0) energy *= lampVisibility(vWorldPoint, worldNormal, light.position, light.tile);
         #ifndef IS_CAR
-          energy *= carShadow(vWorldPoint, toLight, 7.0);
+          energy *= carShadow(vWorldPoint, toLight, lampDistance, 7.0);
         #endif
-        energy *= vanVisibility(vWorldPoint, toLight, 99.0, 0.45);
+        energy *= vanVisibility(vWorldPoint, toLight, lampDistance, 0.45);
         villageLight.color = energy;
         villageLight.direction = (viewMatrix * vec4(toLight, 0.0)).xyz;
         RE_Direct(villageLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight);
@@ -574,8 +578,8 @@ export function bakeMoonShadow(renderer, scene, resolution) {
   const target = makeShadowTarget(resolution, resolution);
   const direction = shared.uMoonDirection.value;
   const camera = new THREE.OrthographicCamera(-MOON_REACH, MOON_REACH, MOON_REACH, -MOON_REACH, 1, 900);
-  camera.position.copy(direction).multiplyScalar(450);
-  camera.lookAt(0, 0, 0);
+  camera.position.copy(MOON_LOOKS_AT).addScaledVector(direction, 450);
+  camera.lookAt(MOON_LOOKS_AT);
   camera.updateMatrixWorld();
   const draw = (viewport) => {
     shared.uMoonShadow.value = blankShadow.depthTexture;

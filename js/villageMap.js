@@ -23,6 +23,7 @@ const GLYPHS = {
   lake: { walls: 'M4 17c6-8 16-8 22 0-6 8-16 8-22 0zM26 17l5-5v10z', lights: 'M8 14h3v3H8z', ink: 'M16 12c2 3 2 7 0 10' },
   well: { walls: 'M7 28V18h18v10z', lights: 'M10 18h12v3H10z', ink: 'M7 22h18M9 18V9M23 18V9M5 10l11-6 11 6M16 6v7M14 13h4v3h-4z' },
   bench: { walls: 'M4 20h24v4H4z', lights: 'M20 13h5v5h-5z', ink: 'M7 24v5M25 24v5M5 13h12v4H5zM22 12c-1.5-2 1.5-3 0-5' },
+  grove: { walls: 'M4 14c0-8 6-11 12-10 7-1 12 3 12 10 0 5-6 7-12 6-6 1-12-1-12-6z', lights: 'M14.4 22h3.2v4h-3.2z', ink: 'M12 29c1-4 1-6 0-9M20 29c-1-4-1-6 0-9M8 20v5M10.5 20.5v3M23.5 20v4' },
   memory: { walls: 'M9 28V14h14v14z', lights: 'M12 17h8v8h-8z', ink: 'M7 14h18l-4-5H11zM16 9V5M16 5a2 2 0 1 0-.1 0' },
 };
 const BADGES = { unseen: '', open: '?', finished: `<svg viewBox="5 5 22 21"><path d="${PAW}"/></svg>` };
