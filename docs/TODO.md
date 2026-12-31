@@ -32,6 +32,12 @@ Where it stands: what is finished, what is in the working tree but not committed
 
 In this order. The first one is the next release.
 
+### Viuh without its platform
+
+Small and quick, so it comes before the lighter models.
+
+- [ ] **89** "The extra carry platform in the roof or in the wing in the Formula (Viuh) is not needed when racing or not doing any delivery. So, when in Races or Quiet drive, Explorer mode or all items are delivered or/and in Everything (basically when there is nothing to deliver anymore), then it should not be shown for the model."
+
 ### Lighter models
 
 - [ ] **47** The own car and Muri simpler when seen from outside, the full model in the garage, in photos and close by. The owner sees before and after first.
