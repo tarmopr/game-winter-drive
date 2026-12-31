@@ -6,7 +6,18 @@ What the owner has asked for, cut into releases, and how far each one is. The ru
 
 ## Now
 
-Nothing. The list is done.
+### Cool: 1.52.0
+
+What the owner wrote: "The phone starts smooth but then warms up and starts lagging/stuttering and feels slow." With the screen set to 60 Hz it stayed cool and was smoother.
+
+- [ ] **38** A limit of 60 frames a second on phones, and "Save battery" with 30 as a choice.
+- [ ] **39** No work for hidden and still things, once a frame instead of twice, and working pictures that the graphics chip may forget after use.
+- [ ] **40** "Simpler trees" and "Rougher edges" are fine to implement: on Low. Lighter shading too.
+- [ ] **41** "Fewer pixels" affects the look a lot. "Does the High, Medium, Low graphics setting already cover this?" The levels have to do what they say: Medium drew fewer pixels than Low on a phone. Automatic softness only as the last step, and not as far as before on phones.
+- [ ] **42** An optional frame rate display, to compare the start and the end of a long drive.
+
+Steps: [x] references [ ] rough version [ ] look and improve [ ] frames, keyboard, phone [ ] critic and second pass [ ] documents and checks [ ] released
+Where it stands: measured and researched, nothing built yet.
 
 <!-- The one release in work, moved here from Next:
 
@@ -23,7 +34,17 @@ Where it stands: what is finished, what is in the working tree but not committed
 
 In this order. The first one is the next release.
 
-None.
+### Nothing drawn for nothing
+
+- [ ] **43** Skip what stands behind houses and forest: more than half of the drawing orders leave no pixel on the screen.
+- [ ] **44** Simpler shapes in the headlight shadow.
+- [ ] **45** Less memory: smaller shapes, not kept twice, and stories built when they are needed.
+- [ ] **46** Hitches: clothes of a neighbour that are sewn while driving, and throwaway data in every frame.
+
+### Lighter models
+
+- [ ] **47** The own car and Muri simpler when seen from outside, the full model in the garage, in photos and close by. The owner sees before and after first.
+- [ ] **48** Neighbours' cars simpler when far away.
 
 ## Questions for the owner
 
