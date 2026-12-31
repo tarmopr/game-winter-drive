@@ -1,4 +1,4 @@
-import { setup } from '../helpers.mjs';
+import { setup, visitGarage } from '../helpers.mjs';
 
 // The tractor behind Tamme: what Jaan says, towing it until it starts, giving it away, and everything that can come in between.
 export default async (page, shot) => {
@@ -114,6 +114,8 @@ export default async (page, shot) => {
   }));
   await page.evaluate(() => { tow(4, 8); harmakyla.render(); });
   await shot('mine');
+  const garage = await visitGarage(page);
+  say('the tractor stands in the garage, and on the road again afterwards', garage.isRight, garage.report);
   say('the yard is empty from now on, also on another evening', await page.evaluate(() => { harmakyla.tidyUp(harmakyla.evenings.named('post')); harmakyla.game.begin(); adv(1); return T.state === 'gone' && !harmakyla.physics.grid.near(-54.5, 45).includes(T.tractor.body); }));
   say('and Jaan honks back from home', await page.evaluate(() => { inYard(); adv(9); harmakyla.game.messageUntil = 0; harmakyla.honk(); return /finally have time/.test(said()); }));
 

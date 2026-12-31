@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { JONNIPUNN } from './carJonnipunn.js';
 import { distanceToObstacle } from './colliders.js';
 import { groundHeight, houses } from './layout.js';
 import { JaansTractor, ON_THE_POLE } from './jaansTractor.js';
@@ -396,8 +395,7 @@ export class TractorChore {
     const { x, z } = this.tractor.root.position;
     const { heading } = this.tractor;
     this.handOver();
-    village.garage.handOver(JONNIPUNN);
-    village.car.change(JONNIPUNN);
+    village.garage.handOver('jonnipunn');
     village.placeCar(x, z, heading);
     this.say(TAKES_YOUR_CAR);
   }

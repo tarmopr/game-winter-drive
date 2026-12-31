@@ -87,3 +87,32 @@ export const setup = async (page, { hud = false, drive = true, traffic = false }
     }
   }, { drive, traffic });
 };
+
+// Where the car is and what light it stands in.
+export const carOutside = (page) => page.evaluate(async () => {
+  const { shared } = await import('/js/lighting.js');
+  const { car, scene, indoors, post, renderer, garageVisit } = harmakyla;
+  return {
+    car: car.car.id,
+    isSeen: car.root.visible && car.root.parent === scene && car.coach.root.parent === car.body,
+    isIndoors: indoors.isAway || Boolean(garageVisit.room) || document.body.classList.contains('indoors'),
+    light: [shared.uMoonColor.value.r.toFixed(4), car.environment.uuid, post.lamps.length, renderer.shadowMap.enabled].join(),
+  };
+});
+
+// Into the garage and out again. The car has to stand in there, and then outside as it did before.
+export const visitGarage = async (page) => {
+  const curtain = () => page.waitForFunction(() => !harmakyla.indoors.isMoving);
+  const before = await carOutside(page);
+  await page.evaluate(() => { harmakyla.garageVisit.open(); });
+  await curtain();
+  const inside = await page.evaluate(() => {
+    const { garageVisit, car, indoors } = harmakyla;
+    return { shown: indoors.room && garageVisit.car.id, isSeen: car.root.visible && car.root.parent === garageVisit.room?.scene };
+  });
+  await page.evaluate(() => { harmakyla.garageVisit.goOut(); });
+  await curtain();
+  const after = await carOutside(page);
+  const isRight = before.isSeen && inside.shown === before.car && inside.isSeen && JSON.stringify(after) === JSON.stringify(before);
+  return { isRight, report: JSON.stringify({ before, inside, after }) };
+};

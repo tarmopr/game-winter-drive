@@ -6,13 +6,14 @@ What the owner has asked for, cut into releases, and how far each one is. The ru
 
 ## Now
 
-### Full screen when installed: 1.52.1
+### Two bugs: 1.52.1
 
 - [x] **56** Bug: "in the installed game on Android, landscape, a very dark gray bar stays along the top edge (not the camera side), also after pause and continue. In the phone's browser the bar is not there." The sideways lock has to go on working, and installed iPhones stay as they are. The owner tests it on the phone after the release.
+- [x] **57** Bug: "after climbing on the tractor at Jaan's and opening the garage, the game returns to the road and the car is invisible." The same with Mall's boat. "Also make a failed garage entry put the car, lights and reflections back outside. Add a check for both cars: get it from its owner, open the garage, leave, car visible."
 
 Steps: [x] references and causes [x] rough version [x] frames, keyboard, phone [x] documents and checks [ ] released
 
-Where it stands: the installed game counted as full screen and so never asked for it. Fixed and checked with a pretended installed phone. Not seen on a real one yet.
+Where it stands: the installed game counted as full screen and so never asked for it. Fixed and checked with a pretended installed phone. Not seen on a real one yet. The tractor and the boat reached the garage as other objects than the ones it knows; now they are found by their name, and a garage that does not open puts everything back outside.
 
 <!-- The one release in work, moved here from Next:
 

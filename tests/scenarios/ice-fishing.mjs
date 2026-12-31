@@ -1,4 +1,4 @@
-import { setup } from '../helpers.mjs';
+import { setup, visitGarage } from '../helpers.mjs';
 
 // Mall, her cat and her boat on the lake: when they go, whom they leave a note for, what bites and what does not, and who gets the boat.
 export default async (page, shot) => {
@@ -64,6 +64,8 @@ export default async (page, shot) => {
   await page.evaluate(() => harmakyla.choice.pick(0));
   await curtain();
   say('one can climb aboard at once', await page.evaluate(() => { adv(0.5); return harmakyla.car.car.id === 'kahlaja' && !I.isOut && !I.camp.root.visible && harmakyla.garage.memory.told.includes('kahlaja'); }));
+  const garage = await visitGarage(page);
+  say('the boat stands in the garage, and on the road again afterwards', garage.isRight, garage.report);
   say('nothing of the camp is left in the way', await page.evaluate(() => I.camp.bodies.every((body) => !harmakyla.physics.grid.near(body.x, body.z).includes(body))));
   say('she does not go fishing twice', await page.evaluate(() => { goFar(); adv(2); return !I.isOut; }));
 

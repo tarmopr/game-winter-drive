@@ -230,9 +230,21 @@ export class GarageVisit {
   }
 
   async leave() {
+    document.body.classList.remove('in-garage');
+    this.moveOut();
+    const { village } = this;
+    village.renderer.shadowMap.enabled = false;
+    await village.post.compile(village.scene, village.camera);
+  }
+
+  turnBack() {
+    if (this.room) this.moveOut();
+  }
+
+  // Puts the car, its lights and its reflections back outside.
+  moveOut() {
     const { village } = this;
     const { car, physics, scene } = village;
-    document.body.classList.remove('in-garage');
     this.room.uncover();
     this.giveLightBack();
     if (car.car !== this.arrivedIn) car.change(this.arrivedIn);
@@ -244,7 +256,5 @@ export class GarageVisit {
     village.pose = physics.snapshot();
     car.pose(village.pose, village.passenger.pose);
     car.setLamps({ low: village.headlights, high: village.highBeam, brake: false, reversing: false });
-    village.renderer.shadowMap.enabled = false;
-    await village.post.compile(scene, village.camera);
   }
 }

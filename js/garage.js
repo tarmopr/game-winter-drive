@@ -57,11 +57,13 @@ export class Garage {
     this.keepInMind({ chosen: car.id });
   }
 
-  // Straight from its owner's hands, without a sheet over it.
-  handOver(car) {
-    this.keepInMind({ told: [...this.memory.told, car.id] });
+  // Straight from its owner's hands and onto the road, without a sheet over it.
+  handOver(id) {
+    const car = CARS.find((one) => one.id === id);
+    this.keepInMind({ told: [...this.memory.told, id] });
     this.hasShown(car);
     this.choose(car);
+    this.car.change(car);
   }
 
   showNews() {

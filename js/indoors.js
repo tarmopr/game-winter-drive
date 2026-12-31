@@ -31,18 +31,15 @@ export class Indoors {
     return this.isEntering || this.room !== null;
   }
 
-  // The host runs the visit: startsAt, arrive(room), updateIndoors(dt), press(code), hurry() and leave().
+  // The host runs the visit: startsAt, arrive(room), updateIndoors(dt), press(code), hurry() and leave(). If it moved anything before the room opened, turnBack() puts it back.
   async enter(host, prepare, words) {
     if (this.isAway || this.isMoving) return;
     this.isMoving = this.isEntering = true;
     const { village } = this;
     await this.drawCurtain(words);
     village.sound.stopEngine();
-    const room = await prepare(pause).catch((error) => this.stayOutside(error));
-    village.renderer.shadowMap.enabled = true;
     this.outdoorLamps = village.post.lamps;
-    village.post.lamps = room.lamps;
-    await village.post.compile(room.scene, village.camera);
+    const room = await this.openRoom(prepare).catch((error) => this.stayOutside(host, error));
     Object.assign(this, { room, host, isEntering: false });
     this.nearOutdoors = village.camera.near;
     this.clock = 0;
@@ -55,7 +52,21 @@ export class Indoors {
     this.curtain.classList.remove('on');
   }
 
-  stayOutside(error) {
+  async openRoom(prepare) {
+    const { post, renderer, camera } = this.village;
+    const room = await prepare(pause);
+    renderer.shadowMap.enabled = true;
+    post.lamps = room.lamps;
+    await post.compile(room.scene, camera);
+    return room;
+  }
+
+  // The room did not open, so everything goes back to how it was before the curtain fell.
+  stayOutside(host, error) {
+    const { post, renderer } = this.village;
+    host.turnBack?.();
+    post.lamps = this.outdoorLamps;
+    renderer.shadowMap.enabled = false;
     this.isMoving = this.isEntering = false;
     this.curtain.classList.remove('on');
     this.village.sound.startEngine();

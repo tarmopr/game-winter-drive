@@ -1,4 +1,4 @@
-import { setup } from '../helpers.mjs';
+import { setup, carOutside, visitGarage } from '../helpers.mjs';
 export default async (page, shot) => {
   await setup(page, { hud: true, drive: false });
   const say = (name, ok, extra = '') => console.log(`GARAGE ${ok ? 'ok' : 'BAD'} ${name} ${extra}`);
@@ -126,4 +126,24 @@ export default async (page, shot) => {
         harmakyla.game.state === 'title',
     ),
   );
+
+  const before = await carOutside(page);
+  await page.evaluate(() => {
+    const { show } = V;
+    globalThis.unstick = () => { V.show = show; };
+    V.show = () => { throw new Error('the door is stuck'); };
+    globalThis.addEventListener('unhandledrejection', (event) => {
+      event.preventDefault();
+      globalThis.complaint = event.reason.message;
+    }, { once: true });
+    V.open();
+  });
+  await page.waitForFunction(() => harmakyla.indoors.isMoving);
+  await page.waitForFunction(() => !harmakyla.indoors.isMoving);
+  const after = await carOutside(page);
+  const complaint = await page.evaluate(() => globalThis.complaint);
+  say('when it does not open, the car, its lights and its reflections are back outside', complaint === 'the door is stuck' && after.isSeen && !after.isIndoors && JSON.stringify(after) === JSON.stringify(before), JSON.stringify({ before, after, complaint }));
+  await page.evaluate(() => unstick());
+  const visit = await visitGarage(page);
+  say('and the next try gets in and out', visit.isRight, visit.report);
 };

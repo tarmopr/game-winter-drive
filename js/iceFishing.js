@@ -1,6 +1,5 @@
 import * as THREE from 'three';
 import { AnglersCamp } from './anglersCamp.js';
-import { KAHLAJA } from './carKahlaja.js';
 import { distanceToObstacle } from './colliders.js';
 import { houses } from './layout.js';
 import { Talk } from './talk.js';
@@ -218,8 +217,7 @@ export class IceFishing {
     const { village } = this;
     const { x, z, yaw } = this.camp.berth;
     this.goHome();
-    village.garage.handOver(KAHLAJA);
-    village.car.change(KAHLAJA);
+    village.garage.handOver('kahlaja');
     village.placeCar(x, z, yaw);
     this.say(TAKES_YOUR_CAR);
   }

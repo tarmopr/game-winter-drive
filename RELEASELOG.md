@@ -5,6 +5,7 @@ What each version of Härmaküla brought. The version is shown on the start scre
 ## 1.52.1 (2026-12-31)
 
 - **Fixed: a dark bar along the top** of the installed game on Android. It fills the whole screen now, also after a pause.
+- **Fixed: the invisible car.** Whoever got the tractor or the boat from its owner and then opened the garage drove on in nothing at all.
 
 ## 1.52.0 (2026-12-31)
 
