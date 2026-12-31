@@ -2,6 +2,13 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.58.0 (2026-12-31)
+
+- **On a small phone nothing covers anything else any more.** What people say stands between the sign and the map, in letters that fit, and your answers have room of their own below. With three or four to pick from they borrow the place of the steering while the car stands still.
+- **The garage is back on the screen** on phones where its card had slid out to the left, together with the button that takes the car. The car now stands beside the card or above it, also after you turn the phone.
+- **Muri's map is larger** on a phone held sideways, and a finger finds the house it points at, also where they stand close together.
+- In the pause every button can be reached on the smallest phones too, and the buttons of the wardrobe and the lens of the camera are easier to hit.
+
 ## 1.57.0 (2026-12-31)
 
 - **The small map on a phone is for finding your way now.** It is larger, shows what is near the car instead of the whole village, and turns with you, so left on the map is left on the road. The car is an arrow one can see without glasses.

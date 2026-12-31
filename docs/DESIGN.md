@@ -26,6 +26,8 @@ New things are built from what the driver can already do: **stop, wait, honk, li
 
 **Two maps, two questions.** The small map on a phone answers *which way now?*: what is near the car, turned the way the car looks, the car low so that more of the road ahead fits, and the next stop as a pin at the rim while it is further away. The big map answers *where is everything?*: the whole village, north at the top, always the same. A mark on the small map keeps its size on every screen, and the own car is never smaller than 14 pixels.
 
+**On a small screen everything has its own place.** The thumbs own the lower corners, what is pressed now and then stands at the top, and the middle belongs to the road. A spoken line goes between the sign and the small map, in smaller type on a lower screen, and never over a button. Answers, slips and captions go between the steering and the pedals. Three or four answers need more: on a small phone held sideways they take the room of the steering, because the car stands still, and on a short upright one that of the four small buttons. The pedals always stay, since driving off is an answer too.
+
 The friendly key (Enter) and its button only show up when there is something to do, and say what it is: *say hello*, *knock on the parcel*, *let go of the rope*. The horn is noise, and the village minds.
 
 ## What kind of evening

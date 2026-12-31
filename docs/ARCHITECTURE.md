@@ -24,6 +24,7 @@ While somebody is indoors (pub, sauna, garage), the village stands still and onl
 - **One person speaks at a time.** Check `game.isTalking` before `game.say(estonian, english, seconds)`, and `choice.isOpen` before `choice.ask(options, callback)`, which takes up to four options.
 - **Storage may be missing.** Use `recall` and `remember` from `js/storage.js`, and expect junk in what comes back.
 - **Shaders run on phones.** No division by zero, no `pow` of a negative number, no `normalize` of a zero vector: one bad pixel spreads through the bloom. The check `broken-pixels` looks for them.
+- **What lies over the road on a phone asks how much room there is.** `--clear-left` and `--clear-right` in `css/game.css` say where the thumbs' controls end, for either thumb, and `--chart` how wide the small map is. A new panel uses them instead of numbers of its own. The check `small-screen` puts everything on the screen at once on eight sizes.
 - **Time comes from `dt`,** never from the wall clock. Otherwise pausing and the tests break.
 - **`sw.js` serves the installed game offline.** New kinds of files outside `js`, `css` and `icons` must be added to `.github/make-site.sh`.
 

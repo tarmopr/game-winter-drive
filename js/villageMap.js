@@ -34,6 +34,7 @@ const BUS = 'M2 24V9h24l4 7v8zM5 12h5v5H5zM12 12h5v5h-5zM19 12h5l2 5h-7z';
 // Turns up on the way to another find, which is the one Muri's list knows.
 const ON_THE_WAY_TO = { kirik: 'pastor', 'koera karv': 'beer', round: 'beer', 'must notsu': 'turakas', 'usun ei usu': 'turakas', tractor: 'garage' };
 
+const FINGER = 26;
 const LOOK_IN = 'Nobody has looked in here yet.';
 const STATES = { unseen: 'Not visited yet', open: 'Visited, something left', finished: 'All found' };
 
@@ -88,8 +89,8 @@ export class VillageMap {
     this.marks = new Map();
     $('close-map').addEventListener('click', () => this.close());
     this.sheet.addEventListener('focusin', ({ target }) => this.choose(target.closest('button')?.dataset.place));
-    this.sheet.addEventListener('click', ({ target }) => {
-      const id = target.closest('button')?.dataset.place;
+    this.sheet.addEventListener('click', (event) => {
+      const id = (event.detail ? this.nearestTo(event) : event.target.closest('button'))?.dataset.place;
       if (id) this.pointTo(id);
     });
     $('point-arrow').addEventListener('click', () => this.pointTo(this.goalId === this.chosen ? null : this.chosen));
@@ -112,6 +113,16 @@ export class VillageMap {
   pointTo(id) {
     this.village.game.wayfinder.setGoal(id);
     this.choose(id ?? this.chosen);
+  }
+
+  // Houses stand close together on a small sheet, so a finger gets the one whose middle it is nearest to.
+  nearestTo({ clientX, clientY }) {
+    const reaches = [...this.marks.values()].map((mark) => {
+      const { left, top, width, height } = mark.getBoundingClientRect();
+      return { mark, distance: Math.hypot(left + width / 2 - clientX, top + height / 2 - clientY) };
+    });
+    const nearest = reaches.reduce((a, b) => (b.distance < a.distance ? b : a));
+    return nearest.distance < FINGER ? nearest.mark : null;
   }
 
   has(find) {

@@ -126,10 +126,15 @@ export class Indoors {
 
   // Walks over to another place in the room.
   lookAt(name) {
-    const view = this.room.views[name];
+    this.place = this.room.views[name];
+  }
+
+  // Asked for in every frame, because a phone may be turned in the middle of a visit.
+  get view() {
+    const { place } = this;
     const { aspect } = this.village.camera;
-    const variant = aspect < UPRIGHT_BELOW ? view.upright : aspect > WIDE_ABOVE || window.innerHeight < view.wide?.below ? view.wide : null;
-    this.view = variant ?? view;
+    const variant = aspect < UPRIGHT_BELOW ? place.upright : aspect > WIDE_ABOVE || window.innerHeight < place.wide?.below ? place.wide : null;
+    return variant ?? place;
   }
 
   update(dt) {

@@ -6,15 +6,15 @@ What the owner has asked for, cut into releases, and how far each one is. The ru
 
 ## Now
 
-### A small screen, 2: everything else on it
+### Built when it is needed
 
-The same players, every minute of play.
+A shorter wait before the evening, and less memory on a phone. It touches every story, so it is a release of its own.
 
-- [ ] **55** "In the mobile screen size all the HUD should be usable and the game experience should not be much worse than in bigger screen, just the layout is different to follow best practices for small (mobile) screens and touch controls." The pedals, the slide bar and icons without captions are approved and stay.
+- [ ] **90** Stories built when they are needed, left over from 45: today all of them are built before the evening begins.
 
 Steps: [ ] references and causes [ ] rough version [ ] look and improve [ ] frames, keyboard, phone [ ] critic and second pass [ ] documents and checks [ ] released
 
-Where it stands: measured, nothing built. On eight phone sizes every panel was opened over the driving screen with a long spoken line. Upright phones are fine. On their side: a long line runs into the reverse and brake buttons below 740 x 360, answers to pick from reach 2 to 17 pixels over the brake below 844 x 390, and at 667 x 331 and 568 x 320 the line and its answers cover each other, with four answers at 568 x 320 completely. Next: references, then the other screens (map, boot, photo, garage, cards).
+Where it stands: not begun.
 
 <!-- The one release in work, moved here from Next:
 
@@ -38,12 +38,6 @@ Everything from here on is approved. The owner asked for small releases, "more v
 **For everything in the village:** "Research the folklore first, give each its accomplishments, and measure the frame rate on phone settings."
 
 **For every car:** "Study photos, sizes, weight and how the original drives before designing each one. Each must be clearly different to drive." "Each car needs an owner, a deed to earn it, a cockpit, a line in the garage and one thing it likes to do." Village names only: no brands, no copied numbers, paint schemes or logos. Which originals to study is kept outside this repository; ask the owner.
-
-### Built when it is needed
-
-A shorter wait before the evening, and less memory on a phone. It touches every story, so it is a release of its own.
-
-- [ ] **90** Stories built when they are needed, left over from 45: today all of them are built before the evening begins.
 
 ### Pouring lead
 
@@ -204,6 +198,10 @@ Suggested by an agent or left over from earlier work. **Not to be built before t
 ## Done
 
 Newest first, each with its version. Items keep their numbers.
+
+### A small screen, 2: everything else on it: 1.58.0 (2026-12-31)
+
+- [x] **55** "In the mobile screen size all the HUD should be usable and the game experience should not be much worse than in bigger screen, just the layout is different to follow best practices for small (mobile) screens and touch controls." The pedals, the slide bar and icons without captions are approved and stay.
 
 ### A small screen, 1: the map: 1.57.0 (2026-12-31)
 
