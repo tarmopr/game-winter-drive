@@ -47,6 +47,27 @@ In this order. The first one is the next release.
 - [ ] **47** The own car and Muri simpler when seen from outside, the full model in the garage, in photos and close by. The owner sees before and after first.
 - [ ] **48** Neighbours' cars simpler when far away.
 
+### More cars, in the owner's order
+
+Approved by the owner. For every one of them: "Study photos, sizes, weight and how the original drives before designing each one. Each must be clearly different to drive." "Each car needs an owner, a deed to earn it, a cockpit, a line in the garage and one thing it likes to do." Village names only: no brands, no copied numbers, paint schemes or logos. Which originals to study is kept outside this repository; ask the owner.
+
+### Kolmas ratas
+
+- [ ] **80** Kolmas ratas (Third wheel), the travelling trader's van. One wheel in front, two behind. Tips over in fast bends, Muri leans against it. Needs new physics.
+
+### Külgkorv
+
+- [ ] **81** Külgkorv (Sidecar), a motorcycle. Muri sits in the basket in goggles. Pulls to one side, turns differently left and right. Needs new physics.
+
+### Eilne
+
+- [ ] **82** Eilne (Yesterday's), Õie's, who has been waiting since 1987. Bare steel, doors that open upwards and freeze shut. Heavy engine behind the rear axle, weak for its looks, the tail swings late but far. At exactly 88 km/h the radio plays an old programme and all clocks are wrong.
+
+### Pisike and Kolhoosnik
+
+- [ ] **83** Pisike (Tiny), three of them, all belonging to Ants. Small, light, front-wheel drive, wheels at the corners, turns on a coin. Goes where no car should: church steps, the boardwalk.
+- [ ] **84** Kolhoosnik, a lorry with a flat bed to load things on. Empty it jumps, loaded it is calm.
+
 ### A small screen as good as a big one
 
 - [ ] **53** "The mini-map is too small on mobile device - you cannot really see yourself (the arrow) on the map, so it's not very usable for navigating." Bigger, or zoomed in more, "so it does not show whole map at once".
@@ -113,6 +134,21 @@ The hall takes the place of "the village hall and its Christmas play" in the own
 - [ ] **78** All Souls' time.
 - [ ] **79** The libahunt. A wolf that nobody calls by its name is there already (36), so this one has to be something else.
 
+### Cars for later: Plaan B and Päts
+
+The rules for [the first five cars](#more-cars-in-the-owners-order) hold for these too.
+
+- [ ] **85** Plaan B, the handyman's van: welding gear and one plan too many. Big, heavy, strong rear-wheel drive, long power slides. Must differ from Simmanibuss.
+- [ ] **86** Päts (Loaf), once the village ambulance. High, soft, all-wheel drive, slow and unstoppable. Must differ from Metsis.
+
+### Cars for later: Tondibuss
+
+- [ ] **87** Tondibuss (Ghost bus) looks for the elves and the pisuhänd, so it comes after 68. Long, heavy and swaying.
+
+### Cars for later: Põrnikas
+
+- [ ] **88** Põrnikas (Beetle), Tiiu's. A will of its own: refuses to pass the pub, honks at cars it likes. Drives much like Sapakas, "so only build it if the will is something special".
+
 ## Questions for the owner
 
 None.
@@ -121,7 +157,7 @@ None.
 
 Suggested by an agent or left over from earlier work. **Not to be built before the owner says yes.** Then an idea gets a number and moves into a release.
 
-None.
+- Direktor, a car like a soft, wide sofa. The owner: "probably not", too close to Esimees.
 
 ## Done
 
