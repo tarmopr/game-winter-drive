@@ -6,15 +6,16 @@ What the owner has asked for, cut into releases, and how far each one is. The ru
 
 ## Now
 
-### The extreme cars, 4: a reason to drive them all
+### The forest, 1: the grove
 
-- [ ] **26** Cars: accomplishments for driving different cars and reaching a specific objective with them, so that there is a reason to unlock and drive them all.
-- [ ] **27** Cars: unlocking and driving all the cars is a line in Muri's list.
-- [ ] **29** Muri's list and the album: the list has the main, general accomplishments, such as driving all cars or winning all races. The album has an item for every single car unlocked and every single race won.
+An old track, an oak that bangs in the frost, a stone where one leaves something, and the old man of the grove.
 
-Steps: [x] references and causes [x] rough version [x] look and improve [x] frames, keyboard, phone [x] critic and second pass [x] documents and checks [ ] released
+- [ ] **30** Forest: something interesting from Estonian folklore, such as a sacrificial stone (ohvrikivi), a sacred grove (hiis) or similar, with accomplishments, a story and animation.
+- [ ] **31** Forest: characters for it: a bear, a wolf, Hiievana (the old wise man of the grove), metshaldjad (forest spirits), or others from Estonian folklore. Here: Hiievana.
 
-Where it stands: 1.47.0 is built, has been through a critic and a second pass, and is committed. The whole suite, the push and the live check come next.
+Steps: [x] references and causes [ ] rough version [ ] look and improve [ ] frames, keyboard, phone [ ] critic and second pass [ ] documents and checks [ ] released
+
+Where it stands: in the working tree are the old track and the clearing (`js/layout.js`, `js/trees.js`), the oak (`js/oldOak.js`), the stone and the ribbons (`js/grove.js`) and the old man (`js/hiievana.js`). Next: put them into the scene, look at them, then the story (`js/groveStory.js`).
 
 <!-- The one release in work, moved here from Next:
 
@@ -31,12 +32,9 @@ Where it stands: what is finished, what is in the working tree but not committed
 
 In this order. The first one is the next release.
 
-### The forest
+### The forest, 2: those who live there
 
-A place, its people and its story.
-
-- [ ] **30** Forest: something interesting from Estonian folklore, such as a sacrificial stone (ohvrikivi), a sacred grove (hiis) or similar, with accomplishments, a story and animation.
-- [ ] **31** Forest: characters for it: a bear, a wolf, Hiievana (the old wise man of the grove), metshaldjad (forest spirits), or others from Estonian folklore.
+- [ ] **31** The rest of it: the bear, the wolf that nobody calls by its name, and trees that walk when nobody looks.
 
 ### The bog
 
@@ -57,6 +55,12 @@ None.
 ## Done
 
 Newest first, each with its version. Items keep their numbers.
+
+### The extreme cars, 4: a reason to drive them all: 1.47.0 (2026-12-31)
+
+- [x] **26** Cars: accomplishments for driving different cars and reaching a specific objective with them, so that there is a reason to unlock and drive them all.
+- [x] **27** Cars: unlocking and driving all the cars is a line in Muri's list.
+- [x] **29** Muri's list and the album: the list has the main, general accomplishments, such as driving all cars or winning all races. The album has an item for every single car unlocked and every single race won.
 
 ### The extreme cars, 3: on the lake: 1.46.0 (2026-12-31)
 
