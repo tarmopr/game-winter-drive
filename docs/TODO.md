@@ -46,9 +46,20 @@ In this order. The first one is the next release.
 - [ ] **47** The own car and Muri simpler when seen from outside, the full model in the garage, in photos and close by. The owner sees before and after first.
 - [ ] **48** Neighbours' cars simpler when far away.
 
+### Game modes
+
+Waits for the answers under [Questions](#questions-for-the-owner).
+
+- [ ] **49** Choosing a game mode: just quiet driving around, delivery, finding all the secrets, racing, the full experience.
+- [ ] **50** Switching features on and off.
+- [ ] **51** Opening the world gradually.
+- [ ] **52** "When I have finished something, then I might not be interested in that anymore and could switch it off."
+
 ## Questions for the owner
 
-None.
+- **49, 50** Proposed: a mode is a ready-made setting of five switches: deliveries, strangers and chores, race offers, traffic, Muri's hints. Switched off means that it does not come to you, never that it is gone. Which modes?
+- **51** Proposed: only new players begin with a quiet village that fills up as they drive. Nothing is locked: whoever goes to a place finds what is there.
+- **52** Proposed: one switch, "Let finished things rest". Or a switch for each thing?
 
 ## Ideas
 
