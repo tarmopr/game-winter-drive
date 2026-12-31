@@ -677,6 +677,32 @@ export class SoundScape {
     }
   }
 
+  // The bell under the shaft bow: a small one, cast rather than turned.
+  bowBell(strength = 1) {
+    const pitch = 1180 * (0.985 + this.random() * 0.03);
+    for (const [ratio, share, seconds] of [[1, 1, 0.70], [2.02, 0.55, 0.42], [2.94, 0.34, 0.26], [4.3, 0.16, 0.12]]) this.voice([[0, pitch * ratio, 1], [0.03, pitch * ratio, 0.6], [seconds, pitch * ratio, 0.0001]], { type: 'sine', filter: ['highpass', 500, 0.5], gain: 0.085 * share * strength, wet: true });
+  }
+
+  hoofInSnow(strength = 1) {
+    this.burst({ filter: 'lowpass', from: 420, to: 130, seconds: 0.075, gain: 0.34 * strength });
+    this.burst({ filter: 'bandpass', from: 2600, to: 1700, q: 0.8, seconds: 0.06, gain: 0.07 * strength });
+  }
+
+  // Air through loose lips: a flutter of some twenty beats in a second.
+  snort(strength = 1) {
+    for (let i = 0; i < 9; i++) this.burst({ filter: 'bandpass', from: 700 - i * 25, to: 420, q: 0.9, seconds: 0.05, gain: 0.30 * strength * (1 - i / 11), delay: 0.05 + i * 0.048 });
+    this.burst({ filter: 'lowpass', from: 1500, to: 500, seconds: 0.5, attack: 0.03, gain: 0.15 * strength });
+  }
+
+  // High at once, then down in a shake that gets slower.
+  neigh(strength = 1) {
+    const steps = [[0, 620, 0.2], [0.10, 1050, 1]];
+    for (let i = 0; i < 16; i++) steps.push([0.18 + i * 0.062 + i * i * 0.0012, (i % 2 ? 1 : 0.86) * (1040 - i * 36), 1 - i * 0.045]);
+    steps.push([1.65, 330, 0.0001]);
+    for (const [shift, gain, type] of [[1, 0.20, 'sawtooth'], [0.5, 0.10, 'square']]) this.voice(steps.map(([at, note, level]) => [at, note * shift, level]), { type, filter: ['bandpass', 1350, 1.1], gain: gain * strength, wet: true });
+    this.snort(0.5 * strength);
+  }
+
   whisper(delay = 0) {
     for (let i = 0; i < 4; i++) this.burst({ from: 2300 - i * 260, to: 1500, q: 2.2, seconds: 0.26, attack: 0.08, gain: 0.10, delay: delay + i * 0.24 });
   }

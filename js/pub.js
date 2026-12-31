@@ -108,6 +108,8 @@ export class Pub extends Venue {
     this.cards.stop();
     if (this.village.drinksMenu.isOpen) this.village.drinksMenu.putAway();
     super.leave();
+    // Kalju sat at the card table a moment ago.
+    this.village.stories.kaljusRide.rideOnUnseen();
     if (!this.drunk) return;
     this.village.chauffeur.takeHome(this.drunk);
     this.drunk = 0;

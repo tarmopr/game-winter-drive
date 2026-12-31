@@ -2,6 +2,15 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.64.0 (2026-12-31)
+
+- **Kalju has a horse.** Raudi is a small Estonian chestnut with a flaxen mane, a painted bow over his neck and a bell. He pulls Kalju's green sleigh round the village, at a trot, and uphill at a walk.
+- **Wait on the road and they stop beside you.** Kalju tells who does the thinking. Pass them slowly and he lifts his hat. Pass them fast and he does not.
+- **Sometimes Raudi will not go on.** Somebody stands in his way whom only a horse can see. In the old days people knew what to do about it.
+- **Horses take apples.** Muri has noted it, with disapproval.
+- The bus no longer swerves towards whoever comes slowly the other way.
+- Four new pictures for the album, and a new page on Muri's list: *On the road*.
+
 ## 1.63.0 (2026-12-31)
 
 - **Külgkorv, the Sidecar.** The fifteenth car has three wheels, a handlebar and no roof. Muri sits in the basket in goggles and has never been so sure that this was his idea.

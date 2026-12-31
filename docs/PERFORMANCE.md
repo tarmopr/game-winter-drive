@@ -92,7 +92,7 @@ Every `Figure` and every `PartMesh` is a pattern: a list of stitches, a row of t
 
 | | When it is sewn | For |
 | --- | --- | --- |
-| `soon(make)` | One after the other, 1.5 ms in each frame, from the title on. Everything is there after about a minute on a slow phone | Whoever may turn up anywhere: neighbours, the postman, animals, Santa, a hen, the bus |
+| `soon(make)` | One after the other, 1.5 ms in each frame, from the title on. Everything is there after about a minute on a slow phone | Whoever may turn up anywhere: neighbours, the postman, the horse, animals, Santa, a hen, the bus |
 | `nearby(place, make)` | When the camera comes within 200 m, whether it is in sight or not, 3 ms in each frame. Until then it takes no memory | Whoever only ever is in one place, and is large: the camp on the ice, the old man of the grove, the king of the bog |
 | neither | At once | **Everything that stands still.** Its shadow is baked while the game loads, and a point has none |
 
@@ -136,3 +136,4 @@ Measure before you change anything, change one thing, measure again. Several fin
 | Whether a place is free was asked of every fence post in the village, thousands of times | `isClearAt` looks at the distance along each axis first |
 | The first version of the simpler shapes needed 15 MB more memory, and saved no time on the computer | Look at all of it: triangles, orders, milliseconds **and** memory. In the end people let go of their second copy, and the memory went down by a third |
 | The figures were good on the computer and bad on the phone | Always measure on Low, in a phone's shape, and ask for figures from a real one |
+| The horse and the sleigh were 255,000 triangles from near by, most of them in the layers of the fur | A layer of fur draws the whole shape again. Under fur nobody sees a corner, so sculpt it coarsely: a third less, and no difference in the picture |

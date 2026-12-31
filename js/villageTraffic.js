@@ -247,7 +247,7 @@ export class VillageTraffic {
   }
 
   isVisited(home) {
-    return this.neighbours.some(({ who, traveller, goesTo }) => who.home !== home && [traveller.at, traveller.to, goesTo].includes(home));
+    return this.neighbours.some(({ who, traveller, goesTo }) => who.home !== home && (traveller.at === home || traveller.to === home || goesTo === home));
   }
 
   mayLeave(neighbour) {

@@ -39,7 +39,7 @@ To play one by hand on the live site, use the **How** column and these from the 
 
 A **sample** is a point along a road, roughly one per metre: `(await import('./js/layout.js')).roads[0].samples[762]` gives its `x` and `z`. Road 0 is the main road, road 1 the lane in the west.
 
-## Muri's album (193)
+## Muri's album (197)
 
 A picture is taken when something turns up for the first time. The album outlives the round.
 
@@ -316,7 +316,7 @@ Stop on the road beside one of the eight who drive. After their line they offer 
 
 - They wait a little when they are far ahead and try harder when they are behind. After each lap you lose, up to four, they take it easier. Losing costs nothing, and they offer again after 40 seconds.
 - Nobody races somebody who sits in their own car. While a car is out racing, its place in the garage is empty.
-- While a race is on, nothing is delivered, no hints are given and no animal steps out. A postman near the start is sent on ahead.
+- While a race is on, nothing is delivered, no hints are given and no animal steps out. A postman near the start is sent on ahead, and Kalju drives home.
 - Whoever is held up for two seconds honks and asks once, and overtakes where there is room.
 - Cutting across the fields (more than 20 m off the road for 5 s) or standing still for 14 s ends the race without a winner.
 - No offer while the moose is on the road, Muri drives, or the bus or the tractor is out.
@@ -364,6 +364,17 @@ What each car would like to do once. The hint stands on its card in the garage u
 | `argues back` | Pall andis järele<br>The bale gave in | **Jonnipunn.** Push a silage bale 7 metres. They lie in the fields, for example at 62, 158. |
 | `basket flies` | Muri lendab<br>Muri flies | **Külgkorv.** Keep the basket 4 degrees or more in the air for 2.2 seconds, faster than 7 km/h. It comes down for half a second at most, or the count starts again. The longest right-hand bend of the main road at about 65 km/h does it, and so does a circle to the right on any open road. |
 
+### Kalju and Raudi (Kalju ja Raudi, 4)
+
+Kalju goes round the main road with his horse all evening, against the postman: 1056 m in about six minutes, at a trot of 12 km/h, uphill at a walk. Wait on the road and he stops beside you. The horn is answered by the horse, and they stop too. He stays at home while somebody has business at Nurme, and while there is a race.
+
+| Find | In the album | How |
+| --- | --- | --- |
+| `one horsepower` | Üks hobujõud<br>One horsepower | Stand on the road until he stops beside you and says good evening. |
+| `tipped hat` | Müts maha<br>Hats off | Drive past the sleigh while it is moving, at 34 km/h at most. Above 54 km/h there is a remark instead, twice in an evening. |
+| `cross on the road` | Rist tee peal<br>A cross on the road | After his second word Raudi refuses to go on: somebody whom only he can see stands 5 m ahead of him. The ruts are half of a cross already. Drive over them, across the road, 2 to 13 m in front of the horse and at more than 35 degrees to it. Kalju gives three more hints, one at a time, and then leaves you in peace. Drive 75 m away, and Raudi changes his mind by himself; he will refuse again another time you stop. One cross is enough for an evening, and after you have found this it happens only now and then. |
+| `treat for raudi` | Krõmps!<br>Crunch! | While they stand beside you, open the boot and choose **Raudile** for an apple, a carrot or a gingerbread. He says thank you to anything else, and leaves it. |
+
 ### The post (Post, 5)
 
 The postman rides the whole evening: once round the main road, then along the western lane, about 3 km in a quarter of an hour. Wait for him and he stops beside the bonnet. The horn is answered with his bell, and he stops too. He is not out on the evening of the post, because then he is in bed. Drive at him and he dives into the snow; nobody gets hurt.
@@ -390,11 +401,11 @@ They follow the real date. **Calendar** in *What shall we do tonight?* on the st
 | `longest ride` | Pikk liug<br>A long slide | Shrovetide: stop beside Linda, tow her sledge, get up speed on a straight and let go of the rope (Enter, the button, or the horn). It takes 40 m. |
 | `flag day` | Lipp vardasse<br>Flag day | Independence Day (24 February): honk near a house with its flag out. |
 
-## Muri's list (83)
+## Muri's list (84)
 
-The list holds the **main** accomplishments, the album holds every one. What only stands in the album is under [Side accomplishments](#side-accomplishments-20).
+The list holds the **main** accomplishments, the album holds every one. What only stands in the album is under [Side accomplishments](#side-accomplishments-23).
 
-In the pause menu, on 7 pages, and in the picture of the last house. The arrows turn the pages, and the menu opens on the page of the newest line. A tap on a line shows its hint. A line with several finds is done when all of them have turned up. Muri says a hint aloud after about two minutes of driving without any discovery.
+In the pause menu, on 8 pages, and in the picture of the last house. The arrows turn the pages, and the menu opens on the page of the newest line. A tap on a line shows its hint. A line with several finds is done when all of them have turned up. Muri says a hint aloud after about two minutes of driving without any discovery.
 
 Once every delivery of the evening is made, the end card and the road show how many lines are done, and the end card names three that are still open.
 
@@ -465,16 +476,22 @@ Once every delivery of the evening is made, the end card and the road show how m
 | Pay for everybody. | `round` |
 | Fill the garage. | `new mossu`, `new sapakas`, `new taatsun`, `new sirje`, `new simman`, `new metsis`, `new kärt`, `new mull`, `new esimees`, `new viuh`, `new kahlaja`, `new paasik`, `new jonnipunn` |
 
-### Every little helps (Abiks ikka, 12)
+### On the road (Teel, 6)
 
 | Line | Find |
 | --- | --- |
-| Pull somebody out of a long argument. | `tractor` |
 | Hold up the traffic, all of it. | `three sigulis`, `namesake`, `sleepwalker`, `night patrol`, `moose hunt`, `not a pram`, `two places`, `one seat` |
 | Overhear two people being polite. | `at the door` |
 | Get home before a neighbour does. | Any one of those below |
 | Beat them all to the washing line. | `beat ants`, `beat sirje`, `beat heino`, `beat helgi`, `beat ranger`, `beat maie`, `beat rein`, `beat linda` |
 | Drive every car the way it likes. | `tail first`, `rolls by itself`, `engine in front`, `granddad dances`, `folders stayed`, `accordion asleep`, `mushroom spot`, `no pulse`, `all thirteen`, `motorcade`, `said its name`, `no road`, `line 94`, `argues back`, `basket flies` |
+| See what only a horse can see. | `cross on the road` |
+
+### Every little helps (Abiks ikka, 7)
+
+| Line | Find |
+| --- | --- |
+| Pull somebody out of a long argument. | `tractor` |
 | Help an answer on its way. | `postman`, `cure`, `letter from 1987`, `answer` |
 | Give something away. | `present` |
 | Get a cat the supper it ordered. | `burbot` |
@@ -516,7 +533,7 @@ Once every delivery of the evening is made, the end card and the road show how m
 | Send a sledge much too far. | `longest ride` |
 | Salute the flag. | `flag day` |
 
-### Side accomplishments (20)
+### Side accomplishments (23)
 
 These are in the album only, each for a reason. The check `docs` fails when a find is neither on the list nor here.
 
@@ -529,6 +546,9 @@ These are in the album only, each for a reason. The check `docs` fails when a fi
 | `every gate` | The long way on from `gate lights`: eighteen times three euros is nobody's duty |
 | `koera karv` | One of the drinks |
 | `queasy` | A mishap |
+| `one horsepower` | The first step to `cross on the road` |
+| `tipped hat` | Good manners, and it happens by itself |
+| `treat for raudi` | One of the answers to a present |
 | `bless you` | Good manners, and the way to `cure` leads past it |
 | `grove` | The first step to `hiievana` |
 | `hobbled` | An old custom that only luck or a history lesson brings back |

@@ -61,8 +61,8 @@ export default async (page, shot) => {
       if (stands) harmakyla.placeCar(stands.x, stands.z, stands.yaw);
       else at(0, sample, 1.6, 1);
       adv(1, { steer: 0, throttle: stands ? 0 : 0.3, brake: 0, look: 0 });
-      // He is on the road every evening, and the dice decide where.
-      stories.postman.root.visible = false;
+      // They are on the road every evening, and the dice decide where.
+      stories.postman.root.visible = stories.kaljusRide.root.visible = false;
       return { name, ...costOfFrame() };
     });
   }, PLACES);

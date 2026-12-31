@@ -108,11 +108,13 @@ const honksForParcel = () => {
   return current?.kind === 'parcel' && !current.state.awake ? 1 : 0;
 };
 
-// He stops for anybody who honks near him, and then he is the one who answers.
-function sendPostmanOff() {
-  const { postman } = stories;
-  const isNear = () => { const { x, z } = postman.spotAt(postman.metres, 0); return Math.hypot(x - car.x, z - car.z) < OUT_OF_EARSHOT; };
-  while (isNear()) postman.metres += OUT_OF_EARSHOT;
+// The postman and Kalju stop for anybody who honks near them, and then they are the ones who answer.
+function sendTravellersOff() {
+  for (const traveller of [stories.postman, stories.kaljusRide]) {
+    const isNear = () => { const { x, z } = traveller.spotAt(traveller.metres, 0); return Math.hypot(x - car.x, z - car.z) < OUT_OF_EARSHOT; };
+    while (isNear()) traveller.metres += OUT_OF_EARSHOT;
+    traveller.place();
+  }
 }
 
 async function honk(times = 1, gap = 5) {
@@ -120,7 +122,7 @@ async function honk(times = 1, gap = 5) {
   const all = times + honksForParcel();
   for (let i = 0; i < all; i++) {
     hush();
-    sendPostmanOff();
+    sendTravellersOff();
     village.honk();
     pass(gap);
     await breathe();
@@ -135,12 +137,12 @@ async function untilGreetedAt(id) {
   }, { atMost: ELF_HAS_SPOKEN });
 }
 
-// A present goes to whoever stands nearest, and that must not be the postman.
+// A present goes to whoever stands nearest, and that must not be the postman or a horse.
 async function giveAtDoor(id, thing, estonian) {
   inYard(homeOf(id));
-  sendPostmanOff();
+  sendTravellersOff();
   await untilGreetedAt(id);
-  sendPostmanOff();
+  sendTravellersOff();
   hush();
   await fromBoot(thing, estonian);
 }
@@ -642,6 +644,44 @@ async function meetPostman() {
   await until(() => isFound('postman') && !postman.talk.isGoing);
 }
 
+// On a straight part of his round, in the other lane, facing him.
+const [KALJU_COMES_FROM, OTHER_LANE] = [700, -3.6];
+async function meetKalju() {
+  const { kaljusRide, postman, traffic } = stories;
+  surprises.found.delete('one horsepower');
+  for (const other of traffic.neighbours) other.stayAt(other.who.home, Infinity);
+  Object.assign(kaljusRide, { isOut: true, metres: KALJU_COMES_FROM });
+  const { x, z, heading } = kaljusRide.spotAt(KALJU_COMES_FROM + 24, OTHER_LANE);
+  park(x, z, { x: x - Math.sin(heading), z: z - Math.cos(heading) });
+  postman.rideOnUnseen();
+  await until(() => isFound('one horsepower'));
+}
+
+async function crossForRaudi() {
+  await meetKalju();
+  const { kaljusRide } = stories;
+  await until(() => kaljusRide.spirit && !kaljusRide.talk.isGoing, { atMost: 120 });
+  const { x, z, heading } = kaljusRide.spotAt(kaljusRide.metres + 7, -4.4);
+  park(x, z, { x: x - Math.cos(heading), z: z + Math.sin(heading) });
+  await steer(() => ({ steer: 0, throttle: 0.5, brake: 0 }), () => isFound('cross on the road'), 12);
+}
+
+async function passKalju() {
+  await meetKalju();
+  const { kaljusRide } = stories;
+  kaljusRide.talk.stop();
+  kaljusRide.talksAgainAt = Infinity;
+  const { x, z, heading } = kaljusRide.spotAt(kaljusRide.metres + 22, OTHER_LANE);
+  park(x, z, { x: x - Math.sin(heading), z: z - Math.cos(heading) });
+  await steer(() => ({ steer: 0, throttle: car.speed < 5 ? 0.5 : 0, brake: 0 }), () => isFound('tipped hat'), 20);
+}
+
+async function feedRaudi() {
+  await meetKalju();
+  await until(() => !stories.kaljusRide.talk.isGoing);
+  await fromBoot('apple', 'Raudile');
+}
+
 async function curePostman() {
   await meetPostman();
   await fromBoot('coffee', 'Postiljonile');
@@ -863,6 +903,10 @@ const PLAYS = {
   ...each(Object.values(GARAGE_PICTURES).map(({ find }) => find), driveNewCar),
   ...each(Object.keys(OWN_WAYS), driveItsOwnWay),
 
+  'one horsepower': meetKalju,
+  'tipped hat': passKalju,
+  'cross on the road': crossForRaudi,
+  'treat for raudi': feedRaudi,
   postman: meetPostman,
   'bless you': async () => { await meetPostman(); stories.postman.sneezesAt = 0; await until(() => { const { deed } = stories.postman; deed?.does(); return deed; }); },
   cure: curePostman,

@@ -4,40 +4,24 @@ import { Parts } from './carBody.js';
 import { wheelOf } from './cockpits.js';
 import { DRAWN, tyreMiddle } from './carShape.js';
 import { buildWheel } from './carWheels.js';
+import { ContactShadows } from './contactShadows.js';
 import { fitWheel, hangPlates, numberPlate, PAINTED, patternAt, UPRIGHT } from './carModel.js';
-import { canvasOf, textureOf } from './coachwork.js';
+import { textureOf } from './coachwork.js';
 import { clamp, damp } from './util.js';
 
 const [LEANS_OUT, DIPS] = [0.017, 0.014];
 const SETTLES = 5;
 const SHARPEST_TURN = 0.5;
 const LENS_LEVEL = 42;
-const SHADOW = { across: 2.6, along: 2.3, above: 0.012, strength: 0.62 };
+const SHADOW = { across: 2.6, along: 2.3 };
 const DOME = { underRoof: 0.09, z: 0.22, color: new THREE.Color(0.30, 0.21, 0.12) };
 const TAIL_LEVEL = { reflecting: 0.12, lit: 1.28, braking: 2.2 };
 
-const softSpot = textureOf((() => {
-  const canvas = canvasOf(64, 64);
-  const ctx = canvas.getContext('2d');
-  const fade = ctx.createRadialGradient(32, 32, 4, 32, 32, 32);
-  fade.addColorStop(0, `rgba(0, 0, 0, ${SHADOW.strength})`);
-  fade.addColorStop(0.5, `rgba(0, 0, 0, ${SHADOW.strength * 0.45})`);
-  fade.addColorStop(1, 'rgba(0, 0, 0, 0)');
-  ctx.fillStyle = fade;
-  ctx.fillRect(0, 0, 64, 64);
-  return canvas;
-})());
-
-// Where a tyre meets the snow no light gets in. Without this the whole thing floats.
-function contactShadows(dynamics) {
-  const { wheels } = dynamics.stance;
-  const material = new THREE.MeshBasicMaterial({ map: softSpot, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
-  const spots = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), material, wheels.length);
-  wheels.forEach((place, i) => {
+function shadowsOf({ dynamics }) {
+  return new ContactShadows(dynamics.stance.wheels.map((place) => {
     const { radius, width } = dynamics.tyreOf(place);
-    spots.setMatrixAt(i, new THREE.Matrix4().makeScale(width * SHADOW.across, 1, radius * SHADOW.along).setPosition(tyreMiddle(dynamics, place), SHADOW.above, place.z));
-  });
-  return spots;
+    return { width: width * SHADOW.across, length: radius * SHADOW.along, x: tyreMiddle(dynamics, place), z: place.z };
+  }));
 }
 
 export const liftOf = ({ dynamics }) => dynamics.clearance - DRAWN.clearance;
@@ -63,7 +47,7 @@ export class VehicleModel {
     bodywork.dashLamp.value.set(0, car.shape.cabin.roof - DOME.underRoof, DOME.z);
     hangPlates(car, bodywork.material({ map: textureOf(numberPlate(car.plate.text)), roughness: 0.5 }, { salt: 0.3 }), this.coachRoot);
     this.wheels = this.buildWheels(bodywork);
-    this.root.add(contactShadows(car.dynamics));
+    this.root.add(shadowsOf(car).mesh);
     this.lean = this.dip = this.steer = 0;
   }
 

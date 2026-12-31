@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { shared, lightingPars } from './lighting.js';
 import { makeRandom, damp } from './util.js';
 
-const litPoint = /* glsl */ `
+export const litPoint = /* glsl */ `
 vec3 airLight(vec3 p, float phase) {
   vec3 sum = uSkyUp * 1.7 + uMoonColor * 0.55;
   vec3 toLight;
@@ -93,7 +93,7 @@ export class Snowfall {
   }
 }
 
-const puffFragment = /* glsl */ `
+export const puffFragment = /* glsl */ `
 varying vec2 vQuad; varying vec3 vLight; varying float vAlpha; varying float vSeed;
 uniform sampler2D uPuffNoise;
 void main() {

@@ -4,6 +4,7 @@ import { distanceToObstacle } from './colliders.js';
 import { driveHeight, houses } from './layout.js';
 import { villageMaterial } from './lighting.js';
 import { closedRound } from './roadNet.js';
+import { SlowTraveller } from './slowTraveller.js';
 import { Figure } from './sculpt.js';
 import { Talk } from './talk.js';
 import { BLESS, BLESSED, CURES, HANDS_OVER_LETTER, HAS_CLEAR_NOSE, HEALTHY, HEARS_ANSWER, HELLO, IN_THE_SNOW, NEWS_AT_DOORS, OPENS_LETTER, SNEEZE, STILL_ILL, TAKES, throughBlockedNose } from './postmanWords.js';
@@ -11,7 +12,6 @@ import { flickerOf } from './stormLantern.js';
 import { clamp, damp, lerp } from './util.js';
 
 // Once round the main road, then along the western lane and round the rest of it. He keeps close to the snow.
-const OUT_OF_THE_WAY = 90;
 const ROUND = closedRound(['metsa', 'lounatalu', 'kuuse', 'oja', 'metsa', 'lounatalu', 'kuuse', 'lepa', 'vana', 'korts'], { main: 2.10, lane: 1.42 });
 const IN_BED_ON = 'post';
 const LOOKS = { skin: [0.53, 0.29, 0.21], hair: [0.20, 0.17, 0.14], cut: 'thinning', whiskers: 'moustache', whiskerColor: [0.26, 0.22, 0.17], brow: [0.17, 0.14, 0.11], browWeight: 1.3, browLift: 0.002, width: 0.97, jaw: 0.95, nose: 1.75, cheeks: 0.7, smile: 0.3, blush: 0.35, coldNose: 0.85 };
@@ -23,11 +23,7 @@ const TOO_STEEP = { from: 0.043, until: 0.030, ahead: 3 };
 const DRAWN_WITHIN = 120;
 const [SHINES_WITHIN, SHADOW_WITHIN] = [60, 60];
 const TALKS_WITHIN = 7.5;
-const NOTICES_WITHIN = 24;
-const HEARS_HORN_WITHIN = 30;
 const HAILED_FOR = 12;
-const STOPS_BY_BONNET = 1.9;
-const STOOD_FOR = 0.6;
 const WAITS_WITH_YOU = 24;
 const HAS_MORE_TO_SAY = 8;
 const SAYS_AT_MOST = 2;
@@ -40,10 +36,7 @@ const BLESSED_WITHIN = 18;
 const BLESSED_FOR = 6;
 const OUT_ON_THE_BANK = 0.75;
 const DIVES = { before: 1.15, when: 1.35, faster: 2.8, aside: 1.5, lies: 2.6, rises: 0.95 };
-const SEES_AHEAD = 7;
-const GOES_ROUND = [0, 0.55, -1.7, -2.6, -3.4];
-const NEEDS_ROOM = 0.55;
-const DRIVES = 0.6;
+const MANNER = { waysRound: [0, 0.55, -1.7, -2.6, -3.4], sees: [1, 7], needsRoom: 0.55, veers: 0.28, minds: 0, stopsBeyond: 1.9, sitsBehind: 0, stopsGently: 0.9, noticesWithin: 24, hearsHornWithin: 30 };
 const [LAMP_COLOR, GLOW] = [new THREE.Color(3.0, 2.5, 1.7), 0.18];
 const BEAM = { ahead: 2.2, up: 0.3 };
 // Where its light seems to come from: a little higher and farther ahead than the flame, or it would only reach his knees.
@@ -74,20 +67,20 @@ const between = ([least, most]) => lerp(least, most, Math.random());
 const homeOf = new Map(houses.map((house) => [house.id, house]));
 
 // He has only been talked about so far. He has a cold, a bicycle, and a letter that has been on its way since 1987.
-export class Postman {
+export class Postman extends SlowTraveller {
   constructor(scene, village) {
-    Object.assign(this, { village, game: village.game, sound: village.sound, player: village.physics, grid: village.physics.grid });
+    super(village, ROUND, MANNER);
     this.cyclist = new Cyclist(village, OUTFIT);
     this.root = this.cyclist.root;
     this.talk = new Talk(village);
     this.letter = letterFrom1987();
     this.voice = { name: 'Postiljon', pitch: PITCH, person: this.cyclist.rider };
     this.body = { x: 0, z: 0, r: 0.42, kind: 'soft', pace: 0, isOvertaken: true };
+    this.bodies.push(this.body);
     this.glow = { position: new THREE.Vector3(0, -99, 0), color: new THREE.Color(0, 0, 0) };
     village.post.lamps.push(this.glow);
     village.surprises.news.push((id) => this.newsAt(id));
     scene.add(this.root);
-    this.clock = 0;
     this.reset();
   }
 
@@ -95,13 +88,13 @@ export class Postman {
     this.talk.stop();
     this.isWell = false;
     this.wasSettled = this.stage === 'settled';
-    this.metres = Math.random() * ROUND.length;
-    this.speed = this.aside = this.light = this.stoodFor = 0;
+    this.startAnywhere();
+    this.light = 0;
     this.told = { ill: 0, well: 0, blessed: 0, fallen: 0 };
     this.isPushing = this.hasMet = false;
     this.cyclist.holdUp(null);
     this.saidHere = this.explainsUntil = this.risesUntil = 0;
-    this.liesUntil = this.hailedUntil = this.talksAgainAt = this.leavesAt = this.blessableUntil = 0;
+    this.liesUntil = this.blessableUntil = 0;
     this.sneezesAt = this.clock + between(SNEEZES_EVERY);
     this.hasBurst = true;
     this.curedWith = null;
@@ -130,19 +123,6 @@ export class Postman {
     return this.village.evenings.evening?.name === IN_BED_ON;
   }
 
-  get distance() {
-    return Math.hypot(this.player.x - this.spot.x, this.player.z - this.spot.z);
-  }
-
-  get hasTime() {
-    const { game, choice, chauffeur, stroll } = this.village;
-    return ['driving', 'finished'].includes(game.state) && !game.isWrappingUp && !choice.isOpen && !chauffeur.isDriving && !stroll.isGoing;
-  }
-
-  get maySpeak() {
-    return this.hasTime && !this.game.isTalking && !this.talk.isGoing;
-  }
-
   get isLying() {
     return this.clock < this.liesUntil;
   }
@@ -152,27 +132,9 @@ export class Postman {
     return this.clock < this.risesUntil;
   }
 
-  get isStopped() {
-    return this.speed < 0.05;
-  }
-
   place() {
     this.spot = this.spotAt(this.metres, this.aside);
     this.cyclist.appearAt(this.spot);
-  }
-
-  // While nobody looks: far enough along his round to be out of the way.
-  rideOnUnseen() {
-    while (this.distance < OUT_OF_THE_WAY) {
-      this.metres += OUT_OF_THE_WAY / 2;
-      this.aside = 0;
-      this.place();
-    }
-  }
-
-  spotAt(metres, aside) {
-    const at = ROUND.pose(((metres % ROUND.length) + ROUND.length) % ROUND.length);
-    return { x: at.x - at.tz * aside, z: at.z + at.tx * aside, heading: Math.atan2(at.tx, at.tz) };
   }
 
   update(dt) {
@@ -184,7 +146,7 @@ export class Postman {
       this.hide();
       return;
     }
-    this.stoodFor = Math.hypot(this.player.vx, this.player.vz) < 0.5 ? this.stoodFor + dt : 0;
+    this.watchCar(dt);
     this.dive();
     const rolled = this.ride(dt);
     if (this.isTelling && this.distance > GOES_ON_WITHOUT_YOU) this.breakOff();
@@ -216,7 +178,8 @@ export class Postman {
     const rolled = this.speed * dt;
     this.metres = (this.metres + rolled) % ROUND.length;
     const before = this.aside;
-    this.aside = this.isDown ? damp(this.aside, DIVES.aside, 7, dt) : clamp(way, this.aside - 0.28 * rolled, this.aside + 0.28 * rolled);
+    if (this.isDown) this.aside = damp(this.aside, DIVES.aside, 7, dt);
+    else this.veerTo(way, rolled);
     const at = this.spotAt(this.metres, this.aside);
     const drifts = rolled > 1e-4 && !this.isDown ? Math.atan2(this.aside - before, rolled) : 0;
     this.spot = { ...at, heading: at.heading - drifts };
@@ -228,44 +191,8 @@ export class Postman {
     return (driveHeight(there.x, there.z) - driveHeight(here.x, here.z)) / (TOO_STEEP.ahead + 1);
   }
 
-  wayRound() {
-    const free = GOES_ROUND.find((way) => this.isFreeAlong(way));
-    return free === undefined ? { way: this.aside, isFree: false } : { way: free, isFree: true };
-  }
-
-  // Whatever drives will be gone before he gets there. He keeps to his edge and lets it pass.
-  isFreeAlong(way) {
-    const { player } = this;
-    const isParked = Math.hypot(player.vx, player.vz) < DRIVES;
-    for (let ahead = 1; ahead < SEES_AHEAD; ahead++) {
-      const aside = this.aside + clamp(way - this.aside, -0.28 * ahead, 0.28 * ahead);
-      const { x, z } = this.spotAt(this.metres + ahead, aside);
-      if (isParked && distanceToObstacle({ box: true, x: player.x, z: player.z, yaw: player.yaw, hx: 0.80, hz: 1.88 }, x, z) < NEEDS_ROOM) return false;
-      if (this.grid.near(x, z).some((one) => one !== this.body && one.kind !== 'brush' && !(one.pace > DRIVES) && distanceToObstacle(one, x, z) < NEEDS_ROOM)) return false;
-    }
-    return true;
-  }
-
-  // He stops beside a car that waits for him, and stays while there is something to talk about.
-  get fastestToCompany() {
-    if (!this.keepsCompany) return Infinity;
-    const { x, z } = this.player;
-    const at = this.spotAt(this.metres, 0);
-    const ahead = (x - at.x) * Math.sin(at.heading) + (z - at.z) * Math.cos(at.heading);
-    const left = ahead + STOPS_BY_BONNET * Math.sign(Math.cos(this.player.yaw - at.heading));
-    if (left < -4) return this.clock < this.hailedUntil ? 0 : Infinity;
-    return Math.sqrt(2 * 0.9 * Math.max(0, left));
-  }
-
-  get keepsCompany() {
-    if (this.clock < this.hailedUntil && this.distance < HEARS_HORN_WITHIN) return true;
-    if (this.stoodFor < STOOD_FOR || this.distance > NOTICES_WITHIN) return false;
-    if (this.talk.isGoing || this.clock < this.leavesAt) return true;
-    return this.clock > this.talksAgainAt;
-  }
-
   converse() {
-    const isBeside = this.isStopped && this.stoodFor > STOOD_FOR && this.distance < TALKS_WITHIN && !this.isDown;
+    const isBeside = this.isStopped && this.isCarWaiting && this.distance < TALKS_WITHIN && !this.isDown;
     if (!isBeside || !this.maySpeak) return;
     if (this.curedWith) {
       this.recover();
@@ -282,15 +209,9 @@ export class Postman {
     });
   }
 
-  get isTelling() {
-    return this.talk.isGoing && this.talk.speaker === this.voice;
-  }
-
-  // Nobody is told anything through ninety metres of forest.
   breakOff() {
-    this.talk.stop();
+    super.breakOff();
     this.cyclist.holdUp(null);
-    this.game.messageUntil = 0;
   }
 
   nextLines() {
@@ -411,7 +332,7 @@ export class Postman {
 
   // The bell is the only horn he has.
   hearHorn() {
-    if (this.isInBed || this.isDown || this.distance > HEARS_HORN_WITHIN) return false;
+    if (this.isInBed || this.isDown || this.distance > MANNER.hearsHornWithin) return false;
     this.hailedUntil = this.clock + HAILED_FOR;
     this.talksAgainAt = Math.min(this.talksAgainAt, this.clock + 1);
     this.leavesAt = 0;
@@ -432,9 +353,7 @@ export class Postman {
   // At whoever he talks to. Otherwise at the road.
   get looks() {
     if (this.distance > TALKS_WITHIN || this.isDown || !(this.talk.isGoing || this.isStopped)) return { turn: 0, nod: 0 };
-    const { x, z } = this.isShown ? this.viewpoint : this.player;
-    const bearing = Math.atan2(x - this.spot.x, z - this.spot.z) - this.spot.heading;
-    return { turn: clamp(Math.atan2(Math.sin(bearing), Math.cos(bearing)), -NECK_TURNS, NECK_TURNS), nod: this.isShown ? 0 : 0.10 };
+    return { turn: this.bearingTo(this.isShown ? this.viewpoint : this.player, NECK_TURNS), nod: this.isShown ? 0 : 0.10 };
   }
 
   // The faster he goes, the more he sees. Standing still he sees nothing, and snow on the tyre does not help.
@@ -453,10 +372,6 @@ export class Postman {
     this.glow.color.copy(color).multiplyScalar(GLOW);
     if (distance < SHADOW_WITHIN && !this.isDown) limelight.askForShadow(this, { ...CASTS, root: this.root, distance });
     if (distance < SHINES_WITHIN) limelight.askForLamp(this, { position: this.glow.position, color, distance });
-  }
-
-  isWithin(reach, x, z) {
-    return this.root.visible && Math.hypot(this.spot.x - x, this.spot.z - z) < reach;
   }
 
   // While he has something to say, or is about to sneeze.
@@ -481,6 +396,6 @@ export class Postman {
   get spectacle() {
     if (!this.root.visible) return [];
     const { x, z } = this.spot;
-    return [{ x, z, distance: this.distance, seen: this.distance < 34, isHushed: this.talk.isGoing, letsPass: true }];
+    return [{ x, z, distance: this.distance, seen: this.distance < 34, isHushed: this.talk.isGoing, letsPass: true, heading: this.spot.heading }];
   }
 }

@@ -67,4 +67,8 @@ report('work', [
 
 const documents = ['README.md', 'AGENTS.md', ...fs.readdirSync(path.join(GAME, 'docs')).map((file) => `docs/${file}`)];
 const links = documents.flatMap((file) => [...read(file).matchAll(/\]\((?!https?:)([^)#]+)[^)]*\)/g)].map(([, target]) => path.join(path.dirname(file), target)));
+const anchorOf = (heading) => heading.toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, '').trim().replace(/\s/g, '-');
+const anchorsIn = (file) => [...read(file).matchAll(/^#+ (.+)$/gm)].map(([, heading]) => anchorOf(heading));
+const anchored = documents.flatMap((file) => [...read(file).matchAll(/\]\((?!https?:)([^)#]*)#([^)]+)\)/g)].map(([, target, anchor]) => ({ target: target ? path.join(path.dirname(file), target) : file, anchor })));
+report('links to a heading', anchored.filter(({ target, anchor }) => target.endsWith('.md') && !anchorsIn(target).includes(anchor)).map(({ target, anchor }) => `${target}#${anchor}`));
 report('links', links.filter((target) => !fs.existsSync(path.join(GAME, target))));

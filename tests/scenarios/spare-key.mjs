@@ -8,6 +8,9 @@ export default async (page, shot) => {
     // The evening on which the postman is in bed: he likes to chat in front of the bus.
     a.evenings.start(a.evenings.named('post'));
     a.wildlife.wait = 1e9;
+    // So does Kalju, who has business at home tonight.
+    Object.defineProperty(a.stories.kaljusRide, 'isAwaitedAtHome', { value: true });
+    a.stories.kaljusRide.isOut = false;
     a.stories.moose.hasMet = true;
     const { busStop } = await import('/js/props.js');
     const { CARS } = await import('/js/cars.js');

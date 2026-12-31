@@ -28,7 +28,7 @@ const FIRST_HONK = {
   tamme: ['Oota, ma saan traktori käima, siis tuututan vastu!', "Wait till I get the tractor started, then I'll honk back!"],
   kauplus: ['Järjekorras ette nii ei pääse.', "That won't get you to the front of the queue."],
   saare: ['Kass pani ka kellaaja kirja.', 'The cat has noted the time as well.'],
-  nurme: ['Minu ajal oli hobune ja see ei tuututanud!', "In my day we had a horse, and it didn't honk!"],
+  nurme: ['Minu hobune ei tuututa! Tema ainult vastab.', "My horse does not honk! He only answers."],
   mae: ['Nüüd munevad kanad nädal aega kandilisi mune!', 'Now the hens will lay square eggs for a week!', 'crow'],
   poldu: ['Su pasun on häälest ära!', 'Your horn is out of tune!'],
   kuur: ['Muu! Muu? Muu!', 'Moo! Moo? Moo!', 'moo'],

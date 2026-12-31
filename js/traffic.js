@@ -130,16 +130,21 @@ export class RoadVehicle {
     return [this.car, ...this.village.spectacle].some((other) => this.isAhead(other));
   }
 
+  // Somebody slow who goes the same way. Whoever comes towards it has the other half of the road.
+  mayOvertake({ letsPass, heading }) {
+    return Boolean(letsPass) && Math.cos(heading - this.body.yaw) > 0;
+  }
+
   // How far it keeps out for somebody slow at the edge of the road, as long as nothing comes the other way.
   goRoundSlowOnes(dt) {
     const { spectacle } = this.village;
     const isSlowOne = spectacle.some((other) => {
       const { ahead, aside } = this.bearingOf(other);
-      return other.letsPass && ahead > PASSES.until && ahead < PASSES.from && aside < LANE_REACHES;
+      return this.mayOvertake(other) && ahead > PASSES.until && ahead < PASSES.from && aside < LANE_REACHES;
     });
     const isClear = [this.car, ...spectacle].every((other) => {
       const { ahead, aside } = this.bearingOf(other);
-      return other.letsPass || ahead <= 0 || ahead > PASSES.seesAhead || aside > LANE_REACHES;
+      return this.mayOvertake(other) || ahead <= 0 || ahead > PASSES.seesAhead || aside > LANE_REACHES;
     });
     this.movedOver = damp(this.movedOver, isSlowOne && (isClear || this.movedOver > MOVES_OVER / 2) ? MOVES_OVER : 0, 1.5, dt);
     return this.movedOver;
