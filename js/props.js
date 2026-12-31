@@ -12,6 +12,8 @@ import { TopplingPole, BREAKS_OFF_AT } from './toppling.js';
 import { growSmallTree } from './trees.js';
 import { WireSet } from './wires.js';
 import { buildGardenSwing } from './gardenSwing.js';
+import { buildYards } from './yards.js';
+import { fieldstone } from './fieldstone.js';
 import { lightString, bulbMaterial, groupGlowMaterial } from './stringLights.js';
 
 const SODIUM = [1.0, 0.50, 0.145];
@@ -159,26 +161,6 @@ function alongFence(house, visit) {
 
 const clearForFence = (p) => roadEdge(p.x, p.z) > 2.7 && isClearOfHouses(p.x, p.z, 0.8) && !obstacles.some((o) => !o.box && o.kind !== 'fence' && Math.hypot(o.x - p.x, o.z - p.z) < 0.5);
 
-const signedPower = (value, exponent) => Math.sign(value) * Math.abs(value) ** exponent;
-
-function fieldstone(kit, random, x, y, z, rx, ry, rz) {
-  const squareness = random.range(0.62, 0.85);
-  const phase = random.range(0, 20);
-  const roll = random.range(-0.16, 0.16);
-  const tint = color(random.pick([0xc9c2b6, 0xb9a498, 0xa9adb2, 0xc4aca0, 0x9a968e]), random.range(0.5, 0.95));
-  kit.grid('plaster', 14, 8, (u, v) => {
-    const theta = u * Math.PI * 2;
-    const phi = v * Math.PI;
-    const nx = signedPower(Math.sin(phi), squareness) * signedPower(Math.cos(theta), squareness);
-    const ny = signedPower(Math.cos(phi), squareness);
-    const nz = signedPower(Math.sin(phi), squareness) * signedPower(Math.sin(theta), squareness);
-    const swell = 1 + 0.09 * Math.sin(nx * 2.6 + phase) * Math.cos(ny * 2.2 + phase * 1.7) + 0.05 * Math.sin(nz * 4.1 + nx * 3.3 + phase * 0.6);
-    const px = nx * rx * swell;
-    const py = ny * ry * swell;
-    return v3(x + px * Math.cos(roll) - py * Math.sin(roll), y + px * Math.sin(roll) + py * Math.cos(roll), z + nz * rz * swell);
-  }, tint);
-}
-
 // The stones on top only lie there. Whoever comes fast enough takes them along, and meets the rest.
 function fieldstoneWall(kit, random, { length, yAt, start, end, travelled, house }) {
   const along = (x) => travelled + length / 2 + x;
@@ -284,11 +266,16 @@ function buildFence(kit, house, style, random) {
   });
 }
 
-function buildHedge(vegetation, house, random) {
+const HEDGE_SOLID = 0.55;
+// She likes to see who drives past.
+const HEDGE_HEIGHTS = { hedge: 1, lowHedge: 0.62 };
+
+function buildHedge(vegetation, house, random, high) {
   alongFence(house, (points) => {
     points.forEach((p, i) => {
       if (i % 2 || !clearForFence(p)) return;
-      growSmallTree(vegetation, { species: 'spruce', variant: 3, x: p.x, z: p.z, scale: 0.34 + random() * 0.03, stretch: 0.92, radius: 0.35, solidKind: 'fence', kind: 'hedge', house });
+      const [from, to] = [points[Math.max(0, i - 1)], points[Math.min(points.length - 1, i + 1)]];
+      growSmallTree(vegetation, { species: 'hedge', x: p.x, z: p.z, yaw: Math.atan2(from.z - to.z, to.x - from.x) + (random() < 0.5 ? Math.PI : 0), scale: 1, stretch: high * random.range(0.98, 1.02), radius: HEDGE_SOLID, solidKind: 'fence', kind: 'hedge', house });
     });
   });
 }
@@ -778,14 +765,15 @@ export function buildProps(scene, kit, lights, vegetation, addSign, resolution) 
   const north = roadPoint(main, northIndex);
   roadSign(kit, addSign, north.x + north.tz * 5.4, north.z - north.tx * 5.4, north.tx, north.tz, signTexture(['HÄRMAKÜLA'], { w: 1024, h: 230, font: '700 138px "Overpass", "Helvetica Neue", Arial, sans-serif' }), 2.5, 0.56, 1.75);
 
-  const fenceStyles = { kuuse: 'picket', kase: 'picket', tamme: 'rail', saare: 'picket', nurme: 'stone', mae: 'hedge', poldu: 'rail', oja: 'picket', kuur: 'rail', pihla: 'picket', lepa: 'stone', soo: 'rail', kivi: 'stone', vana: 'rail', lounatalu: 'picket', jarve: 'rail', metsa: 'rail', ait: 'rail' };
+  const fenceStyles = { kuuse: 'picket', kase: 'picket', tamme: 'rail', saare: 'lowHedge', nurme: 'stone', mae: 'hedge', poldu: 'rail', oja: 'picket', kuur: 'rail', pihla: 'picket', lepa: 'stone', soo: 'rail', kivi: 'stone', vana: 'rail', lounatalu: 'picket', jarve: 'rail', metsa: 'rail', ait: 'rail' };
   for (const house of houses) {
     const style = fenceStyles[house.id];
-    if (style === 'hedge') buildHedge(vegetation, house, random);
+    if (HEDGE_HEIGHTS[style]) buildHedge(vegetation, house, random, HEDGE_HEIGHTS[style]);
     else if (style) buildFence(kit, house, style, random);
     if (['farm', 'cottage'].includes(house.type)) buildMailbox(kit, house);
   }
 
+  buildYards(kit, vegetation);
   buildGardenSwing(kit);
   for (const well of WELLS) buildWell(kit, well);
   buildLakeside(scene, kit, lights, resolution);

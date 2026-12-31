@@ -71,6 +71,27 @@ const OUTCRIES = {
     ['Kiik käis üle võlli! Lapsed on seda aastaid proovinud.', 'The swing went over the top! The children have been trying that for years.'],
     ['Lapsed küsivad, kas saab veel kord.', 'The children are asking if you could do that again.'],
   ],
+  washing: [
+    ['Särgid seisid juba enne omal jalal.', 'Those shirts could already stand up by themselves.'],
+    ['Sukapüksid läksid enne mind külla.', 'My long johns have gone visiting without me.'],
+    ['Pesu oli puhas. Oli.', 'That washing was clean. Was.'],
+  ],
+  outhouse: [
+    ['Kinni! Noh, enam ei ole.', 'Occupied! Well, not any more.'],
+    ['Nüüd on seal vaade. Kahjuks mõlemat pidi.', 'It has a view now. In both directions, unfortunately.'],
+    ['Süda oli ukse sees. Nüüd on uks südame peal.', 'There was a heart in that door. Now that door is on my heart.'],
+  ],
+  kennel: [
+    ['Kuut oli tühi. Koer magab talvel diivanil.', 'The kennel was empty. In winter the dog sleeps on the sofa.'],
+    ['Koer küsib, kas see tähendab nüüd ka öösiti diivanit.', 'The dog would like to know if that means the sofa for good.'],
+  ],
+  lilac: [
+    ['Sirel on hullematki näinud. Igal juunil murtakse teda lõpuaktuseks.', 'That lilac has seen worse. Every June it gets picked for graduation day.'],
+    ['Kevadel ajab ta juurest kümme uut. Kahjuks.', 'It will be back in spring with ten more. I have tried everything.'],
+  ],
+  milkStand: [
+    ['Kolmkümmend aastat ootas ta piimaautot. Nüüd tuli hoopis see.', 'It waited thirty years for the milk lorry. And then this came.'],
+  ],
   marker: [
     ['Tee serv oli siin. Enam ei ole.', 'This was the edge of the road. Not any more.'],
   ],
@@ -85,6 +106,17 @@ const STOOD_FIRM = {
     ['Muri arvates tuleb posti vastu minna hooga. Või bussiga.', 'Muri thinks a pole takes a run-up. Or a bus.'],
   ],
   youngSpruce: [['Kuusk raputas lume kapotile ja jäi seisma.', 'The spruce shook its snow onto the bonnet and stayed where it was.']],
+  milkStand: [
+    ['Piimapukk jäi seisma. Ta on kannatlik, ta ootab piimaautot.', 'The milk stand did not move. It is patient. It is waiting for the milk lorry.'],
+    ['Ühte kannu on ammu betooni valatud. Kodus ei räägita, miks.', 'One of those cans was filled with concrete long ago. The family does not talk about it.'],
+  ],
+  hive: [
+    ['Tarust öeldi: „Summ.“ See tähendab: tule suvel tagasi, kui julged.', 'The hive said "Bzz". It means: come back in summer, if you dare.'],
+    ['Mesilased magavad edasi. Muri taganes igaks juhuks.', 'The bees slept on. Muri backed away, just in case.'],
+  ],
+  outhouse: [['Seest öeldi: „Kinni!“', 'A voice inside said: "Occupied!"']],
+  kennel: [['Kuut kõikus. Keegi ei haukunud. Kõik on diivanil.', 'The kennel wobbled. Nobody barked. Everybody is on the sofa.']],
+  washing: [['Pesu kolises nagu laudad.', 'The washing rattled like planks.']],
   appleTree: [['Õunapuu ei kukkunud. Õunad kukkusid juba sügisel.', 'The apple tree did not fall. The apples did, back in autumn.']],
 };
 const COMPLAINTS = {
@@ -94,6 +126,11 @@ const COMPLAINTS = {
   stoneWall: ['Aitäh! Aeda laome suvel. Kive kannad sina.', 'Thank you! We rebuild the wall in summer. You carry the stones.'],
   woodpile: ['Aitäh! Halge võid võtta. Neid on igal pool.', 'Thank you! Do take some firewood. It is everywhere.'],
   swing: ['Aitäh! Lapsed kiiguvad nüüd köögitoolidel. See ei ole parem.', 'Thank you! The children now swing on the kitchen chairs. This is not better.'],
+  washing: ['Aitäh! Mu teine särk on kuusel. Kolmandat ei ole.', 'Thank you! My other shirt is up a spruce. There is no third one.'],
+  outhouse: ['Pane siia. Ja kui kiire on, siis naabri juurde.', "Put it here. And if you are in a hurry, use the neighbour's."],
+  kennel: ['Aitäh! Koer magab täna minu voodis. Jälle.', 'Thank you! The dog sleeps in my bed tonight. Again.'],
+  lilac: ['Aitäh! Juunis tuled ja lõhnad ise.', 'Thank you! In June you can come and smell nice yourself.'],
+  milkStand: ['Aitäh! Piimaauto nüüd küll enam ei peatu.', 'Thank you! Now the milk lorry will never stop here.'],
   hedge: ['Aitäh! Hekist räägime kevadel.', 'Thank you! We will talk about the hedge in spring.'],
 };
 

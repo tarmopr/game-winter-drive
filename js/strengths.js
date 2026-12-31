@@ -6,7 +6,9 @@ const SPRUCE = 0.9;
 const APPLE = 1.3;
 
 export const strengthOfSpruce = (scale) => trunkStrength(10 * scale, SPRUCE);
-export const strengthOfAppleTree = (scale) => trunkStrength(11 * scale, APPLE);
+// An old one, and one that was planted a few years ago.
+const APPLE_TRUNKS = [20, 7];
+export const strengthOfAppleTree = (scale, variant) => trunkStrength(APPLE_TRUNKS[variant] * scale, APPLE);
 
 export const STRENGTHS = {
   marker: 120,
@@ -18,6 +20,15 @@ export const STRENGTHS = {
   shelter: 3200,
   woodpile: 5000,
   swing: 2600,
+  hedge: 3000,
+  lilac: 1600,
+  washing: 1300,
+  kennel: 3600,
+  outhouse: 5200,
+  // Four logs as thick as a pole.
+  milkStand: 90000,
+  // Nobody wakes bees in winter.
+  hive: Infinity,
   sign: 1900,
   bench: 2300,
   // An old dry pole, weaker than a living tree of the same thickness.

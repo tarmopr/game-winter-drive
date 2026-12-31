@@ -111,24 +111,24 @@ A car brings energy along: half its weight times its speed squared. Everything t
 
 Slowest speed in km/h that brings it down, in a straight hit with the middle of the bumper:
 
-| | Garden fence | Road sign | Garden swing | Boards of the shelter | Woodpile | Stones of a wall | Young spruce | Apple tree | Pole |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **Sapakas** (690 kg) | 8 | 9 | 10 | 11 | 14 | 25 | 10–20 | 16–25 | 48 |
-| **Mull** (360 kg) | 11 | 12 | 14 | 15 | 19 | 34 | 15–28 | 23–35 | never |
-| **Viuh** (455 kg) | 10 | 11 | 12 | 13 | 17 | 30 | 13–25 | 20–31 | 59 |
-| **Siguli** (820 kg) | 8 | 8 | 9 | 10 | 13 | 22 | 10–18 | 15–23 | 44 |
-| **Sirje** (960 kg) | 7 | 8 | 8 | 9 | 12 | 21 | 9–17 | 14–21 | 41 |
-| **Simmanibuss** (1240 kg) | 6 | 7 | 7 | 8 | 10 | 18 | 8–15 | 12–19 | 36 |
-| **Esimees** (2050 kg) | 5 | 5 | 6 | 6 | 8 | 14 | 6–12 | 9–15 | 28 |
-| **Paasik** (4000 kg) | 4 | 4 | 4 | 5 | 6 | 10 | 5–9 | 7–11 | 20 |
+| | Garden fence | Road sign | Garden swing | Boards of the shelter | Woodpile | Stones of a wall | Young spruce | Young apple tree | Old apple tree | Outhouse | Milk stand | Pole |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **Sapakas** (690 kg) | 8 | 9 | 10 | 11 | 14 | 25 | 10–20 | 12 | 36–46 | 14 | 58 | 48 |
+| **Mull** (360 kg) | 11 | 12 | 14 | 15 | 19 | 34 | 15–28 | 16 | 50–64 | 19 | never | never |
+| **Viuh** (455 kg) | 10 | 11 | 12 | 13 | 17 | 30 | 13–25 | 14 | 45–57 | 17 | 72 | 59 |
+| **Siguli** (820 kg) | 8 | 8 | 9 | 10 | 13 | 22 | 10–18 | 11 | 33–42 | 13 | 53 | 44 |
+| **Sirje** (960 kg) | 7 | 8 | 8 | 9 | 12 | 21 | 9–17 | 10 | 31–39 | 12 | 49 | 41 |
+| **Simmanibuss** (1240 kg) | 6 | 7 | 7 | 8 | 10 | 18 | 8–15 | 9 | 27–35 | 10 | 43 | 36 |
+| **Esimees** (2050 kg) | 5 | 5 | 6 | 6 | 8 | 14 | 6–12 | 7 | 21–27 | 8 | 34 | 28 |
+| **Paasik** (4000 kg) | 4 | 4 | 4 | 5 | 6 | 10 | 5–9 | 5 | 15–19 | 6 | 24 | 20 |
 
-A hit with a corner turns the car instead, so it takes more. Mailboxes, benches, road markers, hedges and the snowman give way to anybody. Silage bales, the kicksled and the hockey goals are not fixed to anything: the car pushes them, and a bale of 420 kg pushes back.
+A hit with a corner turns the car instead, so it takes more. Mailboxes, benches, road markers, hedges, lilacs, washing lines, kennels and the snowman give way to anybody. Silage bales, the kicksled and the hockey goals are not fixed to anything: the car pushes them, and a bale of 420 kg pushes back.
 
 What falls leans over in front of the bumper, so nothing goes through the car. A pole takes its wires down until they snap, and breaks the fence or the mailbox it lands on.
 
 Some things only lose what is loose. Of a stone wall the top course flies off, and the rest stops the car. The bus shelter loses its boards; its posts, roof and brick wall stay, and the kerb stops the wheels. The firewood behind the sauna rolls apart, and the sauna itself does not move. Nothing flies through the wall it was leaning on.
 
-**What stays:** grown trees, houses, the lower courses of a stone wall, wells, the frame of the bus shelter, flagpoles (a flag must not touch the ground) and whatever a delivery or a story needs. An old dry pole is made weaker than a real one, so that a saloon in a hurry can bring it down. By the next evening everything stands again.
+**What stays:** grown trees, houses, potato cellars, beehives (nobody wakes bees in winter), the lower courses of a stone wall, wells, the frame of the bus shelter, flagpoles (a flag must not touch the ground) and whatever a delivery or a story needs. An old dry pole is made weaker than a real one, so that a saloon in a hurry can bring it down. By the next evening everything stands again.
 
 ## From the driver's seat
 

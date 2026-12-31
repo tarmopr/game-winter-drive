@@ -72,7 +72,7 @@ On a phone the small map shows what is near the car and turns with it. Click it,
 
 The last camera puts you behind the wheel, with Muri beside you. Every car has a cabin of its own.
 
-Mind the fence. Fences, signs, small trees, a stack of firewood and even poles give way to a car that comes fast enough, or is heavy enough. Grown trees and houses do not, and a stone wall gives away only its top stones.
+Mind the fence. Fences, signs, small trees, washing, a stack of firewood, an outhouse and even poles give way to a car that comes fast enough, or is heavy enough. Grown trees and houses do not, and a stone wall gives away only its top stones.
 
 Rest places have a sign by the road. Stop there, switch the headlights off and wait.
 

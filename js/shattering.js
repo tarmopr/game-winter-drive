@@ -17,6 +17,9 @@ const COMES_APART = {
   shelter: { madeOf: ['boardV', 'paint'], takes: 0.55 },
   swing: { ...LIGHT, takes: 1.5 },
   woodpile: { madeOf: ['paint'], takes: 0.5 },
+  outhouse: { madeOf: ['boardV', 'boardH', 'paint', 'metal'], takes: 0.6 },
+  kennel: { madeOf: ['boardV', 'paint'], takes: 0.7 },
+  milkStand: { madeOf: ['boardH', 'paint', 'metal'], takes: 0.35 },
 };
 const BOUNCES_BACK = 0.35;
 

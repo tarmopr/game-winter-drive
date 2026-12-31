@@ -81,7 +81,7 @@ A car with jokes of its own, and no new physics.
 
 ### Yards, 2: they answer
 
-Makes the yards of the first part worth stopping at.
+Makes the yards of the first part worth stopping at, and gives them their accomplishments: the first part has none.
 
 - [ ] **61** Different for each owner, and some of them react.
 

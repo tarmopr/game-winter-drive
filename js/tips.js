@@ -27,6 +27,11 @@ const WITHHELD = {
   hedge: 'No tip. The hedge is watching.',
   stoneWall: 'No tip. Stones are heavy.',
   woodpile: 'No tip. Wood does not stack itself.',
+  washing: 'No tip. It was in a shirt pocket.',
+  outhouse: 'No tip. You know why.',
+  kennel: 'No tip. The dog said no.',
+  lilac: 'No tip. Ask again in June.',
+  milkStand: 'No tip. Three cans to straighten.',
   swing: 'No tip. It went into the new swing.',
 };
 

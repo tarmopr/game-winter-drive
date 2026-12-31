@@ -2,6 +2,14 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.61.0 (2026-12-31)
+
+- **The yards are lived in now.** Everybody has something else beside the house: beehives under the snow, a potato cellar with a front of boulders, a kennel, washing that has frozen on the line, and outhouses with a heart in the door. One of them used to be a boat.
+- **Real hedges.** The spruce hedge is a hedge at last, with a thick lid of snow, and old lilacs stand by several houses. Helgi has hers cut low. You know why.
+- **The apple trees have come out from behind the houses:** old, wide and crooked ones, and young ones in a skirt of spruce, because hares are hungry too.
+- **By the main road stands the milk stand,** with three cans that nobody has fetched for thirty years.
+- Most of it gives way to a car, and its owner has an opinion. The bees do not.
+
 ## 1.60.0 (2026-12-31)
 
 - **The evening begins sooner.** On a slow phone the wait before the start is about 40 % shorter.

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { villageMaterial } from './lighting.js';
-import { PlantMesh, twigCard } from './trees.js';
+import { PlantMesh, twigCard } from './plantMesh.js';
 import { clamp, lerp, makeRandom, smoothstep, valueNoise } from './util.js';
 
 const v3 = (x, y, z) => new THREE.Vector3(x, y, z);

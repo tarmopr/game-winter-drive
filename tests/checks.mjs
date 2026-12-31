@@ -14,6 +14,7 @@ export const CHECKS = [
   { name: 'host-reload', about: 'A host page that reloads the game gets the round back', ...scenario('host-reload'), expects: /after reload:.*"d":\["kase","oja"\]/, times: 1 },
   { name: 'ramming', about: 'No obstacle can be driven through or traps the car', ...scenario('ramming'), expects: /BAD 0/, times: 1 },
   { name: 'knock-down', about: 'What gives way to a car, and how fast the car has to be', ...scenario('knock-down', { size: '480 270', quality: 'low' }), expects: /KNOCK ok/, times: 22 },
+  { name: 'yard-things', about: 'What stands in the yards, that it is in nobody\'s way, and what a car does to it', ...scenario('yard-things', { size: '480 270', quality: 'low' }), expects: /YARD ok/, times: 11 },
   { name: 'driver-view', about: "The view from the driver's seat, in every car", ...scenario('driver-view', { size: '640 360', quality: 'low' }), expects: /SEAT ok/, times: 24 },
   { name: 'animals', about: 'Animals never run through things or under the car', ...scenario('animals'), expects: /"framesInsideObstacles":0/, times: 1 },
   { name: 'honk-at-houses', about: 'Every house answers the horn in its own way', ...scenario('honk-at-houses'), expects: /^- \w+ \d/, times: 18 },
