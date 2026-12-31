@@ -10,6 +10,7 @@ import { Visitor } from './visitor.js';
 
 const FIRST_TRACK_SLOT = 40;
 const AT_ONCE = 3;
+const ON_QUIET_ROADS = 1;
 const [AT_HOME_FOR, FIRST_LEAVES_AFTER, VISITS_FOR] = [[35, 110], [8, 75], [50, 130]];
 const ALREADY_UNDER_WAY = [16, 30];
 const REHEARSES_IN = 0.1;
@@ -105,6 +106,16 @@ class Neighbour {
   setOffFromCar(to) {
     this.visitor.beInCar();
     this.setOff(to);
+  }
+
+  // Wherever they are tonight, they come out on the road. Only for when nobody can see it.
+  beUnderWay() {
+    if (this.isDriving) return;
+    const { home, errands: [to] } = this.who;
+    this.stayAt(home, 0);
+    this.setOffFromCar(to);
+    this.driven = 0;
+    this.traveller.setOff(to);
   }
 
   update(dt) {
@@ -231,7 +242,7 @@ export class VillageTraffic {
     const { evenings, errands, game } = this.village;
     const { evening, aboard, carriesPeople } = evenings;
     const isStop = evening.stops.some(({ id }) => id === home);
-    return aboard.includes(home) || (isStop && (carriesPeople || !game.delivered.has(home))) || errands.current?.to === home;
+    return aboard.includes(home) || (isStop && carriesPeople) || game.expects(home) || errands.current?.to === home;
   }
 
   isVisited(home) {
@@ -244,7 +255,7 @@ export class VillageTraffic {
 
   isExpectingParcel(id) {
     const { evenings, game } = this.village;
-    return evenings.aboard.includes(id) || (evenings.evening.stops.some((stop) => stop.id === id) && !game.delivered.has(id));
+    return evenings.aboard.includes(id) || game.expects(id);
   }
 
   // Nobody drives into a yard, or out of one, while somebody else stands in the drive.
@@ -288,7 +299,7 @@ export class VillageTraffic {
   letOut() {
     if (this.village.game.isRoadTaken) return;
     const underWay = this.neighbours.filter(({ isUnderWay }) => isUnderWay).length;
-    if (underWay >= AT_ONCE) return;
+    if (underWay >= (this.village.mode.has('traffic') ? AT_ONCE : ON_QUIET_ROADS)) return;
     // Whoever has waited longest goes first, or the last on the list would never get out. Who has nowhere to go keeps nobody waiting.
     const ready = this.neighbours
       .filter((neighbour) => neighbour.rests <= 0 && neighbour.visitor.isInside && !neighbour.goesTo && neighbour !== this.talking?.neighbour && this.mayLeave(neighbour) && this.isYardFree(neighbour.traveller.at, neighbour))

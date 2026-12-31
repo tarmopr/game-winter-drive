@@ -58,7 +58,7 @@ export class Midnight {
   }
 
   update(dt) {
-    if (this.isOver || this.game.delivered.size >= MORNING_AFTER_DELIVERIES) return;
+    if (this.isOver || (this.game.delivers && this.game.delivered.size >= MORNING_AFTER_DELIVERIES)) return;
     if (this.clock === null) {
       this.awaitMidnight(dt);
       return;
@@ -82,7 +82,7 @@ export class Midnight {
   }
 
   awaitMidnight(dt) {
-    const isDue = this.game.state === 'driving' && this.game.delivered.size >= AFTER_DELIVERIES && !this.game.isTalking;
+    const isDue = this.village.mode.brings('midnight') && this.game.state === 'driving' && this.game.progress >= AFTER_DELIVERIES && !this.game.isTalking;
     this.quiet = isDue ? this.quiet + dt : 0;
     if (this.quiet < QUIET_BEFORE) return;
     this.clock = 0;

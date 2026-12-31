@@ -8,6 +8,7 @@ const CANDLELIGHT = 0.10;
 const LAMPLIGHT = 0.30;
 const NIGHTLIGHT = 0.03;
 const LAST_PICTURE_HEIGHT = 2.2;
+const NOTHING_TO_DO = 'A quiet night, fresh snow, and nowhere you have to be.';
 
 const housesOf = (...ids) => ids.map((id) => houses.find((house) => house.id === id));
 const church = houses.find((house) => house.type === 'church');
@@ -234,7 +235,7 @@ export class Evenings {
     this.picker = $('evening');
     this.picker.append(...EVENINGS.map(({ name, day, label }) => new Option(`${day}: ${label}`, name)));
     this.picker.addEventListener('change', () => this.start(this.named(this.picker.value)));
-    if (keepsakes.rounds) this.offerChoice();
+    this.mayChoose = keepsakes.rounds > 0;
     this.start(this.next);
   }
 
@@ -255,12 +256,12 @@ export class Evenings {
   }
 
   get carriesPeople() {
-    return Boolean(this.party);
+    return this.game.delivers && Boolean(this.party);
   }
 
   // Neighbours who are out with you tonight.
   get aboard() {
-    return this.party?.aboard ?? [];
+    return this.carriesPeople ? this.party.aboard : [];
   }
 
   // Where they are to be seen once they have arrived.
@@ -273,7 +274,15 @@ export class Evenings {
   }
 
   offerChoice() {
-    this.picker.parentElement.hidden = false;
+    this.mayChoose = true;
+    this.announce();
+  }
+
+  // The start screen tells what there is to do tonight, if anything.
+  announce() {
+    const { delivers } = this.game;
+    this.picker.parentElement.hidden = !delivers || !this.mayChoose;
+    $('tonight').textContent = delivers ? this.evening.title : NOTHING_TO_DO;
   }
 
   start(evening) {
@@ -281,7 +290,7 @@ export class Evenings {
     this.game.plan(evening);
     this.settle();
     this.picker.value = evening.name;
-    $('tonight').textContent = evening.title;
+    this.announce();
   }
 
   // Puts the load, the passengers and the smoke where they belong after so many stops.
@@ -289,8 +298,8 @@ export class Evenings {
     const { delivered } = this.game;
     this.roofLoad.stack(this.evening.cargo);
     for (const party of Object.values(this.parties)) party.leave();
-    if (this.party && this.game.remaining) for (const id of delivered) this.party.board(id);
-    const isCold = (house) => this.evening.chimneysAreCold && this.evening.stops.includes(house) && !delivered.has(house.id);
+    if (this.carriesPeople && this.game.remaining) for (const id of delivered) this.party.board(id);
+    const isCold = (house) => this.game.delivers && this.evening.chimneysAreCold && this.evening.stops.includes(house) && !delivered.has(house.id);
     for (const house of houses) this.chimneySmoke.burn(house.lightGroup, !isCold(house), true);
   }
 
@@ -312,7 +321,7 @@ export class Evenings {
   }
 
   update(dt, isRadioOn) {
-    this.roofLoad.show(this.game.remaining);
+    this.roofLoad.show(this.game.delivers ? this.game.remaining : 0);
     this.chimneySmoke.update(dt);
     this.party?.update(dt, isRadioOn || this.game.isTalking);
   }

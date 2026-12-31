@@ -69,8 +69,8 @@ const UNBORN = { fetched: [], pranks: 0, state: 'lost', seat: null };
 
 // Whoever has been put together once stays, and so does the job he was given.
 export class Kratt {
-  constructor(scene, { physics, game, sound, surprises, passenger, sparks, snowman, post }) {
-    Object.assign(this, { car: physics, game, sound, surprises, passenger, sparks, snowman });
+  constructor(scene, { physics, game, sound, surprises, passenger, sparks, snowman, post, mode }) {
+    Object.assign(this, { car: physics, game, sound, surprises, passenger, sparks, snowman, mode });
     this.model = new KrattModel(scene);
     this.tools = Object.entries(HIDING_PLACES).map(([name, index]) => ({ name, spot: snowbankAt(0, index), lost: lostTool(scene, name) }));
     this.position = new THREE.Vector3();
@@ -148,7 +148,9 @@ export class Kratt {
     this.clock += dt;
     this.fire.color.setRGB(0, 0, 0);
     this.speed = Math.hypot(this.car.vx, this.car.vz);
-    this.model.root.visible = this.state !== 'lost';
+    const hasEveningOff = this.state === 'serving' && !this.mode.brings('kratt');
+    this.model.root.visible = this.state !== 'lost' && !hasEveningOff;
+    if (hasEveningOff) return;
     this[{ lost: 'lookForTools', assembling: 'assemble', serving: 'serve', counting: 'count' }[this.state]](dt, headlights);
   }
 

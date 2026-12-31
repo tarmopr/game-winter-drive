@@ -71,8 +71,14 @@ export class Races {
   }
 
   mayDare({ who, traveller }) {
+    const { mode } = this.village;
+    return Boolean(RIVALS[who.id]) && mode.has('races') && !mode.isDoneWith([RIVALS[who.id].find]) && !traveller.isParked && this.canBegin;
+  }
+
+  // Whether the road could be cleared for a lap.
+  get canBegin() {
     const { stories, chauffeur } = this.village;
-    return Boolean(RIVALS[who.id]) && !this.isOn && !traveller.isParked && !stories.borrowedBus.isOut && !stories.tractor.isOut && !stories.moose.isHere && !this.game.isRoadTaken && !chauffeur.isDriving;
+    return !this.isOn && !stories.borrowedBus.isOut && !stories.tractor.isOut && !stories.moose.isHere && !this.game.isRoadTaken && !chauffeur.isDriving;
   }
 
   // Asks whether the player would like to race.
@@ -122,6 +128,7 @@ export class Races {
     const { village, player } = this;
     const { traveller, who } = neighbour;
     this.asking = null;
+    neighbour.beUnderWay();
     const { eagerness } = RIVALS[who.id];
     const { to, body } = traveller;
     village.stories.traffic.clearRoadFor(neighbour);

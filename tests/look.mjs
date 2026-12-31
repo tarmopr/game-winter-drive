@@ -5,7 +5,7 @@ import { GAME, OUT, launch, serve, needNoNetwork } from './browser.mjs';
 import { failOnBrokenMaths } from './strict-shaders.mjs';
 
 const [scenario, width = 960, height = 540, quality = 'high'] = process.argv.slice(2);
-const { NAME = path.basename(scenario, '.mjs'), TOUCH, STRICT } = process.env;
+const { NAME = path.basename(scenario, '.mjs'), TOUCH, STRICT, NEWCOMER } = process.env;
 
 const stop = (why) => {
   console.log(why);
@@ -31,6 +31,11 @@ if (STRICT) await page.addInitScript(failOnBrokenMaths);
 await page.addInitScript((chosen) => {
   if (!localStorage.getItem('harmakyla-quality')) localStorage.setItem('harmakyla-quality', chosen);
 }, quality);
+if (!NEWCOMER) {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('harmakyla-mode')) localStorage.setItem('harmakyla-mode', '{"id":"everything"}');
+  });
+}
 
 await page.goto(url);
 await page.waitForFunction(() => document.body.classList.contains('ready') || /could not start/.test(document.getElementById('load-text').textContent), null, { timeout: 40000 }).catch(() => {});

@@ -26,3 +26,10 @@ export function remember(name, value) {
     return false;
   }
 }
+
+const PLAYED = ['round', 'rounds', 'album'];
+
+// Whether somebody has already driven here before today.
+export function hasPlayed() {
+  return PLAYED.some((name) => recall(name));
+}

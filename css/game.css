@@ -41,8 +41,8 @@ h1 { margin: 0; font-size: clamp(44px, 7vw, 76px); font-weight: 800; line-height
 #title .actions button:hover, #end button:hover, #halt button:hover, #turn button:hover { background: var(--lamp); }
 #end div { display: flex; flex-wrap: wrap; gap: 8px; }
 #end div button { padding-inline: 17px; }
-#title #fresh, #title #title-garage, #title #install, #title #update, #end :is(#end-close, #end-todo), #halt #new-evening, #turn button { background: none; color: var(--snow); box-shadow: inset 0 0 0 2px var(--plate-edge); }
-#title #fresh:hover, #title #title-garage:hover, #title #install:hover, #title #update:hover, #end :is(#end-close, #end-todo):hover, #halt #new-evening:hover, #turn button:hover { background: rgb(255 255 255 / .1); }
+#title #fresh, #title .actions .plan, #title #title-garage, #title #install, #title #update, #end :is(#end-close, #end-todo), #halt #new-evening, #turn button { background: none; color: var(--snow); box-shadow: inset 0 0 0 2px var(--plate-edge); }
+#title #fresh:hover, #title .actions .plan:hover, #title #title-garage:hover, #title #install:hover, #title #update:hover, #end :is(#end-close, #end-todo):hover, #halt #new-evening:hover, #turn button:hover { background: rgb(255 255 255 / .1); }
 dl { display: grid; grid-template-columns: repeat(3, auto); gap: 10px 28px; margin: 28px 0 14px; justify-content: start; font-size: 14px; text-shadow: 0 1px 10px rgb(4 10 20 / .9); }
 dt { color: var(--mist); }
 dd { margin: 0; font-weight: 700; }
@@ -421,14 +421,57 @@ body:not(.finished) #again, body:not(.inside) #wipers { display: none; }
 #choice button:hover { background: rgb(8 17 30 / .95); }
 #choice span { display: grid; }
 .tuning :is(#halt, #hud, #say, #deed, #choice, #cards, #slip, #radio-caption, #tipsy) { display: none; }
+.plan::after { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 0 4px 10px; border: solid; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+#halt h2 .plan { min-height: 38px; margin-left: 8px; padding: 4px 13px 1px; border-radius: 19px; background: none; box-shadow: inset 0 0 0 1.5px var(--plate-edge); color: var(--snow); font-size: 15px; vertical-align: 5px; }
+#halt h2 .plan:hover { background: rgb(255 255 255 / .1); }
+#dest:has(#dest-name:empty) { display: none; }
+#plans { position: fixed; inset: 0; display: none; overflow-y: auto; touch-action: pan-y; padding: max(10px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); background: rgb(6 13 25 / .6); }
+.planning #plans { display: grid; place-items: safe center; }
+.planning :is(#title, #halt, #hud, #say, #deed, #choice, #cards, #slip, #radio-caption, #tipsy) { visibility: hidden; }
+#plans > div { width: min(780px, 100%); padding: 16px 20px 20px; border-radius: 12px; background: #13233a; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08), 0 18px 60px rgb(0 0 0 / .6); }
+#plans header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+#plans h2 { margin: 0; font-size: 23px; line-height: 1.15; }
+#plans h2 small { margin-left: 6px; color: var(--mist); font-size: 15px; font-weight: 500; }
+#plans-kinds { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; }
+#plans-switches { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 6px; margin-top: 12px; }
+#plans-switches[hidden] { display: none; }
+#plans :is(#plans-kinds, #plans-switches) button, #plans-rest { display: grid; align-content: start; gap: 2px; padding: 10px 13px 8px; border-radius: 8px; background: #22364f; text-align: left; line-height: 1.25; }
+#plans :is(#plans-kinds, #plans-switches) button:hover, #plans-rest:hover { background: #2b4260; }
+#plans small { color: var(--mist); font-size: 13.5px; }
+#plans b { font-size: 16px; }
+#plans-kinds [aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--lamp); }
+#plans :is(#plans-switches button, #plans-rest) { position: relative; padding-right: 58px; background: none; }
+#plans :is(#plans-switches button, #plans-rest)::before { content: ""; position: absolute; top: 12px; right: 11px; width: 36px; height: 20px; border-radius: 10px; background: #40546c; transition: background .15s; }
+#plans :is(#plans-switches button, #plans-rest)::after { content: ""; position: absolute; top: 15px; right: 30px; width: 14px; height: 14px; border-radius: 50%; background: var(--snow); transition: right .15s; }
+#plans :is(#plans-switches button, #plans-rest)[aria-pressed=true]::before { background: #d78a2c; }
+#plans :is(#plans-switches button, #plans-rest)[aria-pressed=true]::after { right: 14px; }
+#plans-rest { width: 100%; margin-top: 10px; border-top: 1px solid rgb(255 255 255 / .1); border-radius: 0 0 8px 8px; }
+@media (pointer: coarse) and (max-height: 329px) {
+  #halt h2 .plan { min-height: 32px; vertical-align: 3px; }
+}
+@media (max-height: 480px) {
+  #plans > div { padding: 9px 14px 8px; }
+  #plans header { margin-bottom: 7px; }
+  #plans h2 { font-size: 19px; }
+  #plans :is(#plans-kinds, #plans-switches) { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 5px; }
+  #plans-switches { margin-top: 5px; }
+  #plans :is(#plans-kinds, #plans-switches) button, #plans-rest { padding-block: 6px 4px; }
+  #plans b { font-size: 15px; }
+  #plans small { font-size: 12.5px; }
+  #plans-switches small { display: none; }
+  #plans-switches button { min-height: 40px; align-content: center; }
+  #plans :is(#plans-switches button, #plans-rest)::before { top: 10px; }
+  #plans :is(#plans-switches button, #plans-rest)::after { top: 13px; }
+  #plans-rest { margin-top: 5px; }
+}
 #stereo { position: fixed; inset: 0; display: none; overflow-y: auto; touch-action: pan-y; padding: max(10px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); background: rgb(6 13 25 / .6); }
 .tuning #stereo { display: grid; place-items: safe center; }
 #stereo > div { width: min(720px, 100%); padding: 14px 20px 20px; border-radius: 12px; background: linear-gradient(#23262b, #14161a); box-shadow: inset 0 1px 0 rgb(255 255 255 / .16), inset 0 0 0 1px rgb(255 255 255 / .06), 0 18px 60px rgb(0 0 0 / .6); }
 #stereo header { display: flex; align-items: center; justify-content: space-between; }
 #stereo h2 { margin: 0; font-size: 20px; }
 #stereo h3 { margin: 14px 0 8px; color: var(--mist); font-size: 14px; font-weight: 500; }
-#close-stereo { min-height: 44px; padding: 4px 22px 2px; border-radius: 8px; background: var(--snow); color: #10233a; font-weight: 700; }
-#close-stereo:hover { background: var(--lamp); }
+#close-stereo, #close-plans { min-height: 44px; padding: 4px 22px 2px; border-radius: 8px; background: var(--snow); color: #10233a; font-weight: 700; }
+:is(#close-stereo, #close-plans):hover { background: var(--lamp); }
 #stereo-scale { position: relative; height: 50px; margin: 10px 0 12px; border-radius: 6px; background: radial-gradient(90% 160% at 50% 110%, #6b4312, #2a1a08 75%); box-shadow: inset 0 2px 8px rgb(0 0 0 / .7); }
 #stereo-scale { padding: 0 22px; background-clip: border-box; }
 #stereo-scale i { position: absolute; bottom: 0; width: 1px; height: 11px; margin-left: -.5px; background: #ffdca6; font: 700 12px/1 Overpass, Arial, sans-serif; color: #ffdca6; text-indent: -7px; line-height: 0; }
@@ -771,8 +814,9 @@ h2 { margin: 0 0 10px; font-size: 32px; line-height: 1.1; }
   #cards-answers button { min-height: 40px; padding: 3px 14px 2px; }
   h1 { font-size: 46px; }
   #title { width: min(720px, 100%); padding-bottom: max(26px, env(safe-area-inset-bottom)); }
-  #title .actions button { min-height: 46px; padding-inline: 20px; font-size: 17px; }
-  #title p { margin: 8px 0 16px; font-size: 17px; }
+  #title .actions { gap: 8px; }
+  #title .actions button { min-height: 46px; padding-inline: 14px; font-size: 17px; }
+  #title p { max-width: 62ch; margin: 8px 0 14px; font-size: 17px; }
   #title #install-how { max-width: none; margin: 6px 0 0; font-size: 15px; }
   #title > .options { margin-top: 10px; }
   #title > .credit { margin-top: 8px; }
@@ -815,11 +859,13 @@ h2 { margin: 0 0 10px; font-size: 32px; line-height: 1.1; }
   #end div { gap: 8px; }
   #end div button { padding-inline: 16px; font-size: 16px; }
 }
+@media (pointer: coarse) and (max-height: 375px) {
+  #tonight:has(+ #holiday:not(:empty)) { display: none; }
+}
 @media (pointer: coarse) and (max-height: 350px) {
   :root { --pad: 66px; }
   #title { padding-left: max(32px, env(safe-area-inset-left)); padding-bottom: max(12px, env(safe-area-inset-bottom)); }
   #title p { margin-bottom: 12px; }
-  #tonight:has(+ #holiday:not(:empty)) { display: none; }
   #title #holiday { margin: 8px 0 14px; }
   h1 { font-size: 40px; }
   #touch { padding-bottom: max(12px, env(safe-area-inset-bottom)); }

@@ -54,8 +54,8 @@ function findCrossings() {
 }
 
 export class Moose {
-  constructor(scene, { physics, game, sound, surprises, wildlife, passenger, kratt }) {
-    Object.assign(this, { car: physics, game, sound, surprises, wildlife, passenger, kratt });
+  constructor(scene, { physics, game, sound, surprises, wildlife, passenger, kratt, mode }) {
+    Object.assign(this, { car: physics, game, sound, surprises, wildlife, passenger, kratt, mode });
     this.crossings = findCrossings();
     this.animal = Object.assign(new Animal('moose'), { x: 0, z: 0, heading: 0, speed: 0 });
     scene.add(this.animal.root);
@@ -115,7 +115,7 @@ export class Moose {
 
   lookForMeeting() {
     const { car, game } = this;
-    const isTime = !this.hasMet && !game.isRoadTaken && game.state === 'driving' && game.elapsed > AFTER_SECONDS && game.delivered.size && car.speed > DRIVING_FASTER_THAN && !game.isTalking && !this.wildlife.active.length;
+    const isTime = !this.hasMet && this.mode.brings('moose') && !game.isRoadTaken && game.state === 'driving' && game.elapsed + game.roamed > AFTER_SECONDS && game.progress && car.speed > DRIVING_FASTER_THAN && !game.isTalking && !this.wildlife.active.length;
     if (!isTime) return;
     const hit = nearestRoad(car.x, car.z);
     if (hit.road !== mainRoad || hit.distance > mainRoad.halfWidth) return;

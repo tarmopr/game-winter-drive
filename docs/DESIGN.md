@@ -26,6 +26,16 @@ New things are built from what the driver can already do: **stop, wait, honk, li
 
 The friendly key (Enter) and its button only show up when there is something to do, and say what it is: *say hello*, *knock on the parcel*, *let go of the rope*. The horn is noise, and the village minds.
 
+## What kind of evening
+
+The player picks what comes along: everything, only the round, only the village, only races, or nothing at all. The table is `MODES` in `js/modes.js`.
+
+- **Switched off means that it does not come to you.** It is never gone. Whoever drives to the lake finds the ice, whatever is switched off.
+- **Nothing is lost.** The choice can be changed in the pause menu at any time. The round, and whoever was waiting by the road, go on where they were.
+- **A newcomer meets the village step by step**: deliveries, Santa and the moose on the first evening, races, the pastor and busier roads on the second, the forest from the third. Nothing says so, nothing is locked, and *Everything* opens it all at once.
+- **Finished things can rest**, if the player says so. Then they stop coming, and wait to be visited.
+- In the game it is *what shall we do tonight*, never a mode, a level or something unlocked.
+
 ## Humour
 
 Dry, brief and affectionate. People say less than they mean. The joke is in the last word. Nobody is stupid and nobody is mean.

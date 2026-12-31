@@ -38,11 +38,10 @@ export function isTakenByOthers({ stories }, self, x, z, reach = FAR_FROM_OTHERS
   return [...Object.values(stories), ...stories.calendar.festivities].some((other) => other !== self && other.isWithin?.(reach, x, z));
 }
 
-// The free roadside that is least out of the way between the car and the next house.
+// The free roadside that is least out of the way between the car and the next house, or simply near.
 export function roadsideAhead(roadsides, application, self) {
   const { physics: car, game } = application;
-  if (!game.target) return null;
-  const { marker } = game.target;
+  const marker = game.target?.marker ?? car;
   const detour = ({ x, z }) => Math.hypot(x - car.x, z - car.z) + Math.hypot(x - marker.x, z - marker.z);
   const free = roadsides.filter(({ x, z }) => Math.hypot(x - car.x, z - car.z) > PLACED_BEYOND && !isTakenByOthers(application, self, x, z));
   return free.length ? free.reduce((best, spot) => (detour(spot) < detour(best) ? spot : best)) : null;
@@ -112,7 +111,7 @@ export class RoadsideScene {
   }
 
   away() {
-    if (this.game.state !== 'driving' || this.game.delivered.size < this.appearsAfter || this.game.isRoadTaken) return;
+    if (this.game.state !== 'driving' || this.game.progress < this.appearsAfter || this.game.isRoadTaken) return;
     const spot = roadsideAhead(this.roadsides, this.village, this);
     if (spot) this.standAt(spot);
   }

@@ -221,7 +221,7 @@ export class Santa {
 
   away() {
     const { game } = this;
-    if (game.state !== 'driving' || game.delivered.size < APPEARS_AFTER || this.village.evenings.carriesPeople) return;
+    if (game.state !== 'driving' || game.progress < APPEARS_AFTER || !this.village.mode.brings('santa') || this.village.evenings.carriesPeople) return;
     const spot = roadsideAhead(this.roadsides, this.village, this);
     if (spot) this.standAt(spot);
   }

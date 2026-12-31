@@ -53,7 +53,7 @@ export class Weather {
   }
 
   get stage() {
-    const delivered = this.game.state === 'title' ? 0 : this.game.delivered.size;
+    const delivered = this.game.state === 'title' ? 0 : this.game.progress;
     return NIGHT.findLast(({ from }) => delivered >= from);
   }
 

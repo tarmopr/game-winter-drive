@@ -32,7 +32,7 @@ Numbers do not tell whether something looks right. Take a picture and open it.
 node look.mjs scenarios/pub.mjs 1280 720 high
 ```
 
-Width, height and graphics quality are optional. `TOUCH=1` makes it a phone, `STRICT=1` fails on shader arithmetic that breaks on phones.
+Width, height and graphics quality are optional. `TOUCH=1` makes it a phone, `STRICT=1` fails on shader arithmetic that breaks on phones, `NEWCOMER=1` begins as somebody who has never played. Without it everything is open from the start.
 
 A scenario is a small module that gets the page:
 

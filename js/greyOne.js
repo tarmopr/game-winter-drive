@@ -126,7 +126,7 @@ export class GreyOne {
   get isBusyElsewhere() {
     const { game, chauffeur, stroll } = this.village;
     const { eksitaja, moose, shopVan } = this.village.stories;
-    return game.state !== 'driving' || Boolean(game.race) || chauffeur.isDriving || stroll.isGoing || Boolean(eksitaja.stretch) || moose.isHere || shopVan.isHere;
+    return !this.village.mode.brings('greyOne') || game.state !== 'driving' || Boolean(game.race) || chauffeur.isDriving || stroll.isGoing || Boolean(eksitaja.stretch) || moose.isHere || shopVan.isHere;
   }
 
   lookForTraveller(dt) {

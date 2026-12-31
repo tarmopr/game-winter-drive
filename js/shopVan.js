@@ -144,20 +144,26 @@ export class ShopVan extends RoadVehicle {
     this.moveCustomer(dt);
   }
 
+  // Where the next delivery goes. Without one it is any gate that is out of sight.
+  get parkingAhead() {
+    const { game, car, parkings } = this;
+    const isFar = ({ gate }) => Math.hypot(gate.x - car.x, gate.z - car.z) > PLACED_BEYOND;
+    const next = parkings.filter(({ house }) => isFar(house) && (!game.delivers || house === game.target?.marker.house));
+    return next[Math.floor(Math.random() * next.length)];
+  }
+
   away() {
     const { game, village } = this;
-    if (game.state !== 'driving' || this.visits >= VISITS || game.delivered.size < this.nextAfter || game.isRoadTaken) return;
-    const { target } = game;
-    if (!target || target.distance < PLACED_BEYOND) return;
-    const parking = this.parkings.find(({ house }) => house === target.marker.house);
-    if (!parking || village.stories.moose.isHere || village.stories.bus.isOnTheRoad || village.stories.tractor.isOut || isTakenByOthers(village, this, target.marker.x, target.marker.z)) return;
+    if (game.state !== 'driving' || !village.mode.brings('shopVan') || this.visits >= VISITS || game.progress < this.nextAfter || game.isRoadTaken) return;
+    const parking = this.parkingAhead;
+    if (!parking || village.stories.moose.isHere || village.stories.bus.isOnTheRoad || village.stories.tractor.isOut || isTakenByOthers(village, this, parking.house.gate.x, parking.house.gate.z)) return;
     this.park(parking);
   }
 
   park({ house, along, direction }) {
     Object.assign(this, { state: 'parked', house, along, direction, offCentre: PARKED_OFF_CENTRE, speed: 0, travelled: 0, openness: 1, headlamps: 0, honks: 0, hasServed: false, isServing: false, leavesAt: Infinity, hasGrumbled: false });
     this.visit = this.visits++;
-    this.nextAfter = this.game.delivered.size + DELIVERIES_BETWEEN;
+    this.nextAfter = this.game.progress + DELIVERIES_BETWEEN;
     this.model.root.visible = true;
     this.place();
     const at = this.model.root.localToWorld(CUSTOMER_AT.clone());
@@ -187,7 +193,7 @@ export class ShopVan extends RoadVehicle {
     }
     const hasParcelFirst = game.target?.marker.house === this.house;
     if (this.distance < HEARS_WITHIN && this.isCarStill && !hasParcelFirst && !game.isTalking && !this.choice.isOpen) this.serve();
-    else if (this.distance > LEAVES_SIGHT_AT && game.delivered.has(this.house.id)) this.goAway();
+    else if (this.distance > LEAVES_SIGHT_AT && (game.delivers ? game.delivered.has(this.house.id) : this.hasServed)) this.goAway();
   }
 
   keeperPose() {

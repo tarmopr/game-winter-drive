@@ -66,8 +66,8 @@ function sweetsModel(material) {
 
 
 export class Slippers {
-  constructor(scene, { physics, game, sound, surprises, passenger, sparks }) {
-    Object.assign(this, { car: physics, game, sound, surprises, passenger, sparks });
+  constructor(scene, { physics, game, sound, surprises, passenger, sparks, mode }) {
+    Object.assign(this, { car: physics, game, sound, surprises, passenger, sparks, mode });
     this.material = villageMaterial({ vertexColors: true, roughness: 0.92 }, { wrap: 0.35, ambient: 1.5 });
     this.places = homes.map((house, i) => {
       const group = new THREE.Group();
@@ -163,7 +163,7 @@ export class Slippers {
       return;
     }
     const isAtBusStop = Math.hypot(this.car.x - busStop.queue.x, this.car.z - busStop.queue.z) < BUS_STOP_SCENE;
-    if (!this.hasHinted && !isAtBusStop && !this.game.isTalking) {
+    if (!this.hasHinted && this.mode.brings('slippers') && !isAtBusStop && !this.game.isTalking) {
       this.hasHinted = true;
       this.game.say(...HINT, 5);
     }

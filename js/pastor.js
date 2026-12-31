@@ -129,7 +129,7 @@ export class Pastor extends RoadsideScene {
 
   away() {
     const { game, village } = this;
-    const isOut = ['driving', 'finished'].includes(game.state) && game.delivered.size >= this.appearsAfter && !game.isRoadTaken;
+    const isOut = ['driving', 'finished'].includes(game.state) && game.progress >= this.appearsAfter && village.mode.brings('pastor') && !game.isRoadTaken;
     const carriesOthers = village.evenings.carriesPeople && game.state === 'driving';
     if (!isOut || carriesOthers) return;
     const spot = this.places.find(({ x, z }) => Math.hypot(x - this.car.x, z - this.car.z) > APPEARS_BEYOND && !isTakenByOthers(village, this, x, z, KEEPS_APART));

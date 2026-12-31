@@ -13,6 +13,7 @@ export class Slip {
   }
 
   show({ text, remark, isCrossed = false, photo = null, seconds }) {
+    if (this.game.mode.isQuiet) return;
     clue.textContent = text;
     note.textContent = remark;
     panel.classList.toggle('crossed', isCrossed);

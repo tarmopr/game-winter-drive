@@ -141,12 +141,12 @@ export class Chart {
     ctx.restore();
   }
 
-  draw({ car, clock, gateMarkers, delivered, landmarks, litGates, race, wayfinder: { goal } }, target) {
+  draw({ car, clock, delivers, gateMarkers, delivered, landmarks, litGates, race, wayfinder: { goal } }, target) {
     const { ctx } = this;
     ctx.clearRect(0, 0, SIZE, SIZE);
     ctx.drawImage(this.land, 0, 0);
     for (const house of houses) this.drawHouse(house);
-    for (const marker of gateMarkers) this.drawGate(marker, delivered.has(marker.house.id), target?.marker === marker, clock);
+    if (delivers) for (const marker of gateMarkers) this.drawGate(marker, delivered.has(marker.house.id), target?.marker === marker, clock);
     for (const { gate } of litGates) this.drawLight(at(gate.x), at(gate.z));
     for (const { x, z, isShown } of landmarks) if (isShown) this.drawBus(at(x), at(z));
     if (goal) this.drawGoal(goal, clock);

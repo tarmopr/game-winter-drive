@@ -34,6 +34,7 @@ Don't reopen these unless the owner asks:
 - Phone controls were tried on a real Android phone and approved: where the pedals sit (`--thumb-reach` in `css/game.css`), the slide bar, the tilt strength (`FULL_TILT` in `js/controls.js`), and icons without captions. Buttons need an `aria-label` instead.
 - The car stays parked when it is parked, whatever the steering wheel does.
 - Reversing swings the camera round to look behind.
+- What the player switches off does not come to them, but is never gone. Newcomers get to know the village step by step; whoever has played before keeps everything open. The game never speaks of modes, locks or unlocking. See [docs/DESIGN.md](docs/DESIGN.md#what-kind-of-evening).
 - The version stands on the start screen and in the pause menu, next to "Made in Estonia with Joy by tarmopr".
 
 ## Working on it

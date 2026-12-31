@@ -35,6 +35,9 @@ import { Races } from './races.js';
 import { Radio } from './radio.js';
 import { Stereo } from './stereo.js';
 import { Changelog } from './changelog.js';
+import { EveningSheet } from './eveningSheet.js';
+import { Mode, ROAMERS } from './modes.js';
+import { RaceEvening } from './raceEvening.js';
 import { MenuKeys } from './menuKeys.js';
 import { Wipers } from './wipers.js';
 import { Deeds } from './deeds.js';
@@ -196,6 +199,7 @@ class Application {
     this.resolutionGuide = new ResolutionGuide();
     this.pacer = new Pacer(chosenBattery());
     this.frameMeter = new FrameMeter($('frame-meter'));
+    this.setAside = new Map();
   }
 
   async load() {
@@ -266,7 +270,13 @@ class Application {
     this.wildlife = new Wildlife(scene, this.physics.grid, this.puffs, this.tracks, this.sound);
     this.post.lamps.push(...lampHeads);
     this.passenger = new Passenger(this.sound, { onHonk: () => this.game.state === 'title' || this.horn.ring(this.physics) });
+    this.mode = new Mode({
+      hasFound: (find) => this.album.found.has(find) || this.surprises.found.has(find),
+      eveningsDone: () => this.keepsakes.rounds,
+    });
     this.game = new Game(this.physics, this.sound, {
+      mode: this.mode,
+      nextIdea: () => this.todo.nextIdea,
       thanksFor: (house) => this.errands.arriveAt(house) ?? this.breakables.complaintOf(house),
       onDelivery: (house) => {
         this.tips.give(house);
@@ -363,12 +373,15 @@ class Application {
     this.stories.walkingTrees = new WalkingTrees(scene, this);
     this.stories.traffic = new VillageTraffic(scene, this);
     this.stories.races = new Races(scene, this);
+    this.stories.raceEvening = new RaceEvening(this);
     this.stories.postman = new Postman(scene, this);
     this.stories.iceFishing = new IceFishing(scene, this);
     this.stories.grove = new GroveStory(this);
     this.stories.ball = new BogBall(scene, this);
     this.stories.bog = new BogStory(scene, this);
     this.stories.ownWays = new OwnWays(this);
+    this.mode.listeners.push(() => this.changeEvening());
+    this.eveningSheet = new EveningSheet(this.mode);
     this.stories.kartTalk = new KartTalk(this, () => this.chauffeur);
     this.horn.listeners.push(...Object.values(this.stories).filter((story) => story.hearHorn).map((story) => () => story.hearHorn()));
     this.deeds = new Deeds(this);
@@ -456,7 +469,7 @@ class Application {
 
   // The one that lies on top comes first.
   menus() {
-    const { changelog, album, drinksMenu, map, stereo, photo, wardrobe, indoors, game } = this;
+    const { changelog, album, drinksMenu, map, stereo, photo, wardrobe, indoors, game, eveningSheet } = this;
     const { classList } = document.body;
     const end = $('end');
     return [
@@ -465,6 +478,7 @@ class Application {
       { isOpen: () => drinksMenu.isOpen, root: $('drinks'), first: $('close-drinks'), scroller: $('drinks-list'), back: () => drinksMenu.close(), coversGame: true },
       { isOpen: () => map.isOpen, root: $('village-map'), first: $('close-map'), press: (code) => map.press(code), back: () => map.close(), coversGame: true },
       { isOpen: () => wardrobe.isOpen, root: $('wardrobe'), first: $('close-wardrobe'), scroller: $('wardrobe-racks'), press: (code) => wardrobe.press(code), back: () => wardrobe.close(), coversGame: true },
+      { isOpen: () => eveningSheet.isOpen, root: $('plans'), first: $('close-plans'), scroller: $('plans'), back: () => eveningSheet.close(), coversGame: true },
       { isOpen: () => stereo.isOpen, root: $('stereo'), first: $('close-stereo'), scroller: $('stereo'), back: () => stereo.close(), coversGame: true },
       { isOpen: () => photo.isOpen && photo.photo, root: $('photo-print'), first: $('photo-save'), back: () => photo.putAway(), coversGame: true },
       { isOpen: () => !photo.isOpen && classList.contains('upright'), root: $('turn'), first: $('stay-upright') },
@@ -688,6 +702,35 @@ class Application {
     this.run();
   }
 
+  // Another kind of evening begins on the spot. Whoever is not wanted leaves, and comes back as they were.
+  changeEvening() {
+    const { game, evenings } = this;
+    if (game.state !== 'title') {
+      this.receive();
+      this.stories.raceEvening.reset();
+      game.settleState();
+      game.arrangeLights();
+    }
+    evenings.announce();
+    evenings.settle();
+    if (game.state === 'title') this.offer(...this.offers.map((one) => (one.round ? this.continued(one.round) : one)));
+  }
+
+  receive() {
+    for (const name of ROAMERS) {
+      const story = this.stories[name];
+      const isWanted = this.mode.brings(name);
+      if (isWanted && this.setAside.has(name)) {
+        const asTheyWere = this.setAside.get(name);
+        if (asTheyWere) story.restore(asTheyWere);
+        this.setAside.delete(name);
+      } else if (!isWanted && !this.setAside.has(name) && !story.isAboard) {
+        this.setAside.set(name, story.save());
+        story.reset();
+      }
+    }
+  }
+
   // Puts the village back to how an evening finds it.
   tidyUp(evening) {
     if (this.chauffeur.isDriving) this.chauffeur.handBack();
@@ -703,6 +746,7 @@ class Application {
     this.doughnuts.reset();
     this.wipers.reset();
     this.iceRoad.reset();
+    this.setAside.clear();
     for (const story of Object.values(this.stories)) story.reset();
     this.weather.settle();
     this.keepsakes.finishBuilding(this.physics.grid);
@@ -722,7 +766,7 @@ class Application {
 
   continued(saved) {
     const { evening, delivered } = saved.game;
-    const label = this.isFinished(saved) ? 'Keep driving' : `Continue, ${delivered.length} of ${this.evenings.named(evening).stops.length}`;
+    const label = this.isFinished(saved) || !this.game.delivers ? 'Keep driving' : `Continue, ${delivered.length} of ${this.evenings.named(evening).stops.length}`;
     return { label, round: saved };
   }
 
@@ -736,8 +780,8 @@ class Application {
   }
 
   get isWorthSaving() {
-    const { state, elapsed, delivered } = this.game;
-    return state !== 'title' && (elapsed > WORTH_SAVING_AFTER || delivered.size > 0 || this.surprises.found.size > 0);
+    const { state, elapsed, roamed, delivered } = this.game;
+    return state !== 'title' && (elapsed + roamed > WORTH_SAVING_AFTER || delivered.size > 0 || this.surprises.found.size > 0);
   }
 
   saveRound() {
@@ -747,7 +791,7 @@ class Application {
 
   roundSoFar() {
     const { x, z, yaw } = this.physics;
-    const stories = Object.fromEntries(Object.entries(this.stories).map(([name, story]) => [name, story.save()]));
+    const stories = Object.fromEntries(Object.entries(this.stories).map(([name, story]) => [name, this.setAside.get(name) ?? story.save()]));
     return { x, z, yaw, found: [...this.surprises.found], game: this.game.save(), ...stories };
   }
 
@@ -759,6 +803,8 @@ class Application {
     this.album.admit(saved.found ?? []);
     this.placeCar(saved.x, saved.z, saved.yaw);
     for (const [name, story] of Object.entries(this.stories)) if (saved[name]) story.restore(saved[name]);
+    this.setAside.clear();
+    this.receive();
     this.weather.settle();
   }
 

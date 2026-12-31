@@ -18,8 +18,12 @@ const COUNT_WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven'
 const $ = (id) => document.getElementById(id);
 const roughly = (metres) => `${Math.max(10, Math.round(metres / 10) * 10)} m`;
 
+const ALL_DONE = ['Kõik käidud', 'The road is yours'];
+// Without deliveries the night moves on by itself, one step in so many seconds.
+const ROAMS_PER_STEP = 150;
+
 export class Game {
-  constructor(car, sound, { onDelivery, thanksFor, onRoundFinished, onEndCard, countSurprises, listProgress }) {
+  constructor(car, sound, { onDelivery, thanksFor, onRoundFinished, onEndCard, countSurprises, listProgress, mode, nextIdea }) {
     this.onDelivery = onDelivery;
     this.thanksFor = thanksFor;
     this.cargo = null;
@@ -28,6 +32,8 @@ export class Game {
     this.landmarks = [];
     this.litGates = [];
     this.wayfinder = null;
+    this.mode = mode;
+    this.nextIdea = nextIdea;
     this.onEndCard = onEndCard;
     this.countSurprises = countSurprises;
     this.listProgress = listProgress;
@@ -37,6 +43,7 @@ export class Game {
     this.state = 'title';
     this.delivered = new Set();
     this.elapsed = 0;
+    this.roamed = 0;
     this.hold = 0;
     this.lightUp = new Map();
     this.point = new THREE.Vector3();
@@ -60,6 +67,10 @@ export class Game {
     this.lightUp.clear();
     for (const { deliveryIndex } of deliveries) levels[deliveryIndex] = this.evening.treesAreLit ? 1 : 0;
     for (const { windowGroup } of houses) levels[windowGroup] = 1;
+    if (!this.delivers) {
+      for (const { deliveryIndex } of deliveries) levels[deliveryIndex] = 1;
+      return;
+    }
     for (const house of this.evening.stops) {
       const change = this.evening.lightChange(house);
       if (change) levels[change.group] = this.delivered.has(house.id) ? change.to : change.from;
@@ -70,10 +81,33 @@ export class Game {
     return this.evening.stops.length - this.delivered.size;
   }
 
+  // Without deliveries there is nothing to finish.
+  get delivers() {
+    return this.mode.has('deliveries');
+  }
+
+  // How far the night has come: by deliveries, or by the time spent just driving about.
+  get progress() {
+    return this.delivered.size + Math.floor(this.roamed / ROAMS_PER_STEP);
+  }
+
+  // Whether this house still waits for its delivery.
+  expects(id) {
+    return this.delivers && this.evening.stops.some((house) => house.id === id) && !this.delivered.has(id);
+  }
+
+  settleState() {
+    this.state = this.remaining || !this.delivers ? 'driving' : 'finished';
+    document.body.classList.toggle('finished', this.state === 'finished');
+  }
+
   begin() {
     const waiting = this.remaining;
-    this.state = waiting ? 'driving' : 'finished';
-    document.body.classList.toggle('finished', !waiting);
+    this.settleState();
+    if (!this.delivers) {
+      this.say(...this.mode.greeting, 6);
+      return;
+    }
     if (!waiting) {
       this.say('Kõik majad on käidud. Tee on sinu.', 'Every house is done. The road is yours.', 6);
       return;
@@ -86,6 +120,7 @@ export class Game {
   clear() {
     this.delivered.clear();
     this.elapsed = 0;
+    this.roamed = 0;
     this.current = null;
     this.cargo = null;
     this.showEndAt = Infinity;
@@ -100,6 +135,7 @@ export class Game {
   }
 
   get target() {
+    if (!this.delivers) return null;
     const open = this.gateMarkers
       .filter(({ house }) => !this.delivered.has(house.id) && (house !== this.evening.lastStop || this.remaining === 1))
       .map((marker) => ({ marker, distance: Math.hypot(marker.x - this.car.x, marker.z - this.car.z) }));
@@ -120,13 +156,14 @@ export class Game {
   }
 
   save() {
-    return { evening: this.evening.name, state: this.state, delivered: [...this.delivered], elapsed: this.elapsed };
+    return { evening: this.evening.name, state: this.state, delivered: [...this.delivered], elapsed: this.elapsed, roamed: this.roamed };
   }
 
-  restore({ state, delivered, elapsed }) {
-    this.state = state;
+  restore({ delivered, elapsed, roamed = 0 }) {
     this.elapsed = elapsed;
+    this.roamed = roamed;
     for (const house of this.evening.stops) if (delivered.includes(house.id)) this.delivered.add(house.id);
+    this.settleState();
     this.arrangeLights();
   }
 
@@ -195,7 +232,8 @@ export class Game {
       if (next >= 1) this.lightUp.delete(change); else this.lightUp.set(change, next);
     }
     if (this.state === 'title') return;
-    if (this.state === 'driving') this.elapsed += dt;
+    if (!this.delivers) this.roamed += dt;
+    else if (this.state === 'driving') this.elapsed += dt;
 
     const speed = Math.hypot(this.car.vx, this.car.vz);
     $('speed').textContent = Math.round(speed * 3.6);
@@ -207,16 +245,20 @@ export class Game {
     else if (target) this.signTo(this.signOfDelivery(target, isAtGate, speed), dt, camera, viewport);
     else {
       $('flag').classList.remove('on');
-      $('dest-name').textContent = 'Kõik käidud';
-      $('dest-info').textContent = 'The road is yours';
       $('dest-arrow').style.display = 'none';
+      [$('dest-name').textContent, $('dest-info').textContent] = this.delivers ? ALL_DONE : this.nextIdea();
     }
-    $('count').textContent = this.remaining ? this.evening.count(this.remaining) : this.listProgress();
+    $('count').textContent = this.countLine;
     this.chart.draw(this, target);
     if (!this.isTalking && (this.car.stuckTime > 2.5 || this.isPennedIn(dt, target)) && this.clock > this.noticeStuck) {
       this.noticeStuck = this.clock + 14;
       this.say('Kinni jäid?', 'Stuck? Reverse out, or use “Back to road” (R).', 5);
     }
+  }
+
+  get countLine() {
+    if (this.delivers && this.remaining) return this.evening.count(this.remaining);
+    return this.mode.has('hints') ? this.listProgress() : '';
   }
 
   waitAt(house, isStill, dt) {
@@ -253,7 +295,7 @@ export class Game {
 
   // Where a delivery is still expected tonight.
   get waitingAt() {
-    return this.state === 'driving' ? this.evening.stops.filter(({ id }) => !this.delivered.has(id)) : [];
+    return this.state === 'driving' ? this.evening.stops.filter(({ id }) => this.expects(id)) : [];
   }
 
   awaits(house) {

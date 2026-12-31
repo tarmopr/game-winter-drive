@@ -3,6 +3,7 @@ import { TODO_PAGES, TODO_TASKS } from './todoPages.js';
 
 const PAGE_DONE = ['Leht täis. Muri keerab teise külje.', 'That page is done. Muri turns it over.'];
 const LIST_DONE = ['Nimekiri sai otsa. Muri läks uut paberit otsima.', 'The list is finished. Muri has gone to look for more paper.'];
+const IDEA = 'Muri mõte';
 const SLIP_STAYS = 5.5;
 const GOALS_SHOWN = 3;
 
@@ -86,6 +87,18 @@ export class TodoList {
     return TODO_TASKS.filter(({ id }) => !this.done.has(id));
   }
 
+  // Whether anybody comes tonight who could help with it.
+  isPossible({ id, finds = [id], isUseful }) {
+    return finds.some((find) => this.village.mode.leadsTo(find)) && (isUseful?.(this.village) ?? true);
+  }
+
+  // One idea at a time, for whoever has nothing to deliver.
+  get nextIdea() {
+    const { mode } = this.village;
+    const idea = mode.has('hints') && this.unfinished.find((task) => this.isPossible(task));
+    return idea ? [IDEA, idea.clue] : ['', ''];
+  }
+
   get progress() {
     return `${this.done.size} of ${TODO_TASKS.length}`;
   }
@@ -130,7 +143,7 @@ export class TodoList {
   update() {
     const finished = this.unfinished.find((task) => this.isFinished(task));
     if (finished) this.tick(finished);
-    if (!this.presents.length || this.village.stories.races.lastWord || this.game.isTalking || this.game.isWrappingUp || this.game.state === 'title') return;
+    if (!this.presents.length || this.village.mode.isQuiet || this.village.stories.races.lastWord || this.game.isTalking || this.game.isWrappingUp || this.game.state === 'title') return;
     this.passenger.perform('joy');
     this.sound.chime();
     this.game.say(...this.presents.shift(), 5.5);

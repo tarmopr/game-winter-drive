@@ -124,6 +124,7 @@
   <p id="holiday"></p>
   <div class="actions">
     <button id="start" type="button">Start driving</button>
+    <button class="plan" type="button" title="What shall we do tonight?"><b></b></button>
     <button id="fresh" type="button" hidden>New round</button>
     <button id="title-garage" type="button" hidden>Garage</button>
     <button id="install" type="button" hidden>Install</button>
@@ -184,7 +185,7 @@
 
 <div id="halt" role="dialog" aria-labelledby="halt-title">
   <div id="halt-menu">
-    <h2 id="halt-title">Paus</h2>
+    <h2><span id="halt-title" lang="et">Paus</span> <button class="plan" type="button" title="What shall we do tonight?"><b></b></button></h2>
     <p>The village holds its breath.</p>
     <div class="actions">
       <button id="resume" type="button">Keep driving</button>
@@ -245,6 +246,15 @@
     <div id="wardrobe-racks"></div>
     <p id="wardrobe-count"></p>
   </section>
+</div>
+
+<div id="plans" role="dialog" aria-labelledby="plans-title">
+  <div>
+    <header><h2 id="plans-title"><span lang="et">Mida täna teeme?</span> <small>What shall we do tonight?</small></h2><button id="close-plans" type="button">Done</button></header>
+    <div id="plans-kinds" role="group" aria-label="Kind of evening"></div>
+    <div id="plans-switches" role="group" aria-label="What comes along"></div>
+    <button id="plans-rest" type="button"><b>Let finished things rest</b><small>What you have already found no longer comes to you. You can still go there.</small></button>
+  </div>
 </div>
 
 <div id="stereo" role="dialog" aria-labelledby="stereo-title">

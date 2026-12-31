@@ -55,6 +55,19 @@ Everything you find leaves a photo in Muri's album, which opens from the pause m
 
 There is an evening for each day of the week. The first round is gingerbread. After it they take turns: post, firewood, sauerkraut, Christmas trees, guests for the Saturday sauna, singers for the church, then gingerbread again. **Evening** on the start screen picks one.
 
+**What shall we do tonight?** The button next to *Start driving*, and next to the heading of the pause menu, changes what comes to you:
+
+| | Deliveries | Strangers and chores | Race offers | Busy roads | Muri's hints |
+| --- | --- | --- | --- | --- | --- |
+| Everything | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Explorer | | ✓ | | ✓ | ✓, one idea at a time |
+| Delivery | ✓ | | | ✓ | |
+| Races | | | ✓, straight to the start line | | |
+| Quiet drive | | | | | |
+| My own | as you like | as you like | as you like | as you like | as you like |
+
+Whoever is new begins *step by step*: the village shows more with each of the first evenings. *Let finished things rest* keeps away what you have already found. Whatever is switched off can still be visited.
+
 Click the small map, or press N, to see the whole village: which houses you have looked in on, and where something is still waiting to be found.
 
 The last camera puts you behind the wheel, with Muri beside you. Every car has a cabin of its own.

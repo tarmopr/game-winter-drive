@@ -116,8 +116,8 @@ class Guidepost {
 
 // A spirit of Estonian forests who leads people round in circles, until they do something it does not expect.
 export class Eksitaja {
-  constructor(scene, { physics, game, sound, surprises, passenger, puffs, sparks, tracks, chase, stories, post }) {
-    Object.assign(this, { car: physics, game, sound, surprises, passenger, puffs, sparks, tracks, chase, stories });
+  constructor(scene, { physics, game, sound, surprises, passenger, puffs, sparks, tracks, chase, stories, post, mode }) {
+    Object.assign(this, { car: physics, game, sound, surprises, passenger, puffs, sparks, tracks, chase, stories, mode });
     this.sign = new Guidepost(scene);
     this.signBody = { x: 0, z: 0, r: 0.12, kind: 'post' };
     this.wisp = makeFlare();
@@ -181,7 +181,7 @@ export class Eksitaja {
 
   lookForTraveller(hit) {
     const { game, car } = this;
-    const isTime = !this.hasMet && game.state === 'driving' && game.delivered.size >= STARTS_AFTER && car.speed > 4;
+    const isTime = !this.hasMet && this.mode.brings('eksitaja') && game.state === 'driving' && game.progress >= STARTS_AFTER && car.speed > 4;
     if (!isTime || hit.road !== mainRoad || hit.distance > mainRoad.halfWidth || this.stories.moose.isHere || this.stories.shopVan.isHere || this.stories.greyOne.isHere || game.race) return;
     const stretch = LONELY.find(([from, to]) => hit.index > from + 6 && hit.index < to - 6);
     if (!stretch) return;

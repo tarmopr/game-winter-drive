@@ -14,7 +14,7 @@ const isByIceRoad = ({ physics }) => nearestOnRoad(iceRoad, physics.x, physics.z
 const isByLake = ({ physics }) => rinkDistance(physics.x, physics.z) < 60;
 const isDriving = ({ game }) => game.state === 'driving';
 const hasRoomForStrangers = (village) => isDriving(village) && !village.evenings.carriesPeople;
-const hasDelivered = (some) => (village) => isDriving(village) && village.game.delivered.size >= some;
+const hasDelivered = (some) => (village) => isDriving(village) && village.game.progress >= some;
 const isCounting = ({ kratt }) => kratt.state === 'counting';
 // A special day announces itself, so these hints are only there to be read.
 const isOnlyWritten = () => false;

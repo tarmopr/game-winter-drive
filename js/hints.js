@@ -13,7 +13,8 @@ export class Hints {
   }
 
   update(dt) {
-    const { game, surprises, physics, chauffeur, choice, todo, passenger } = this.village;
+    const { game, surprises, physics, chauffeur, choice, todo, passenger, mode } = this.village;
+    if (!mode.has('hints')) return;
     const discoveries = surprises.found.size + game.delivered.size;
     if (discoveries !== this.discoveries) {
       this.discoveries = discoveries;
@@ -24,7 +25,7 @@ export class Hints {
     this.quiet += dt;
     if (this.quiet < HELPS_NEARBY_AFTER || game.isTalking || game.race || choice.isOpen) return;
 
-    const useful = todo.unfinished.filter(({ id, isUseful }) => !this.told.has(id) && (isUseful?.(this.village) ?? true));
+    const useful = todo.unfinished.filter((task) => !this.told.has(task.id) && todo.isPossible(task));
     const suited = useful.find(({ suits }) => suits?.(this.village));
     const task = suited ?? (this.quiet > HELPS_ANYWHERE_AFTER ? useful[0] : null);
     if (!task) return;

@@ -1,10 +1,9 @@
-import { recall, remember } from './storage.js';
+import { hasPlayed, recall, remember } from './storage.js';
 import { VERSION } from './version.js';
 
 const SOURCE = 'RELEASELOG.md';
 const ONLINE = 'https://github.com/tarmopr/game-winter-drive/blob/main/RELEASELOG.md';
 const LAST_READ = 'read-version';
-const HAS_PLAYED = ['round', 'rounds', 'album'];
 
 const $ = (id) => document.getElementById(id);
 const labels = document.querySelectorAll('.version');
@@ -29,7 +28,7 @@ const withBold = (text) => text.split('**').map((part, i) => (i % 2 ? element('b
 // What every version brought, opened from the version number on the start screen and in the pause menu.
 export class Changelog {
   constructor() {
-    const isNews = recall(LAST_READ) !== VERSION && HAS_PLAYED.some((name) => recall(name));
+    const isNews = recall(LAST_READ) !== VERSION && hasPlayed();
     document.body.classList.toggle('new-version', isNews);
     if (!isNews) remember(LAST_READ, VERSION);
     for (const label of labels) {

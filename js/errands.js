@@ -86,8 +86,8 @@ const HEN_MOVES = { jumping: 'henInFlight', running: 'henRuns', returning: 'henR
 const byThreshold = (table, value) => table.find(([atLeast]) => value >= atLeast)[1];
 
 export class Errands {
-  constructor(scene, { car, physics, game, sound, surprises, passenger, puffs, horn, evenings }) {
-    Object.assign(this, { car: physics, game, sound, surprises, passenger, puffs, horn, evenings });
+  constructor(scene, { car, physics, game, sound, surprises, passenger, puffs, horn, evenings, mode }) {
+    Object.assign(this, { car: physics, game, sound, surprises, passenger, puffs, horn, evenings, mode });
     this.cargo = new Cargo(car);
     this.hen = new Hen(scene);
     this.clock = 0;
@@ -147,7 +147,7 @@ export class Errands {
   }
 
   delivered(house) {
-    if (this.evenings.carriesPeople) return;
+    if (this.evenings.carriesPeople || !this.mode.brings('errands')) return;
     const stillToVisit = this.game.remaining;
     const givesNext = !this.current && stillToVisit > 0 && stillToVisit < this.waiting.length * 2;
     if (givesNext) this.pickup = { at: this.clock + HANDS_OVER_AFTER, host: house };
