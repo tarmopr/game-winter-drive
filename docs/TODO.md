@@ -15,7 +15,7 @@ What the owner has asked for, cut into releases, and how far each one is. The ru
 
 Steps: [x] references and causes [x] rough version [ ] look and improve [ ] frames, keyboard, phone [ ] critic and second pass [ ] documents and checks [ ] released
 
-Where it stands: shapes with three levels of detail work in a working tree of their own, not committed yet. Muri and the cars need a third of the triangles. Next: look at them from close by, the checks, and pictures before and after for the owner, who says whether it is released.
+Where it stands: 1.56.0 is finished and committed on the local branch `lighter-models`, not released. The owner has the pictures from before and after and says yes or no. After the yes: put the branch on top of `main` and release it. Item 90 becomes a release of its own there.
 
 <!-- The one release in work, moved here from Next:
 
