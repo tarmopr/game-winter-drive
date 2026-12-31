@@ -21,6 +21,7 @@ const FACING_NORTH = 300;
 const village = globalThis.harmakyla;
 const { game, stories, surprises, physics: car, choice, wildlife, indoors } = village;
 const homeOf = (id) => houses.find((house) => house.id === id);
+const [THROWS_AT, MOST_HONKS] = [3, 15];
 const breathe = () => new Promise((resolve) => setTimeout(resolve));
 
 export function pass(seconds, input = HANDS_OFF) {
@@ -230,9 +231,10 @@ async function flashBeam(times) {
   }
 }
 
+// Whoever happens to pass by answers the horn first, and then the house has not heard it.
 async function provoke(house) {
   atGate(house);
-  await honk(3);
+  for (let tries = 0; tries < MOST_HONKS && (village.horn.heard.get(house.id) ?? 0) < THROWS_AT; tries++) await honk();
 }
 
 async function returnBoot() {
