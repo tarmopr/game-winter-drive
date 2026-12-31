@@ -53,6 +53,66 @@ In this order. The first one is the next release.
 - [ ] **54** Research the best practice first: what popular and award-winning games with a similar display on the screen do, and use that as the reference.
 - [ ] **55** "In the mobile screen size all the HUD should be usable and the game experience should not be much worse than in bigger screen, just the layout is different to follow best practices for small (mobile) screens and touch controls." The pedals, the slide bar and icons without captions are approved and stay.
 
+### More of the village, in the owner's order
+
+Approved by the owner, each one its own release, after the ones above. For every one of them: "Research the folklore first, give each its accomplishments, and measure the frame rate on phone settings."
+
+### Lived-in yards
+
+- [ ] **59** Lilac and spruce hedges, and more visible apple trees.
+- [ ] **60** Beehives, a kennel, frozen washing, a potato cellar, an outhouse, a milk churn stand.
+- [ ] **61** Different for each owner, and some of them react.
+
+### Horse and sleigh
+
+- [ ] **62** A horse and sleigh with Kalju, first met on the road.
+- [ ] **63** Later the player drives it.
+- [ ] **64** The village smithy.
+
+### Christmas and New Year customs
+
+- [ ] **65** Tahma-Toomas.
+- [ ] **66** Pouring lead.
+- [ ] **67** Blood sausages.
+
+### Pisuhänd
+
+- [ ] **68** Pisuhänd in the sky.
+
+### The witches' well
+
+- [ ] **69** The witches' well.
+
+### The threshing barn
+
+- [ ] **70** The threshing barn with Rehepapp and his swaps.
+
+### The giant's stone
+
+- [ ] **71** The giant's stone.
+
+### The village hall, 1: the play
+
+The hall takes the place of "the village hall and its Christmas play" in the owner's first list. For all three stages: nobody can lose, no points, original music and text only. "Research real village halls, folk dances and amateur theatre first."
+
+- [ ] **72** A village hall (rahvamaja), to be entered like the pub and the sauna. A notice board says what is on tonight.
+- [ ] **73** A funny play by the villagers, "Kadunud hapukoor", with the player as prompter and stage crew, and several endings.
+
+### The village hall, 2: dance and song
+
+- [ ] **74** Folk dance as a small rhythm game.
+- [ ] **75** Choir rehearsal as a small rhythm game.
+
+### The village hall, 3: quiz and raffle
+
+- [ ] **76** A quiz about the village.
+- [ ] **77** A raffle.
+
+### All Souls' time
+
+- [ ] **78** All Souls' time.
+- [ ] **79** The libahunt. A wolf that nobody calls by its name is there already (36), so this one has to be something else.
+
 ## Questions for the owner
 
 None.
