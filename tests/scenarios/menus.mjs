@@ -62,13 +62,17 @@ export default async (page, shot) => {
   say('escape closes it', !/reading/.test(await body()) && (await focus()) === 'version' && (await state()) === 'title');
   // lists
   const evening = await ev(() => document.querySelector('#calendar').value);
-  await k.press('ArrowUp');
-  for (let i = 0; i < 6 && (await focus()) !== 'calendar'; i++) await k.press('ArrowRight');
+  await ev(() => document.querySelector('#title .plan').focus());
+  await k.press('Enter');
+  await k.press('ArrowRight');
+  for (let i = 0; i < 9 && (await focus()) !== 'calendar'; i++) await k.press('ArrowDown');
   say(
     'arrows reach a list and leave it alone',
     (await focus()) === 'calendar' && (await ev(() => document.querySelector('#calendar').value)) === evening,
     await focus(),
   );
+  await k.press('Escape');
+  say('escape closes the kinds of evening', /plan/.test(await focus()) && !/at-sheet/.test(await body()), await focus());
   await ev(() => document.activeElement.blur());
   await k.press('Enter');
   say('enter starts', (await state()) === 'driving');
@@ -164,7 +168,6 @@ export default async (page, shot) => {
     fresh: document.querySelector('#fresh').hidden ? null : document.querySelector('#fresh').textContent,
     evening: harmakyla.evenings.evening.name,
     picker: !document.querySelector('#evening').parentElement.hidden,
-    phone: document.querySelector('#title-options').contains(document.querySelector('#phone-options')),
     say: document.querySelector('#say').className,
   }));
   say(
@@ -175,15 +178,16 @@ export default async (page, shot) => {
       /^Continue, 1 of/.test(title.fresh) &&
       title.evening !== before.evening &&
       title.picker &&
-      title.phone &&
       title.say === '',
     JSON.stringify(title),
   );
   await adv(1);
   await ev(() => harmakyla.render());
   await shot('title');
+  await page.click('#title .plan');
   await page.selectOption('#evening', 'firewood');
   await page.selectOption('#calendar', 'vastlapaev');
+  await page.click('#plans .done');
   await adv(0.5);
   await ev(() => document.activeElement.blur());
   await k.press('Enter');

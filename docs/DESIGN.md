@@ -36,6 +36,8 @@ The player picks what comes along: everything, only the round, only the village,
 - **Finished things can rest**, if the player says so. Then they stop coming, and wait to be visited.
 - In the game it is *what shall we do tonight*, never a mode, a level or something unlocked.
 
+The start screen has only buttons, and few of them. Whatever can be chosen stands on a sheet behind one of them, where there is room for a line about the choice and a line about each value. The line says what the player notices, not how it works. Of the keys, only those needed to drive off are on the start screen; the pause menu has them all.
+
 ## Humour
 
 Dry, brief and affectionate. People say less than they mean. The joke is in the last word. Nobody is stupid and nobody is mean.

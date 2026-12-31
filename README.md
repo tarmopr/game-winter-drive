@@ -34,12 +34,12 @@ Touch controls appear on phones, and standard gamepads are supported. Needs WebG
 
 Press **Install** on the start screen (on an iPhone: Share, then Add to Home Screen). The installed game opens full screen and works offline.
 
-The buttons are see-through icons, so the road stays visible. On the start screen and while paused you can choose:
+The buttons are see-through icons, so the road stays visible. **Settings**, on the start screen and in the pause menu, says what each choice does. For phones only:
 
 - **Steering**: buttons, a slide bar that steers as far as you push it, or tilting the phone like a steering wheel.
 - **Pedals**: under the right or the left thumb.
 
-If the phone gets warm or slow, the start screen has more:
+For everybody, and worth a look when a phone gets warm or slow:
 
 - **Graphics**: phones start on Low, the lightest. High and Medium are sharper.
 - **Battery**: *Save it* draws 30 pictures a second instead of 60.
@@ -53,7 +53,7 @@ The pause menu holds Muri's list: 80 things to do in the village, on seven pages
 
 Everything you find leaves a photo in Muri's album, which opens from the pause menu. Finished rounds leave lasting marks on the village.
 
-There is an evening for each day of the week. The first round is gingerbread. After it they take turns: post, firewood, sauerkraut, Christmas trees, guests for the Saturday sauna, singers for the church, then gingerbread again. **Evening** on the start screen picks one.
+There is an evening for each day of the week. The first round is gingerbread. After it they take turns: post, firewood, sauerkraut, Christmas trees, guests for the Saturday sauna, singers for the church, then gingerbread again. **Tonight’s round**, behind the button *What shall we do tonight?* on the start screen, picks one.
 
 **What shall we do tonight?** The button next to *Start driving*, and next to the heading of the pause menu, changes what comes to you:
 
@@ -90,7 +90,7 @@ Neighbours tip for deliveries, and what they give you lies in the boot of the ca
 
 Things done in the village earn cars. **Garage** in the pause menu, and on the start screen once there is a choice, shows them all and hints at the ones still under a sheet. They differ in weight, height, ground clearance, wheels, wheelbase, power and in which wheels are driven; one of them drives all four, one is seven metres long, one is a tractor, one is so small that its only door is the front of it, one is a racing car with a single seat, and one is a boat that never noticed the snow. The card of each car also tells what it would like to do once. The album keeps a page for the cars you have and one for the wishes you have granted.
 
-The village follows the real calendar: different visitors come round on St Martin's and St Catherine's days, at New Year, at Shrovetide and on 24 February. **Calendar** on the start screen picks one of those days.
+The village follows the real calendar: different visitors come round on St Martin's and St Catherine's days, at New Year, at Shrovetide and on 24 February. **Calendar**, in the same place as *Tonight’s round*, picks one of those days.
 
 Leave the start screen alone for half a minute and it tours the village by itself.
 

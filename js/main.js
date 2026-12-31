@@ -33,6 +33,7 @@ import { News } from './news.js';
 import { OwnWays } from './ownWays.js';
 import { Races } from './races.js';
 import { Radio } from './radio.js';
+import { Settings } from './settings.js';
 import { Stereo } from './stereo.js';
 import { Changelog } from './changelog.js';
 import { EveningSheet } from './eveningSheet.js';
@@ -200,6 +201,7 @@ class Application {
     this.pacer = new Pacer(chosenBattery());
     this.frameMeter = new FrameMeter($('frame-meter'));
     this.setAside = new Map();
+    this.settings = new Settings();
   }
 
   async load() {
@@ -469,7 +471,7 @@ class Application {
 
   // The one that lies on top comes first.
   menus() {
-    const { changelog, album, drinksMenu, map, stereo, photo, wardrobe, indoors, game, eveningSheet } = this;
+    const { changelog, album, drinksMenu, map, stereo, photo, wardrobe, indoors, game, eveningSheet, settings } = this;
     const { classList } = document.body;
     const end = $('end');
     return [
@@ -478,7 +480,8 @@ class Application {
       { isOpen: () => drinksMenu.isOpen, root: $('drinks'), first: $('close-drinks'), scroller: $('drinks-list'), back: () => drinksMenu.close(), coversGame: true },
       { isOpen: () => map.isOpen, root: $('village-map'), first: $('close-map'), press: (code) => map.press(code), back: () => map.close(), coversGame: true },
       { isOpen: () => wardrobe.isOpen, root: $('wardrobe'), first: $('close-wardrobe'), scroller: $('wardrobe-racks'), press: (code) => wardrobe.press(code), back: () => wardrobe.close(), coversGame: true },
-      { isOpen: () => eveningSheet.isOpen, root: $('plans'), first: $('close-plans'), scroller: $('plans'), back: () => eveningSheet.close(), coversGame: true },
+      { isOpen: () => eveningSheet.isOpen, root: $('plans'), first: $('plans').querySelector('.done'), scroller: $('plans'), back: () => eveningSheet.close(), coversGame: true },
+      { isOpen: () => settings.isOpen, root: $('settings'), first: $('settings').querySelector('.done'), scroller: $('settings'), back: () => settings.close(), coversGame: true },
       { isOpen: () => stereo.isOpen, root: $('stereo'), first: $('close-stereo'), scroller: $('stereo'), back: () => stereo.close(), coversGame: true },
       { isOpen: () => photo.isOpen && photo.photo, root: $('photo-print'), first: $('photo-save'), back: () => photo.putAway(), coversGame: true },
       { isOpen: () => !photo.isOpen && classList.contains('upright'), root: $('turn'), first: $('stay-upright') },
@@ -590,33 +593,31 @@ class Application {
     $('end-close').addEventListener('click', () => $('end').classList.remove('on'));
     $('end-todo').addEventListener('click', () => this.setHalted(true));
     for (const id of ['end-again', 'again']) $(id).addEventListener('click', (event) => { this.newRound(); event.currentTarget.blur(); });
-    const quality = $('quality');
-    quality.value = this.qualityName;
-    quality.addEventListener('change', () => {
-      if (remember('quality', quality.value)) {
-        location.reload();
-        return;
-      }
-      const { pixelRatio, samples, pixels, trees } = QUALITY[quality.value];
-      this.quality = { ...this.quality, pixelRatio, samples, pixels, trees };
-      this.resize();
-    });
-    const battery = $('battery');
-    battery.value = chosenBattery();
-    battery.addEventListener('change', () => {
-      remember('battery', battery.value);
-      this.pacer.save(battery.value);
+    this.settings.offer('quality', (name) => this.drawWith(name), this.qualityName);
+    this.settings.offer('battery', (battery) => {
+      this.pacer.save(battery);
       this.resolutionGuide.startCounting();
     });
-    const frameRate = $('frame-rate');
-    frameRate.value = this.frameMeter.isShown ? 'shown' : 'hidden';
-    frameRate.addEventListener('change', () => this.frameMeter.choose(frameRate.value));
+    const showFrameRate = (choice) => { this.frameMeter.isShown = choice === 'shown'; };
+    showFrameRate(this.settings.offer('frame-rate', showFrameRate));
     this.glance = new Glance(this.canvas);
     this.touch = new TouchControls({
+      settings: this.settings,
       onHorn: () => this.honk(),
       onLights: () => this.nextLights(),
       onNoTilt: () => this.game.say('See telefon ei tunne kallutamist.', 'This phone does not share its tilt, so the steering buttons are back.', 6),
     });
+  }
+
+  // Most of it is settled while loading, so the game opens anew. Without storage it would forget the choice, and does what it can.
+  drawWith(name) {
+    if (recall('quality') === name) {
+      location.reload();
+      return;
+    }
+    const { pixelRatio, samples, pixels, trees } = QUALITY[name];
+    this.quality = { ...this.quality, pixelRatio, samples, pixels, trees };
+    this.resize();
   }
 
   begin(saved = this.offers[0].round) {
@@ -630,7 +631,6 @@ class Application {
     this.game.begin();
     this.titleBlend = cutsToCar ? 0 : 1;
     this.touch.listenForTilt();
-    $('halt-options').append($('phone-options'));
     this.canvas.focus?.();
     keepScreenAwake(true);
     this.fillScreen().then(() => this.askToTurn());
@@ -696,7 +696,6 @@ class Application {
     this.tipsy.clearUp();
     this.tour.waitFromNow();
     this.evenings.offerChoice();
-    $('title-options').prepend($('phone-options'));
     this.offer(NEW_ROUND, ...(left ? [this.continued(left)] : []));
     this.canvas.focus();
     this.run();
@@ -1192,7 +1191,7 @@ class Application {
 }
 
 offerInstall();
-$('halt-options').before(document.querySelector('#title dl').cloneNode(true));
+$('halt-extras').after(document.querySelector('#title dl').cloneNode(true));
 const application = new Application();
 globalThis.harmakyla = application;
 try {

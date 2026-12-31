@@ -125,19 +125,22 @@
   <div class="actions">
     <button id="start" type="button">Start driving</button>
     <button class="plan" type="button" title="What shall we do tonight?"><b></b></button>
+  </div>
+  <div class="actions more">
     <button id="fresh" type="button" hidden>New round</button>
     <button id="title-garage" type="button" hidden>Garage</button>
+    <button class="set" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.7"/><circle cx="8" cy="17" r="2.7"/></svg>Settings</button>
     <button id="install" type="button" hidden>Install</button>
     <button id="update" class="update" type="button" hidden>Get the new version</button>
   </div>
   <p id="install-how" hidden>Tap Share, then “Add to Home Screen”. The game then opens full screen and works offline.</p>
   <dl>
-    <div><dt>Drive</dt><dd>W A S D or arrows</dd></div>
+    <div class="basics"><dt>Drive</dt><dd>W A S D or arrows</dd></div>
     <div><dt>Handbrake</dt><dd>Space</dd></div>
     <div><dt>Look around</dt><dd>Q, E, X</dd></div>
     <div><dt>Lights: low, high, off</dt><dd>L</dd></div>
-    <div><dt>Something friendly</dt><dd>Enter</dd></div>
-    <div><dt>Horn</dt><dd>H</dd></div>
+    <div class="basics"><dt>Something friendly</dt><dd>Enter</dd></div>
+    <div class="basics"><dt>Horn</dt><dd>H</dd></div>
     <div><dt>Wipers: slow, fast, off</dt><dd>V</dd></div>
     <div><dt>Camera</dt><dd>C</dd></div>
     <div><dt>Back to road</dt><dd>R</dd></div>
@@ -150,19 +153,8 @@
     <div><dt>Map</dt><dd>N</dd></div>
     <div><dt>Dress the car</dt><dd>O</dd></div>
     <div><dt>Sound off</dt><dd>M</dd></div>
-    <div><dt>Pause, Muri’s list</dt><dd>P or Esc</dd></div>
+    <div class="basics"><dt>Pause, Muri’s list</dt><dd>P or Esc</dd></div>
   </dl>
-  <div id="title-options" class="options">
-    <div id="phone-options" class="options">
-      <label>Steering <select id="steering"><option value="buttons">Buttons</option><option value="slide">Slide bar</option><option value="tilt">Tilt phone</option></select></label>
-      <label>Pedals <select id="pedals"><option value="right">Right thumb</option><option value="left">Left thumb</option></select></label>
-    </div>
-    <label>Graphics <select id="quality"><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></label>
-    <label>Battery <select id="battery"><option value="normal">Normal</option><option value="save">Save it</option></select></label>
-    <label>Frame rate <select id="frame-rate"><option value="hidden">Hidden</option><option value="shown">Shown</option></select></label>
-    <label hidden>Evening <select id="evening"></select></label>
-    <label>Calendar <select id="calendar"><option value="today">Today</option><option value="mardipaev">10 November</option><option value="kadripaev">25 November</option><option value="naarid">New Year</option><option value="vastlapaev">Shrovetide</option><option value="flag-day">24 February</option></select></label>
-  </div>
   <footer class="credit"><span>Made in Estonia with Joy by tarmopr</span> <button class="version" type="button" title="See what’s new"></button></footer>
 </main>
 
@@ -199,8 +191,8 @@
       <button id="open-map" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.5 9 4.5l6 2 5.5-2v13l-5.5 2-6-2-5.5 2zM9 4.5v13M15 6.5v13"/></svg><span>Map</span></button>
       <button id="garage-door" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20V9.5L12 4.5l8.5 5V20"/><path d="M7 20v-7.5h10V20M7 15h10M7 17.5h10"/></svg><span>Garage</span></button>
       <button id="open-boot" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5h16l-1 6.5H5zM4 12.5l4.5-8H20"/><path d="M10 15.8h4"/></svg><span>Boot</span></button>
+      <button class="set" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.7"/><circle cx="8" cy="17" r="2.7"/></svg><span>Settings</span></button>
     </div>
-    <div id="halt-options"></div>
     <footer class="credit"><span>Made in Estonia with Joy by tarmopr</span> <button class="version" type="button" title="See what’s new"></button> <button class="update" type="button" hidden>Get the new version</button></footer>
   </div>
   <section id="todo" aria-labelledby="todo-title">
@@ -248,12 +240,23 @@
   </section>
 </div>
 
-<div id="plans" role="dialog" aria-labelledby="plans-title">
+<div id="plans" class="sheet" role="dialog" aria-labelledby="plans-title">
   <div>
-    <header><h2 id="plans-title"><span lang="et">Mida täna teeme?</span> <small>What shall we do tonight?</small></h2><button id="close-plans" type="button">Done</button></header>
+    <header><h2 id="plans-title"><span lang="et">Mida täna teeme?</span> <small>What shall we do tonight?</small></h2><button class="done" type="button">Done</button></header>
     <div id="plans-kinds" role="group" aria-label="Kind of evening"></div>
     <div id="plans-switches" role="group" aria-label="What comes along"></div>
+    <div id="plans-tonight">
+      <label hidden><b>Tonight’s round</b><small>What lies on the roof, and for whom.</small><select id="evening"></select></label>
+      <label><b>Calendar</b><small>Special days bring guests of their own.</small><select id="calendar"><option value="today">Today</option><option value="mardipaev">10 November</option><option value="kadripaev">25 November</option><option value="naarid">New Year</option><option value="vastlapaev">Shrovetide</option><option value="flag-day">24 February</option></select></label>
+    </div>
     <button id="plans-rest" type="button"><b>Let finished things rest</b><small>What you have already found no longer comes to you. You can still go there.</small></button>
+  </div>
+</div>
+
+<div id="settings" class="sheet" role="dialog" aria-labelledby="settings-title">
+  <div>
+    <header><h2 id="settings-title"><span lang="et">Seaded</span> <small>Settings</small></h2><button class="done" type="button">Done</button></header>
+    <div id="settings-rows"></div>
   </div>
 </div>
 

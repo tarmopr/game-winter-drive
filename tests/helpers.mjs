@@ -116,3 +116,10 @@ export const visitGarage = async (page) => {
   const isRight = before.isSeen && inside.shown === before.car && inside.isSeen && JSON.stringify(after) === JSON.stringify(before);
   return { isRight, report: JSON.stringify({ before, inside, after }) };
 };
+
+export const choose = async (page, setting, value) => {
+  const menu = (await page.evaluate(() => harmakyla.halted)) ? '#halt' : '#title';
+  await page.locator(`${menu} .set`).click();
+  await page.locator(`#settings section:has(h3:text-is("${setting}")) button:has(b:text-is("${value}"))`).click();
+  await page.locator('#settings .done').click();
+};

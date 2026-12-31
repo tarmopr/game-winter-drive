@@ -1,6 +1,7 @@
 import path from 'node:path';
 import { devices } from 'playwright-core';
 import { GAME, OUT, isReady, launch, serve, needNoNetwork } from './browser.mjs';
+import { choose } from './helpers.mjs';
 const out = path.join(OUT, 'touch-');
 const { url } = serve(GAME);
 const b = await launch();
@@ -34,8 +35,8 @@ const st = (p) =>
 const cdpOf = (p) => p.context().newCDPSession(p);
 if (which === 'slide') {
   const p = await open(844, 390);
-  await p.selectOption('#steering', 'slide');
-  await p.selectOption('#pedals', 'left');
+  await choose(p, 'Steering', 'Slide bar');
+  await choose(p, 'Pedals', 'Left thumb');
   await shot(p, 'opt_title');
   await p.tap('#start');
   await p.waitForTimeout(1200);
@@ -82,14 +83,14 @@ if (which === 'slide') {
   await p.tap('#pause');
   await p.waitForTimeout(400);
   await shot(p, 'slide_pause');
-  await p.selectOption('#steering', 'buttons');
-  await p.selectOption('#pedals', 'right');
+  await choose(p, 'Steering', 'Buttons');
+  await choose(p, 'Pedals', 'Right thumb');
   await p.tap('#resume');
   await p.waitForTimeout(500);
   console.log(await p.evaluate(() => document.body.className + ' ' + localStorage.getItem('harmakyla-steering')));
   await p.reload();
   await p.waitForFunction(() => document.body.classList.contains('ready'));
-  console.log('after reload', await p.evaluate(() => [steering.value, pedals.value, quality.value] + ''));
+  console.log('after reload', await p.evaluate(() => [...document.querySelectorAll('#settings [aria-pressed=true] b')].map((value) => value.textContent) + ''));
 }
 if (which === 'tilt') {
   const p = await open(844, 390);
@@ -111,13 +112,13 @@ if (which === 'tilt') {
     'portrait rolled, gamma 20 at beta 45',
     await p.evaluate(() => w(45, 20, 0)),
   );
-  await p.selectOption('#steering', 'tilt');
+  await choose(p, 'Steering', 'Tilt the phone');
   await p.waitForTimeout(1900);
-  console.log('no sensor ->', await p.evaluate(() => steering.value + ' | ' + document.getElementById('say-en').textContent));
+  console.log('no sensor ->', await p.evaluate(() => document.querySelector('#settings [aria-pressed=true] b').textContent + ' | ' + document.getElementById('say-en').textContent));
   await turn(0, 0, -60);
-  await p.selectOption('#steering', 'tilt');
+  await choose(p, 'Steering', 'Tilt the phone');
   await p.waitForTimeout(1900);
-  console.log('with sensor ->', await p.evaluate(() => steering.value));
+  console.log('with sensor ->', await p.evaluate(() => document.querySelector('#settings [aria-pressed=true] b').textContent));
   await p.evaluate(() => {
     Object.defineProperty(screen.orientation, 'angle', { get: () => 90, configurable: true });
   });
@@ -134,12 +135,12 @@ if (which === 'iostilt') {
   const rule = (answer) =>
     `globalThis.asked=[];DeviceOrientationEvent.requestPermission=()=>{const from=window.event?.type;asked.push(from);return from==='click'?Promise.resolve('${answer}'):Promise.reject(new DOMException('needs a tap','NotAllowedError'))}`;
   const look = (p) =>
-    p.evaluate(() => steering.value + ' asked ' + asked.join(',') + ' says ' + document.getElementById('say-en').textContent.slice(0, 32));
+    p.evaluate(() => document.querySelector('#settings [aria-pressed=true] b').textContent + ' asked ' + asked.join(',') + ' says ' + document.getElementById('say-en').textContent.slice(0, 32));
   const p = await open(844, 390, iPhone, rule('granted'));
   const c = await cdpOf(p);
   await c.send('DeviceOrientation.setDeviceOrientationOverride', { alpha: 0, beta: 0, gamma: -60 });
   await p.evaluate(() => Object.defineProperty(screen.orientation, 'angle', { get: () => 90, configurable: true }));
-  await p.selectOption('#steering', 'tilt');
+  await choose(p, 'Steering', 'Tilt the phone');
   await p.waitForTimeout(1900);
   console.log('ios title picked:', await look(p));
   await p.tap('#start');
@@ -150,8 +151,8 @@ if (which === 'iostilt') {
   console.log('ios steers', await p.evaluate(() => harmakyla.touch.steer.toFixed(2)));
   await p.tap('#pause');
   await p.waitForTimeout(300);
-  await p.selectOption('#steering', 'buttons');
-  await p.selectOption('#steering', 'tilt');
+  await choose(p, 'Steering', 'Buttons');
+  await choose(p, 'Steering', 'Tilt the phone');
   await p.waitForTimeout(300);
   await p.tap('#resume');
   for (let i = 0; i < 12; i++) {
@@ -160,7 +161,7 @@ if (which === 'iostilt') {
   }
   console.log('ios paused, picked, drove on:', await look(p));
   const q = await open(844, 390, iPhone, rule('denied'));
-  await q.selectOption('#steering', 'tilt');
+  await choose(q, 'Steering', 'Tilt the phone');
   await q.tap('#start');
   await q.waitForTimeout(700);
   console.log('ios refused:', await look(q));

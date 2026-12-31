@@ -87,6 +87,7 @@ Two base classes save work:
 | Somebody else who drives | An entry in `js/drivers.js` with a home, a car, errands and lines, and its find. Errands lead only to houses with a drive. Whoever is at home there needs an entry in `js/hosts.js`, with a welcome for each visitor and a goodbye; without one the visitor lets themselves in. A line can name how it is said (`'eyes shut'`). |
 | A lamp or a shadow for something that moves | `limelight.askForLamp` and `askForShadow`, every frame. The nearest one gets it, so it must also look right without. Whoever throws the shadow is made of materials with `isVan`, or stands in the dark of their own shadow. |
 | Something that changes places while nobody looks | `indoors.behindCurtain(words, rearrange)`: the curtain falls, the words stand on it, and `rearrange` runs behind it |
+| A setting | An entry in `SETTINGS` (`js/settings.js`) with a line for itself and for every value, and `settings.offer('<id>', apply)` where it has its effect |
 | A menu | List it in `menus()` in `main.js`, so that the keyboard works in it |
 
 ## Where things are
@@ -94,7 +95,7 @@ Two base classes save work:
 | Area | Modules |
 | --- | --- |
 | Start, page, input | `main`, `controls` (touch, tilt), `glance` (dragging the scene to look aside), `menuKeys`, `deeds` (the friendly key), `phone`, `install`, `storage`, `version`, `changelog`, `tour`, `views`, `util` |
-| The round | `game` (deliveries, speech, chase camera), `evenings`, `modes` (what kind of evening it is, and who comes), `eveningSheet` (where the player picks it), `roofLoad`, `carpool` (neighbours who ride along), `choir`, `saunaGoers`, `weather`, `tips`, `purse`, `news` |
+| The round | `game` (deliveries, speech, chase camera), `evenings`, `modes` (what kind of evening it is, and who comes), `eveningSheet` (where the player picks it), `settings` (everything that can be set, with its explanation), `sheet` (what the two have in common), `roofLoad`, `carpool` (neighbours who ride along), `choir`, `saunaGoers`, `weather`, `tips`, `purse`, `news` |
 | Land | `layout` (houses, roads, lake, wells: the map), `terrain`, `textures`, `trees`, `treeDetail`, `vegetationAtlas`, `snowDebris` |
 | Buildings and things | `kit`, `buildings`, `props`, `coachwork`, `partMesh`, `colliders`, `breakables`, `strengths` (how much each thing takes), `shattering` (what goes to pieces), `firewood` (a stack that rolls apart), `gardenSwing`, `toppling` (what falls over), `wires` (they hang, snap and lie on the snow), `looseThings`, `lostThings`, `restPlaces`, `keepsakes`, `iceHole` |
 | Map | `chart` (the drawing, shared by both), `villageMap` (the big one), `villagePlaces`, `wayfinder` (the picked place the arrow points to) |
@@ -145,7 +146,7 @@ A phone that gets warm gets slow, so nothing is worked out or drawn for nothing:
 - **`js/forgetting.js` tells the graphics chip what it need not keep.** A new picture that is painted over completely goes through `paintOver`, and one with samples is followed by `forgetSamples`.
 - **Hide, don't leave out of sight.** Whatever is not needed gets `visible = false`; then it costs next to nothing.
 
-**Frame rate: Shown** on the start screen shows frames a second, the milliseconds the processor works on each, and the sharpness.
+**Frame rate: Shown** in the settings shows frames a second, the milliseconds the processor works on each, and the sharpness.
 
 ## Deployment
 

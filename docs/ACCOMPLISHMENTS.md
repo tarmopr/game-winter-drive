@@ -180,7 +180,7 @@ Everything you are given or buy lies in the boot. It opens with **I**, with **Bo
 
 ### Evening jobs (Õhtutööd, 7)
 
-One for each day of the week, from Monday's gingerbread to Sunday's choir. They take turns, one after each finished round. Once one round is finished, **Evening** on the start screen picks one.
+One for each day of the week, from Monday's gingerbread to Sunday's choir. They take turns, one after each finished round. Once one round is finished, **Tonight’s round** in *What shall we do tonight?* on the start screen picks one.
 
 | Find | In the album | How |
 | --- | --- | --- |
@@ -371,7 +371,7 @@ The postman rides the whole evening: once round the main road, then along the we
 
 ### Special days (Tähtpäevad, 5)
 
-They follow the real date. **Calendar** on the start screen picks one of them at any time.
+They follow the real date. **Calendar** in *What shall we do tonight?* on the start screen picks one of them.
 
 | Find | In the album | How |
 | --- | --- | --- |

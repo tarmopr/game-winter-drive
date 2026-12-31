@@ -7,11 +7,11 @@ const [EVERYTHING, STEP_BY_STEP, OWN] = ['everything', 'step by step', 'own'];
 
 // opens: after how many evenings this comes along, for whoever gets to know the village step by step.
 export const SWITCHES = [
-  { id: 'deliveries', label: 'Deliveries', about: 'Tonight’s round, and what neighbours send along.', opens: 0 },
-  { id: 'strangers', label: 'Strangers and chores', about: 'Whoever waits by the road or comes out of the forest.', opens: 0 },
-  { id: 'races', label: 'Race offers', about: 'Neighbours who would like to try a lap.', opens: 1 },
-  { id: 'traffic', label: 'Busy roads', about: 'Otherwise one neighbour at a time.', opens: 1 },
-  { id: 'hints', label: 'Muri’s hints', about: 'When nothing new has turned up for a while.', opens: 0 },
+  { id: 'deliveries', name: 'Deliveries', about: 'Tonight’s round, and what neighbours send along.', opens: 0 },
+  { id: 'strangers', name: 'Strangers and chores', about: 'Whoever waits by the road or comes out of the forest.', opens: 0 },
+  { id: 'races', name: 'Race offers', about: 'Neighbours who would like to try a lap.', opens: 1 },
+  { id: 'traffic', name: 'Busy roads', about: 'Otherwise one neighbour at a time.', opens: 1 },
+  { id: 'hints', name: 'Muri’s hints', about: 'When nothing new has turned up for a while.', opens: 0 },
 ];
 
 // Kinds of an evening. Whatever is switched off does not come to the player. It is never gone: whoever drives there finds it.

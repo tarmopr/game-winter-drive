@@ -9,6 +9,7 @@ What each version of Härmaküla brought. The version is shown on the start scre
 - **Change your mind at any time.** The round, and whoever was waiting by the road, go on where they were. Switched off only means that it does not come to you.
 - **Let finished things rest:** what you have already found stays at home until you visit it.
 - **Whoever is new** gets to know the village step by step, over the first evenings.
+- **A tidier start screen.** Steering, pedals, graphics, battery and frame rate have moved behind one button, **Settings**, where each choice says in plain words what it does. The evening and the calendar are under *What shall we do tonight?*
 
 ## 1.52.1 (2026-12-31)
 
