@@ -64,13 +64,15 @@ export default async (page, shot) => {
     }
   });
   say('the last gate is a find of its own', await page.evaluate(() => LIGHTS.litHouses.length === 18 && harmakyla.surprises.found.has('every gate') && /Finland/.test(said())));
-  const stuck = await page.evaluate(() => harmakyla.gates.filter(({ house: { gate, yard } }) => {
-    const yaw = Math.atan2(yard.x - gate.x, yard.z - gate.z);
-    stopAt(gate, yaw);
+  const stuck = await page.evaluate(() => harmakyla.gates.flatMap(({ house: { id, gate, yard } }) => {
+    const { physics } = harmakyla;
+    stopAt(gate, Math.atan2(yard.x - gate.x, yard.z - gate.z));
     const road = harmakyla.game_roads.findIndex(({ kind, samples: [first] }) => kind === 'drive' && Math.hypot(first.x - gate.x, first.z - gate.z) < 0.01);
     autopilot(3.2, road, 5, 0);
-    return Math.hypot(harmakyla.physics.x - gate.x, harmakyla.physics.z - gate.z) < 7;
-  }).map(({ house }) => house.id));
+    if (Math.hypot(physics.x - gate.x, physics.z - gate.z) >= 7) return [];
+    const near = physics.grid.near(physics.x, physics.z).filter(({ x, z }) => Math.hypot(x - physics.x, z - physics.z) < 4).map(({ kind, x, z }) => `${kind} ${x.toFixed(1)} ${z.toFixed(1)}`);
+    return [`${id}: stands at ${physics.x.toFixed(1)} ${physics.z.toFixed(1)}, game ${harmakyla.game.state}, near ${near.join(', ')}, heard ${said()}`];
+  }));
   say('the way into every yard is still free', !stuck.length, stuck);
 
   await page.evaluate(() => stopAt(openRoad));
