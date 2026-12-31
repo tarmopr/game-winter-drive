@@ -5,7 +5,10 @@ export default async (page, shot) => {
   const say = (name, ok, extra = '') => console.log(`KEY ${ok ? 'ok' : 'BAD'} ${name} ${extra}`);
   await page.evaluate(async () => {
     const a = harmakyla;
+    // The evening on which the postman is in bed: he likes to chat in front of the bus.
+    a.evenings.start(a.evenings.named('post'));
     a.wildlife.wait = 1e9;
+    a.stories.moose.hasMet = true;
     const { busStop } = await import('/js/props.js');
     const { CARS } = await import('/js/cars.js');
     Object.assign(globalThis, { stop: busStop, bus: a.bus, borrowed: a.stories.borrowedBus, paasik: CARS.find(({ id }) => id === 'paasik') });
