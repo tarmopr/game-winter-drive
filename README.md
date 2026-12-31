@@ -68,7 +68,7 @@ There is an evening for each day of the week. The first round is gingerbread. Af
 
 Whoever is new begins *step by step*: the village shows more with each of the first evenings. *Let finished things rest* keeps away what you have already found. Whatever is switched off can still be visited.
 
-Click the small map, or press N, to see the whole village: which houses you have looked in on, and where something is still waiting to be found.
+On a phone the small map shows what is near the car and turns with it. Click it, or press N, to see the whole village: which houses you have looked in on, and where something is still waiting to be found.
 
 The last camera puts you behind the wheel, with Muri beside you. Every car has a cabin of its own.
 

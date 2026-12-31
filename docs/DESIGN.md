@@ -24,6 +24,8 @@ New things are built from what the driver can already do: **stop, wait, honk, li
 
 **What you own is small, and meant to leave again.** The boot of the car holds what neighbours give and what Maire sells: things to eat, to give away, to put out in the snow. Nothing in it is needed, nothing in it makes the car faster, and the best ones turn into something for others: a light by the road, a full hare. **Money goes the same way.** What costs most is for others and stays to be seen: lights over somebody's gate, a round for the whole pub. Nothing costs so much that anybody has to save up for it, and there is no reward beyond what people say. Every present gets an answer that only this person would give.
 
+**Two maps, two questions.** The small map on a phone answers *which way now?*: what is near the car, turned the way the car looks, the car low so that more of the road ahead fits, and the next stop as a pin at the rim while it is further away. The big map answers *where is everything?*: the whole village, north at the top, always the same. A mark on the small map keeps its size on every screen, and the own car is never smaller than 14 pixels.
+
 The friendly key (Enter) and its button only show up when there is something to do, and say what it is: *say hello*, *knock on the parcel*, *let go of the rope*. The horn is noise, and the village minds.
 
 ## What kind of evening

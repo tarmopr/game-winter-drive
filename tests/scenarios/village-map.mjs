@@ -36,6 +36,7 @@ export default async (page, shot) => {
     for (const find of ['tamme', 'tractor', 'urmo', 'tea by the lake']) harmakyla.surprises.found.add(find);
     adv(0.2);
   });
+  say('the small map of a computer shows the whole village', await ev(() => harmakyla.game.chart.metres === 500 && !harmakyla.game.chart.isOffTheMap({ x: 245, z: 0 })));
   say('the small map knows who was visited', await ev(() => ['tamme', 'korts'].every((id) => harmakyla.game.chart.visited.has(id)) && harmakyla.game.chart.visited.size === 2));
   await ev(() => harmakyla.setHalted(true));
   await page.click('#open-map');

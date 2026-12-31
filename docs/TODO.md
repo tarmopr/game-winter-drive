@@ -6,12 +6,11 @@ What the owner has asked for, cut into releases, and how far each one is. The ru
 
 ## Now
 
-### A small screen, 1: the map
+### A small screen, 2: everything else on it
 
-Phones first: whoever cannot read the map is lost every evening.
+The same players, every minute of play.
 
-- [ ] **54** Research the best practice first: what popular and award-winning games with a similar display on the screen do, and use that as the reference.
-- [ ] **53** "The mini-map is too small on mobile device - you cannot really see yourself (the arrow) on the map, so it's not very usable for navigating." Bigger, or zoomed in more, "so it does not show whole map at once".
+- [ ] **55** "In the mobile screen size all the HUD should be usable and the game experience should not be much worse than in bigger screen, just the layout is different to follow best practices for small (mobile) screens and touch controls." The pedals, the slide bar and icons without captions are approved and stay.
 
 Steps: [ ] references and causes [ ] rough version [ ] look and improve [ ] frames, keyboard, phone [ ] critic and second pass [ ] documents and checks [ ] released
 
@@ -39,12 +38,6 @@ Everything from here on is approved. The owner asked for small releases, "more v
 **For everything in the village:** "Research the folklore first, give each its accomplishments, and measure the frame rate on phone settings."
 
 **For every car:** "Study photos, sizes, weight and how the original drives before designing each one. Each must be clearly different to drive." "Each car needs an owner, a deed to earn it, a cockpit, a line in the garage and one thing it likes to do." Village names only: no brands, no copied numbers, paint schemes or logos. Which originals to study is kept outside this repository; ask the owner.
-
-### A small screen, 2: everything else on it
-
-The same players, every minute of play.
-
-- [ ] **55** "In the mobile screen size all the HUD should be usable and the game experience should not be much worse than in bigger screen, just the layout is different to follow best practices for small (mobile) screens and touch controls." The pedals, the slide bar and icons without captions are approved and stay.
 
 ### Built when it is needed
 
@@ -205,11 +198,17 @@ None.
 
 Suggested by an agent or left over from earlier work. **Not to be built before the owner says yes.** Then an idea gets a number and moves into a release.
 
+- The way to the next stop drawn on the small map, as a satnav does. Now the map shows the roads and where the stop is, and the driver picks the way.
 - Direktor, a car like a soft, wide sofa. The owner: "probably not", too close to Esimees.
 
 ## Done
 
 Newest first, each with its version. Items keep their numbers.
+
+### A small screen, 1: the map: 1.57.0 (2026-12-31)
+
+- [x] **54** Research the best practice first: what popular and award-winning games with a similar display on the screen do, and use that as the reference.
+- [x] **53** "The mini-map is too small on mobile device - you cannot really see yourself (the arrow) on the map, so it's not very usable for navigating." Bigger, or zoomed in more, "so it does not show whole map at once".
 
 ### Lighter models: 1.56.0 (2026-12-31)
 

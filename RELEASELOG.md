@@ -2,6 +2,12 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.57.0 (2026-12-31)
+
+- **The small map on a phone is for finding your way now.** It is larger, shows what is near the car instead of the whole village, and turns with you, so left on the map is left on the road. The car is an arrow one can see without glasses.
+- **Lanes and driveways** are on it too, and whoever still waits has a red house. The next stop is a pin at the edge while it is further away, on the side where it lies.
+- The whole village is still one tap away. On a computer the small map stays as it was.
+
 ## 1.56.0 (2026-12-31)
 
 Again nothing should look different, and your phone should notice.
