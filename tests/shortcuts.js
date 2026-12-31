@@ -13,6 +13,7 @@ const HANDS_OFF = { steer: 0, throttle: 0, brake: 0, handbrake: false, look: 0 }
 const RIGHT_LANE = 1.2;
 const PASSES_WITHIN = 2.1;
 const WITHIN_EARSHOT = 8;
+const OUT_OF_EARSHOT = 60;
 const MAIN = 0;
 const VILLAGE_ROAD = 1;
 const FACING_NORTH = 300;
@@ -95,6 +96,14 @@ async function honk(times = 1, gap = 5) {
     pass(gap);
     await breathe();
   }
+}
+
+// The postman stops for anybody who honks near him, and then he is the one who answers.
+async function honkWithoutPostman() {
+  const { postman } = stories;
+  const isNear = () => { const { x, z } = postman.spotAt(postman.metres, 0); return Math.hypot(x - car.x, z - car.z) < OUT_OF_EARSHOT; };
+  while (isNear()) postman.metres += OUT_OF_EARSHOT;
+  await honk();
 }
 
 async function answer(index) {
@@ -608,8 +617,8 @@ const PLAYS = {
 
   kirik: () => flashBeam(1),
   pastor: () => flashBeam(5),
-  hymn: async () => { nearChurch(); await honk(); },
-  snowman: async () => { const { x, z } = village.snowman.place; park(x + 7, z - 4, { x, z }); await honk(); },
+  hymn: async () => { nearChurch(); await honkWithoutPostman(); },
+  snowman: async () => { const { x, z } = village.snowman.place; park(x + 7, z - 4, { x, z }); await honkWithoutPostman(); },
   tune: () => { onRoad(roads[MAIN], 300); return honk(5, 0.5); },
   boot: () => provoke(homeOf('kuuse')),
   'returned boot': returnBoot,
@@ -631,7 +640,7 @@ const PLAYS = {
   ...each(['ants', 'sirje', 'heino', 'helgi', 'ranger'], winAgainst, (id) => `beat ${id}`),
 
   postman: meetPostman,
-  'bless you': async () => { await meetPostman(); await until(() => { const { deed } = stories.postman; deed?.does(); return deed; }); },
+  'bless you': async () => { await meetPostman(); stories.postman.sneezesAt = 0; await until(() => { const { deed } = stories.postman; deed?.does(); return deed; }); },
   cure: curePostman,
   'letter from 1987': async () => { village.album.found.delete('letter from 1987'); await takeLetterTo('vana', 'cure')(); },
   answer: takeLetterTo('metsa', 'cure', 'letter from 1987'),
