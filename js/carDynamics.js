@@ -12,6 +12,8 @@ const SNOW_DEPTH = 0.30;
 const ORDINARY_CLEARANCE = 0.17;
 const ORDINARY_WHEEL = { radius: 0.292, width: 0.155 };
 const HELD_BY_BELLY = 0.82;
+// In kilograms on every square metre between the wheels and the ground. An ordinary car brings five thousand.
+const SNOW_CARRIES = 1500;
 
 // How hard deep snow holds a car, against one of ordinary clearance and tyres. The belly ploughs whatever reaches
 // it, and that packs harder the deeper it goes. A wide tyre pushes more snow, and a tall one rolls over it.
@@ -20,6 +22,8 @@ function heldBySnow(clearance, { radius, width }) {
   const rolls = (width / ORDINARY_WHEEL.width) * (ORDINARY_WHEEL.radius / radius);
   return HELD_BY_BELLY * ploughs + (1 - HELD_BY_BELLY) * rolls;
 }
+
+const footprint = ({ radius, width }) => 2 * radius * width;
 
 export const REAR_DRIVE = { toFront: 0, name: ['Tagavedu', 'Rear-wheel drive'] };
 export const FRONT_DRIVE = { toFront: 1, name: ['Esivedu', 'Front-wheel drive'] };
@@ -45,7 +49,8 @@ export class Dynamics {
     this.dampers = DAMPERS / softness;
     this.shiftsAlong = height / (wheelbase * GRAVITY);
     this.shiftsAcross = height / (stance.track * GRAVITY);
-    this.heldBySnow = (heldBySnow(clearance, wheels) + heldBySnow(clearance, frontWheels)) / 2;
+    const sinks = Math.min(1, mass / (footprint(wheels) + footprint(frontWheels)) / SNOW_CARRIES);
+    this.heldBySnow = (sinks * (heldBySnow(clearance, wheels) + heldBySnow(clearance, frontWheels))) / 2;
     this.inertia = mass * wheelbase ** 2 * WEIGHT_AT_THE_ENDS * swing;
   }
 

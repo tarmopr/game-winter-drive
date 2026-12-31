@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { Bodywork, commonMaterials } from './carMaterials.js';
 import { Parts } from './carBody.js';
 import { wheelOf } from './cockpits.js';
-import { DRAWN } from './carShape.js';
+import { DRAWN, tyreMiddle } from './carShape.js';
 import { buildWheel } from './carWheels.js';
 import { numberPlate, PAINTED, PLATE } from './carModel.js';
 import { canvasOf, textureOf } from './coachwork.js';
@@ -35,7 +35,7 @@ function contactShadows(dynamics) {
   const spots = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), material, wheels.length);
   wheels.forEach((place, i) => {
     const { radius, width } = dynamics.tyreOf(place);
-    spots.setMatrixAt(i, new THREE.Matrix4().makeScale(width * SHADOW.across, 1, radius * SHADOW.along).setPosition(place.x, SHADOW.above, place.z));
+    spots.setMatrixAt(i, new THREE.Matrix4().makeScale(width * SHADOW.across, 1, radius * SHADOW.along).setPosition(tyreMiddle(dynamics, place), SHADOW.above, place.z));
   });
   return spots;
 }
@@ -114,7 +114,7 @@ export class VehicleModel {
       const facing = new THREE.Group();
       const spin = (place.front ? front : rear).clone();
       spin.scale.set(width / DRAWN.width, radius / DRAWN.radius, radius / DRAWN.radius);
-      steer.position.set(place.x + (side * (DRAWN.width - width)) / 2, radius, place.z);
+      steer.position.set(tyreMiddle(dynamics, place), radius, place.z);
       if (side < 0) facing.rotation.y = Math.PI;
       facing.add(spin);
       steer.add(facing);

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { lerp } from './util.js';
 
 const profile = (points) => new THREE.LatheGeometry(points.map(([r, w]) => new THREE.Vector2(r, w)), 44).rotateZ(-Math.PI / 2);
 const facing = (angle, radius, x) => new THREE.Matrix4().makeRotationX(angle).multiply(new THREE.Matrix4().makeTranslation(x, radius, 0));
@@ -83,6 +84,15 @@ export const WHEEL_PATTERNS = {
   // Dished so deep that a child could hide a biscuit in it, and held by a single nut.
   racingRear: racing(0.075, 0.020),
   racingFront: racing(0.050, 0.034),
+  // A steel rim welded at home, and the straps that keep the tube on it.
+  balloon(parts) {
+    backOfWheel(parts);
+    parts.of('wheelPaint').add(profile([[0.150, -0.066], [0.156, 0.040], [0.174, 0.075], [0.168, 0.080], [0.150, 0.058], [0.142, 0.050], [0.134, 0.020], [0.110, 0.004], [0.060, 0.004], [0.052, 0.030], [0, 0.030]]));
+    for (let i = 0; i < 5; i++) {
+      parts.of('dark').add(new THREE.CylinderGeometry(0.017, 0.017, 0.006, 18).rotateZ(Math.PI / 2), facing((i / 5) * TAU, 0.088, 0.004));
+      parts.of('chrome').add(new THREE.CylinderGeometry(0.0055, 0.0055, 0.012, 6).rotateZ(Math.PI / 2), facing(((i + 0.5) / 5) * TAU, 0.036, 0.030));
+    }
+  },
   lorry(parts) {
     parts.of('cream').add(profile([[0.187, -0.05], [0.190, 0.070], [0.178, 0.072], [0.170, 0.040], [0.150, 0.006], [0.112, 0.000], [0.098, 0.022], [0.062, 0.026], [0, 0.026]]));
     parts.of('dark').add(new THREE.CylinderGeometry(0.044, 0.052, 0.050, 24).rotateZ(-Math.PI / 2), new THREE.Matrix4().setPosition(0.045, 0, 0));
@@ -130,11 +140,44 @@ function studdedSlick(rubber, slush, studs) {
   slush.add(profile([[0.2700, 0.0838], [0.2600, 0.0842], [0.2500, 0.0836]]));
 }
 
-const TREADS = { racingRear: studdedSlick, racingFront: studdedSlick, tractorRear: luggedTyre, tractorFront: ribbedTyre };
+const STRAPS = 16;
+const STRAP_WIDTH = 0.17;
+// The round of a tube, from the rim on one side over the top to the rim on the other.
+function tubeAt(share, out) {
+  const angle = lerp(-1.15, Math.PI + 1.15, share);
+  return { r: 0.2110 + (0.0745 + out) * Math.sin(angle), x: (0.0735 + out) * Math.cos(angle) };
+}
+
+// The inner tube of a lorry, with nothing over it but straps cut from an old tyre. A screw in each keeps it off its back on the ice.
+function strappedTube(rubber, slush, screws, strap) {
+  const round = (share, turn, out) => {
+    const { r, x } = tubeAt(share, out);
+    return new THREE.Vector3(x, Math.cos(turn) * r, Math.sin(turn) * r);
+  };
+  rubber.patch(84, 26, (a, b) => round(b, a * TAU, -0.0055 * Math.cos(a * TAU * STRAPS)), { mirror: false, flip: true });
+  const half = (TAU / STRAPS) * STRAP_WIDTH;
+  for (let i = 0; i < STRAPS; i++) {
+    const middle = ((i + 0.5) / STRAPS) * TAU;
+    strap.patch(3, 24, (a, b) => round(b, middle + lerp(-half, half, a), 0.0065), { mirror: false, flip: true });
+    for (const side of [-1, 1]) strap.patch(1, 24, (a, b) => round(b, middle + side * half, lerp(-0.006, 0.0065, a)), { mirror: false, flip: side < 0 });
+    for (const share of [0.40, 0.60]) {
+      const { r, x } = tubeAt(share, 0.008);
+      screws.add(new THREE.CylinderGeometry(0.0030, 0.0042, 0.004, 6), facing(middle, r, x));
+    }
+    const [from, to] = [0.30 + 0.12 * Math.abs(Math.sin(i * 2.3)), 0.58 + 0.12 * Math.abs(Math.sin(i * 3.7))];
+    slush.patch(3, 18, (a, b) => {
+      const packed = Math.sin(b * Math.PI) ** 0.5 * (0.6 + 0.4 * Math.abs(Math.sin(b * 7 + i * 1.9)));
+      return round(lerp(from, to, b), middle + half * (1 + 0.42 * packed * a), lerp(0.0060, -0.0035, a) * packed - 0.003 * (1 - packed));
+    }, { mirror: false, flip: true });
+  }
+  for (const share of [0.21, 0.79]) strap.patch(84, 3, (a, b) => round(share + (b - 0.5) * 0.045, a * TAU, 0.0095), { mirror: false, flip: true });
+}
+
+const TREADS = { balloon: strappedTube, racingRear: studdedSlick, racingFront: studdedSlick, tractorRear: luggedTyre, tractorFront: ribbedTyre };
 
 export function buildWheel(pattern, parts, materials) {
   const group = new THREE.Group();
-  (TREADS[pattern] ?? tyre)(parts.of('rubber'), parts.of('slush'), parts.of('chrome'));
+  (TREADS[pattern] ?? tyre)(parts.of('rubber'), parts.of('slush'), parts.of('chrome'), parts.of('dark'));
   WHEEL_PATTERNS[pattern](parts);
   parts.build(materials, group);
   return group;

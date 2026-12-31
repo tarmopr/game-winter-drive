@@ -37,8 +37,9 @@ const SNOWMAN = { speaker: 'Lumememm', pitch: 120, lines: [['Mina ei ole loom. M
 const animalHomes = houses.filter(({ id }) => AT_HOME[id]);
 
 export class Midnight {
-  constructor({ physics, game, sound, surprises, passenger, wildlife, snowman, nightSky }) {
-    Object.assign(this, { car: physics, game, sound, surprises, passenger, wildlife, snowman, nightSky });
+  constructor(village) {
+    const { physics, game, sound, surprises, passenger, wildlife, snowman, nightSky } = village;
+    Object.assign(this, { village, car: physics, game, sound, surprises, passenger, wildlife, snowman, nightSky });
     this.reset();
   }
 
@@ -97,7 +98,8 @@ export class Midnight {
     const { x, z } = this.car;
     const away = (place) => Math.hypot(place.x - x, place.z - z);
     const met = this.wildlife.active.find(({ seen, distance }) => seen && distance < EARSHOT);
-    const home = animalHomes.find((house) => away(house) < EARSHOT);
+    const { iceFishing } = this.village.stories;
+    const home = animalHomes.find((house) => away(iceFishing.catOf(house) ?? house) < EARSHOT);
     const candidates = [met && ON_THE_ROAD[met.kind], home && AT_HOME[home.id], away(this.snowman.place) < SNOWMAN_EARSHOT && SNOWMAN];
     return candidates.find((candidate) => candidate && (this.heard.get(candidate.speaker) ?? 0) < candidate.lines.length);
   }

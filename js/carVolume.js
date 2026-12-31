@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-const DRAWN_CLEARANCE = 0.17;
+import { DRAWN, tyreMiddle } from './carShape.js';
+
 const CELLS = [40, 34, 76];
 const REACH = 0.6;
 
@@ -10,11 +11,11 @@ function roundedBox(p, centre, half, radius) {
   return length3(Math.max(q[0], 0), Math.max(q[1], 0), Math.max(q[2], 0)) + Math.min(Math.max(...q), 0) - radius;
 }
 
-function wheel([x, y, z], side, { x: out, z: axle, ...place }, dynamics) {
+function wheel([x, y, z], side, place, dynamics) {
   const { clearance } = dynamics;
   const { radius, width } = dynamics.tyreOf(place);
-  const radial = Math.hypot(y - radius + clearance - DRAWN_CLEARANCE, z - axle) - radius;
-  const across = Math.abs(x - side * Math.abs(out)) - width / 2;
+  const radial = Math.hypot(y - radius + clearance - DRAWN.clearance, z - place.z) - radius;
+  const across = Math.abs(x - side * Math.abs(tyreMiddle(dynamics, place))) - width / 2;
   return Math.hypot(Math.max(radial, 0), Math.max(across, 0)) + Math.min(Math.max(radial, across), 0);
 }
 
@@ -60,6 +61,14 @@ const RACER_BOXES = [
   { at: [0, 0.94, -1.64], half: [0.50, 0.06, 0.15] },
   ...[-1, 1].map((side) => ({ at: [side * 0.44, 0.37, -0.27], half: [0.18, 0.17, 0.51] })),
 ];
+const WADER_BOXES = [
+  { at: [0, 0.48, -0.55], half: [0.52, 0.27, 1.15] },
+  { at: [0, 0.54, 0.85], half: [0.40, 0.27, 0.40] },
+  { at: [0, 0.72, 1.45], half: [0.22, 0.20, 0.35] },
+  { at: [0, 0.97, -1.35], half: [0.44, 0.02, 0.39] },
+  { at: [0, 1.02, 0.71], half: [0.43, 0.22, 0.02] },
+  ...[-1, 1].flatMap((side) => [{ at: [side * 0.805, 0.93, -0.925], half: [0.18, 0.02, 0.41] }, { at: [side * 0.60, 0.445, 0.035], half: [0.12, 0.11, 0.30] }]),
+];
 const toBoxes = (boxes) => (p) => Math.min(...boxes.map(({ at, half }) => roundedBox(p, at, half, 0.02)));
 
 // An egg, a suitcase behind it and two ears.
@@ -77,6 +86,7 @@ export const BUS_SOLID = { centre: [0, 1.55, 0], half: [1.70, 1.70, 4.0], distan
 
 export const BUBBLE_SOLID = { centre: [0, 0.95, -0.15], half: [1.15, 1.05, 1.95], distance: bubbleDistance };
 export const TRACTOR_SOLID = { centre: [0, 1.05, -0.40], half: [1.30, 1.20, 2.40], distance: toBoxes(TRACTOR_BOXES) };
+export const WADER_SOLID = { centre: [0, 0.85, 0.05], half: [1.50, 1.20, 2.40], distance: toBoxes(WADER_BOXES) };
 export const RACER_SOLID = { centre: [0, 0.80, 0], half: [1.20, 0.95, 2.35], distance: toBoxes(RACER_BOXES) };
 
 // How far every point around the car is from its surface, for soft shadows that turn with it.

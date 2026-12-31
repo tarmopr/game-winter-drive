@@ -30,4 +30,6 @@ export const MULL_STANCE = new Stance({ halfTrack: 0.535, rearHalfTrack: 0.225, 
 export const RACER_STANCE = new Stance({ halfTrack: 0.700, rearHalfTrack: 0.680, front: 1.22, rear: -1.10, hull: [{ z: 1.48, r: 0.44 }, { z: 1.12, r: 0.76 }, { z: 0.10, r: 0.70 }, { z: -1.06, r: 0.78 }, { z: -1.36, r: 0.52 }], doors: [{ x: 1.15, z: -0.05 }, { x: -1.15, z: -0.05 }] });
 // Short, narrow, and with a box for company behind the wheels that do the work.
 export const TRACTOR_STANCE = new Stance({ halfTrack: 0.70, front: 1.05, rear: -0.65, hull: [{ z: 0.90, r: 0.70 }, { z: 0.10, r: 0.78 }, { z: -0.68, r: 0.86 }, { z: -1.52, r: 0.76 }], doors: [{ x: 1.25, z: -0.2 }, { x: -1.25, z: -0.2 }] });
+// A boat two metres wide, counted over its wheels.
+export const WADER_STANCE = new Stance({ halfTrack: 0.957, rearHalfTrack: 0.937, front: 1.02, rear: -0.92, hull: [{ z: 1.56, r: 0.46 }, { z: 0.98, r: 0.98 }, { z: 0.02, r: 1.00 }, { z: -0.90, r: 0.98 }, { z: -1.32, r: 0.54 }], doors: [{ x: 1.40, z: 0.05 }, { x: -1.40, z: 0.05 }] });
 export const BUS_STANCE = new Stance({ halfTrack: 0.90, front: 1.90, rear: -1.55, hull: [{ z: 2.36, r: 1.04 }, { z: 1.18, r: 1.08 }, { z: 0, r: 1.08 }, { z: -1.18, r: 1.08 }, { z: -2.36, r: 1.04 }], doors: [{ x: 1.5, z: 2.3 }, { x: -1.5, z: 0.89 }] });

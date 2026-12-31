@@ -6,6 +6,7 @@ import { lacquerOf, lampMaterials, windowGlass } from './carMaterials.js';
 import { RACER_SOLID } from './carVolume.js';
 import { RACER_STANCE } from './stance.js';
 import { Windscreen } from './windscreen.js';
+import { ACROSS, placed, rod } from './carpentry.js';
 import { canvasOf } from './coachwork.js';
 import { wheelOf } from './cockpits.js';
 import { BELLY, COCKPIT, HOOP, LUGGAGE, POD, SCREEN, TUB, WING, cockpitHalf, tubHalf, tubTop } from './racerShape.js';
@@ -13,7 +14,6 @@ import { BELLY, COCKPIT, HOOP, LUGGAGE, POD, SCREEN, TUB, WING, cockpitHalf, tub
 const [FRONT_AXLE, REAR_AXLE] = RACER_STANCE.axles;
 const FONT = '"Overpass", Arial, sans-serif';
 const CREAM = 0xe6e1d2;
-const ACROSS = Math.PI / 2;
 export const LAMP = { x: 0.115, y: 0.505, z: 1.300, radius: 0.066 };
 export const TAIL_LAMP = { x: 0.325, y: 0.835 };
 const MIRROR = { x: 0.375, y: 0.800, z: 0.470, radius: 0.046 };
@@ -23,8 +23,6 @@ const HUB = { front: { x: 0.590, y: 0.355 }, rear: { x: 0.515, y: 0.380 } };
 const TRUMPETS = [-0.525, -0.630, -0.735, -0.840];
 const ROUNDEL = 0.105;
 
-const placed = (x, y, z, rx = 0, ry = 0, rz = 0) => new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx, ry, rz)).setPosition(x, y, z);
-const rod = (radius, length, sides = 16, top = radius) => new THREE.CylinderGeometry(top, radius, length, sides);
 const linear = (hex) => `vec3(${new THREE.Color(hex).toArray().map((v) => v.toFixed(4)).join(', ')})`;
 const glsl = (value) => value.toFixed(4);
 

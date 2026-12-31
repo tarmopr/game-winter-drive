@@ -2,6 +2,15 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.46.0 (2026-12-31)
+
+- **Somebody is sitting on the lake.** Mall has taken her cat fishing. There is a hole in the ice, a lantern, and an order that nobody has filled yet. Stop and ask what is missing.
+- **A car that is a boat.** Kahlaja stands on four inner tubes and weighs less than a cow. No other car goes through deep snow like this one, because it does not go through: it stays on top. Leave the road and see. Stopping is another matter.
+- It is not won in a race. The cat decides.
+- When nobody is at home at Järve, a note on the door says where they are.
+- People who carry their own lantern are no longer in the dark themselves: the postman has a face at night too.
+- Muri's list has a new line, and the album a new picture.
+
 ## 1.45.0 (2026-12-31)
 
 - **A racing car.** Viuh has one seat, four bare wheels and nothing between you and the weather. It sits lower than a snowbank, and it goes round the village faster than anything else here.

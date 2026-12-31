@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { villageMaterial, shared } from './lighting.js';
 import { signTexture } from './buildings.js';
 import { Occupants } from './occupants.js';
-import { DRAWN } from './carShape.js';
+import { DRAWN, tyreMiddle } from './carShape.js';
 import { Bodywork, commonMaterials } from './carMaterials.js';
 import { Parts, buildRack, rackLift } from './carBody.js';
 import { buildWheel } from './carWheels.js';
@@ -142,16 +142,14 @@ export class CarModel {
     shared.uCarVolumeHalf.value.set(...half);
   }
 
-  // The outer face stays flush with the body, whatever the width.
   fitWheels(dynamics) {
     const { wheel, frontWheel = wheel } = this.coach;
-    this.wheels.forEach(({ steer, spin, side }, i) => {
+    this.wheels.forEach(({ steer, spin }, i) => {
       const place = dynamics.stance.wheels[i];
       const { radius, width } = dynamics.tyreOf(place);
       spin.clear().add((place.front ? frontWheel : wheel).clone());
       spin.scale.set(width / DRAWN.width, radius / DRAWN.radius, radius / DRAWN.radius);
-      const { x, z } = place;
-      steer.position.set(x + side * (DRAWN.width - width) / 2, radius, z);
+      steer.position.set(tyreMiddle(dynamics, place), radius, place.z);
     });
   }
 

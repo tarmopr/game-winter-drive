@@ -71,6 +71,7 @@ export const PAGES = [
   { title: ['Jää ja taevas', 'Ice and sky'], outline: ICE, pictures: {
     'ice road': ['Vaikselt üle järve', 'Quietly across the lake'],
     pike: { caption: ['Prillidega haug', 'The pike in glasses'], outline: FISH },
+    burbot: { caption: ['Kass on rahul', 'The cat is pleased'], outline: FISH },
     doughnut: ['Sõõrik', 'A doughnut'],
     queasy: { caption: ['Üks ring liiast', 'One circle too many'], outline: PERSON },
     echo: ['Järv vastas', 'The lake answered'],

@@ -227,15 +227,19 @@ export class VillageTraffic {
   }
 
   // Whoever is expected at the own gate tonight, or sits in the player's car, does not drive off.
-  isNeededAtHome({ who: { home } }) {
+  isNeededAt(home) {
     const { evenings, errands, game } = this.village;
     const { evening, aboard, carriesPeople } = evenings;
     const isStop = evening.stops.some(({ id }) => id === home);
     return aboard.includes(home) || (isStop && (carriesPeople || !game.delivered.has(home))) || errands.current?.to === home;
   }
 
+  isVisited(home) {
+    return this.neighbours.some(({ who, traveller, goesTo }) => who.home !== home && [traveller.at, traveller.to, goesTo].includes(home));
+  }
+
   mayLeave(neighbour) {
-    return !neighbour.isLentOut && !(neighbour.isAtHome && this.isNeededAtHome(neighbour));
+    return !neighbour.isLentOut && !(neighbour.isAtHome && this.isNeededAt(neighbour.who.home));
   }
 
   isExpectingParcel(id) {
@@ -252,8 +256,9 @@ export class VillageTraffic {
 
   errandFor(neighbour) {
     const { who, trips } = neighbour;
+    const { surprises } = this.village;
     if (!neighbour.isAtHome) return who.home;
-    const errands = who.errands.filter((id) => id === who.home || (!this.isExpectingParcel(id) && this.isYardFree(id, neighbour)));
+    const errands = who.errands.filter((id) => id === who.home || (!this.isExpectingParcel(id) && !surprises.noteOnDoorOf({ id }) && this.isYardFree(id, neighbour)));
     return errands.length ? errands[Math.floor(trips / 2) % errands.length] : null;
   }
 

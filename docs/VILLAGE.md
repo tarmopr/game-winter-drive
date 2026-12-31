@@ -32,7 +32,7 @@ At the end of a drive they get out, knock and go in. Who opens the door, what th
 | **Uno** | Metsa | Lives alone in the forest, had one visitor before you: a polite bear. Hardly speaks. Wrote Õie a long letter in 1987 (`answer`). | Sits in the pub and says „…“ |
 | **Kaja** | Ranna | Rules the beach sauna. Warm, quick, knows what her grandmother used to say. Puts a barrel sauna on your trailer. | `ranna`, `sauna`, `sauna bench`, `sauna hens`, `last on the bench` |
 | **Rein** | Lõuna | Charges two pancakes an hour for parking, and parks for free himself, on two places. Hired his limousine for a wedding in 1994, and nobody has asked for it back. Calls himself chairman, though nobody remembers of what. | `two places`, `beat rein`. His wedding is still remembered at the pub |
-| **Mall** | Järve | Lives by the lake with a cat that expects fish and believes the house is its own | |
+| **Mall** | Järve | Lives by the lake with a cat that expects fish and believes the house is its own. So she sits by a hole in the ice at night, in her grandmother's shawl and a fur hat, with bread on the hook. | `burbot`. Leaves a note on the door meanwhile. Once the cat has had its burbot, it wants tuna (news). |
 | **Sirje** | Pihla | Her chimney is blocked, which matters when Santa is due. Sure that she has been a good child. Drives faster than she would like Santa to know. | `namesake`. Not the car of the same name, though she drives one: it was named after her, she says |
 | **Heino** | Lepa | Pretends to be asleep, for his wife's sake. Sings only the chorus, but loudly. Slips out to the pub in a dark green Mossu, without lights until the bend, because light wakes his wife. | `sleepwalker` |
 | **Urmas** | Soo | Lives by the bog, where only a wrong GPS brings people. Gets love letters. | His pig wants to see the world, from your trailer |
@@ -92,7 +92,8 @@ They wait under a street lamp by the main road. `js/calendar.js` knows the dates
 | **The hens and the rooster** | Mäe | A square egg is art. The rooster cannot tell the time, he guesses. | `mae`, `egg`, `gossip` |
 | **The hen on the errand** | Your roof rack | Leaves when you drive badly, comes back for an apology | `errands`, `egg` |
 | **Helgi's cat** | The window at Saare | Writes down number plates. Takes the credit for the tracks of the lynx. | `saare` |
-| **Mall's cat** | Järve | Lets Mall believe the house is hers. Has not forgotten the fish. | `jarve`, `gossip` |
+| **Mall's cat** | Järve, or a folded blanket on the lake | A tabby. Lets Mall believe the house is hers. Has not forgotten the fish. Sits beside the hole and has not blinked for three hours. Talks at midnight wherever it is. | `jarve`, `gossip`, `burbot` |
+| **The burbot** | Under the ice, until a sausage comes | As long as an arm, marbled, with one whisker on the chin. Up at night, and never late for supper. | `burbot` |
 | **The owl** | The hay barn | Answers questions with questions | `ait`, `gossip` |
 | **The moose** | Walks onto the main road, once a round | In no hurry. Sits down to think when honked at. One antler left. Takes an apple, a carrot or a kohuke very gently, and leaves everything else to you. | `moose`, `moose sat`, `present` |
 | **The lynx** | Leaves prints across the main road | Lets itself be seen once, and regrets it | `lynx tracks`, `lynx` |
@@ -156,7 +157,7 @@ The column **Evenings** shows whose round stops here. *Slipper* marks the eight 
 | **The lanes to the lake** | Roads 2 (west, past Järve) and 3 (east, past the sauna) | Main road samples 245 and 789 | `lanterns by the lake` |
 | **The crossroads** | The four places where a lane meets the main road | Main road samples 185, 245, 350, 789 | `kratt`, `counting`, `lost count` |
 | **The lonely forest** | Two stretches without a house | Main road samples 448–532 and 652–738 | `eksitaja` |
-| **The lake** | Frozen, 108 by 86 metres. Answers when you honk. | 120, 44 | `echo`, `pike` |
+| **The lake** | Frozen, 108 by 86 metres. Answers when you honk. Mall fishes here on some nights, at 99, 37. | 120, 44 | `echo`, `pike`, `burbot` |
 | **The ice road** | Marked with spruce twigs, with its own speed rules on a sign | From 56, 32 to 181, 47 | `ice road`, `pike` |
 | **The rink** | The part of the lake that is swept clean | 149, 50 | `doughnut`, `queasy` |
 | **The wells** | Three wells with sweeps, near the shop, at Soo and at Lõuna | -32, 23 · -168, -32 · 84, 178 | `nakk` |
@@ -199,5 +200,6 @@ How each of them drives, and why: [CARS.md](CARS.md).
 | **Mull** | Maie | The door is in front, the engine is behind, and in between there is you | `beat maie` |
 | **Esimees** | Rein, since a wedding in 1994 | Once drove the chairman, and later the brides. Neither of them ever tipped. | `beat rein` |
 | **Viuh** | Linda | One seat, on purpose. Everybody else sits outside. | `beat linda` |
+| **Kahlaja** | Mall, though the cat steers | An old boat on four inner tubes. *LUTS 1* (burbot 1) stands on the plate. It has never noticed any snow. | `burbot` |
 | **Paasik** | Arvo, and the county | Line 94, seven metres of patience. Arvo rides along and does not interfere. Heino sleeps and has not noticed that the driver changed. | `spare key` |
 | **Jonnipunn** | Jaan | One cylinder, twenty horses and an opinion. *Käib küll* (it runs all right) is written on the tailboard, and for years it was not true. | `tractor` |

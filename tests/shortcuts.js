@@ -17,6 +17,7 @@ const OUT_OF_EARSHOT = 60;
 const MAIN = 0;
 const VILLAGE_ROAD = 1;
 const FACING_NORTH = 300;
+const FAR_FROM_LAKE = 500;
 
 const village = globalThis.harmakyla;
 const { game, stories, surprises, physics: car, choice, wildlife, indoors } = village;
@@ -515,6 +516,21 @@ async function pullTractor() {
   await until(() => tractor.isAsking, { input: { ...HANDS_OFF, brake: car.speed > 0.3 ? 1 : 0, handbrake: true } });
 }
 
+// Far enough away for Mall to set out, and then beside her.
+async function catchBurbot() {
+  const { iceFishing } = stories;
+  village.album.found.delete('burbot');
+  game.delivered.add('jarve');
+  onRoad(roads[MAIN], FAR_FROM_LAKE);
+  await until(() => iceFishing.isOut);
+  const hole = iceFishing.camp.holeAt;
+  park(hole.x + 3.5, hole.z - 5, hole);
+  await until(() => iceFishing.hasMet);
+  hush();
+  await fromBoot('sausage', 'Mallele');
+  await until(() => iceFishing.state === 'caught');
+}
+
 const neighbours = ['kuuse', 'kase', 'tamme', 'saare', 'nurme', 'mae', 'poldu', 'kuur', 'oja', 'metsa', 'ranna', 'lounatalu', 'jarve', 'pihla', 'lepa', 'soo', 'kivi', 'ait', 'vana'];
 const tapes = ['fiddle tape', 'jaw harp tape', 'choir tape', 'disco tape', 'bagpipe tape'];
 const keepsakes = ['lanterns by the sign', 'snow hound', 'street lights', 'bird table', 'muri road', 'snow castle', 'lanterns by the lake', 'village swing'];
@@ -637,6 +653,7 @@ const PLAYS = {
   'weather report': () => village.radio.choose('harmakyla'),
 
   tractor: pullTractor,
+  burbot: catchBurbot,
   ...each(['three sigulis', 'namesake', 'sleepwalker', 'night patrol', 'moose hunt', 'not a pram', 'two places', 'one seat'], stopInFrontOf),
   'at the door': listenAtDoor,
   ...each(['ants', 'sirje', 'heino', 'helgi', 'ranger', 'maie', 'rein', 'linda'], winAgainst, (id) => `beat ${id}`),

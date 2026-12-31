@@ -132,7 +132,7 @@ float vanVisibility(vec3 worldPoint, vec3 toLight, float reach, float penumbra) 
 float vanAmbient(vec3 worldPoint) {
   if (uIsVan > 0.5 || uVanHalf.x == 0.0) return 1.0;
   vec3 outside = max(abs((uVanInverse * vec4(worldPoint, 1.0)).xyz) - uVanHalf, 0.0);
-  return mix(0.22, 1.0, smoothstep(0.1, 1.9, length(outside)));
+  return mix(0.22, 1.0, smoothstep(0.1, min(1.9, 1.6 * uVanHalf.y), length(outside)));
 }
 
 // Night vision loses colour in dim light; without this, faint sodium light turns snow brown.

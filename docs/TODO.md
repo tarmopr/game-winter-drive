@@ -13,9 +13,9 @@ Items 25 and 28 end here. Kahlaja (balloon tyres, made at home, Mall's), with Ma
 - [ ] **25** More cars in the present manner (cult, TV, recognisable classics) but with more extreme differences in size, height, power and balance, so that each is a totally different thing to drive. Here: the lightest and highest one, which deep snow cannot hold.
 - [ ] **28** Cars: the new ones are unlocked in the garage by winning a race against them, or by some other means. Here: by some other means.
 
-Steps: [x] references and causes [x] rough version [ ] look and improve [ ] frames, keyboard, phone [ ] critic and second pass [ ] documents and checks [ ] released
+Steps: [x] references and causes [x] rough version [x] look and improve [x] frames, keyboard, phone [x] critic and second pass [x] documents and checks [ ] released
 
-Where it stands: in the working tree, not committed. The car (`js/wader*.js`, `js/carKahlaja.js`, `js/cockpitKahlaja.js`) looks right and its figures pass the check `car-dynamics`. Mall's camp on the ice (`js/iceFishing.js`, `js/anglersCamp.js`, `js/cat.js`, `js/burbot.js`) is written but has not been looked at yet: a sausage brings up a burbot, the find `burbot` earns the car.
+Where it stands: finished and committed. What is left is the full run of the checks, the release, and moving this to Done.
 
 <!-- The one release in work, moved here from Next:
 

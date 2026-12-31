@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { clamp, damp, smoothstep, wrapAngle, lerp, makeRandom } from './util.js';
+import { tyreMiddle } from './carShape.js';
 import { driveHeight, roadEdge, nearestRoad, rinkDistance, obstacles, WORLD_HALF } from './layout.js';
 
 const GRAVITY = 9.81;
@@ -437,10 +438,10 @@ export class CarPhysics {
   wheelWorld(i) {
     const sin = Math.sin(this.yaw);
     const cos = Math.cos(this.yaw);
-    const w = this.dynamics.stance.wheels[i];
-    return { x: this.x + cos * w.x + sin * w.z, z: this.z - sin * w.x + cos * w.z };
+    const wheel = this.dynamics.stance.wheels[i];
+    const across = tyreMiddle(this.dynamics, wheel);
+    return { x: this.x + cos * across + sin * wheel.z, z: this.z - sin * across + cos * wheel.z };
   }
-
 }
 
 export function blendStates(a, b, t) {

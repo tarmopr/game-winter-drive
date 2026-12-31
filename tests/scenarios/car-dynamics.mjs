@@ -94,7 +94,7 @@ export default async (page, shot) => {
     drift = (r) => +r.gas4.split('/')[1].split('@')[0],
     turned = (s) => +s.split('/')[0];
   for (const row of rows) console.log(`measured ${JSON.stringify(row)}`);
-  say('thirteen cars', rows.length === 13);
+  say('fourteen cars', rows.length === 14);
   // An engine at the back, five and a half metres of limousine, four tonnes of bus or the pace of a tractor keep the driven wheels where they are.
   const HOLDS_ITS_TAIL = ['sapakas', 'mull', 'esimees', 'paasik', 'jonnipunn'];
   say(
@@ -111,14 +111,15 @@ export default async (page, shot) => {
   );
   say(
     'the 4x4 wades',
-    of.metsis.deep > 2 * Math.max(...rows.filter((r) => !['metsis', 'jonnipunn'].includes(r.id)).map((r) => r.deep)),
+    of.metsis.deep > 2 * Math.max(...rows.filter((r) => !['metsis', 'jonnipunn', 'kahlaja'].includes(r.id)).map((r) => r.deep)),
     rows.map((r) => r.id + ' ' + r.deep).join(', '),
   );
   say(
     'a tractor hardly notices deep snow',
-    of.jonnipunn.deep > 0.6 * of.jonnipunn.top && rows.every((r) => r.id === 'jonnipunn' || r.deep < 0.55 * r.top),
+    of.jonnipunn.deep > 0.6 * of.jonnipunn.top && rows.every((r) => ['jonnipunn', 'kahlaja'].includes(r.id) || r.deep < 0.55 * r.top),
     rows.map((r) => `${r.id} ${(r.deep / r.top).toFixed(2)}`).join(', '),
   );
+  say('a boat on balloons does not notice it at all', of.kahlaja.deep > 0.95 * of.kahlaja.top, `${of.kahlaja.deep} of ${of.kahlaja.top} km/h`);
   say(
     'light braking in a fast bend stays calm',
     rows.every((r) => r.dab < 16),

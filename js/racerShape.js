@@ -1,4 +1,4 @@
-import { clamp, lerp } from './util.js';
+import { clamp, lerp, smoothLine } from './util.js';
 import { paced, v3 } from './partMesh.js';
 import { RACER_STANCE } from './stance.js';
 
@@ -20,22 +20,8 @@ const SLATS_ABOVE_ROOF = 0.127;
 const GARLAND_POINTS = 41;
 const glsl = (value) => value.toFixed(4);
 
-// A smooth line through a handful of points.
-function follow(points, z) {
-  const i = clamp(points.findIndex(([at]) => at > z) - 1, 0, points.length - 2);
-  const last = z >= points.at(-1)[0] ? points.length - 2 : i;
-  const [[z0, v0], [z1, v1]] = [points[last], points[last + 1]];
-  const slope = (k) => {
-    const [before, after] = [points[Math.max(0, k - 1)], points[Math.min(points.length - 1, k + 1)]];
-    return (after[1] - before[1]) / (after[0] - before[0]);
-  };
-  const t = clamp((z - z0) / (z1 - z0), 0, 1);
-  const length = z1 - z0;
-  return (2 * t ** 3 - 3 * t ** 2 + 1) * v0 + (t ** 3 - 2 * t ** 2 + t) * length * slope(last) + (3 * t ** 2 - 2 * t ** 3) * v1 + (t ** 3 - t ** 2) * length * slope(last + 1);
-}
-
-export const tubHalf = (z) => follow(HALF_WIDTHS, z);
-export const tubTop = (z) => follow(HEIGHTS, z);
+export const tubHalf = (z) => smoothLine(HALF_WIDTHS, z);
+export const tubTop = (z) => smoothLine(HEIGHTS, z);
 
 // How wide the hole for the driver is.
 export function cockpitHalf(z) {

@@ -57,9 +57,9 @@ function footfall(stride, x) {
 export class Cyclist {
   constructor(village, outfit) {
     this.village = village;
-    const paint = villageMaterial({ vertexColors: true, roughness: 0.42 }, { wrap: 0.10, ambient: 1.3 });
-    const wool = villageMaterial({ vertexColors: true, roughness: 0.92 }, { wrap: 0.32, ambient: 1.5 });
-    const tin = villageMaterial({ color: 0x59605f, roughness: 0.45 }, { wrap: 0.10, ambient: 1.4 });
+    const paint = villageMaterial({ vertexColors: true, roughness: 0.42 }, { wrap: 0.10, ambient: 1.3, isVan: true });
+    const wool = villageMaterial({ vertexColors: true, roughness: 0.92 }, { wrap: 0.32, ambient: 1.5, isVan: true });
+    const tin = villageMaterial({ color: 0x59605f, roughness: 0.45 }, { wrap: 0.10, ambient: 1.4, isVan: true });
     this.root = new THREE.Group();
     this.bicycle = new Bicycle({ paint, cloth: wool, tin });
     this.rider = new Villager(wool, outfit);

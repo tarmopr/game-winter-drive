@@ -39,7 +39,7 @@ To play one by hand on the live site, use the **How** column and these from the 
 
 A **sample** is a point along a road, roughly one per metre: `(await import('./js/layout.js')).roads[0].samples[762]` gives its `x` and `z`. Road 0 is the main road, road 1 the lane in the west.
 
-## Muri's album (136)
+## Muri's album (137)
 
 A picture is taken when something turns up for the first time. The album outlives the round.
 
@@ -94,6 +94,7 @@ Any evening, any number of times. Keep the headlights on: a dark car in a yard w
 | --- | --- | --- |
 | `ice road` | Vaikselt üle järve<br>Quietly across the lake | Cross the lake from shore to shore at 10–25 or 40–70 km/h, never in between, without a crack in the ice. |
 | `pike` | Prillidega haug<br>The pike in glasses | Drive 25–40 km/h on the ice road for about five seconds. |
+| `burbot` | Kass on rahul<br>The cat is pleased | Mall leaves home when nobody waits for her: Järve is not a stop tonight or has been served, no car is visiting, and you are at least 125 m from the lake and 45 m from her house. Then a note hangs on her door, and she sits at 99, 37 on the lake, 12 m south of the ice road, with a lantern, the cat and a boat on four wheels. Stop within 13 m and she says what is missing. Give her a sausage (from Maire, 1st button, or the boot): the burbot bites after 5 s and is up after 8. Then climb aboard, or let the boat wait in the garage. With a trailer on the hook it goes there by itself. Any other present is a present and no bait. She goes fishing until she has caught it once. |
 | `doughnut` | Sõõrik<br>A doughnut | Spin the car round once on the swept rink, then steady it. |
 | `queasy` | Üks ring liiast<br>One circle too many | Take somebody along (a neighbour, the pastor, Jõuluvana, or people from Arvo's bus) and spin three doughnuts in a row on the rink. When the car stands still, they get out. For 120 s nothing helps, neither the horn nor a kohuke. Then stop near them, and they get in again. |
 | `echo` | Järv vastas<br>The lake answered | Honk on or beside the lake, away from the houses. |
@@ -296,7 +297,7 @@ They follow the real date. **Calendar** on the start screen picks one of them at
 | `longest ride` | Pikk liug<br>A long slide | Shrovetide: stop beside Linda, tow her sledge, get up speed on a straight and let go of the rope (Enter, the button, or the horn). It takes 40 m. |
 | `flag day` | Lipp vardasse<br>Flag day | Independence Day (24 February): honk near a house with its flag out. |
 
-## Muri's list (70)
+## Muri's list (71)
 
 The list holds the **main** accomplishments, the album holds every one. What only stands in the album is under [Side accomplishments](#side-accomplishments-8).
 
@@ -372,7 +373,7 @@ Once every delivery of the evening is made, the end card and the road show how m
 | Pay for everybody. | `round` |
 | Fill the garage. | `garage` |
 
-### Every little helps (Abiks ikka, 10)
+### Every little helps (Abiks ikka, 11)
 
 | Line | Find |
 | --- | --- |
@@ -384,6 +385,7 @@ Once every delivery of the evening is made, the end card and the road show how m
 | Help an answer on its way. | `postman`, `cure`, `letter from 1987`, `answer` |
 | Give something away. | `present` |
 | Feed two guests who never say thanks. | `hare supper`, `fox supper` |
+| Get a cat the supper it ordered. | `burbot` |
 | Leave a light on for somebody. | `own lantern` |
 | Hang something bright over a dark gate. | `gate lights` |
 
@@ -462,6 +464,7 @@ In **Garage**, from the pause menu, and from the start screen once there is a ch
 | Mull | `mull` | `beat maie` | Rear, close together |
 | Esimees | `esimees` | `beat rein` | Rear |
 | Viuh | `viuh` | `beat linda` | Rear |
+| Kahlaja | `kahlaja` | `burbot` | All four, on balloons |
 | Paasik | `paasik` | `spare key` | Rear |
 | Jonnipunn | `jonnipunn` | `tractor` | Rear, on tall wheels |
 

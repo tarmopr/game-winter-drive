@@ -10,6 +10,8 @@ const GOODS_AT = -1.45;
 export const SILL = 0.215;
 // Every coach and every wheel is drawn at this size, and then fitted to the figures of its car.
 export const DRAWN = { clearance: 0.17, radius: 0.292, width: 0.166 };
+// How far out the middle of a tyre is. Its outer face stays flush with the body, whatever the width.
+export const tyreMiddle = (dynamics, place) => place.x + (Math.sign(place.x) * (DRAWN.width - dynamics.tyreOf(place).width)) / 2;
 const BESIDE_ARCH = 1e-4;
 const FLARE_ENDS_AT = [0.24, 0.40];
 const STEEP = 0.4;

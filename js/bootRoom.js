@@ -45,6 +45,7 @@ const BOOTS = {
   esimees: { ...LID, width: 1.38, depth: 0.88, rug: 1 },
   viuh: { ...LID, width: 0.92, depth: 0.62, rug: 0 },
   jonnipunn: BED,
+  kahlaja: BED,
 };
 const RUGS = [
   ['#7d2622', '#d8c9a4', '#2d4468', '#c0843a', '#42633f'],

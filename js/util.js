@@ -5,6 +5,21 @@ export const smoothstep = (a, b, v) => {
   return t * t * (3 - 2 * t);
 };
 export const damp = (current, target, rate, dt) => lerp(current, target, 1 - Math.exp(-rate * dt));
+
+// A smooth line through a handful of points, each of them [where, how much].
+export function smoothLine(points, z) {
+  const i = clamp(points.findIndex(([at]) => at > z) - 1, 0, points.length - 2);
+  const last = z >= points.at(-1)[0] ? points.length - 2 : i;
+  const [[z0, v0], [z1, v1]] = [points[last], points[last + 1]];
+  const slope = (k) => {
+    const [before, after] = [points[Math.max(0, k - 1)], points[Math.min(points.length - 1, k + 1)]];
+    return (after[1] - before[1]) / (after[0] - before[0]);
+  };
+  const t = clamp((z - z0) / (z1 - z0), 0, 1);
+  const length = z1 - z0;
+  return (2 * t ** 3 - 3 * t ** 2 + 1) * v0 + (t ** 3 - 2 * t ** 2 + t) * length * slope(last) + (3 * t ** 2 - 2 * t ** 3) * v1 + (t ** 3 - t ** 2) * length * slope(last + 1);
+}
+
 export const wrapAngle = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
 export const shuffled = (items) => items.map((item) => ({ item, order: Math.random() })).sort((a, b) => a.order - b.order).map(({ item }) => item);

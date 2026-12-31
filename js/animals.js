@@ -202,7 +202,7 @@ const GAIT_PHASES = {
 };
 
 let materials;
-const animalMaterials = () => {
+export const animalMaterials = () => {
   materials ??= {
     // The mirror layer behind the retina sends headlight beams straight back.
     eye: villageMaterial({ vertexColors: true, roughness: 0.2 }, {
