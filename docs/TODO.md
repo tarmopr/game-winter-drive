@@ -6,18 +6,13 @@ What the owner has asked for, cut into releases, and how far each one is. The ru
 
 ## Now
 
-### Game modes: 1.53.0
+### Full screen when installed: 1.52.1
 
-Decided by the owner. A mode is a ready-made setting of five switches: deliveries, strangers and chores, race offers, traffic, Muri's hints. Switched off means that it does not come to you, never that it is gone: whoever drives to a place finds what is there.
+- [x] **56** Bug: "in the installed game on Android, landscape, a very dark gray bar stays along the top edge (not the camera side), also after pause and continue. In the phone's browser the bar is not there." The sideways lock has to go on working, and installed iPhones stay as they are. The owner tests it on the phone after the release.
 
-- [ ] **49** Choosing a game mode: just quiet driving around, delivery, finding all the secrets, racing, the full experience. Quiet drive, Delivery, Explorer, Races, Everything (the default). On the start screen and in the pause menu.
-- [ ] **50** Switching features on and off: "Choose yourself" shows the five switches.
-- [ ] **51** Opening the world gradually, for new players only: first the deliveries, then strangers, races and stories one by one. No locks. Whoever has a saved game keeps everything open.
-- [ ] **52** "When I have finished something, then I might not be interested in that anymore and could switch it off." One switch, "Let finished things rest", off to begin with.
+Steps: [x] references and causes [x] rough version [x] frames, keyboard, phone [x] documents and checks [ ] released
 
-Steps: [ ] references and causes [ ] rough version [ ] look and improve [ ] frames, keyboard, phone [ ] critic and second pass [ ] documents and checks [ ] released
-
-Where it stands: not begun.
+Where it stands: the installed game counted as full screen and so never asked for it. Fixed and checked with a pretended installed phone. Not seen on a real one yet.
 
 <!-- The one release in work, moved here from Next:
 
@@ -33,6 +28,15 @@ Where it stands: what is finished, what is in the working tree but not committed
 ## Next
 
 In this order. The first one is the next release.
+
+### Game modes
+
+Decided by the owner. A mode is a ready-made setting of five switches: deliveries, strangers and chores, race offers, traffic, Muri's hints. Switched off means that it does not come to you, never that it is gone: whoever drives to a place finds what is there.
+
+- [ ] **49** Choosing a game mode: just quiet driving around, delivery, finding all the secrets, racing, the full experience. Quiet drive, Delivery, Explorer, Races, Everything (the default). On the start screen and in the pause menu.
+- [ ] **50** Switching features on and off: "Choose yourself" shows the five switches.
+- [ ] **51** Opening the world gradually, for new players only: first the deliveries, then strangers, races and stories one by one. No locks. Whoever has a saved game keeps everything open.
+- [ ] **52** "When I have finished something, then I might not be interested in that anymore and could switch it off." One switch, "Let finished things rest", off to begin with.
 
 ### Nothing drawn for nothing
 

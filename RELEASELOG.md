@@ -2,6 +2,10 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.52.1 (2026-12-31)
+
+- **Fixed: a dark bar along the top** of the installed game on Android. It fills the whole screen now, also after a pause.
+
 ## 1.52.0 (2026-12-31)
 
 - **Phones stay cooler.** The game draws 60 pictures a second and no more, also on screens that ask for 120. Those only made the phone warm, and a warm phone stutters.

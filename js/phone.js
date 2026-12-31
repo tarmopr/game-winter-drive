@@ -1,11 +1,10 @@
 export const isTouchScreen = matchMedia('(pointer: coarse)').matches;
 export const uprightScreen = matchMedia('(orientation: portrait)');
 
-const runsFullScreen = () => document.fullscreenElement || matchMedia('(display-mode: fullscreen)').matches;
-
-// iPhones allow neither call in the browser; there only the installed game fills the screen.
+// iPhones allow neither call; there only the installed game fills the screen.
+// An installed game elsewhere counts as full screen from the start, but its system bars stay until it asks.
 export async function fillScreen({ sideways }) {
-  if (!isTouchScreen || runsFullScreen()) return;
+  if (!isTouchScreen || document.fullscreenElement) return;
   try {
     await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
     if (sideways) await screen.orientation.lock('landscape');

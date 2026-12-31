@@ -29,6 +29,7 @@ export const CHECKS = [
   { name: 'touch-slide', about: 'The slide bar steers and is remembered', ...page('touch.mjs', 'slide'), expects: /^at /, times: 6 },
   { name: 'touch-tilt', about: 'Tilt steering', ...page('touch.mjs', 'tilt'), expects: /^beta/, times: 6 },
   { name: 'touch-ios-tilt', about: 'Tilt on an iPhone asks for permission at the right tap', ...page('touch.mjs', 'iostilt'), expects: /^ios (title picked: tilt asked  says|started: tilt asked click says|steers 0\.[4-7]|paused, picked, drove on: tilt|refused: buttons)/, times: 5 },
+  { name: 'installed', about: 'The installed game fills the whole screen and lies sideways, also after a pause', ...scenario('installed', { ...SMALL, quality: 'low', env: { TOUCH: '1' } }), expects: /INSTALLED ok/, times: 4 },
   { name: 'touch-save', about: 'An unfinished round continues, and junk in the storage is ignored', ...page('touch.mjs', 'save'), expects: /continued|junk .*Start driving/, times: 4 },
   { name: 'offline', about: 'Install, a new version while the old one runs, and offline play', ...page('offline.mjs'), expects: /OFFLINE: ready|^OFFERED/, times: 2 },
   { name: 'pause-menu-fits', about: 'The fullest pause menu fits eight phone sizes without scrolling', ...scenario('pause-menu-fits', { size: '390 780', quality: 'low', env: { TOUCH: '1' } }), expects: /plain (\d+)\/\1 hint (\d+)\/\2$/, times: 8 },
