@@ -6,13 +6,7 @@ What the owner has asked for, cut into releases, and how far each one is. The ru
 
 ## Now
 
-### The bog, 2: those who live there
-
-- [ ] **37** The rest of 32: the characters of Estonian bog folklore. Will-o'-the-wisps and the bog king.
-
-Steps: [x] references and causes [x] rough version [x] look and improve [x] frames, keyboard, phone [x] critic and second pass [x] documents and checks [ ] released
-
-Where it stands: committed as 1.51.0. Next: the whole suite, then the release.
+Nothing. The list is done.
 
 <!-- The one release in work, moved here from Next:
 
@@ -44,6 +38,10 @@ None.
 ## Done
 
 Newest first, each with its version. Items keep their numbers.
+
+### The bog, 2: those who live there: 1.51.0 (2026-12-31)
+
+- [x] **37** The rest of 32: the characters of Estonian bog folklore. Will-o'-the-wisps and the bog king.
 
 ### The bog, 1: the place: 1.50.0 (2026-12-31)
 
