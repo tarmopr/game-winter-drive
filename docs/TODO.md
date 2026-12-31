@@ -6,19 +6,16 @@ What the owner has asked for, cut into releases, and how far each one is. The ru
 
 ## Now
 
-### What shall we do tonight: 1.53.0
+### Nothing drawn for nothing
 
-Decided by the owner. A mode is a ready-made setting of five switches: deliveries, strangers and chores, race offers, traffic, Muri's hints. Switched off means that it does not come to you, never that it is gone: whoever drives to a place finds what is there.
+- [ ] **43** Skip what stands behind houses and forest: more than half of the drawing orders leave no pixel on the screen.
+- [ ] **44** Simpler shapes in the headlight shadow.
+- [ ] **45** Less memory: smaller shapes, not kept twice, and stories built when they are needed.
+- [ ] **46** Hitches: clothes of a neighbour that are sewn while driving, and throwaway data in every frame.
 
-- [x] **49** Choosing a game mode: just quiet driving around, delivery, finding all the secrets, racing, the full experience. Quiet drive, Delivery, Explorer, Races, Everything (the default). On the start screen and in the pause menu.
-- [x] **50** Switching features on and off: "Choose yourself" shows the five switches.
-- [x] **51** Opening the world gradually, for new players only: first the deliveries, then strangers, races and stories one by one. No locks. Whoever has a saved game keeps everything open.
-- [x] **52** "When I have finished something, then I might not be interested in that anymore and could switch it off." One switch, "Let finished things rest", off to begin with.
-- [x] **58** "The title screen is messy now as so many things to select. Can the "settings" be added under one button that you can tap/click and that opens settings where you can choose and where you have more space to explain the settings and the values as well, so that in-experienced players would not be overwhelmed with the information and the unknowns."
+Steps: [ ] references and causes [ ] rough version [ ] look and improve [ ] frames, keyboard, phone [ ] critic and second pass [ ] documents and checks [ ] released
 
-Steps: [x] rough version [x] look and improve [x] frames, keyboard, phone [x] critic and second pass [x] documents and checks [ ] released
-
-Where it stands: the kinds of evening (49 to 52) are built and checked, a table in `js/modes.js`. So is 58: a sheet for the settings (`js/settings.js`), and Tonight’s round and Calendar on the sheet for tonight. A critic has looked, and most of it is mended. Next: the whole suite, the release.
+Where it stands: 43, 45 and the clothes of 46 are written and not yet tried: a record of what the road can see (`npm run sightlines`), shapes kept once, sewing a stitch at a time. Next: write the record, check that nothing is missing from the picture, measure, then 44.
 
 <!-- The one release in work, moved here from Next:
 
@@ -34,13 +31,6 @@ Where it stands: what is finished, what is in the working tree but not committed
 ## Next
 
 In this order. The first one is the next release.
-
-### Nothing drawn for nothing
-
-- [ ] **43** Skip what stands behind houses and forest: more than half of the drawing orders leave no pixel on the screen.
-- [ ] **44** Simpler shapes in the headlight shadow.
-- [ ] **45** Less memory: smaller shapes, not kept twice, and stories built when they are needed.
-- [ ] **46** Hitches: clothes of a neighbour that are sewn while driving, and throwaway data in every frame.
 
 ### Lighter models
 
@@ -226,6 +216,14 @@ Suggested by an agent or left over from earlier work. **Not to be built before t
 ## Done
 
 Newest first, each with its version. Items keep their numbers.
+
+### What shall we do tonight: 1.53.0 (2026-12-31)
+
+- [x] **49** Choosing a game mode: just quiet driving around, delivery, finding all the secrets, racing, the full experience. Quiet drive, Delivery, Explorer, Races, Everything (the default). On the start screen and in the pause menu.
+- [x] **50** Switching features on and off: "Choose yourself" shows the five switches.
+- [x] **51** Opening the world gradually, for new players only: first the deliveries, then strangers, races and stories one by one. No locks. Whoever has a saved game keeps everything open.
+- [x] **52** "When I have finished something, then I might not be interested in that anymore and could switch it off." One switch, "Let finished things rest", off to begin with.
+- [x] **58** "The title screen is messy now as so many things to select. Can the "settings" be added under one button that you can tap/click and that opens settings where you can choose and where you have more space to explain the settings and the values as well, so that in-experienced players would not be overwhelmed with the information and the unknowns."
 
 ### Two bugs: 1.52.1 (2026-12-31)
 
