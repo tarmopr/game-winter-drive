@@ -84,13 +84,16 @@ export default async (page, shot) => {
     return !I.isAsking && !harmakyla.choice.isOpen && I.state === 'caught';
   }));
   say('with a trailer on the hook there is no choice', await page.evaluate(() => {
-    harmakyla.trailer.load(new Set(['potatoes']));
+    const { trailer } = harmakyla;
+    trailer.load(new Set(['potatoes']));
+    trailer.load = () => {}; // A new ornament would dress the car afresh, and this trailer is not from the dressing room.
     startAgain();
     harmakyla.purse.add('sausage');
     offerDeed().does();
     waitFor(() => I.state === 'caught' && /cat steers/.test(said()), 60);
     const goesByItself = /cat steers/.test(said()) && !harmakyla.choice.isOpen;
-    harmakyla.trailer.load(new Set());
+    delete trailer.load;
+    trailer.load(new Set());
     return goesByItself;
   }));
   say('a new evening clears the lake', await page.evaluate(() => {
