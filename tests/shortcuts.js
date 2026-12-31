@@ -118,12 +118,26 @@ async function honk(times = 1, gap = 5) {
   }
 }
 
-// The postman stops for anybody who honks near him, and then he is the one who answers.
-async function honkWithoutPostman(gap) {
+function sendPostmanOff() {
   const { postman } = stories;
   const isNear = () => { const { x, z } = postman.spotAt(postman.metres, 0); return Math.hypot(x - car.x, z - car.z) < OUT_OF_EARSHOT; };
   while (isNear()) postman.metres += OUT_OF_EARSHOT;
+}
+
+// He stops for anybody who honks near him, and then he is the one who answers.
+async function honkWithoutPostman(gap) {
+  sendPostmanOff();
   await honk(1, gap);
+}
+
+// A present goes to whoever stands nearest, and that must not be the postman.
+async function giveAtDoor(id, thing, estonian) {
+  inYard(homeOf(id));
+  sendPostmanOff();
+  await until(() => surprises.host?.id === id, { atMost: ELF_HAS_SPOKEN });
+  sendPostmanOff();
+  hush();
+  await fromBoot(thing, estonian);
 }
 
 async function answer(index) {
@@ -798,7 +812,7 @@ const PLAYS = {
   answer: takeLetterTo('metsa', 'cure', 'letter from 1987'),
 
   'three cones': () => fromBoot('cone', 'Viskan Murile'),
-  present: async () => { inYard(homeOf('kuuse')); await until(() => surprises.host?.id === 'kuuse', { atMost: ELF_HAS_SPOKEN }); hush(); await fromBoot('kohuke', 'Leidale'); },
+  present: () => giveAtDoor('kuuse', 'kohuke', 'Leidale'),
   'hare supper': () => layOut('carrot'),
   'fox supper': () => layOut('sausage'),
   'own lantern': async () => { onRoad(roads[MAIN], FACING_NORTH); await fromBoot('candle', 'Ehitan lumelaterna'); },
@@ -862,7 +876,7 @@ const PLAYS = {
   'quaking bog': async () => { await follow(bogTrack, { from: 60, speed: 10 }, () => isFound('quaking bog')); },
   'bog berries': async () => { stopBeside(stories.bog.patch); await until(() => { hush(); const { deed } = stories.bog; deed?.does(); return deed; }); },
   'bog gives back': () => askBog(2),
-  'both boots': async () => { inYard(homeOf('soo')); await until(() => surprises.host?.id === 'soo', { atMost: ELF_HAS_SPOKEN }); hush(); await fromBoot('wellington', 'Urmasele'); },
+  'both boots': () => giveAtDoor('soo', 'wellington', 'Urmasele'),
   'old thirst': async () => { await drivePastor(); await until(() => stories.pastor.isAboard); await fromBoot('jug', 'Õpetajale'); },
 
   mardid: () => celebrate('mardipaev'),

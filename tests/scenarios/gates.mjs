@@ -65,7 +65,9 @@ export default async (page, shot) => {
   });
   say('the last gate is a find of its own', await page.evaluate(() => LIGHTS.litHouses.length === 18 && harmakyla.surprises.found.has('every gate') && /Finland/.test(said())));
   const stuck = await page.evaluate(() => harmakyla.gates.flatMap(({ house: { id, gate, yard } }) => {
-    const { physics } = harmakyla;
+    const { physics, stories: { postman } } = harmakyla;
+    // His round leads past every gate, and he does not make way for a car.
+    while (Math.hypot(postman.spotAt(postman.metres, 0).x - gate.x, postman.spotAt(postman.metres, 0).z - gate.z) < 60) postman.metres += 60;
     stopAt(gate, Math.atan2(yard.x - gate.x, yard.z - gate.z));
     const road = harmakyla.game_roads.findIndex(({ kind, samples: [first] }) => kind === 'drive' && Math.hypot(first.x - gate.x, first.z - gate.z) < 0.01);
     autopilot(3.2, road, 5, 0);
