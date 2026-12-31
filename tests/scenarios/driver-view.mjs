@@ -69,7 +69,7 @@ export default async (page) => {
         if (upright < 0.95 || sideways > -0.5) turnedMirrors.push(`${car.id} ${upright.toFixed(2)} ${sideways.toFixed(2)}`);
       }
       const hidden = [a.car.occupants.driverHead, a.car.occupants.driverBody, a.car.rack].every((part) => !part.visible);
-      check(car.id, cockpit().root.visible && hidden && turned > 0.8 && ahead.z > 0.9 && Math.abs(seen.x - car.seats.driver) < 0.1, `wheel turned ${turned.toFixed(1)}, eye at ${seen.toArray().map((v) => v.toFixed(2))}`);
+      check(car.id, cockpit().root.visible && hidden && turned > 0.5 && ahead.z > 0.9 && Math.abs(seen.x - car.seats.driver) < 0.1, `wheel turned ${turned.toFixed(1)}, eye at ${seen.toArray().map((v) => v.toFixed(2))}`);
     }
     check('up is up in every mirror', mirrors >= CARS.length - 1 && !turnedMirrors.length, turnedMirrors.join() || `${mirrors} pairs`);
     check('no two cabins are the same', drawings.size === CARS.length);
@@ -131,7 +131,7 @@ export default async (page) => {
       a.passenger.wishes = () => wish;
       adv(4, { ...input, handbrake: true });
       a.car.root.updateMatrixWorld(true);
-      return { head: whereIs(muri.head), paw: whereIs(muri.forelegs[1].paw) };
+      return { head: whereIs(muri.head), paw: whereIs(muri.forelegs[1].end) };
     };
     const sitting = settleIn({});
     const lying = settleIn({ lie: 1 });

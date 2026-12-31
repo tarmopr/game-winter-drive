@@ -19,7 +19,7 @@ export const VIUH = {
   garage: { view: 'car', forward: 0, lamps: 1, sheet: { beyond: 0.30, props: [] } },
   pipe: { x: -0.215, y: 0.405, z: -1.86 },
   seats: {
-    driver: 0, dog: -PLACE_ON_POD, lift: -0.20, ahead: 0, perch: 0.165, leansOut: 0.35, guest: [PLACE_ON_POD, -0.265, -0.04], guestKnees: 0.9,
+    driver: 0, dog: -PLACE_ON_POD, lift: -0.20, ahead: 0, perch: 0.165, leansOut: 0.35, guest: [PLACE_ON_POD, -0.265, -0.04], guestLegs: { knees: 0.9 },
     company: [podSeat(PLACE_ON_POD, -0.02), podSeat(PLACE_ON_POD, -0.42), podSeat(-PLACE_ON_POD, -0.50), roofSeat(0.215, -0.04), roofSeat(-0.215, -0.04), roofSeat(0.215, -0.42, { turn: Math.PI }), roofSeat(-0.215, -0.42, { turn: Math.PI })],
   },
   doorway: { angle: 0, turns: Math.PI / 2, edge: { x: PLACE_ON_POD, z: 0, up: 0.165, over: 0.22 }, upright: { x: 1.12, z: 0.02 }, clear: { x: 1.30, z: -0.62 }, stepsOver: 0.50 },

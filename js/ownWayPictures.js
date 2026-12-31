@@ -13,6 +13,7 @@ export const GARAGE_PICTURES = {
   kahlaja: { find: 'new kahlaja', caption: ['Paat kuival maal', 'A boat on dry land'] },
   paasik: { find: 'new paasik', caption: ['Liin 94 sai juhi', 'Line 94 has a driver'] },
   jonnipunn: { find: 'new jonnipunn', caption: ['Käivitus kolmandal katsel', 'It started on the third try'] },
+  'külgkorv': { find: 'new külgkorv', caption: ['Muri istub esimeses klassis', 'Muri travels first class'] },
 };
 
 // What each car would like to do once. clue: on its card in the garage, for as long as it has not. seenFrom, ahead and height: where its picture is taken from, how far before the car it aims, and how much has to fit in.
@@ -31,4 +32,5 @@ export const OWN_WAYS = {
   'no road': { car: 'kahlaja', caption: ['Teed ei olnudki', 'There never was a road'], clue: ['Ta ei ole kunagi teed vajanud. Las ta näitab, kui kaugele ilma saab.', 'It has never needed a road. Let it show how far it gets without one.'] },
   'line 94': { car: 'paasik', caption: ['Täpselt hiljaks', 'Punctually late'], clue: ['Liin 94: peatusest ring peale ja peatusse tagasi.', 'Line 94: from the stop, all the way round, and back to the stop.'] },
   'argues back': { car: 'jonnipunn', seenFrom: 'side', ahead: 0.9, height: 4.9, caption: ['Pall andis järele', 'The bale gave in'], clue: ['Põllul on silopallid. Nemad on ka jonnakad.', 'There are silage bales in the field. They are stubborn too.'] },
+  'basket flies': { car: 'külgkorv', caption: ['Muri lendab', 'Muri flies'], clue: ['Korv on raske, aga mitte iga kurvi jaoks. Paremale keerates vaata Muri nägu.', "The basket is heavy, but not for every bend. When you turn right, watch Muri's face."], height: 3.2 },
 };

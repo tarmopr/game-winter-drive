@@ -12,8 +12,34 @@ import { Cockpit } from './cockpit.js';
 import { COCKPITS, wheelOf } from './cockpits.js';
 
 const REVERSING_LIGHT = new THREE.Color(7, 6.2, 4.8);
+const MOST_WHEELS = 4;
+export const UPRIGHT = new THREE.Vector3(0, 1, 0);
 export const PAINTED = ['paint', 'cabin', 'paintedTrim'];
 export const PLATE = { width: 0.50, height: 0.108 };
+
+// Where the plates of a car hang. A motorcycle has only one, and a small one.
+export const platesOf = ({ shape, plate: { front, rear } }) => [
+  ...(front ? [{ y: front.y, z: shape.nose + front.out, turn: 0, size: 1 }] : []),
+  { y: rear.y, z: shape.tail - rear.out, turn: Math.PI, size: rear.size ?? 1 },
+];
+
+export function hangPlates(car, material, root) {
+  for (const { y, z, turn, size } of platesOf(car)) {
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(PLATE.width * size, PLATE.height * size), material);
+    mesh.position.set(0, y, z);
+    mesh.rotation.y = turn;
+    root.add(mesh);
+  }
+}
+
+// How a drawn wheel fits a place under a car: its size, and which side of it is seen.
+export function fitWheel(dynamics, place) {
+  const { radius, width } = dynamics.tyreOf(place);
+  const looks = place.x < 0 ? -1 : 1;
+  return { radius, looks, faces: looks < 0 ? Math.PI : 0, x: tyreMiddle(dynamics, place), y: radius + (place.raised ?? 0), scale: [width / DRAWN.width, radius / DRAWN.radius, radius / DRAWN.radius] };
+}
+
+export const patternAt = (place, { wheel, frontWheel = wheel, besideWheel = wheel }) => (place.isBeside ? besideWheel : place.front ? frontWheel : wheel);
 
 export function numberPlate(text) {
   const plate = signTexture([text], { w: 512, h: 112, background: '#eceae2', ink: '#101010', border: false, font: '800 92px "Overpass", "DIN Alternate", Arial, sans-serif' });
@@ -42,15 +68,11 @@ export class CarModel {
     this.root.add(this.body);
     this.occupants = new Occupants(this.materials.figure, { ...this.bodywork.cabinLighting, fragmentPars: `uniform mat4 uBodyInverse;\n${this.bodywork.cabinLighting.fragmentPars}` }, this.body);
     Object.assign(this, buildRack(this.materials, this.rack));
-    this.wheels = car.dynamics.stance.wheels.map(({ x }) => {
-      const steer = new THREE.Group();
-      const spin = new THREE.Group();
-      const side = new THREE.Group();
+    this.wheels = Array.from({ length: MOST_WHEELS }, () => {
+      const [steer, side, spin] = [new THREE.Group(), new THREE.Group(), new THREE.Group()];
       side.add(spin);
-      if (x < 0) side.rotation.y = Math.PI;
-      steer.add(side);
       this.root.add(steer);
-      return { steer, spin, side: Math.sign(x) };
+      return { steer, side, spin, looks: 1 };
     });
     this.coaches = new Map();
     this.fittedAnew = [];
@@ -65,26 +87,20 @@ export class CarModel {
   }
 
   buildCoach(car) {
-    const { shape, plate, wheels, frontWheels, coachwork } = car;
+    const { shape, plate, wheels, frontWheels, besideWheel, coachwork } = car;
     const skin = coachwork.materials(car, this.environment, this.bodywork);
     const materials = { ...this.materials, ...skin };
     const root = new THREE.Group();
     const parts = coachwork.assemble(car, materials, root, this.bodywork);
     const plateMaterial = this.plateMaterial(plate.text);
-    const plateAt = (y, z, yaw) => {
-      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(PLATE.width, PLATE.height), plateMaterial);
-      mesh.position.set(0, y, z);
-      mesh.rotation.y = yaw;
-      root.add(mesh);
-    };
+    hangPlates(car, plateMaterial, root);
     const rackFeet = new THREE.Group();
     const feet = new Parts(this.bodywork);
     coachwork.buildRackFeet(feet, shape);
     feet.build(materials, rackFeet);
     root.add(rackFeet);
-    plateAt(plate.rear.y, shape.tail - plate.rear.out, Math.PI);
-    plateAt(plate.front.y, shape.nose + plate.front.out, 0);
-    return { ...parts, root, rackFeet, skin, plateMaterial, wheel: buildWheel(wheels, new Parts(this.bodywork), materials), frontWheel: frontWheels && buildWheel(frontWheels, new Parts(this.bodywork), materials), volume: carVolume(car) };
+    const built = (pattern) => pattern && buildWheel(pattern, new Parts(this.bodywork), materials);
+    return { ...parts, root, rackFeet, skin, plateMaterial, wheel: built(wheels), frontWheel: built(frontWheels), besideWheel: built(besideWheel), volume: carVolume(car) };
   }
 
   // Kept once it has been built, like the coach around it.
@@ -133,7 +149,7 @@ export class CarModel {
     this.car = car;
     this.coach = this.coachOf(car);
     this.body.add(this.coach.root);
-    this.rack.position.set(0, rackLift(car.shape), car.shape.luggageBack ?? 0);
+    this.rack.position.set(car.shape.aside ?? 0, rackLift(car.shape), car.shape.luggageBack ?? 0);
     this.fitWheels(car.dynamics);
     this.occupants.sitIn(car, this.wheelSeenFromStreet);
     this.castShadow();
@@ -147,14 +163,21 @@ export class CarModel {
     shared.uCarVolumeHalf.value.set(...half);
   }
 
+  // besideWheels: what goes up and down with each wheel, but not round, such as a mudguard.
   fitWheels(dynamics) {
-    const { wheel, frontWheel = wheel } = this.coach;
-    this.wheels.forEach(({ steer, spin }, i) => {
+    const { coach, wheels } = this;
+    wheels.forEach((rig, i) => {
       const place = dynamics.stance.wheels[i];
-      const { radius, width } = dynamics.tyreOf(place);
-      spin.clear().add((place.front ? frontWheel : wheel).clone());
-      spin.scale.set(width / DRAWN.width, radius / DRAWN.radius, radius / DRAWN.radius);
-      steer.position.set(tyreMiddle(dynamics, place), radius, place.z);
+      rig.steer.visible = Boolean(place);
+      if (!place) return;
+      const { looks, faces, x, y, scale } = fitWheel(dynamics, place);
+      rig.looks = looks;
+      rig.rideHeight = y;
+      rig.side.rotation.y = faces;
+      rig.spin.clear().add(patternAt(place, coach).clone());
+      rig.spin.scale.set(...scale);
+      rig.steer.clear().add(rig.side, ...(coach.besideWheels?.[i] ?? []));
+      rig.steer.position.set(x, y, place.z);
     });
   }
 
@@ -208,33 +231,36 @@ export class CarModel {
   }
 
   pose(state, passenger) {
-    const { root, body, coach, car: { dynamics } } = this;
+    const { root, body, coach, car: { dynamics, shape } } = this;
     const { clearance, stance } = dynamics;
     root.position.set(state.x, state.y, state.z);
     root.rotation.set(0, 0, 0);
     root.quaternion.copy(state.orientation);
     body.rotation.set(state.bodyPitch, 0, state.bodyRoll);
     body.position.y = state.bodyHeave + clearance - DRAWN.clearance;
-    this.wheels.forEach((wheel, i) => {
-      wheel.steer.position.y = dynamics.tyreOf(stance.wheels[i]).radius + state.suspension[i];
-      wheel.steer.rotation.y = stance.wheels[i].front ? state.steer : 0;
-      wheel.spin.rotation.x = state.spin[i] * wheel.side;
+    stance.wheels.forEach((place, i) => {
+      const { steer, spin, looks, rideHeight } = this.wheels[i];
+      steer.position.y = rideHeight + state.suspension[i];
+      steer.quaternion.setFromAxisAngle(shape.steersAbout ?? UPRIGHT, place.front ? state.steer : 0);
+      spin.rotation.x = state.spin[i] * looks;
     });
+    coach.turnFork?.(state.steer);
     coach.passengerWindow.position.copy(coach.windsDown).multiplyScalar(passenger.window);
     this.occupants.pose(state, passenger);
     this.showRack();
     root.updateMatrixWorld(true);
     shared.uCarInverse.value.copy(body.matrixWorld).invert();
-    this.placeLights();
+    this.placeLights(coach.turnFork ? state.steer : 0);
   }
 
-  placeLights() {
+  // aside: how far round the lamp has been turned with the bars.
+  placeLights(aside) {
     const { shape, lamps } = this.car;
     const m = this.body.matrixWorld;
     shared.uHeadPosition.value.set(0, lamps.y, shape.nose + 0.09).applyMatrix4(m);
-    shared.uHeadForward.value.set(0, 0, 1).transformDirection(m);
+    shared.uHeadForward.value.set(Math.sin(aside), 0, Math.cos(aside)).transformDirection(m);
     shared.uHeadUp.value.set(0, 1, 0).transformDirection(m);
-    shared.uHeadRight.value.set(-1, 0, 0).transformDirection(m);
+    shared.uHeadRight.value.set(-Math.cos(aside), 0, Math.sin(aside)).transformDirection(m);
     shared.uTailPosition.value.set(0, 0.62, shape.tail - 0.25).applyMatrix4(m);
     shared.uTailBackward.value.set(0, 0, -1).transformDirection(m);
   }

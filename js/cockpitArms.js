@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { DRIVER, PATTERN } from './occupants.js';
+import { DRIVER, PATTERN } from './driverFigure.js';
 import { Figure, blend, ellipsoid, taperedCapsule, v3 } from './sculpt.js';
 import { smoothstep, valueNoise } from './util.js';
 import { knit } from './mittenPattern.js';

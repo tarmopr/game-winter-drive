@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { valueNoise, clamp, lerp } from './util.js';
+import { Limb } from './limb.js';
 import { Figure, v3, ellipsoid, taperedCapsule, blend, mix3, step01 } from './sculpt.js';
 
 const EYE = [0.006, 0.005, 0.005];
@@ -137,34 +138,7 @@ function paw() {
   return new Figure().sculpt(v3(0, 0, 0.014), toes, WHITE_FUR, { across: 26, down: 18, pile: 0.003, comb: ALONG });
 }
 
-const [shoulder, target, way, pole, elbow, elbowPoints] = Array.from({ length: 6 }, () => v3());
-
-// Two joints that take the paw to where it wants to be, as far as it reaches.
-class Foreleg {
-  constructor(side, part, parent) {
-    this.side = side;
-    [this.upper, this.fore, this.paw] = [upperArm(), forearm(), paw()].map((figure) => part(figure, v3(), parent));
-  }
-
-  show(isShown) {
-    for (const piece of [this.upper, this.fore, this.paw]) piece.visible = isShown;
-  }
-
-  reach(from, to, elbowSide, turned, drooping) {
-    way.subVectors(to, from);
-    const length = clamp(way.length(), Math.abs(FORE - UPPER) + 0.03, UPPER + FORE - 0.002);
-    way.normalize();
-    pole.copy(elbowSide).addScaledVector(way, -way.dot(elbowSide)).normalize();
-    const bend = Math.acos((UPPER ** 2 + length ** 2 - FORE ** 2) / (2 * UPPER * length));
-    elbow.copy(from).addScaledVector(way, Math.cos(bend) * UPPER).addScaledVector(pole, Math.sin(bend) * UPPER);
-    this.upper.position.copy(from);
-    this.upper.quaternion.setFromUnitVectors(ALONG, pole.subVectors(elbow, from).normalize());
-    this.paw.position.copy(from).addScaledVector(way, length);
-    this.fore.position.copy(elbow);
-    this.fore.quaternion.setFromUnitVectors(ALONG, pole.subVectors(this.paw.position, elbow).normalize());
-    this.paw.rotation.set(drooping, turned, 0, 'YXZ');
-  }
-}
+const [shoulder, target, way, elbowPoints] = Array.from({ length: 4 }, () => v3());
 
 const ON_SEAT = v3(0.050, 0.612, 0.018);
 const LYING = v3(0.062, 0.618, 0.125);
@@ -202,7 +176,7 @@ export class SeatedMuri {
     this.jaw = part(dogJaw(), JAW, this.head);
     this.tongue = part(dogTongue(), v3(), this.jaw);
     this.lids = [1, -1].map((side) => part(eyelid(side), v3(side * DOG_EYE.x, DOG_EYE.y + LID_ROOT, DOG_EYE.z), this.head));
-    this.forelegs = [-1, 1].map((side) => new Foreleg(side, part, this.root));
+    this.forelegs = [-1, 1].map((side) => new Limb(side, [upperArm(), forearm(), paw()], [UPPER, FORE], part, this.root));
     this.sill = null;
     this.leansOut = 1;
   }
@@ -289,7 +263,8 @@ export class SeatedMuri {
       turned = 1.1 * asking;
       drooping = 0.5 * asking;
     }
-    leg.reach(shoulder, target, elbowPoints, turned, drooping);
+    leg.reach(shoulder, target, elbowPoints);
+    leg.end.rotation.set(drooping, turned, 0, 'YXZ');
   }
 }
 

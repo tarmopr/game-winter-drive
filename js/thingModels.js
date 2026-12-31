@@ -22,7 +22,7 @@ function painted(width, height, draw) {
   return texture;
 }
 
-function withIndex(geometry) {
+export function withIndex(geometry) {
   if (geometry.index) return geometry;
   return geometry.setIndex(Array.from({ length: geometry.attributes.position.count }, (_, i) => i));
 }

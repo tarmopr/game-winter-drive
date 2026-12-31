@@ -123,6 +123,7 @@ import { TractorChore } from './tractorChore.js';
 import { VillageTraffic } from './villageTraffic.js';
 import { Postman } from './postman.js';
 import { IceFishing } from './iceFishing.js';
+import { OneSki } from './oneSki.js';
 import { Limelight } from './limelight.js';
 import { recall, remember } from './storage.js';
 import { makeRandom } from './util.js';
@@ -385,6 +386,7 @@ class Application {
     this.stories.raceEvening = new RaceEvening(this);
     this.stories.postman = soon(() => new Postman(scene, this));
     this.stories.iceFishing = new IceFishing(scene, this);
+    this.stories.oneSki = new OneSki(scene, this);
     this.stories.grove = new GroveStory(this);
     this.stories.ball = new BogBall(scene, this);
     this.stories.bog = new BogStory(scene, this);
@@ -411,7 +413,7 @@ class Application {
     await progress(0.93, 'Almost there');
     await this.post.compile(scene, this.camera);
     this.advance(1 / 60);
-    this.compileHidden([this.bus.model.root, this.bus.model.driver.root, ...this.wildlife.herd.map((animal) => animal.root), this.horn.boots[0].mesh, this.sauna.guest.root, this.iceRoad.pike.root, this.errands.hen.root, this.stories.wells.nakk.root, this.kratt.model.root, this.stories.moose.animal.root, this.stories.lynx.animal.root, this.stories.slippers.parcel, this.stories.santa.person.root, this.stories.santa.sack, this.stories.eksitaja.sign.root, this.stories.eksitaja.wisp, this.stories.shopVan.model.root, this.stories.shopVan.customer.root, ...this.stories.calendar.roots, this.stories.quietStops.things, this.stories.pastor.root, this.stories.pastor.seated.root, this.stories.queasy.spill, ...this.stroll.roots, this.stories.tractor.tractor.root, this.trailer.root, ...this.stories.traffic.everything, this.stories.postman.root, this.stories.iceFishing.camp.root, this.stories.grove.old.root, ...this.stories.ball.roots, this.stories.greyOne.animal.root, this.den.arm, this.den.board, this.stories.races.line.root, ...this.outfit.extras.everything]);
+    this.compileHidden([this.bus.model.root, this.bus.model.driver.root, ...this.wildlife.herd.map((animal) => animal.root), this.horn.boots[0].mesh, this.sauna.guest.root, this.iceRoad.pike.root, this.errands.hen.root, this.stories.wells.nakk.root, this.kratt.model.root, this.stories.moose.animal.root, this.stories.lynx.animal.root, this.stories.slippers.parcel, this.stories.santa.person.root, this.stories.santa.sack, this.stories.eksitaja.sign.root, this.stories.eksitaja.wisp, this.stories.shopVan.model.root, this.stories.shopVan.customer.root, ...this.stories.calendar.roots, this.stories.quietStops.things, this.stories.pastor.root, this.stories.pastor.seated.root, this.stories.queasy.spill, ...this.stroll.roots, this.stories.tractor.tractor.root, this.trailer.root, ...this.stories.traffic.everything, this.stories.postman.root, this.stories.iceFishing.camp.root, this.stories.oneSki.leena.root, this.stories.oneSki.fort.root, this.stories.grove.old.root, ...this.stories.ball.roots, this.stories.greyOne.animal.root, this.den.arm, this.den.board, this.stories.races.line.root, ...this.outfit.extras.everything]);
     openTailor();
     this.renderStill();
     await progress(1, 'Ready');
@@ -1113,9 +1115,10 @@ class Application {
     physics.dynamics.stance.wheels.forEach((wheel, i) => {
       const p = physics.wheelWorld(i);
       const locked = physics.isLocked(i);
-      const strength = (locked ? 0.9 : 0.55) + 0.35 * physics.offroad + 0.3 * physics.slip;
+      const strength = physics.isInAir(i) ? 0 : (locked ? 0.9 : 0.55) + 0.35 * physics.offroad + 0.3 * physics.slip;
       this.tracks.stampWheel(i, p.x, p.z, physics.dynamics.tyreOf(wheel).width + (locked ? 0.025 : 0) + physics.slip * 0.05, Math.min(1, strength));
-      const spin = wheel.front ? physics.frontSpin : physics.rearSpin;
+      if (strength === 0) return;
+      const spin = physics.spinOf(i);
       const trailing = wheel.front ? 0 : physics.slip * 1.2 + physics.offroad * 0.8 + (locked ? 0.8 : 0);
       const spray = (trailing + spin * 0.9) * Math.min(1, speed / 5 + spin * 0.4) + (speed > 7 && !wheel.front ? 0.22 : 0);
       if (this.random() < spray * dt * 46) {

@@ -118,7 +118,8 @@ export class Carpool {
   // How somebody sits who leans into the bends and looks about.
   rideOf(i) {
     const sideways = clamp(-(this.car.yawRate ?? 0) * 0.12, -0.25, 0.25);
-    const legs = this.hasLegroom(i) ? { sit: 1, knees: this.seats[i].knees } : {};
-    return { ...AT_EASE, ...legs, nod: 0.04, tilt: sideways * (this.seats[i].turn ? -1 : 1), turn: 0.35 * Math.sin(this.clock * 0.41 + i * 2.1), arms: [HANDS_IN_LAP, HANDS_IN_LAP] };
+    const { knees, apart, turn } = this.seats[i];
+    const legs = this.hasLegroom(i) ? { sit: 1, knees, apart } : {};
+    return { ...AT_EASE, ...legs, nod: 0.04, tilt: sideways * (turn ? -1 : 1), turn: 0.35 * Math.sin(this.clock * 0.41 + i * 2.1), arms: [HANDS_IN_LAP, HANDS_IN_LAP] };
   }
 }

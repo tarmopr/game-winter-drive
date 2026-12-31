@@ -196,7 +196,7 @@ export class Cargo {
     car.whenChanged(({ shape }) => {
       const { goodsAt } = shape;
       const height = Math.max(shape.topAt(goodsAt + REACHES_ACROSS), shape.topAt(goodsAt - REACHES_ACROSS)) - SETTLES;
-      for (const model of [soup, hen, parcel]) model.position.set(0, height, goodsAt);
+      for (const model of [soup, hen, parcel]) model.position.set(shape.aside ?? 0, height, goodsAt);
     });
     this.show(null);
   }

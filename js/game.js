@@ -330,7 +330,7 @@ const WALL_SIZE = 1.2;
 const EAVES_CLEARANCE = 1.0;
 const CLOSEST_VIEW = 0.9;
 const POST_CLEARANCE = 0.55;
-const BELOW_CAMERA = ['fence', 'brush', 'soft'];
+const BELOW_CAMERA = ['fence', 'brush', 'soft', 'snowFort'];
 const VIEWS = [
   { back: 6.9, up: 2.5, look: 1.15, fov: 52 },
   { back: 9.0, up: 4.1, look: 1.2, fov: 50 },

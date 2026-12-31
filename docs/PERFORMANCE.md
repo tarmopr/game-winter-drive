@@ -14,7 +14,7 @@ The figures of each level are in one table, `QUALITY` in `js/main.js`. A new thi
 
 ## The budget
 
-The check `budget` draws the same four places on Low, in a phone's shape, and sits everybody into every car. It fails when a frame needs more than its limit of:
+The check `budget` draws the same six places on Low, in a phone's shape, and sits everybody into every car. It fails when a frame needs more than its limit of:
 
 | What | Why it counts |
 | --- | --- |

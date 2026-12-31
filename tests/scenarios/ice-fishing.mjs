@@ -20,7 +20,7 @@ export default async (page, shot) => {
     globalThis.waitFor = (isTrue, seconds = 40) => { for (let t = 0; t < seconds && !isTrue(); t += 0.25) adv(0.25); return isTrue(); };
     globalThis.offerDeed = () => { I.talk.stop(); waitFor(() => { hush(); return I.deed; }, 8); return I.deed; };
     globalThis.startAgain = () => { a.album.found.delete('burbot'); a.surprises.found.delete('burbot'); a.album.waiting.length = 0; I.reset(); goFar(); goTo(); waitFor(() => I.hasMet); };
-    globalThis.catchIt = () => { a.purse.add('sausage'); offerDeed().does(); return waitFor(() => I.isAsking || I.state === 'home', 60); };
+    globalThis.catchIt = () => { a.purse.add('sausage'); offerDeed().does(); return waitFor(() => I.offer.isOpen || I.state === 'home', 60); };
   });
 
   say('she stays at home as long as she is waiting for a delivery', await page.evaluate(() => { goFar(); return !I.isOut && !I.camp.root.visible; }));
@@ -60,7 +60,7 @@ export default async (page, shot) => {
   }));
   await shot('caught');
   say('it goes into the album', await page.evaluate(() => waitFor(() => I.state === 'caught') && harmakyla.surprises.found.has('burbot')));
-  say('she offers the boat', await page.evaluate(() => waitFor(() => I.isAsking) && harmakyla.choice.isOpen && harmakyla.album.found.has('burbot')));
+  say('she offers the boat', await page.evaluate(() => waitFor(() => I.offer.isOpen) && harmakyla.choice.isOpen && harmakyla.album.found.has('burbot')));
   await page.evaluate(() => harmakyla.choice.pick(0));
   await curtain();
   say('one can climb aboard at once', await page.evaluate(() => { adv(0.5); return harmakyla.car.car.id === 'kahlaja' && !I.isOut && !I.camp.root.visible && harmakyla.garage.memory.told.includes('kahlaja'); }));
@@ -83,7 +83,7 @@ export default async (page, shot) => {
     startAgain();
     catchIt();
     adv(3, { steer: 0, throttle: -1, brake: 1, handbrake: false, look: 0 });
-    return !I.isAsking && !harmakyla.choice.isOpen && I.state === 'caught';
+    return !I.offer.isOpen && !harmakyla.choice.isOpen && I.state === 'caught';
   }));
   say('with a trailer on the hook there is no choice', await page.evaluate(() => {
     const { trailer } = harmakyla;

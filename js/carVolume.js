@@ -11,11 +11,11 @@ function roundedBox(p, centre, half, radius) {
   return length3(Math.max(q[0], 0), Math.max(q[1], 0), Math.max(q[2], 0)) + Math.min(Math.max(...q), 0) - radius;
 }
 
-function wheel([x, y, z], side, place, dynamics) {
+function wheel([x, y, z], place, dynamics) {
   const { clearance } = dynamics;
   const { radius, width } = dynamics.tyreOf(place);
   const radial = Math.hypot(y - radius + clearance - DRAWN.clearance, z - place.z) - radius;
-  const across = Math.abs(x - side * Math.abs(tyreMiddle(dynamics, place))) - width / 2;
+  const across = Math.abs(x - tyreMiddle(dynamics, place)) - width / 2;
   return Math.hypot(Math.max(radial, 0), Math.max(across, 0)) + Math.min(Math.max(radial, across), 0);
 }
 
@@ -31,8 +31,8 @@ function cabin([x, y, z], { front, rear, frontRun, rearRun, foot, roof, crown, h
   );
 }
 
-const toWheels = (p, dynamics) => Math.min(...[-1, 1].flatMap((side) => [0, 2].map((i) => wheel(p, side, dynamics.stance.wheels[i], dynamics))));
-const toParcels = (p, { cabin: { roof }, luggageBack = 0 }) => roundedBox(p, [0, roof + 0.22, luggageBack - 0.24], [0.43, 0.10, 0.41], 0.02);
+const toWheels = (p, dynamics) => Math.min(...dynamics.stance.wheels.map((place) => wheel(p, place, dynamics)));
+const toParcels = (p, { cabin: { roof }, luggageBack = 0, aside = 0 }) => roundedBox(p, [aside, roof + 0.22, luggageBack - 0.24], [0.43, 0.10, 0.41], 0.02);
 
 function carDistance(p, { nose, tail, deck, plan: { halfWidth }, cabin: upper }) {
   const [middle, length] = [(nose + tail) / 2, (nose - tail) / 2];
@@ -69,6 +69,14 @@ const WADER_BOXES = [
   { at: [0, 1.02, 0.71], half: [0.43, 0.22, 0.02] },
   ...[-1, 1].flatMap((side) => [{ at: [side * 0.805, 0.93, -0.925], half: [0.18, 0.02, 0.41] }, { at: [side * 0.60, 0.445, 0.035], half: [0.12, 0.11, 0.30] }]),
 ];
+const SIDECAR_BOXES = [
+  { at: [0, 0.55, 0.02], half: [0.14, 0.32, 0.50] },
+  { at: [0, 0.98, 0.34], half: [0.33, 0.04, 0.09] },
+  { at: [0, 0.80, 0.56], half: [0.09, 0.14, 0.12] },
+  { at: [-0.72, 0.54, -0.22], half: [0.26, 0.22, 0.68] },
+  { at: [-0.72, 0.52, 0.42], half: [0.14, 0.14, 0.22] },
+  { at: [-0.46, 0.26, -0.18], half: [0.40, 0.03, 0.40] },
+];
 const toBoxes = (boxes) => (p) => Math.min(...boxes.map(({ at, half }) => roundedBox(p, at, half, 0.02)));
 
 // An egg, a suitcase behind it and two ears.
@@ -88,6 +96,8 @@ export const BUBBLE_SOLID = { centre: [0, 0.95, -0.15], half: [1.15, 1.05, 1.95]
 export const TRACTOR_SOLID = { centre: [0, 1.05, -0.40], half: [1.30, 1.20, 2.40], distance: toBoxes(TRACTOR_BOXES) };
 export const WADER_SOLID = { centre: [0, 0.85, 0.05], half: [1.50, 1.20, 2.40], distance: toBoxes(WADER_BOXES) };
 export const RACER_SOLID = { centre: [0, 0.80, 0], half: [1.20, 0.95, 2.35], distance: toBoxes(RACER_BOXES) };
+
+export const SIDECAR_SOLID = { centre: [-0.42, 0.90, -0.10], half: [1.25, 1.05, 1.85], distance: toBoxes(SIDECAR_BOXES) };
 
 // How far every point around the car is from its surface, for soft shadows that turn with it.
 export function carVolume({ shape, dynamics, coachwork: { solid } }) {

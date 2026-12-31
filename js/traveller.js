@@ -233,7 +233,8 @@ export class Traveller {
 
   blockerAt(x, z) {
     const { player, playersBody, body, needsRoom } = this;
-    Object.assign(playersBody, player.dynamics.stance.size, { x: player.x, z: player.z, yaw: player.yaw, pace: Math.hypot(player.vx, player.vz) });
+    const { size, offCentre } = player.dynamics.stance;
+    Object.assign(playersBody, size, { x: player.x + Math.cos(player.yaw) * offCentre, z: player.z - Math.sin(player.yaw) * offCentre, yaw: player.yaw, pace: Math.hypot(player.vx, player.vz) });
     if (distanceToObstacle(playersBody, x, z) < needsRoom) return playersBody;
     const solid = this.grid.near(x, z).find((one) => one !== body && one.kind !== 'brush' && distanceToObstacle(one, x, z) < needsRoom);
     return solid && { pace: solid.pace ?? 0, yaw: solid.yaw ?? 0, isBacking: solid.isBacking, isOvertaken: solid.isOvertaken };

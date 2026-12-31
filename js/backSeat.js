@@ -26,10 +26,10 @@ export function seatInCar(car, outfit) {
   const seated = new Villager(car.materials.figure, { ...outfit, length: -0.05, isSeated: true });
   seated.root.visible = false;
   car.body.add(seated.root);
-  car.whenChanged(({ seats: { guest, guestKnees } }) => {
+  car.whenChanged(({ seats: { guest, guestLegs } }) => {
     seated.root.position.set(...guest);
-    const isInOpenAir = guestKnees !== undefined;
-    seated.ride = isInOpenAir ? { ...AT_EASE, sit: 1, knees: guestKnees } : AT_EASE;
+    const isInOpenAir = guestLegs !== undefined;
+    seated.ride = isInOpenAir ? { ...AT_EASE, sit: 1, ...guestLegs } : AT_EASE;
     if (isInOpenAir) seated.growLegs();
     for (const { hip } of seated.legs) hip.visible = isInOpenAir;
   });

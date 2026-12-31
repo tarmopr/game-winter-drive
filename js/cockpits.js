@@ -7,6 +7,7 @@ import { JONNIPUNN } from './cockpitTractor.js';
 import { ESIMEES } from './cockpitEsimees.js';
 import { MULL } from './cockpitMull.js';
 import { KAHLAJA } from './cockpitKahlaja.js';
+import { KYLGKORV } from './cockpitKulgkorv.js';
 import { VIUH } from './cockpitViuh.js';
 import { v3 } from './partMesh.js';
 
@@ -443,6 +444,6 @@ const PAASIK = {
   },
 };
 
-export const COCKPITS = { punane: SIGULI, mossu: MOSSU, sapakas: SAPAKAS, taatsun: TAATSUN, sirje: SIRJE, kärt: KART, simman: SIMMAN, metsis: METSIS, esimees: ESIMEES, mull: MULL, viuh: VIUH, kahlaja: KAHLAJA, paasik: PAASIK, jonnipunn: JONNIPUNN };
+export const COCKPITS = { punane: SIGULI, mossu: MOSSU, sapakas: SAPAKAS, taatsun: TAATSUN, sirje: SIRJE, kärt: KART, simman: SIMMAN, metsis: METSIS, esimees: ESIMEES, mull: MULL, viuh: VIUH, kahlaja: KAHLAJA, paasik: PAASIK, jonnipunn: JONNIPUNN, 'külgkorv': KYLGKORV };
 
 export const wheelOf = ({ id }) => ({ ...STEERING_WHEEL, ...COCKPITS[id].wheel.at });

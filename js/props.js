@@ -12,6 +12,7 @@ import { TopplingPole, BREAKS_OFF_AT } from './toppling.js';
 import { growSmallTree } from './trees.js';
 import { WireSet } from './wires.js';
 import { buildGardenSwing } from './gardenSwing.js';
+import { buildSnowFort } from './snowFort.js';
 import { buildYards } from './yards.js';
 import { fieldstone } from './fieldstone.js';
 import { lightString, bulbMaterial, groupGlowMaterial } from './stringLights.js';
@@ -775,6 +776,7 @@ export function buildProps(scene, kit, lights, vegetation, addSign, resolution) 
 
   buildYards(kit, vegetation);
   buildGardenSwing(kit);
+  buildSnowFort(kit, addSign);
   for (const well of WELLS) buildWell(kit, well);
   buildLakeside(scene, kit, lights, resolution);
   buildIceHole(scene, kit, lights, vegetation, addSign);

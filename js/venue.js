@@ -49,7 +49,7 @@ export class Venue {
 
   get hasOtherPlans() {
     const { chauffeur, stories } = this.village;
-    return chauffeur.isDriving || stories.quietStops.isResting;
+    return chauffeur.isDriving || stories.quietStops.isResting || stories.oneSki.hasTheFloor;
   }
 
   update(dt) {

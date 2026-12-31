@@ -87,6 +87,19 @@ export default async (page, shot) => {
       p.vz = 4;
       p.go({ steer: 1, throttle: 0.35 }, 5);
       o.slow = deg(p.turned);
+      const bend = (steer) => {
+        const q = make(car, road);
+        q.vz = 12;
+        let lift = 0;
+        for (let i = 0; i < 30; i++) lift = Math.max(lift, q.go({ steer, throttle: 0.5 }, 0.05).lift);
+        return { turned: q.turned * 57.3, lift: lift * 57.3 };
+      };
+      const straightOn = (v, input) => {
+        const q = make(car, road);
+        q.vz = v;
+        return q.go(input, 1.5).turned * 57.3;
+      };
+      o.sides = { left: bend(1), right: bend(-1), onGas: straightOn(6, { throttle: 1 }), onBrake: straightOn(12, { brake: 1 }) };
       return o;
     });
   });
@@ -94,9 +107,9 @@ export default async (page, shot) => {
     drift = (r) => +r.gas4.split('/')[1].split('@')[0],
     turned = (s) => +s.split('/')[0];
   for (const row of rows) console.log(`measured ${JSON.stringify(row)}`);
-  say('fourteen cars', rows.length === 14);
-  // An engine at the back, five and a half metres of limousine, four tonnes of bus or the pace of a tractor keep the driven wheels where they are.
-  const HOLDS_ITS_TAIL = ['sapakas', 'mull', 'esimees', 'paasik', 'jonnipunn'];
+  say('fifteen cars', rows.length === 15);
+  // An engine at the back, five and a half metres of limousine, four tonnes of bus, the pace of a tractor or a single wheel right behind the rider keep the driven wheels where they are.
+  const HOLDS_ITS_TAIL = ['sapakas', 'mull', 'esimees', 'paasik', 'jonnipunn', 'külgkorv'];
   say(
     'rear drive swings its tail, front and four wheel drive do not',
     rows.filter((r) => !HOLDS_ITS_TAIL.includes(r.id)).every((r) => (r.toFront ? drift(r) < 15 : drift(r) > 45)),
@@ -108,6 +121,13 @@ export default async (page, shot) => {
       r.toFront === 1 ? turned(r.gas) < turned(r.coast) - 4 : r.toFront ? true : HOLDS_ITS_TAIL.includes(r.id) || turned(r.gas) > turned(r.coast) + 4,
     ),
     rows.map((r) => `${r.id} ${turned(r.coast)}>${turned(r.gas)}`).join(', '),
+  );
+  const isLopsided = ({ sides: { left, right, onGas, onBrake } }) => Math.abs(left.turned + right.turned) > 0.5 || Math.abs(onGas) > 0.5 || Math.abs(onBrake) > 0.5;
+  say('only the one with a basket tells left from right', rows.filter(isLopsided).map(({ id }) => id).join() === 'külgkorv');
+  say(
+    'it pulls to the right on the throttle and to the left on the brake, and the basket flies in right bends alone',
+    of['külgkorv'].sides.onGas < -2 && of['külgkorv'].sides.onBrake > 2 && of['külgkorv'].sides.right.lift > 4 && of['külgkorv'].sides.left.lift === 0,
+    JSON.stringify(of['külgkorv'].sides),
   );
   say(
     'the 4x4 wades',
@@ -173,17 +193,30 @@ export default async (page, shot) => {
       model.change(car);
       model.pose(level, { window: 0, ...passenger });
       const { clearance, stance } = car.dynamics;
-      const betweenTheWheels = stance.halfTrack * 0.7;
+      const [from, to] = stance.halfTrack ? [-stance.halfTrack * 0.7, stance.halfTrack * 0.7] : [-stance.track * 0.8, stance.track * 0.3];
       let belly = Infinity;
       const at = new THREE.Vector3();
       model.coach.root.traverse(({ geometry, matrixWorld }) => {
         const spots = geometry?.attributes.position;
-        for (let i = 0; i < (spots?.count ?? 0); i++) if (Math.abs(at.fromBufferAttribute(spots, i).applyMatrix4(matrixWorld).x) < betweenTheWheels) belly = Math.min(belly, at.y);
+        for (let i = 0; i < (spots?.count ?? 0); i++) {
+          const { x, y } = at.fromBufferAttribute(spots, i).applyMatrix4(matrixWorld);
+          if (x > from && x < to) belly = Math.min(belly, y);
+        }
       });
       const drawn = [0, 2].flatMap((i) => {
-        const { min, max } = new THREE.Box3().setFromObject(model.wheels[i].spin, true);
         const { radius, width } = car.dynamics.tyreOf(stance.wheels[i]);
-        return [(max.y - min.y) / 2 - radius, max.x - min.x - width];
+        const { min, max } = new THREE.Box3().setFromObject(model.wheels[i].spin, true);
+        const [middle, tyre] = [(min.y + max.y) / 2, { left: -Infinity, right: Infinity }];
+        model.wheels[i].spin.traverse(({ geometry, matrixWorld }) => {
+          const spots = geometry?.attributes.position;
+          for (let k = 0; k < (spots?.count ?? 0); k++) {
+            const { x, y } = at.fromBufferAttribute(spots, k).applyMatrix4(matrixWorld);
+            if (Math.abs(y - middle) < radius * 0.5) continue;
+            tyre.left = Math.max(tyre.left, x);
+            tyre.right = Math.min(tyre.right, x);
+          }
+        });
+        return [(max.y - min.y) / 2 - radius, tyre.left - tyre.right - width];
       });
       const off = [belly - clearance, ...drawn].map((metres) => Math.round(metres * 1000));
       return { id: car.id, off };

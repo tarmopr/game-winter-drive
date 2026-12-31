@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { ThingModels, oneMitten, OUTDOORS } from './thingModels.js';
 import { makeFlare } from './flare.js';
-import { DRIVER } from './occupants.js';
+import { DRIVER } from './driverFigure.js';
 import { Figure, taperedCapsule, v3 } from './sculpt.js';
 import { clamp } from './util.js';
 

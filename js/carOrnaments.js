@@ -80,9 +80,13 @@ export function gardenBench(bodywork) {
 
 // On the lid, or on the roof of a car that has none.
 export function benchPlace(shape) {
+  if (shape.benchAt) return shape.benchAt;
   const z = shape.tail + BENCH_AT;
-  return v3(0, Math.max(...[-0.14, 0, 0.14].map((aside) => shape.topAt(z + aside))) + 0.012, z);
+  return { y: Math.max(...[-0.14, 0, 0.14].map((aside) => shape.topAt(z + aside))) + 0.012, z, turn: 0 };
 }
+
+// From the middle of the front to the middle of the back, and home again on the other side.
+const bothHalves = (half) => [...half, ...half.slice(1, -1).reverse().map(({ x, y, z }) => v3(-x, y, z))];
 
 // One string under the roof and one along the shoulders. Every fourth bulb has the same colour and blinks together.
 export class FairyLights {
@@ -104,15 +108,15 @@ export class FairyLights {
     this.model.visible = isLit;
     this.model.clear();
     if (!isLit) return;
-    if (!this.strings.has(this.shape)) this.strings.set(this.shape, this.shape.garlands.map((half) => this.string(half)));
-    this.model.add(...this.strings.get(this.shape));
+    const { shape, strings } = this;
+    if (!strings.has(shape)) strings.set(shape, (shape.garlandLoops ?? shape.garlands.map(bothHalves)).map((loop) => this.string(loop)));
+    this.model.add(...strings.get(shape));
   }
 
-  string(half) {
-    const middle = v3(0, half.reduce((sum, { y }) => sum + y, 0) / half.length, (half[0].z + half.at(-1).z) / 2);
+  string(loop) {
+    const middle = loop.reduce((sum, p) => sum.add(p), v3(0, 0, 0)).divideScalar(loop.length);
     const outwards = (p) => p.clone().addScaledVector(p.clone().sub(middle).setY(0).normalize(), 0.014);
-    const other = half.slice(1, -1).reverse().map(({ x, y, z }) => v3(-x, y, z));
-    const curve = new THREE.CatmullRomCurve3([...half, ...other].map(outwards), true, 'centripetal');
+    const curve = new THREE.CatmullRomCurve3(loop.map(outwards), true, 'centripetal');
     const count = Math.round(curve.getLength() / BULBS_APART / BULB_COLOURS.length) * BULB_COLOURS.length;
     const string = new THREE.Group();
     const slack = Array.from({ length: count * 2 }, (_, i) => curve.getPointAt(i / (count * 2)).add(v3(0, i % 2 ? -HANGS : 0, 0)));

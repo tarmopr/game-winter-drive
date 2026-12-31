@@ -2,11 +2,12 @@ import * as THREE from 'three';
 import { Burbot } from './burbot.js';
 import { KAHLAJA } from './carKahlaja.js';
 import { Cat } from './cat.js';
+import { LanternLight } from './lanternLight.js';
 import { groundHeight } from './layout.js';
 import { villageMaterial } from './lighting.js';
 import { bigShawl, shawlEnd } from './shawl.js';
 import { Figure, v3, ellipsoid, taperedCapsule, blend, mix3, step01 } from './sculpt.js';
-import { FLAME, flickerOf, stormLantern } from './stormLantern.js';
+import { stormLantern } from './stormLantern.js';
 import { clamp, damp, lerp, smoothstep, valueNoise, wrapAngle } from './util.js';
 import { VehicleModel } from './vehicleModel.js';
 import { AT_EASE, Villager } from './villager.js';
@@ -23,11 +24,8 @@ const ROD = { hand: v3(-0.085, 0.665, 0.435), raisedBy: 0.26, length: 0.62, rest
 const WATERLINE = 0.014;
 const SLUSH_LIES = { within: 0.18, high: 0.052 };
 const FISH = { hangs: 0.13, waits: -0.85, size: 1.05 };
-const LANTERN_SHINES_FROM = 0.42;
 
 const DRAWN_WITHIN = 130;
-const [SHINES_WITHIN, SHADOW_WITHIN] = [70, 60];
-const GLOW = 0.26;
 const CASTS = { centre: v3(0, 0.62, 0.05), half: v3(0.24, 0.50, 0.24) };
 const NECK_TURNS = 1.1;
 
@@ -210,8 +208,7 @@ export class AnglersCamp {
     this.lantern.position.set(LANTERN.x, 0.012, LANTERN.z);
     this.root.add(this.mall.root, this.cat.root, this.rod, this.line, this.fish.root, this.boat.root, this.lantern, belongings().build(wool), hole().build(wet));
     this.bodies = [{ box: true, hx: 1.12, hz: 1.86, kind: 'house' }, { r: 0.95, kind: 'house' }];
-    this.glow = { position: v3(0, -99, 0), color: new THREE.Color(0, 0, 0) };
-    village.post.lamps.push(this.glow);
+    this.light = new LanternLight(village, this.root, { at: this.lantern.position, size: LANTERN.size, casts: CASTS });
     this.clock = this.raised = this.tugs = 0;
     scene.add(this.root);
   }
@@ -235,7 +232,7 @@ export class AnglersCamp {
   strike() {
     for (const body of this.bodies) this.village.physics.grid.remove(body);
     this.root.visible = false;
-    this.glow.color.setScalar(0);
+    this.light.goOut();
   }
 
   // Where the boat stands, for whoever drives it away.
@@ -253,7 +250,7 @@ export class AnglersCamp {
     this.root.visible = distance < DRAWN_WITHIN;
     this.clock += dt;
     if (!this.root.visible) {
-      this.glow.color.setScalar(0);
+      this.light.goOut();
       return;
     }
     this.raised = damp(this.raised, raises, 3.2, dt);
@@ -262,7 +259,7 @@ export class AnglersCamp {
     this.look(dt, listener);
     this.boat.lightUp({ lamps: 0, brakes: 0 });
     this.boat.follow();
-    this.shine(distance);
+    this.light.burn(this.clock, distance);
   }
 
   fishFor() {
@@ -303,15 +300,5 @@ export class AnglersCamp {
     const isCurious = heard && Math.sin(this.clock * 0.5) > 0.55;
     const catTurn = isCurious ? clamp(wrapAngle(Math.atan2(heard.x - CAT.x, heard.z - CAT.z) - CAT.turn), -1.2, 1.2) : 0.05;
     cat.update(dt, { turn: catTurn, nod: isCurious ? -0.15 : lerp(0.48, -0.42, raised), cares: Math.max(this.tugs, raised) });
-  }
-
-  shine(distance) {
-    const color = FLAME.light.clone().multiplyScalar(1.35 * flickerOf(this.clock));
-    this.glow.color.copy(color).multiplyScalar(GLOW);
-    this.glow.position.copy(this.root.localToWorld(v3(LANTERN.x, FLAME.up * LANTERN.size, LANTERN.z)));
-    const { limelight } = this.village;
-    const position = this.glow.position.clone().setY(this.glow.position.y + LANTERN_SHINES_FROM);
-    if (distance < SHINES_WITHIN) limelight.askForLamp(this, { position, color, distance });
-    if (distance < SHADOW_WITHIN) limelight.askForShadow(this, { ...CASTS, root: this.root, distance });
   }
 }

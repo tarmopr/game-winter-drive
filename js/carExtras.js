@@ -98,23 +98,28 @@ export class CarExtras {
     for (const model of this.everything) model.visible = false;
     car.body.add(...this.everything);
     car.whenChanged(({ shape, lamps, plate }) => {
+      const { aside = 0 } = shape;
       cover.layOver(shape);
+      cover.model.position.x = aside;
       const { roof, halfWidths } = shape.cabin;
       const crown = shape.crown ?? { y: roof, z: ANTLERS_AT.z, half: halfWidths[1] };
-      horns.position.set(0, crown.y - ANTLERS_AT.roof, crown.z - ANTLERS_AT.z);
+      horns.position.set(aside, crown.y - ANTLERS_AT.roof, crown.z - ANTLERS_AT.z);
       horns.scale.x = (crown.half + 0.055) / ANTLERS_APART;
       const { y: noseY, z: noseZ } = shape.redNoseAt ?? { y: lamps.y + NOSE_AT.aboveLamps, z: shape.nose + NOSE_AT.ahead };
-      nose.position.set(0, noseY, noseZ);
+      nose.position.set(aside, noseY, noseZ);
       // On a low nose it is a smaller one and hangs higher, or the bow would cover the number plate.
-      const size = clamp((lamps.y - plate.front.y) / WREATH_AT.fitsAbovePlate, WREATH_AT.smallest, 1);
+      const plateY = plate.front?.y ?? 0;
+      const size = clamp((lamps.y - plateY) / WREATH_AT.fitsAbovePlate, WREATH_AT.smallest, 1);
       wreath.scale.setScalar(size);
-      const { y, z, lean = 0 } = shape.wreathAt ?? { y: Math.max(lamps.y + WREATH_AT.aboveLamps, plate.front.y + WREATH_AT.bowHangs * size), z: shape.nose + WREATH_AT.ahead };
-      wreath.position.set(0, y, z);
+      const { y, z, lean = 0 } = shape.wreathAt ?? { y: Math.max(lamps.y + WREATH_AT.aboveLamps, plateY + WREATH_AT.bowHangs * size), z: shape.nose + WREATH_AT.ahead };
+      wreath.position.set(aside, y, z);
       wreath.rotation.x = lean;
-      bench.position.copy(benchPlace(shape));
+      const benchAt = benchPlace(shape);
+      bench.position.set(aside, benchAt.y, benchAt.z);
+      bench.rotation.y = benchAt.turn;
       this.lights.hangOn(shape);
-      const perch = shape.nose - PIKE_BEHIND_NOSE;
-      this.models.pike[0].position.set(0, shape.deckPoint(perch, 0).y + 0.088 + COVER.thickness, perch);
+      const perch = shape.perchAt ?? shape.nose - PIKE_BEHIND_NOSE;
+      this.models.pike[0].position.set(aside, shape.deckPoint(perch, 0).y + 0.088 + COVER.thickness, perch);
     });
   }
 

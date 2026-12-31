@@ -13,6 +13,7 @@ const SMALL = 0.45;
 const LIGHT = { madeOf: ['paint', 'metal'], takes: 1 };
 const COMES_APART = {
   snowman: { madeOf: ['snow', 'paint'], takes: 1 },
+  snowFort: { madeOf: ['snow', 'paint'], takes: 1 },
   stoneWall: { madeOf: ['plaster'], takes: 0.42 },
   shelter: { madeOf: ['boardV', 'paint'], takes: 0.55 },
   swing: { ...LIGHT, takes: 1.5 },

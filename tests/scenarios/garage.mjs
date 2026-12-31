@@ -42,6 +42,7 @@ export default async (page, shot) => {
         esimees: () => a.album.found.add('beat rein'),
         viuh: () => a.album.found.add('beat linda'),
         kahlaja: () => a.album.found.add('burbot'),
+        'külgkorv': () => a.album.found.add('one ski'),
         kärt: () => {
           for (let i = 0; i < 8; i++) a.todo.done.add('chore' + i);
         },
@@ -98,7 +99,7 @@ export default async (page, shot) => {
       return harmakyla.indoors.isAway && harmakyla.garage.memory.chosen === 'punane';
     }),
   );
-  for (const id of ['mull', 'esimees', 'viuh', 'kahlaja', 'paasik', 'jonnipunn', 'punane', 'mossu']) {
+  for (const id of ['mull', 'esimees', 'viuh', 'kahlaja', 'paasik', 'jonnipunn', 'külgkorv', 'punane', 'mossu']) {
     await page.keyboard.press('ArrowRight');
     await page.waitForFunction((id) => V.car.id === id && !V.isSwapping, id);
   }

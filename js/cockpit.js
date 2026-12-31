@@ -8,6 +8,7 @@ import { buildMirror } from './rearView.js';
 import { Instruments } from './instruments.js';
 import { Newspaper } from './cockpitNewspaper.js';
 import { buildArms } from './cockpitArms.js';
+import { RimGrips, roundTheRim } from './steeringGrips.js';
 
 const FINISHES = {
   dash: { on: 'matte', colour: 0x57524b }, card: { on: 'matte', colour: 0x5c534b }, cardTop: { on: 'matte', colour: 0x4c4742 }, carpet: { on: 'matte', colour: 0x3b3a3f },
@@ -16,7 +17,7 @@ const FINISHES = {
   chrome: { on: 'metal', colour: 0xb4b7bb }, enamel: { on: 'enamel', colour: 0xffffff },
 };
 const WHEEL_TURNS = 3.1;
-const HANDS_FOLLOW = 0.95;
+const WHEEL_FOLLOWS = 18;
 const PAPER = { y: 0.985, z: 0.298, tilt: 0.30, heldAt: { y: 0.93, z: 0.292, halfWidth: 0.146 } };
 const HALF_ROUND = Math.PI / 2;
 
@@ -44,13 +45,14 @@ export class Cockpit {
     this.finishes = { ...FINISHES, ...style.finishes };
     this.trim = new Trim(this.finishes);
     this.wheel = wheelOf(car);
-    this.hands = { apart: 66, rises: 17, sinks: 46, ...style.wheel.hands };
+    this.grips = this.wheel.grips ?? new RimGrips(this.wheel, style.wheel.hands);
     this.wheelTurns = style.wheel.turns ?? WHEEL_TURNS;
+    this.wheelFollows = style.wheel.follows ?? WHEEL_FOLLOWS;
     this.turned = 0;
 
     this.mountWheel(style);
     style.furnish(this, style);
-    this.root.add(...this.trim.build(this.surfaces));
+    for (const mesh of this.trim.build(this.surfaces)) this.root.add(mesh);
     this.arms = buildArms(bodywork, figure, this.root);
     const { x, y, z } = style.lampAt ?? { x: this.wheel.x, y: 0.985, z: 0.44 };
     this.lampAt = v3(x, y, z).add(this.root.position);
@@ -95,9 +97,10 @@ export class Cockpit {
     mount.add(this.turning);
     this.root.add(mount);
     const trim = new Trim(this.finishes);
-    buildWheel(trim, { radius: this.wheel.radius, ...wheel });
+    const { build = buildWheel } = wheel;
+    build(trim, { radius: this.wheel.radius, ...wheel });
     this.turning.add(...trim.build(this.surfaces));
-    this.trim.fix(facingDriver(this.wheel), (flat) => buildColumn(flat, column));
+    if (column) this.trim.fix(facingDriver(this.wheel), (flat) => buildColumn(flat, column));
   }
 
   // Lights that only shine while somebody looks at them from in here.
@@ -111,7 +114,7 @@ export class Cockpit {
 
   update(dt, { steer, dogDrives, outOfWindow, headline, lamps, ...readings }) {
     const wanted = steer * this.wheelTurns;
-    this.turned = damp(this.turned, wanted, 18, dt);
+    this.turned = damp(this.turned, wanted, this.wheelFollows, dt);
     this.turning.rotation.z = this.turned;
     this.instruments.show(readings);
     this.light(true, lamps);
@@ -121,15 +124,9 @@ export class Cockpit {
     if (outOfWindow) this.holdOutside(outOfWindow, dogDrives);
   }
 
-  // The hands go round with the rim as far as is comfortable, and then let it slide through. No arm crosses the dials.
   holdWheel() {
-    const { apart, rises, sinks } = this.hands;
     const mount = facingDriver(this.wheel);
-    for (const [arm, side] of [[this.arms.left, 1], [this.arms.right, -1]]) {
-      const reach = THREE.MathUtils.degToRad(this.turned * side < 0 ? rises : sinks);
-      const angle = side * THREE.MathUtils.degToRad(apart) + reach * Math.tanh((this.turned * HANDS_FOLLOW) / reach);
-      arm.reach(mount.clone().multiply(this.gripAt(angle, this.wheel.radius, side)), this.seats.driver);
-    }
+    for (const [arm, side] of [[this.arms.left, 1], [this.arms.right, -1]]) arm.reach(mount.clone().multiply(this.grips.at(this.turned, side)), this.seats.driver);
   }
 
   // The hand at the window, whichever seat its owner is in.
@@ -138,11 +135,6 @@ export class Cockpit {
     const fromHere = new THREE.Matrix4().makeTranslation(-x, -y, -z);
     if (dogDrives) this.arms.right.reach(fromHere.scale(new THREE.Vector3(-1, 1, 1)).multiply(grip), this.seats.dog);
     else this.arms.left.reach(fromHere.multiply(grip), this.seats.driver);
-  }
-
-  // The angle goes against the clock from the top, as the driver sees it. A left hand is a right hand in a mirror.
-  gripAt(angle, radius, side) {
-    return new THREE.Matrix4().makeRotationZ(angle).multiply(new THREE.Matrix4().makeScale(-side, 1, 1).setPosition(0, radius, 0));
   }
 
   read(headline) {
@@ -155,7 +147,7 @@ export class Cockpit {
     }
     this.newspaper.print(headline);
     const mount = facingDriver({ x, y: heldAt.y + perch, z: heldAt.z, tilt });
-    for (const [arm, side] of [[this.arms.left, 1], [this.arms.right, -1]]) arm.reach(mount.clone().multiply(this.gripAt(side * HALF_ROUND, heldAt.halfWidth, side)), x);
+    for (const [arm, side] of [[this.arms.left, 1], [this.arms.right, -1]]) arm.reach(mount.clone().multiply(roundTheRim(side * HALF_ROUND, heldAt.halfWidth, side)), x);
   }
 
   showWithin(isSeen) {

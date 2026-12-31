@@ -3,7 +3,7 @@ import { villageMaterial } from './lighting.js';
 import { furMaterials, growCoat } from './fur.js';
 import { clamp, lerp as mix, valueNoise } from './util.js';
 import { Figure, v3, ellipsoid, taperedCapsule, blend, mix3, step01 } from './sculpt.js';
-import { PATTERN } from './occupants.js';
+import { PATTERN } from './driverFigure.js';
 import { BLACK_FUR, TAN_FUR, WHITE_FUR, TONGUE, dogFur } from './muri.js';
 
 const EYE_BASE = [0.01, 0.009, 0.008];

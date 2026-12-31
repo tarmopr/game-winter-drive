@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { valueNoise, clamp, damp, lerp, wrapAngle } from './util.js';
-import { shavenFace, beardedFace, knittedHat } from './occupants.js';
+import { shavenFace, beardedFace } from './occupants.js';
+import { knittedHat } from './driverFigure.js';
 import { portrait, Expression } from './portraits.js';
 import { Figure, v3, ellipsoid, taperedCapsule, blend, mix3, step01 } from './sculpt.js';
 
@@ -24,7 +25,7 @@ const TO_PALM = FOREARM + 0.055;
 const STRIDE = 1.1;
 const REACH = v3(0, 0, 0);
 
-export const AT_EASE = { sit: 0, lean: 0, nod: 0, turn: 0, tilt: 0, knees: 0, arms: [{ forward: 0.06, out: 0.10, bend: 0.22 }, { forward: 0.06, out: 0.10, bend: 0.22 }] };
+export const AT_EASE = { sit: 0, lean: 0, nod: 0, turn: 0, tilt: 0, knees: 0, apart: 0, arms: [{ forward: 0.06, out: 0.10, bend: 0.22 }, { forward: 0.06, out: 0.10, bend: 0.22 }] };
 
 const ball = ({ x, y, z }, radius) => ellipsoid(x, y, z, radius, radius, radius);
 
@@ -339,7 +340,7 @@ export class Villager {
   update(dt, speed = 0) {
     this.clock += dt;
     const { now, wanted } = this;
-    for (const key of ['sit', 'lean', 'nod', 'turn', 'tilt', 'knees']) now[key] = damp(now[key], wanted[key] ?? 0, 6, dt);
+    for (const key of ['sit', 'lean', 'nod', 'turn', 'tilt', 'knees', 'apart']) now[key] = damp(now[key], wanted[key] ?? 0, 6, dt);
     const before = Math.floor(this.phase * 2);
     this.phase += (Math.abs(speed) / STRIDE) * dt;
     this.effort = damp(this.effort, Math.min(1, Math.abs(speed) / 1.3), 8, dt);
@@ -352,6 +353,7 @@ export class Villager {
       const swing = Math.sin(turn + (side > 0 ? 0 : Math.PI));
       const drive = Math.max(0, Math.cos(turn + (side > 0 ? 0 : Math.PI)));
       hip.rotation.x = lerp(-now.lean - 0.42 * swing * this.effort, -1.56 - now.lean, now.sit);
+      hip.rotation.z = side * now.apart * now.sit;
       knee.rotation.x = lerp((0.08 + 0.75 * drive) * this.effort, 0.06 + now.knees, now.sit);
     }
     this.expression?.update(dt);

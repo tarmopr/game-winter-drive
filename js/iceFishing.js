@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { AnglersCamp } from './anglersCamp.js';
+import { CarOffer } from './carOffer.js';
 import { distanceToObstacle } from './colliders.js';
 import { houses } from './layout.js';
 import { nearby } from './tailor.js';
@@ -39,11 +40,13 @@ const CAUGHT = [
   ['Luts! Kass, vaata! … Kass vaatas. Kass on rahul.', 'A burbot! Cat, look! … The cat has looked. The cat is pleased.'],
   ['Võta Kahlaja. Kes toob vorsti, on meeskond.', 'Take the Wader. Whoever brings the sausage is crew.'],
 ];
-const CLIMB_ABOARD = ['Astun pardale', 'Climb aboard'];
-const INTO_GARAGE = ['Las ootab garaažis', 'Let it wait in the garage'];
-const BEHIND_CURTAIN = ['Ankur sisse', 'Anchor aweigh'];
-const TAKES_YOUR_CAR = ['Sinu auto viin ise garaaži. Ettevaatlikult: see ju ei uju.', 'I will take your car to the garage. Carefully: that one does not float.'];
-const TAKES_BOAT = ['Viime Kahlaja ise sinu garaaži. Kass tüürib.', 'We will take the Wader to your garage. The cat steers.'];
+const OFFER = {
+  takeIt: CAUGHT.at(-1),
+  climbAboard: ['Astun pardale', 'Climb aboard'],
+  behindCurtain: ['Ankur sisse', 'Anchor aweigh'],
+  takesYourCar: ['Sinu auto viin ise garaaži. Ettevaatlikult: see ju ei uju.', 'I will take your car to the garage. Carefully: that one does not float.'],
+  bringsIt: ['Viime Kahlaja ise sinu garaaži. Kass tüürib.', 'We will take the Wader to your garage. The cat steers.'],
+};
 const HUSH = ['Tss! Luts arvab, et hommik käes.', 'Shh! The burbot will think it is morning.'];
 const NEWS = ['Kass sõi lutsu ära. Nüüd tahab ta tuunikala.', 'The cat has finished the burbot. Now he wants tuna.'];
 
@@ -58,6 +61,7 @@ export class IceFishing {
     this.camp = nearby(SPOT, () => new AnglersCamp(scene, village));
     this.talk = new Talk(village);
     this.voice = { name: 'Mall', pitch: PITCH, person: this.camp.mall };
+    this.offer = new CarOffer(village, { id: 'kahlaja', lines: OFFER, quoted, says: (line) => this.say(line), berth: () => this.camp.berth, leave: () => this.goHome() });
     this.clock = 0;
     this.state = 'home';
     surprises.notes.push((id) => (id === HOME && this.isOut ? [`Silt uksel: „${NOTE[0]}“`, `A note on the door: “${NOTE[1]}”`] : null));
@@ -66,7 +70,7 @@ export class IceFishing {
   }
 
   reset() {
-    if (this.isAsking) this.stopAsking();
+    this.offer.withdraw();
     this.goHome();
     this.hasEaten = this.album.found.has('burbot');
     Object.assign(this, { stoodFor: 0, told: 0, talksAt: 0, hasMet: false, bitesSince: null, hasSplashed: false });
@@ -135,7 +139,7 @@ export class IceFishing {
     const since = this.bitesSince === null ? -1 : this.clock - this.bitesSince;
     const isNibbling = BITES.nibbles.some(([from, to]) => since > from && since < to);
     const isPulling = since > BITES.pulls;
-    const listener = this.talk.isGoing || this.isAsking || (this.isNear && this.state === 'waiting') ? this.isShown ? this.viewpoint : new THREE.Vector3(this.player.x, 1.4, this.player.z) : null;
+    const listener = this.talk.isGoing || this.offer.isOpen || (this.isNear && this.state === 'waiting') ? this.isShown ? this.viewpoint : new THREE.Vector3(this.player.x, 1.4, this.player.z) : null;
     this.stoodFor = this.isNear ? this.stoodFor + dt : 0;
     this.camp.live(dt, { distance: this.distance, raises: isPulling ? 1 : 0, tugs: isPulling ? (since < BITES.tires ? 1 : 0.25) : isNibbling ? 0.8 : 0, listener });
   }
@@ -174,7 +178,7 @@ export class IceFishing {
     this.state = 'caught';
     this.surprises.found.add('burbot');
     this.village.passenger.perform('joy');
-    this.tell(CAUGHT, () => this.offer());
+    this.tell(CAUGHT, () => (this.isNear ? this.offer.make() : this.offer.sendToGarage()));
   }
 
   splash() {
@@ -184,47 +188,9 @@ export class IceFishing {
     for (let i = 0; i < 9; i++) this.village.puffs.emit({ x, y: y + 0.05, z }, { x: Math.cos(i * 0.7) * 0.5, y: 1.1 + Math.random() * 0.8, z: Math.sin(i * 0.7) * 0.5 }, { size: 0.06, growth: 0.25, life: 0.7, alpha: 0.34, gravity: 3.2 });
   }
 
-  // With somebody else's cart on the hook, the boat can only go to the garage.
-  offer() {
-    if (this.village.trailer.isHitched || !this.isNear) {
-      this.sendToGarage();
-      return;
-    }
-    this.isAsking = true;
-    this.game.say(...quoted(CAUGHT.at(-1)), 60);
-    this.choice.ask([CLIMB_ABOARD, INTO_GARAGE], (index) => {
-      this.isAsking = false;
-      this.game.messageUntil = 0;
-      if (index === 0) this.village.indoors.behindCurtain(BEHIND_CURTAIN, () => this.climbAboard());
-      else this.sendToGarage();
-    });
-  }
-
-  stopAsking() {
-    this.isAsking = false;
-    this.choice.close();
-    this.game.messageUntil = 0;
-  }
-
   caught() {
-    if (this.isAsking && !this.isCarStill) {
-      this.stopAsking();
-      this.sendToGarage();
-    }
-    if (!this.isAsking && !this.talk.isGoing && this.distance > PACKS_UP_BEYOND) this.goHome();
-  }
-
-  climbAboard() {
-    const { village } = this;
-    const { x, z, yaw } = this.camp.berth;
-    this.goHome();
-    village.garage.handOver('kahlaja');
-    village.placeCar(x, z, yaw);
-    this.say(TAKES_YOUR_CAR);
-  }
-
-  sendToGarage() {
-    this.say(TAKES_BOAT);
+    if (this.offer.isOpen && !this.isCarStill) this.offer.driveOff();
+    if (!this.offer.isOpen && !this.talk.isGoing && this.distance > PACKS_UP_BEYOND) this.goHome();
   }
 
   say(line) {
@@ -241,7 +207,7 @@ export class IceFishing {
 
   // While she talks, and while something moves under the ice.
   get isShown() {
-    return this.isOut && this.isNear && (this.talk.isGoing || this.isAsking || this.state === 'biting');
+    return this.isOut && this.isNear && (this.talk.isGoing || this.offer.isOpen || this.state === 'biting');
   }
 
   get viewpoint() {

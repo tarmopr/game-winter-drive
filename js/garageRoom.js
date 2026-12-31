@@ -26,7 +26,8 @@ const FONT = '"Overpass", Arial, sans-serif';
 
 // What a car keeps from the lamps, for screens that draw no shadows, and for the crevices on those that do.
 function shadeUnder({ shape, dynamics }) {
-  const [halfWidth, halfLength] = [shape.plan.halfWidth, (shape.nose - shape.tail) / 2];
+  const { halfWidth, offCentre = 0 } = shape.plan;
+  const halfLength = (shape.nose - shape.tail) / 2;
   const [reachesAcross, reachesAlong] = [halfWidth + SHADE.beyond, halfLength + SHADE.beyond];
   const [across, along] = [96, 192];
   const texture = new THREE.CanvasTexture(painted(across, along, (ctx) => {
@@ -35,14 +36,14 @@ function shadeUnder({ shape, dynamics }) {
       const x = (((i % across) + 0.5) / across * 2 - 1) * reachesAcross;
       const z = ((Math.floor(i / across) + 0.5) / along * 2 - 1) * reachesAlong;
       const body = smoothstep(0.46, -0.06, Math.hypot(Math.max(0, Math.abs(x) - halfWidth + SHADE.insideSides), Math.max(0, Math.abs(z) - halfLength + SHADE.insideEnds)));
-      const wheels = dynamics.stance.wheels.map((wheel) => smoothstep(1, 0, Math.hypot((x - wheel.x) / 0.26, (z + wheel.z) / 0.38)));
+      const wheels = dynamics.stance.wheels.map((wheel) => smoothstep(1, 0, Math.hypot((x + offCentre - wheel.x) / 0.26, (z + wheel.z) / 0.38)));
       picture.data[i * 4 + 3] = 255 * Math.min(0.94, body * SHADE.underBody + Math.max(...wheels) * SHADE.underWheel);
     }
     ctx.putImageData(picture, 0, 0);
   }));
   const shade = new THREE.Mesh(new THREE.PlaneGeometry(reachesAcross * 2, reachesAlong * 2), new THREE.MeshBasicMaterial({ map: texture, color: 0x000000, transparent: true, depthWrite: false }));
   shade.rotation.x = -Math.PI / 2;
-  shade.position.y = SHADE.above;
+  shade.position.set(offCentre, SHADE.above, 0);
   return shade;
 }
 

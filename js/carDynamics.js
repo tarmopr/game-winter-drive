@@ -35,21 +35,27 @@ export const ALL_WHEEL_DRIVE = { toFront: 0.5, name: ['Nelikvedu', 'Four-wheel d
 // tyres: grip of each axle. brakes: share of an ordinary car's. steering: how quickly the wheels turn.
 // clearance: from the road to the lowest thing under the car. wheels: the size of a tyre, and frontWheels where those are
 // smaller ones. stance: where they stand.
+// aside: how far to the right of the driven wheel the weight sits, if there is a sidecar.
 export class Dynamics {
-  constructor({ drive, mass, balance, wheelbase, height, pull, power, topSpeed, swing = 1, tyres = { front: 1.06, rear: 1.18 }, steering = 6.5, softness = 1, clearance, wheels, frontWheels = wheels, brakes = 1, stance = CAR_STANCE }) {
-    Object.assign(this, { drive, mass, pull, power, topSpeed, tyres, steering, height, softness, clearance, wheels, frontWheels, brakes, stance });
+  constructor({ drive, mass, balance, wheelbase, height, pull, power, topSpeed, swing = 1, tyres = { front: 1.06, rear: 1.18 }, steering = 6.5, softness = 1, clearance, wheels, frontWheels = wheels, brakes = 1, stance = CAR_STANCE, aside = 0 }) {
+    Object.assign(this, { drive, mass, pull, power, topSpeed, tyres, steering, height, softness, clearance, wheels, frontWheels, brakes, stance, aside });
     this.weight = mass * GRAVITY;
-    this.toFrontAxle = wheelbase * (1 - balance);
-    this.toRearAxle = wheelbase * balance;
+    const { lead = 0 } = stance;
+    const besideShare = aside / stance.track;
+    this.besideLoad = this.weight * besideShare;
+    this.toRearAxle = wheelbase * (balance + lead * besideShare);
+    this.toFrontAxle = wheelbase - this.toRearAxle;
     this.frontLoad = this.weight * balance;
-    this.rearLoad = this.weight * (1 - balance);
+    this.rearLoad = this.weight - this.frontLoad - this.besideLoad;
     this.pitches = PITCHES * height * softness;
     this.rolls = ROLLS * height * softness;
     this.springs = SPRINGS / softness;
     this.dampers = DAMPERS / softness;
     this.shiftsAlong = height / (wheelbase * GRAVITY);
     this.shiftsAcross = height / (stance.track * GRAVITY);
-    const sinks = Math.min(1, mass / (footprint(wheels) + footprint(frontWheels)) / SNOW_CARRIES);
+    this.shiftsBeside = aside ? this.shiftsAcross : 0;
+    this.lead = lead;
+    const sinks = Math.min(1, (mass * (1 - besideShare)) / (footprint(wheels) + footprint(frontWheels)) / SNOW_CARRIES);
     this.heldBySnow = (sinks * (heldBySnow(clearance, wheels) + heldBySnow(clearance, frontWheels))) / 2;
     this.inertia = mass * wheelbase ** 2 * WEIGHT_AT_THE_ENDS * swing;
   }

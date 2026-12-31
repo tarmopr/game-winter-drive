@@ -2,6 +2,14 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.63.0 (2026-12-31)
+
+- **Külgkorv, the Sidecar.** The fifteenth car has three wheels, a handlebar and no roof. Muri sits in the basket in goggles and has never been so sure that this was his idea.
+- **It drives like nothing else.** The throttle pulls it to the right, the brake to the left. Bends to the left it takes sitting down. To the right the basket would rather fly.
+- **Leena is ready to leave.** She came over the ice from the island of Kihnu for one evening, forty years ago. Her machine stands by the beach sauna and is one ski short.
+- **The children of Kivi have built a fort.** It has walls, a guard, a password, and a very good flagpole.
+- Three new pictures for the album, and one more line on Muri's list.
+
 ## 1.62.0 (2026-12-31)
 
 - **Something black with a fiery tail flies over the village at night,** always home to the same roof. Grandma knew its name: *pisuhänd*.

@@ -18,7 +18,7 @@ const THREADS = { across: STRIPES.reduce((sum, [, width]) => sum + width, 0), al
 const STITCH = 0.0185;
 const MITTEN = { across: 156, along: 52, pixels: 8 };
 
-function skirtCloth() {
+export function skirtCloth() {
   const canvas = canvasOf(THREADS.across * 2, THREADS.along * 2);
   const ctx = canvas.getContext('2d');
   const random = makeRandom(19);

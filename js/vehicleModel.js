@@ -4,7 +4,7 @@ import { Parts } from './carBody.js';
 import { wheelOf } from './cockpits.js';
 import { DRAWN, tyreMiddle } from './carShape.js';
 import { buildWheel } from './carWheels.js';
-import { numberPlate, PAINTED, PLATE } from './carModel.js';
+import { fitWheel, hangPlates, numberPlate, PAINTED, patternAt, UPRIGHT } from './carModel.js';
 import { canvasOf, textureOf } from './coachwork.js';
 import { clamp, damp } from './util.js';
 
@@ -61,7 +61,7 @@ export class VehicleModel {
     this.coach = car.coachwork.assemble(car, this.materials, this.coachRoot, bodywork);
     this.dome = bodywork.dashGlow;
     bodywork.dashLamp.value.set(0, car.shape.cabin.roof - DOME.underRoof, DOME.z);
-    this.buildPlates(bodywork);
+    hangPlates(car, bodywork.material({ map: textureOf(numberPlate(car.plate.text)), roughness: 0.5 }, { salt: 0.3 }), this.coachRoot);
     this.wheels = this.buildWheels(bodywork);
     this.root.add(contactShadows(car.dynamics));
     this.lean = this.dip = this.steer = 0;
@@ -93,33 +93,19 @@ export class VehicleModel {
     return new car.coachwork.Door({ car, coach, coachRoot, materials, hingedMaterials, inverse });
   }
 
-  buildPlates(bodywork) {
-    const { shape, plate } = this.car;
-    const material = bodywork.material({ map: textureOf(numberPlate(plate.text)), roughness: 0.5 }, { salt: 0.3 });
-    for (const [z, y, turn] of [[shape.nose + plate.front.out, plate.front.y, 0], [shape.tail - plate.rear.out, plate.rear.y, Math.PI]]) {
-      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(PLATE.width, PLATE.height), material);
-      mesh.position.set(0, y, z);
-      mesh.rotation.y = turn;
-      this.coachRoot.add(mesh);
-    }
-  }
-
   buildWheels(bodywork) {
-    const { wheels, frontWheels = wheels, dynamics } = this.car;
-    const [rear, front] = [wheels, frontWheels].map((pattern) => buildWheel(pattern, new Parts(bodywork), this.materials));
-    return dynamics.stance.wheels.map((place) => {
-      const { radius, width } = dynamics.tyreOf(place);
-      const side = Math.sign(place.x);
-      const steer = new THREE.Group();
-      const facing = new THREE.Group();
-      const spin = (place.front ? front : rear).clone();
-      spin.scale.set(width / DRAWN.width, radius / DRAWN.radius, radius / DRAWN.radius);
-      steer.position.set(tyreMiddle(dynamics, place), radius, place.z);
-      if (side < 0) facing.rotation.y = Math.PI;
-      facing.add(spin);
-      steer.add(facing);
-      this.root.add(steer);
-      return { steer, spin, side, radius, isFront: place.front };
+    const { car: { wheels, frontWheels, besideWheel, dynamics }, coach, root } = this;
+    const built = (pattern) => pattern && buildWheel(pattern, new Parts(bodywork), this.materials);
+    const patterns = { wheel: built(wheels), frontWheel: built(frontWheels), besideWheel: built(besideWheel) };
+    return dynamics.stance.wheels.map((place, i) => {
+      const { radius, looks, faces, x, y, scale } = fitWheel(dynamics, place);
+      const [steer, side, spin] = [new THREE.Group(), new THREE.Group(), patternAt(place, patterns).clone()];
+      spin.scale.set(...scale);
+      side.rotation.y = faces;
+      steer.position.set(x, y, place.z);
+      steer.add(side.add(spin), ...(coach.besideWheels?.[i] ?? []));
+      root.add(steer);
+      return { steer, spin, looks, radius, isFront: place.front, isBeside: place.isBeside };
     });
   }
 
@@ -158,7 +144,8 @@ export class VehicleModel {
     this.dip = damp(this.dip, clamp(-acceleration * DIPS, -0.03, 0.05), SETTLES, dt);
     this.steer = damp(this.steer, speed > 0.3 ? clamp(Math.atan((yawRate * wheelbase) / speed), -SHARPEST_TURN, SHARPEST_TURN) : this.steer, SETTLES, dt);
     this.body.rotation.set(this.dip, 0, this.lean);
-    for (const { steer, isFront } of this.wheels) if (isFront) steer.rotation.y = this.steer;
+    for (const { steer, isFront } of this.wheels) if (isFront) steer.quaternion.setFromAxisAngle(this.car.shape.steersAbout ?? UPRIGHT, this.steer);
+    this.coach.turnFork?.(this.steer);
   }
 
   // The paint, the salt and the lamps know their place on the car, so they have to know where the car is.
@@ -169,6 +156,6 @@ export class VehicleModel {
   }
 
   roll(metres) {
-    for (const { spin, side, radius } of this.wheels) spin.rotation.x += (side * metres) / radius;
+    for (const { spin, looks, radius, isBeside } of this.wheels) if (!isBeside) spin.rotation.x += (looks * metres) / radius;
   }
 }

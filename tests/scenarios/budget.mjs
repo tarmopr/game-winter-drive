@@ -6,6 +6,8 @@ const PLACES = {
   'the forest': { sample: 430, triangles: 1490, orders: 350 },
   'past the lake': { sample: 640, triangles: 1250, orders: 345 },
   'the church': { sample: 860, triangles: 930, orders: 350 },
+  'Leena at the beach': { stands: { x: 186.6, z: 67.4, yaw: 1.7 }, triangles: 1100, orders: 330 },
+  'the snow fort': { stands: { x: -110.1, z: -80.5, yaw: 2.2 }, triangles: 1130, orders: 550 },
 };
 const CAR = { triangles: 230 };
 const LITTER = { kilobytes: 1000 };
@@ -55,9 +57,10 @@ export default async (page, shot) => {
     };
 
     mode.choose('delivery');
-    return Object.entries(places).map(([name, { sample }]) => {
-      at(0, sample, 1.6, 1);
-      adv(1, { steer: 0, throttle: 0.3, brake: 0, look: 0 });
+    return Object.entries(places).map(([name, { sample, stands }]) => {
+      if (stands) harmakyla.placeCar(stands.x, stands.z, stands.yaw);
+      else at(0, sample, 1.6, 1);
+      adv(1, { steer: 0, throttle: stands ? 0 : 0.3, brake: 0, look: 0 });
       // He is on the road every evening, and the dice decide where.
       stories.postman.root.visible = false;
       return { name, ...costOfFrame() };

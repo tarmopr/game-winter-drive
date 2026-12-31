@@ -100,6 +100,10 @@ const OUTCRIES = {
   ],
 };
 const STOOD_FIRM = {
+  snowFort: [
+    ['Kindlus pidas vastu! Insener on seitsmeaastane.', 'The fort held! The engineer is seven years old.'],
+    ['Uksest oleks ka saanud. Uks on taga.', 'There is a door, you know. It is at the back.'],
+  ],
   stoneWall: [['Kiviaed jäi rahulikuks.', 'The stone wall remained calm.']],
   pole: [
     ['Post jäi püsti. Auto jäi ka, aga vähem uhkelt.', 'The pole is still standing. So is the car, only less proudly.'],

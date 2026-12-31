@@ -120,6 +120,9 @@ const isFarFromRoads = ({ x, z }) => {
   return distance - road.halfWidth > FAR && lakeDistance(x, z) > 4;
 };
 
+// In radians: how high the third wheel hangs before it counts as flying.
+const FLIES_FROM = 0.07;
+
 const isPushedAlong = ({ input }) => input.throttle > 0 || input.brake > 0 || input.handbrake;
 
 // How each car shows what it is good at. Every one of them gives a function that is asked in each frame how much of it is done, from 0 to 1.
@@ -138,6 +141,7 @@ const MEASURES = {
   kahlaja: unbroken(150, (now) => (now.physics.offroad > 0.9 && now.physics.speed > 2 ? now.metres : null), { forgives: 0.8 }),
   paasik: runsLine94,
   jonnipunn: pushesBale,
+  'külgkorv': unbroken(2.2, ({ physics, dt }) => (physics.lift > FLIES_FROM && physics.speed > 2 ? dt : null), { forgives: 0.5 }),
 };
 
 export const OWN_WAY_OF = new Map(Object.entries(OWN_WAYS).map(([find, { car }]) => [car, find]));

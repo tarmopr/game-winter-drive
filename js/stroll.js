@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { groundHeight } from './layout.js';
 import { villageMaterial, shared } from './lighting.js';
-import { DRIVER } from './occupants.js';
+import { DRIVER } from './driverFigure.js';
 import { Villager, AT_EASE } from './villager.js';
 import { Animal } from './animals.js';
 import { Way } from './way.js';

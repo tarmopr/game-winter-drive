@@ -9,7 +9,7 @@ const CORNER = 0.42;
 
 // How high the car reaches at one spot seen from above.
 function heightOf(shape, x, z) {
-  if (z > shape.nose || z < shape.tail || Math.abs(x) > shape.sideX(z, shape.deckHeight(z) - shape.deck.rounding)) return 0;
+  if (z > shape.nose || z < shape.tail || Math.abs(x - (shape.plan.offCentre ?? 0)) > shape.sideX(z, shape.deckHeight(z) - shape.deck.rounding)) return 0;
   return shape.heightOver(x, z);
 }
 
@@ -24,12 +24,13 @@ function withRoundCorners(x, z, halfWidth, halfLength) {
 // A linen sheet thrown over a car: it hangs from whatever sticks out, and gives away no more than that.
 // beyond: how far it reaches past the car. props: whatever else holds it up. lift: how much higher than usual the car stands.
 export function drapeSheet(shape, { beyond, props, lift }, material) {
+  const { offCentre = 0 } = shape.plan;
   const halfWidth = shape.plan.halfWidth + beyond;
   const middle = (shape.tail + shape.nose) / 2;
   const halfLength = (shape.nose - shape.tail) / 2 + beyond;
   const at = (i, j) => {
     const [x, z] = withRoundCorners(lerp(-halfWidth, halfWidth, i / ACROSS), lerp(-halfLength, halfLength, j / ALONG), halfWidth, halfLength);
-    return [x, z + middle];
+    return [x + offCentre, z + middle];
   };
   const index = (i, j) => j * (ACROSS + 1) + i;
   const holds = new Float32Array((ACROSS + 1) * (ALONG + 1));
@@ -38,7 +39,7 @@ export function drapeSheet(shape, { beyond, props, lift }, material) {
     holds[index(i, j)] = height && height + lift;
   }
   for (const [x, y, z] of props) {
-    const i = Math.round(((x + halfWidth) / (2 * halfWidth)) * ACROSS);
+    const i = Math.round(((x - offCentre + halfWidth) / (2 * halfWidth)) * ACROSS);
     const j = Math.round(((z - middle + halfLength) / (2 * halfLength)) * ALONG);
     holds[index(i, j)] = y + lift;
   }

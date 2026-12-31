@@ -8,16 +8,64 @@ export class Stance {
     this.track = halfTrack + rearHalfTrack;
     this.wheelbase = front - rear;
     this.axles = [front, rear];
-    this.hull = hull;
+    this.hull = hull.map((part) => ({ x: 0, ...part }));
     this.doors = doors;
     const [first, last] = [hull[0], hull[hull.length - 1]];
-    this.reach = { front: first.z + first.r, back: last.r - last.z, aside: Math.max(...hull.map(({ r }) => r)) + 0.1 };
-    // The box that others keep clear of.
-    this.size = { hx: this.reach.aside - BESIDE_METAL, hz: (this.reach.front + this.reach.back) / 2 };
-    this.wheels = [
+    const [left, right] = [1, -1].map((side) => Math.max(...this.hull.map(({ x, r }) => side * x + r)));
+    this.reach = { front: first.z + first.r, back: last.r - last.z, aside: Math.max(left, right) + 0.1 };
+    // The box that others keep clear of, and how far to the left its middle is.
+    this.size = { hx: (left + right) / 2 + 0.1 - BESIDE_METAL, hz: (this.reach.front + this.reach.back) / 2 };
+    this.offCentre = (left - right) / 2;
+    this.wheels = this.standOn();
+    this.lie = { base: 0, climbs: 0, tilts: 0 };
+  }
+
+  standOn() {
+    const { halfTrack, rearHalfTrack, axles: [front, rear] } = this;
+    return [
       { x: halfTrack, z: front, front: true }, { x: -halfTrack, z: front, front: true },
       { x: rearHalfTrack, z: rear, front: false }, { x: -rearHalfTrack, z: rear, front: false },
     ];
+  }
+
+  // From how high the ground is under each wheel: the height of the middle, and how much higher the front and the left are.
+  lieOf([frontLeft, frontRight, rearLeft, rearRight]) {
+    const [front, rear] = [(frontLeft + frontRight) / 2, (rearLeft + rearRight) / 2];
+    return this.lies((front + rear) / 2, front - rear, (frontLeft + rearLeft - frontRight - rearRight) / 2);
+  }
+
+  // Asked for a hundred times a second, so the answer is written over the last one.
+  lies(base, climbs, tilts) {
+    const { lie } = this;
+    lie.base = base;
+    lie.climbs = climbs;
+    lie.tilts = tilts;
+    return lie;
+  }
+}
+
+// Two wheels in line, and beside them a third one that neither pulls, steers, brakes nor turns: it stands on a ski.
+export class SidecarStance extends Stance {
+  constructor({ beside, ...rest }) {
+    super({ halfTrack: 0, ...rest });
+    this.beside = beside;
+    this.track = Math.abs(beside.x);
+    this.wheels = this.standOn();
+  }
+
+  standOn() {
+    const { axles: [front, rear], beside } = this;
+    return [{ x: 0, z: front, front: true }, { x: 0, z: rear, front: false }, { ...beside, front: false, isBeside: true }];
+  }
+
+  // How far forward of the rear wheel the third one stands, as a share of the wheelbase.
+  get lead() {
+    return (this.beside.z - this.axles[1]) / this.wheelbase;
+  }
+
+  lieOf([front, rear, beside]) {
+    const { axles: [ahead], wheelbase, lead } = this;
+    return this.lies(front - ((front - rear) * ahead) / wheelbase, front - rear, rear + (front - rear) * lead - beside);
   }
 }
 
@@ -33,3 +81,5 @@ export const TRACTOR_STANCE = new Stance({ halfTrack: 0.70, front: 1.05, rear: -
 // A boat two metres wide, counted over its wheels.
 export const WADER_STANCE = new Stance({ halfTrack: 0.957, rearHalfTrack: 0.937, front: 1.02, rear: -0.92, hull: [{ z: 1.56, r: 0.46 }, { z: 0.98, r: 0.98 }, { z: 0.02, r: 1.00 }, { z: -0.90, r: 0.98 }, { z: -1.32, r: 0.54 }], doors: [{ x: 1.40, z: 0.05 }, { x: -1.40, z: 0.05 }] });
 export const BUS_STANCE = new Stance({ halfTrack: 0.90, front: 1.90, rear: -1.55, hull: [{ z: 2.36, r: 1.04 }, { z: 1.18, r: 1.08 }, { z: 0, r: 1.08 }, { z: -1.18, r: 1.08 }, { z: -2.36, r: 1.04 }], doors: [{ x: 1.5, z: 2.3 }, { x: -1.5, z: 0.89 }] });
+// The motorcycle stands on the middle line, and the basket hangs out to the right of it.
+export const SIDECAR_STANCE = new SidecarStance({ front: 0.72, rear: -0.73, beside: { x: -1.13, z: -0.50, raised: 0.032 }, hull: [{ x: 0, z: 0.80, r: 0.34 }, { x: -0.10, z: 0.25, r: 0.46 }, { x: -0.72, z: 0.22, r: 0.42 }, { x: -0.76, z: -0.52, r: 0.50 }, { x: 0, z: -0.62, r: 0.44 }], doors: [{ x: 0.85, z: -0.30 }, { x: -1.55, z: -0.10 }] });

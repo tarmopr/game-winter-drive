@@ -64,7 +64,7 @@ export class QuietStops {
     village.car.body.add(things);
     village.car.whenChanged(({ shape }) => {
       const { z, snow } = shape.teaAt;
-      things.position.z = z;
+      things.position.set(shape.aside ?? 0, 0, z);
       for (const { position } of things.children) position.y = shape.topAt(z + position.z) + snow;
     });
     this.eye = new THREE.Vector3();

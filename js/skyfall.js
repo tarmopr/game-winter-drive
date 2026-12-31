@@ -115,7 +115,7 @@ export class Skyfall {
     const dz = place.z - z;
     const along = dx * Math.sin(yaw) + dz * Math.cos(yaw);
     const aside = dx * Math.cos(yaw) - dz * Math.sin(yaw);
-    if (along > shape.nose || along < shape.tail || Math.abs(aside) > stance.size.hx) return;
+    if (along > shape.nose || along < shape.tail || Math.abs(aside - stance.offCentre) > stance.size.hx) return;
     const top = y + shape.heightOver(aside, along) + clearance - DRAWN.clearance;
     if (place.y > top || place.y < top - 0.5) return;
     place.y = top;

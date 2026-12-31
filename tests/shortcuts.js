@@ -591,6 +591,24 @@ async function catchBurbot() {
   await until(() => iceFishing.state === 'caught');
 }
 
+// First to hear what is missing, then to those who have it, and back.
+async function bringSki() {
+  const { oneSki } = stories;
+  village.album.found.delete('one ski');
+  oneSki.reset();
+  const { berth } = oneSki.leena;
+  const besideLeena = () => park(berth.x - 6, berth.z + 1, berth);
+  const doDeed = () => until(() => { hush(); const { deed } = oneSki; deed?.does(); return deed; });
+  besideLeena();
+  await until(() => oneSki.hasMet && !oneSki.talk.isGoing);
+  atGate(homeOf('kivi'));
+  await doDeed();
+  await until(() => oneSki.ski === 'car' && !oneSki.talk.isGoing);
+  besideLeena();
+  await doDeed();
+  await until(() => isFound('one ski'));
+}
+
 const neighbours = ['kuuse', 'kase', 'tamme', 'saare', 'nurme', 'mae', 'poldu', 'kuur', 'oja', 'metsa', 'ranna', 'lounatalu', 'jarve', 'pihla', 'lepa', 'soo', 'kivi', 'ait', 'vana'];
 const tapes = ['fiddle tape', 'jaw harp tape', 'choir tape', 'disco tape', 'bagpipe tape'];
 const keepsakes = ['lanterns by the sign', 'snow hound', 'street lights', 'bird table', 'muri road', 'snow castle', 'lanterns by the lake', 'village swing'];
@@ -714,6 +732,7 @@ const OWN_WAY_PLAYS = {
   viuh: (isDone) => alongMain(30, isDone),
   kahlaja: (isDone) => crossCountry(isDone),
   paasik: rideLine94,
+  'külgkorv': (isDone) => alongMain(19, isDone),
   jonnipunn: (isDone) => { const { solid } = stories.looseThings.things.find(({ home }) => home.kind === 'bale' && home.x === 62); park(solid.x, solid.z - 5, solid); return steer(() => ({ throttle: 1 }), isDone, 12); },
 };
 
@@ -836,6 +855,7 @@ const PLAYS = {
 
   tractor: pullTractor,
   burbot: catchBurbot,
+  'one ski': bringSki,
   ...each(['three sigulis', 'namesake', 'sleepwalker', 'night patrol', 'moose hunt', 'not a pram', 'two places', 'one seat'], stopInFrontOf),
   'at the door': listenAtDoor,
   ...each(['ants', 'sirje', 'heino', 'helgi', 'ranger', 'maie', 'rein', 'linda'], winAgainst, (id) => `beat ${id}`),

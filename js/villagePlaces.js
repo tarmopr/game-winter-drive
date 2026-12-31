@@ -16,7 +16,7 @@ const ALSO_AT = {
   kirik: ['kirik', 'pastor', 'hymn'],
   korterid: ['snowman'],
   korts: ['pastor ride', 'urmo', 'beer', 'koera karv', 'round', 'turakas', 'must notsu', 'usun ei usu', 'santa at the pub'],
-  ranna: ['sauna', 'sauna bench', 'sauna hens', 'last on the bench', 'santa in the sauna'],
+  ranna: ['one ski', 'sauna', 'sauna bench', 'sauna hens', 'last on the bench', 'santa in the sauna'],
 };
 
 const homes = houses.map(({ id, name, person, type, tint, x, z }) => ({

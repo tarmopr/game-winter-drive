@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { lerp } from './util.js';
+import { lerp, makeRandom } from './util.js';
 
 const profile = (points) => new THREE.LatheGeometry(points.map(([r, w]) => new THREE.Vector2(r, w)), 44).rotateZ(-Math.PI / 2);
 const facing = (angle, radius, x) => new THREE.Matrix4().makeRotationX(angle).multiply(new THREE.Matrix4().makeTranslation(x, radius, 0));
@@ -30,6 +30,22 @@ const racing = (depth, hub) => (parts) => {
   for (let i = 0; i < 16; i++) chrome.add(new THREE.CylinderGeometry(0.0036, 0.0036, 0.006, 6).rotateZ(Math.PI / 2), facing((i / 16) * TAU, 0.172, 0.074 - depth * 0.4));
   chrome.add(new THREE.CylinderGeometry(0.021, 0.023, 0.026, 6).rotateZ(-Math.PI / 2), new THREE.Matrix4().setPosition(hub + 0.012, 0, 0));
 };
+
+const SPOKES = 36;
+// Nothing but wire between the hub and the rim, so one sees through it and it is the same from both sides.
+function wired(parts) {
+  const [rim, casting] = ['chrome', 'casting'].map((name) => parts.of(name));
+  rim.add(profile([[0.194, -0.052], [0.203, -0.056], [0.207, -0.046], [0.196, -0.030], [0.190, 0], [0.196, 0.030], [0.207, 0.046], [0.203, 0.056], [0.194, 0.052], [0.186, 0.026], [0.181, 0], [0.186, -0.026], [0.194, -0.052]]));
+  casting.add(profile([[0, -0.110], [0.022, -0.110], [0.024, -0.082], [0.062, -0.076], [0.062, -0.060], [0.036, -0.050], [0.036, 0.050], [0.062, 0.060], [0.062, 0.076], [0.024, 0.082], [0.022, 0.110], [0, 0.110]]));
+  for (let i = 0; i < SPOKES; i++) {
+    const side = i % 2 ? 1 : -1;
+    const [at, trails] = [(i / SPOKES) * TAU, (i % 4 < 2 ? 1 : -1) * 0.34];
+    const [from, to] = [new THREE.Vector3(side * 0.068, Math.cos(at + trails) * 0.056, Math.sin(at + trails) * 0.056), new THREE.Vector3(side * 0.004, Math.cos(at) * 0.188, Math.sin(at) * 0.188)];
+    const along = to.clone().sub(from);
+    const turned = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), along.clone().normalize());
+    rim.add(new THREE.CylinderGeometry(0.0019, 0.0019, along.length(), 4, 1, true), new THREE.Matrix4().makeRotationFromQuaternion(turned).setPosition(from.add(to).multiplyScalar(0.5)));
+  }
+}
 
 // Each pattern fills the rim of a wheel that looks towards +x.
 export const WHEEL_PATTERNS = {
@@ -93,6 +109,8 @@ export const WHEEL_PATTERNS = {
       parts.of('chrome').add(new THREE.CylinderGeometry(0.0055, 0.0055, 0.012, 6).rotateZ(Math.PI / 2), facing(((i + 0.5) / 5) * TAU, 0.036, 0.030));
     }
   },
+  wired,
+  wiredInChains: wired,
   lorry(parts) {
     parts.of('cream').add(profile([[0.187, -0.05], [0.190, 0.070], [0.178, 0.072], [0.170, 0.040], [0.150, 0.006], [0.112, 0.000], [0.098, 0.022], [0.062, 0.026], [0, 0.026]]));
     parts.of('dark').add(new THREE.CylinderGeometry(0.044, 0.052, 0.050, 24).rotateZ(-Math.PI / 2), new THREE.Matrix4().setPosition(0.045, 0, 0));
@@ -173,7 +191,37 @@ function strappedTube(rubber, slush, screws, strap) {
   for (const share of [0.21, 0.79]) strap.patch(84, 3, (a, b) => round(share + (b - 0.5) * 0.045, a * TAU, 0.0095), { mirror: false, flip: true });
 }
 
-const TREADS = { balloon: strappedTube, racingRear: studdedSlick, racingFront: studdedSlick, tractorRear: luggedTyre, tractorFront: ribbedTyre };
+const [BLOCKS, CLODS] = [34, 26];
+// Round across, as on everything that leans.
+function motorcycleTyre(rubber, slush) {
+  const random = makeRandom(41);
+  rubber.add(profile([[0.200, -0.050], [0.212, -0.070], [0.236, -0.083], [0.258, -0.080], [0.276, -0.062], [0.286, -0.030], [0.287, 0], [0.286, 0.030], [0.276, 0.062], [0.258, 0.080], [0.236, 0.083], [0.212, 0.070], [0.200, 0.050]]));
+  for (let i = 0; i < BLOCKS; i++) {
+    const at = (i / BLOCKS) * TAU;
+    rubber.add(new THREE.BoxGeometry(0.036, 0.012, 0.026), facing(at, 0.287, 0));
+    for (const side of [-1, 1]) rubber.add(new THREE.BoxGeometry(0.036, 0.012, 0.026), facing(at + 0.092, 0.2795, side * 0.047).multiply(new THREE.Matrix4().makeRotationZ(side * -0.58)));
+  }
+  for (let i = 0; i < CLODS; i++) slush.add(new THREE.SphereGeometry(1, 6, 4).scale(random.range(0.006, 0.014), 0.0035, random.range(0.005, 0.013)), facing(random.range(0, TAU), 0.284, random.range(-0.034, 0.034)));
+}
+
+const [LADDERS, LINKS] = [12, 9];
+// A ladder of links laid round the tyre, as the islanders do it for the ice.
+function chainedTyre(rubber, slush, chain) {
+  motorcycleTyre(rubber, slush);
+  const link = new THREE.TorusGeometry(0.0115, 0.0036, 5, 10).scale(1, 0.62, 1);
+  const over = (share) => {
+    const angle = lerp(-0.15, Math.PI + 0.15, share);
+    return { r: 0.232 + 0.064 * Math.sin(angle), x: 0.092 * Math.cos(angle), lean: angle - Math.PI / 2 };
+  };
+  for (let i = 0; i < LADDERS; i++) for (let k = 0; k < LINKS; k++) {
+    const { r, x, lean } = over(k / (LINKS - 1));
+    const sags = 0.022 * Math.sin((k / (LINKS - 1)) * Math.PI) * (i % 2 ? 1 : -1);
+    chain.add(link, facing((i / LADDERS) * TAU + sags, r, x).multiply(new THREE.Matrix4().makeRotationZ(-lean)).multiply(new THREE.Matrix4().makeRotationX(k % 2 ? 0 : Math.PI / 2)));
+  }
+  for (const side of [-1, 1]) chain.add(new THREE.TorusGeometry(0.224, 0.0046, 5, 60).rotateY(Math.PI / 2), new THREE.Matrix4().setPosition(side * 0.088, 0, 0));
+}
+
+const TREADS = { wired: motorcycleTyre, wiredInChains: chainedTyre, balloon: strappedTube, racingRear: studdedSlick, racingFront: studdedSlick, tractorRear: luggedTyre, tractorFront: ribbedTyre };
 
 export function buildWheel(pattern, parts, materials) {
   const group = new THREE.Group();
