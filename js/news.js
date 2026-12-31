@@ -52,6 +52,7 @@ const DEEDS = {
   'bog gives back': ['Raba andis tagasi ühe kummiku. Teist jalga alles oodatakse.', 'The bog has returned one wellington. The other foot is still awaited.'],
   'both boots': ['Soo Urmas käib jälle kahe jalaga. Naabrid harjuvad.', 'Urmas at Soo is walking on both feet again. The neighbours are getting used to it.'],
   'old thirst': ['Leiti õllekann aastast 1703. Õlut ei leitud.', 'A beer jug from 1703 has been found. The beer has not.'],
+  'bog ball': ['Raba kohal nähti silda ja kuuldi polkat. Vald kinnitab, et silda seal ei ole.', 'A bridge was seen over the bog, and a polka was heard. The council confirms that there is no bridge.'],
   'grove snow': ['Hiies tuututati. Lund sadas ainult ühele.', 'Somebody honked in the grove. It snowed on one person only.'],
   santa: ['Jõuluvana sõitis küüdiga. Põhjapõdrad on streigis.', 'Santa got a lift. The reindeer are on strike.'],
   'santa at the pub': ['Jõuluvana istus kõrtsis ja jõi kalja. Kõik on järsku väga head olnud.', 'Santa sat in the pub drinking kvass. Everybody has suddenly been very good.'],

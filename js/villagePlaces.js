@@ -30,7 +30,7 @@ const corners = () => [
   { id: 'bus stop', kind: 'stop', x: busStop.queue.x, z: busStop.queue.z, name: ['Bussipeatus', 'Bus stop'], finds: ['nod', 'hello', 'bus', 'spare key', 'walking trees'] },
   { id: 'lake', kind: 'lake', x: LAKE.x, z: LAKE.z + 14, name: ['Järv', 'The lake'], finds: ['ice road', 'pike', 'burbot', 'doughnut', 'echo'] },
   { id: 'grove', kind: 'grove', x: GROVE.x, z: GROVE.z, name: ['Hiis', 'The grove'], finds: ['hiievana', 'ribbon'] },
-  { id: 'bog', kind: 'bog', x: BOG.x, z: BOG.z, name: ['Raba', 'The bog'], finds: ['bog berries', 'bog gives back'] },
+  { id: 'bog', kind: 'bog', x: BOG.x, z: BOG.z, name: ['Raba', 'The bog'], finds: ['bog berries', 'bog gives back', 'bog ball'] },
   { id: 'den', kind: 'den', x: DEN.x, z: DEN.z, name: ['Auk lume sees', 'A hole in the snow'], finds: ['bear'] },
   ...WELLS.map(({ x, z }, i) => ({ id: `well ${i}`, kind: 'well', x, z, name: ['Kaev', 'A well'], finds: ['nakk'] })),
   ...restPlaces.map(({ find, bench }) => ({ id: find, kind: 'bench', x: bench.x, z: bench.z, name: ['Pink', 'A bench'], finds: [find] })),

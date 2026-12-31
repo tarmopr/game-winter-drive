@@ -194,6 +194,9 @@ export const PAGES = [
     'bog gives back': ['Raba annab tagasi', 'The bog gives something back'],
     'both boots': ['Teine jalg ka', 'The other foot as well'],
     'old thirst': ['Kolmesaja-aastane janu', 'A thirst three hundred years old'],
+    'bog lights': ['Tuled, mis ei soojenda', 'Lights that warm nobody'],
+    'bog ball': ['Tants ilma põrandata', 'A dance without a floor'],
+    'rowed bog': ['Meeter läände', 'One metre to the west'],
   } },
   { title: ['Vastutulijad', 'Oncoming traffic'], outline: CAR, pictures: {
     'three sigulis': ['Kolmest autost teine', 'The second of three'],

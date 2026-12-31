@@ -6,13 +6,13 @@ What the owner has asked for, cut into releases, and how far each one is. The ru
 
 ## Now
 
-### The bog, 1: the place
+### The bog, 2: those who live there
 
-- [ ] **32** Bog: we are missing a raised bog (raba). Research how it looks and feels and its Estonian folklore, and add fitting items, characters and so on. Here: the place, how it feels to drive on, and the items.
+- [ ] **37** The rest of 32: the characters of Estonian bog folklore. Will-o'-the-wisps and the bog king.
 
 Steps: [x] references and causes [x] rough version [x] look and improve [x] frames, keyboard, phone [x] critic and second pass [x] documents and checks [ ] released
 
-Where it stands: committed as 1.50.0. Next: the whole suite, then the release.
+Where it stands: committed as 1.51.0. Next: the whole suite, then the release.
 
 <!-- The one release in work, moved here from Next:
 
@@ -29,9 +29,7 @@ Where it stands: what is finished, what is in the working tree but not committed
 
 In this order. The first one is the next release.
 
-### The bog, 2: those who live there
-
-- [ ] **37** The rest of 32: the characters of Estonian bog folklore. Will-o'-the-wisps and the bog king.
+None.
 
 ## Questions for the owner
 
@@ -46,6 +44,10 @@ None.
 ## Done
 
 Newest first, each with its version. Items keep their numbers.
+
+### The bog, 1: the place: 1.50.0 (2026-12-31)
+
+- [x] **32** Bog: we are missing a raised bog (raba). Research how it looks and feels and its Estonian folklore, and add fitting items, characters and so on. Here: the place, how it feels to drive on, and the items.
 
 ### The forest, 2: those who live there: 1.49.0 (2026-12-31)
 

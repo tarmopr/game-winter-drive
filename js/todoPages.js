@@ -100,6 +100,7 @@ export const TODO_PAGES = [
     { id: 'walking trees', clue: 'Find out where three trees are going.', hint: ['Kolmel väikesel kuusel on king jalas ja ühel pael lahti. Aita, ja vaata siis kaua mujale.', 'Three small spruces wear shoes, and one has a lace undone. Help, and then look the other way for a good while.'] },
     { id: 'bog berries', clue: 'Pick something red in the snow.', hint: ['Lepa ja Soo vahel läheb läänepoolselt teelt talitee rappa. Üks mätas seal punastab.', 'A winter road leaves the western lane for the bog, by Soo. One tussock out there is blushing.'], suits: isWithin(120, BOG) },
     { id: 'bog gives back', clue: 'Get back what somebody else lost.', hint: ['Rabas on vesi, mis ei jäätu. Tuututa viisakalt ja anna talle aega.', 'There is water in the bog that never freezes. Honk politely, and give it time.'], suits: isWithin(60, BOG) },
+    { id: 'bog ball', clue: 'Dance where there is no floor.', hint: ['Raba kohal hõljuvad tulukesed. Kustuta enda omad ja sõida sinna, kuhu üks neist ees läheb.', 'Small lights hover over the bog. Put out your own, and follow the one that goes ahead.'], suits: isWithin(120, BOG) },
   ] },
   { title: ['Imed ja pühad', 'Wonders and feasts'], tasks: [
     { id: 'slipper', clue: 'Leave something on a windowsill.', hint: ['Kui aknalaual seisab suss, tule hiilides. Ilma tuledeta.', 'Where a slipper stands on the windowsill, creep up. Without lights.'] },

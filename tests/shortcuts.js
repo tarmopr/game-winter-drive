@@ -16,6 +16,7 @@ const RIGHT_LANE = 1.2;
 const PASSES_WITHIN = 2.1;
 const WITHIN_EARSHOT = 8;
 const OUT_OF_EARSHOT = 60;
+const AT_THE_BALL = 13;
 const MAIN = 0;
 const VILLAGE_ROAD = 1;
 const FACING_NORTH = 300;
@@ -749,6 +750,16 @@ async function askBog(times) {
   }
 }
 
+async function followBogLight() {
+  await follow(bogTrack, { from: 106, speed: 5, headlights: false }, () => stories.ball.distance < AT_THE_BALL);
+  await until(() => stories.ball.state === 'waits' && !stories.ball.talk.isGoing, { input: { ...HANDS_OFF, handbrake: true } });
+}
+
+async function danceOnBog() {
+  await followBogLight();
+  stories.ball.deed.does();
+}
+
 async function tieLace() {
   const { walkingTrees } = stories;
   stopBeside(walkingTrees.middle);
@@ -882,6 +893,9 @@ const PLAYS = {
   'bog gives back': () => askBog(2),
   'both boots': () => giveAtDoor('soo', 'wellington', 'Urmasele'),
   'old thirst': async () => { await drivePastor(); await until(() => stories.pastor.isAboard); await fromBoot('jug', 'Õpetajale'); },
+  'bog lights': async () => { onRoad(bogTrack, 100); village.headlights = false; await until(() => isFound('bog lights')); },
+  'bog ball': danceOnBog,
+  'rowed bog': danceOnBog,
 
   mardid: () => celebrate('mardipaev'),
   kadrid: () => celebrate('kadripaev'),

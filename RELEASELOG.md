@@ -2,6 +2,14 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.51.0 (2026-12-31)
+
+- **Blue lights hover over the bog.** They cannot stand headlights. Switch yours off, and one of them goes ahead and waits for you.
+- **Follow it, and you are invited to a dance.** On a bridge that is not there in the morning. Everybody is black with soot and in excellent spirits, only the musician got lost on the way. Your car has a radio.
+- **The king of the bogs is present in person.** He rowed the whole bog here, alone, in three nights. Be patient with him.
+- Stay until the end, and hold on.
+- Three new pictures in the album, one new line on Muri's list, and one new polka.
+
 ## 1.50.0 (2026-12-31)
 
 - **There is a bog behind Soo.** Follow the poles with straw on top, off the western lane. Frozen pools, pines that are a hundred years old and as tall as you, a lookout tower, and a sign that allows one horse.

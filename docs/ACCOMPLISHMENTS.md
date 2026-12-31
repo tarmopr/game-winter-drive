@@ -39,7 +39,7 @@ To play one by hand on the live site, use the **How** column and these from the 
 
 A **sample** is a point along a road, roughly one per metre: `(await import('./js/layout.js')).roads[0].samples[762]` gives its `x` and `z`. Road 0 is the main road, road 1 the lane in the west.
 
-## Muri's album (181)
+## Muri's album (184)
 
 A picture is taken when something turns up for the first time. The album outlives the round.
 
@@ -261,7 +261,7 @@ He leaves when you do. After 70 m he has forgotten you, and the oak bangs again.
 
 Honking sends the one who runs along away. The bear takes presents: the paw comes out for them.
 
-### The bog (Raba, 5)
+### The bog (Raba, 8)
 
 A winter road, marked with straw-topped poles, leaves the western lane at its samples 200 and 132, on both sides of Soo, and crosses the bog: road 27. The bog begins at sample 69 and ends at sample 153.
 
@@ -272,6 +272,9 @@ A winter road, marked with straw-topped poles, leaves the western lane at its sa
 | `bog gives back` | Raba annab tagasi<br>The bog gives something back | Stop within 16 m of the fenced water, sample 107, and honk. It takes its time. The first honk is answered with a burp, the second with a left wellington, the third with a beer jug from 1703. Pick up the one thing before you ask for the next. |
 | `both boots` | Teine jalg ka<br>The other foot as well | Give the wellington to Urmas at Soo. |
 | `old thirst` | Kolmesaja-aastane janu<br>A thirst three hundred years old | Give the jug to the pastor while he rides along. |
+| `bog lights` | Tuled, mis ei soojenda<br>Lights that warm nobody | Be on the bog with the headlights off for 5 s. Seven blue-green lights come out over the pools. Headlights put out whatever they fall on, and everything within 24 m. |
+| `bog ball` | Tants ilma põrandata<br>A dance without a floor | With the headlights off, drive after the light that keeps 14 m ahead. It waits when you wait, and hovers at the pool by sample 131 (-224, 18) at last. Stop within 9 m of that sample. Once the king has spoken, choose **Keeran raadio valjemaks**. No cassette is needed, and the radio may be off. The dance lasts 26 s, the picture is taken after 5.5. Headlights, or driving more than 34 m away, end it at once; it begins again in the dark. A honk makes all of them jump. |
+| `rowed bog` | Meeter läände<br>One metre to the west | Stay after the dance. The king thanks you and rows three strokes, 7 s in all; the picture is taken after the first. Then it is over for this evening. |
 
 ### Oncoming traffic (Vastutulijad, 9)
 
@@ -380,7 +383,7 @@ They follow the real date. **Calendar** on the start screen picks one of them at
 
 ## Muri's list (77)
 
-The list holds the **main** accomplishments, the album holds every one. What only stands in the album is under [Side accomplishments](#side-accomplishments-17).
+The list holds the **main** accomplishments, the album holds every one. What only stands in the album is under [Side accomplishments](#side-accomplishments-19).
 
 In the pause menu, on 7 pages, and in the picture of the last house. The arrows turn the pages, and the menu opens on the page of the newest line. A tap on a line shows its hint. A line with several finds is done when all of them have turned up. Muri says a hint aloud after about two minutes of driving without any discovery.
 
@@ -482,6 +485,7 @@ Once every delivery of the evening is made, the end card and the road show how m
 | Find out where three trees are going. | `walking trees` |
 | Pick something red in the snow. | `bog berries` |
 | Get back what somebody else lost. | `bog gives back` |
+| Dance where there is no floor. | `bog ball` |
 
 ### Wonders and feasts (Imed ja pühad, 12)
 
@@ -500,7 +504,7 @@ Once every delivery of the evening is made, the end card and the road show how m
 | Send a sledge much too far. | `longest ride` |
 | Salute the flag. | `flag day` |
 
-### Side accomplishments (17)
+### Side accomplishments (19)
 
 These are in the album only, each for a reason. The check `docs` fails when a find is neither on the list nor here.
 
@@ -523,6 +527,8 @@ These are in the album only, each for a reason. The check `docs` fails when a fi
 | `quaking bog` | It happens to everybody who drives there |
 | `both boots` | The way on from `bog gives back`, for those who know who hops |
 | `old thirst` | The way on from `bog gives back`, and it takes a passenger |
+| `bog lights` | The first step to `bog ball` |
+| `rowed bog` | What happens anyway after `bog ball`, if you stay |
 
 ### What the car can wear (15)
 

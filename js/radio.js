@@ -74,10 +74,22 @@ export class Radio {
 
   // A cassette just found is played at once, even when the radio is off; then the set goes back to what it was on.
   playTape(find) {
+    this.playOnce(this.tapes.find(({ id }) => id === find));
+  }
+
+  playTune(tune) {
+    this.playOnce(tapeIn({ tune }));
+  }
+
+  playOnce(channel) {
     const before = this.chosen;
-    this.tuneIn(this.tapes.find(({ id }) => id === find));
+    this.tuneIn(channel);
     this.guest = { before };
     this.item = this.nextSong();
+  }
+
+  sendGuestHome() {
+    if (this.guest) this.tuneIn(this.channels.find(({ id }) => id === this.guest.before) ?? OFF);
   }
 
   tuneIn(channel) {
@@ -155,7 +167,7 @@ export class Radio {
     this.item ??= this.nextItem();
     if (!this.item.next().done) return;
     this.item = null;
-    if (this.guest) this.tuneIn(this.channels.find(({ id }) => id === this.guest.before) ?? OFF);
+    this.sendGuestHome();
   }
 
   nextItem() {

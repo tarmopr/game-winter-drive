@@ -320,7 +320,7 @@ export class Bog {
     plantHeather(vegetation);
     this.stirred = { value: 0 };
     this.root = new THREE.Group();
-    this.root.add(frozenPools(environment, this.stirred), plantPines(vegetation, [{ ...TOWER, radius: 4.2 }, { x: -214.5, z: -3.1, radius: 2.4 }, { x: -210.5, z: -2.7, radius: 2.4 }, { ...OPEN_WATER, radius: 5 }]));
+    this.root.add(frozenPools(environment, this.stirred), plantPines(vegetation, [{ ...TOWER, radius: 4.2 }, { x: -214.5, z: -3.1, radius: 2.4 }, { x: -210.5, z: -2.7, radius: 2.4 }, { ...OPEN_WATER, radius: 5 }, { ...POOLS[3], radius: 8 }]));
     scene.add(this.root);
     kit.finish(scene, materials);
   }

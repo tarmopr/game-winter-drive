@@ -63,6 +63,8 @@ Use real folklore and treat it as an ordinary part of village life. Creatures ar
 | Taliharjapäev | On 14 January the bear turns over in his den, and half the winter is over | He turns over when you honk, feels about for the alarm clock, and then puts out a sign |
 | Trees that walk | Three trees went for a walk, a lace came undone, the other two waited, and they never got going again | Three small spruces in *pastlad*, one with a lace undone, on their way to the bus |
 | The bog that keeps things | A priest's treasure sank there, and only two beer jugs were dug up again. Whatever falls in is kept for ever. | It answers a polite horn with a burp, and gives back a left wellington and a jug from 1703 |
+| Will-o'-the-wisps | Bluish flames over the bog in the weeks before Christmas. They lead people astray. | Go out when headlights fall on them. With yours off, one goes ahead, and politely waits when you stop. |
+| Sookuningas | The king of the bogs: crowned, like a frog. He lifted the bog of Pusu and rowed it through the sky to its place. Where he holds court, creatures as black as soot and shaped like oven forks dance on a bridge in a great light, and in the morning there is no bridge. | Has rowed this bog here in three nights and is tired. His musician fell out on the way, so your radio has to do. Rows it one metre further before he goes. |
 | Mardid and kadrid | Mummers in November, dark and white | Ask to be let into the car, set you a riddle and wish you luck either way |
 | Näärisokk | The New Year goat | Butts the car for luck |
 | Vastlapäev | Shrovetide: whoever slides farthest gets the longest flax | Tow Linda's sledge |

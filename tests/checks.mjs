@@ -85,6 +85,7 @@ export const CHECKS = [
   { name: 'flicker', about: 'Back-to-back frames do not flicker more than they did', ...scenario('flicker'), expects: /forest mean (8\.[2-9]|9\.[0-4])|slow mean ([0-2]\.\d+|3\.[0-4])/, times: 2 },
   { name: 'forest-folk', about: 'The bear and his sign, the three spruces on their way to the bus, and the one who walks people home', ...scenario('forest-folk', SMALL), expects: /FOLK ok/, times: 22 },
   { name: 'bog', about: 'The ground that sways, the berries, and what the open water gives back', ...scenario('bog', SMALL), expects: /BOG ok/, times: 16 },
+  { name: 'bog-ball', about: 'The lights over the bog, the dance on the bridge, and the king who rows', ...scenario('bog-ball', SMALL), expects: /BALL ok/, times: 17 },
   { name: 'accomplishments-1', about: 'Every accomplishment can be reached, and its shortcut works: part 1 of 2', ...scenario('shortcuts', { size: '480 270', quality: 'low', env: { PART: '1/2' } }), expects: /FIND ok/, times: 91 },
   { name: 'accomplishments-2', about: 'Every accomplishment can be reached, and its shortcut works: part 2 of 2', ...scenario('shortcuts', { size: '480 270', quality: 'low', env: { PART: '2/2' } }), expects: /FIND ok/, times: 90 },
   { name: 'docs', about: 'The documents know every accomplishment, house, car and its figures, module and link, and the list of work loses nothing', ...page('docs.mjs'), expects: /DOCS ok/, times: 8 },

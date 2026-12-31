@@ -65,6 +65,13 @@ const BAGPIPE_FOR_A_SEAL = {
   chords: 'G G G G G G G G G G G G G G G G',
 };
 
+// For seven oven forks and a frog.
+export const BOG_POLKA = {
+  title: ['Raba polka', 'The bog polka'], instrument: 'accordion', beat: 0.20, repeats: 2,
+  melody: 'a4 a4 c5 e5 | d5 c5 a4 - | g4 g4 b4 d5 | c5 b4 a4 - | a4 c5 e5 a5 | g5 e5 c5 - | d5 d5 b4 g4 | a4 e4 a4 - | e5 a5 g5 e5 | d5 e5 c5 - | d5 g5 e5 d5 | b4 c5 a4 - | c5 e5 d5 c5 | b4 d5 g4 - | a4 c5 b4 g#4 | a4 e4 a4 -',
+  chords: 'Am Am G Am Am C G Am Am C G Am C G E Am',
+};
+
 export const TAPES = [
   { find: 'fiddle tape', tune: FIDDLE_REINLENDER, label: [0.62, 0.45, 0.12], says: ['Kassett! „Viiul. Üle mitte lindistada.“', 'A cassette! “Fiddle. Do not record over.”'] },
   { find: 'jaw harp tape', tune: JAW_HARP, label: [0.16, 0.38, 0.20], says: ['Kassett! „Parmupill, 90 minutit.“', 'A cassette! “Jaw harp, 90 minutes.”'] },
@@ -90,3 +97,5 @@ export function barsOf({ melody, chords }) {
     return { beats: beats.length, notes, chord: CHORDS[names[i]].map(frequencyOf) };
   });
 }
+
+export const secondsOf = (tune) => barsOf(tune).reduce((sum, { beats }) => sum + beats, 0) * tune.beat * tune.repeats;

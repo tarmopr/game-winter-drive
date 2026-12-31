@@ -111,7 +111,9 @@ export class BogStory {
     this.fromHorn = damp(this.fromHorn, 0, QUAKE.hornFades, dt);
     const height = isOnMoss ? Math.min(QUAKE.most, weight * smoothstep(0, QUAKE.fullAt, this.speed)) : 0;
     this.rings = damp(this.rings, height, QUAKE.comesIn, dt);
-    wave.set(x, z, (wave.z + QUAKE.runs * dt) % (Math.PI * 2), Math.min(QUAKE.most, this.rings + this.fromHorn));
+    const { heave } = this.village.stories.ball;
+    const from = heave ?? { x, z, height: Math.min(QUAKE.most, this.rings + this.fromHorn) };
+    wave.set(from.x, from.z, (wave.z + QUAKE.runs * dt) % (Math.PI * 2), from.height);
     this.feltFor = wave.w > FELT_FROM && isOnMoss ? this.feltFor + dt : 0;
     if (!this.feltFor) return;
     if (this.clock - this.heardAt > HEARD_EVERY) {
