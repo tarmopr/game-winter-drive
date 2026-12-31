@@ -5,17 +5,18 @@ import { distanceToObstacle } from './colliders.js';
 
 const LAMP_REACH = 7;
 const STANDS_OFF_ROAD = 2.1;
+const ELBOW_ROOM = 1.1;
 const FAR_FROM_BUS_STOP = 34;
 const FAR_FROM_OTHERS = 45;
 const PLACED_BEYOND = 95;
 const HEARS_WITHIN = 11;
 const LEFT_BEHIND = 17;
-const OUT_OF_SIGHT = 85;
+export const OUT_OF_SIGHT = 85;
 
 const [mainRoad] = roads;
 
-// Places beside the main road, in the light of a street lamp, with room to stand.
-export function findRoadsides(streetLamps) {
+// Places beside the main road with so much room to stand, in metres.
+export function placesByRoad(room) {
   const { samples, halfWidth } = mainRoad;
   const spots = [];
   for (let i = 0; i < samples.length; i += 7) {
@@ -25,14 +26,16 @@ export function findRoadsides(streetLamps) {
     for (const side of [-1, 1]) {
       const out = { x: (-(next.z - z) / length) * side, z: ((next.x - x) / length) * side };
       const spot = { x: x + out.x * (halfWidth + STANDS_OFF_ROAD), z: z + out.z * (halfWidth + STANDS_OFF_ROAD), out };
-      const isLit = streetLamps.some(({ position }) => Math.hypot(position.x - spot.x, position.z - spot.z) < LAMP_REACH);
       const isAlone = Math.hypot(busStop.queue.x - spot.x, busStop.queue.z - spot.z) > FAR_FROM_BUS_STOP;
-      const isFree = isLit && isAlone && isClearOfHouses(spot.x, spot.z, 15) && lakeDistance(spot.x, spot.z) > 5 && obstacles.every((o) => distanceToObstacle(o, spot.x, spot.z) > 1.1);
+      const isFree = isAlone && isClearOfHouses(spot.x, spot.z, 15) && lakeDistance(spot.x, spot.z) > 5 && obstacles.every((o) => distanceToObstacle(o, spot.x, spot.z) > room);
       if (isFree) spots.push(spot);
     }
   }
   return spots;
 }
+
+// Those of them in the light of a street lamp.
+export const findRoadsides = (streetLamps) => placesByRoad(ELBOW_ROOM).filter((spot) => streetLamps.some(({ position }) => Math.hypot(position.x - spot.x, position.z - spot.z) < LAMP_REACH));
 
 export function isTakenByOthers({ stories }, self, x, z, reach = FAR_FROM_OTHERS) {
   return [...Object.values(stories), ...stories.calendar.festivities].some((other) => other !== self && other.isWithin?.(reach, x, z));
@@ -49,10 +52,9 @@ export function roadsideAhead(roadsides, application, self) {
 
 // Somebody who waits by the road until the car stops. Each state is a method called every frame.
 export class RoadsideScene {
-  constructor(application, { appearsAfter = 1, radius = 0.45, eyeHeight = 1.3 } = {}) {
-    const { physics, game, sound, surprises, passenger, sparks, puffs, choice, chase, lights } = application;
-    Object.assign(this, { village: application, car: physics, game, sound, surprises, passenger, sparks, puffs, choice, chase, appearsAfter, eyeHeight });
-    this.roadsides = findRoadsides(lights.streetLamps);
+  constructor(application, { appearsAfter = 1, radius = 0.45, eyeHeight = 1.3, roadsides = findRoadsides(application.lights.streetLamps) } = {}) {
+    const { physics, game, sound, surprises, passenger, sparks, puffs, choice, chase } = application;
+    Object.assign(this, { village: application, car: physics, game, sound, surprises, passenger, sparks, puffs, choice, chase, appearsAfter, eyeHeight, roadsides });
     this.root = new THREE.Group();
     this.root.visible = false;
     this.body = { x: 0, z: 0, r: radius, kind: 'soft' };

@@ -2,6 +2,12 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.59.0 (2026-12-31)
+
+- **New Year has a second visitor.** Until 6 January somebody you know stands by the main road with a hot stove, a bucket of cold water and a bed sheet, and pours tin for luck.
+- **You say what it is.** Every lump throws its own shadow by candlelight, and none of them is quite clear. Whatever you see in it decides the year. She does not always hear it right.
+- There is enough tin for you, for Muri and for the car, and Muri has two new pictures to take.
+
 ## 1.58.0 (2026-12-31)
 
 - **On a small phone nothing covers anything else any more.** What people say stands between the sign and the map, in letters that fit, and your answers have room of their own below. With three or four to pick from they borrow the place of the steering while the car stands still.

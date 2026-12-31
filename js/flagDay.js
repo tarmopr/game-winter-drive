@@ -78,9 +78,8 @@ export class FlagDay {
     small.rotation.y = 0.95;
     this.pennant.add(small);
     this.pennant.position.set(0.70, 1.22, -0.30);
-    car.body.add(this.pennant);
     scene.add(this.root);
-    for (const mast of this.masts) physics.grid.add(mast);
+    this.carBody = car.body;
     this.reset();
   }
 
@@ -88,6 +87,11 @@ export class FlagDay {
     this.hasNoticed = false;
     this.saluted = -Infinity;
     this.clock = 0;
+    this.carBody.add(this.pennant);
+    for (const mast of this.masts) {
+      this.car.grid.remove(mast);
+      this.car.grid.add(mast);
+    }
   }
 
   save() {

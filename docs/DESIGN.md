@@ -83,6 +83,7 @@ Use real folklore and treat it as an ordinary part of village life. Creatures ar
 | Sookuningas | The king of the bogs: crowned, like a frog. He lifted the bog of Pusu and rowed it through the sky to its place. Where he holds court, creatures as black as soot and shaped like oven forks dance on a bridge in a great light, and in the morning there is no bridge. | Has rowed this bog here in three nights and is tired. His musician fell out on the way, so your radio has to do. Rows it one metre further before he goes. |
 | Mardid and kadrid | Mummers in November, dark and white | Ask to be let into the car, set you a riddle and wish you luck either way |
 | Näärisokk | The New Year goat | Butts the car for luck |
+| Õnnevalamine | On the night the year turns, molten tin (once lead) goes into cold water. The lump, or its shadow by candlelight, tells the year: a ship means travel. Everybody argues about what it is. | Tiiu pours by the road. The shadow on her sheet is never quite clear, the driver says what it is, and that decides the year. No answer is wrong, except the ladle: that one is in her hand. |
 | Vastlapäev | Shrovetide: whoever slides farthest gets the longest flax | Tow Linda's sledge |
 
 *Vanapagan* is only talked about: his joke turns the sauna guests into hens for a while. Not used yet: *libahunt*, *hingedeaeg* and *kiigelaulud*.

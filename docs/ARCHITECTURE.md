@@ -47,7 +47,7 @@ A story is anything that can happen in the village. It is a class that takes `(s
 
 Two base classes save work:
 
-- **`RoadsideScene`** (`js/roadsides.js`): somebody who waits under a street lamp until the car stops. The state is the name of the method called each frame: `away`, `waiting`, `content`, `done`, and your own. You write `greet()` and `perform(dt)`. Used by the pastor, the mummers, the goat and the sledge.
+- **`RoadsideScene`** (`js/roadsides.js`): somebody who waits under a street lamp until the car stops. The state is the name of the method called each frame: `away`, `waiting`, `content`, `done`, and your own. You write `greet()` and `perform(dt)`. Used by the pastor, the mummers, the goat, the sledge and the pouring of luck. `placesByRoad(room)` finds a place for whoever brings a light along.
 - **`Venue`** (`js/venue.js`): a house you can walk into. It walks the hero and Muri to its `doorstep`, `{ middle, wayFrom(at), heightAt(at), isNear(at), open(), close() }`. You write `standsAtDoor()`, `openDoor(pause)`, `arrive(room)`, `leave()` and `press(code)`. Used by the pub and the sauna.
 
 ## How to add things
@@ -107,10 +107,10 @@ Whatever is drawn or worked out in every frame follows [PERFORMANCE.md](PERFORMA
 | Driver's seat | `driversSeat` (when it is shown), `cockpit`, `cockpits` (one entry for each car), `cockpitRoom`, `cockpitTrim`, `cockpitGauges` (dials), `cockpitTractor`, `cockpitMull`, `cockpitEsimees`, `cockpitViuh`, `cockpitKahlaja`, `cockpitArms`, `rearView` (what every mirror shows, also the ones on the doors), `cockpitNewspaper`, `instruments`, `gearbox` |
 | What the car wears | `outfit` (what is earned and worn), `dressing` (the wardrobe), `carExtras`, `carOrnaments`, `carCoats`, `mittenPattern`, `trailer` (how it looks), `towing` (where anything on the hook goes, and what it gets caught on), `trailerLoads` |
 | Garage | `garage` (what is earned), `garageVisit`, `garageRoom`, `dustSheet`, `kartTalk`, `ownWays` (what each car would like to do once, and how it is measured), `ownWayPictures` (its hints, and the captions of the cars) |
-| People | `sculpt` (soft shapes), `villager`, `wardrobe`, `portraits`, `occupants`, `guest`, `company`, `talk`, `choice`, `poems`, `stroll` (the walk from the car to a door), `way` |
+| People | `sculpt` (soft shapes), `villager`, `wardrobe`, `shawl`, `portraits`, `occupants`, `guest`, `company`, `talk`, `choice`, `poems`, `stroll` (the walk from the car to a door), `way` |
 | Muri | `muri` (his body in the seat), `passenger` (what he does there), `chauffeur`, `roadMovie`, `fur`, `hints`, `midnight` |
 | Animals | `wildlife`, `animals`, `moose`, `lynx`, `pike`, `cat`, `burbot` |
-| Folklore | `kratt`, `krattModel`, `eksitaja`, `wells`, `wellTalk`, `slippers`, `santa`, `calendar`, `mummers`, `goat`, `sledgeRide`, `flagDay` |
+| Folklore | `kratt`, `krattModel`, `eksitaja`, `wells`, `wellTalk`, `slippers`, `santa`, `calendar`, `mummers`, `goat`, `pouringLuck` (what Tiiu does when), `fortuneCorner` (she, the stove and the sheet), `fortunes` (the shapes and what they mean), `sledgeRide`, `flagDay` |
 | The grove | `oldOak` (trunk, hollow, limbs and twigs), `grove` (the clearing: oak, stone, ribbons, candle, and the snow that comes down), `hiievana` (the old man, his staff and his lantern), `groveStory` (who comes when, and what the wishes bring), `groveWords` |
 | Forest folk | `greyOne` (the wolf: when he comes, how he runs beside the car, and the eyes), `bearDen` (the heap of snow, the hole, nose, paw and sign), `sleeper` (what the bear does when somebody honks), `walkingTrees` (three spruces who move on while nobody looks), `forestWords` |
 | The bog | `bogLand` (the shape of the land and its pools, as plain figures), `bog` (the frozen pools, pines, tower, boardwalk, fence and sign), `quake` (the rings that run through the moss: one set of uniforms for the snow, the pools and the pines), `openWater` (bubbles and steam), `cranberries` (the tussock), `snowShape` (a round patch of snow on any slope, without a visible rim), `bogStory` (swaying, digging and what the water gives back), `bogWords` |

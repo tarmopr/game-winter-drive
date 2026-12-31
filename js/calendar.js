@@ -1,5 +1,6 @@
 import { Mummers, MARDID, KADRID } from './mummers.js';
 import { NewYearGoat } from './goat.js';
+import { PouringLuck } from './pouringLuck.js';
 import { FlagDay } from './flagDay.js';
 import { SledgeRide } from './sledgeRide.js';
 
@@ -26,11 +27,11 @@ function isShrovetide(date) {
 }
 
 const HOLIDAYS = [
-  { name: 'mardipaev', isOn: onDays(11, 9, 10), title: ['Täna on mardipäev', "St Martin's day: mummers are about"], build: (...village) => new Mummers(...village, MARDID) },
-  { name: 'kadripaev', isOn: onDays(11, 24, 25), title: ['Täna on kadripäev', "St Catherine's day: the kadrid are about"], build: (...village) => new Mummers(...village, KADRID) },
-  { name: 'naarid', isOn: (date) => onDays(12, 28, 31)(date) || onDays(1, 1, 6)(date), title: ['Käes on näärid', 'New Year: mind the goat'], build: (...village) => new NewYearGoat(...village) },
-  { name: 'flag-day', isOn: onDays(2, 24), title: ['Head vabariigi aastapäeva!', 'Happy Independence Day!'], build: (...village) => new FlagDay(...village) },
-  { name: 'vastlapaev', isOn: isShrovetide, title: ['Täna on vastlapäev', 'Shrovetide: the longest slide wins'], build: (...village) => new SledgeRide(...village) },
+  { name: 'mardipaev', isOn: onDays(11, 9, 10), title: ['Täna on mardipäev', "St Martin's day: mummers are about"], visitors: { mardipaev: (...village) => new Mummers(...village, MARDID) } },
+  { name: 'kadripaev', isOn: onDays(11, 24, 25), title: ['Täna on kadripäev', "St Catherine's day: the kadrid are about"], visitors: { kadripaev: (...village) => new Mummers(...village, KADRID) } },
+  { name: 'naarid', isOn: (date) => onDays(12, 28, 31)(date) || onDays(1, 1, 6)(date), title: ['Käes on näärid', 'New Year: mind the goat and the hot tin'], visitors: { naarid: (...village) => new NewYearGoat(...village), 'pouring-luck': (...village) => new PouringLuck(...village) } },
+  { name: 'flag-day', isOn: onDays(2, 24), title: ['Head vabariigi aastapäeva!', 'Happy Independence Day!'], visitors: { 'flag-day': (...village) => new FlagDay(...village) } },
+  { name: 'vastlapaev', isOn: isShrovetide, title: ['Täna on vastlapäev', 'Shrovetide: the longest slide wins'], visitors: { vastlapaev: (...village) => new SledgeRide(...village) } },
 ];
 
 export const holidaysOn = (date) => HOLIDAYS.filter(({ isOn }) => isOn(date));
@@ -42,6 +43,7 @@ export class Calendar {
     this.village = application;
     this.game = application.game;
     this.festivities = [];
+    this.built = new Map();
     this.note = document.getElementById('holiday');
     this.picker = document.getElementById('calendar');
     this.picker.addEventListener('change', () => this.celebrate(this.picker.value));
@@ -54,10 +56,24 @@ export class Calendar {
       festivity.root.removeFromParent();
     }
     this.holidays = choice === 'today' ? holidaysOn(new Date()) : HOLIDAYS.filter(({ name }) => name === choice);
-    this.festivities = this.holidays.map(({ build }) => build(this.scene, this.village));
+    this.visitors = new Map(this.holidays.flatMap(({ visitors }) => Object.entries(visitors).map(([name, build]) => [name, this.invite(name, build)])));
+    this.festivities = [...this.visitors.values()];
     this.note.textContent = this.holidays.map(({ title: [estonian, english] }) => `${estonian}. ${english}.`).join(' ');
     this.announceAt = ANNOUNCED_AFTER;
     this.clock = 0;
+  }
+
+  // Whoever has been here before is not built again.
+  invite(name, build) {
+    if (!this.built.has(name)) this.built.set(name, build(this.scene, this.village));
+    const visitor = this.built.get(name);
+    this.scene.add(visitor.root);
+    visitor.reset();
+    return visitor;
+  }
+
+  get out() {
+    return this.festivities.flatMap(({ out = [] }) => out);
   }
 
   get roots() {
@@ -71,7 +87,7 @@ export class Calendar {
   }
 
   save() {
-    const visits = Object.fromEntries(this.holidays.map(({ name }, i) => [name, this.festivities[i].save()]));
+    const visits = Object.fromEntries([...this.visitors].map(([name, visitor]) => [name, visitor.save()]));
     return { day: this.picker.value, ...visits };
   }
 
@@ -81,7 +97,7 @@ export class Calendar {
       this.celebrate(day);
     }
     this.announceAt = Infinity;
-    this.holidays.forEach(({ name }, i) => saved[name] && this.festivities[i].restore(saved[name]));
+    for (const [name, visitor] of this.visitors) if (saved[name]) visitor.restore(saved[name]);
   }
 
   get attraction() {

@@ -28,7 +28,7 @@ At the end of a drive they get out, knock and go in. Who opens the door, what th
 | **Evi** | Mäe | Lives for her hens. Pays with an egg. | Wants to swap a rooster for an alarm clock (newspaper) |
 | **Ants** | Põllu | Has three of everything, including three saunas, and nobody at home to tell it to. Musical ear. | On the sauna bench (`sauna bench`). First to raise the flag (`flag day`). Gave you one of his three sets of fairy lights. Drives one of three Sigulis, all with the same number plate (`three sigulis`): beige, green and blue, one after another. |
 | **Maie** | Kortermaja | Collects the post for the whole building and passes it on once she has read it. Keeps a yellow Mull under the letterboxes; the house meeting allowed it, but only in summer. | `not a pram`, `beat maie`. The whole building answers the horn |
-| **Tiiu** | Oja | Has to put her teeth in first. Hard of hearing. Sings when the teeth are in. | |
+| **Tiiu** | Oja | Has to put her teeth in first. Hard of hearing. Sings when the teeth are in. | Pours luck by the road at New Year (`poured luck`), in a red checked shawl. |
 | **Uno** | Metsa | Lives alone in the forest, had one visitor before you: a polite bear. Hardly speaks. Wrote Õie a long letter in 1987 (`answer`). | Sits in the pub and says „…“ |
 | **Kaja** | Ranna | Rules the beach sauna. Warm, quick, knows what her grandmother used to say. Puts a barrel sauna on your trailer. | `ranna`, `sauna`, `sauna bench`, `sauna hens`, `last on the bench` |
 | **Rein** | Lõuna | Charges two pancakes an hour for parking, and parks for free himself, on two places. Hired his limousine for a wedding in 1994, and nobody has asked for it back. Calls himself chairman, though nobody remembers of what. | `two places`, `beat rein`. His wedding is still remembered at the pub |
@@ -62,7 +62,7 @@ Everybody with a house also takes a present out of your boot (`present`), and ha
 
 ### Visitors
 
-They wait under a street lamp by the main road. `js/calendar.js` knows the dates.
+They wait under a street lamp by the main road; Tiiu brings her own light and may stand anywhere beside it. `js/calendar.js` knows the dates.
 
 | Name | When | Character | Finds |
 | --- | --- | --- | --- |
@@ -70,6 +70,7 @@ They wait under a street lamp by the main road. `js/calendar.js` knows the dates
 | **Mardid** | 9–10 November | Three shaggy, dark mummers with frozen fingernails and a riddle. Bring luck with grain. | `mardid` |
 | **Kadrid** | 24–25 November | The same riddles, all in white, with wet feet. Bring luck with sheep. | `kadrid` |
 | **Näärisokk** | 28 December – 6 January | The New Year goat: a neighbour under a fleece. No butting, no new year. | `näärisokk` |
+| **Tiiu with her stove** | 28 December – 6 January | Pours molten tin into cold water by the main road, and reads the shadow of it on a frozen bed sheet by candlelight. Hears half of what she is told, and tells the future from that. A note hangs on her door meanwhile: the teeth are with her. | `poured luck`, `luck for three` |
 | **Linda with her sledge** | Shrovetide | See above | `longest ride` |
 
 ### Folklore

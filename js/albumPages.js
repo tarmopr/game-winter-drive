@@ -232,6 +232,8 @@ export const PAGES = [
     mardid: ['Mardid', 'St Martin’s mummers'],
     kadrid: ['Kadrid', 'St Catherine’s mummers'],
     näärisokk: ['Näärisokk', 'The New Year goat'],
+    'poured luck': ['Õnnevalamine', 'Poured luck'],
+    'luck for three': ['Õnne kolmele', 'Luck for three'],
     'longest ride': ['Pikk liug', 'A long slide'],
     'flag day': ['Lipp vardasse', 'Flag day'],
   } },

@@ -39,12 +39,6 @@ Everything from here on is approved. The owner asked for small releases, "more v
 
 **For every car:** "Study photos, sizes, weight and how the original drives before designing each one. Each must be clearly different to drive." "Each car needs an owner, a deed to earn it, a cockpit, a line in the garage and one thing it likes to do." Village names only: no brands, no copied numbers, paint schemes or logos. Which originals to study is kept outside this repository; ask the owner.
 
-### Pouring lead
-
-Small, and it belongs to New Year: the days of the goat last until 6 January.
-
-- [ ] **66** Pouring lead.
-
 ### Yards, 1: what stands in them
 
 Seen by everybody, from the first minute of every evening. Has to stay cheap to draw.
@@ -198,6 +192,10 @@ Suggested by an agent or left over from earlier work. **Not to be built before t
 ## Done
 
 Newest first, each with its version. Items keep their numbers.
+
+### Pouring lead: 1.59.0 (2026-12-31)
+
+- [x] **66** Pouring lead.
 
 ### A small screen, 2: everything else on it: 1.58.0 (2026-12-31)
 

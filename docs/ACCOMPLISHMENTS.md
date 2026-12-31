@@ -369,7 +369,7 @@ The postman rides the whole evening: once round the main road, then along the we
 | `letter from 1987` | Kiri aastast 1987<br>A letter from 1987 | With a clear nose he finds a letter behind the lining of his bag and holds it up: from Uno to Õie. Stop at Vana. It may be another evening. |
 | `answer` | Vastus on jah<br>The answer is yes | Take Õie's answer to Uno at Metsa. From the next evening on both have news of it at the door, and so has the postman. |
 
-### Special days (Tähtpäevad, 5)
+### Special days (Tähtpäevad, 7)
 
 They follow the real date. **Calendar** in *What shall we do tonight?* on the start screen picks one of them.
 
@@ -378,12 +378,14 @@ They follow the real date. **Calendar** in *What shall we do tonight?* on the st
 | `mardid` | Mardid<br>St Martin’s mummers | St Martin’s day (9–10 November): after the first delivery, stop beside the mummers in the lamplight. |
 | `kadrid` | Kadrid<br>St Catherine’s mummers | St Catherine’s day (24–25 November): the same, dressed in white. |
 | `näärisokk` | Näärisokk<br>The New Year goat | New Year (28 December – 6 January): stop beside the goat. |
+| `poured luck` | Õnnevalamine<br>Poured luck | New Year: after the first delivery, and once nothing is on its way to her own house, stop beside Tiiu and her stove on the main road, say for whom she is to pour, and then what the shadow on the sheet is. Every answer is right, except the ladle. |
+| `luck for three` | Õnne kolmele<br>Luck for three | The same, for you, for Muri and for the car. |
 | `longest ride` | Pikk liug<br>A long slide | Shrovetide: stop beside Linda, tow her sledge, get up speed on a straight and let go of the rope (Enter, the button, or the horn). It takes 40 m. |
 | `flag day` | Lipp vardasse<br>Flag day | Independence Day (24 February): honk near a house with its flag out. |
 
-## Muri's list (77)
+## Muri's list (78)
 
-The list holds the **main** accomplishments, the album holds every one. What only stands in the album is under [Side accomplishments](#side-accomplishments-19).
+The list holds the **main** accomplishments, the album holds every one. What only stands in the album is under [Side accomplishments](#side-accomplishments-20).
 
 In the pause menu, on 7 pages, and in the picture of the last house. The arrows turn the pages, and the menu opens on the page of the newest line. A tap on a line shows its hint. A line with several finds is done when all of them have turned up. Muri says a hint aloud after about two minutes of driving without any discovery.
 
@@ -474,7 +476,7 @@ Once every delivery of the evening is made, the end card and the road show how m
 | Leave a light on for somebody. | `own lantern` |
 | Hang lights over a dark gate. | `gate lights` |
 
-### Deep in the woods (Sügaval metsas, 7)
+### Deep in the woods (Sügaval metsas, 9)
 
 | Line | Find |
 | --- | --- |
@@ -486,6 +488,7 @@ Once every delivery of the evening is made, the end card and the road show how m
 | Pick something red in the snow. | `bog berries` |
 | Get back what somebody else lost. | `bog gives back` |
 | Dance where there is no floor. | `bog ball` |
+| Get lost on a road you know. | `eksitaja` |
 
 ### Wonders and feasts (Imed ja pühad, 12)
 
@@ -496,15 +499,15 @@ Once every delivery of the evening is made, the end card and the road show how m
 | Finish somebody's poem. | `santa` |
 | Give Santa an evening off. | `santa in the sauna` |
 | Show Santa where the locals sit. | `santa at the pub` |
-| Get lost on a road you know. | `eksitaja` |
 | Spoil somebody's sums. | `lost count` |
 | Answer a beggar in a fur coat. | `mardid` |
 | Answer a beggar dressed in white. | `kadrid` |
 | Make peace with a goat. | `näärisokk` |
+| Have your luck poured. | `poured luck` |
 | Send a sledge much too far. | `longest ride` |
 | Salute the flag. | `flag day` |
 
-### Side accomplishments (19)
+### Side accomplishments (20)
 
 These are in the album only, each for a reason. The check `docs` fails when a find is neither on the list nor here.
 
@@ -529,6 +532,7 @@ These are in the album only, each for a reason. The check `docs` fails when a fi
 | `old thirst` | The way on from `bog gives back`, and it takes a passenger |
 | `bog lights` | The first step to `bog ball` |
 | `rowed bog` | What happens anyway after `bog ball`, if you stay |
+| `luck for three` | The way on from `poured luck`, and she asks by herself who is next |
 
 ### What the car can wear (15)
 

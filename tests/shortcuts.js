@@ -501,14 +501,23 @@ async function meetSanta() {
   }
 }
 
-async function celebrate(holiday) {
+async function celebrate(holiday, visitor = holiday) {
   stories.calendar.celebrate(holiday);
-  const [festivity] = stories.calendar.festivities;
+  const festivity = stories.calendar.visitors.get(visitor);
   if (holiday === 'flag-day') return festivity;
   deliver(1);
   await until(() => festivity.state === 'waiting');
   stopBeside(festivity.root.position);
   return festivity;
+}
+
+async function pourLuck(times) {
+  while (stories.traffic.isNeededAt('oja') && game.remaining) deliver(1);
+  await celebrate('naarid', 'pouring-luck');
+  for (let left = times * 2; left > 0; left--) {
+    await until(() => choice.isOpen);
+    choice.pick(0);
+  }
 }
 
 function isStraightAhead(metres) {
@@ -900,6 +909,8 @@ const PLAYS = {
   mardid: () => celebrate('mardipaev'),
   kadrid: () => celebrate('kadripaev'),
   näärisokk: () => celebrate('naarid'),
+  'poured luck': () => pourLuck(1),
+  'luck for three': () => pourLuck(3),
   'longest ride': towSledge,
   'flag day': async () => { const { masts: [mast] } = await celebrate('flag-day'); stopBeside(mast); await honk(); },
 };
