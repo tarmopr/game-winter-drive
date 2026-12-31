@@ -64,6 +64,17 @@ npm test budget
 4. **Not everything needs every frame.** The mirrors are drawn in every second or third, the way to the next goal is looked up now and then.
 5. **Time comes from `dt`.** Phones draw 60 or 30 frames, computers up to 120 or more.
 
+### Levels of detail
+
+Whatever looks small is drawn with fewer triangles, and nobody writes a second model for it. `js/detail.js` joins the same vertices three times: every one, every second, every third row and column. Which one is used depends on how many pixels the shape covers, so close by, in the garage and in photos everything is full except what is tiny on the picture even there, and a sharper picture gets more detail by itself.
+
+- **It comes by itself** with `Figure.sculpt` for people and animals, and with `patch`, `ring`, `tube` and `box` of `PartMesh` for vehicles.
+- **What is put in ready made has only one level:** `add(new THREE.SphereGeometry(...))`. Keep those shapes small and simple.
+- **What is thin, or lies close on something else, stays one level finer:** `finerBy: 1`. A belt slips between two rows, snow sinks into the roof under it, and paint glints at its edges. So does a pattern that is painted on the points of the shape, such as the zigzag of a knitted hat: a row that is left out takes its colour with it.
+- **What stands still** (houses, fences) and the ground have no levels. Build them simply from the start. Trees have their own in `js/treeDetail.js`.
+- **Whoever swaps a mesh's geometry loses the levels.** A car whose door has been cut out wears its whole sheets again as soon as the door is shut (`showCut` in `js/carDoor.js`).
+- The check `detail` compares every car, seen from behind, and a neighbour at three distances with the full shapes, pixel by pixel.
+
 ## What keeps a phone cool
 
 - **`js/pacing.js` decides which frames are drawn.** Phones get 60 a second, 30 with **Battery: Save it**; computers get what their screen shows. A loop that draws asks `village.pacer.isDue(now)` first.
@@ -71,7 +82,7 @@ npm test budget
 - **`js/forgetting.js` tells the graphics chip what it need not keep.** A new picture that is painted over completely goes through `paintOver`, and one with samples is followed by `forgetSamples`.
 - **`js/sightlines.js` leaves out what houses and forest hide from the road.** What that is cannot be worked out while driving, so `npm run sightlines` in `tests/` drives every road once and writes it down in `js/sightlinesRecord.js`, and what the village looked like at that time in `tests/fingerprints.json`. **Run it after you have added, moved or removed anything that stands still.** Only things with a name take part: the ground, the trees far away, and whatever is built with `new Kit('a name')`. Whatever glows is always drawn. Off the road, or high above it, everything is. The record also knows from where each stretch of road and each yard can be seen, so cars that drive or park behind something are left out too: `sightlines.follow(root, reach)`. They are away only while the picture is drawn, and nobody else notices.
 - **The shadow of the headlights gets only what the beam reaches.** `trees.withTreesInBeam` shows the trees in the beam, in their coarsest shape.
-- **`js/keptOnce.js` lets go of the second copy of a shape** once the graphics chip has it. Use it for anything large that nobody reads or changes later. If a phone takes the graphics away, the page loads again and the round goes on.
+- **`js/keptOnce.js` lets go of the second copy of a shape** once the graphics chip has it. Use it for anything large that nobody reads or changes later. A named `Kit` and every `Figure` do it by themselves, so whoever wants to read or repaint a person's shape later calls `keepBoth` first, as the pub does for the faces that get soot and the burbot for its wriggling. Vehicles keep both, because a door may be cut out of them. If a phone takes the graphics away, the page loads again and the round goes on.
 - **Long work is done in small steps.** A villager is sewn a stitch at a time (`sewNext`) while there is still time, instead of all at once.
 - **Hide, don't leave out of sight.** Whatever is not needed gets `visible = false`; then it costs next to nothing.
 
@@ -84,6 +95,7 @@ npm test budget
 | Has the frame become heavier, and by what? | `npm test budget`; the details are in `tests/out/budget.txt` |
 | How many milliseconds, against the last version? | `tests/scenarios/cost.mjs`, both versions in turns on the same computer. See [TESTING.md](TESTING.md#look-at-it) |
 | Does something get lost that should be seen? | `npm test sightlines` |
+| Do the simpler shapes show? | `npm test detail` |
 | Do frames come evenly? | `npm test pace` |
 | Does it look right on every level? | `look.mjs` with `915 412 low` and `TOUCH=1`, then `1920 1080 high` |
 
@@ -98,5 +110,7 @@ Measure before you change anything, change one thing, measure again. Several fin
 | Empty roof racks on every car, 24,000 triangles in every frame | Ask what is there for nobody |
 | Every shape was in memory twice | `keepOnce` for what is large and never read again |
 | The pastor's coat had a slit down the side | Whole numbers for rows and columns |
+| With every second row left out, Santa's belt became a thread, the driver's hat lost its zigzag and the red roof glinted at its edge | Look at every level magnified. `finerBy` for what is thin, close or shiny |
 | A test for "does it glow" looked at what was hidden at that moment, and lamps went missing | Ask what a thing is, not what state it is in |
+| The first version of the simpler shapes needed 15 MB more memory, and saved no time on the computer | Look at all of it: triangles, orders, milliseconds **and** memory. In the end people let go of their second copy, and the memory went down by a third |
 | The figures were good on the computer and bad on the phone | Always measure on Low, in a phone's shape, and ask for figures from a real one |

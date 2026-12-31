@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { cornerLists, drawByApparentSize, joinGrid, setCorners } from './detail.js';
 import { clamp } from './util.js';
 
 export const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -14,16 +15,19 @@ export function paced(corners, count) {
   });
 }
 
+// One piece of a vehicle is about this large, from its middle to its rim.
+const PIECE = 0.25;
+
 // Collects the pieces of one material, so that they are drawn in one go.
 export class PartMesh {
   constructor() {
     this.position = [];
     this.normal = [];
     this.uv = [];
-    this.index = [];
+    this.corners = cornerLists();
   }
 
-  patch(nu, nv, point, { mirror = true, sides = mirror ? [1, -1] : [1], offset = 0, flip = false, minUp = -1 } = {}) {
+  patch(nu, nv, point, { mirror = true, sides = mirror ? [1, -1] : [1], offset = 0, flip = false, minUp = -1, finerBy } = {}) {
     for (const s of sides) {
       const base = this.position.length / 3;
       const e = 1e-3;
@@ -45,29 +49,29 @@ export class PartMesh {
           this.uv.push(a, b);
         }
       }
-      for (let j = 0; j < nv; j++) {
-        for (let i = 0; i < nu; i++) {
-          const q = base + j * (nu + 1) + i;
-          const r = q + nu + 1;
-          if ((s > 0) !== flip) this.index.push(q, q + 1, r, q + 1, r + 1, r);
-          else this.index.push(q, r, q + 1, q + 1, r, r + 1);
-        }
-      }
+      joinGrid(this.corners, base, nu, nv, { isTurned: (s > 0) !== flip, finerBy });
     }
     return this;
   }
 
   add(geometry, matrix) {
-    const g = geometry.clone().applyMatrix4(matrix ?? new THREE.Matrix4());
-    const base = this.position.length / 3;
-    for (const name of ['position', 'normal', 'uv']) for (const value of g.attributes[name].array) this[name].push(value);
-    const index = g.index ? g.index.array : Array.from({ length: g.attributes.position.count }, (_, i) => i);
-    for (const i of index) this.index.push(base + i);
+    const index = geometry.index ? geometry.index.array : Array.from({ length: geometry.attributes.position.count }, (_, i) => i);
+    const base = this.takeIn(geometry, matrix);
+    for (const list of this.corners) for (const i of index) list.push(base + i);
     return this;
   }
 
+  takeIn(geometry, matrix = new THREE.Matrix4()) {
+    const { attributes } = geometry.clone().applyMatrix4(matrix);
+    const base = this.position.length / 3;
+    for (const name of ['position', 'normal', 'uv']) for (const value of attributes[name].array) this[name].push(value);
+    return base;
+  }
+
   box(x, y, z, w, h, d, radius = 0.01, tilt = [0, 0, 0]) {
-    return this.add(roundedBox(w, h, d, radius), new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(...tilt)).setPosition(x, y, z));
+    const base = this.takeIn(roundedBox(w, h, d, radius), new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(...tilt)).setPosition(x, y, z));
+    this.corners.forEach((list, level) => { for (const i of BOX_CORNERS[level]) list.push(base + i); });
+    return this;
   }
 
   ring(count, outer, inner, options) {
@@ -89,7 +93,8 @@ export class PartMesh {
       for (let i = 0; i < p.count; i++) p.setY(i, c + (p.getY(i) - c) * squash);
       g.computeVertexNormals();
     }
-    return this.add(g);
+    joinGrid(this.corners, this.takeIn(g), sides, points.length * 6);
+    return this;
   }
 
   geometry() {
@@ -97,18 +102,32 @@ export class PartMesh {
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(this.position, 3));
     geometry.setAttribute('normal', new THREE.Float32BufferAttribute(this.normal, 3));
     geometry.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2));
-    geometry.setIndex(this.index);
+    geometry.setIndex(this.corners[0]);
     return geometry;
   }
 
   build(material) {
-    return new THREE.Mesh(this.geometry(), material);
+    const geometry = this.geometry();
+    setCorners(geometry, this.corners);
+    geometry.computeBoundingSphere();
+    const mesh = new THREE.Mesh(geometry, material);
+    drawByApparentSize(mesh, PIECE);
+    return mesh;
   }
 }
 
+// A rounded box is flat between its edges. Seen from a little way off, each edge is a single bevel.
+const BOX_STEPS = 6;
+const LINES_ACROSS_BOX = [[0, 1, 2, 4, 5, 6], [0, 2, 4, 6], [0, 2, 4, 6]];
+const BOX_CORNERS = LINES_ACROSS_BOX.map((lines) => Array.from({ length: 6 }, (_, face) => lines.slice(1).flatMap((bottom, j) => lines.slice(1).flatMap((right, i) => {
+  const at = (row, column) => face * (BOX_STEPS + 1) ** 2 + row * (BOX_STEPS + 1) + column;
+  const [top, left] = [lines[j], lines[i]];
+  return [at(top, left), at(bottom, left), at(top, right), at(bottom, left), at(bottom, right), at(top, right)];
+}))).flat());
+
 function roundedBox(w, h, d, r) {
   const radius = Math.min(r, w / 2 - 1e-4, h / 2 - 1e-4, d / 2 - 1e-4);
-  const g = new THREE.BoxGeometry(1, 1, 1, 6, 6, 6);
+  const g = new THREE.BoxGeometry(1, 1, 1, BOX_STEPS, BOX_STEPS, BOX_STEPS);
   const p = g.attributes.position;
   const n = g.attributes.normal;
   const half = v3(w / 2, h / 2, d / 2);

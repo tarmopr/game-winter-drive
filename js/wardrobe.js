@@ -79,7 +79,7 @@ export function folkCostume({ cloth, trim, skin = FLESH, belly = 0.012 }) {
     }
   }
   const waist = (p) => Math.max(person(p) - 0.019, Math.abs(p.y - 0.065) - 0.031);
-  figure.sculpt(v3(0, 0.065, 0), waist, (p) => wovenBelt(Math.atan2(p.x, p.z) * 0.18, p.y - 0.065), { across: 260, down: 30, reach: 0.5 });
+  figure.sculpt(v3(0, 0.065, 0), waist, (p) => wovenBelt(Math.atan2(p.x, p.z) * 0.18, p.y - 0.065), { across: 260, down: 30, reach: 0.5, finerBy: 1 });
   for (const [x, end] of [[0.092, -0.110], [0.118, -0.080]]) figure.drape((p) => person(p) - 0.018, row([[[x - 0.013, 0.050], [x + 0.013, 0.050]], [[x - 0.013, end], [x + 0.013, end]]]), 0.004, (p) => (p.y < end + 0.022 ? BELT.red : wovenBelt(p.y, p.x - x)), { across: 8, down: 50 });
   return figure;
 }
@@ -113,7 +113,7 @@ export function cassock({ cloth, trim, belly, length = 0, skin = FLESH }) {
   const robe = length > 0 ? blend(0.07, torso({ belly }), skirt(length)) : torso({ belly });
   const withCollar = blend(0.012, robe, taperedCapsule(v3(0, 0.50, 0.002), v3(0, 0.600, 0.008), 0.078, 0.070));
   const figure = neck(new Figure(), skin).sculpt(v3(0, 0.26, 0), withCollar, weave(cloth, 0.3), { across: 72, down: Math.round(72 + 60 * length), reach: 0.6 + length });
-  figure.sculpt(v3(0, 0.602, 0.008), (p) => Math.max(taperedCapsule(v3(0, 0.55, 0.005), v3(0, 0.65, 0.010), 0.073, 0.067)(p), Math.abs(p.y - 0.603) - 0.016), trim, { across: 40, down: 14 });
+  figure.sculpt(v3(0, 0.602, 0.008), (p) => Math.max(taperedCapsule(v3(0, 0.55, 0.005), v3(0, 0.65, 0.010), 0.073, 0.067)(p), Math.abs(p.y - 0.603) - 0.016), trim, { across: 40, down: 14, finerBy: 1 });
   for (const s of [-1, 1]) figure.drape(withCollar, row([[[s * 0.013 - 0.010, 0.592], [s * 0.013 + 0.010, 0.592]], [[s * 0.022 - 0.015, 0.470], [s * 0.022 + 0.015, 0.470]]]), 0.007, trim, { across: 6, down: 16 });
   for (let i = 0; i < 8; i++) {
     const y = 0.43 - i * 0.052;

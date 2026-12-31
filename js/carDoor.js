@@ -64,7 +64,7 @@ function geometryOf(vertices) {
 }
 
 // Sorts the triangles of a mesh into those of the door and those that stay. Whatever lies across the outline is cut in two.
-function cutOut({ geometry: { attributes, index } }, { insides, front, rear, mirrorsFrom }) {
+function cutOut({ geometry: { attributes, index, userData: { levels } } }, { insides, front, rear, mirrorsFrom }) {
   const { array: places } = attributes.position;
   const vertexAt = (i) => Object.entries(SIZES).flatMap(([name, size]) => Array.from({ length: size }, (_, k) => attributes[name].array[i * size + k]));
   const isNear = (i) => places[i * 3] > REACHES_IN && places[i * 3 + 2] > rear - LARGEST_TRIANGLE && places[i * 3 + 2] < front + LARGEST_TRIANGLE;
@@ -73,7 +73,8 @@ function cutOut({ geometry: { attributes, index } }, { insides, front, rear, mir
   const rest = { index: [], pieces: [] };
   const fan = (polygon, { pieces }) => { for (let i = 2; i < polygon.length; i++) pieces.push(polygon[0], polygon[i - 1], polygon[i]); };
 
-  for (let t = 0; t < index.count; t += 3) {
+  const { count } = levels ? levels[0] : index;
+  for (let t = 0; t < count; t += 3) {
     const [a, b, c] = [index.array[t], index.array[t + 1], index.array[t + 2]];
     if (!isNear(a) || !isNear(b) || !isNear(c)) {
       rest.index.push(a, b, c);
@@ -133,24 +134,40 @@ export class CarDoor {
     this.leaf.add(coach.driverWindow, edgeOf(shape, outline, LEAF_FROM));
     coachRoot.add(this.pivot, edgeOf(shape, outline, FRAME_FROM));
     Object.assign(this, { outline, hingedMaterials });
+    this.sheets = [];
     this.swing(0);
   }
 
   // One sheet of metal after the other, so that nobody notices the work. As long as the door is shut it cannot be seen how far it has got.
   cutNext() {
     const mesh = this.uncut.pop();
-    if (!mesh) return;
+    if (!mesh) {
+      this.showCut(this.pivot.rotation.y !== 0);
+      return;
+    }
     const { door, rest } = cutOut(mesh, this.outline);
     if (!door.index.length && !door.pieces.length) return;
     const hung = this.hingedMaterials[this.nameOf.get(mesh.material)] ?? mesh.material;
     const like = (geometry, material) => Object.assign(new THREE.Mesh(geometry, material), { layers: mesh.layers });
-    this.leaf.add(like(withIndex(mesh.geometry, door.index), hung), like(geometryOf(door.pieces), hung));
-    mesh.add(like(geometryOf(rest.pieces), mesh.material));
-    mesh.geometry = withIndex(mesh.geometry, rest.index);
+    const onLeaf = [like(withIndex(mesh.geometry, door.index), hung), like(geometryOf(door.pieces), hung)];
+    const alongTheCut = like(geometryOf(rest.pieces), mesh.material);
+    this.leaf.add(...onLeaf);
+    mesh.add(alongTheCut);
+    this.sheets.push({ mesh, whole: mesh.geometry, cut: withIndex(mesh.geometry, rest.index), pieces: [...onLeaf, alongTheCut] });
+    this.showCut(true);
+  }
+
+  // The whole sheets have simpler shapes for when the car is far away, the cut ones have not. So a shut door wears the whole ones.
+  showCut(isCut) {
+    for (const { mesh, whole, cut, pieces } of this.sheets) {
+      mesh.geometry = isCut ? cut : whole;
+      for (const piece of pieces) piece.visible = isCut;
+    }
   }
 
   swing(angle) {
     while (angle && this.uncut.length) this.cutNext();
+    this.showCut(angle !== 0);
     this.pivot.rotation.y = -angle;
     this.follow();
   }

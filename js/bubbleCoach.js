@@ -88,11 +88,11 @@ const strip = (part, shape, { from, to, y, height, side = 1, offset }) => outwar
 
 function buildShell(shape, materials, root, leaf) {
   const section = (along, share) => shape.section(along, share);
-  root.add(...skinSheet(shape, section, { across: 110, up: 54 }, materials.paint));
+  root.add(...skinSheet(shape, section, { across: 110, up: 54, finerBy: 1 }, materials.paint));
   root.add(...skinSheet(shape, section, { across: 80, up: 34, offset: -INNER_WALL }, materials.lining));
   const face = (along, share) => shape.skin(along, lerp(DOOR.low, DOOR.high, share));
   const cloth = (along, share) => shape.skin(along, lerp(DOOR.low - LAPS_OVER, DOOR.high + LAPS_OVER, share));
-  leaf.add(...skinSheet(shape, face, { from: 0, to: DOOR.to, across: 40, up: 44, offset: DOOR_STANDS }, materials.cabin));
+  leaf.add(...skinSheet(shape, face, { from: 0, to: DOOR.to, across: 40, up: 44, offset: DOOR_STANDS, finerBy: 1 }, materials.cabin));
   leaf.add(...skinSheet(shape, cloth, { from: 0, to: DOOR.to + LAPS_OVER, across: 24, up: 24, offset: -INNER_WALL - 0.005 }, materials.doorLining));
 }
 
@@ -284,7 +284,7 @@ function buildSnow(shape, material) {
     const wander = valueNoise(x * 6 + seed, z * 6 + 20) * 0.05 + valueNoise(x * 17 + seed, z * 17 + 60) * 0.014;
     const thick = clamp((inset - wander) / 0.09, 0, 1);
     return v3(x, height(x, z) + depth * Math.sqrt(1 - (1 - thick) ** 2) * (0.75 + 0.5 * valueNoise(x * 5 + seed, z * 5 + 40)) - 0.020 * (1 - thick), z);
-  }, { mirror: false, minUp: 0.4 });
+  }, { mirror: false, minUp: 0.4, finerBy: 1 });
   const roof = heap(9, { from: -0.56, to: -0.31, half: 0.30, depth: 0.050, height: (x, z) => shape.roofOver(x, z) });
   roof.add(heap(31, { from: TRUNK.rear + 0.012, to: TRUNK.front - 0.012, half: TRUNK.halfWidth - 0.010, depth: SNOW_ON_TRUNK, height: () => TRUNK.high }).geometry());
   return roof.build(material);

@@ -6,6 +6,7 @@ import { PubCompany } from './pubCompany.js';
 import { DrinkGlass } from './beer.js';
 import { CardTable } from './cardTable.js';
 import { drawDeck } from './cardFaces.js';
+import { keepBoth } from './keptOnce.js';
 import { makeRandom } from './util.js';
 
 const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -587,6 +588,8 @@ export class PubRoom extends Interior {
     person.root.scale.set(...scale);
     this.root.add(person.root);
     this.castShadowsOf(person.root);
+    // Whoever loses at the Black Pig gets soot on it.
+    keepBoth(person.face.geometry);
     this.people[id] = person;
     this.seat(id, person);
   }

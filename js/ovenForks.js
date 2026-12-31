@@ -71,11 +71,7 @@ export class OvenForks {
   constructor() {
     this.root = new THREE.Group();
     const skin = villageMaterial({ vertexColors: true, roughness: 0.72 }, { wrap: 0.3, ambient: 1.6, fragmentFinish: RIM });
-    const [body, leg, arm] = [buildBody(), buildLeg(), buildArm()].map((figure) => {
-      const { geometry, detailedCount } = figure.build(skin);
-      geometry.setDrawRange(0, detailedCount);
-      return geometry;
-    });
+    const [body, leg, arm] = [buildBody(), buildLeg(), buildArm()].map((figure) => figure.build(skin).geometry);
     const part = (geometry, position) => {
       const mesh = new THREE.Mesh(geometry, skin);
       mesh.position.copy(position);

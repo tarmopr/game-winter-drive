@@ -4,6 +4,11 @@ export function keepOnce(geometry) {
   for (const attribute of [geometry.index, ...Object.values(geometry.attributes)]) attribute.onUpload(letGo);
 }
 
+// For a shape that somebody is going to read or repaint after all.
+export function keepBoth(geometry) {
+  for (const attribute of [geometry.index, ...Object.values(geometry.attributes)]) attribute.onUpload(() => {});
+}
+
 function letGo() {
   this.array = new this.array.constructor(0);
 }

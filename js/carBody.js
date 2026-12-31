@@ -75,7 +75,8 @@ function sheetMetal(shape) {
         const q = base + i * (rows + 1) + j;
         const r = q + rows + 1;
         const isUnderCabin = j >= lidFrom && columns[i] >= underCabin[0] && columns[i] < underCabin[1];
-        (isUnderCabin ? floor : paint.index).push(...(s > 0 ? [q, q + 1, r, q + 1, r + 1, r] : [q, r, q + 1, q + 1, r, r + 1]));
+        const corners = s > 0 ? [q, q + 1, r, q + 1, r + 1, r] : [q, r, q + 1, q + 1, r, r + 1];
+        for (const list of isUnderCabin ? [floor] : paint.corners) list.push(...corners);
       }
     }
   }
@@ -175,7 +176,7 @@ function buildOutside(car, materials, root, bodywork) {
   const lidUnderCabin = sameVertices(skin, floor, materials.paint);
   root.add(skin, lidUnderCabin);
   const cabin = (a, b) => shape.cabinSection(shape.cabinColumn(a), b * 3);
-  root.add(new PartMesh().patch(96, 48, cabin, { flip: true }).build(materials.cabin));
+  root.add(new PartMesh().patch(96, 48, cabin, { flip: true, finerBy: 1 }).build(materials.cabin));
   root.add(new PartMesh().patch(96, 48, cabin, { offset: -0.016, flip: true }).build(materials.lining));
 
   const parts = new Parts(bodywork);
@@ -209,7 +210,7 @@ function buildSnow({ shape, snowOn }, material) {
       const lumps = 0.8 + 0.4 * valueNoise(p.x * 6, p.z * 6 + seed);
       p.y += thickness * Math.sqrt(1 - (1 - depth) ** 2) * lumps - 0.012 * (1 - depth) - 0.002;
       return p;
-    }, { mirror: false, minUp: 0.45 });
+    }, { mirror: false, minUp: 0.45, finerBy: 1 });
   });
   return snow.build(material);
 }

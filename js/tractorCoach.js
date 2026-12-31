@@ -338,7 +338,7 @@ function buildSnow(material) {
     const depth = clamp((inset - wander) / 0.09, 0, 1);
     const lumps = 0.75 + 0.5 * speckle(x * 3 + 9, z * 3 + 40);
     return v3(x, CAB.roof + 0.018 + SNOW.depth * Math.sqrt(1 - (1 - depth) ** 2) * lumps - 0.03 * (1 - depth), z);
-  }, { mirror: false, minUp: 0.45 }).build(material);
+  }, { mirror: false, minUp: 0.45, finerBy: 1 }).build(material);
 }
 
 function buildRackFeet(parts) {

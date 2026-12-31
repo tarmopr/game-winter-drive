@@ -46,14 +46,14 @@ export function glaze(part, shape, pane, offset = -0.012) {
 }
 
 // Both halves of a sheet that follows the skin. section(along, share): from the sill at 0 to the middle of the roof at 1. Its material can read in vPart.x how far round it is.
-export function skinSheet(shape, section, { across, up, offset = 0, from = 0, to = shape.halfRound }, material) {
+export function skinSheet(shape, section, { across, up, offset = 0, from = 0, to = shape.halfRound, finerBy }, material) {
   return [1, -1].map((side) => {
     const part = new PartMesh();
     outward(shape, part, across, up, (a, b) => {
       const point = section(lerp(from, to, a), b);
       point.x *= side;
       return point;
-    }, { offset });
+    }, { offset, finerBy });
     for (let i = 0; i < part.uv.length; i += 2) part.uv[i] = lerp(from, to, part.uv[i]);
     return part.build(material);
   });

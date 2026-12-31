@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { distanceTo, heightOfPicture, levelFor, pixelsPerMetre } from './detail.js';
 import { villageMaterial } from './lighting.js';
 
 const SHELLS = 22;
@@ -99,12 +100,11 @@ export function makeStrands({ fragmentPars = '', ...options } = {}) {
 }
 
 const layerHeights = new Float32Array(LAYERS);
-const scratch = new THREE.Vector3();
 
-function layersFor(longestPile, distance, renderer, camera) {
+function layersFor(longestPile, distance, camera, height) {
   if ((distance * 1.96) / camera.projectionMatrix.elements[5] > BARE_BEYOND) return 0;
-  const pixelsPerMetre = (renderer.getRenderTarget().height * camera.projectionMatrix.elements[5]) / 2 / distance;
-  return LAYER_COUNTS.find((count) => count >= longestPile * pixelsPerMetre) ?? SHELLS;
+  const longest = longestPile * pixelsPerMetre(distance, camera, height);
+  return LAYER_COUNTS.find((count) => count >= longest) ?? SHELLS;
 }
 
 export function growCoat(mesh, strands = furMaterials().strands) {
@@ -120,9 +120,11 @@ export function growCoat(mesh, strands = furMaterials().strands) {
   // The second layer stays out of the shadow maps.
   coat.layers.set(1);
   coat.onBeforeRender = (renderer, scene, camera) => {
-    const distance = scratch.copy(geometry.boundingSphere.center).applyMatrix4(mesh.matrixWorld).applyMatrix4(camera.matrixWorldInverse).length();
-    layered.setDrawRange(0, mesh.detailedCount);
-    layered.instanceCount = layersFor(longestPile, distance, renderer, camera);
+    const distance = distanceTo(geometry, mesh, camera);
+    const height = heightOfPicture(renderer);
+    const { start, count } = levelFor(geometry, geometry.boundingSphere.radius, distance, camera, height);
+    layered.setDrawRange(start, count);
+    layered.instanceCount = layersFor(longestPile, distance, camera, height);
   };
   mesh.add(coat);
   return mesh;

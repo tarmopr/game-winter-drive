@@ -252,7 +252,7 @@ function buildSnow(shape, material) {
     const depth = clamp((inset - wander) / 0.13, 0, 1);
     const lumps = 0.75 + 0.5 * valueNoise(x * 2.6 + 9, z * 2.6 + 40);
     return v3(x, shape.heightOver(x, z) + 0.085 * Math.sqrt(1 - (1 - depth) ** 2) * lumps - 0.03 * (1 - depth), z);
-  }, { mirror: false, minUp: 0.45 }).build(material);
+  }, { mirror: false, minUp: 0.45, finerBy: 1 }).build(material);
 }
 
 // The rack for the parcels stands on the roof like on any other car.
@@ -266,7 +266,7 @@ function buildRackFeet(parts, shape) {
 function assembleBus(car, materials, root, bodywork) {
   const { shape } = car;
   const section = (along, share) => shape.section(along, share * 2);
-  root.add(...skinSheet(shape, section, { across: 156, up: 46 }, materials.paint), ...skinSheet(shape, section, { across: 100, up: 34, offset: -INNER_WALL }, materials.lining));
+  root.add(...skinSheet(shape, section, { across: 156, up: 46, finerBy: 1 }, materials.paint), ...skinSheet(shape, section, { across: 100, up: 34, offset: -INNER_WALL }, materials.lining));
 
   const parts = new Parts(bodywork);
   for (const pane of PANES) {

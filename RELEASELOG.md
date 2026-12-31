@@ -2,6 +2,14 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.56.0 (2026-12-31)
+
+Again nothing should look different, and your phone should notice.
+
+- **Cars, people and animals weigh less than half of what they did,** as long as they look small. Muri has every hair in the garage, in photos and when you sit beside him. From behind the car, on a phone, nobody can count them.
+- **The neighbours too.** The further away, the simpler, down to a handful of corners at the end of the road.
+- In all, nearly a fifth less to draw on the road, and a third less memory for shapes.
+
 ## 1.55.0 (2026-12-31)
 
 - **The roof rack comes off when there is nothing to carry.** In races, on a quiet drive, when exploring, and once the last parcel is delivered, every car stands there as it was built. It suits Viuh best. A ladder, a sack or a neighbour on the roof brings the rack back.

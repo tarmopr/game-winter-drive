@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { cornerLists, drawByApparentSize, joinGrid, joinRows, setCorners } from './detail.js';
+import { keepOnce } from './keptOnce.js';
 
 export const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
 
@@ -33,25 +35,8 @@ export const blend = (k, ...shapes) => (p) => {
   return nearest;
 };
 
-// A figure smaller than this share of half the picture's height is drawn with a ninth of its triangles.
-const SEEN_IN_DETAIL = 0.03;
-const COARSE_STEP = 3;
 const NOT_COMBED = v3(0, 0, 0);
 const scratch = new THREE.Vector3();
-
-// size: the radius of what one looks at, which is not all of the mesh when that is a whole person.
-function drawByApparentSize(mesh, detailed, coarse, size = mesh.geometry.boundingSphere.radius) {
-  const { geometry } = mesh;
-  const { center } = geometry.boundingSphere;
-  const chooseDetail = (renderer, scene, camera) => {
-    const distance = scratch.copy(center).applyMatrix4(mesh.matrixWorld).applyMatrix4(camera.matrixWorldInverse).length();
-    const isLarge = size * camera.projectionMatrix.elements[5] > SEEN_IN_DETAIL * distance;
-    if (isLarge) geometry.setDrawRange(0, detailed);
-    else geometry.setDrawRange(detailed, coarse);
-  };
-  mesh.onBeforeRender = chooseDetail;
-  mesh.onBeforeShadow = chooseDetail;
-}
 
 export class Figure {
   constructor() {
@@ -61,8 +46,7 @@ export class Figure {
     this.uv = [];
     this.pile = [];
     this.lie = [];
-    this.index = [];
-    this.coarseIndex = [];
+    this.corners = cornerLists();
     this.stitches = [];
   }
 
@@ -72,20 +56,9 @@ export class Figure {
   }
 
   // A pile is the length of the fur, in metres; it lies towards comb.
-  sculpt(centre, distance, colorAt, { across = 44, down = 30, reach = 0.4, pile = 0, comb = NOT_COMBED } = {}) {
+  sculpt(centre, distance, colorAt, { across = 44, down = 30, reach = 0.4, pile = 0, comb = NOT_COMBED, finerBy } = {}) {
     for (let j = 0; j <= down; j++) this.stitches.push(() => this.sculptRow((j / down) * Math.PI, { centre, distance, colorAt, across, reach, pile, comb }));
-    this.stitches.push(() => {
-      const base = this.position.length / 3 - (down + 1) * (across + 1);
-      this.joinRows(base, across, down, [this.index]);
-      for (let j = 0; j < down; j += COARSE_STEP) {
-        const nextRow = Math.min(j + COARSE_STEP, down);
-        for (let i = 0; i < across; i += COARSE_STEP) {
-          const nextColumn = Math.min(i + COARSE_STEP, across);
-          const at = (row, column) => base + row * (across + 1) + column;
-          this.coarseIndex.push(at(j, i), at(nextRow, i), at(j, nextColumn), at(j, nextColumn), at(nextRow, i), at(nextRow, nextColumn));
-        }
-      }
-    });
+    this.stitches.push(() => joinGrid(this.corners, this.position.length / 3 - (down + 1) * (across + 1), across, down, { finerBy }));
     return this;
   }
 
@@ -114,20 +87,10 @@ export class Figure {
     }
   }
 
-  joinRows(base, across, down, indices) {
-    for (let j = 0; j < down; j++) {
-      for (let i = 0; i < across; i++) {
-        const q = base + j * (across + 1) + i;
-        const r = q + across + 1;
-        for (const index of indices) index.push(q, r, q + 1, q + 1, r, r + 1);
-      }
-    }
-  }
-
   // Lays a thin patch over the front of a shape, such as a tie or a lapel. Edges gives its left and right end for every row, from the top down.
   drape(shape, edges, lift, colorAt, { across = 14, down = 36 } = {}) {
     for (let j = 0; j <= down; j++) this.stitches.push(() => this.drapeRow(j / down, { shape, edges, lift, colorAt, across }));
-    this.stitches.push(() => this.joinRows(this.position.length / 3 - (down + 1) * (across + 1), across, down, [this.index, this.coarseIndex]));
+    this.stitches.push(() => this.corners.forEach((list) => joinRows(list, this.position.length / 3 - (down + 1) * (across + 1), across, down)));
     return this;
   }
 
@@ -173,10 +136,7 @@ export class Figure {
       this.pile.push(0);
       this.lie.push(0, 0, 0);
     }
-    for (const i of g.index.array) {
-      this.index.push(base + i);
-      this.coarseIndex.push(base + i);
-    }
+    for (const list of this.corners) for (const i of g.index.array) list.push(base + i);
   }
 
   get isFurry() {
@@ -194,11 +154,10 @@ export class Figure {
       geometry.setAttribute('pile', new THREE.Float32BufferAttribute(this.pile, 1));
       geometry.setAttribute('lie', new THREE.Float32BufferAttribute(this.lie, 3));
     }
-    geometry.setIndex([...this.index, ...this.coarseIndex]);
-    geometry.computeBoundingSphere();
+    setCorners(geometry, this.corners);
+    keepOnce(geometry);
     const mesh = new THREE.Mesh(geometry, material);
-    mesh.detailedCount = this.index.length;
-    drawByApparentSize(mesh, this.index.length, this.coarseIndex.length);
+    drawByApparentSize(mesh, geometry.boundingSphere.radius);
     return mesh;
   }
 }
@@ -209,11 +168,12 @@ export const step01 = (from, to, v) => Math.min(1, Math.max(0, (v - from) / (to 
 // Everything under a root that will not move any more becomes one mesh, in the coordinates of the root's parent.
 export function bakeFigures(root, material) {
   root.updateMatrixWorld(true);
-  const [position, normal, color, detailed, coarse, sizes] = [[], [], [], [], [], []];
+  const [position, normal, color, sizes] = [[], [], [], []];
+  const corners = cornerLists();
   const at = v3();
   root.traverse((mesh) => {
     if (!mesh.isMesh) return;
-    const { attributes, index, boundingSphere } = mesh.geometry;
+    const { attributes, index, boundingSphere, userData: { levels } } = mesh.geometry;
     sizes.push(boundingSphere.radius);
     const base = position.length / 3;
     const turned = new THREE.Matrix3().getNormalMatrix(mesh.matrixWorld);
@@ -222,15 +182,14 @@ export function bakeFigures(root, material) {
       normal.push(...at.fromBufferAttribute(attributes.normal, i).applyMatrix3(turned).normalize().toArray());
     }
     color.push(...attributes.color.array);
-    index.array.forEach((vertex, i) => (i < mesh.detailedCount ? detailed : coarse).push(base + vertex));
+    levels.forEach(({ start, count }, level) => { for (let i = start; i < start + count; i++) corners[level].push(base + index.array[i]); });
   });
   const geometry = new THREE.BufferGeometry();
   for (const [name, values] of Object.entries({ position, normal, color })) geometry.setAttribute(name, new THREE.Float32BufferAttribute(values, 3));
   geometry.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((position.length / 3) * 2), 2));
-  geometry.setIndex([...detailed, ...coarse]);
-  geometry.computeBoundingSphere();
+  setCorners(geometry, corners);
+  keepOnce(geometry);
   const mesh = new THREE.Mesh(geometry, material);
-  mesh.detailedCount = detailed.length;
-  drawByApparentSize(mesh, detailed.length, coarse.length, sizes.reduce((sum, size) => sum + size) / sizes.length);
+  drawByApparentSize(mesh, sizes.reduce((sum, size) => sum + size) / sizes.length);
   return mesh;
 }

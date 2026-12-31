@@ -2,12 +2,12 @@ import { setup } from '../helpers.mjs';
 
 // What a frame may cost on Low, on a phone's screen, with nobody else on the road. Set a little above what it cost when it was last measured.
 const PLACES = {
-  'the village': { sample: 100, triangles: 2060, orders: 950 },
-  'the forest': { sample: 430, triangles: 1800, orders: 350 },
-  'past the lake': { sample: 640, triangles: 1570, orders: 345 },
-  'the church': { sample: 860, triangles: 1220, orders: 350 },
+  'the village': { sample: 100, triangles: 1640, orders: 950 },
+  'the forest': { sample: 430, triangles: 1490, orders: 350 },
+  'past the lake': { sample: 640, triangles: 1250, orders: 345 },
+  'the church': { sample: 860, triangles: 930, orders: 350 },
 };
-const CAR = { triangles: 650 };
+const CAR = { triangles: 230 };
 const LITTER = { kilobytes: 1000 };
 const FRAMES = 300;
 

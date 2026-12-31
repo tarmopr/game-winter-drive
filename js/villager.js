@@ -85,7 +85,7 @@ function trimWithFur(figure, shape, fur, length) {
   });
   const waist = 0.17;
   const strap = (p) => Math.max(shape(p) - 0.011, Math.abs(p.y - waist) - 0.026);
-  figure.sculpt(v3(0, waist, 0), strap, [0.012, 0.011, 0.011], { across: 60, down: 40, reach: 0.5 });
+  figure.sculpt(v3(0, waist, 0), strap, [0.012, 0.011, 0.011], { across: 60, down: 40, reach: 0.5, finerBy: 1 });
   const buckle = surfaceAt(0, waist);
   return figure.add(new THREE.TorusGeometry(0.036, 0.008, 6, 4).rotateZ(Math.PI / 4).translate(0, waist, buckle.z + 0.036), [0.70, 0.48, 0.12]);
 }
