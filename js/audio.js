@@ -474,6 +474,11 @@ export class SoundScape {
     this.voice([[0, 92, 0.4], [0.18, 138, 1], [0.34, 118, 0.6], [0.5, 170, 0.0001]], { filter: ['bandpass', 1250, 5], gain: 0.5, vibrato: 9, delay });
   }
 
+  // Somebody has moved an accordion that was asleep.
+  accordionSighs() {
+    for (const [pitch, delay] of [[233, 0], [277, 0.03], [330, 0.05]]) this.voice([[0, pitch * 0.97, 0.2], [0.18, pitch, 1], [0.7, pitch * 0.95, 0.5], [1.15, pitch * 0.82, 0.0001]], { filter: ['bandpass', 1100, 0.8], gain: 0.11, vibrato: 5, delay });
+  }
+
   slam() {
     this.thump(2.6);
     this.voice([[0, 120, 1], [0.12, 55, 0.0001]], { type: 'triangle', gain: 0.6 });

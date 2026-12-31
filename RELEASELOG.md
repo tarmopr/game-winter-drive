@@ -2,6 +2,14 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.47.0 (2026-12-31)
+
+- **Every car has a wish.** One thing it would like to do once, because it can: roll, dance, whisper, push, or simply be looked at. It stands on the card in the garage, next to a star.
+- Fourteen cars, fourteen wishes. No clock and no counter. If it does not work out, nobody says a word. Only the accordion might.
+- **Two new pages in Muri's album:** one for every car that you have earned, and one for every wish that you have granted. Cars you already have are there at once, and get their photograph on the next drive.
+- Muri has bought a flash.
+- Muri's list has a new line: drive every car the way it likes.
+
 ## 1.46.0 (2026-12-31)
 
 - **Somebody is sitting on the lake.** Mall has taken her cat fishing. There is a hole in the ice, a lantern, and an order that nobody has filled yet. Stop and ask what is missing.

@@ -1,3 +1,5 @@
+import { GARAGE_PICTURES, OWN_WAYS } from './ownWayPictures.js';
+
 // Outlines for pictures nobody has taken yet, drawn in a box of 48 by 32.
 const HOUSE = 'M10 27V15l14-9 14 9v12zM21 27v-7h6v7M32 10V6h3v6';
 const CHURCH = 'M8 28V17h20v11zM28 28V12l5-9 5 9v16zM33 3V0M31.5 1.2h3M13 28v-5h4v5';
@@ -31,6 +33,8 @@ const SPARKS = 'M12 30 26 14M31 4v5M31 15v5M23 12h-4M43 12h-4M25 6l2.5 2.5M37 6l
 const GATE = 'M9 8l4 6h-2l4 6h-3l4 7H2l4-7H3l4-6H5zM39 8l4 6h-2l4 6h-3l4 7H32l4-7h-3l4-6h-2zM9 8c8 7 22 7 30 0M16 15v.1M21 16v.1M27 16v.1M32 15v.1';
 const WASHING = 'M3 6c12 4 30 4 42 0M7 8v9h6V9M18 9h12v9H18zM21 12h6M21 15h4M35 9l-3 4 3 2v8h8v-8l2-3-4-4zM5 3v27M44 3v3';
 const TEA = 'M12 14h18v9c0 4-3 6-7 6h-4c-4 0-7-2-7-6zM30 16c6-1 7 8 0 8M17 10c-3-3 3-4 0-8M24 10c-3-3 3-4 0-8';
+
+const WHEEL = 'M24 4a12 12 0 1 0 .1 0M24 13a3 3 0 1 0 .1 0M12.5 14.5l8.6 1M35.5 14.5l-8.6 1M24 19v9';
 
 export const PAGES = [
   { title: ['Naabrid', 'Neighbours'], outline: HOUSE, pictures: {
@@ -186,6 +190,8 @@ export const PAGES = [
     'beat rein': ['Esimees oli teine', 'The chairman came second'],
     'beat linda': ['Linda peseb nõud', 'Linda does the dishes'],
   } },
+  { title: ['Garaaž', 'The garage'], outline: CAR, pictures: Object.fromEntries(Object.values(GARAGE_PICTURES).map(({ find, caption }) => [find, caption])) },
+  { title: ['Omamoodi', 'In its own way'], outline: WHEEL, pictures: Object.fromEntries(Object.entries(OWN_WAYS).map(([find, { caption }]) => [find, caption])) },
   { title: ['Post', 'The post'], outline: LETTER, pictures: {
     postman: ['Postiljon nohus', 'The postman has a cold'],
     'bless you': ['Üks tänulik nina', 'One grateful nose'],

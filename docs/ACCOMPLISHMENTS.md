@@ -24,7 +24,7 @@ const { find, begin, deliver, drive, park, pass, shortcuts } = await import('/te
 
 The shortcuts only skip the way there. What sets the accomplishment off is the game's own code, so a `true` means that it still works. The folder `tests/` is not deployed, so this needs the local copy.
 
-All of them at once, without a browser window: `npm test accomplishments` in `tests/`.
+All of them at once, without a browser window: `npm test accomplishments-1 accomplishments-2` in `tests/`.
 
 To play one by hand on the live site, use the **How** column and these from the console:
 
@@ -39,7 +39,7 @@ To play one by hand on the live site, use the **How** column and these from the 
 
 A **sample** is a point along a road, roughly one per metre: `(await import('./js/layout.js')).roads[0].samples[762]` gives its `x` and `z`. Road 0 is the main road, road 1 the lane in the west.
 
-## Muri's album (137)
+## Muri's album (164)
 
 A picture is taken when something turns up for the first time. The album outlives the round.
 
@@ -273,6 +273,47 @@ Stop on the road beside one of the eight who drive. After their line they offer 
 - Cutting across the fields (more than 20 m off the road for 5 s) or standing still for 14 s ends the race without a winner.
 - No offer while the moose is on the road, Muri drives, or the bus or the tractor is out.
 
+### The garage (Garaaž, 13)
+
+One for every car but the first. It stands in the album as soon as the car is earned. The photograph is taken 25 metres into the first drive.
+
+| Find | In the album | How |
+| --- | --- | --- |
+| `new mossu` | Heinad said otsa<br>The hay ran out | Mossu. Earned by: one finished evening. |
+| `new sapakas` | Pagasnik leiti eest<br>The boot turned up in front | Sapakas. Earned by: `pastor ride`. |
+| `new taatsun` | Arvo andis oma nooruse ära<br>Arvo handed over his youth | Taatsun. Earned by: `bus`. |
+| `new sirje` | Luba ei küsitud<br>Nobody asked permission | Sirje. Earned by: `turakas`. |
+| `new simman` | Neljas mees on leitud<br>The fourth man is found | Simmanibuss. Earned by: `singers evening`. |
+| `new metsis` | Põder ei pannud vastu<br>The moose did not object | Metsis. Earned by: `moose`. |
+| `new kärt` | Tere. Istu ja ära puutu.<br>Hello. Sit down and touch nothing. | KÄRT. Earned by: eight lines of Muri’s list. |
+| `new mull` | Peaaegu mahub taskusse<br>It nearly fits in a pocket | Mull. Earned by: `beat maie`. |
+| `new esimees` | Nina jõudis enne kohale<br>The nose arrived first | Esimees. Earned by: `beat rein`. |
+| `new viuh` | Muri otsib katust<br>Muri is looking for the roof | Viuh. Earned by: `beat linda`. |
+| `new kahlaja` | Paat kuival maal<br>A boat on dry land | Kahlaja. Earned by: `burbot`. |
+| `new paasik` | Liin 94 sai juhi<br>Line 94 has a driver | Paasik. Earned by: `spare key`. |
+| `new jonnipunn` | Käivitus kolmandal katsel<br>It started on the third try | Jonnipunn. Earned by: `tractor`. |
+
+### In its own way (Omamoodi, 14)
+
+What each car would like to do once. The hint stands on its card in the garage until it is done, and then what came of it. Nothing counts during a race, while Muri drives or while somebody is on foot. The figures are in `js/ownWays.js`.
+
+| Find | In the album | How |
+| --- | --- | --- |
+| `tail first` | Saba enne nina<br>Tail before nose | **Siguli.** On a road, faster than 22 km/h, pull the handbrake and turn the wheel: 109 degrees round within 3.5 seconds, without leaving the road. About 40 km/h, wheel hard over and the handbrake held for two seconds does it. |
+| `rolls by itself` | Kütus jäi alles<br>All the petrol is still there | **Mossu.** Roll 140 metres on a road without touching the gas, the brake or the handbrake, faster than 5 km/h. From 50 km/h he rolls between 160 and 350, by where the hills are. |
+| `engine in front` | Nagu teisedki<br>Just like the others | **Sapakas.** Reverse 50 metres along a road without a break. |
+| `granddad dances` | Taat tantsib<br>Granddad can dance | **Taatsun.** Three swings of the tail to alternate sides (4.6 degrees or more), each within 2.2 seconds of the last. From about 40 km/h, full gas, and the wheel over to the other side as soon as the nose leaves the line of the road. |
+| `folders stayed` | Mapid jäid istmele<br>The folders stayed on the seat | **Sirje.** Brake from about 60 km/h (56 is enough) to a stop without letting go of the pedal, without gas and without turning more than 7 degrees. |
+| `accordion asleep` | Lõõts magas edasi<br>The accordion slept on | **Simmanibuss.** 300 metres on the roads without a hard stop, a hard bend or a bump. Up to about 40 km/h it sleeps, also with keys, when the wheel is only tapped. When it wakes after more than 45 metres, you hear it, and the count starts again. |
+| `mushroom spot` | Siin kasvab midagi<br>Something grows here | **Metsis.** Stand still for 1.6 seconds, 22 metres or more from every road, drive and ice road, and not on the lake. Behind the fields, for example at -10, 250. |
+| `no pulse` | Pulss: null<br>Pulse: zero | **KÄRT.** 30 seconds on the roads without braking and without falling below 45 km/h. |
+| `all thirteen` | Kõik kolmteist jooksid<br>All thirteen were running | **Mull.** Full gas for 30 seconds on the roads, without letting go. |
+| `motorcade` | Kõik said lehvitada<br>Everybody had time to wave | **Esimees.** 35 seconds on the roads between 4 and 22 km/h. |
+| `said its name` | Viuh!<br>Whoosh! | **Viuh.** 85 km/h. |
+| `no road` | Teed ei olnudki<br>There never was a road | **Kahlaja.** 150 metres through deep snow in one go. Trees may be driven round. The fields are the easy place. |
+| `line 94` | Täpselt hiljaks<br>Punctually late | **Paasik.** Stand at the bus stop, go once round the main road, either way, and stand at the stop again. Stops on the way do not matter. |
+| `argues back` | Pall andis järele<br>The bale gave in | **Jonnipunn.** Push a silage bale 7 metres. They lie in the fields, for example at 62, 158. |
+
 ### The post (Post, 5)
 
 The postman rides the whole evening: once round the main road, then along the western lane, about 3 km in a quarter of an hour. Wait for him and he stops beside the bonnet. The horn is answered with his bell, and he stops too. He is not out on the evening of the post, because then he is in bed. Drive at him and he dives into the snow; nobody gets hurt.
@@ -297,7 +338,7 @@ They follow the real date. **Calendar** on the start screen picks one of them at
 | `longest ride` | Pikk liug<br>A long slide | Shrovetide: stop beside Linda, tow her sledge, get up speed on a straight and let go of the rope (Enter, the button, or the horn). It takes 40 m. |
 | `flag day` | Lipp vardasse<br>Flag day | Independence Day (24 February): honk near a house with its flag out. |
 
-## Muri's list (71)
+## Muri's list (72)
 
 The list holds the **main** accomplishments, the album holds every one. What only stands in the album is under [Side accomplishments](#side-accomplishments-8).
 
@@ -371,9 +412,9 @@ Once every delivery of the evening is made, the end card and the road show how m
 | Give the village a memory. | `lanterns by the sign`, `snow hound`, `street lights`, `bird table`, `muri road`, `snow castle`, `lanterns by the lake`, `village swing` |
 | Win or lose at everything there is. | `turakas`, `must notsu`, `usun ei usu` |
 | Pay for everybody. | `round` |
-| Fill the garage. | `garage` |
+| Fill the garage. | `new mossu`, `new sapakas`, `new taatsun`, `new sirje`, `new simman`, `new metsis`, `new kärt`, `new mull`, `new esimees`, `new viuh`, `new kahlaja`, `new paasik`, `new jonnipunn` |
 
-### Every little helps (Abiks ikka, 11)
+### Every little helps (Abiks ikka, 12)
 
 | Line | Find |
 | --- | --- |
@@ -382,6 +423,7 @@ Once every delivery of the evening is made, the end card and the road show how m
 | Overhear two people being polite. | `at the door` |
 | Get home before a neighbour does. | Any one of those below |
 | Beat them all to the washing line. | `beat ants`, `beat sirje`, `beat heino`, `beat helgi`, `beat ranger`, `beat maie`, `beat rein`, `beat linda` |
+| Drive every car the way it likes. | `tail first`, `rolls by itself`, `engine in front`, `granddad dances`, `folders stayed`, `accordion asleep`, `mushroom spot`, `no pulse`, `all thirteen`, `motorcade`, `said its name`, `no road`, `line 94`, `argues back` |
 | Help an answer on its way. | `postman`, `cure`, `letter from 1987`, `answer` |
 | Give something away. | `present` |
 | Feed two guests with no manners. | `hare supper`, `fox supper` |
@@ -447,7 +489,7 @@ What rides on the trailer answers every other honk. How it drives: [CARS.md](CAR
 
 To test them: `harmakyla.outfit.earn(58)`, then press O. The next line that gets done, or a reload, puts the true number back.
 
-## Cars (13)
+## Cars (14)
 
 In **Garage**, from the pause menu, and from the start screen once there is a choice. A car that has not been earned stands under a sheet with its hint.
 

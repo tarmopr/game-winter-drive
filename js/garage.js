@@ -1,4 +1,5 @@
 import { CARS } from './cars.js';
+import { GARAGE_PICTURES } from './ownWayPictures.js';
 import { recall, remember } from './storage.js';
 
 const STORED_AS = 'garage';
@@ -21,6 +22,7 @@ export class Garage {
     this.drivenFor = 0;
     car.whenChanged(() => { this.drivenFor = 0; });
     this.showNews();
+    this.pasteIn();
   }
 
   isEarned(car) {
@@ -31,14 +33,16 @@ export class Garage {
     return CARS.filter((car) => this.isEarned(car));
   }
 
-  get tally() {
-    return [this.earned.length, CARS.length];
-  }
-
   keepInMind(news) {
     Object.assign(this.memory, news);
     remember(STORED_AS, this.memory);
     this.showNews();
+    this.pasteIn();
+  }
+
+  // Every car that has been earned has its place in the album. The picture follows on its first drive.
+  pasteIn() {
+    this.deeds.album.admit(this.earned.flatMap(({ id }) => GARAGE_PICTURES[id]?.find ?? []));
   }
 
   isNew({ id }) {

@@ -1,5 +1,6 @@
 import { PAGES as ALBUM_PAGES } from './albumPages.js';
 import { WELLS, houses, iceRoad, nearestOnRoad, rinkDistance, sauna } from './layout.js';
+import { GARAGE_PICTURES, OWN_WAYS } from './ownWayPictures.js';
 import { RIVALS } from './rivals.js';
 
 const [NEIGHBOURS] = ALBUM_PAGES;
@@ -74,7 +75,7 @@ export const TODO_PAGES = [
     { id: 'memories', finds: ['lanterns by the sign', 'snow hound', 'street lights', 'bird table', 'muri road', 'snow castle', 'lanterns by the lake', 'village swing'], clue: 'Give the village a memory.', hint: ['Iga lõpetatud ring jätab külla midagi uut. Sõida mööda ja vaata.', 'Every finished round leaves something new in the village. Drive past and look.'] },
     { id: 'card games', finds: ['turakas', 'must notsu', 'usun ei usu'], clue: 'Win or lose at everything there is.', hint: ['Kaardilauas osatakse kolme mängu. Kaotada saab igaühes isemoodi.', 'They know three games at the card table. Each has its own way of losing.'] },
     { id: 'round', clue: 'Pay for everybody.', hint: ['Kui rahakott on raske, aitab Urmo seda kergendada. Tal on selle jaoks kell.', 'When a purse gets heavy, Urmo can help. He has a bell for it.'] },
-    { id: 'garage', tally: ({ garage }) => garage.tally, clue: 'Fill the garage.', hint: ['Iga lina all on auto ja iga sildi peal vihje.', 'There is a car under every sheet, and a hint on every label.'] },
+    { id: 'garage', finds: Object.values(GARAGE_PICTURES).map(({ find }) => find), clue: 'Fill the garage.', hint: ['Iga lina all on auto ja iga sildi peal vihje.', 'There is a car under every sheet, and a hint on every label.'] },
   ] },
   { title: ['Abiks ikka', 'Every little helps'], tasks: [
     { id: 'tractor', clue: 'Pull somebody out of a long argument.', hint: ['Tamme Jaan ja tema traktor ei räägi omavahel juba aastaid. Keegi peaks sikutama.', 'Jaan at Tamme and his tractor have not been on speaking terms for years. Somebody ought to give a pull.'], suits: isWithin(70, tamme) },
@@ -82,6 +83,7 @@ export const TODO_PAGES = [
     { id: 'at the door', clue: 'Overhear two people being polite.', hint: ['Kes külla sõidab, see koputab ka. Sõida mõnele naabrile järele ja jää värava juurde kuulama.', 'Whoever drives over for a visit also knocks. Follow a neighbour to the gate, and listen.'] },
     { id: 'first race', tally: ({ album }) => [Math.min(1, racesWon(album)), 1], clue: 'Get home before a neighbour does.', hint: ['Peatu vastutulija kõrval ja aja juttu. Mõnel on pärast juttu ettepanek.', 'Stop beside an oncoming car and have a chat. After it, some have a suggestion.'] },
     { id: 'every race', finds: RACES, clue: 'Beat them all to the washing line.', hint: ['Palju naabreid, palju autosid, üks pesunöör. Kes kaotab, võib alati uuesti proovida.', 'Many neighbours, many cars, one washing line. Whoever loses can always have another go.'] },
+    { id: 'own ways', finds: Object.keys(OWN_WAYS), clue: 'Drive every car the way it likes.', hint: ['Igal autol on üks asi, mida ta tahaks korra teha. Garaažis on see sildi peal kirjas.', 'Every car has one thing it would like to do. In the garage it says so on the label.'] },
     { id: 'letter from 1987', finds: ['postman', 'cure', 'letter from 1987', 'answer'], clue: 'Help an answer on its way.', hint: ['Postiljon sõidab rattaga ja nina on tal kinni. Kohv, muna või villased sokid on ennegi imet teinud.', 'The postman is out on his bicycle with his nose shut. Coffee, an egg or wool socks have worked wonders before.'] },
     { id: 'present', clue: 'Give something away.', hint: ['Peatu kellegi juures ja tee pagasnik lahti. Edasi teab käsi ise.', 'Stop beside somebody and open the boot. Your hand will know the rest.'] },
     { id: 'snow supper', finds: ['hare supper', 'fox supper'], clue: 'Feed two guests with no manners.', hint: ['Pane kohuke või vorstiots lumele, kustuta tuled ja ole tasa. Üks armastab magusat, teine mitte.', 'Lay a kohuke or the end of a sausage on the snow, lights off, and hush. One of them has a sweet tooth, the other has not.'] },

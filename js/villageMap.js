@@ -204,7 +204,8 @@ export class VillageMap {
   }
 
   clueTo(find) {
-    const { id, clue } = TODO_TASKS.find(({ id: task, finds = [task] }) => finds.includes(ON_THE_WAY_TO[find] ?? find));
+    const wanted = ON_THE_WAY_TO[find] ?? find;
+    const { id, clue } = TODO_TASKS.find(({ id: task, finds = [] }) => task === wanted || finds.includes(wanted));
     return id === 'neighbours' ? LOOK_IN : clue;
   }
 }

@@ -47,9 +47,9 @@ function shadeUnder({ shape, dynamics }) {
 }
 
 export const GARAGE_VIEWS = {
-  car: { eye: [0, 1.62, 5.9], aim: [0, 0.48, 0], fov: 40, wide: { eye: [-1.35, 1.55, 6.1], aim: [-1.35, 0.72, 0], fov: 40 }, upright: { eye: [0, 1.95, 7.4], aim: [0, 0.30, 0], fov: 38 } },
-  long: { eye: [0, 1.72, 6.9], aim: [0, 0.50, 0], fov: 42, wide: { eye: [-1.55, 1.65, 7.1], aim: [-1.55, 0.74, 0], fov: 42 }, upright: { eye: [0, 1.95, 7.45], aim: [0, 0.30, 0], fov: 46 } },
-  bus: { eye: [0, 1.85, 7.45], aim: [0, 0.95, 0], fov: 58, wide: { eye: [-1.5, 1.8, 7.45], aim: [-1.5, 1.05, 0], fov: 56 }, upright: { eye: [0, 1.95, 7.45], aim: [0, 0.55, 0], fov: 56 } },
+  car: { eye: [0, 1.62, 5.9], aim: [0, 0.36, 0], fov: 40, wide: { eye: [-1.35, 1.55, 6.1], aim: [-1.35, 0.72, 0], fov: 40 }, upright: { eye: [0, 1.95, 7.4], aim: [0, -0.12, 0], fov: 38 } },
+  long: { eye: [0, 1.72, 6.9], aim: [0, 0.34, 0], fov: 42, wide: { eye: [-1.55, 1.65, 7.1], aim: [-1.55, 0.74, 0], fov: 42 }, upright: { eye: [0, 1.95, 7.45], aim: [0, -0.35, 0], fov: 46 } },
+  bus: { eye: [0, 1.85, 7.45], aim: [0, 0.95, 0], fov: 58, wide: { eye: [-1.5, 1.8, 7.45], aim: [-1.5, 1.05, 0], fov: 56 }, upright: { eye: [0, 1.95, 7.45], aim: [0, 0.05, 0], fov: 56 } },
 };
 
 function painted(width, height, draw) {

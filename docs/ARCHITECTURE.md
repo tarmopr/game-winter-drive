@@ -51,7 +51,7 @@ Two base classes save work:
 
 ## How to add things
 
-**Every new find** needs all of these. The checks `docs` and `accomplishments` fail when one is missing:
+**Every new find** needs all of these. The checks `docs` and `accomplishments-1` or `-2` fail when one is missing:
 
 1. `surprises.found.add('<find>')` where it happens
 2. A caption in `js/albumPages.js`
@@ -69,7 +69,7 @@ Two base classes save work:
 | A lasting mark on the village | An entry in `KEEPSAKES` (`js/keepsakes.js`), and raise `KEEPSAKES` in `js/lighting.js` |
 | Something to find | `surprises.found.add('name')`, a caption in `js/albumPages.js`, its place in `js/villagePlaces.js` or `js/villageMap.js`, a play in `tests/shortcuts.js`. Then its type: [main or side](../AGENTS.md#every-accomplishment-gets-its-place). |
 | A line on Muri's list | For a main accomplishment. An entry in `TODO_PAGES` (`js/todoPages.js`) with its clue and its hint. A page has room for twelve. |
-| A car | An object in a `car*.js`, listed in `js/cars.js`. Take the one most like it as a pattern: it needs everything Mossu has, from `id` and `key` to `shape` and `fit`. [CARS.md](CARS.md) tells what each figure does. The check `car-dynamics` measures them. |
+| A car | An object in a `car*.js`, listed in `js/cars.js`. What it would like to do once: `js/ownWayPictures.js` and `js/ownWays.js`. Take the one most like it as a pattern: it needs everything Mossu has, from `id` and `key` to `shape` and `fit`. [CARS.md](CARS.md) tells what each figure does. The check `car-dynamics` measures them. |
 | A radio station or cassette | `STATIONS` in `js/stations.js`, `TAPES` and the tunes in `js/tunes.js`; `js/cassettes.js` decides where a cassette lies |
 | Something from the well | `GIFTS` or `CALLS` in `js/wellTalk.js` |
 | Something for the boot | An entry in `THINGS` (`js/things.js`): words, price, and its `uses`. Its look in `MODELS` (`js/thingModels.js`), its place in `js/bootRoom.js`, and if Maire sells it, `FOR_SALE` and its tray in `js/shopRoom.js`. |
@@ -100,7 +100,7 @@ Two base classes save work:
 | The car | `carPhysics`, `carDynamics`, `carModel`, `carShape`, `carBody`, `carFittings`, `carWheels`, `carMaterials`, `carVolume`, `windscreen` (snow on the glass), `wipers`, `stance` (where the wheels stand), `backSeat`, `cargo`; one car or two each in `carSiguli`, `carSedans`, `carEighties`, `carBandVan`, `carMetsis`, `carEsimees`, `carMull`, `carViuh`, `carKahlaja`, `carPaasik`, `carJonnipunn`; `bubbleShape` and `bubbleCoach` (the egg of Mull and its door), `racerShape` and `racerCoach` (the wedge of Viuh, its engine and its wing), `waderShape` and `waderCoach` (the boat of Kahlaja and all that is tied to it), `carpentry` (wood, rods and how parts are put in place, for the tractor and the boat), `skinPanes` (panes and frames in a body with one skin all the way round, for the bubble and the bus); `vehicleModel` (any of them with somebody else at the wheel); `cars` lists them |
 | Driver's seat | `driversSeat` (when it is shown), `cockpit`, `cockpits` (one entry for each car), `cockpitRoom`, `cockpitTrim`, `cockpitGauges` (dials), `cockpitTractor`, `cockpitMull`, `cockpitEsimees`, `cockpitViuh`, `cockpitKahlaja`, `cockpitArms`, `rearView` (what every mirror shows, also the ones on the doors), `cockpitNewspaper`, `instruments`, `gearbox` |
 | What the car wears | `outfit` (what is earned and worn), `dressing` (the wardrobe), `carExtras`, `carOrnaments`, `carCoats`, `mittenPattern`, `trailer` (how it looks), `towing` (where anything on the hook goes, and what it gets caught on), `trailerLoads` |
-| Garage | `garage` (what is earned), `garageVisit`, `garageRoom`, `dustSheet`, `kartTalk` |
+| Garage | `garage` (what is earned), `garageVisit`, `garageRoom`, `dustSheet`, `kartTalk`, `ownWays` (what each car would like to do once, and how it is measured), `ownWayPictures` (its hints, and the captions of the cars) |
 | People | `sculpt` (soft shapes), `villager`, `wardrobe`, `portraits`, `occupants`, `guest`, `company`, `talk`, `choice`, `poems`, `stroll` (the walk from the car to a door), `way` |
 | Muri | `muri` (his body in the seat), `passenger` (what he does there), `chauffeur`, `roadMovie`, `fur`, `hints`, `midnight` |
 | Animals | `wildlife`, `animals`, `moose`, `lynx`, `pike`, `cat`, `burbot` |

@@ -187,19 +187,19 @@ The column **Evenings** shows whose round stops here. *Slipper* marks the eight 
 
 How each of them drives, and why: [CARS.md](CARS.md).
 
-| Car | Belongs to | Character | Earned by |
-| --- | --- | --- | --- |
-| **Siguli** | You | Always starts, except on Mondays | From the start |
-| **Mossu** | The hay barn, since the collective farm closed | Square-shouldered, still smells of summer | One finished evening |
-| **Sapakas** | The pastor | Engine in the back, boot in the front, heating in summer | `pastor ride` |
-| **Taatsun** | Arvo, from his youth | A granddad with young legs | `bus` |
-| **Sirje** | Urmo, from his days in the city | Two wings, one key, no permission | `turakas` |
-| **Simmanibuss** | The village band | Accordion in the back, fourth man missing | `singers evening` |
-| **Metsis** | The forest ranger | Knows every mushroom spot and tells nobody | `moose` |
-| **KÄRT** | Itself | Cold-proof, Extremely Calm Travelling Companion. It talks. Mostly it does not. | Eight lines of Muri's list |
-| **Mull** | Maie | The door is in front, the engine is behind, and in between there is you | `beat maie` |
-| **Esimees** | Rein, since a wedding in 1994 | Once drove the chairman, and later the brides. Neither of them ever tipped. | `beat rein` |
-| **Viuh** | Linda | One seat, on purpose. Everybody else sits outside. | `beat linda` |
-| **Kahlaja** | Mall, though the cat steers | An old boat on four inner tubes. *LUTS 1* (burbot 1) stands on the plate. It has never noticed any snow. | `burbot` |
-| **Paasik** | Arvo, and the county | Line 94, seven metres of patience. Arvo rides along and does not interfere. Heino sleeps and has not noticed that the driver changed. | `spare key` |
-| **Jonnipunn** | Jaan | One cylinder, twenty horses and an opinion. *Käib küll* (it runs all right) is written on the tailboard, and for years it was not true. | `tractor` |
+| Car | Belongs to | Character | Earned by | In the album |
+| --- | --- | --- | --- | --- |
+| **Siguli** | You | Always starts, except on Mondays | From the start | `tail first` |
+| **Mossu** | The hay barn, since the collective farm closed | Square-shouldered, still smells of summer | One finished evening | `new mossu`, `rolls by itself` |
+| **Sapakas** | The pastor | Engine in the back, boot in the front, heating in summer | `pastor ride` | `new sapakas`, `engine in front` |
+| **Taatsun** | Arvo, from his youth | A granddad with young legs | `bus` | `new taatsun`, `granddad dances` |
+| **Sirje** | Urmo, from his days in the city | Two wings, one key, no permission | `turakas` | `new sirje`, `folders stayed` |
+| **Simmanibuss** | The village band | Accordion in the back, fourth man missing | `singers evening` | `new simman`, `accordion asleep` |
+| **Metsis** | The forest ranger | Knows every mushroom spot and tells nobody | `moose` | `new metsis`, `mushroom spot` |
+| **KÄRT** | Itself | Cold-proof, Extremely Calm Travelling Companion. It talks. Mostly it does not. | Eight lines of Muri's list | `new kärt`, `no pulse` |
+| **Mull** | Maie | The door is in front, the engine is behind, and in between there is you | `beat maie` | `new mull`, `all thirteen` |
+| **Esimees** | Rein, since a wedding in 1994 | Once drove the chairman, and later the brides. Neither of them ever tipped. | `beat rein` | `new esimees`, `motorcade` |
+| **Viuh** | Linda | One seat, on purpose. Everybody else sits outside. | `beat linda` | `new viuh`, `said its name` |
+| **Kahlaja** | Mall, though the cat steers | An old boat on four inner tubes. *LUTS 1* (burbot 1) stands on the plate. It has never noticed any snow. | `burbot` | `new kahlaja`, `no road` |
+| **Paasik** | Arvo, and the county | Line 94, seven metres of patience. Arvo rides along and does not interfere. Heino sleeps and has not noticed that the driver changed. | `spare key` | `new paasik`, `line 94` |
+| **Jonnipunn** | Jaan | One cylinder, twenty horses and an opinion. *Käib küll* (it runs all right) is written on the tailboard, and for years it was not true. | `tractor` | `new jonnipunn`, `argues back` |

@@ -30,6 +30,7 @@ import { NightSky } from './nightSky.js';
 import { Weather } from './weather.js';
 import { Tour } from './tour.js';
 import { News } from './news.js';
+import { OwnWays } from './ownWays.js';
 import { Races } from './races.js';
 import { Radio } from './radio.js';
 import { Stereo } from './stereo.js';
@@ -341,6 +342,7 @@ class Application {
     this.stories.races = new Races(scene, this);
     this.stories.postman = new Postman(scene, this);
     this.stories.iceFishing = new IceFishing(scene, this);
+    this.stories.ownWays = new OwnWays(this);
     this.stories.kartTalk = new KartTalk(this, () => this.chauffeur);
     this.horn.listeners.push(...Object.values(this.stories).filter((story) => story.hearHorn).map((story) => () => story.hearHorn()));
     this.deeds = new Deeds(this);
@@ -823,11 +825,11 @@ class Application {
     };
     const { pad } = this;
     if (pad) {
-      const dead = (v) => (Math.abs(v) < 0.12 ? 0 : v);
-      input.steer -= dead(pad.axes[0]);
-      input.look += dead(pad.axes[2]);
-      input.throttle = Math.max(input.throttle, pad.buttons[7].value);
-      input.brake = Math.max(input.brake, pad.buttons[6].value);
+      const beyond = (deadZone, value) => (Math.abs(value) < deadZone ? 0 : value);
+      input.steer -= beyond(0.12, pad.axes[0]);
+      input.look += beyond(0.12, pad.axes[2]);
+      input.throttle = Math.max(input.throttle, beyond(0.05, pad.buttons[7].value));
+      input.brake = Math.max(input.brake, beyond(0.05, pad.buttons[6].value));
       input.handbrake ||= pad.buttons[0].pressed;
       input.lookBack ||= pad.buttons[3].pressed;
       if (pad.buttons[1].pressed && !this.padHorn) this.honk();

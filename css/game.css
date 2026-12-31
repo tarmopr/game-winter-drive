@@ -516,7 +516,39 @@ body:not(.finished) #again, body:not(.inside) #wipers { display: none; }
 #garage p :last-child { color: var(--mist); }
 #garage-specs { margin: 0 0 10px; color: var(--mist); font-size: 14px; line-height: 1.35; text-wrap: balance; }
 #garage-specs [lang] { color: var(--snow); }
-.locked #garage-specs { visibility: hidden; }
+.locked :is(#garage-specs, #garage-way) { display: none; }
+#garage-way { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; align-items: center; margin: 0 0 11px; padding: 8px 12px; border-radius: 8px; background: rgb(255 255 255 / .07); font-size: 14px; line-height: 1.35; text-align: left; }
+#garage-way .icon { width: 20px; height: 20px; color: var(--lamp); }
+#garage-way > span { display: grid; min-height: 2.7em; align-content: center; text-wrap: balance; }
+#garage-way-en { color: var(--mist); }
+#garage-way:not(.done) .tick, #garage-way.done .wish { display: none; }
+@media (min-width: 900px) and (max-aspect-ratio: 39/20) {
+  #garage { width: 880px; align-items: end; }
+  #garage:not(.locked) #garage-card { display: grid; grid-template: "name way" auto "about way" auto "specs way" auto "places places" auto / minmax(0, 1.15fr) minmax(0, 1fr); column-gap: 22px; text-align: left; }
+  #garage-card p { grid-area: about; }
+  #garage:not(.locked) p { min-height: 5.5em; }
+  #garage-specs { grid-area: specs; }
+  #garage-way { grid-area: way; align-self: center; padding: 12px 16px; font-size: 15px; }
+  #garage-places { grid-area: places; }
+  :is(#garage-previous, #garage-next) { margin-bottom: 44px; }
+}
+@media (max-height: 399px) and (orientation: landscape) {
+  #garage { left: max(12px, env(safe-area-inset-left)); bottom: max(10px, env(safe-area-inset-bottom)); gap: 8px 10px; width: min(380px, 46vw); }
+  #garage-card { padding: 8px 12px 9px; }
+  #garage h2 { font-size: 20px; }
+  #garage h2 small { font-size: 14px; }
+  #garage p { min-height: 0; margin: 2px 0 5px; font-size: 13px; line-height: 1.3; }
+  #garage-specs { margin-bottom: 7px; font-size: 12.5px; }
+  #garage-way { gap: 8px; margin-bottom: 8px; padding: 6px 9px; font-size: 13px; line-height: 1.28; }
+  #garage-places { gap: 7px; }
+  #garage-places i { width: 7px; height: 7px; }
+  :is(#garage-previous, #garage-next) { width: 48px; height: 48px; }
+  :is(#garage-take, #garage-leave) { min-height: 48px; }
+}
+/* What the car says about itself makes room for what it would like to do. */
+@media (max-height: 350px) and (orientation: landscape) {
+  #garage:not(.locked) p { display: none; }
+}
 #garage-places { display: flex; justify-content: center; gap: 9px; }
 #garage-places i { width: 8px; height: 8px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--mist); opacity: .7; }
 #garage-places .open { background: var(--mist); }

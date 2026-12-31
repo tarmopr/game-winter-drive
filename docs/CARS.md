@@ -240,6 +240,27 @@ Measured with the real physics by the check `car-dynamics`, on a ploughed road u
 
 How to read it: with rear-wheel drive the second number of the turn is larger, with front-wheel drive it is smaller. Kahlaja does not notice deep snow at all, and Metsis goes through it at half its speed; nobody else comes near them. Sapakas hardly slides, because the engine presses on the driven wheels and there is little power to break them loose. Paasik does not slide at all under gas: 115 horsepower have four tonnes to move. Jonnipunn loses a third of its speed in deep snow where Siguli loses six sevenths, and turns on a saucer. Mull needs three times as long as Siguli to reach 54 km/h, and turns nearly as far as KÄRT. Esimees needs the longest road to stop. Viuh is the quickest in everything that has to do with a ploughed road, and the slowest of all beside it. Kahlaja is the other way round: quick off the mark, soon out of breath, the last to stop, and on the open lake it leaves everybody behind.
 
+## What each one would like to do
+
+Every car has one thing it would like to do once, and says so on its card in the garage. It follows from the figures above: it is what this car does better than the others, or at least with more conviction. The exact conditions are in [ACCOMPLISHMENTS.md](ACCOMPLISHMENTS.md#in-its-own-way-omamoodi-14), the code in `js/ownWays.js`. Measured with an autopilot.
+
+| Car | Would like to | Why this one, and what was measured |
+| --- | --- | --- |
+| Siguli | Turn round on the road with the handbrake | Light, short, and with a tail that lets go before the nose. 40 km/h is enough: with the handbrake held for two seconds it comes round by 110 to 150 degrees. |
+| Mossu | Roll 140 metres by himself | Heavy, on easy tyres. From 50 or 60 km/h he rolls 160 to 350 metres, by where the hills are. |
+| Sapakas | Reverse 50 metres | Its engine is in the back, so in reverse it is in front. Ten seconds. |
+| Taatsun | Swing its tail three times | Rear-driven and tail-happy. From 40 km/h with full gas, the wheel goes over to the other side as soon as the nose leaves the line of the road. Ordinary driving up to 64 km/h never does it. |
+| Sirje | Stop from 60 km/h in a straight line | The best brakes and the steadiest back. 3.5 seconds, and 0.01 radians off the line. |
+| Simmanibuss | Drive 300 metres without waking the accordion | Tall and soft: in the bends it leans 0.027 radians at 30 km/h and 0.050 at 40, and a wheel held over for 0.2 seconds leans it 0.07. It wakes at 0.055. A full stop nods 0.070, a gentle one 0.030, which is where it wakes. Pulling away does not count. |
+| Metsis | Stand still in the middle of nowhere | Four driven wheels and clearance. Someone has to get it there first. |
+| KÄRT | Keep 45 km/h for 30 seconds, no brakes | Front-driven and steady, so a bend needs no brake. |
+| Mull | Full gas for 30 seconds | Thirteen horses: flat out it does 53 km/h and holds every bend of the main road. |
+| Esimees | Stay under 22 km/h for 35 seconds | Two tonnes and a dance floor of a bonnet. It is a car for being seen. |
+| Viuh | Reach 85 km/h | Ten seconds from a standstill, on the straight in the south. |
+| Kahlaja | 150 metres through deep snow | 430 kilograms on balloons. Between the trees an autopilot managed 130 to 230 metres in one go. |
+| Paasik | One round of line 94 | Seven metres of patience. About a minute and a half at 40 km/h. |
+| Jonnipunn | Push a silage bale 7 metres | Its pull, at walking pace, against 420 kilograms. |
+
 ## Car by car
 
 ### Siguli, "The Piglet"
@@ -389,5 +410,5 @@ Follow [QUALITY.md](QUALITY.md). For a car it means:
 4. **Measure:** `npm test car-dynamics handling garage garage-drive`. The first one has rules about what each driven axle does. Sapakas, Mull, Esimees, Kahlaja, Paasik and Jonnipunn are the exceptions by name; if a new car breaks a rule for a good physical reason, change the rule and say why. Compare the `measured` lines with the table above and with what the real car is known for.
 5. **Drive it by hand,** straight after Siguli: a start, a bend with and without gas, a stop, the handbrake, a drift, deep snow and the lake. On a keyboard and in a phone's shape.
 6. **Look at it** from all sides, by night and in the garage, beside your photographs. Snow, lamps, plate, passengers and things on the roof belong to it too.
-7. **Write its name, clue, description and advice** in both languages, and give it a `voice`. It also needs a boot: an entry in `BOOTS` (`js/bootRoom.js`).
+7. **Write its name, clue, description and advice** in both languages, and give it a `voice`. It also needs a boot: an entry in `BOOTS` (`js/bootRoom.js`), and something it would like to do once: a hint and captions in `js/ownWayPictures.js`, a measure in `js/ownWays.js`.
 8. **Update** this document, [VILLAGE.md](VILLAGE.md), [ACCOMPLISHMENTS.md](ACCOMPLISHMENTS.md), [DESIGN.md](DESIGN.md), the modules in [ARCHITECTURE.md](ARCHITECTURE.md), and the number of cars wherever it is counted: `grep -rniE "fourteen (cars|characters|ways)|Cars \(14\)|=== 14" docs tests --include='*.md' --include='*.mjs' --exclude-dir=node_modules`. A new deed goes into `tests/scenarios/garage.mjs`.

@@ -6,6 +6,7 @@ import { busStop } from '../js/props.js';
 import { CARS } from '../js/cars.js';
 import { DRINKS } from '../js/drinks.js';
 import { LAP } from '../js/raceCourse.js';
+import { GARAGE_PICTURES, OWN_WAYS } from '../js/ownWayPictures.js';
 
 const STEP = 1 / 60;
 const LONGEST = 240;
@@ -68,19 +69,35 @@ function stopBeside({ x, z }) {
 const inYard = ({ yard, x, z }) => park(yard.x, yard.z, { x, z });
 const atGate = ({ gate, x, z }) => park(gate.x, gate.z, { x, z });
 
-async function follow(road, { from, speed, direction = 1, atMost = 90, headlights = true }, isDone) {
-  onRoad(road, from, direction);
-  village.headlights = headlights;
+// Where the wheel has to be to stay on a road.
+function steerAlong(road, direction = 1) {
+  const { samples, closed } = road;
+  const place = nearestOnRoad(road, car.x, car.z);
+  const ahead = place.index + direction * Math.round(5 + car.speed * 0.75);
+  const goal = samples[closed ? (ahead + samples.length) % samples.length : Math.min(Math.max(ahead, 0), samples.length - 1)];
+  const turn = Math.atan2(goal.x - car.x, goal.z - car.z) - car.yaw;
+  return Math.min(1, Math.max(-1, Math.atan2(Math.sin(turn), Math.cos(turn)) * 2.6));
+}
+
+function steerBackAlong(road) {
+  const { samples } = road;
+  const { index } = nearestOnRoad(road, car.x, car.z);
+  const goal = samples[(index - 7 + samples.length) % samples.length];
+  const turn = Math.atan2(car.x - goal.x, car.z - goal.z) - car.yaw;
+  return Math.min(1, Math.max(-1, Math.atan2(Math.sin(turn), Math.cos(turn)) * -3));
+}
+
+async function steer(input, isDone, atMost) {
   for (let passed = 0; passed < atMost && !isDone(); passed += STEP) {
-    const place = nearestOnRoad(road, car.x, car.z);
-    const { samples, closed } = road;
-    const ahead = place.index + direction * Math.round(5 + car.speed * 0.75);
-    const goal = samples[closed ? (ahead + samples.length) % samples.length : Math.min(Math.max(ahead, 0), samples.length - 1)];
-    const turn = Math.atan2(goal.x - car.x, goal.z - car.z) - car.yaw;
-    const steer = Math.min(1, Math.max(-1, Math.atan2(Math.sin(turn), Math.cos(turn)) * 2.6));
-    pass(STEP / 2, { ...HANDS_OFF, steer, throttle: car.speed < speed ? 0.8 : 0, brake: car.speed > speed + 1.5 ? 0.5 : 0 });
+    pass(STEP / 2, { ...HANDS_OFF, ...input() });
     if (Math.floor(passed) !== Math.floor(passed - STEP)) await breathe();
   }
+}
+
+async function follow(road, { from, speed, direction = 1, atMost = 90, headlights = true, throttle = 0.8 }, isDone) {
+  onRoad(road, from, direction);
+  village.headlights = headlights;
+  await steer(() => ({ steer: steerAlong(road, direction), throttle: car.speed < speed ? throttle : 0, brake: car.speed > speed + 1.5 ? 0.5 : 0 }), isDone, atMost);
 }
 
 // A sleeping parcel in the car takes the first honk for itself.
@@ -101,11 +118,11 @@ async function honk(times = 1, gap = 5) {
 }
 
 // The postman stops for anybody who honks near him, and then he is the one who answers.
-async function honkWithoutPostman() {
+async function honkWithoutPostman(gap) {
   const { postman } = stories;
   const isNear = () => { const { x, z } = postman.spotAt(postman.metres, 0); return Math.hypot(x - car.x, z - car.z) < OUT_OF_EARSHOT; };
   while (isNear()) postman.metres += OUT_OF_EARSHOT;
-  await honk();
+  await honk(1, gap);
 }
 
 async function answer(index) {
@@ -235,7 +252,7 @@ async function flashBeam(times) {
 // Whoever happens to pass by answers the horn first, and then the house has not heard it.
 async function provoke(house) {
   atGate(house);
-  for (let tries = 0; tries < MOST_HONKS && (village.horn.heard.get(house.id) ?? 0) < THROWS_AT; tries++) await honk();
+  for (let tries = 0; tries < MOST_HONKS && (village.horn.heard.get(house.id) ?? 0) < THROWS_AT; tries++) await honkWithoutPostman();
 }
 
 async function returnBoot() {
@@ -607,6 +624,68 @@ const takeLetterTo = (id, ...soFar) => async () => {
   await until(() => surprises.host?.id === id, { atMost: ELF_HAS_SPOKEN });
 };
 
+// The main road where it runs straight for longest, and where a round of it begins at the bus stop.
+const STRAIGHT = 520;
+const OPEN_FIELD = { x: 75, z: 255 };
+const MUSHROOM_SPOT = [-10, 250];
+const alongMain = (speed, isDone, from = STRAIGHT) => follow(roads[MAIN], { from, speed, atMost: 120 }, isDone);
+
+// Full gas, and the wheel over to the other side as soon as the nose leaves the line of the road.
+const sway = (isDone) => {
+  let side = 1;
+  return steer(() => {
+    const back = steerAlong(roads[MAIN]);
+    if (Math.abs(back) > 0.4) side = Math.sign(back);
+    return { steer: side, throttle: 1 };
+  }, isDone, 12);
+};
+
+const coastAlong = (isDone) => steer(() => ({ steer: steerAlong(roads[MAIN]) }), isDone, 60);
+
+// Round and round in an open field.
+const crossCountry = async (isDone) => {
+  park(OPEN_FIELD.x, OPEN_FIELD.z);
+  await steer(() => ({ steer: 0.35, throttle: 1 }), isDone, 60);
+};
+
+async function rideLine94(isDone) {
+  atBusStop();
+  pass(2);
+  const { index } = nearestOnRoad(roads[MAIN], car.x, car.z);
+  await follow(roads[MAIN], { from: index, speed: 11, atMost: 200 }, () => stories.ownWays.share > 0.95);
+  atBusStop();
+  await until(isDone, { atMost: 5 });
+}
+
+const OWN_WAY_PLAYS = {
+  punane: async () => { await alongMain(11, () => car.speed > 10.5); pass(3.5, { ...HANDS_OFF, steer: 1, handbrake: true }); },
+  mossu: async (isDone) => { await alongMain(16, () => car.speed > 15.5); await coastAlong(isDone); },
+  sapakas: (isDone) => { onRoad(roads[MAIN], STRAIGHT); return steer(() => ({ steer: steerBackAlong(roads[MAIN]), brake: 1 }), isDone, 30); },
+  taatsun: async (isDone) => { await alongMain(14, () => car.speed > 13.5); await sway(isDone); },
+  sirje: async () => { await alongMain(18, () => car.speed > 17.2); pass(6, { ...HANDS_OFF, brake: 1 }); },
+  simman: (isDone) => alongMain(8, isDone),
+  metsis: () => { park(...MUSHROOM_SPOT); pass(3); },
+  kärt: (isDone) => alongMain(15, isDone),
+  mull: (isDone) => follow(roads[MAIN], { from: STRAIGHT, speed: Infinity, throttle: 1, atMost: 60 }, isDone),
+  esimees: (isDone) => alongMain(4.5, isDone),
+  viuh: (isDone) => alongMain(30, isDone),
+  kahlaja: (isDone) => crossCountry(isDone),
+  paasik: rideLine94,
+  jonnipunn: (isDone) => { const { solid } = stories.looseThings.things.find(({ home }) => home.kind === 'bale' && home.x === 62); park(solid.x, solid.z - 5, solid); return steer(() => ({ throttle: 1 }), isDone, 12); },
+};
+
+const driveItsOwnWay = (find) => async () => {
+  const { car: id } = OWN_WAYS[find];
+  drive(id);
+  await OWN_WAY_PLAYS[id](() => isFound(find));
+};
+
+const driveNewCar = (find) => async () => {
+  const [id] = Object.entries(GARAGE_PICTURES).find(([, picture]) => picture.find === find);
+  drive(id);
+  await alongMain(8, () => isFound(find));
+};
+
 const PLAYS = {
   ...each(neighbours, visit),
   kauplus: () => stopBeside(stories.nightShop),
@@ -640,7 +719,7 @@ const PLAYS = {
   tune: () => { onRoad(roads[MAIN], 300); return honk(5, 0.5); },
   boot: () => provoke(homeOf('kuuse')),
   'returned boot': returnBoot,
-  sauna: async () => { inYard(sauna); while (!isFound('sauna')) await honk(1, 7); },
+  sauna: async () => { inYard(sauna); for (let tries = 0; tries < MOST_HONKS && !isFound('sauna'); tries++) await honkWithoutPostman(7); },
   nod: async () => { bringArvoBack(); atBusStop(); await pickFrom('Vaikime koos'); },
   hello: async () => { bringArvoBack(); atBusStop(); await honk(); },
   bus: fetchBus,
@@ -657,6 +736,9 @@ const PLAYS = {
   ...each(['three sigulis', 'namesake', 'sleepwalker', 'night patrol', 'moose hunt', 'not a pram', 'two places', 'one seat'], stopInFrontOf),
   'at the door': listenAtDoor,
   ...each(['ants', 'sirje', 'heino', 'helgi', 'ranger', 'maie', 'rein', 'linda'], winAgainst, (id) => `beat ${id}`),
+
+  ...each(Object.values(GARAGE_PICTURES).map(({ find }) => find), driveNewCar),
+  ...each(Object.keys(OWN_WAYS), driveItsOwnWay),
 
   postman: meetPostman,
   'bless you': async () => { await meetPostman(); stories.postman.sneezesAt = 0; await until(() => { const { deed } = stories.postman; deed?.does(); return deed; }); },
@@ -710,10 +792,11 @@ const PLAYS = {
 
 export const shortcuts = Object.keys(PLAYS);
 
-// Starts a fresh evening, plays one accomplishment and says whether it turned up.
+// Starts a fresh evening in Siguli, plays one accomplishment and says whether it turned up.
 export async function find(name) {
   if (!PLAYS[name]) throw new Error(`No accomplishment called “${name}”. There are: ${shortcuts.join(', ')}`);
   await begin(name.endsWith(' evening') ? name.replace(' evening', '') : undefined);
+  drive('punane');
   surprises.found.delete(name);
   await PLAYS[name]();
   return standStillFor(name);

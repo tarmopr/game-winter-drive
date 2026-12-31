@@ -3,6 +3,9 @@ import { CARS } from './cars.js';
 import { ABOVE_VILLAGE } from './interior.js';
 import { borrowLamplight } from './lamplight.js';
 import { GarageRoom } from './garageRoom.js';
+import { PICTURES } from './albumPages.js';
+import { OWN_WAYS } from './ownWayPictures.js';
+import { OWN_WAY_OF } from './ownWays.js';
 import { damp } from './util.js';
 
 const NAME = ['Garaaž', 'The garage'];
@@ -145,12 +148,23 @@ export class GarageVisit {
     const { drive, horses, mass } = car.dynamics;
     $('garage-drive-et').textContent = drive.name[0];
     $('garage-drive-en').textContent = `${drive.name[1]}, ${horses} hp, ${mass} kg`;
+    this.labelOwnWay();
     $('garage-take').hidden = !isEarned || isTaken;
     $('garage').classList.toggle('locked', !isEarned);
     [...$('garage-places').children].forEach((place, i) => {
       place.classList.toggle('here', i === this.index);
       place.classList.toggle('open', this.village.garage.isEarned(CARS[i]));
     });
+  }
+
+  // What the car would like to do once, or what came of it.
+  labelOwnWay() {
+    const find = OWN_WAY_OF.get(this.car.id);
+    const isDone = this.village.album.found.has(find);
+    const [estonian, english] = isDone ? PICTURES.get(find).caption : OWN_WAYS[find].clue;
+    $('garage-way-et').textContent = estonian;
+    $('garage-way-en').textContent = english;
+    $('garage-way').classList.toggle('done', isDone);
   }
 
   take() {

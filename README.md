@@ -43,7 +43,7 @@ The buttons are see-through icons, so the road stays visible. On the start scree
 
 The village reacts to where you stop, what you light up and when you honk, and the sky has its moments too. The end card counts how many surprises you found.
 
-The pause menu holds Muri's list: 71 things to do in the village, on six pages. Tap one for a gentle hint. Crossing them off earns things for the car to wear: colours, ornaments and a trailer with something on it. **Dress the car** in the pause menu puts them on. When the last delivery is made, you see how many are done and what is still open.
+The pause menu holds Muri's list: 72 things to do in the village, on six pages. Tap one for a gentle hint. Crossing them off earns things for the car to wear: colours, ornaments and a trailer with something on it. **Dress the car** in the pause menu puts them on. When the last delivery is made, you see how many are done and what is still open.
 
 Everything you find leaves a photo in Muri's album, which opens from the pause menu. Finished rounds leave lasting marks on the village.
 
@@ -69,7 +69,7 @@ The pause menu also holds a camera, the car radio and a button that lets Muri dr
 
 Neighbours tip for deliveries, and what they give you lies in the boot of the car. It opens with I, from the pause menu, or with a tap on the purse. Poe-Maire sells more at the hatch of the shop: some of it is for eating, some for giving away, some for the snow, and the dearest of all for a neighbour's gate. The pub beside the church opens for whoever brings the pastor, the sauna by the lake for whoever brings firewood, and the man at the bus stop has a reason to wait. The pub has a free seat at the card table, for Turakas, the Black Pig, or *Usun, ei usu*, where one has to lie politely. On a keyboard the arrows go through your cards, Up picks one, Enter lays, Down passes or doubts, and a number picks what to say. Urmo asks once whether you are eighteen: beer and playing for money are for grown-ups, kvass and playing for fun for everybody. The stronger the drink, the longer Muri drives.
 
-Things done in the village earn cars. **Garage** in the pause menu, and on the start screen once there is a choice, shows them all and hints at the ones still under a sheet. They differ in weight, height, ground clearance, wheels, wheelbase, power and in which wheels are driven; one of them drives all four, one is seven metres long, one is a tractor, one is so small that its only door is the front of it, one is a racing car with a single seat, and one is a boat that never noticed the snow.
+Things done in the village earn cars. **Garage** in the pause menu, and on the start screen once there is a choice, shows them all and hints at the ones still under a sheet. They differ in weight, height, ground clearance, wheels, wheelbase, power and in which wheels are driven; one of them drives all four, one is seven metres long, one is a tractor, one is so small that its only door is the front of it, one is a racing car with a single seat, and one is a boat that never noticed the snow. The card of each car also tells what it would like to do once. The album keeps a page for the cars you have and one for the wishes you have granted.
 
 The village follows the real calendar: different visitors come round on St Martin's and St Catherine's days, at New Year, at Shrovetide and on 24 February. **Calendar** on the start screen picks one of those days.
 

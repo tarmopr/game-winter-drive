@@ -12,9 +12,9 @@ What the owner has asked for, cut into releases, and how far each one is. The ru
 - [ ] **27** Cars: unlocking and driving all the cars is a line in Muri's list.
 - [ ] **29** Muri's list and the album: the list has the main, general accomplishments, such as driving all cars or winning all races. The album has an item for every single car unlocked and every single race won.
 
-Steps: [ ] references and causes [ ] rough version [ ] look and improve [ ] frames, keyboard, phone [ ] critic and second pass [ ] documents and checks [ ] released
+Steps: [x] references and causes [x] rough version [x] look and improve [x] frames, keyboard, phone [x] critic and second pass [x] documents and checks [ ] released
 
-Where it stands: not begun.
+Where it stands: 1.47.0 is built, has been through a critic and a second pass, and is committed. The whole suite, the push and the live check come next.
 
 <!-- The one release in work, moved here from Next:
 

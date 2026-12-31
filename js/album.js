@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { houses, groundHeight } from './layout.js';
 import { PAGES, PICTURES } from './albumPages.js';
+import { shared } from './lighting.js';
 import { recall, remember } from './storage.js';
 
 const WIDTH = 330;
@@ -10,6 +11,8 @@ const WAITS = 0.7;
 const SLIP_STAYS = 4;
 const FARTHEST_SUBJECT = 70;
 const VIEW = { near: 26, wide: 46, subjectHeight: 7 };
+// Held a little above the camera and to the side.
+const FLASH = { color: new THREE.Color(1, 0.93, 0.82), aside: 0.9, above: 0.7 };
 
 const $ = (id) => document.getElementById(id);
 const pictureName = (find) => `picture-${find.replaceAll(' ', '-')}`;
@@ -117,7 +120,7 @@ export class Album {
     const { village } = this;
     const { camera, attraction, spectacle, pose } = village;
     const nearest = spectacle.filter(({ distance = 0 }) => distance < FARTHEST_SUBJECT)[0];
-    return homes.get(find) ?? village.keepsakes.placeOf(find) ?? village.evenings.placeOf(find) ?? village.stories.cassettes.placeOf(find) ?? attraction ?? (nearest ? new THREE.Vector3(nearest.x, groundHeight(nearest.x, nearest.z) + 0.8, nearest.z) : new THREE.Vector3(pose.x, pose.y + 0.9, pose.z).lerp(camera.position, -0.4));
+    return homes.get(find) ?? village.keepsakes.placeOf(find) ?? village.evenings.placeOf(find) ?? village.stories.cassettes.placeOf(find) ?? village.stories.ownWays.placeOf(find) ?? attraction ?? (nearest ? new THREE.Vector3(nearest.x, groundHeight(nearest.x, nearest.z) + 0.8, nearest.z) : new THREE.Vector3(pose.x, pose.y + 0.9, pose.z).lerp(camera.position, -0.4));
   }
 
   // Turns the camera to the subject for one hidden frame and puts everything back before anyone sees it.
@@ -126,9 +129,12 @@ export class Album {
     const { camera, renderer } = village;
     if (village.indoors.room) return this.develop(renderer.domElement);
     const { position, quaternion, fov } = camera.clone();
+    const lampBefore = { position: shared.uVanLampPosition.value.clone(), color: shared.uVanLampColor.value.clone() };
     if (!village.stories.quietStops.isResting) this.aimAt(this.subject(find));
     village.render();
     const photo = this.develop(renderer.domElement);
+    shared.uVanLampPosition.value.copy(lampBefore.position);
+    shared.uVanLampColor.value.copy(lampBefore.color);
     camera.position.copy(position);
     camera.quaternion.copy(quaternion);
     camera.fov = fov;
@@ -138,16 +144,20 @@ export class Album {
     return photo;
   }
 
+  // subject: a point, and with it a viewpoint, the height of what has to fit in, and the strength of a flash, where the usual ones will not do.
   aimAt(subject) {
     const { camera } = this.village;
     if (subject.viewpoint) camera.position.copy(subject.viewpoint);
     const distance = camera.position.distanceTo(subject);
     camera.lookAt(subject);
-    const fov = THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(2 * Math.atan(VIEW.subjectHeight / 2 / distance)), VIEW.near, VIEW.wide);
+    const fov = THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(2 * Math.atan((subject.height ?? VIEW.subjectHeight) / 2 / distance)), VIEW.near, VIEW.wide);
     const cutOff = Math.max(1, WIDTH / HEIGHT / camera.aspect);
     camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(fov / 2)) * cutOff));
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
+    if (!subject.flash) return;
+    shared.uVanLampPosition.value.set(FLASH.aside, FLASH.above, 0).applyMatrix4(camera.matrixWorld);
+    shared.uVanLampColor.value.copy(FLASH.color).multiplyScalar(subject.flash);
   }
 
   develop(source) {
