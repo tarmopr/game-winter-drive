@@ -144,6 +144,10 @@ export default async (page, shot) => {
       b = bus;
     const off = Math.abs(b.offCentre - T.LANE_OFF_CENTRE);
     const P = T.poseAt(b.stopAlong - 50, b.direction, T.LANE_OFF_CENTRE);
+    // Behind a bicycle nobody is on time.
+    const { postman } = a.stories;
+    const isNearStop = () => { const { x, z } = postman.spotAt(postman.metres, 0); return Math.hypot(x - B.queue.x, z - B.queue.z) < 150; };
+    while (isNearStop()) postman.metres += 60;
     b.appear(b.stopAlong - 60);
     const n = { x: Math.sin(B.facing), z: Math.cos(B.facing) };
     go(B.queue.x + n.x * 7.1, B.queue.z + n.z * 7.1, Math.atan2(-B.tx, -B.tz));

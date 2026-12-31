@@ -260,6 +260,7 @@ export class VillageTraffic {
   sendOff(neighbour) {
     const to = this.errandFor(neighbour);
     if (to) neighbour.setOff(to);
+    return Boolean(to);
   }
 
   update(dt) {
@@ -283,8 +284,11 @@ export class VillageTraffic {
     if (this.village.game.isRoadTaken) return;
     const underWay = this.neighbours.filter(({ isUnderWay }) => isUnderWay).length;
     if (underWay >= AT_ONCE) return;
-    const ready = this.neighbours.find((neighbour) => neighbour.rests <= 0 && neighbour.visitor.isInside && !neighbour.goesTo && neighbour !== this.talking?.neighbour && this.mayLeave(neighbour) && this.isYardFree(neighbour.traveller.at, neighbour));
-    if (ready) this.sendOff(ready);
+    // Whoever has waited longest goes first, or the last on the list would never get out. Who has nowhere to go keeps nobody waiting.
+    const ready = this.neighbours
+      .filter((neighbour) => neighbour.rests <= 0 && neighbour.visitor.isInside && !neighbour.goesTo && neighbour !== this.talking?.neighbour && this.mayLeave(neighbour) && this.isYardFree(neighbour.traveller.at, neighbour))
+      .sort((one, other) => one.rests - other.rests);
+    ready.some((neighbour) => this.sendOff(neighbour));
   }
 
   get hasTime() {

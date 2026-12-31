@@ -9,6 +9,7 @@ What each version of Härmaküla brought. The version is shown on the start scre
 - They really are different: one is flat out all the way, the other glides on the straight and needs two goes at a bend. Try the yards with both.
 - The stairwell of the block of flats: twelve letterboxes, tiles, and Maie.
 - Better bodywork on the old cars as well: whole wheel arches, and no more goods or mugs hanging in the air.
+- Fixed: a neighbour with nowhere to go could keep all the others at home.
 - Muri's album has four new pictures.
 
 ## 1.43.0 (2026-12-31)
