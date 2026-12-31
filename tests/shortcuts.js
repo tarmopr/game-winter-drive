@@ -805,7 +805,7 @@ const PLAYS = {
   grove: hearKnock,
   hiievana: meetOldMan,
   ribbon: tieRibbon,
-  hobbled: () => follow(GROVE.track, { from: 10, speed: 5 }, () => nearestOnRoad(GROVE.track, car.x, car.z).index > IN_THE_GROVE).then(() => pass(3, { ...HANDS_OFF, handbrake: true })),
+  hobbled: () => follow(GROVE.track, { from: 10, speed: 5 }, () => nearestOnRoad(GROVE.track, car.x, car.z).index > IN_THE_GROVE - 4).then(() => pass(3, { ...HANDS_OFF, handbrake: true })),
   'grove snow': async () => { await hearKnock(); await honk(); await pass(1); },
 
   mardid: () => celebrate('mardipaev'),
