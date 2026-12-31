@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import { distanceToObstacle } from './colliders.js';
+import { distanceToObstacle, isClearButForBrush } from './colliders.js';
 import { WALKING_TREES } from './forestWords.js';
-import { groundHeight, obstacles, roads } from './layout.js';
+import { groundHeight, roads } from './layout.js';
 import { villageMaterial } from './lighting.js';
 import { busStop } from './props.js';
 import { Figure, blend, ellipsoid, mix3, step01, taperedCapsule, v3 } from './sculpt.js';
@@ -38,7 +38,7 @@ const WOOL = [0.40, 0.37, 0.30];
 const LACE = [0.52, 0.045, 0.030];
 const [mainRoad] = roads;
 
-const isFree = ({ x, z }) => obstacles.every((o) => o.kind === 'brush' || distanceToObstacle(o, x, z) > NEEDS_ROOM);
+const isFree = ({ x, z }) => isClearButForBrush(x, z, NEEDS_ROOM);
 
 function besideRoad(index, side, out, along) {
   const { samples } = mainRoad;

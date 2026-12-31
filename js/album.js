@@ -131,7 +131,7 @@ export class Album {
     const { position, quaternion, fov } = camera.clone();
     const lampBefore = { position: shared.uVanLampPosition.value.clone(), color: shared.uVanLampColor.value.clone() };
     if (!village.stories.quietStops.isResting) this.aimAt(this.subject(find));
-    village.render();
+    village.renderStill();
     const photo = this.develop(renderer.domElement);
     shared.uVanLampPosition.value.copy(lampBefore.position);
     shared.uVanLampColor.value.copy(lampBefore.color);

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { AnglersCamp } from './anglersCamp.js';
 import { distanceToObstacle } from './colliders.js';
 import { houses } from './layout.js';
+import { nearby } from './tailor.js';
 import { Talk } from './talk.js';
 
 const HOME = 'jarve';
@@ -54,7 +55,7 @@ export class IceFishing {
   constructor(scene, village) {
     const { physics, game, sound, surprises, choice, album, purse } = village;
     Object.assign(this, { village, player: physics, game, sound, surprises, choice, album, purse });
-    this.camp = new AnglersCamp(scene, village);
+    this.camp = nearby(SPOT, () => new AnglersCamp(scene, village));
     this.talk = new Talk(village);
     this.voice = { name: 'Mall', pitch: PITCH, person: this.camp.mall };
     this.clock = 0;

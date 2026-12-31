@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import { roads, houses, obstacles, groundHeight } from './layout.js';
+import { roads, houses, groundHeight } from './layout.js';
 import { villageMaterial } from './lighting.js';
-import { distanceToObstacle } from './colliders.js';
+import { isClearAt } from './colliders.js';
 import { busStop } from './props.js';
 import { VanModel, VAN_BOX, HATCH_LAMP, KEEPER_AT } from './vanModel.js';
 import { Villager, AT_EASE } from './villager.js';
@@ -77,7 +77,7 @@ function parkingFor(house) {
   const direction = (yard.x - gate.x) * -tz + (yard.z - gate.z) * tx > 0 ? 1 : -1;
   const isFree = (along) => {
     const { x, z, yaw } = poseAt(along, direction, PARKED_OFF_CENTRE);
-    return HOOK_POINTS.every((at) => obstacles.every((o) => distanceToObstacle(o, x + Math.sin(yaw) * at, z + Math.cos(yaw) * at) > 1.12));
+    return HOOK_POINTS.every((at) => isClearAt(x + Math.sin(yaw) * at, z + Math.cos(yaw) * at, 1.12));
   };
   const along = [0, 2, -2, 4, -4, 6, -6, 8, -8].map((step) => index + step).find(isFree);
   return along === undefined ? null : { house, along, direction };

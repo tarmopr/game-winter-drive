@@ -2,6 +2,11 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.60.0 (2026-12-31)
+
+- **The evening begins sooner.** On a slow phone the wait before the start is about 40 % shorter.
+- **It needs about half as much memory for shapes when it starts.** Neighbours, animals and visitors get theirs bit by bit while you drive, or when you come near them. You should not notice any of it.
+
 ## 1.59.0 (2026-12-31)
 
 - **New Year has a second visitor.** Until 6 January somebody you know stands by the main road with a hot stove, a bucket of cold water and a bed sheet, and pours tin for luck.

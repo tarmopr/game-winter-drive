@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { Animal } from './animals.js';
 import { nearestRoad, groundHeight, roadEdge, forestDensity, isClearOfHouses, lakeDistance } from './layout.js';
+import { soon } from './tailor.js';
 import { distanceToObstacle } from './colliders.js';
 import { makeRandom, wrapAngle, damp, clamp } from './util.js';
 
@@ -33,7 +34,7 @@ export class Wildlife {
     this.tracks = tracks;
     this.random = makeRandom(Math.floor(Math.random() * 1e9));
     this.herd = Object.entries(HERD).flatMap(([kind, count]) => Array.from({ length: count }, () => {
-      const animal = Object.assign(new Animal(kind), { active: false, height: LOOK_FOR_AT[kind] });
+      const animal = Object.assign(soon(() => new Animal(kind)), { active: false, height: LOOK_FOR_AT[kind] });
       animal.root.visible = false;
       scene.add(animal.root);
       return animal;

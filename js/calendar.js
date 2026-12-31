@@ -3,6 +3,7 @@ import { NewYearGoat } from './goat.js';
 import { PouringLuck } from './pouringLuck.js';
 import { FlagDay } from './flagDay.js';
 import { SledgeRide } from './sledgeRide.js';
+import { soon } from './tailor.js';
 
 const DAY = 86400000;
 const SHROVE_TUESDAY_BEFORE_EASTER = 47;
@@ -65,7 +66,7 @@ export class Calendar {
 
   // Whoever has been here before is not built again.
   invite(name, build) {
-    if (!this.built.has(name)) this.built.set(name, build(this.scene, this.village));
+    if (!this.built.has(name)) this.built.set(name, soon(() => build(this.scene, this.village)));
     const visitor = this.built.get(name);
     this.scene.add(visitor.root);
     visitor.reset();

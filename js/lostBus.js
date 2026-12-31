@@ -1,5 +1,5 @@
-import { houses, obstacles, clearings, roadEdge } from './layout.js';
-import { distanceToObstacle } from './colliders.js';
+import { houses, clearings, roadEdge } from './layout.js';
+import { isClearAt } from './colliders.js';
 import { busStop } from './props.js';
 import { poseAt } from './traffic.js';
 
@@ -23,7 +23,7 @@ function isRoomAt(along, direction) {
   if (SWEEPS.some((part) => { const beyond = local(3, part * 8); return roadEdge(beyond.x, beyond.z) < FAR_FROM_LANES; })) return false;
   return SWEEPS.every((across) => SWEEPS.every((ahead) => {
     const point = local(across > 0 ? across * DRIFT.right : across * DRIFT.left, ahead * DRIFT.halfLength);
-    return obstacles.every((o) => distanceToObstacle(o, point.x, point.z) > 0.5);
+    return isClearAt(point.x, point.z, 0.5);
   }));
 }
 

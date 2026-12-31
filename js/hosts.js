@@ -1,5 +1,6 @@
 import { mayGoIndoors } from './hallway.js';
 import { villageMaterial } from './lighting.js';
+import { sewn, soon } from './tailor.js';
 import { AT_EASE, Villager } from './villager.js';
 import { FLESH, houseDress, houseShirt, slipper } from './wardrobe.js';
 
@@ -82,11 +83,6 @@ export const HOSTS = {
   },
 };
 
-// Sewn together stitch by stitch while the visitor is still on the road, so that nobody notices it in the pictures per second.
-class LateVillager extends Villager {
-  beginSewing() {}
-}
-
 // Everybody who may open a door tonight.
 export class Hosts {
   constructor(scene) {
@@ -97,7 +93,7 @@ export class Hosts {
 
   expectVisitorAt(id) {
     if (!HOSTS[id] || this.people[id]) return;
-    const person = new LateVillager(this.wool, HOSTS[id].outfit);
+    const person = soon(() => new Villager(this.wool, HOSTS[id].outfit));
     person.root.scale.set(...HOSTS[id].scale);
     person.root.visible = false;
     mayGoIndoors(person.root);
@@ -106,15 +102,10 @@ export class Hosts {
     this.people[id] = person;
   }
 
-  // A stitch each time, so that nobody notices.
-  update() {
-    Object.values(this.people).find(({ pieces }) => pieces.length)?.sewNext();
-  }
-
   at(id) {
     this.expectVisitorAt(id);
     const person = this.people[id];
-    while (person?.pieces.length) person.sewNext();
+    if (person) sewn(person.root);
     return person;
   }
 }

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import { roads, obstacles, groundHeight, isClearOfHouses, lakeDistance } from './layout.js';
+import { roads, groundHeight, isClearOfHouses, lakeDistance } from './layout.js';
 import { busStop } from './props.js';
-import { distanceToObstacle } from './colliders.js';
+import { isClearAt } from './colliders.js';
 
 const LAMP_REACH = 7;
 const STANDS_OFF_ROAD = 2.1;
@@ -27,7 +27,7 @@ export function placesByRoad(room) {
       const out = { x: (-(next.z - z) / length) * side, z: ((next.x - x) / length) * side };
       const spot = { x: x + out.x * (halfWidth + STANDS_OFF_ROAD), z: z + out.z * (halfWidth + STANDS_OFF_ROAD), out };
       const isAlone = Math.hypot(busStop.queue.x - spot.x, busStop.queue.z - spot.z) > FAR_FROM_BUS_STOP;
-      const isFree = isAlone && isClearOfHouses(spot.x, spot.z, 15) && lakeDistance(spot.x, spot.z) > 5 && obstacles.every((o) => distanceToObstacle(o, spot.x, spot.z) > room);
+      const isFree = isAlone && isClearOfHouses(spot.x, spot.z, 15) && lakeDistance(spot.x, spot.z) > 5 && isClearAt(spot.x, spot.z, room);
       if (isFree) spots.push(spot);
     }
   }

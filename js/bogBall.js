@@ -7,6 +7,7 @@ import { bogTrack, groundHeight, nearestOnRoad } from './layout.js';
 import { BRIDGE, LightBridge, bridgeHeight } from './lightBridge.js';
 import { OvenForks } from './ovenForks.js';
 import { v3 } from './sculpt.js';
+import { nearby } from './tailor.js';
 import { Talk } from './talk.js';
 import { BOG_POLKA, secondsOf } from './tunes.js';
 import { clamp, smoothstep } from './util.js';
@@ -50,8 +51,8 @@ export class BogBall {
     Object.assign(this, { village, car: physics, game, sound, surprises, radio, puffs, sparks, limelight, passenger });
     this.lights = new BogLights(scene);
     this.bridge = new LightBridge();
-    this.forks = new OvenForks();
-    this.king = new BogKing();
+    this.forks = nearby(POOL, () => new OvenForks());
+    this.king = nearby(POOL, () => new BogKing());
     this.root = new THREE.Group();
     const { samples } = bogTrack;
     this.root.position.set(POOL.x, POOL.level, POOL.z);

@@ -96,6 +96,8 @@ export default async (page, shot) => {
   for (const { name, triangles } of cars) verdict(`${name} with everybody in it:`, triangles / 1000, CAR.triangles, 'thousand triangles');
 
   const browser = await page.context().newCDPSession(page);
+  // Whoever is still being sewn costs some more for a while. Here it is about every frame of the evening.
+  await page.evaluate(async () => (await import('/js/tailor.js')).sewn(harmakyla.scene));
   const drive = () => page.evaluate((frames) => {
     at(0, 100);
     for (let i = 0; i < frames; i++) {

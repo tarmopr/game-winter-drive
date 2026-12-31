@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { Animal } from './animals.js';
-import { roads, obstacles, groundHeight, nearestRoad, isClearOfHouses, lakeDistance } from './layout.js';
-import { distanceToObstacle } from './colliders.js';
+import { roads, groundHeight, nearestRoad, isClearOfHouses, lakeDistance, obstacles } from './layout.js';
+import { isClearAt } from './colliders.js';
 import { clamp, damp, wrapAngle } from './util.js';
 
 const WALKS = 1.5;
@@ -35,17 +35,16 @@ const [mainRoad] = roads;
 function findCrossings() {
   const { samples, halfWidth } = mainRoad;
   const crossings = [];
-  const solid = obstacles.filter(({ kind }) => kind !== 'brush');
   for (let i = 0; i < samples.length; i += 3) {
     const { x, z } = samples[i];
     const next = samples[(i + 2) % samples.length];
     const length = Math.hypot(next.x - x, next.z - z);
     const out = { x: -(next.z - z) / length, z: (next.x - x) / length };
-    const nearby = solid.filter((o) => Math.hypot(o.x - x, o.z - z) < GONE_BEYOND + (o.box ? Math.hypot(o.hx, o.hz) : o.r) + 2);
+    const nearby = obstacles.filter((o) => o.kind !== 'brush' && Math.hypot(o.x - x, o.z - z) < GONE_BEYOND + (o.box ? Math.hypot(o.hx, o.hz) : o.r) + 2);
     const isFree = (distance) => {
       const px = x + out.x * distance;
       const pz = z + out.z * distance;
-      return isClearOfHouses(px, pz, 16) && lakeDistance(px, pz) > 5 && nearby.every((o) => distanceToObstacle(o, px, pz) > CORRIDOR);
+      return isClearOfHouses(px, pz, 16) && lakeDistance(px, pz) > 5 && isClearAt(px, pz, CORRIDOR, nearby);
     };
     const steps = Array.from({ length: Math.ceil(GONE_BEYOND) * 2 + 1 }, (_, k) => k - Math.ceil(GONE_BEYOND));
     if (steps.every((step) => Math.abs(step) < halfWidth || isFree(step))) crossings.push({ index: i, x, z, out });

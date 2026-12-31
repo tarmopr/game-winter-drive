@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { obstacles, groundHeight } from './layout.js';
-import { distanceToObstacle } from './colliders.js';
+import { groundHeight } from './layout.js';
+import { isClearAt } from './colliders.js';
 import { villageMaterial } from './lighting.js';
 import { AT_EASE } from './villager.js';
 import { rearDoor, waysOut } from './backSeat.js';
@@ -40,7 +40,7 @@ const ON_KNEES = { forward: 0.72, out: 0.10, bend: 0.42 };
 const FOLDED = [{ forward: 0.55, out: 0.02, bend: 1.45, inward: 0.95 }, { forward: 0.48, out: 0.02, bend: 1.40, inward: 0.95 }];
 const AT_MOUTH = { forward: 1.10, out: 0.10, bend: 2.15, inward: 0.55 };
 
-const isFree = ({ x, z }) => obstacles.every((o) => distanceToObstacle(o, x, z) > ELBOW_ROOM);
+const isFree = ({ x, z }) => isClearAt(x, z, ELBOW_ROOM);
 
 function spill() {
   const geometry = new THREE.CircleGeometry(0.30, 28).rotateX(-Math.PI / 2);

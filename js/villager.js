@@ -234,22 +234,17 @@ export function bareHand(figure, side, colour) {
   return figure.sculpt(v3(-side * 0.019, -FOREARM - 0.056, 0.039), thumb, colour, { across: 14, down: 16, reach: 0.12 });
 }
 
-function* atOnce(does) {
-  does();
-}
-
 export class Villager {
   constructor(material, { cloth, trim = cloth, scarf = null, trousers = [0.035, 0.036, 0.042], mitten = trim, hat = 'beanie', hatColor = [0.1, 0.1, 0.1], hatBand = hatColor, beard = null, beardShape = null, hair = GREY_HAIR, belly = 0, length, isStriped = false, isFurTrimmed = false, isShaggy = false, isSeated = false, buttons = null, looks = null, wear = coat, hand = mittenOf, sleeveShape = sleeve, shin = wellington }) {
     this.material = material;
-    this.pieces = [];
     this.root = new THREE.Group();
     this.body = this.joint(this.root, v3(0, HIP_HEIGHT, 0), () => this.dress(wear({ cloth, trim, belly, length, isStriped, isFurTrimmed, isShaggy, buttons, collar: scarf ? null : trim }), scarf));
     const face = () => looks ? portrait(new Figure(), looks) : beard ? beardedFace(new Figure(), SKIN, beard) : shavenFace(new Figure(), SKIN, hair);
     const bearded = () => (beardShape ? beardShape(face(), beard) : face());
     this.head = this.joint(this.body, looks ? BARE_HEAD_AT : HEAD_AT, () => HATS[hat](bearded(), { hat: hatColor, hatBand, hair, scarf }));
-    this.pieces.push(atOnce(() => { [this.face] = this.head.children; }));
+    [this.face] = this.head.children;
     if (looks) {
-      this.pieces.push(atOnce(() => { this.expression = new Expression(this.head, material, looks); }));
+      this.expression = new Expression(this.head, material, looks);
       this.head.scale.setScalar(LARGER_HEAD);
     }
     this.arms = [1, -1].map((side) => {
@@ -266,7 +261,6 @@ export class Villager {
     this.phase = 0;
     this.effort = 0;
     this.clock = Math.random() * 9;
-    this.beginSewing();
   }
 
   layOutLegs() {
@@ -280,27 +274,7 @@ export class Villager {
 
   // Whoever sits in a car has none until somebody can see them.
   growLegs() {
-    if (this.legs.length) return;
-    this.layOutLegs();
-    this.beginSewing();
-  }
-
-  beginSewing() {
-    while (this.pieces.length) this.sewNext();
-  }
-
-  // One more stitch.
-  sewNext() {
-    if (this.pieces[0]?.next().done) this.pieces.shift();
-  }
-
-  *sew(pivot, sculpt) {
-    const figure = sculpt();
-    while (figure.stitches.length) {
-      figure.stitch();
-      yield;
-    }
-    pivot.add(figure.build(this.material));
+    if (!this.legs.length) this.layOutLegs();
   }
 
   dress(figure, scarf) {
@@ -317,7 +291,7 @@ export class Villager {
   joint(parent, position, sculpt) {
     const pivot = new THREE.Group();
     pivot.position.copy(position);
-    this.pieces.push(this.sew(pivot, sculpt));
+    pivot.add(sculpt().build(this.material));
     parent.add(pivot);
     return pivot;
   }

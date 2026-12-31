@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { lerp } from './util.js';
 import { PartMesh, v3 } from './partMesh.js';
+import { sewn } from './tailor.js';
 
 const BOTTOM = 0.30;
 const FRAME = 0.036;
@@ -119,6 +120,7 @@ function edgeOf(shape, { corners, belt }, from) {
 // The driver's door of a car whose metal is all in one piece. It is only cut out when somebody is about to open it for the first time.
 export class CarDoor {
   constructor({ coachRoot, coach, materials, hingedMaterials, inverse, car: { shape } }) {
+    sewn(coachRoot);
     const outline = outlineOf(shape);
     const hinge = v3(shape.sideX(outline.front, 0.6) - HINGE_INSIDE, 0, outline.front);
     this.inverse = inverse;

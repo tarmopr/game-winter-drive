@@ -15,6 +15,8 @@ export default async (page, shot) => {
     const { roads } = await import('/js/layout.js');
     const { fingerprints } = await import('/tests/fingerprints.js');
     const { renderer, scene, sightlines, canvas, canvas: { width, height } } = Object.assign(harmakyla, { paused: true });
+    // Nobody may be finished between two pictures that are compared.
+    (await import('/js/tailor.js')).sewn(scene);
     const copy = Object.assign(document.createElement('canvas'), { width, height }).getContext('2d', { willReadFrequently: true });
     const picture = () => {
       harmakyla.render();

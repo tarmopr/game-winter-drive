@@ -104,6 +104,7 @@ export const CHECKS = [
   { name: 'sightlines', about: 'What is left out behind houses and forest is never missed, and the record of it is up to date', ...scenario('sightlines', { size: '915 412', quality: 'low', env: { TOUCH: '1' } }), expects: /SIGHT ok/, times: 3 },
   { name: 'detail', about: 'The simpler shapes of cars, people and animals look like the full ones from where one sees them', ...scenario('detail', { size: '915 412', quality: 'low', env: { TOUCH: '1', SAME: '1' } }), expects: /DETAIL ok/, times: 18 },
   { name: 'budget', about: 'A frame on a phone stays within its budget: triangles, drawing orders, what every car weighs, and what is thrown away', ...scenario('budget', { size: '915 412', quality: 'low', env: { TOUCH: '1', SAME: '1' } }), expects: /BUDGET ok/, times: 23 },
+  { name: 'tailor', about: 'Shapes nobody can see yet wait, and are there in time for whoever comes near', ...scenario('tailor', { size: '915 412', quality: 'low', env: { TOUCH: '1' } }), expects: /TAILOR ok/, times: 7 },
   { name: 'docs', about: 'The documents know every accomplishment, house, car and its figures, module and link, and the list of work loses nothing', ...page('docs.mjs'), expects: /DOCS ok/, times: 8 },
   { name: 'webkit', about: 'The game in the engine of Safari and every iPhone', ...page('webkit/check.mjs'), only: 'darwin', expects: /"err":0|driving [2-9]|390\/390|forest|photo fits/, times: 5 },
 ];

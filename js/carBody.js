@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { clamp, lerp, makeRandom, valueNoise } from './util.js';
 import { PartMesh, v3 } from './partMesh.js';
 import { textureOf } from './coachwork.js';
+import { keepUpWith } from './tailor.js';
 import { SILL, DRAWN } from './carShape.js';
 import { skinMaterials } from './carMaterials.js';
 import { CAR_SOLID } from './carVolume.js';
@@ -46,15 +47,14 @@ export class Parts {
 function sheetMetal(shape) {
   const underCabin = [shape.cabin.rear + 0.06, shape.cabin.front - 0.05];
   const columns = [...shape.bodyColumns(), ...underCabin].sort((a, b) => a - b);
-  const paint = new PartMesh();
   const floor = [];
   const rows = 34;
   const lidFrom = 22;
   const across = (t) => (t < 0.55 ? t / 0.55 : t < 0.75 ? 1 + (t - 0.55) / 0.2 : 2 + (t - 0.75) / 0.25);
   const e = 2e-3;
+  const paint = new PartMesh();
   for (const s of [1, -1]) {
-    const base = paint.position.length / 3;
-    for (const z of columns) {
+    for (const z of columns) paint.stitch(() => {
       const low = shape.archLow(z);
       for (let j = 0; j <= rows; j++) {
         const u = across(j / rows);
@@ -69,8 +69,9 @@ function sheetMetal(shape) {
         paint.normal.push(n.x * s, n.y, n.z);
         paint.uv.push(0, 0);
       }
-    }
-    for (let i = 0; i < columns.length - 1; i++) {
+    });
+    for (let i = 0; i < columns.length - 1; i++) paint.stitch(() => {
+      const base = paint.position.length / 3 - columns.length * (rows + 1);
       for (let j = 0; j < rows; j++) {
         const q = base + i * (rows + 1) + j;
         const r = q + rows + 1;
@@ -78,7 +79,7 @@ function sheetMetal(shape) {
         const corners = s > 0 ? [q, q + 1, r, q + 1, r + 1, r] : [q, r, q + 1, q + 1, r, r + 1];
         for (const list of isUnderCabin ? [floor] : paint.corners) list.push(...corners);
       }
-    }
+    });
   }
   const middle = (shape.deckHeight(shape.nose) + SILL) / 2 + 0.03;
   for (const [z, sign, flip] of [[shape.nose, 1, true], [shape.tail, -1, false]]) {
@@ -96,10 +97,12 @@ function sheetMetal(shape) {
   return { paint, floor };
 }
 
-function sameVertices(mesh, index, material) {
+function sameVertices(whole, index, material) {
   const geometry = new THREE.BufferGeometry();
-  for (const [name, attribute] of Object.entries(mesh.geometry.attributes)) geometry.setAttribute(name, attribute);
-  geometry.setIndex(index);
+  keepUpWith(whole, () => {
+    Object.assign(geometry, { attributes: { ...whole.attributes }, boundingSphere: whole.boundingSphere });
+    geometry.setIndex(index);
+  });
   return new THREE.Mesh(geometry, material);
 }
 
@@ -173,7 +176,7 @@ function buildOutside(car, materials, root, bodywork) {
   const { shape, windowTrim = 'chrome', archTrim = 'chrome' } = car;
   const { paint, floor } = sheetMetal(shape);
   const skin = paint.build(materials.paint);
-  const lidUnderCabin = sameVertices(skin, floor, materials.paint);
+  const lidUnderCabin = sameVertices(skin.geometry, floor, materials.paint);
   root.add(skin, lidUnderCabin);
   const cabin = (a, b) => shape.cabinSection(shape.cabinColumn(a), b * 3);
   root.add(new PartMesh().patch(96, 48, cabin, { flip: true, finerBy: 1 }).build(materials.cabin));

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { roads, obstacles, nearestRoad, groundHeight } from './layout.js';
-import { distanceToObstacle } from './colliders.js';
+import { roads, nearestRoad, groundHeight } from './layout.js';
+import { isClearAt } from './colliders.js';
 import { makeFlare } from './flare.js';
 import { smoothstep } from './util.js';
 
@@ -15,7 +15,7 @@ export function snowbankAt(road, index) {
     const { x, z, tx, tz } = nearestRoad(samples[i].x, samples[i].z, [kind]);
     const out = halfWidth + 1.5;
     const spot = { x: x - tz * out, z: z + tx * out, yaw: Math.atan2(-tx, -tz) };
-    if (obstacles.every((obstacle) => distanceToObstacle(obstacle, spot.x, spot.z) > CLEARANCE)) return spot;
+    if (isClearAt(spot.x, spot.z, CLEARANCE)) return spot;
   }
 }
 

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { cornerLists, drawByApparentSize, joinGrid, setCorners } from './detail.js';
+import { sew, stitch } from './tailor.js';
 import { clamp } from './util.js';
 
 export const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -25,53 +26,62 @@ export class PartMesh {
     this.normal = [];
     this.uv = [];
     this.corners = cornerLists();
+    this.stitches = [];
+  }
+
+  // Something that is done to it later, when its turn has come.
+  stitch(work) {
+    this.stitches.push(work);
+    return this;
   }
 
   patch(nu, nv, point, { mirror = true, sides = mirror ? [1, -1] : [1], offset = 0, flip = false, minUp = -1, finerBy } = {}) {
     for (const s of sides) {
-      const base = this.position.length / 3;
-      const e = 1e-3;
-      for (let j = 0; j <= nv; j++) {
-        for (let i = 0; i <= nu; i++) {
-          const a = i / nu;
-          const b = j / nv;
-          const p = point(a, b);
-          const du = point(Math.min(1, a + e), b).sub(point(Math.max(0, a - e), b));
-          const dv = point(a, Math.min(1, b + e)).sub(point(a, Math.max(0, b - e)));
-          const n = du.cross(dv);
-          if (n.lengthSq() < 1e-16) n.set(0, 1, 0);
-          n.normalize();
-          if (flip) n.negate();
-          if (minUp > -1 && n.y < minUp) n.setY(minUp).normalize();
-          p.addScaledVector(n, offset);
-          this.position.push(p.x * s, p.y, p.z);
-          this.normal.push(n.x * s, n.y, n.z);
-          this.uv.push(a, b);
-        }
-      }
-      joinGrid(this.corners, base, nu, nv, { isTurned: (s > 0) !== flip, finerBy });
+      for (let j = 0; j <= nv; j++) this.stitch(() => this.patchRow(j / nv, { nu, point, s, offset, flip, minUp }));
+      this.stitch(() => joinGrid(this.corners, this.position.length / 3 - (nu + 1) * (nv + 1), nu, nv, { isTurned: (s > 0) !== flip, finerBy }));
     }
     return this;
   }
 
-  add(geometry, matrix) {
-    const index = geometry.index ? geometry.index.array : Array.from({ length: geometry.attributes.position.count }, (_, i) => i);
-    const base = this.takeIn(geometry, matrix);
-    for (const list of this.corners) for (const i of index) list.push(base + i);
-    return this;
+  patchRow(b, { nu, point, s, offset, flip, minUp }) {
+    const e = 1e-3;
+    for (let i = 0; i <= nu; i++) {
+      const a = i / nu;
+      const p = point(a, b);
+      const du = point(Math.min(1, a + e), b).sub(point(Math.max(0, a - e), b));
+      const dv = point(a, Math.min(1, b + e)).sub(point(a, Math.max(0, b - e)));
+      const n = du.cross(dv);
+      if (n.lengthSq() < 1e-16) n.set(0, 1, 0);
+      n.normalize();
+      if (flip) n.negate();
+      if (minUp > -1 && n.y < minUp) n.setY(minUp).normalize();
+      p.addScaledVector(n, offset);
+      this.position.push(p.x * s, p.y, p.z);
+      this.normal.push(n.x * s, n.y, n.z);
+      this.uv.push(a, b);
+    }
   }
 
-  takeIn(geometry, matrix = new THREE.Matrix4()) {
-    const { attributes } = geometry.clone().applyMatrix4(matrix);
+  add(geometry, matrix = new THREE.Matrix4()) {
+    const placed = geometry.clone().applyMatrix4(matrix);
+    return this.stitch(() => {
+      const index = placed.index ? placed.index.array : Array.from({ length: placed.attributes.position.count }, (_, i) => i);
+      const base = this.takeIn(placed);
+      for (const list of this.corners) for (const i of index) list.push(base + i);
+    });
+  }
+
+  takeIn({ attributes }) {
     const base = this.position.length / 3;
     for (const name of ['position', 'normal', 'uv']) for (const value of attributes[name].array) this[name].push(value);
     return base;
   }
 
   box(x, y, z, w, h, d, radius = 0.01, tilt = [0, 0, 0]) {
-    const base = this.takeIn(roundedBox(w, h, d, radius), new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(...tilt)).setPosition(x, y, z));
-    this.corners.forEach((list, level) => { for (const i of BOX_CORNERS[level]) list.push(base + i); });
-    return this;
+    return this.stitch(() => {
+      const base = this.takeIn(roundedBox(w, h, d, radius).applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(...tilt)).setPosition(x, y, z)));
+      this.corners.forEach((list, level) => { for (const i of BOX_CORNERS[level]) list.push(base + i); });
+    });
   }
 
   ring(count, outer, inner, options) {
@@ -85,32 +95,40 @@ export class PartMesh {
   }
 
   tube(points, radius, sides = 8, squash = 1) {
-    const curve = new THREE.CatmullRomCurve3(points);
-    const g = new THREE.TubeGeometry(curve, points.length * 6, radius, sides);
+    return this.stitch(() => this.tubeAlong(new THREE.CatmullRomCurve3(points), points.length * 6, { radius, sides, squash }));
+  }
+
+  tubeAlong(curve, steps, { radius, sides, squash }) {
+    const g = new THREE.TubeGeometry(curve, steps, radius, sides);
     if (squash !== 1) {
       const p = g.attributes.position;
       const c = curve.getSpacedPoints(4)[2].y;
       for (let i = 0; i < p.count; i++) p.setY(i, c + (p.getY(i) - c) * squash);
       g.computeVertexNormals();
     }
-    joinGrid(this.corners, this.takeIn(g), sides, points.length * 6);
-    return this;
+    joinGrid(this.corners, this.takeIn(g), sides, steps);
   }
 
-  geometry() {
-    const geometry = new THREE.BufferGeometry();
+  setSurface(geometry) {
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(this.position, 3));
     geometry.setAttribute('normal', new THREE.Float32BufferAttribute(this.normal, 3));
     geometry.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2));
-    geometry.setIndex(this.corners[0]);
-    return geometry;
+  }
+
+  fillings(geometry) {
+    return [() => this.setSurface(geometry), () => setCorners(geometry, this.corners), () => geometry.computeBoundingSphere()];
+  }
+
+  // For somebody who takes it into another piece.
+  geometry() {
+    while (this.stitches.length) stitch(this);
+    const geometry = new THREE.BufferGeometry();
+    this.setSurface(geometry);
+    return geometry.setIndex(this.corners[0]);
   }
 
   build(material) {
-    const geometry = this.geometry();
-    setCorners(geometry, this.corners);
-    geometry.computeBoundingSphere();
-    const mesh = new THREE.Mesh(geometry, material);
+    const mesh = new THREE.Mesh(sew(this), material);
     drawByApparentSize(mesh, PIECE);
     return mesh;
   }

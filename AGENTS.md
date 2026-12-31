@@ -100,7 +100,7 @@ For each new thing that can be found or earned, decide **what type it is** befor
 A phone in somebody's hand has to draw all of this for a whole evening. [docs/PERFORMANCE.md](docs/PERFORMANCE.md) tells how to build new things so that they cost little; this is the short form:
 
 1. **Few meshes, few materials.** What stands still goes through a named `Kit`, vehicles through `PartMesh`, people and animals through `Figure`.
-2. **Hidden while it is not needed** (`visible = false`), built when it is needed, and in small steps.
+2. **Hidden while it is not needed** (`visible = false`), and its shape only ordered: `soon(() => new ...)` for whoever may turn up anywhere, `nearby(place, () => new ...)` for whoever only ever is in one place (`js/tailor.js`). Never for what stands still: it would have no shadow.
 3. **Nothing is thrown away in a loop that runs in every frame:** no new vectors, lists or objects.
 4. **After anything that stands still has changed,** run `npm run sightlines` and commit both files.
 5. **Look at it and measure it on Low, in a phone's shape,** before and after: `npm test budget`. Never raise a limit just to make the check pass.

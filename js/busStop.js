@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import { obstacles, groundHeight } from './layout.js';
+import { groundHeight } from './layout.js';
 import { busStop } from './props.js';
 import { villageMaterial } from './lighting.js';
-import { distanceToObstacle } from './colliders.js';
+import { isClearAt } from './colliders.js';
 import { Villager, AT_EASE } from './villager.js';
 import { BusRide } from './busRide.js';
 import { ARVO } from './busPeople.js';
@@ -51,7 +51,7 @@ const TO_THE_BUS = ['Lähme bussi juurde', 'Let us go and find your bus'];
 const CAR_IS_FULL = ['Arvo: „Autos on rahvast. Ma ootan. Seda ma oskan.“', '“Your car has people in it. I will wait. I know how.”'];
 const SILENCE = ['Vaikime koos', 'Share the silence'];
 
-const isFree = (x, z) => obstacles.every((o) => distanceToObstacle(o, x, z) > 0.45);
+const isFree = (x, z) => isClearAt(x, z, 0.45);
 
 // The man who waits for the bus. It turns out that the bus waits for him.
 export class BusStop {

@@ -38,3 +38,13 @@ export function distanceToObstacle(o, x, z) {
   const outZ = Math.abs((x - o.x) * sin + (z - o.z) * cos) - o.hz;
   return Math.hypot(Math.max(outX, 0), Math.max(outZ, 0)) + Math.min(Math.max(outX, outZ), 0);
 }
+
+const reachOf = (o) => (o.box ? o.hx + o.hz : o.r);
+
+// Most things are too far away to be worth measuring.
+const isApart = (o, x, z, room) => Math.abs(o.x - x) > room + reachOf(o) || Math.abs(o.z - z) > room + reachOf(o) || distanceToObstacle(o, x, z) > room;
+
+// Whether nothing stands within room of a place.
+export const isClearAt = (x, z, room, among = obstacles) => among.every((o) => isApart(o, x, z, room));
+
+export const isClearButForBrush = (x, z, room) => obstacles.every((o) => o.kind === 'brush' || isApart(o, x, z, room));

@@ -200,7 +200,7 @@ export class PhotoMode {
     camera.lookAt(this.target);
     camera.updateMatrixWorld();
     shared.uSightline.value.w = 0;
-    this.village.render();
+    this.village.renderStill();
   }
 
   develop(ctx, width, height, source) {

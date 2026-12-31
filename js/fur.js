@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { distanceTo, heightOfPicture, levelFor, pixelsPerMetre } from './detail.js';
 import { villageMaterial } from './lighting.js';
+import { keepUpWith } from './tailor.js';
 
 const SHELLS = 22;
 // The first few layers already span the coat, the later ones fill the gaps between them.
@@ -110,12 +111,16 @@ function layersFor(longestPile, distance, camera, height) {
 export function growCoat(mesh, strands = furMaterials().strands) {
   const { geometry } = mesh;
   const layered = new THREE.InstancedBufferGeometry();
-  Object.assign(layered, { index: geometry.index, boundingSphere: geometry.boundingSphere });
-  for (const [name, attribute] of Object.entries(geometry.attributes)) layered.setAttribute(name, attribute);
   layered.setAttribute('shell', new THREE.InstancedBufferAttribute(layerHeights, 1));
   layered.instanceCount = SHELLS;
-  layered.setDrawRange(0, geometry.drawRange.count);
-  const longestPile = geometry.attributes.pile.array.reduce((longest, pile) => Math.max(longest, pile), 0);
+  let longestPile = 0;
+  const coverAll = () => {
+    Object.assign(layered, { index: geometry.index, boundingSphere: geometry.boundingSphere });
+    for (const [name, attribute] of Object.entries(geometry.attributes)) layered.setAttribute(name, attribute);
+    layered.setDrawRange(0, geometry.drawRange.count);
+    longestPile = geometry.attributes.pile.array.reduce((longest, pile) => Math.max(longest, pile), 0);
+  };
+  keepUpWith(geometry, coverAll);
   const coat = new THREE.Mesh(layered, strands);
   // The second layer stays out of the shadow maps.
   coat.layers.set(1);

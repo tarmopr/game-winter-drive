@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { Animal } from './animals.js';
-import { roads, obstacles, groundHeight, nearestRoad, roadEdge } from './layout.js';
-import { distanceToObstacle } from './colliders.js';
+import { roads, groundHeight, nearestRoad, roadEdge } from './layout.js';
+import { isClearButForBrush } from './colliders.js';
 import { clamp, damp, wrapAngle } from './util.js';
 
 const TRAILS_AT = [452, 598, 868];
@@ -26,7 +26,6 @@ const SEEN = ['Ilves. Ära hinga.', 'A lynx. Do not breathe.'];
 const GONE = ['Läinud. Nagu polekski olnud.', 'Gone, as if it had never been there.'];
 
 const [mainRoad] = roads;
-const isFree = (x, z, radius) => obstacles.every((o) => o.kind === 'brush' || distanceToObstacle(o, x, z) > radius);
 
 function trailAt(index) {
   for (let i = index; ; i++) {
@@ -36,7 +35,7 @@ function trailAt(index) {
       const drift = 1.6 * Math.sin(out * 0.21 + i);
       steps.push({ x: x - tz * out + tx * drift, z: z + tx * out + tz * drift });
     }
-    if (steps.every((step) => isFree(step.x, step.z, 0.25))) return { x, z, steps };
+    if (steps.every((step) => isClearButForBrush(step.x, step.z, 0.25))) return { x, z, steps };
   }
 }
 
@@ -139,7 +138,7 @@ export class Lynx {
       for (let ahead = LOOKS_FROM.ahead; ahead < LOOKS_FROM.ahead + 9; ahead++) {
         for (let out = LOOKS_FROM.out; out < LOOKS_FROM.out + 4; out++) {
           const spot = { x: x + Math.sin(yaw) * ahead + Math.cos(yaw) * out * side, z: z + Math.cos(yaw) * ahead - Math.sin(yaw) * out * side };
-          if (roadEdge(spot.x, spot.z) > 1.4 && roadEdge(spot.x, spot.z) < 6 && isFree(spot.x, spot.z, 0.7)) return spot;
+          if (roadEdge(spot.x, spot.z) > 1.4 && roadEdge(spot.x, spot.z) < 6 && isClearButForBrush(spot.x, spot.z, 0.7)) return spot;
         }
       }
     }

@@ -6,6 +6,7 @@ import { villageMaterial } from './lighting.js';
 import { Figure, v3 } from './sculpt.js';
 import { bigShawl, shawlEnd } from './shawl.js';
 import { FLAME, flickerOf } from './stormLantern.js';
+import { atOnce, stitch } from './tailor.js';
 import { clamp, lerp, smoothstep, valueNoise, wrapAngle } from './util.js';
 import { AT_EASE, Villager } from './villager.js';
 
@@ -218,7 +219,7 @@ export class FortuneCorner {
     this.clock = 0;
     this.hasTin = true;
     // Something of both to draw while the game is loading, so that the first real lump holds nothing up.
-    this.takeOut(ladleBowl().build(this.metal));
+    this.takeOut(atOnce(() => ladleBowl().build(this.metal)));
   }
 
   // Her boots find the snow, wherever it is.
@@ -242,7 +243,7 @@ export class FortuneCorner {
   }
 
   cast() {
-    for (let i = 0; i < STITCHES_IN_A_FRAME && this.figure.stitches.length; i++) this.figure.stitch();
+    for (let i = 0; i < STITCHES_IN_A_FRAME && this.figure.stitches.length; i++) stitch(this.figure);
     if (this.figure.stitches.length) return;
     this.takeOut(this.figure.build(this.metal));
     this.lump.visible = this.shadow.visible = false;

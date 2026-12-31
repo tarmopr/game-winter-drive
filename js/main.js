@@ -21,6 +21,7 @@ import { Game, ChaseCamera } from './game.js';
 import { Wildlife } from './wildlife.js';
 import { Passenger } from './passenger.js';
 import { Surprises } from './surprises.js';
+import { CANNOT_WAIT, openTailor, sewOn, sewSeenWithin, soon } from './tailor.js';
 import { offerInstall, OfflineCopy } from './install.js';
 import { isTouchScreen, uprightScreen, fillScreen, keepScreenAwake, buzz } from './phone.js';
 import { Horn } from './horn.js';
@@ -305,8 +306,8 @@ class Application {
     this.news = new News(this);
     this.radio = new Radio(this);
     this.stereo = new Stereo(this.radio, { onClose: () => this.leaveStereo() });
-    this.sauna = new Sauna(scene, this);
-    this.trailer = new Trailer(scene, this);
+    this.sauna = soon(() => new Sauna(scene, this));
+    this.trailer = soon(() => new Trailer(scene, this));
     this.horn = new Horn(scene, this);
     this.nightSky = new NightSky(this);
     this.doughnuts = new Doughnuts(this);
@@ -317,9 +318,9 @@ class Application {
     this.choice = new Choice();
     this.drinksMenu = new DrinksMenu();
     this.indoors = new Indoors(this);
-    this.iceRoad = new IceRoad(scene, this);
-    this.errands = new Errands(scene, this);
-    this.kratt = new Kratt(scene, this);
+    this.iceRoad = soon(() => new IceRoad(scene, this));
+    this.errands = soon(() => new Errands(scene, this));
+    this.kratt = soon(() => new Kratt(scene, this));
     this.midnight = new Midnight(this);
     this.slip = new Slip(this.game);
     this.album = new Album(this, (found) => { this.game.chart.visited = visitedHouses(found); });
@@ -336,21 +337,21 @@ class Application {
     this.thingsCard = new ThingsCard();
     this.bootVisit = new BootVisit(this);
     this.shopVisit = new ShopVisit(this);
-    this.bus = new Bus(scene, this);
+    this.bus = soon(() => new Bus(scene, this));
     this.stories = {
       errands: this.errands,
       kratt: this.kratt,
       midnight: this.midnight,
-      moose: new Moose(scene, this),
-      slippers: new Slippers(scene, this),
-      lynx: new Lynx(scene, this),
-      busStop: new BusStop(scene, this),
+      moose: soon(() => new Moose(scene, this)),
+      slippers: soon(() => new Slippers(scene, this)),
+      lynx: soon(() => new Lynx(scene, this)),
+      busStop: soon(() => new BusStop(scene, this)),
       bus: this.bus,
       borrowedBus: new BorrowedBus(this),
-      santa: new Santa(scene, this),
+      santa: soon(() => new Santa(scene, this)),
     };
     this.stories.eksitaja = new Eksitaja(scene, this);
-    this.stories.shopVan = new ShopVan(scene, this);
+    this.stories.shopVan = soon(() => new ShopVan(scene, this));
     this.stories.calendar = new Calendar(scene, this);
     this.stories.quietStops = new QuietStops(this);
     this.stories.cassettes = new Cassettes(scene, this);
@@ -358,21 +359,21 @@ class Application {
     this.stories.wayfinder = this.game.wayfinder = new Wayfinder(this);
     this.stories.looseThings = new LooseThings(looseThings, this);
     this.stories.nightShop = new NightShop(scene, this);
-    this.stories.pastor = new Pastor(scene, this);
+    this.stories.pastor = soon(() => new Pastor(scene, this));
     this.stories.pub = new Pub(this);
     this.stories.saunaVisit = new SaunaVisit(this);
-    this.stories.wells = new Wells(scene, this);
-    this.stories.queasy = new Queasy(scene, this);
+    this.stories.wells = soon(() => new Wells(scene, this));
+    this.stories.queasy = soon(() => new Queasy(scene, this));
     this.stories.gifts = new Gifts(this);
     this.stories.supper = new SnowSupper(scene, this);
     this.stories.lanterns = new SnowLanterns(scene, this);
     this.stories.sparkler = new SparklerRide(scene, this);
     this.stories.gateLights = new GateLights(scene, this);
-    this.stories.tractor = new TractorChore(scene, this);
+    this.stories.tractor = soon(() => new TractorChore(scene, this));
     this.weather = new Weather(this);
     await progress(0.90, 'Waking the neighbours');
     this.sightlines = new Sightlines(scene);
-    this.stories.greyOne = new GreyOne(scene, this);
+    this.stories.greyOne = soon(() => new GreyOne(scene, this));
     this.stories.sleeper = new Sleeper(this);
     this.stories.walkingTrees = new WalkingTrees(scene, this);
     this.stories.traffic = new VillageTraffic(scene, this);
@@ -380,7 +381,7 @@ class Application {
     for (const root of [this.stories.tractor.tractor.root, ...this.stories.traffic.neighbours.map(({ car }) => car.root)]) this.sightlines.follow(root, 2.8);
     this.stories.races = new Races(scene, this);
     this.stories.raceEvening = new RaceEvening(this);
-    this.stories.postman = new Postman(scene, this);
+    this.stories.postman = soon(() => new Postman(scene, this));
     this.stories.iceFishing = new IceFishing(scene, this);
     this.stories.grove = new GroveStory(this);
     this.stories.ball = new BogBall(scene, this);
@@ -391,7 +392,7 @@ class Application {
     this.stories.kartTalk = new KartTalk(this, () => this.chauffeur);
     this.horn.listeners.push(...Object.values(this.stories).filter((story) => story.hearHorn).map((story) => () => story.hearHorn()));
     this.deeds = new Deeds(this);
-    this.stroll = new Stroll(scene, this);
+    this.stroll = soon(() => new Stroll(scene, this));
     this.map = new VillageMap(this);
     this.tour = new Tour(this);
     this.chauffeur = new Chauffeur(this);
@@ -409,6 +410,8 @@ class Application {
     await this.post.compile(scene, this.camera);
     this.advance(1 / 60);
     this.compileHidden([this.bus.model.root, this.bus.model.driver.root, ...this.wildlife.herd.map((animal) => animal.root), this.horn.boots[0].mesh, this.sauna.guest.root, this.iceRoad.pike.root, this.errands.hen.root, this.stories.wells.nakk.root, this.kratt.model.root, this.stories.moose.animal.root, this.stories.lynx.animal.root, this.stories.slippers.parcel, this.stories.santa.person.root, this.stories.santa.sack, this.stories.eksitaja.sign.root, this.stories.eksitaja.wisp, this.stories.shopVan.model.root, this.stories.shopVan.customer.root, ...this.stories.calendar.roots, this.stories.quietStops.things, this.stories.pastor.root, this.stories.pastor.seated.root, this.stories.queasy.spill, ...this.stroll.roots, this.stories.tractor.tractor.root, this.trailer.root, ...this.stories.traffic.everything, this.stories.postman.root, this.stories.iceFishing.camp.root, this.stories.grove.old.root, ...this.stories.ball.roots, this.stories.greyOne.animal.root, this.den.arm, this.den.board, this.stories.races.line.root, ...this.outfit.extras.everything]);
+    openTailor();
+    this.renderStill();
     await progress(1, 'Ready');
   }
 
@@ -1151,6 +1154,17 @@ class Application {
   }
 
   render() {
+    this.drawPicture(CANNOT_WAIT);
+    sewOn(this.camera.position);
+  }
+
+  // For a picture that somebody is going to look at for longer than one frame.
+  renderStill() {
+    this.drawPicture(Infinity);
+  }
+
+  // Nobody closer than that is left out, even if it takes longer.
+  drawPicture(leavesOutBeyond) {
     this.renderer.info.reset();
     if (this.indoors.room) {
       this.post.render(this.indoors.room.scene, this.camera);
@@ -1159,6 +1173,7 @@ class Application {
     this.settleView();
     this.sightlines.look(this.camera.position);
     this.sightlines.draw(() => this.drawVillage());
+    if (sewSeenWithin(leavesOutBeyond)) this.sightlines.draw(() => this.drawVillage());
   }
 
   settleView() {

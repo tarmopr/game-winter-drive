@@ -4,6 +4,7 @@ import { FrontDoor } from './frontDoor.js';
 import { Hosts } from './hosts.js';
 import { houses } from './layout.js';
 import { NeighbourCar } from './neighbourCar.js';
+import { soon } from './tailor.js';
 import { Traveller } from './traveller.js';
 import { clamp, lerp } from './util.js';
 import { Visitor } from './visitor.js';
@@ -190,7 +191,7 @@ export class VillageTraffic {
     Object.assign(this, { village, player: village.physics, game: village.game, sound: village.sound, choice: village.choice });
     this.hosts = new Hosts(scene);
     this.doors = new Map();
-    this.neighbours = DRIVERS.map((who, i) => new Neighbour(this, who, [FIRST_TRACK_SLOT + 2 * i, FIRST_TRACK_SLOT + 2 * i + 1]));
+    this.neighbours = DRIVERS.map((who, i) => soon(() => new Neighbour(this, who, [FIRST_TRACK_SLOT + 2 * i, FIRST_TRACK_SLOT + 2 * i + 1])));
     const travellers = this.neighbours.map(({ traveller }) => traveller);
     travellers.forEach((traveller, i) => Object.assign(traveller, { others: travellers.filter((other) => other !== traveller), goFirst: travellers.slice(0, i) }));
     village.surprises.notes.push((id) => this.noteOnDoorOf(id));
@@ -283,7 +284,6 @@ export class VillageTraffic {
     this.stoodFor = Math.hypot(this.player.vx, this.player.vz) < 0.5 ? this.stoodFor + dt : 0;
     for (const neighbour of this.neighbours) neighbour.update(dt);
     for (const door of this.doors.values()) door.update(dt);
-    this.hosts.update();
     this.letOut();
     this.talk(dt);
     this.greetInPassing();

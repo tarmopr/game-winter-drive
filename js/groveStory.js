@@ -7,6 +7,7 @@ import { GROVE, groundHeight } from './layout.js';
 import { Figure, v3 } from './sculpt.js';
 import { recall, remember } from './storage.js';
 import { flickerOf } from './stormLantern.js';
+import { nearby } from './tailor.js';
 import { Talk } from './talk.js';
 import { OUTDOORS, ThingModels } from './thingModels.js';
 import { THINGS } from './things.js';
@@ -87,7 +88,7 @@ export class GroveStory {
   constructor(village) {
     const { grove, physics, game, sound, surprises, choice, purse } = village;
     Object.assign(this, { village, grove, player: physics, game, sound, surprises, choice, purse });
-    this.old = new Hiievana();
+    this.old = nearby(GROVE, () => new Hiievana());
     this.old.root.visible = false;
     grove.root.add(this.old.root);
     this.models = new ThingModels(OUTDOORS);

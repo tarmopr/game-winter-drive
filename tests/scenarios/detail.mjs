@@ -10,6 +10,8 @@ export default async (page, shot) => {
     const { shared } = await import('/js/lighting.js');
     const { CARS } = await import('/js/cars.js');
     const { canvas, scene, car, chase, camera, stories } = harmakyla;
+    // Nobody may be finished between two pictures that are compared.
+    (await import('/js/tailor.js')).sewn(scene);
     const { width, height } = canvas;
     const sketch = Object.assign(document.createElement('canvas'), { width, height }).getContext('2d', { willReadFrequently: true });
     const picture = () => {

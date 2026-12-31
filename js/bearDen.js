@@ -6,6 +6,7 @@ import { Kit, makeSignMaterial } from './kit.js';
 import { DEN, groundHeight } from './layout.js';
 import { villageMaterial } from './lighting.js';
 import { Figure, blend, ellipsoid, mix3, step01, taperedCapsule, v3 } from './sculpt.js';
+import { soon } from './tailor.js';
 import { lerp as mix, makeRandom, valueNoise } from './util.js';
 
 const HIDDEN_BY_FOREST_BEYOND = 150;
@@ -226,13 +227,13 @@ export class BearDen {
     this.heap.rotation.copy(this.root.rotation);
     scene.add(this.heap);
     this.root.add(roots().build(villageMaterial({ vertexColors: true, roughness: 0.95 }, { wrap: 0.12, snowCover: 1 })));
-    this.snout = growCoat(snout().build(furMaterials().undercoat));
+    this.snout = soon(() => growCoat(snout().build(furMaterials().undercoat)));
     this.arm = new THREE.Group();
     this.forearm = new THREE.Group();
     this.paw = new THREE.Group();
     this.forearm.position.z = ELBOW;
     this.paw.position.z = WRIST;
-    [[this.arm, upperArm()], [this.forearm, forearm()], [this.paw, paw()]].forEach(([joint, part]) => joint.add(growCoat(part.build(furMaterials().undercoat))));
+    soon(() => [[this.arm, upperArm()], [this.forearm, forearm()], [this.paw, paw()]].forEach(([joint, part]) => joint.add(growCoat(part.build(furMaterials().undercoat)))));
     this.forearm.add(this.paw);
     this.arm.add(this.forearm);
     this.board = board();

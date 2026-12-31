@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { keepBoth } from './keptOnce.js';
 import { villageMaterial } from './lighting.js';
 import { Figure, v3, ellipsoid, taperedCapsule, mix3, step01 } from './sculpt.js';
+import { atOnce } from './tailor.js';
 import { smoothLine, valueNoise } from './util.js';
 
 const OLIVE = [0.150, 0.115, 0.045];
@@ -72,7 +73,7 @@ function wholeFish() {
 
 export class Burbot {
   constructor() {
-    this.root = wholeFish().build(villageMaterial({ vertexColors: true, roughness: 0.22 }, { wrap: 0.25, ambient: 1.4, isVan: true }));
+    this.root = atOnce(() => wholeFish().build(villageMaterial({ vertexColors: true, roughness: 0.22 }, { wrap: 0.25, ambient: 1.4, isVan: true })));
     keepBoth(this.root.geometry);
     const { position } = this.root.geometry.attributes;
     position.setUsage(THREE.DynamicDrawUsage);

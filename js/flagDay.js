@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import { houses, obstacles, groundHeight, roadEdge, nearestRoad } from './layout.js';
+import { houses, groundHeight, roadEdge, nearestRoad } from './layout.js';
 import { shared, villageMaterial } from './lighting.js';
-import { distanceToObstacle } from './colliders.js';
+import { isClearAt } from './colliders.js';
 import { Figure } from './sculpt.js';
 
 const MAST = 6.4;
@@ -15,7 +15,7 @@ const ANSWER = ['Terve küla: „Elagu Eesti!“', 'The whole village: “Long l
 function mastPlace(house) {
   const { x, z, front, right, length, depth } = house;
   const places = [1, -1].flatMap((side) => [3.4, 4.6, 6].flatMap((out) => [0.5, 0.36, 0.62].map((along) => ({ x: x + front.x * (depth / 2 + out) + right.x * side * length * along, z: z + front.z * (depth / 2 + out) + right.z * side * length * along }))));
-  return places.find((at) => roadEdge(at.x, at.z) > 0.9 && obstacles.every((o) => distanceToObstacle(o, at.x, at.z) > 0.5));
+  return places.find((at) => roadEdge(at.x, at.z) > 0.9 && isClearAt(at.x, at.z, 0.5));
 }
 
 function flagMaterial() {

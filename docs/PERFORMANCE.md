@@ -52,8 +52,8 @@ npm test budget
 1. **`visible = false` as long as it is not needed.** Behind a house, under the ground or a kilometre away still costs. Nobody wears or carries what has no use at the moment: the roof rack is there only while something stands on it.
 2. **Whoever drives or parks is followed:** `sightlines.follow(root, reach)`.
 3. **What is heavy and appears in the middle of the evening** goes into the list of `compileHidden([...])` in `js/main.js`. Otherwise the game stands still for a moment when it comes.
-4. **What few players look at is built when they do,** as the cockpits are.
-5. **Long work is cut into steps** and done while there is time, as `sewNext` does with clothes.
+4. **Its shape is ordered, not made,** before the evening begins: `soon(() => new Postman(...))` or `nearby(GROVE, () => new Hiievana())`. See [the tailor](#shapes-that-wait). Anything new that costs more than a few milliseconds at the start belongs there.
+5. **What few players look at is built when they do,** as the cockpits are.
 6. **No new lamp with a shadow, and no second look at the scene.** Each is a whole picture more. The moon, the headlights and the mirrors are what there is room for.
 
 ### Code that runs in every frame
@@ -83,8 +83,26 @@ Whatever looks small is drawn with fewer triangles, and nobody writes a second m
 - **`js/sightlines.js` leaves out what houses and forest hide from the road.** What that is cannot be worked out while driving, so `npm run sightlines` in `tests/` drives every road once and writes it down in `js/sightlinesRecord.js`, and what the village looked like at that time in `tests/fingerprints.json`. **Run it after you have added, moved or removed anything that stands still.** Only things with a name take part: the ground, the trees far away, and whatever is built with `new Kit('a name')`. Whatever glows is always drawn. Off the road, or high above it, everything is. The record also knows from where each stretch of road and each yard can be seen, so cars that drive or park behind something are left out too: `sightlines.follow(root, reach)`. They are away only while the picture is drawn, and nobody else notices.
 - **The shadow of the headlights gets only what the beam reaches.** `trees.withTreesInBeam` shows the trees in the beam, in their coarsest shape.
 - **`js/keptOnce.js` lets go of the second copy of a shape** once the graphics chip has it. Use it for anything large that nobody reads or changes later. A named `Kit` and every `Figure` do it by themselves, so whoever wants to read or repaint a person's shape later calls `keepBoth` first, as the pub does for the faces that get soot and the burbot for its wriggling. Vehicles keep both, because a door may be cut out of them. If a phone takes the graphics away, the page loads again and the round goes on.
-- **Long work is done in small steps.** A villager is sewn a stitch at a time (`sewNext`) while there is still time, instead of all at once.
+- **`js/tailor.js` makes shapes when they are needed,** in small steps. See [Shapes that wait](#shapes-that-wait).
 - **Hide, don't leave out of sight.** Whatever is not needed gets `visible = false`; then it costs next to nothing.
+
+### Shapes that wait
+
+Every `Figure` and every `PartMesh` is a pattern: a list of stitches, a row of the surface each. Without an order they are sewn at once. Built inside one of these, all of them together become one order, and until it is ready each mesh draws a single point:
+
+| | When it is sewn | For |
+| --- | --- | --- |
+| `soon(make)` | One after the other, 1.5 ms in each frame, from the title on. Everything is there after about a minute on a slow phone | Whoever may turn up anywhere: neighbours, the postman, animals, Santa, a hen, the bus |
+| `nearby(place, make)` | When the camera comes within 200 m, whether it is in sight or not, 3 ms in each frame. Until then it takes no memory | Whoever only ever is in one place, and is large: the camp on the ice, the old man of the grove, the king of the bog |
+| neither | At once | **Everything that stands still.** Its shadow is baked while the game loads, and a point has none |
+
+- Nobody has to ask for it. A mesh notices when it is drawn, and whoever is seen goes before whoever is not. If somebody is less than 20 m from the camera, the order is finished at once and the picture is drawn a second time. Farther away somebody may be missing for a moment: in the first minute, or right after the camera has jumped to a `nearby` place, as in the tour behind the title, where the picture fades over it. `renderStill()` leaves nobody out: use it for a photograph, or for any picture that stays.
+- The milliseconds are looked at between two stitches, so a long stitch goes over them. Keep each about 1 ms on a desktop computer: a surface is cut into rows, and a finished geometry given to `add` is one stitch, so give it several small ones. The camp on the ice still has one of 4.5 ms.
+- One order for each person, animal or car, because all of it appears in the same moment. A list of them needs one order each.
+- The mesh and its geometry are the same before and after, so materials, places and parents can be set at once. **What is inside the geometry is not there yet,** and nothing warns whoever reads it. Use `atOnce(make)` for a small shape, `keepUpWith(geometry, takeOver)` for a shape that follows another one (the fur does), or `sewn(root)` when it has to be ready now (a door that is cut out, a figure that is baked).
+- A point is taken for a ball of 8 m, so that it is noticed before it comes into the picture. Nothing larger may wait.
+- `compileHidden` still needs the new thing in its list: the single point has the same material, so the program is ready, and nothing is sewn for it.
+- The check `tailor` watches how much memory all shapes take at the start, and that nobody is missing where he should not be.
 
 **Speed figures** in the settings show frames a second, the milliseconds the processor works on each, and the sharpness. This is what to ask for when somebody with a real phone says that it stutters: the figures at the beginning, and after a quarter of an hour.
 
@@ -112,5 +130,9 @@ Measure before you change anything, change one thing, measure again. Several fin
 | The pastor's coat had a slit down the side | Whole numbers for rows and columns |
 | With every second row left out, Santa's belt became a thread, the driver's hat lost its zigzag and the red roof glinted at its edge | Look at every level magnified. `finerBy` for what is thin, close or shiny |
 | A test for "does it glow" looked at what was hidden at that moment, and lamps went missing | Ask what a thing is, not what state it is in |
+| Everybody was made before the evening began: half of the work at the start, and 240 MB of shapes, most of them for people one may not even meet | Order it, and sew it while the evening goes on, or when somebody comes near: 130 MB at the start |
+| Orders were first sewn only when somebody was seen, at once when a metre covered 20 pixels. On a sharp screen that is 80 m away, and Santa took 100 ms in one frame, 400 ms on a slow phone. The fallen spruce had no shadow, because it was still a point when the shadows were baked | Metres instead of pixels, everybody beforehand, and nothing that stands still. Now somebody who suddenly turns up costs 6 to 14 ms on a computer and 20 to 35 ms on the slow phone; the lynx, 20 m away and before her turn, up to 76 |
+| The list of corners was collected number by number and then copied: 9 ms for one large figure | Written straight into its final memory: under 1 ms |
+| Whether a place is free was asked of every fence post in the village, thousands of times | `isClearAt` looks at the distance along each axis first |
 | The first version of the simpler shapes needed 15 MB more memory, and saved no time on the computer | Look at all of it: triangles, orders, milliseconds **and** memory. In the end people let go of their second copy, and the memory went down by a third |
 | The figures were good on the computer and bad on the phone | Always measure on Low, in a phone's shape, and ask for figures from a real one |

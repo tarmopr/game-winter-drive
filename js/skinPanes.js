@@ -54,7 +54,7 @@ export function skinSheet(shape, section, { across, up, offset = 0, from = 0, to
       point.x *= side;
       return point;
     }, { offset, finerBy });
-    for (let i = 0; i < part.uv.length; i += 2) part.uv[i] = lerp(from, to, part.uv[i]);
+    part.stitch(() => { for (let i = 0; i < part.uv.length; i += 2) part.uv[i] = lerp(from, to, part.uv[i]); });
     return part.build(material);
   });
 }
