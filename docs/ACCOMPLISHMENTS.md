@@ -384,10 +384,10 @@ Once every delivery of the evening is made, the end card and the road show how m
 | Beat them all to the washing line. | `beat ants`, `beat sirje`, `beat heino`, `beat helgi`, `beat ranger`, `beat maie`, `beat rein`, `beat linda` |
 | Help an answer on its way. | `postman`, `cure`, `letter from 1987`, `answer` |
 | Give something away. | `present` |
-| Feed two guests who never say thanks. | `hare supper`, `fox supper` |
+| Feed two guests with no manners. | `hare supper`, `fox supper` |
 | Get a cat the supper it ordered. | `burbot` |
 | Leave a light on for somebody. | `own lantern` |
-| Hang something bright over a dark gate. | `gate lights` |
+| Hang lights over a dark gate. | `gate lights` |
 
 ### Wonders and feasts (Imed ja pühad, 12)
 
@@ -403,7 +403,7 @@ Once every delivery of the evening is made, the end card and the road show how m
 | Answer a beggar in a fur coat. | `mardid` |
 | Answer a beggar dressed in white. | `kadrid` |
 | Make peace with a goat. | `näärisokk` |
-| Send a sledge farther than it should go. | `longest ride` |
+| Send a sledge much too far. | `longest ride` |
 | Salute the flag. | `flag day` |
 
 ### Side accomplishments (8)
