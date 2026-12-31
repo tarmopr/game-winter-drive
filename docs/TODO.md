@@ -47,105 +47,169 @@ In this order. The first one is the next release.
 - [ ] **47** The own car and Muri simpler when seen from outside, the full model in the garage, in photos and close by. The owner sees before and after first.
 - [ ] **48** Neighbours' cars simpler when far away.
 
-### More cars, in the owner's order
+### New things, the most valuable first
 
-Approved by the owner. For every one of them: "Study photos, sizes, weight and how the original drives before designing each one. Each must be clearly different to drive." "Each car needs an owner, a deed to earn it, a cockpit, a line in the garage and one thing it likes to do." Village names only: no brands, no copied numbers, paint schemes or logos. Which originals to study is kept outside this repository; ask the owner.
+Everything from here on is approved. The owner asked for small releases, "more valuable items before less valuable", and the small screen before the new cars. The order is a judgement, not measured: how many players meet it and how often, whether it is something new to do, what it costs, and the season. In short: the village before most cars, because everybody meets it, while a car has to be earned and there are fourteen already. Only cars that drive like nothing else stand higher up.
 
-### Kolmas ratas
+**For everything in the village:** "Research the folklore first, give each its accomplishments, and measure the frame rate on phone settings."
 
-- [ ] **80** Kolmas ratas (Third wheel), the travelling trader's van. One wheel in front, two behind. Tips over in fast bends, Muri leans against it. Needs new physics.
+**For every car:** "Study photos, sizes, weight and how the original drives before designing each one. Each must be clearly different to drive." "Each car needs an owner, a deed to earn it, a cockpit, a line in the garage and one thing it likes to do." Village names only: no brands, no copied numbers, paint schemes or logos. Which originals to study is kept outside this repository; ask the owner.
 
-### Külgkorv
+### A small screen, 1: the map
 
-- [ ] **81** Külgkorv (Sidecar), a motorcycle. Muri sits in the basket in goggles. Pulls to one side, turns differently left and right. Needs new physics.
+Phones first: whoever cannot read the map is lost every evening.
 
-### Eilne
-
-- [ ] **82** Eilne (Yesterday's), Õie's, who has been waiting since 1987. Bare steel, doors that open upwards and freeze shut. Heavy engine behind the rear axle, weak for its looks, the tail swings late but far. At exactly 88 km/h the radio plays an old programme and all clocks are wrong.
-
-### Pisike and Kolhoosnik
-
-- [ ] **83** Pisike (Tiny), three of them, all belonging to Ants. Small, light, front-wheel drive, wheels at the corners, turns on a coin. Goes where no car should: church steps, the boardwalk.
-- [ ] **84** Kolhoosnik, a lorry with a flat bed to load things on. Empty it jumps, loaded it is calm.
-
-### A small screen as good as a big one
-
-- [ ] **53** "The mini-map is too small on mobile device - you cannot really see yourself (the arrow) on the map, so it's not very usable for navigating." Bigger, or zoomed in more, "so it does not show whole map at once".
 - [ ] **54** Research the best practice first: what popular and award-winning games with a similar display on the screen do, and use that as the reference.
+- [ ] **53** "The mini-map is too small on mobile device - you cannot really see yourself (the arrow) on the map, so it's not very usable for navigating." Bigger, or zoomed in more, "so it does not show whole map at once".
+
+### A small screen, 2: everything else on it
+
+The same players, every minute of play.
+
 - [ ] **55** "In the mobile screen size all the HUD should be usable and the game experience should not be much worse than in bigger screen, just the layout is different to follow best practices for small (mobile) screens and touch controls." The pedals, the slide bar and icons without captions are approved and stay.
 
-### More of the village, in the owner's order
+### Pouring lead
 
-Approved by the owner, each one its own release, after the ones above. For every one of them: "Research the folklore first, give each its accomplishments, and measure the frame rate on phone settings."
+Small, and it belongs to New Year: the days of the goat last until 6 January.
 
-### Lived-in yards
+- [ ] **66** Pouring lead.
+
+### Yards, 1: what stands in them
+
+Seen by everybody, from the first minute of every evening. Has to stay cheap to draw.
 
 - [ ] **59** Lilac and spruce hedges, and more visible apple trees.
 - [ ] **60** Beehives, a kennel, frozen washing, a potato cellar, an outhouse, a milk churn stand.
-- [ ] **61** Different for each owner, and some of them react.
-
-### Horse and sleigh
-
-- [ ] **62** A horse and sleigh with Kalju, first met on the road.
-- [ ] **63** Later the player drives it.
-- [ ] **64** The village smithy.
-
-### Christmas and New Year customs
-
-- [ ] **65** Tahma-Toomas.
-- [ ] **66** Pouring lead.
-- [ ] **67** Blood sausages.
 
 ### Pisuhänd
 
+Small, and anybody may see it from the road.
+
 - [ ] **68** Pisuhänd in the sky.
 
-### The witches' well
+### Külgkorv
 
-- [ ] **69** The witches' well.
+The car with the most new in it: Muri beside you, and steering unlike any other. Its three wheels prepare the ground for Kolmas ratas.
+
+- [ ] **81** Külgkorv (Sidecar), a motorcycle. Muri sits in the basket in goggles. Pulls to one side, turns differently left and right. Needs new physics.
+
+### The horse, 1: met on the road
+
+New life on the road for everybody.
+
+- [ ] **62** A horse and sleigh with Kalju, first met on the road.
+
+### The village hall, 1: the door opens
+
+The raffle is small, so there is something to do from the first day. The hall takes the place of "the village hall and its Christmas play" in the owner's first list. For all its releases: nobody can lose, no points, original music and text only. "Research real village halls, folk dances and amateur theatre first."
+
+- [ ] **72** A village hall (rahvamaja), to be entered like the pub and the sauna. A notice board says what is on tonight.
+- [ ] **77** A raffle.
+
+### The village hall, 2: the play
+
+The biggest laugh on the list. Alone, because it is big.
+
+- [ ] **73** A funny play by the villagers, "Kadunud hapukoor", with the player as prompter and stage crew, and several endings.
+
+### Eilne
+
+A car with jokes of its own, and no new physics.
+
+- [ ] **82** Eilne (Yesterday's), Õie's, who has been waiting since 1987. Bare steel, doors that open upwards and freeze shut. Heavy engine behind the rear axle, weak for its looks, the tail swings late but far. At exactly 88 km/h the radio plays an old programme and all clocks are wrong.
+
+### Yards, 2: they answer
+
+Makes the yards of the first part worth stopping at.
+
+- [ ] **61** Different for each owner, and some of them react.
+
+### The horse, 2: at the reins
+
+The smithy is the way to earn it.
+
+- [ ] **64** The village smithy.
+- [ ] **63** Later the player drives it.
+
+### Kolmas ratas
+
+The second car that drives like nothing else, on what Külgkorv has prepared.
+
+- [ ] **80** Kolmas ratas (Third wheel), the travelling trader's van. One wheel in front, two behind. Tips over in fast bends, Muri leans against it. Needs new physics.
 
 ### The threshing barn
 
+Swapping is something new to do. Folklore, but the grove, the forest and the bog already have much of it.
+
 - [ ] **70** The threshing barn with Rehepapp and his swaps.
 
-### The giant's stone
+### The village hall, 3: dance and song
 
-- [ ] **71** The giant's stone.
-
-### The village hall, 1: the play
-
-The hall takes the place of "the village hall and its Christmas play" in the owner's first list. For all three stages: nobody can lose, no points, original music and text only. "Research real village halls, folk dances and amateur theatre first."
-
-- [ ] **72** A village hall (rahvamaja), to be entered like the pub and the sauna. A notice board says what is on tonight.
-- [ ] **73** A funny play by the villagers, "Kadunud hapukoor", with the player as prompter and stage crew, and several endings.
-
-### The village hall, 2: dance and song
+Good fun for those who go to the hall. Two rhythm games are much work.
 
 - [ ] **74** Folk dance as a small rhythm game.
 - [ ] **75** Choir rehearsal as a small rhythm game.
 
-### The village hall, 3: quiz and raffle
+### Kolhoosnik
+
+Loads on a flat bed are new, a heavy car is not.
+
+- [ ] **84** Kolhoosnik, a lorry with a flat bed to load things on. Empty it jumps, loaded it is calm.
+
+### Two small sights
+
+Small. There are wells and a stone with a story already.
+
+- [ ] **69** The witches' well.
+- [ ] **71** The giant's stone.
+
+### The village hall, 4: the quiz
+
+For those who know the village well.
 
 - [ ] **76** A quiz about the village.
-- [ ] **77** A raffle.
+
+### Christmas customs
+
+Best shortly before next Christmas.
+
+- [ ] **65** Tahma-Toomas.
+- [ ] **67** Blood sausages.
+
+### The libahunt
+
+There is a wolf already.
+
+- [ ] **79** The libahunt. A wolf that nobody calls by its name is there already (36), so this one has to be something else.
 
 ### All Souls' time
 
+Best shortly before next November.
+
 - [ ] **78** All Souls' time.
-- [ ] **79** The libahunt. A wolf that nobody calls by its name is there already (36), so this one has to be something else.
 
-### Cars for later: Plaan B and Päts
+### Pisike
 
-The rules for [the first five cars](#more-cars-in-the-owners-order) hold for these too.
+Light and nimble cars are there already. New is only where it can go.
 
-- [ ] **85** Plaan B, the handyman's van: welding gear and one plan too many. Big, heavy, strong rear-wheel drive, long power slides. Must differ from Simmanibuss.
+- [ ] **83** Pisike (Tiny), three of them, all belonging to Ants. Small, light, front-wheel drive, wheels at the corners, turns on a coin. Goes where no car should: church steps, the boardwalk.
+
+### Päts and Plaan B
+
+Close to Metsis and Simmanibuss.
+
 - [ ] **86** Päts (Loaf), once the village ambulance. High, soft, all-wheel drive, slow and unstoppable. Must differ from Metsis.
+- [ ] **85** Plaan B, the handyman's van: welding gear and one plan too many. Big, heavy, strong rear-wheel drive, long power slides. Must differ from Simmanibuss.
 
-### Cars for later: Tondibuss
+### Tondibuss
+
+Needs the pisuhänd (68).
 
 - [ ] **87** Tondibuss (Ghost bus) looks for the elves and the pisuhänd, so it comes after 68. Long, heavy and swaying.
 
-### Cars for later: Põrnikas
+### Põrnikas
+
+Drives much like Sapakas.
 
 - [ ] **88** Põrnikas (Beetle), Tiiu's. A will of its own: refuses to pass the pub, honks at cars it likes. Drives much like Sapakas, "so only build it if the will is something special".
 
