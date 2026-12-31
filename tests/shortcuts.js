@@ -107,34 +107,38 @@ const honksForParcel = () => {
   return current?.kind === 'parcel' && !current.state.awake ? 1 : 0;
 };
 
-async function honk(times = 1, gap = 5) {
-  pass(STEP);
-  const all = times + honksForParcel();
-  for (let i = 0; i < all; i++) {
-    hush();
-    village.honk();
-    pass(gap);
-    await breathe();
-  }
-}
-
+// He stops for anybody who honks near him, and then he is the one who answers.
 function sendPostmanOff() {
   const { postman } = stories;
   const isNear = () => { const { x, z } = postman.spotAt(postman.metres, 0); return Math.hypot(x - car.x, z - car.z) < OUT_OF_EARSHOT; };
   while (isNear()) postman.metres += OUT_OF_EARSHOT;
 }
 
-// He stops for anybody who honks near him, and then he is the one who answers.
-async function honkWithoutPostman(gap) {
-  sendPostmanOff();
-  await honk(1, gap);
+async function honk(times = 1, gap = 5) {
+  pass(STEP);
+  const all = times + honksForParcel();
+  for (let i = 0; i < all; i++) {
+    hush();
+    sendPostmanOff();
+    village.honk();
+    pass(gap);
+    await breathe();
+  }
+}
+
+// The well in the yard may ask first, and nobody comes to the door while it waits for an answer.
+async function untilGreetedAt(id) {
+  await until(() => {
+    if (stories.wells.isAsking) stories.wells.stopAsking();
+    return surprises.host?.id === id;
+  }, { atMost: ELF_HAS_SPOKEN });
 }
 
 // A present goes to whoever stands nearest, and that must not be the postman.
 async function giveAtDoor(id, thing, estonian) {
   inYard(homeOf(id));
   sendPostmanOff();
-  await until(() => surprises.host?.id === id, { atMost: ELF_HAS_SPOKEN });
+  await untilGreetedAt(id);
   sendPostmanOff();
   hush();
   await fromBoot(thing, estonian);
@@ -267,7 +271,7 @@ async function flashBeam(times) {
 // Whoever happens to pass by answers the horn first, and then the house has not heard it.
 async function provoke(house) {
   atGate(house);
-  for (let tries = 0; tries < MOST_HONKS && (village.horn.heard.get(house.id) ?? 0) < THROWS_AT; tries++) await honkWithoutPostman();
+  for (let tries = 0; tries < MOST_HONKS && (village.horn.heard.get(house.id) ?? 0) < THROWS_AT; tries++) await honk();
 }
 
 async function returnBoot() {
@@ -636,7 +640,7 @@ const takeLetterTo = (id, ...soFar) => async () => {
   village.album.found.delete('answer');
   for (const find of soFar) village.album.found.add(find);
   inYard(homeOf(id));
-  await until(() => surprises.host?.id === id, { atMost: ELF_HAS_SPOKEN });
+  await untilGreetedAt(id);
 };
 
 // The main road where it runs straight for longest, and where a round of it begins at the bus stop.
@@ -779,12 +783,12 @@ const PLAYS = {
 
   kirik: () => flashBeam(1),
   pastor: () => flashBeam(5),
-  hymn: async () => { nearChurch(); await honkWithoutPostman(); },
-  snowman: async () => { const { x, z } = village.snowman.place; park(x + 7, z - 4, { x, z }); await honkWithoutPostman(); },
+  hymn: async () => { nearChurch(); await honk(); },
+  snowman: async () => { const { x, z } = village.snowman.place; park(x + 7, z - 4, { x, z }); await honk(); },
   tune: () => { onRoad(roads[MAIN], 300); return honk(5, 0.5); },
   boot: () => provoke(homeOf('kuuse')),
   'returned boot': returnBoot,
-  sauna: async () => { inYard(sauna); for (let tries = 0; tries < MOST_HONKS && !isFound('sauna'); tries++) await honkWithoutPostman(7); },
+  sauna: async () => { inYard(sauna); for (let tries = 0; tries < MOST_HONKS && !isFound('sauna'); tries++) await honk(1, 7); },
   nod: async () => { bringArvoBack(); atBusStop(); await pickFrom('Vaikime koos'); },
   hello: async () => { bringArvoBack(); atBusStop(); await honk(); },
   bus: fetchBus,
