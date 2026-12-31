@@ -30,23 +30,56 @@ export default async (page) => {
 
     wait('nurme');
     let fastest = 0;
-    until(() => {
+    const comesOver = () => {
       fastest = Math.max(fastest, pisuhand.velocity.length());
-      return pisuhand.showsFor > 0;
-    });
-    check('whoever stands still under its way gets the load', found.has('pisuhänd') && found.has('dropped load'));
+      return pisuhand.deed;
+    };
+    check('it comes over to whoever stands still under its way', until(comesOver));
+    until(() => pisuhand.flight === 'loaded');
+    check('it keeps its load as long as the buttons are done up', found.has('pisuhänd') && !found.has('dropped load'));
+    until(() => !pisuhand.flight);
+    wait('nurme');
+    until(comesOver);
+    pisuhand.deed.does();
+    until(() => pisuhand.showsFor > 0);
+    check('undone buttons make it drop the load', found.has('dropped load') && !pisuhand.deed);
     until(() => pisuhand.skyfall.pieces.every(({ lies }) => lies), 12);
     const { pieces } = pisuhand.skyfall;
     const nearest = Math.min(...pieces.map(({ place }) => Math.hypot(place.x - a.physics.x, place.z - a.physics.z)));
     check('the potatoes come to rest near the car', pieces.length > 20 && pieces.every(({ lies }) => lies) && nearest < 6, `${pieces.length}, ${nearest.toFixed(1)} m`);
     check('it is slower than a gull', fastest < 10, fastest.toFixed(1));
-    a.placeCar(homeOf('poldu').gate.x, homeOf('poldu').gate.z, 0);
-    until(() => !pisuhand.flight);
+    const lookAtHole = (away) => {
+      const { place, outwards } = pisuhand.door;
+      a.placeCar(place.x + outwards.x * away, place.z + outwards.z * away, Math.atan2(-outwards.x, -outwards.z));
+    };
+    lookAtHole(24);
+    let farthestStep = 0;
+    const last = pisuhand.position.clone();
+    until(() => {
+      farthestStep = Math.max(farthestStep, last.distanceTo(pisuhand.position));
+      last.copy(pisuhand.position);
+      return pisuhand.flight === 'inside';
+    });
     check('Ants has only two', found.has('only two') && !found.has('third of everything'));
+    check('it slips into the hole without a jump', farthestStep < 2.4, `${farthestStep.toFixed(2)} m in a tenth of a second`);
+    until(() => !pisuhand.flight);
 
     pisuhand.setOut(homeOf('nurme'));
+    at(MAIN, UNDER_ITS_WAY, 1.2, 1);
+    a.physics.vx = 0;
+    a.choice.ask([['Jah', 'Yes']], () => {});
+    until(() => !pisuhand.flight);
+    a.choice.close();
+    check('whoever did not see it come home hears nothing of it', !found.has('third of everything'));
+    pisuhand.setOut(homeOf('nurme'));
+    lookAtHole(24);
     until(() => !pisuhand.flight);
     check('left alone it brings the third', found.has('third of everything'));
+
+    const { isBehindHouse } = await import('/js/buildings.js');
+    const barn = homeOf('nurme');
+    const beside = (away, height) => ({ x: barn.x + barn.right.x * away, y: barn.groundY + height, z: barn.z + barn.right.z * away });
+    check('a house hides what is behind it, and not what is above', isBehindHouse(beside(-25, 2), beside(25, 2)) && !isBehindHouse(beside(-25, 9), beside(25, 9)));
 
     found.delete('dropped load');
     wait('nurme');
@@ -54,6 +87,13 @@ export default async (page) => {
     const { isOpen } = a.choice;
     until(() => !pisuhand.flight || pisuhand.flight === 'inside');
     check('it does not interrupt a talk', isOpen && !found.has('dropped load'));
+    a.choice.close();
+    until(() => !pisuhand.flight);
+    wait('nurme');
+    until(() => pisuhand.flight === 'curious');
+    a.choice.ask([['Jah', 'Yes']], () => {});
+    adv(0.2);
+    check('it flies on when somebody asks something', pisuhand.flight === 'loaded' && !pisuhand.deed);
     a.choice.close();
 
     at(MAIN, UNDER_ITS_WAY, 1.2, 1);

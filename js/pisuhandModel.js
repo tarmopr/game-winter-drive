@@ -5,15 +5,17 @@ import { shared } from './lighting.js';
 const LINKS = 30;
 const LINK = 0.34;
 const ROUNDS_OVER = 2;
+const FOLDS_OVER = 4;
 const HALF_WIDTH = 0.46;
 const BODY = { radius: 0.15, long: 1.9 };
 const GLOW = new THREE.Color(1.9, 0.72, 0.16);
 const GLOW_REACH = 3.0;
+const GLOW_IN_HOLE = { reach: 1.0, before: 0.42 };
 const GLOWS_AT = 2;
 const FORWARDS = new THREE.Vector3(0, 0, 1);
 
 const vertexShader = /* glsl */ `
-attribute vec3 along; attribute vec2 place;
+attribute vec3 along; attribute vec2 place; attribute float straight;
 uniform float uTime, uDroop, uHalfWidth;
 varying float vShare, vSide, vFold;
 void main() {
@@ -22,9 +24,9 @@ void main() {
   p.y -= uDroop * share * share;
   p += vec3(0.0, 1.0, 0.0) * 0.22 * share * sin(share * 9.0 - uTime * 7.0);
   vec3 across = normalize(cross(along, cameraPosition - p) + vec3(0.0, 1e-4, 0.0));
-  p += across * place.y * uHalfWidth * (0.40 + 1.3 * sqrt(share)) * (1.0 - 0.45 * share);
+  vFold = smoothstep(0.35, 0.90, straight);
+  p += across * place.y * uHalfWidth * (0.40 + 1.3 * sqrt(share)) * (1.0 - 0.45 * share) * vFold;
   vShare = share; vSide = place.y;
-  vFold = share < 0.1 ? smoothstep(0.0, 0.08, length(along)) : smoothstep(0.1, 0.9, length(along));
   gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
 }`;
 
@@ -48,13 +50,14 @@ class Tail {
     const geometry = new THREE.BufferGeometry();
     this.position = new THREE.BufferAttribute(new Float32Array(LINKS * 6), 3).setUsage(THREE.DynamicDrawUsage);
     this.along = new THREE.BufferAttribute(new Float32Array(LINKS * 6), 3).setUsage(THREE.DynamicDrawUsage);
+    this.straight = new THREE.BufferAttribute(new Float32Array(LINKS * 2), 1).setUsage(THREE.DynamicDrawUsage);
     const place = new THREE.BufferAttribute(new Float32Array(LINKS * 4), 2);
     const corners = [];
     for (let i = 0; i < LINKS; i++) {
       for (const [k, side] of [-1, 1].entries()) place.setXY(i * 2 + k, i / (LINKS - 1), side);
       if (i < LINKS - 1) corners.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
     }
-    geometry.setAttribute('position', this.position).setAttribute('along', this.along).setAttribute('place', place).setIndex(corners);
+    geometry.setAttribute('position', this.position).setAttribute('along', this.along).setAttribute('straight', this.straight).setAttribute('place', place).setIndex(corners);
     this.uniforms = { uTime: shared.uTime, uNoise: shared.uNoise, uDroop: { value: 0 }, uHeat: { value: 1 }, uHalfWidth: { value: HALF_WIDTH } };
     const material = new THREE.ShaderMaterial({ uniforms: this.uniforms, vertexShader, fragmentShader, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
     this.mesh = new THREE.Mesh(geometry, material);
@@ -87,6 +90,14 @@ class Tail {
     return this.way[Math.min(LINKS - 1, Math.max(0, i))];
   }
 
+  // 1 where the way goes straight on, and 0 where it turns back on itself: there the fire is as thin as a thread.
+  straightnessAt(i) {
+    const [from, to] = [Math.max(0, i - FOLDS_OVER), Math.min(LINKS - 1, i + FOLDS_OVER)];
+    let walked = 0;
+    for (let k = from; k < to; k++) walked += this.way[k].distanceTo(this.way[k + 1]);
+    return walked > 0.02 ? this.way[from].distanceTo(this.way[to]) / walked : 0;
+  }
+
   // Each link lies between its neighbours, so that a sharp turn does not crease the fire.
   lay() {
     for (let i = 0; i < LINKS; i++) {
@@ -94,12 +105,14 @@ class Tail {
       const after = this.linkAt(i + ROUNDS_OVER);
       here.copy(this.way[i]);
       if (i) here.multiplyScalar(2).add(before).add(after).multiplyScalar(0.25);
+      const straight = this.straightnessAt(i);
       for (let k = 0; k < 2; k++) {
         this.position.setXYZ(i * 2 + k, here.x, here.y, here.z);
         this.along.setXYZ(i * 2 + k, before.x - after.x, before.y - after.y, before.z - after.z);
+        this.straight.setX(i * 2 + k, straight);
       }
     }
-    this.position.needsUpdate = this.along.needsUpdate = true;
+    this.position.needsUpdate = this.along.needsUpdate = this.straight.needsUpdate = true;
   }
 }
 
@@ -139,11 +152,12 @@ export class PisuhandModel {
   }
 
   // Only its light is left, in the hole under the ridge.
-  glowInside(at, heat) {
+  glowInside({ place, outwards }, { droop, heat }) {
     this.body.visible = false;
-    this.tail.drawIn(at);
-    this.flare.position.copy(at);
-    this.flare.scale.setScalar(GLOW_REACH * 0.6);
+    this.tail.uniforms.uDroop.value = droop;
+    this.tail.drawIn(place);
+    this.flare.position.copy(place).addScaledVector(outwards, GLOW_IN_HOLE.before);
+    this.flare.scale.setScalar(GLOW_IN_HOLE.reach);
     this.flare.material.color.copy(GLOW).multiplyScalar(heat);
   }
 

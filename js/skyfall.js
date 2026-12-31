@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { DRAWN } from './carShape.js';
 import { groundHeight } from './layout.js';
 import { Figure, blend, ellipsoid, mix3, step01, v3 } from './sculpt.js';
 import { sewn } from './tailor.js';
@@ -8,7 +9,6 @@ const GRAVITY = 9.8;
 const DETAIL = 1;
 const LIES_AT = 0.02;
 const FORGOTTEN_BEYOND = 60;
-const CAR = { halfWidth: 0.95, halfLength: 2.2, height: 1.35 };
 
 const [SILVER, BACK, CRUST, CRUMB] = [[0.50, 0.53, 0.55], [0.05, 0.09, 0.12], [0.36, 0.15, 0.04], [0.62, 0.38, 0.16]];
 const [SKIN, EARTH] = [[0.34, 0.22, 0.11], [0.10, 0.06, 0.035]];
@@ -31,8 +31,8 @@ const lying = new THREE.Euler();
 
 // What somebody up there has let go of.
 export class Skyfall {
-  constructor(scene, { car, sound }) {
-    Object.assign(this, { car, sound });
+  constructor(scene, { car, model, sound }) {
+    Object.assign(this, { car, model, sound });
     this.showers = new Map(Object.entries(SHAPES).map(([id, [draw, count, roughness]]) => {
       const figure = new Figure();
       draw(figure);
@@ -108,12 +108,15 @@ export class Skyfall {
   }
 
   glanceOffCar({ place, velocity }) {
-    const { x, z, yaw } = this.car;
-    const [dx, dz] = [place.x - x, place.z - z];
+    if (velocity.y > 0) return;
+    const { x, y, z, yaw } = this.car;
+    const { shape, dynamics: { clearance, stance } } = this.model.car;
+    const dx = place.x - x;
+    const dz = place.z - z;
     const along = dx * Math.sin(yaw) + dz * Math.cos(yaw);
     const aside = dx * Math.cos(yaw) - dz * Math.sin(yaw);
-    if (velocity.y > 0 || Math.abs(along) > CAR.halfLength || Math.abs(aside) > CAR.halfWidth) return;
-    const top = groundHeight(x, z) + CAR.height;
+    if (along > shape.nose || along < shape.tail || Math.abs(aside) > stance.size.hx) return;
+    const top = y + shape.heightOver(aside, along) + clearance - DRAWN.clearance;
     if (place.y > top || place.y < top - 0.5) return;
     place.y = top;
     const out = Math.sign(aside || 1) * (1.2 + Math.random());

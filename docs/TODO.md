@@ -6,15 +6,15 @@ What the owner has asked for, cut into releases, and how far each one is. The ru
 
 ## Now
 
-### Pisuhänd
+### Külgkorv
 
-Small, and anybody may see it from the road.
+The car with the most new in it: Muri beside you, and steering unlike any other. Its three wheels prepare the ground for Kolmas ratas.
 
-- [ ] **68** Pisuhänd in the sky.
+- [ ] **81** Külgkorv (Sidecar), a motorcycle. Muri sits in the basket in goggles. Pulls to one side, turns differently left and right. Needs new physics.
 
-Steps: [x] references and causes [x] rough version [ ] look and improve [ ] frames, keyboard, phone [ ] critic and second pass [ ] documents and checks [ ] released
+Steps: [x] references and causes [ ] rough version [ ] look and improve [ ] frames, keyboard, phone [ ] critic and second pass [ ] documents and checks [ ] released
 
-Where it stands: the rough version flies from a neighbour's gable to Põllu and drops its load. It is not committed yet. Next: look at it, the drop, Muri's list and album, documents.
+Where it stands: studied and designed. Kaja of the beach sauna owns it, and it lacks its third ski. A first draft of the physics for three wheels is in a working tree and not committed. Next: measure it, then the model.
 
 <!-- The one release in work, moved here from Next:
 
@@ -40,12 +40,6 @@ Everything from here on is approved. The owner asked for small releases, "more v
 **So that nothing has to be made twice when the seasons come (92):** the snow on a new thing is a piece of its own and not part of the thing. Nothing new depends on the road over the ice.
 
 **For every car:** "Study photos, sizes, weight and how the original drives before designing each one. Each must be clearly different to drive." "Each car needs an owner, a deed to earn it, a cockpit, a line in the garage and one thing it likes to do." Village names only: no brands, no copied numbers, paint schemes or logos. Which originals to study is kept outside this repository; ask the owner.
-
-### Külgkorv
-
-The car with the most new in it: Muri beside you, and steering unlike any other. Its three wheels prepare the ground for Kolmas ratas.
-
-- [ ] **81** Külgkorv (Sidecar), a motorcycle. Muri sits in the basket in goggles. Pulls to one side, turns differently left and right. Needs new physics.
 
 ### The horse, 1: met on the road
 
@@ -217,6 +211,10 @@ Suggested by an agent or left over from earlier work. **Not to be built before t
 ## Done
 
 Newest first, each with its version. Items keep their numbers.
+
+### Pisuhänd: 1.62.0 (2026-12-31)
+
+- [x] **68** Pisuhänd in the sky.
 
 ### Yards, 1: what stands in them: 1.61.0 (2026-12-31)
 

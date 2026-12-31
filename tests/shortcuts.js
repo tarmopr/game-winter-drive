@@ -461,10 +461,16 @@ async function employKratt() {
 
 const UNDER_ITS_WAY = 248;
 
-async function seePisuhand(find, waitAt = () => onRoad(roads[MAIN], UNDER_ITS_WAY)) {
+async function waitForPisuhand(isDone, waitAt = () => onRoad(roads[MAIN], UNDER_ITS_WAY)) {
   waitAt();
   stories.pisuhand.setOut(homeOf('nurme'));
-  await until(() => isFound(find));
+  await until(isDone);
+}
+
+async function undoButtons() {
+  await waitForPisuhand(() => stories.pisuhand.deed);
+  stories.pisuhand.deed.does();
+  await until(() => stories.pisuhand.flight === 'light');
 }
 
 async function getLost() {
@@ -869,10 +875,10 @@ const PLAYS = {
   ...each(tapes, pickUpTape),
   ...each(keepsakes, seeKeepsake),
 
-  'pisuhänd': () => seePisuhand('pisuhänd'),
-  'dropped load': () => seePisuhand('dropped load'),
-  'third of everything': () => seePisuhand('third of everything', () => atGate(homeOf('poldu'))),
-  'only two': async () => { await seePisuhand('dropped load'); atGate(homeOf('poldu')); await until(() => isFound('only two')); },
+  'pisuhänd': () => waitForPisuhand(() => isFound('pisuhänd')),
+  'dropped load': undoButtons,
+  'third of everything': () => waitForPisuhand(() => isFound('third of everything'), () => atGate(homeOf('poldu'))),
+  'only two': async () => { await undoButtons(); atGate(homeOf('poldu')); await until(() => isFound('only two')); },
   kratt: buildKratt,
   counting: employKratt,
   'lost count': async () => { await employKratt(); await honk(); },

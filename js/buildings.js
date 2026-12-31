@@ -215,9 +215,11 @@ const DOORSTEP = { width: 0.95, height: 2.02, stairs: 0.45, proud: 0.106 };
 const STEP_DEPTH = 0.70;
 
 const FLOOR = 0.46;
+const FLATS = { base: 0.75, storey: 2.85 };
 const LOFT_HOLE = { wide: 0.36, high: 0.44, upTheGable: 0.67 };
 
 function heightsOf({ type, depth }) {
+  if (type === 'flats') return { eave: FLATS.base + FLATS.storey * 2 + 0.25, rise: depth * 0.27 };
   const farm = type === 'farm';
   return { eave: FLOOR + (farm ? 2.55 : 2.7), rise: depth * (farm ? 0.43 : 0.50) };
 }
@@ -228,6 +230,20 @@ export function gableHole(house, side) {
   const { x, z, groundY, right, length } = house;
   const outwards = v3(right.x * side, 0, right.z * side);
   return { place: v3(x, groundY + eave + rise * LOFT_HOLE.upTheGable, z).addScaledVector(outwards, length / 2), outwards };
+}
+
+// Whether a house stands between two points in the air. A gable counts up to the middle of its height.
+export function isBehindHouse(from, to) {
+  const [dx, dz] = [to.x - from.x, to.z - from.z];
+  const squared = dx * dx + dz * dz;
+  return houses.some((house) => {
+    const along = squared && ((house.x - from.x) * dx + (house.z - from.z) * dz) / squared;
+    if (along <= 0 || along >= 1) return false;
+    const aside = Math.hypot(from.x + dx * along - house.x, from.z + dz * along - house.z);
+    if (aside > Math.min(house.length, house.depth) / 2) return false;
+    const { eave, rise } = heightsOf(house);
+    return from.y + (to.y - from.y) * along < house.groundY + eave + rise / 2;
+  });
 }
 
 function loftHole(kit, x, y, trim) {
@@ -451,15 +467,13 @@ function shop(kit, lights, house, addSign) {
 function flats(kit, lights, house) {
   const random = makeRandom(77);
   const { length: L, depth: D } = house;
-  const floorH = 2.85;
-  const base = 0.75;
-  const eave = base + floorH * 2 + 0.25;
+  const { base, storey: floorH } = FLATS;
+  const { eave, rise } = heightsOf(house);
   const tint = color(house.tint);
   kit.box('stone', 0, base / 2 - 0.5, 0, L + 0.1, base + 1, D + 0.1, color(0x9c9a95));
   kit.box('brick', 0, base + (eave - base) / 2, 0, L, eave - base, D, tint);
   kit.box('brick', 0, base + floorH + 0.05, 0, L + 0.05, 0.22, D + 0.05, color(0x9a4c38));
   kit.box('brick', 0, eave - 0.15, 0, L + 0.05, 0.3, D + 0.05, color(0x9a4c38));
-  const rise = D * 0.27;
   for (const s of [-1, 1]) kit.triangle('brick', v3((s * L) / 2, eave, s * D * 0.5), v3((s * L) / 2, eave, -s * D * 0.5), v3((s * L) / 2, eave + rise, 0), tint);
   gableRoof(kit, { length: L, depth: D, eave, rise, trim: color(0x6b6258), seed: 9, snow: 0.33 });
   const columns = 8;

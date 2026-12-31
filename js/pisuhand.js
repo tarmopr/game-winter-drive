@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { gableHole } from './buildings.js';
+import { gableHole, isBehindHouse } from './buildings.js';
 import { isClearAt } from './colliders.js';
 import { groundHeight, houses } from './layout.js';
 import { PisuhandModel } from './pisuhandModel.js';
@@ -8,7 +8,7 @@ import { soon } from './tailor.js';
 import { clamp, damp, lerp } from './util.js';
 
 const FIRST_AFTER = [75, 140];
-const RESTS = [190, 330];
+const RESTS = { untilItDrops: [190, 330], afterwards: [420, 660] };
 const LOOKS_AGAIN_IN = 4;
 const TAKES_FROM = { nearest: 45, farthest: 150, ahead: 0.45, leastWay: 60 };
 const STANDING_STILL = 0.8;
@@ -19,15 +19,18 @@ const FLIGHTS = {
   light: { speed: 15, height: 23, turns: 1.3, droop: 0.1, heat: 0.7, sparks: 60 },
 };
 const LANDS_FROM = 13;
-const HOLE_REACHED = 1.1;
+const LANDS_WITH = { droop: 0.15, aimsWithin: 2.5, nimbler: 3, aiming: 16 };
+const HOLE_REACHED = 0.3;
 const GLOWS_INSIDE_FOR = 6;
 const COMES_OVER_WITHIN = 62;
 const NOT_CURIOUS_NEAR_HOME = 55;
-const OVERHEAD = { aside: 2.6, above: 5.3 };
-const WAITS_FOR_TALK = 20;
-const SEEN_WITHIN = 125;
+const OVERHEAD = { aside: 3.4, above: 6 };
+const LEAVES_WITH = { onwards: 1.5, up: 2.6 };
+const STAYS_CURIOUS_FOR = 22;
+const SEEN_WITHIN = 75;
+const LOOKS_EVERY = 0.2;
 const SEEN_FOR = 1.1;
-const SEEN_COMING_HOME_WITHIN = 75;
+const SEEN_COMING_HOME_AGO = 1.2;
 const HEARS_HORN_WITHIN = 45;
 const HEARD_WITHIN = 45;
 const LINE_STAYS = 5;
@@ -36,12 +39,14 @@ const WATCHED = { from: 7.6, up: 1.3, once: 24, size: 2.6, needsRoom: 1.2, falls
 const PICTURES = { inFlight: { from: 11, under: 3, height: 9.5 }, load: { from: 2.6, up: 1.5, height: 1.7 }, hole: { from: 9, under: 2.5, height: 4.6 } };
 const LIGHT = new THREE.Color(46, 19, 5);
 const LIGHTS_WITHIN = 90;
+const SHINES_BEFORE_HOLE = 0.6;
 
 const SEEN = ['Ise must, tuline saba taga. See ei ole lennuk.', 'Black in front, fire behind. That is no aeroplane.'];
 const LOW = ['Lendab madalalt. Järelikult on koorem raske.', 'It is flying low. So the load must be heavy.'];
 const GRANDMA = ['Vanaema teadis: tee nööbid lahti, siis pillab koorma maha.', 'Grandma always said: undo your buttons, and it drops what it carries.'];
 const HOME_WITH_THIRD = ['Ants: „Mis tuluke? See oli korsten. Mul on neid kolm.“', 'Ants: “What light? That was a chimney. I have three of them.”'];
-const HOME_WITH_NOTHING = ['Ants: „Kaks? Kuidas – kaks?“', 'Ants: “Two? What do you mean, two?”'];
+const HOME_WITH_NOTHING = ['Ants: „Kaks? Mis mõttes kaks?“', 'Ants: “Two? What do you mean, two?”'];
+const UNDO_BUTTONS = ['Tee nööbid lahti', 'Undo your buttons'];
 const HONKED_AT = ['Tuli võpatas. Teed ta ei andnud.', 'The fire jumped. It did not give way.'];
 
 // What it has taken from whom. Everybody else has a flour bin.
@@ -64,7 +69,7 @@ export class Pisuhand {
     const { physics, game, sound, surprises, passenger, sparks, puffs, limelight, camera, mode } = village;
     Object.assign(this, { village, car: physics, game, sound, surprises, passenger, sparks, puffs, limelight, camera, mode });
     this.model = new PisuhandModel(scene);
-    this.skyfall = soon(() => new Skyfall(scene, { car: physics, sound }));
+    this.skyfall = soon(() => new Skyfall(scene, { car: physics, model: village.car, sound }));
     this.position = new THREE.Vector3();
     this.velocity = new THREE.Vector3();
     this.watchedFrom = new THREE.Vector3();
@@ -97,7 +102,7 @@ export class Pisuhand {
     this.velocity.copy(from.outwards).multiplyScalar(4).setY(2.5);
     this.victim = victim.id;
     this.door = gableHole(HOME, this.sideTowards(HOME, victim));
-    Object.assign(this, { flight: 'loaded', isLanding: false, seenFor: 0, waited: 0, hasSaidLow: false, hasSaidHow: false, flinch: 0, due: 0, fluttersAt: 0 });
+    Object.assign(this, { flight: 'loaded', isLanding: false, seenFor: 0, waited: 0, hasSaidLow: false, hasSaidHow: false, isUndone: false, lastSeen: -Infinity, looksAt: 0, isInView: false, flinch: 0, due: 0, fluttersAt: 0 });
     this.model.appear(this.position);
   }
 
@@ -164,7 +169,7 @@ export class Pisuhand {
   // For the album.
   placeOf(find) {
     if (find === 'pisuhänd' && this.flight) return this.fromTheSide();
-    if (find === 'dropped load') return this.ofTheLoad();
+    if (find === 'dropped load') return this.ofTheLoad() ?? (this.flight && this.fromTheSide());
     if (find !== 'third of everything' && find !== 'only two') return null;
     const { place, outwards } = this.door;
     const { from, under, height } = PICTURES.hole;
@@ -212,14 +217,14 @@ export class Pisuhand {
 
   loaded(dt) {
     this.flyHome(dt);
-    if (!this.flight || !this.isStill || this.waited > WAITS_FOR_TALK || this.distance > COMES_OVER_WITHIN || flat(this.car, HOME) < NOT_CURIOUS_NEAR_HOME || this.isDriverBusy) return;
+    if (!this.flight || !this.isStill || this.waited > STAYS_CURIOUS_FOR || this.distance > COMES_OVER_WITHIN || flat(this.car, HOME) < NOT_CURIOUS_NEAR_HOME || this.village.attraction || this.isDriverBusy) return;
     this.chooseWhereToWatch();
     this.flight = 'curious';
   }
 
   get isDriverBusy() {
-    const { attraction, choice, stroll, indoors, stories } = this.village;
-    return Boolean(attraction) || choice.isOpen || stroll.isGoing || Boolean(indoors.room) || stories.quietStops.isResting;
+    const { game, choice, stroll, indoors, stories } = this.village;
+    return Boolean(game.race) || choice.isOpen || stroll.isGoing || Boolean(indoors.room) || stories.quietStops.isResting;
   }
 
   light(dt) {
@@ -229,25 +234,34 @@ export class Pisuhand {
   // Whoever stands still under its way is worth a look.
   curious(dt) {
     this.waited += dt;
-    if (!this.isStill || this.waited > WAITS_FOR_TALK) {
+    if (!this.isStill || this.waited > STAYS_CURIOUS_FOR || this.isDriverBusy) {
       this.flight = 'loaded';
       return;
     }
     const { x, z, yaw } = this.car;
     const over = target.set(x + Math.sin(yaw) * 3, 0, z + Math.cos(yaw) * 3);
     this.steer(over.setY(groundHeight(over.x, over.z) + FLIGHTS.curious.height), dt);
-    if (this.game.isTalking || !this.surprises.found.has('pisuhänd')) return;
-    if (!this.hasSaidHow) {
+    const isOverhead = flat(this.position, over) < OVERHEAD.aside && this.position.y - groundHeight(over.x, over.z) < OVERHEAD.above;
+    if (this.isUndone && isOverhead) this.drop();
+    else if (!this.isUndone && !this.hasSaidHow && !this.game.isTalking && this.surprises.found.has('pisuhänd') && !this.surprises.found.has('dropped load')) {
       this.hasSaidHow = true;
       this.game.say(...GRANDMA, 4);
-      return;
     }
-    if (flat(this.position, over) < OVERHEAD.aside && this.position.y - groundHeight(over.x, over.z) < OVERHEAD.above) this.drop();
+  }
+
+  get deed() {
+    if (this.flight !== 'curious' || this.isUndone) return null;
+    return { says: UNDO_BUTTONS, does: () => this.undoButtons() };
+  }
+
+  undoButtons() {
+    this.isUndone = true;
+    this.sound.buttonComesOff();
   }
 
   drop() {
     const { falls, says } = LOADS[this.victim] ?? { says: FLOUR };
-    this.sound.buttonComesOff();
+    this.skyfall.clear();
     if (falls) this.skyfall.letGo(falls, this.position, falling.copy(this.velocity).multiplyScalar(0.35));
     else this.spillFlour();
     this.surprises.found.add('dropped load');
@@ -255,7 +269,8 @@ export class Pisuhand {
     this.passenger.perform('joy');
     this.flight = 'light';
     this.showsFor = WATCHED.fallsFor;
-    this.velocity.y += 3;
+    this.velocity.multiplyScalar(LEAVES_WITH.onwards);
+    this.velocity.y += LEAVES_WITH.up;
     this.sound.whoosh();
   }
 
@@ -281,14 +296,15 @@ export class Pisuhand {
     wanted.subVectors(to, this.position);
     const left = wanted.length();
     wanted.multiplyScalar((speed * clamp(left / 5, 0.35, 1)) / Math.max(left, 0.01));
-    const nimble = this.isLanding ? turns * 3 : turns;
+    const isAiming = this.isLanding && left < LANDS_WITH.aimsWithin;
+    const nimble = isAiming ? LANDS_WITH.aiming : this.isLanding ? turns * LANDS_WITH.nimbler : turns;
     for (const axis of ['x', 'y', 'z']) this.velocity[axis] = damp(this.velocity[axis], wanted[axis], nimble, dt);
     this.position.addScaledVector(this.velocity, dt);
     this.position.y += Math.sin(this.clock * 2.3) * 0.5 * dt;
   }
 
   arrive() {
-    const isWatched = flat(this.car, HOME) < SEEN_COMING_HOME_WITHIN;
+    const isWatched = this.clock - this.lastSeen < SEEN_COMING_HOME_AGO;
     const { place, outwards } = this.door;
     for (let i = 0; i < 40; i++) {
       this.sparks.emit(place, { x: outwards.x * Math.random() * 3 + Math.random() - 0.5, y: Math.random() * 2, z: outwards.z * Math.random() * 3 + Math.random() - 0.5 }, { size: 0.05, life: 0.4 + Math.random() * 0.7 });
@@ -298,7 +314,7 @@ export class Pisuhand {
       this.surprises.found.add(isEmpty ? 'only two' : 'third of everything');
       if (!this.game.isTalking) this.game.say(...(isEmpty ? HOME_WITH_NOTHING : HOME_WITH_THIRD), LINE_STAYS);
     }
-    this.comesIn = between(RESTS);
+    this.comesIn = between(this.surprises.found.has('dropped load') ? RESTS.afterwards : RESTS.untilItDrops);
     this.flight = 'inside';
     this.settles = GLOWS_INSIDE_FOR;
     this.position.copy(place);
@@ -307,22 +323,33 @@ export class Pisuhand {
   // It takes a moment to go out.
   inside(dt) {
     this.settles -= dt;
-    if (this.settles > 0) this.model.glowInside(this.position, (this.settles / GLOWS_INSIDE_FOR) * (0.7 + 0.3 * Math.sin(this.clock * 13)));
-    else this.goHome();
+    if (this.settles <= 0) {
+      this.goHome();
+      return;
+    }
+    const heat = (this.settles / GLOWS_INSIDE_FOR) ** 1.5 * (0.7 + 0.3 * Math.sin(this.clock * 13));
+    this.droop = damp(this.droop, 0, 4, dt);
+    this.model.glowInside(this.door, { droop: this.droop, heat });
+    this.shine(before.copy(this.position).addScaledVector(this.door.outwards, SHINES_BEFORE_HOLE), heat);
+  }
+
+  shine(position, heat) {
+    const { distance } = this;
+    if (distance < LIGHTS_WITHIN) this.limelight.askForLamp(this, { position, color: shine.copy(LIGHT).multiplyScalar(heat), distance });
   }
 
   burn(dt) {
     const { droop, heat, sparks } = FLIGHTS[this.flight];
     const flicker = 0.5 + 0.3 * Math.sin(this.clock * 17) + 0.2 * Math.sin(this.clock * 41);
     this.flinch = damp(this.flinch, 0, 2.5, dt);
-    this.droop = damp(this.droop ?? droop, droop, 2, dt);
+    this.droop = damp(this.droop ?? droop, this.isLanding ? LANDS_WITH.droop : droop, 2, dt);
     this.model.pose(this.position, { droop: this.droop, heat: heat * (1 + this.flinch), flicker });
     for (this.due += sparks * dt; this.due >= 1; this.due--) {
       drift.copy(this.velocity).multiplyScalar(0.35).add(scatter.randomDirection().multiplyScalar(0.8));
       this.sparks.emit(this.position, drift, { size: 0.045, life: 0.5 + Math.random() * 1.1 });
     }
     const { distance } = this;
-    if (distance < LIGHTS_WITHIN) this.limelight.askForLamp(this, { position: this.position, color: shine.copy(LIGHT).multiplyScalar(heat * (0.8 + 0.3 * flicker)), distance });
+    this.shine(this.position, heat * (0.8 + 0.3 * flicker));
     if (distance > HEARD_WITHIN || this.clock < this.fluttersAt) return;
     this.fluttersAt = this.clock + 0.09 + Math.random() * 0.09;
     const nearness = (1 - distance / HEARD_WITHIN) ** 1.5;
@@ -330,14 +357,21 @@ export class Pisuhand {
     if (Math.random() < 0.3 * nearness) this.sound.crackle();
   }
 
+  // Close enough to tell the black from the fire, in the picture, and not behind a house.
   get isInPicture() {
+    if (this.distance > SEEN_WITHIN) return false;
     const { x, y, z } = seenAt.copy(this.position).project(this.camera);
-    return z < 1 && Math.abs(x) < 0.92 && Math.abs(y) < 0.92 && this.distance < SEEN_WITHIN;
+    return z < 1 && Math.abs(x) < 0.92 && Math.abs(y) < 0.92 && !isBehindHouse(this.camera.position, this.position);
   }
 
   beNoticed(dt) {
-    if (!this.isInPicture) return;
+    if (this.clock > this.looksAt) {
+      this.looksAt = this.clock + LOOKS_EVERY;
+      this.isInView = this.isInPicture;
+    }
+    if (!this.isInView) return;
     this.seenFor += dt;
+    this.lastSeen = this.clock;
     if (this.seenFor < SEEN_FOR || this.game.isTalking || this.flight === 'light') return;
     if (!this.surprises.found.has('pisuhänd')) {
       this.surprises.found.add('pisuhänd');
@@ -361,6 +395,7 @@ export class Pisuhand {
 }
 
 const target = new THREE.Vector3();
+const before = new THREE.Vector3();
 const falling = new THREE.Vector3();
 const wanted = new THREE.Vector3();
 const drift = new THREE.Vector3();

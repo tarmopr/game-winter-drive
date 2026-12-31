@@ -26,7 +26,7 @@ const DEEDS = {
   kratt: ['Ristteel nähti kratti. Kellelgi on reha puudu.', 'A kratt was seen at the crossroads. Somebody is missing a rake.'],
   'lost count': ['Kratt läks numbritega sassi ja alustab uuesti.', 'The kratt has lost count and is starting again.'],
   counting: ['Kratt sai püsiva töö: loeb lumehelbeid.', 'The kratt has found steady work, counting snowflakes.'],
-  'pisuhänd': ['Külas lendas tulesaba. Korstnapühkija uurib asja.', 'A tail of fire flew over the village. The chimney sweep is looking into it.'],
+  'pisuhänd': ['Küla kohal lendas tulesaba. Korstnapühkija uurib asja.', 'A tail of fire flew over the village. The chimney sweep is looking into it.'],
   'dropped load': ['Kohati sadas kaupa. Vihmavarjust ei olnud abi.', 'Scattered showers of groceries. Umbrellas were no help.'],
   'third of everything': ['Põllu Ants sai kolmanda. Poes teda ei nähtud.', 'Ants at Põllu has got himself a third one. Nobody saw him at the shop.'],
   'only two': ['Põllu Ants otsib kolmandat. Kaks on tal olemas.', 'Ants at Põllu is looking for a third one. He has two.'],
