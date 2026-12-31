@@ -178,6 +178,15 @@ Drives much like Sapakas.
 
 - [ ] **88** Põrnikas (Beetle), Tiiu's. A will of its own: refuses to pass the pub, honks at cars it likes. Drives much like Sapakas, "so only build it if the will is something special".
 
+### All four seasons
+
+The biggest wish on this list: "basically like a totally different game, but in the same village with the same people and the same cars." It comes last, and it will be many releases. Nothing is built before the research is done and the plan stands here.
+
+- [ ] **92** All four seasons: the player can also choose the season first, not only winter. The season then decides which special days there are to choose from.
+- [ ] **93** Every season looks and feels different: everything in nature, the fog, the roads, how the houses look (not the houses themselves), the people and what they wear. Summer days are long, sunny and hot. Different models where they are needed, and only the chosen season is there, so that it runs in an optimised way.
+- [ ] **94** What can be done and achieved is different in each season. In summer, for example, you can swim in the lake.
+- [ ] **95** First of all "really, really deep research" into the Estonian seasons: the weather, nature, animals, what people wear, and the special days in folklore. Then a plan of what to do, written here.
+
 ## Questions for the owner
 
 None.
