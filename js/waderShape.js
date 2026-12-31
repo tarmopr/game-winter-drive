@@ -108,8 +108,8 @@ export class WaderShape {
       return v3(p.x, p.y, z);
     };
     const round = [v3(0, 0.880, BOW + 0.03), side(1.60), side(1.20), side(0.70), side(0.20), side(-0.40), side(-1.0), side(-1.60), v3(0, 0.735, STERN - 0.03)];
-    const frame = [v3(0, RACK.top + 0.01, RACK.rear - 0.02), v3(RACK.half + 0.02, RACK.top + 0.01, RACK.rear - 0.02), v3(RACK.half + 0.02, RACK.top + 0.01, RACK.front), v3(SCREEN.half + 0.02, SCREEN.foot + SCREEN.height, SCREEN.z - 0.06), v3(0, SCREEN.foot + SCREEN.height + 0.02, SCREEN.z - 0.06)];
-    return [round, frame].map((corners) => paced(corners, GARLAND_POINTS));
+    const stay = [v3(0, RACK.top + 0.01, RACK.rear - 0.02), v3(RACK.half + 0.02, RACK.top + 0.01, RACK.rear - 0.02), v3(SCREEN.half + 0.02, SCREEN.foot + SCREEN.height, SCREEN.z - 0.06), v3(0, SCREEN.foot + SCREEN.height + 0.02, SCREEN.z - 0.06)];
+    return [round, stay].map((corners) => paced(corners, GARLAND_POINTS));
   }
 
   get flagBands() {

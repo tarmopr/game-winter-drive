@@ -269,7 +269,8 @@ function buildCabin(parts, shape) {
 }
 
 // The feet of the rack stand on the shoulders of the egg.
-function buildRackFeet(part, shape) {
+function buildRackFeet(parts, shape) {
+  const part = parts.of('chrome');
   const top = shape.cabin.roof + 0.127;
   // The hind pair stands closer together, clear of the window.
   for (const [z, foot] of [[-0.42, 0.31], [-0.16, 0.43], [0.14, 0.43]]) part.tube([-foot, -0.42, 0, 0.42, foot].map((x, i) => v3(x, i % 4 ? top : shape.roofOver(x, z) - 0.015, z)), 0.010, 7);
@@ -322,7 +323,6 @@ function assembleBubble(car, materials, root, bodywork) {
   buildCanvas(parts, shape);
   buildTrunk(parts);
   buildCabin(parts, shape);
-  buildRackFeet(parts.of('chrome'), shape);
   onDoor.of('enamel').box(0, DASH.y - 0.045, DASH.z + 0.010, 0.86, 0.018, 0.060, 0.008);
   parts.build(materials, root);
   onDoor.build(materials, leaf);
@@ -347,4 +347,4 @@ function assembleBubble(car, materials, root, bodywork) {
   };
 }
 
-export const BUBBLE_COACHWORK = { solid: BUBBLE_SOLID, materials: bubbleSkin, assemble: assembleBubble, Door: FaceDoor };
+export const BUBBLE_COACHWORK = { solid: BUBBLE_SOLID, materials: bubbleSkin, assemble: assembleBubble, buildRackFeet, Door: FaceDoor };

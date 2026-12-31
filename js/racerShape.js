@@ -129,7 +129,7 @@ export class RacerShape {
 
   get garlands() {
     const side = (z, y) => v3(tubHalf(z) + 0.006, y, z);
-    const low = [v3(0, 0.215, NOSE + 0.01), side(NOSE - 0.02, 0.215), side(1.45, 0.300), side(0.95, 0.420), side(0.45, 0.560), v3(POD.out + 0.01, 0.535, POD.front - 0.06), v3(POD.out + 0.01, 0.535, -0.55), v3(0.47, 0.60, -0.82), v3(0.44, 0.860, -1.42), v3(0, 0.860, -1.44)];
+    const low = [v3(0, 0.215, NOSE + 0.01), side(NOSE - 0.02, 0.215), side(1.45, 0.300), side(0.95, 0.420), side(0.45, 0.560), v3(POD.out + 0.01, 0.535, POD.front - 0.06), v3(POD.out + 0.01, 0.535, -0.55), v3(0.47, 0.60, -0.82), v3(0.44, WING.y - 0.016, WING.front), v3(0, WING.y - 0.016, WING.front)];
     const high = [v3(0, HOOP.top + 0.012, HOOP.z), v3(HOOP.half * 0.7, HOOP.top - 0.03, HOOP.z), v3(HOOP.half, 0.90, HOOP.z), v3(HOOP.half, 0.90, HOOP.z - 0.03), v3(HOOP.half * 0.7, HOOP.top - 0.03, HOOP.z - 0.03), v3(0, HOOP.top + 0.012, HOOP.z - 0.03)];
     return [low, high].map((corners) => paced(corners, GARLAND_POINTS));
   }

@@ -218,15 +218,29 @@ function buildEngine(parts) {
   rust.add(new THREE.CylinderGeometry(0.018, 0.018, PIPE.top - 0.84, 16, 1, true), placed(PIPE.x, (PIPE.top + 0.84) / 2, PIPE.z));
 }
 
-function buildRackFrame(parts) {
+const rackPost = (side, z) => {
+  const { half, top } = RACK;
+  return [v3(side * (edgeHalf(z) - 0.045), 0.50, z), v3(side * (edgeHalf(z) - 0.040), 0.74, z), v3(side * (half - 0.006), 0.86, z), v3(side * half, top - 0.010, z)];
+};
+
+const rackBar = (z) => [-1, 0, 1].map((side) => v3(side * RACK.half, RACK.top - 0.010, z));
+
+// The lifebuoy hangs on it. When there is something to carry, the rack rests on it too.
+function buildSternRail(parts) {
+  const casting = parts.of('casting');
+  for (const side of [1, -1]) casting.tube(rackPost(side, RACK.rear), 0.0125, 8);
+  casting.tube(rackBar(RACK.rear), 0.0125, 8);
+}
+
+function buildRackFeet(parts) {
   const casting = parts.of('casting');
   const { half, front, rear, top } = RACK;
-  const y = top - 0.010;
+  const middle = (front + rear) / 2;
   for (const side of [1, -1]) {
-    for (const z of [front, rear]) casting.tube([v3(side * (edgeHalf(z) - 0.045), 0.50, z), v3(side * (edgeHalf(z) - 0.040), 0.74, z), v3(side * (half - 0.006), 0.86, z), v3(side * half, y, z)], 0.0125, 8);
-    casting.tube([v3(side * half, y, front), v3(side * half, y, (front + rear) / 2), v3(side * half, y, rear)], 0.0125, 8);
+    casting.tube(rackPost(side, front), 0.0125, 8);
+    casting.tube([front, middle, rear].map((z) => v3(side * half, top - 0.010, z)), 0.0125, 8);
   }
-  for (const z of [front, (front + rear) / 2, rear]) casting.tube([v3(-half, y, z), v3(0, y, z), v3(half, y, z)], 0.0125, 8);
+  for (const z of [front, middle]) casting.tube(rackBar(z), 0.0125, 8);
 }
 
 function buildGuards(parts) {
@@ -381,11 +395,11 @@ function assembleWader(car, materials, root, bodywork) {
   buildFrame(parts);
   buildFloats(parts, shape);
   buildEngine(parts);
-  buildRackFrame(parts);
   buildGuards(parts);
   buildScreen(parts, shape);
   buildLamps(parts);
   buildOars(parts);
+  buildSternRail(parts);
   buildLifebuoy(parts);
   buildName(parts, shape);
   parts.build(materials, root);
@@ -402,4 +416,4 @@ function assembleWader(car, materials, root, bodywork) {
   };
 }
 
-export const WADER_COACHWORK = { solid: WADER_SOLID, materials: waderSkin, assemble: assembleWader };
+export const WADER_COACHWORK = { solid: WADER_SOLID, materials: waderSkin, assemble: assembleWader, buildRackFeet };

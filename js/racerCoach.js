@@ -212,7 +212,7 @@ function buildHoop(parts) {
 }
 
 // The roof rack lost its roof. It stands on four legs where the cover of the engine used to be.
-function buildRackLegs(parts) {
+function buildRackFeet(parts) {
   const chrome = parts.of('chrome');
   const under = LUGGAGE.floor - 0.018;
   const [front, rear] = [-0.500, -1.370];
@@ -332,7 +332,6 @@ function assembleRacer(car, materials, root, bodywork) {
   buildSuspension(parts);
   buildEngine(parts);
   buildHoop(parts);
-  buildRackLegs(parts);
   buildWing(parts);
   buildLamps(parts);
   buildMirrors(parts);
@@ -369,4 +368,4 @@ class OverTheSide {
   follow() {}
 }
 
-export const RACER_COACHWORK = { solid: RACER_SOLID, materials: racerSkin, assemble: assembleRacer, Door: OverTheSide };
+export const RACER_COACHWORK = { solid: RACER_SOLID, materials: racerSkin, assemble: assembleRacer, buildRackFeet, Door: OverTheSide };

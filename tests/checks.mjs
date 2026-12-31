@@ -85,6 +85,7 @@ export const CHECKS = [
   { name: 'garage', about: 'The garage, its hints and its unlocked cars', ...scenario('garage', SMALL), expects: /GARAGE ok/, times: 12 },
   { name: 'own-ways', about: 'What each car would like to do once, and what does not count', ...scenario('own-ways', SMALL), expects: /OWN WAY ok/, times: 11 },
   { name: 'grove', about: 'The stone, the old man, the ribbon, his wishes, and what a horn does to an oak', ...scenario('grove', SMALL), expects: /GROVE ok/, times: 15 },
+  { name: 'roof-rack', about: 'Every car wears its roof rack while there is something to carry, and at no other time', ...scenario('roof-rack', { ...SMALL, quality: 'low' }), expects: /RACK ok/, times: 9 },
   { name: 'garage-drive', about: 'Every car carries everything there is to carry', ...scenario('garage-drive', SMALL), expects: /GARAGE ok/, times: 8 },
   { name: 'car-dynamics', about: 'Fourteen cars drive in fourteen ways', ...scenario('car-dynamics', SMALL), expects: /CARS ok/, times: 24 },
   { name: 'broken-pixels', about: 'No broken pixel in any weather, on a chip as strict as a phone', ...scenario('broken-pixels', { size: '480 270', env: { STRICT: '1' } }), expects: / whole /, times: 18 },

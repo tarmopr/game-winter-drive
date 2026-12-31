@@ -215,13 +215,11 @@ function buildSnow({ shape, snowOn }, material) {
 }
 
 // The feet reach from the slats down to whatever roof the car has; the slats stay where the parcels expect them.
-function buildRackFeet({ shape }, material) {
-  const { roof, halfWidths } = shape.cabin;
+function buildRackFeet(parts, { cabin: { roof, halfWidths } }) {
   const foot = halfWidths[1];
-  const chrome = new PartMesh();
+  const chrome = parts.of('chrome');
   for (const z of [-0.60, -0.24, 0.12]) chrome.tube([v3(-foot, roof - 0.045, z), v3(-foot + 0.005, roof + 0.065, z), v3(-foot + 0.055, roof + 0.112, z), v3(0, roof + 0.117, z), v3(foot - 0.055, roof + 0.112, z), v3(foot - 0.005, roof + 0.065, z), v3(foot, roof - 0.045, z)], 0.011, 7);
   for (const s of [-1, 1]) chrome.tube([v3(s * 0.50, roof + 0.127, -0.72), v3(s * 0.50, roof + 0.127, -0.24), v3(s * 0.50, roof + 0.127, 0.24)], 0.011, 7);
-  return chrome.build(material);
 }
 
 export const rackLift = ({ cabin }) => cabin.roof - RACK_AT;
@@ -238,7 +236,8 @@ export function buildRack(materials, rack) {
     }
   }
   const crate = boards.build(materials.wood);
-  rack.add(slats.build(materials.wood), crate);
+  const rackFloor = new THREE.Group().add(slats.build(materials.wood), crate);
+  rack.add(rackFloor);
 
   const random = makeRandom(4);
   const spots = [[-0.27, 0.24], [0.02, 0.25], [0.28, 0.22], [-0.26, -0.06], [0.03, -0.04], [0.29, -0.07], [-0.14, -0.29], [0.14, -0.29]];
@@ -256,7 +255,7 @@ export function buildRack(materials, rack) {
     rack.add(parcel);
     return parcel;
   });
-  return { crate, parcels };
+  return { rackFloor, crate, parcels };
 }
 
 // Just enough for whoever looks in from the street. The shelf hides what is below the windows, until somebody winds one down and leans over.
@@ -293,11 +292,12 @@ export const SALOON = {
   solid: CAR_SOLID,
   Door: CarDoor,
   materials: skinMaterials,
+  buildRackFeet,
   assemble(car, materials, root, bodywork) {
     const { driverWindow, passengerWindow, lidUnderCabin } = buildOutside(car, materials, root, bodywork);
     const { shelf, rest } = buildInside(car.shape, car.seats, materials);
     const [low, high] = car.shape.paneHeights;
-    root.add(shelf, ...rest, buildSnow(car, materials.snow), buildRackFeet(car, materials.chrome));
+    root.add(shelf, ...rest, buildSnow(car, materials.snow));
     return { driverWindow, passengerWindow, coversInside: [lidUnderCabin, shelf], wheelSeenFromStreet: { ...STREET_WHEEL, x: car.seats.driver }, seenFromStreet: [lidUnderCabin, shelf, ...rest], windscreen: new Windscreen(car.shape.screen, bodywork, materials.dark, root), windsDown: v3(0.045, low - high - 0.012, 0), light: () => bodywork.cabinLight.value.setScalar(0) };
   },
 };

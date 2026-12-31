@@ -2,6 +2,11 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.55.0 (2026-12-31)
+
+- **The roof rack comes off when there is nothing to carry.** In races, on a quiet drive, when exploring, and once the last parcel is delivered, every car stands there as it was built. It suits Viuh best. A ladder, a sack or a neighbour on the roof brings the rack back.
+- **The neighbours' cars** have put theirs away too.
+
 ## 1.54.0 (2026-12-31)
 
 Nothing looks different. The game has less to do for it.

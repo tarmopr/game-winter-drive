@@ -361,7 +361,6 @@ function assembleTractor(car, materials, root, bodywork) {
   buildLamps(parts, car);
   buildBox(parts);
   buildDrawbar(parts);
-  buildRackFeet(parts);
   parts.build(materials, root);
   const dashboard = buildDashboard(materials.dashboard);
   const lid = buildLid(materials);
@@ -389,4 +388,4 @@ function assembleTractor(car, materials, root, bodywork) {
   };
 }
 
-export const TRACTOR_COACHWORK = { solid: TRACTOR_SOLID, materials: tractorSkin, assemble: assembleTractor };
+export const TRACTOR_COACHWORK = { solid: TRACTOR_SOLID, materials: tractorSkin, assemble: assembleTractor, buildRackFeet };

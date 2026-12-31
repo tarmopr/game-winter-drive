@@ -256,7 +256,8 @@ function buildSnow(shape, material) {
 }
 
 // The rack for the parcels stands on the roof like on any other car.
-function buildRackFeet(part, shape) {
+function buildRackFeet(parts, shape) {
+  const part = parts.of('chrome');
   const top = shape.cabin.roof + 0.127;
   for (const z of [-0.60, -0.24, 0.12]) part.tube([-0.56, -0.50, 0, 0.50, 0.56].map((x, i) => v3(x, i % 4 ? top : shape.heightOver(x, z) - 0.02, z)), 0.011, 7);
   for (const s of [-1, 1]) part.tube([v3(s * 0.50, top, -0.72), v3(s * 0.50, top, -0.24), v3(s * 0.50, top, 0.24)], 0.011, 7);
@@ -279,7 +280,6 @@ function assembleBus(car, materials, root, bodywork) {
   buildFace(parts, shape, car);
   buildTrim(parts, shape);
   buildSaloon(parts, shape);
-  buildRackFeet(parts.of('chrome'), shape);
   parts.of('cream').box(0, 2.315, 3.10, 1.30, 0.29, 0.36, 0.075);
   parts.picture(routeAlongSide(), (a, b) => shape.skin(roundTo(lerp(1.02, -0.72, a)), lerp(0.86, 1.10, b), 1), { offset: 0.006 });
   parts.picture(routeAlongSide(), (a, b) => shape.skin(roundTo(lerp(-1.02, 0.34, a)), lerp(0.86, 1.047, b), -1), { offset: 0.006 });
@@ -315,4 +315,4 @@ function assembleBus(car, materials, root, bodywork) {
   };
 }
 
-export const BUS_COACHWORK = { solid: BUS_SOLID, materials: busSkin, assemble: assembleBus };
+export const BUS_COACHWORK = { solid: BUS_SOLID, materials: busSkin, assemble: assembleBus, buildRackFeet };

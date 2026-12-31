@@ -77,9 +77,14 @@ export class CarModel {
       mesh.rotation.y = yaw;
       root.add(mesh);
     };
+    const rackFeet = new THREE.Group();
+    const feet = new Parts(this.bodywork);
+    coachwork.buildRackFeet(feet, shape);
+    feet.build(materials, rackFeet);
+    root.add(rackFeet);
     plateAt(plate.rear.y, shape.tail - plate.rear.out, Math.PI);
     plateAt(plate.front.y, shape.nose + plate.front.out, 0);
-    return { ...parts, root, skin, plateMaterial, wheel: buildWheel(wheels, new Parts(this.bodywork), materials), frontWheel: frontWheels && buildWheel(frontWheels, new Parts(this.bodywork), materials), volume: carVolume(car) };
+    return { ...parts, root, rackFeet, skin, plateMaterial, wheel: buildWheel(wheels, new Parts(this.bodywork), materials), frontWheel: frontWheels && buildWheel(frontWheels, new Parts(this.bodywork), materials), volume: carVolume(car) };
   }
 
   // Kept once it has been built, like the coach around it.
@@ -196,6 +201,12 @@ export class CarModel {
     if (reversing) shared.uTailLight.value.add(REVERSING_LIGHT);
   }
 
+  // The car wears its rack only while something stands on it.
+  showRack() {
+    const { rack, rackFloor, coach } = this;
+    rackFloor.visible = coach.rackFeet.visible = rack.children.some((thing) => thing !== rackFloor && thing.visible);
+  }
+
   pose(state, passenger) {
     const { root, body, coach, car: { dynamics } } = this;
     const { clearance, stance } = dynamics;
@@ -211,6 +222,7 @@ export class CarModel {
     });
     coach.passengerWindow.position.copy(coach.windsDown).multiplyScalar(passenger.window);
     this.occupants.pose(state, passenger);
+    this.showRack();
     root.updateMatrixWorld(true);
     shared.uCarInverse.value.copy(body.matrixWorld).invert();
     this.placeLights();
