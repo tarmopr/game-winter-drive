@@ -2,6 +2,13 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.62.0 (2026-12-31)
+
+- **Something black with a fiery tail flies over the village at night,** always home to the same roof. Grandma knew its name: *pisuhänd*.
+- **It carries things.** If it flies low, the load is heavy. Stop under its way and remember what buttons are for.
+- **Every farm has a hole under the ridge now.** The smoke used to go out that way. Something still comes in.
+- Four new pictures for the album, and one more line on Muri's list: why does Ants have three of everything?
+
 ## 1.61.0 (2026-12-31)
 
 - **The yards are lived in now.** Everybody has something else beside the house: beehives under the snow, a potato cellar with a front of boulders, a kennel, washing that has frozen on the line, and outhouses with a heart in the door. One of them used to be a boat.

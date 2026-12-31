@@ -34,6 +34,7 @@ const VISITORS = {
   midnight: { needs: 'strangers', opens: 2, roams: true, finds: ['midnight', 'gossip'] },
   moose: { needs: 'strangers', opens: 0, roams: true, finds: ['moose'] },
   pastor: { needs: 'strangers', opens: 1, roams: true, finds: ['pastor ride'] },
+  pisuhand: { needs: 'strangers', opens: 1, roams: true, finds: ['pisuhänd', 'dropped load', 'third of everything', 'only two'] },
   santa: { needs: 'strangers', opens: 0, roams: true, finds: ['santa', 'santa in the sauna', 'santa at the pub'] },
   shopVan: { needs: 'strangers', opens: 0, roams: true, finds: ['shop van', 'last kohuke'] },
   slippers: { needs: 'strangers', opens: 1, finds: ['slipper', 'elf'] },

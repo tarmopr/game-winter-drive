@@ -59,6 +59,7 @@ import { Errands } from './errands.js';
 import { Snowman } from './snowman.js';
 import { LooseThings, layOutLooseThings } from './looseThings.js';
 import { Kratt } from './kratt.js';
+import { Pisuhand } from './pisuhand.js';
 import { Midnight } from './midnight.js';
 import { Moose } from './moose.js';
 import { Lynx } from './lynx.js';
@@ -353,6 +354,7 @@ class Application {
     this.stories.eksitaja = new Eksitaja(scene, this);
     this.stories.shopVan = soon(() => new ShopVan(scene, this));
     this.stories.calendar = new Calendar(scene, this);
+    this.stories.pisuhand = new Pisuhand(scene, this);
     this.stories.quietStops = new QuietStops(this);
     this.stories.cassettes = new Cassettes(scene, this);
     this.stories.breakables = this.breakables;

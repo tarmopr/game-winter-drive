@@ -78,6 +78,7 @@ They wait under a street lamp by the main road; Tiiu brings her own light and ma
 | Name | Where | Character | Finds |
 | --- | --- | --- | --- |
 | **Kratt** | Built at a crossroads from a rake, a bucket and a whisk | Frantic for work, literal, proud of his counting. Steals your own gingerbread and gives it to you as a present. | `kratt`, `counting`, `lost count` |
+| **Pisuhänd** | From a neighbour's gable to the hole under the ridge at Põllu, some nights | Black in front, fire behind, slower than a gull. Carries things home to Ants, who asks no questions. Flies low when the load is heavy, and drops it when somebody undoes their buttons. Has never been told that two would do. | `pisuhänd`, `dropped load`, `third of everything`, `only two` |
 | **Eksitaja** | The lonely forest stretches of the main road | Never seen, only heard giggling. Leads you round in circles, swaps the words on the signs, and lets go when surprised or bored. | `eksitaja` |
 | **Näkk** | All three wells, one at a time | Bored, sarcastic, honest with money. Gives back dry kohukesed and lost socks. | `nakk` |
 | **The elves** (päkapikud) | Never seen | You do their job: slippers, darkness, silence | `slipper`, `elf` |
@@ -130,7 +131,7 @@ The column **Evenings** shows whose round stops here. *Slipper* marks the eight 
 | **Saare talu** | `saare` | Helgi | Green cottage with a curtain that moves | A spruce hedge, cut low, or she would miss somebody; lilacs on the shop side | -39, -30 | Firewood, sauerkraut, choir, slipper | `saare` |
 | **Nurme talu** | `nurme` | Kalju | Brown farm | A potato cellar with a front of boulders, an outhouse behind the house, old apple trees | -45, -64 | Post, sauerkraut, spruces, sauna, slipper | `nurme` |
 | **Mäe talu** | `mae` | Evi | Blue cottage with the hens | A high spruce hedge, a red outhouse, one old apple tree and two young ones | 4, 124 | Post, sauerkraut, sauna | `mae`, `gossip` |
-| **Põllu talu** | `poldu` | Ants | Farm with three of everything in the shed | Three outhouses in three colours and three apple trees | -7, 88 | Firewood, sauerkraut, sauna, slipper | `poldu` |
+| **Põllu talu** | `poldu` | Ants | Farm with three of everything in the shed. The third one comes by night, through the hole under the ridge | Three outhouses in three colours and three apple trees | -7, 88 | Firewood, sauerkraut, sauna, slipper | `poldu`, `third of everything`, `only two` |
 | **Kortermaja** | `korterid` | Maie | The block of flats, with thin walls. In the stairwell: oil paint, tiles and twelve letterboxes. |  | 6, -44 | Post, spruces, choir | `snowman`, `snow hound` and `snow castle` in front of it |
 | **Oja talu** | `oja` | Tiiu | Yellow cottage | Lilacs, long johns on the line, an old apple tree | 5, -84 | Gingerbread, sauerkraut, choir | `oja` |
 | **Metsa talu** | `metsa` | Uno | Log farm alone in the northern forest | Three hives of the old kind, hollowed out of tree trunks; an outhouse at the edge of the forest | 152, -124 | Gingerbread, post, spruces | `metsa` |

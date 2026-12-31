@@ -578,6 +578,20 @@ export class SoundScape {
     }
   }
 
+  landsInSnow() {
+    this.burst({ filter: 'lowpass', from: this.random.range(420, 760), to: 120, seconds: 0.11, gain: 0.16 });
+  }
+
+  // A small fire that has to hurry.
+  fireFlutters(nearness) {
+    this.burst({ filter: 'lowpass', from: this.random.range(260, 520), to: 140, q: 0.9, seconds: 0.22, attack: 0.07, gain: 0.34 * nearness });
+  }
+
+  buttonComesOff() {
+    this.burst({ from: 2600, to: 1500, q: 5, seconds: 0.03, gain: 0.5 });
+    this.burst({ from: 3900, q: 9, seconds: 0.04, gain: 0.22, delay: 0.24 });
+  }
+
   whoosh() {
     this.burst({ from: 300, to: 1600, q: 0.8, seconds: 0.7, attack: 0.25, gain: 0.5 });
   }

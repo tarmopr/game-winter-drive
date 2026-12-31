@@ -39,7 +39,7 @@ To play one by hand on the live site, use the **How** column and these from the 
 
 A **sample** is a point along a road, roughly one per metre: `(await import('./js/layout.js')).roads[0].samples[762]` gives its `x` and `z`. Road 0 is the main road, road 1 the lane in the west.
 
-## Muri's album (184)
+## Muri's album (190)
 
 A picture is taken when something turns up for the first time. The album outlives the round.
 
@@ -88,7 +88,7 @@ Any evening, any number of times. Keep the headlights on: a dark car in a yard w
 | `gossip` | Loomade arvamus<br>What animals think | During that hour (150 s) stop near animals: the cow barn, Evi, Mall or the hay barn (34 m), a wild animal, or the snowman (12 m). |
 | `egg` | Muna istmel<br>An egg on the seat | Carry the hen (see `errands`). When she jumps off and runs ahead, honk. |
 
-### Ice and sky (Jää ja taevas, 7)
+### Ice and sky (Jää ja taevas, 8)
 
 | Find | In the album | How |
 | --- | --- | --- |
@@ -219,13 +219,17 @@ One more thing appears after every finished round, whichever evening it was. To 
 | `lanterns by the lake` | Valgus jääni<br>Lights to the ice | Stands after round 7. Drive past it. |
 | `village swing` | Külakiik<br>The village swing | Stands after round 8. Drive past it. |
 
-### Odd things (Imelikud asjad, 10)
+### Odd things (Imelikud asjad, 14)
 
 | Find | In the album | How |
 | --- | --- | --- |
 | `kratt` | Kratt<br>The kratt | Stop beside the rake, the bucket and the sauna whisk that glint in the snowbanks of the main road (samples 128, 386, 762). Then stop at a crossroads. |
 | `counting` | Loeb helbeid<br>Counting snowflakes | After a delivery the kratt gets up to something. Then stop at a different crossroads. |
 | `lost count` | Läks sassi<br>Lost count | Honk within 30 m of the counting kratt. |
+| `pisuhänd` | Pisuhänd<br>The pisuhänd | See a black thing with a fiery tail for about a second, no farther than 125 m. It sets out about two minutes into the evening and then every three to five and a half, from the gable of a farm or cottage ahead of you, and flies to Põllu. From the console: `harmakyla.stories.pisuhand.comesIn = 0`, or the play of this find. |
+| `dropped load` | Nööbid lahti<br>Buttons undone | Stand still within 62 m of it, but not within 55 m of Põllu and not in the middle of a talk. It comes over, you undo your buttons, and it drops what it carries: herring from Järve, buns from Pihla, socks from Kuuse, potatoes from Nurme, flour from everybody else. |
+| `third of everything` | Nüüd on kolm<br>That makes three | Be within 75 m of Põllu when it slips in by the hole under the ridge with its load. |
+| `only two` | Seekord kaks<br>Only two this time | The same, after you have made it drop the load. It flies faster without one, so follow it at once. |
 | `eksitaja` | Eksitaja<br>The one who leads astray | After the third delivery, drive the lonely forest stretches of the main road (samples 448–532 and 652–738). When the road starts to repeat itself: reverse 7 m, spin round, honk three times, or drive 4 s without lights. |
 | `nakk` | Näkk kaevus<br>The näkk in the well | Stop beside a well and throw in a coin (10 cents), or call down: every third call is answered in person. |
 | `slipper` | Suss aknal<br>A slipper on the sill | Five houses a night have a slipper on the windowsill. Roll up within 12 m with the headlights off and wait, without honking. |
@@ -383,7 +387,7 @@ They follow the real date. **Calendar** in *What shall we do tonight?* on the st
 | `longest ride` | Pikk liug<br>A long slide | Shrovetide: stop beside Linda, tow her sledge, get up speed on a straight and let go of the rope (Enter, the button, or the horn). It takes 40 m. |
 | `flag day` | Lipp vardasse<br>Flag day | Independence Day (24 February): honk near a house with its flag out. |
 
-## Muri's list (78)
+## Muri's list (82)
 
 The list holds the **main** accomplishments, the album holds every one. What only stands in the album is under [Side accomplishments](#side-accomplishments-20).
 
@@ -425,18 +429,17 @@ Once every delivery of the evening is made, the end card and the road show how m
 | Share something sweet. | `shared kohuke` |
 | Hear the weather out to the end. | `weather report` |
 
-### Woods and ice (Metsas ja jääl, 12)
+### Woods and ice (Metsas ja jääl, 11)
 
 | Line | Find |
 | --- | --- |
 | Meet three careless pedestrians. | `deer`, `fox`, `hare` |
 | Give way to the biggest one. | `moose` |
 | Make somebody sit down in the road. | `moose sat` |
-| Read what is written in the snow. | `lynx tracks` |
-| Find out who wrote it. | `lynx` |
 | Hear what the dog has to say. | `midnight` |
 | Be paid with something warm. | `egg` |
 | Ask the lake a question. | `echo` |
+| Find out why Ants has three of everything. | `pisuhänd`, `dropped load`, `third of everything`, `only two` |
 | Make a wish. | `langev täht` |
 | See the sky dance. | `virmalised` |
 | Drink tea in four quiet places. | `tea by the fields`, `tea by the church`, `tea by the lake`, `tea by the bog` |
@@ -476,7 +479,7 @@ Once every delivery of the evening is made, the end card and the road show how m
 | Leave a light on for somebody. | `own lantern` |
 | Hang lights over a dark gate. | `gate lights` |
 
-### Deep in the woods (Sügaval metsas, 9)
+### Deep in the woods (Sügaval metsas, 11)
 
 | Line | Find |
 | --- | --- |
@@ -485,6 +488,8 @@ Once every delivery of the evening is made, the end card and the road show how m
 | Be walked home. Do not ask by whom. | `seen home` |
 | Help somebody turn over in his sleep. | `bear` |
 | Find out where three trees are going. | `walking trees` |
+| Read what is written in the snow. | `lynx tracks` |
+| Find out who wrote it. | `lynx` |
 | Pick something red in the snow. | `bog berries` |
 | Get back what somebody else lost. | `bog gives back` |
 | Dance where there is no floor. | `bog ball` |

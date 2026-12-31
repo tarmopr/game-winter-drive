@@ -5,8 +5,8 @@ import path from 'node:path';
 import { GAME } from './browser.mjs';
 
 const read = (file) => fs.readFileSync(path.join(GAME, file), 'utf8');
-const { PICTURES } = await import(path.join(GAME, 'js/albumPages.js'));
-const { TODO_TASKS } = await import(path.join(GAME, 'js/todoPages.js'));
+const { PAGES, PICTURES } = await import(path.join(GAME, 'js/albumPages.js'));
+const { TODO_PAGES, TODO_TASKS } = await import(path.join(GAME, 'js/todoPages.js'));
 
 const report = (what, missing) => console.log(missing.length ? `DOCS BAD ${what} lacks: ${missing.join(', ')}` : `DOCS ok ${what}`);
 
@@ -15,6 +15,13 @@ const pictures = [...PICTURES];
 report('pictures', pictures.filter(([find, { caption: [estonian, english] }]) => !accomplishments.includes(`| \`${find}\` | ${estonian}<br>${english} |`)).map(([find]) => find));
 
 report('list', TODO_TASKS.filter(({ clue }) => !accomplishments.includes(`| ${clue} |`)).map(({ id }) => id));
+
+const counted = [
+  [`## Muri's album (${pictures.length})`, accomplishments], [`## Muri's list (${TODO_TASKS.length})`, accomplishments], [`Muri's list: ${TODO_TASKS.length} things`, read('README.md')],
+  ...PAGES.map(({ title: [estonian, english], pictures: ofPage }) => [`### ${english} (${estonian}, ${Object.keys(ofPage).length})`, accomplishments]),
+  ...TODO_PAGES.map(({ title: [estonian, english], tasks }) => [`### ${english} (${estonian}, ${tasks.length})`, accomplishments]),
+];
+report('counts', counted.filter(([heading, document]) => !document.includes(heading)).map(([heading]) => heading));
 
 const onList = new Set(TODO_TASKS.flatMap(({ id, finds = [id] }) => finds));
 const asides = accomplishments.split('### Side accomplishments')[1]?.split('\n#')[0] ?? '';

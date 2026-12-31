@@ -459,6 +459,14 @@ async function employKratt() {
   await until(() => kratt.state === 'counting');
 }
 
+const UNDER_ITS_WAY = 248;
+
+async function seePisuhand(find, waitAt = () => onRoad(roads[MAIN], UNDER_ITS_WAY)) {
+  waitAt();
+  stories.pisuhand.setOut(homeOf('nurme'));
+  await until(() => isFound(find));
+}
+
 async function getLost() {
   const { eksitaja, moose, shopVan } = stories;
   deliver(3);
@@ -861,6 +869,10 @@ const PLAYS = {
   ...each(tapes, pickUpTape),
   ...each(keepsakes, seeKeepsake),
 
+  'pisuhänd': () => seePisuhand('pisuhänd'),
+  'dropped load': () => seePisuhand('dropped load'),
+  'third of everything': () => seePisuhand('third of everything', () => atGate(homeOf('poldu'))),
+  'only two': async () => { await seePisuhand('dropped load'); atGate(homeOf('poldu')); await until(() => isFound('only two')); },
   kratt: buildKratt,
   counting: employKratt,
   'lost count': async () => { await employKratt(); await honk(); },

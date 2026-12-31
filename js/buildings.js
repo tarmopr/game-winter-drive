@@ -214,14 +214,37 @@ const roomTints = [0xd9b98a, 0xb9c0a0, 0xd3a07a, 0xc4b7a2, 0xcfae62, 0xa9b4b8].m
 const DOORSTEP = { width: 0.95, height: 2.02, stairs: 0.45, proud: 0.106 };
 const STEP_DEPTH = 0.70;
 
+const FLOOR = 0.46;
+const LOFT_HOLE = { wide: 0.36, high: 0.44, upTheGable: 0.67 };
+
+function heightsOf({ type, depth }) {
+  const farm = type === 'farm';
+  return { eave: FLOOR + (farm ? 2.55 : 2.7), rise: depth * (farm ? 0.43 : 0.50) };
+}
+
+// The hole under the ridge where the smoke used to leave, and by which others still come and go. side: 1 for the gable on the right, as seen by somebody who comes out of the door.
+export function gableHole(house, side) {
+  const { eave, rise } = heightsOf(house);
+  const { x, z, groundY, right, length } = house;
+  const outwards = v3(right.x * side, 0, right.z * side);
+  return { place: v3(x, groundY + eave + rise * LOFT_HOLE.upTheGable, z).addScaledVector(outwards, length / 2), outwards };
+}
+
+function loftHole(kit, x, y, trim) {
+  const { wide, high } = LOFT_HOLE;
+  const s = Math.sign(x);
+  kit.box('paint', x + s * 0.012, y, 0, 0.024, high, wide, color(0x050404));
+  for (const f of [-1, 1]) kit.box('paint', x + s * 0.02, y, f * (wide / 2 + 0.035), 0.05, high + 0.14, 0.07, trim);
+  for (const f of [-1, 1]) kit.box('paint', x + s * 0.02, y + f * (high / 2 + 0.035), 0, 0.05, 0.07, wide, trim);
+}
+
 function dwelling(kit, lights, house) {
   const random = makeRandom(Math.round(house.x * 71 + house.z * 13 + 900));
   const { length: L, depth: D } = house;
   const farm = house.type === 'farm';
-  const base = 0.46;
-  const wallH = farm ? 2.55 : 2.7;
-  const rise = farm ? D * 0.43 : D * 0.50;
-  const eave = base + wallH;
+  const base = FLOOR;
+  const { eave, rise } = heightsOf(house);
+  const wallH = eave - base;
   const wallTint = color(house.tint);
   const trim = house.wall === 'log' ? color(0xd8d2c4) : random() < 0.75 ? WHITE_TRIM : color(0x7c3426);
   kit.box('stone', 0, base / 2 - 0.6, 0, L + 0.14, base + 1.2, D + 0.14, color(0xbdb8ae));
@@ -232,6 +255,7 @@ function dwelling(kit, lights, house) {
     const a = v3(x, eave, s * D * 0.5);
     const b = v3(x, eave, -s * D * 0.5);
     kit.triangle(gableMaterial, a, b, v3(x, eave + rise, 0), wallTint.clone().multiplyScalar(house.wall === 'log' ? 0.8 : 0.93));
+    loftHole(kit, x, eave + rise * LOFT_HOLE.upTheGable, trim);
     kit.box('paint', x + s * 0.02, eave, 0, 0.05, 0.16, D, trim, { skipBottom: false });
     if (house.wall !== 'log') for (const f of [-1, 1]) {
       kit.box('paint', x + s * 0.015, base + wallH / 2, f * (D / 2 - 0.05), 0.05, wallH, 0.16, trim);

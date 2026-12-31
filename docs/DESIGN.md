@@ -70,6 +70,7 @@ Use real folklore and treat it as an ordinary part of village life. Creatures ar
 | Who | In the tradition | Here |
 | --- | --- | --- |
 | Kratt | A helper made of junk, brought alive at a crossroads, who must always have work | Made of a rake, a bucket and a sauna whisk. Is given the job of counting snowflakes. |
+| Pisuhänd | Black itself, with a fiery tail. Carries grain, milk or herring from the neighbours to its own household, in and out by the hole under the ridge, and is paid in porridge. Flies low with a heavy load, and drops it when somebody undoes their buttons. | Works for Ants, who has three of everything and prefers not to ask. Nobody is robbed of anything that matters: buns, potatoes, left socks. |
 | Eksitaja | Leads people in circles in the forest | Loops the road until you do something unexpected |
 | Näkk | Lures people into water | Lives in the wells, collects coins and gives odd things back |
 | Muri at midnight | Animals speak on Christmas night | Has opinions about your driving. All other animals join in, and the wells turn to kvass. |
