@@ -6,16 +6,16 @@ What the owner has asked for, cut into releases, and how far each one is. The ru
 
 ## Now
 
-### The extreme cars, 2: the racing car
+### The extreme cars, 3: on the lake
 
-Items 25 and 28 were begun in 1.44.0 with Mull (a bubble car, Maie's) and Esimees (a limousine, Rein's), and end with part 3. Now Viuh, a racing car with one seat, driven by Linda: the last and the fastest rival.
+Items 25 and 28 end here. Kahlaja (balloon tyres, made at home, Mall's), with Mall fishing beside it: earned by another means than a race.
 
-- [ ] **25** More cars in the present manner (cult, TV, recognisable classics) but with more extreme differences in size, height, power and balance, so that each is a totally different thing to drive.
-- [ ] **28** Cars: the new ones are unlocked in the garage by winning a race against them, or by some other means.
+- [ ] **25** More cars in the present manner (cult, TV, recognisable classics) but with more extreme differences in size, height, power and balance, so that each is a totally different thing to drive. Here: the lightest and highest one, which deep snow cannot hold.
+- [ ] **28** Cars: the new ones are unlocked in the garage by winning a race against them, or by some other means. Here: by some other means.
 
-Steps: [x] references and causes [x] rough version [x] look and improve [x] frames, keyboard, phone [x] critic and second pass [x] documents and checks [ ] released
+Steps: [x] references and causes [x] rough version [ ] look and improve [ ] frames, keyboard, phone [ ] critic and second pass [ ] documents and checks [ ] released
 
-Where it stands: Viuh, Linda and her race are in the working tree, finished. Next: the full checks and the release.
+Where it stands: in the working tree, not committed. The car (`js/wader*.js`, `js/carKahlaja.js`, `js/cockpitKahlaja.js`) looks right and its figures pass the check `car-dynamics`. Mall's camp on the ice (`js/iceFishing.js`, `js/anglersCamp.js`, `js/cat.js`, `js/burbot.js`) is written but has not been looked at yet: a sausage brings up a burbot, the find `burbot` earns the car.
 
 <!-- The one release in work, moved here from Next:
 
@@ -31,10 +31,6 @@ Where it stands: what is finished, what is in the working tree but not committed
 ## Next
 
 In this order. The first one is the next release.
-
-### The extreme cars, 3: on the lake
-
-Items 25 and 28 end here. Kahlaja (balloon tyres, made at home, Mall's), with Mall fishing beside it: earned by another means than a race.
 
 ### The extreme cars, 4: a reason to drive them all
 
@@ -68,6 +64,10 @@ None.
 ## Done
 
 Newest first, each with its version. Items keep their numbers.
+
+### The extreme cars, 2: the racing car: 1.45.0 (2026-12-31)
+
+Viuh, one seat, and Linda who races it. Items **25** and **28** are still open and stand under [Now](#now).
 
 ### The extreme cars, 1, the smallest and the longest: 1.44.0 (2026-12-31)
 
