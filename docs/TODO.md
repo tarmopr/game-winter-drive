@@ -55,6 +55,12 @@ Decided by the owner. A mode is a ready-made setting of five switches: deliverie
 - [ ] **47** The own car and Muri simpler when seen from outside, the full model in the garage, in photos and close by. The owner sees before and after first.
 - [ ] **48** Neighbours' cars simpler when far away.
 
+### A small screen as good as a big one
+
+- [ ] **53** "The mini-map is too small on mobile device - you cannot really see yourself (the arrow) on the map, so it's not very usable for navigating." Bigger, or zoomed in more, "so it does not show whole map at once".
+- [ ] **54** Research the best practice first: what popular and award-winning games with a similar display on the screen do, and use that as the reference.
+- [ ] **55** "In the mobile screen size all the HUD should be usable and the game experience should not be much worse than in bigger screen, just the layout is different to follow best practices for small (mobile) screens and touch controls." The pedals, the slide bar and icons without captions are approved and stay.
+
 ## Questions for the owner
 
 None.
