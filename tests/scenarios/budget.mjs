@@ -58,6 +58,8 @@ export default async (page, shot) => {
     return Object.entries(places).map(([name, { sample }]) => {
       at(0, sample, 1.6, 1);
       adv(1, { steer: 0, throttle: 0.3, brake: 0, look: 0 });
+      // He is on the road every evening, and the dice decide where.
+      stories.postman.root.visible = false;
       return { name, ...costOfFrame() };
     });
   }, PLACES);
