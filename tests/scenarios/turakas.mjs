@@ -90,6 +90,20 @@ export default async (page) => {
       return off && harmakyla.choice.answers.length === 4 && !P.memory.known.length;
     }),
   );
+  // Dealt like this, three of them used to hand each other the same cards for ever.
+  say(
+    'nobody goes round in circles',
+    await page.evaluate(async () => {
+      const { Turakas } = await import('/js/turakas.js');
+      const { makeRandom } = await import('/js/util.js');
+      const rules = new Turakas({ random: makeRandom(11679) });
+      for (let turn = 0; turn < 1000 && !rules.isOver; turn++) {
+        const card = rules.advise();
+        card ? rules.play(card) : rules.pass();
+      }
+      return rules.isOver;
+    }),
+  );
   const res = await page.evaluate(() => {
     leaveItToChance();
     const a = harmakyla;
@@ -117,7 +131,7 @@ export default async (page) => {
         t += 0.1;
       }
       if (g.isOn) {
-        out.bad.push('endless');
+        out.bad.push('endless', { next: g.rules.next, asked: !!g.hand.asked, hands: g.rules.hands.map((hand) => hand.length), takenInARow: g.rules.takenInARow });
         break;
       }
       out.games++;

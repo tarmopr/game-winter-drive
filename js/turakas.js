@@ -5,6 +5,7 @@ const ATTACKS_AT_MOST = 6;
 const HOLDS_BACK_FROM = 12;
 const PACK_IS_LARGE = 8;
 const TOO_DEAR = 11;
+const GOES_IN_CIRCLES_AFTER = 8;
 
 // The card game Turakas, known elsewhere as Durak: no winners, only one who is left holding cards.
 // Players sit clockwise. `next` says who is to do what; `play` and `pass` answer it and return what happened.
@@ -17,6 +18,7 @@ export class Turakas {
     this.trump = this.trumpCard.suit;
     this.loser = null;
     this.isOver = false;
+    this.takenInARow = 0;
     this.events = [];
     this.beginBout(this.holderOfLowestTrump());
   }
@@ -126,6 +128,7 @@ export class Turakas {
     const { attacker, defender, isTaking } = this;
     const cards = this.table.flatMap(({ attack, cover }) => (cover ? [attack, cover] : [attack]));
     if (isTaking) this.hands[defender].push(...cards);
+    this.takenInARow = isTaking ? this.takenInARow + 1 : 0;
     this.tell({ what: isTaking ? 'take' : 'beaten', player: defender, cards });
     this.table = [];
 
@@ -165,6 +168,8 @@ export class Turakas {
     const cards = this.playable.sort((a, b) => this.worth(a) - this.worth(b));
     const [cheapest] = cards;
     if (act === 'attack') {
+      // Three of them can hand each other the same cards for ever, if each always leads the one that seems best.
+      if (this.takenInARow > GOES_IN_CIRCLES_AFTER) return cards[Math.floor(this.random() * cards.length)];
       const hand = this.hands[player];
       const isPaired = (card) => hand.some((other) => other !== card && other.rank === card.rank && other.suit !== this.trump);
       return cards.find((card) => card.suit !== this.trump && card.rank < TOO_DEAR && isPaired(card)) ?? cheapest;

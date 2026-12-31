@@ -66,7 +66,7 @@ export const CHECKS = [
   { name: 'postman', about: 'The postman on his bicycle: his round, his cold, the cure, and a letter from 1987', ...scenario('postman', { ...SMALL, quality: 'low' }), expects: /POST ok/, times: 18 },
   { name: 'tractor', about: 'Old Stubborn behind Tamme: the pole, the pull, the start, who gets it, and what happens when somebody gives up', ...scenario('tractor', { ...SMALL, quality: 'low' }), expects: /TRACTOR ok/, times: 26 },
   { name: 'ice-fishing', about: 'Mall and her cat on the lake: the note, the bait, the bite, and who gets the boat', ...scenario('ice-fishing', { ...SMALL, quality: 'low' }), expects: /FISH ok/, times: 20 },
-  { name: 'turakas', about: 'A game of Turakas from the first card to the last', ...scenario('turakas', SMALL), expects: /CARD ok/, times: 10 },
+  { name: 'turakas', about: 'A game of Turakas from the first card to the last', ...scenario('turakas', SMALL), expects: /CARD ok/, times: 11 },
   { name: 'must-notsu', about: 'The Black Pig: touching, taking, pushing a card up, soot, and eight games to the end', ...scenario('must-notsu', SMALL), expects: /PIG ok/, times: 12 },
   { name: 'usun-ei-usu', about: 'I Believe It, I Do Not: claims, fibs, doubts, and eight games to the end', ...scenario('usun-ei-usu', SMALL), expects: /BLUFF ok/, times: 15 },
   { name: 'tipsy', about: 'The view after a beer, its countdown, its end, and what the strength does to it', ...scenario('tipsy', { size: '1280 720' }), expects: /TIPSY ok/, times: 5 },

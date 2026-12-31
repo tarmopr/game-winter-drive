@@ -9,6 +9,7 @@ What each version of Härmaküla brought. The version is shown on the start scre
 - **The king of the bogs is present in person.** He rowed the whole bog here, alone, in three nights. Be patient with him.
 - Stay until the end, and hold on.
 - Three new pictures in the album, one new line on Muri's list, and one new polka.
+- The old hands at turakas can no longer pass the same cards round until spring. It took them about twenty thousand games to manage it.
 
 ## 1.50.0 (2026-12-31)
 
