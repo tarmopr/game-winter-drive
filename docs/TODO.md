@@ -32,11 +32,11 @@ Where it stands: what is finished, what is in the working tree but not committed
 
 In this order. The first one is the next release.
 
-### Viuh without its platform
+### No roof rack when there is nothing to carry
 
 Small and quick, so it comes before the lighter models.
 
-- [ ] **89** "The extra carry platform in the roof or in the wing in the Formula (Viuh) is not needed when racing or not doing any delivery. So, when in Races or Quiet drive, Explorer mode or all items are delivered or/and in Everything (basically when there is nothing to deliver anymore), then it should not be shown for the model."
+- [ ] **89** "The extra carry platform in the roof or in the wing in the Formula (Viuh) is not needed when racing or not doing any delivery. So, when in Races or Quiet drive, Explorer mode or all items are delivered or/and in Everything (basically when there is nothing to deliver anymore), then it should not be shown for the model." Then the owner widened it: "for all car model, not only for Viuh - do not show that roof-rack or platform on car when not needed (keep the car model simpler and players can see the car without)."
 
 ### Lighter models
 
