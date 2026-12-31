@@ -3,7 +3,7 @@ import { makeRandom, clamp, smoothstep, valueNoise } from './util.js';
 import { villageMaterial, shared, grainPars } from './lighting.js';
 import { makeVegetationAtlas, atlasUv } from './vegetationAtlas.js';
 import { cutoutTexture } from './textures.js';
-import { WORLD_HALF, groundHeight, roadEdge, lakeDistance, forestDensity, isClearOfHouses, nearestRoad, obstacles, clearings, houses, saunaPathDistance, isInGrove } from './layout.js';
+import { WORLD_HALF, groundHeight, roadEdge, lakeDistance, forestDensity, isClearOfHouses, nearestRoad, obstacles, clearings, houses, saunaPathDistance, isInGrove, isKeptClear } from './layout.js';
 import { distanceToObstacle, addBreakable } from './colliders.js';
 import { TreeDetail } from './treeDetail.js';
 import { strengthOfSpruce, strengthOfAppleTree } from './strengths.js';
@@ -301,7 +301,7 @@ function leader(mesh, trunkAt, height) {
   }
 }
 
-function buildSpruce(seed, { height, whorls, perWhorl, withSprays, slender = 1 }) {
+function buildSpruce(seed, { height, whorls, perWhorl, withSprays, slender = 1, bareUpTo = 0.065 }) {
   const random = makeRandom(seed);
   const spraysRandom = withSprays ? makeRandom(seed + 700) : null;
   const mesh = new PlantMesh();
@@ -313,7 +313,7 @@ function buildSpruce(seed, { height, whorls, perWhorl, withSprays, slender = 1 }
   let twist = random() * 6;
   for (let w = 0; w < whorls; w++) {
     const t = (w / (whorls - 1)) ** 0.92;
-    const y = height * (0.065 + 0.915 * t);
+    const y = height * (bareUpTo + (0.98 - bareUpTo) * t);
     const envelope = (1 - t) ** 0.82 * random.range(0.74, 1.0) + 0.03;
     const count = Math.max(3, Math.round(perWhorl * (0.5 + 0.5 * (1 - t)) * random.range(0.85, 1.15)));
     twist += random.range(0.7, 1.6);
@@ -570,6 +570,8 @@ export class Vegetation {
         buildSpruce(3, { height: 16.5, whorls: 42, perWhorl: 6.5, slender: 0.86, withSprays: true }),
         buildSpruce(4, { height: 5, whorls: 23, perWhorl: 7, slender: 1.3, withSprays: true }),
       ],
+      // Its lowest branches leave room for a pair of shoes.
+      shodSpruce: [buildSpruce(9, { height: 5, whorls: 19, perWhorl: 7, slender: 1.12, withSprays: true, bareUpTo: 0.05 })],
       spruceMid: [
         buildSpruce(1, { height: 14, whorls: 27, perWhorl: 5.4 }),
         buildSpruce(2, { height: 11, whorls: 23, perWhorl: 5.4, slender: 1.12 }),
@@ -778,7 +780,7 @@ export function plantVegetation(vegetation) {
       const variant = species === 'spruce' && random() < 0.16 ? 3 : Math.floor(random() * Math.min(variants, 3));
       const stretch = random.range(0.92, 1.1);
       const clearance = species === 'spruce' ? 2.0 : 0.9;
-      if (isInGrove(x, z) || fences.some((o) => distanceToObstacle(o, x, z) < clearance)) return;
+      if (isKeptClear(x, z) || fences.some((o) => distanceToObstacle(o, x, z) < clearance)) return;
       if (variant === 3) {
         growSmallTree(vegetation, { species, variant, x, z, scale, stretch, radius: 0.35, kind: 'youngSpruce' });
         return;
@@ -791,7 +793,7 @@ export function plantVegetation(vegetation) {
     const kind = !isNear ? 'far' : species === 'spruce' ? 'spruceMid' : species;
     const variant = isNear ? Math.floor(random() * vegetation.models[kind].length) : random.pick(farTile[species]);
     const [size, stretch] = isNear ? [scale, random.range(0.92, 1.1)] : [scale * random.range(0.9, 1.15), 1];
-    if (isInGrove(x, z)) return;
+    if (isKeptClear(x, z)) return;
     obstacles.push({ x, z, r: 0.24 * scale, kind: 'tree' });
     vegetation.place(kind, variant, x, z, size, { stretch });
   };
@@ -846,7 +848,7 @@ export function plantVegetation(vegetation) {
     const edge = edgeOfOldRoads(x, z);
     if (edge < 1.5 || edge > 9 || lakeDistance(x, z) < 1 || !isClearOfHouses(x, z, 1.2)) continue;
     if (random() < 0.80) placeTuft(random() < 0.5 ? 0 : 1, x, z, random.range(0.6, 1.15));
-    else if (edge > 3 && forestDensity(x, z) > 0.2 && !isInGrove(x, z)) plantShrub(random() < 0.5 ? 0 : 1, x, z, random.range(0.6, 1.1));
+    else if (edge > 3 && forestDensity(x, z) > 0.2 && !isKeptClear(x, z)) plantShrub(random() < 0.5 ? 0 : 1, x, z, random.range(0.6, 1.1));
   }
   for (let i = 0; i < 210; i++) {
     const angle = random() * Math.PI * 2;

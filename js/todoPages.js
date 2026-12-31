@@ -1,5 +1,5 @@
 import { PAGES as ALBUM_PAGES } from './albumPages.js';
-import { GROVE, WELLS, houses, iceRoad, nearestOnRoad, rinkDistance, sauna } from './layout.js';
+import { DEN, GROVE, WELLS, houses, iceRoad, nearestOnRoad, rinkDistance, sauna } from './layout.js';
 import { GARAGE_PICTURES, OWN_WAYS } from './ownWayPictures.js';
 import { RIVALS } from './rivals.js';
 
@@ -94,6 +94,9 @@ export const TODO_PAGES = [
   { title: ['Sügaval metsas', 'Deep in the woods'], tasks: [
     { id: 'hiievana', clue: 'Wake somebody who looks like a tree.', hint: ['Metsas on kivi, mis ei ole kunagi tühi. Jäta sinna midagi ja oota, kes köhatab.', 'There is a stone in the woods that is never empty. Leave something on it, and wait for a cough.'], suits: isWithin(90, GROVE) },
     { id: 'ribbon', clue: 'Hang a wish on a branch.', hint: ['Ühel vanal oksal on lindid. Seal on ruumi veel ühele.', 'An old branch wears ribbons. It has room for one more.'], suits: isWithin(90, GROVE) },
+    { id: 'seen home', clue: 'Be walked home. Do not ask by whom.', hint: ['Sõida rahulikult läbi pika metsa. Keegi hallis kasukas käib samal ajal samas suunas.', 'Drive calmly through the long forest. Somebody in a grey coat tends to be going the same way.'] },
+    { id: 'bear', clue: 'Help somebody turn over in his sleep.', hint: ['Metsa ääres on lume sees auk, mis hingab. Seal norib keegi äratust. Ühte.', 'By the forest road there is a hole in the snow that breathes. It could do with a wake-up call. One.'], suits: isWithin(90, DEN) },
+    { id: 'walking trees', clue: 'Find out where three trees are going.', hint: ['Kolmel väikesel kuusel on king jalas ja ühel pael lahti. Aita, ja vaata siis kaua mujale.', 'Three small spruces wear shoes, and one has a lace undone. Help, and then look the other way for a good while.'] },
   ] },
   { title: ['Imed ja pühad', 'Wonders and feasts'], tasks: [
     { id: 'slipper', clue: 'Leave something on a windowsill.', hint: ['Kui aknalaual seisab suss, tule hiilides. Ilma tuledeta.', 'Where a slipper stands on the windowsill, creep up. Without lights.'] },

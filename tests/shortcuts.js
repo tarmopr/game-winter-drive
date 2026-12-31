@@ -1,5 +1,5 @@
 // Plays any accomplishment in the browser: const { find } = await import('/tests/shortcuts.js'); await find('pike')
-import { GROVE, WELLS, RINK, houses, iceRoad, nearestOnRoad, roads, sauna } from '../js/layout.js';
+import { DEN, GROVE, WELLS, RINK, houses, iceRoad, nearestOnRoad, roads, sauna } from '../js/layout.js';
 import { PICTURES } from '../js/albumPages.js';
 import { restPlaces } from '../js/restPlaces.js';
 import { busStop } from '../js/props.js';
@@ -687,6 +687,7 @@ const driveNewCar = (find) => async () => {
 };
 
 const IN_THE_GROVE = 27;
+const BEFORE_FOREST = 585;
 async function hearKnock() {
   onRoad(GROVE.track, IN_THE_GROVE);
   await until(() => stories.grove.hasKnocked);
@@ -703,6 +704,26 @@ async function tieRibbon() {
   await meetOldMan();
   await until(() => { stories.grove.talk.hurry(); return stories.grove.isAsking; });
   choice.pick(0);
+}
+
+async function besideDen(honks) {
+  onRoad(roads[MAIN], nearestOnRoad(roads[MAIN], DEN.x, DEN.z).index - 6);
+  await honk(honks, 11);
+}
+
+// He keeps a calm driver company and sits down where the forest ends.
+async function walkedHome() {
+  stories.greyOne.leave();
+  stories.greyOne.rest = 0;
+  const isSeated = () => stories.greyOne.state === 'sits' && stories.greyOne.distance < 16;
+  await follow(roads[MAIN], { from: BEFORE_FOREST, speed: 10 }, isSeated);
+  await steer(() => ({ brake: car.speed > 1 ? 0.6 : 0, handbrake: car.speed <= 1 }), () => isFound('seen home') && car.speed < 0.3, 20);
+}
+
+async function tieLace() {
+  const { walkingTrees } = stories;
+  stopBeside(walkingTrees.middle);
+  await until(() => { hush(); const { deed } = walkingTrees; deed?.does(); return deed; });
 }
 
 const PLAYS = {
@@ -810,6 +831,22 @@ const PLAYS = {
     await steer(() => ({ steer: steerAlong(GROVE.track), throttle: car.speed < 3 ? 0.8 : 0, handbrake: true }), () => isFound('hobbled'), 30);
   },
   'grove snow': async () => { await hearKnock(); await honk(); await pass(1); },
+
+  'seen home': walkedHome,
+  'said the word': async () => {
+    await walkedHome();
+    await until(() => { hush(); const { deed } = stories.greyOne; deed?.does(); return deed; }, { input: { ...HANDS_OFF, handbrake: true } });
+    choice.pick(choice.answers.length - 1);
+  },
+  bear: () => besideDen(1),
+  'polite bear': () => besideDen(2),
+  shoelace: tieLace,
+  'walking trees': async () => {
+    await tieLace();
+    onRoad(roads[MAIN], FAR_FROM_LAKE + 400);
+    await until(() => stories.walkingTrees.isAtBusStop);
+    stopBeside(stories.walkingTrees.middle);
+  },
 
   mardid: () => celebrate('mardipaev'),
   kadrid: () => celebrate('kadripaev'),

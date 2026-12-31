@@ -175,6 +175,23 @@ export function isInGrove(x, z) {
   return fromMiddle < GROVE.radius || (fromMiddle < GROVE_REACH && nearestOnRoad(groveTrack, x, z).distance < TREES_KEEP_OFF_TRACK);
 }
 
+// A big spruce came down here in an old storm, and somebody has moved in under its roots. Local z looks towards the road, and the trunk lies away from it.
+const denSpot = outsideMain(532, 9.4);
+const roadByDen = mainRoad.samples[532];
+export const DEN = { ...denSpot, yaw: Math.atan2(roadByDen.x - denSpot.x, roadByDen.z - denSpot.z) };
+const TREES_KEEP_OFF_DEN = { aside: 3.6, behind: 2.2, ahead: 9.4, trunk: { aside: 1.5, behind: 11 } };
+
+function isByDen(x, z) {
+  const [dx, dz] = [x - DEN.x, z - DEN.z];
+  const aside = Math.abs(dx * Math.cos(DEN.yaw) - dz * Math.sin(DEN.yaw));
+  const ahead = dx * Math.sin(DEN.yaw) + dz * Math.cos(DEN.yaw);
+  const { trunk } = TREES_KEEP_OFF_DEN;
+  return ahead < TREES_KEEP_OFF_DEN.ahead && ((aside < TREES_KEEP_OFF_DEN.aside && ahead > -TREES_KEEP_OFF_DEN.behind) || (aside < trunk.aside && ahead > -trunk.behind));
+}
+
+// Where the forest leaves room for something else.
+export const isKeptClear = (x, z) => isInGrove(x, z) || isByDen(x, z);
+
 export const deliveries = houses.filter((house) => house.deliver);
 export const sauna = houses.find((house) => house.type === 'sauna');
 

@@ -59,6 +59,9 @@ Use real folklore and treat it as an ordinary part of village life. Creatures ar
 | Muri at midnight | Animals speak on Christmas night | Has opinions about your driving. All other animals join in, and the wells turn to kvass. |
 | Päkapikk | An elf who fills the slipper on the windowsill in December | That is you, with the headlights off |
 | Hiis and hiievana | A sacred grove. Nobody breaks a twig there, a stone takes small offerings, ribbons are tied to a tree, and horses were led past in hobbles. | An oak that bangs in the frost, and an old man behind it who mistakes himself for a tree. Any gift will do, and the ribbon stays. The handbrake counts as hobbles. |
+| The wolf | Nobody said his name aloud, for fear of calling him closer: hundreds of polite ones were used instead. He walked travellers home and kept worse company away. | Runs beside a calm driver through the long forest and sits down where it ends. Everybody calls him *somebody*. Whoever uses the real word is looked at from all sides. The list, the album and the paper never use it. |
+| Taliharjapäev | On 14 January the bear turns over in his den, and half the winter is over | He turns over when you honk, feels about for the alarm clock, and then puts out a sign |
+| Trees that walk | Three trees went for a walk, a lace came undone, the other two waited, and they never got going again | Three small spruces in *pastlad*, one with a lace undone, on their way to the bus |
 | Mardid and kadrid | Mummers in November, dark and white | Ask to be let into the car, set you a riddle and wish you luck either way |
 | Näärisokk | The New Year goat | Butts the car for luck |
 | Vastlapäev | Shrovetide: whoever slides farthest gets the longest flax | Tow Linda's sledge |

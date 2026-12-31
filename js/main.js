@@ -87,8 +87,12 @@ import { SnowSupper } from './snowSupper.js';
 import { SnowLanterns, keepSpareLamps } from './snowLanterns.js';
 import { SparklerRide } from './sparklerRide.js';
 import { GateLights, reserveGates } from './gateLights.js';
+import { BearDen } from './bearDen.js';
 import { Grove } from './grove.js';
 import { GroveStory } from './groveStory.js';
+import { GreyOne } from './greyOne.js';
+import { Sleeper } from './sleeper.js';
+import { WalkingTrees } from './walkingTrees.js';
 import { ResolutionGuide } from './resolution.js';
 import { Album } from './album.js';
 import { Slip } from './slip.js';
@@ -220,6 +224,7 @@ class Application {
     lightStage(lights);
     await progress(0.66, 'Planting the forest');
     this.grove = new Grove(scene, materials, lights, this.vegetation);
+    this.den = new BearDen(scene);
     plantVegetation(this.vegetation);
     this.gates = reserveGates(this.vegetation, lights);
     this.vegetation.finish(scene);
@@ -232,7 +237,7 @@ class Application {
     lights.buildTextures();
     this.lights = lights;
     await progress(0.76, 'Raising the moon');
-    this.bakedShadows = new BakedShadows(renderer, scene, lights, quality, { movers: [this.car.root], trees: this.vegetation.detail });
+    this.bakedShadows = new BakedShadows(renderer, scene, lights, quality, { movers: [this.car.root, this.den.heap], trees: this.vegetation.detail });
     await progress(0.84, 'Warming the engine');
     this.physics = new CarPhysics(this.car.car.dynamics);
     this.tracks = new TrackPainter();
@@ -341,6 +346,9 @@ class Application {
     this.stories.tractor = new TractorChore(scene, this);
     this.weather = new Weather(this);
     await progress(0.90, 'Waking the neighbours');
+    this.stories.greyOne = new GreyOne(scene, this);
+    this.stories.sleeper = new Sleeper(this);
+    this.stories.walkingTrees = new WalkingTrees(scene, this);
     this.stories.traffic = new VillageTraffic(scene, this);
     this.stories.races = new Races(scene, this);
     this.stories.postman = new Postman(scene, this);
@@ -367,7 +375,7 @@ class Application {
     await progress(0.93, 'Almost there');
     await this.post.compile(scene, this.camera);
     this.advance(1 / 60);
-    this.compileHidden([this.bus.model.root, this.bus.model.driver.root, ...this.wildlife.herd.map((animal) => animal.root), this.horn.boots[0].mesh, this.sauna.guest.root, this.iceRoad.pike.root, this.errands.hen.root, this.stories.wells.nakk.root, this.kratt.model.root, this.stories.moose.animal.root, this.stories.lynx.animal.root, this.stories.slippers.parcel, this.stories.santa.person.root, this.stories.santa.sack, this.stories.eksitaja.sign.root, this.stories.eksitaja.wisp, this.stories.shopVan.model.root, this.stories.shopVan.customer.root, ...this.stories.calendar.roots, this.stories.quietStops.things, this.stories.pastor.root, this.stories.pastor.seated.root, this.stories.queasy.spill, ...this.stroll.roots, this.stories.tractor.tractor.root, this.trailer.root, ...this.stories.traffic.everything, this.stories.postman.root, this.stories.iceFishing.camp.root, this.stories.grove.old.root, this.stories.races.line.root, ...this.outfit.extras.everything]);
+    this.compileHidden([this.bus.model.root, this.bus.model.driver.root, ...this.wildlife.herd.map((animal) => animal.root), this.horn.boots[0].mesh, this.sauna.guest.root, this.iceRoad.pike.root, this.errands.hen.root, this.stories.wells.nakk.root, this.kratt.model.root, this.stories.moose.animal.root, this.stories.lynx.animal.root, this.stories.slippers.parcel, this.stories.santa.person.root, this.stories.santa.sack, this.stories.eksitaja.sign.root, this.stories.eksitaja.wisp, this.stories.shopVan.model.root, this.stories.shopVan.customer.root, ...this.stories.calendar.roots, this.stories.quietStops.things, this.stories.pastor.root, this.stories.pastor.seated.root, this.stories.queasy.spill, ...this.stroll.roots, this.stories.tractor.tractor.root, this.trailer.root, ...this.stories.traffic.everything, this.stories.postman.root, this.stories.iceFishing.camp.root, this.stories.grove.old.root, this.stories.greyOne.animal.root, this.den.arm, this.den.board, this.stories.races.line.root, ...this.outfit.extras.everything]);
     await progress(1, 'Ready');
   }
 

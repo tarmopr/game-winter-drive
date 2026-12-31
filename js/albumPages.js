@@ -24,6 +24,7 @@ const LETTER = 'M9 8h30v18H9zM9 9l15 10L39 9M31 21h5';
 const FLAMES = 'M24 28c-7 0-10-4-9-10 1-4 4-5 4-10 4 2 6 5 6 8 1-1 2-2 2-4 4 3 7 7 6 10-1 4-4 6-9 6zM24 28c-3-1-4-4-1-8 3 3 4 6 1 8z';
 const BARREL = 'M15 7h18c3 6 3 13 0 20H15c-3-7-3-14 0-20zM13.6 12h20.8M13.6 22h20.8M20 7c-2-4 8-4 7 0';
 const SPRUCE = 'M24 3l6 8h-3l6 7h-4l7 8H12l7-8h-4l6-7h-3zM24 26v4';
+const BEAR_PAW = 'M24 17c6 0 10 4 10 8 0 3-3 5-6 4-3-1-5-1-8 0-3 1-6-1-6-4 0-4 4-8 10-8M13 18a2 2.6 0 1 0-.1 0M18 13.5a2.2 3 0 1 0-.1 0M24 12a2.2 3 0 1 0-.1 0M30 13.5a2.2 3 0 1 0-.1 0M35 18a2 2.6 0 1 0-.1 0M12.500 11.500l-1.500-3M17.500 6.500l-1-3M24 5V2M30.500 6.500l1-3M35.500 11.500l1.500-3';
 const OAK = 'M20 29c1-4 1-8 0-12M28 29c-1-4-1-8 0-12M22 22.5a2 3.2 0 1 0 4 0a2 3.2 0 1 0-4 0M20 17c-8 2-12-1-11-5 0-3 3-4 5-4 1-4 6-6 10-4 4-2 9 0 10 4 3 0 5 2 5 5 0 4-4 6-11 4M12 17v5M15 17.5v3.5M16 29h16';
 const NOTES = 'M18 25a4 3 0 1 1-.1-1.6V8l15-3v16M33 21.5a4 3 0 1 1-.1-1.5M18 12.5l15-3';
 const MUG = 'M13 10h17v18H13zM30 14h5c3 0 3 9 0 9h-5M13 10c-2-5 5-6 6-4 2-3 8-2 8 1 3-1 5 1 3 3M18 14v10M22 14v10M26 14v10';
@@ -176,6 +177,14 @@ export const PAGES = [
     ribbon: ['Oma lint', 'A ribbon of one’s own'],
     hobbled: ['Kammitsas', 'In hobbles'],
     'grove snow': ['Lumi krae vahel', 'Snow down the neck'],
+  } },
+  { title: ['Metsarahvas', 'Forest folk'], outline: BEAR_PAW, pictures: {
+    'seen home': ['Koju saadetud', 'Walked home'],
+    'said the word': ['Nimi sai öeldud', 'The name was said'],
+    bear: ['Teine külg', 'The other side'],
+    'polite bear': ['Palun kevadel', 'In spring, please'],
+    shoelace: ['Paelad kinni', 'Laces tied'],
+    'walking trees': ['Kolm kuuske ootavad bussi', 'Three spruces for the bus'],
   } },
   { title: ['Vastutulijad', 'Oncoming traffic'], outline: CAR, pictures: {
     'three sigulis': ['Kolmest autost teine', 'The second of three'],

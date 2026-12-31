@@ -6,16 +6,13 @@ What the owner has asked for, cut into releases, and how far each one is. The ru
 
 ## Now
 
-### The forest, 1: the grove
+### The forest, 2: those who live there
 
-An old track, an oak that bangs in the frost, a stone where one leaves something, and the old man of the grove.
-
-- [ ] **30** Forest: something interesting from Estonian folklore, such as a sacrificial stone (ohvrikivi), a sacred grove (hiis) or similar, with accomplishments, a story and animation.
-- [ ] **31** Forest: characters for it: a bear, a wolf, Hiievana (the old wise man of the grove), metshaldjad (forest spirits), or others from Estonian folklore. Here: Hiievana.
+- [ ] **36** The rest of 31: the bear, the wolf that nobody calls by its name, and trees that walk when nobody looks.
 
 Steps: [x] references and causes [x] rough version [x] look and improve [x] frames, keyboard, phone [x] critic and second pass [x] documents and checks [ ] released
 
-Where it stands: finished and committed as 1.48.0. Next: `npm test` on that commit, push, `npm run live`.
+Where it stands: finished and committed as 1.49.0. Next: `npm test` on that commit, push, `npm run live`.
 
 <!-- The one release in work, moved here from Next:
 
@@ -31,10 +28,6 @@ Where it stands: what is finished, what is in the working tree but not committed
 ## Next
 
 In this order. The first one is the next release.
-
-### The forest, 2: those who live there
-
-- [ ] **36** The rest of 31: the bear, the wolf that nobody calls by its name, and trees that walk when nobody looks.
 
 ### The bog
 
@@ -55,6 +48,11 @@ None.
 ## Done
 
 Newest first, each with its version. Items keep their numbers.
+
+### The forest, 1: the grove: 1.48.0 (2026-12-31)
+
+- [x] **30** Forest: something interesting from Estonian folklore, such as a sacrificial stone (ohvrikivi), a sacred grove (hiis) or similar, with accomplishments, a story and animation.
+- [x] **31** Forest: characters for it: a bear, a wolf, Hiievana (the old wise man of the grove), metshaldjad (forest spirits), or others from Estonian folklore. Here: Hiievana.
 
 ### The extreme cars, 4: a reason to drive them all: 1.47.0 (2026-12-31)
 

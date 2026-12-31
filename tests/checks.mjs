@@ -83,8 +83,9 @@ export const CHECKS = [
   { name: 'car-dynamics', about: 'Fourteen cars drive in fourteen ways', ...scenario('car-dynamics', SMALL), expects: /CARS ok/, times: 24 },
   { name: 'broken-pixels', about: 'No broken pixel in any weather, on a chip as strict as a phone', ...scenario('broken-pixels', { size: '480 270', env: { STRICT: '1' } }), expects: / whole /, times: 18 },
   { name: 'flicker', about: 'Back-to-back frames do not flicker more than they did', ...scenario('flicker'), expects: /forest mean (8\.[2-9]|9\.[0-4])|slow mean ([0-2]\.\d+|3\.[0-4])/, times: 2 },
-  { name: 'accomplishments-1', about: 'Every accomplishment can be reached, and its shortcut works: part 1 of 2', ...scenario('shortcuts', { size: '480 270', quality: 'low', env: { PART: '1/2' } }), expects: /FIND ok/, times: 85 },
-  { name: 'accomplishments-2', about: 'Every accomplishment can be reached, and its shortcut works: part 2 of 2', ...scenario('shortcuts', { size: '480 270', quality: 'low', env: { PART: '2/2' } }), expects: /FIND ok/, times: 84 },
+  { name: 'forest-folk', about: 'The bear and his sign, the three spruces on their way to the bus, and the one who walks people home', ...scenario('forest-folk', SMALL), expects: /FOLK ok/, times: 22 },
+  { name: 'accomplishments-1', about: 'Every accomplishment can be reached, and its shortcut works: part 1 of 2', ...scenario('shortcuts', { size: '480 270', quality: 'low', env: { PART: '1/2' } }), expects: /FIND ok/, times: 88 },
+  { name: 'accomplishments-2', about: 'Every accomplishment can be reached, and its shortcut works: part 2 of 2', ...scenario('shortcuts', { size: '480 270', quality: 'low', env: { PART: '2/2' } }), expects: /FIND ok/, times: 87 },
   { name: 'docs', about: 'The documents know every accomplishment, house, car and its figures, module and link, and the list of work loses nothing', ...page('docs.mjs'), expects: /DOCS ok/, times: 8 },
   { name: 'webkit', about: 'The game in the engine of Safari and every iPhone', ...page('webkit/check.mjs'), only: 'darwin', expects: /"err":0|driving [2-9]|390\/390|forest|photo fits/, times: 5 },
 ];

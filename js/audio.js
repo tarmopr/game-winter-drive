@@ -312,6 +312,22 @@ export class SoundScape {
     this.voice([[0, 330, 0.1], [0.45, 560, 0.8], [1.3, 610, 1], [2.0, 520, 0.7], [2.5, 400, 0.0001]], { filter: ['bandpass', 760, 1.6], gain: 0.42, vibrato: 7, wet: true });
   }
 
+  // Long, low and a good way off.
+  farHowl(delay = 0, pitch = 1) {
+    this.voice([[0, 190 * pitch, 0.08], [0.7, 330 * pitch, 0.6], [1.5, 392 * pitch, 1], [3.4, 380 * pitch, 0.9], [4.4, 300 * pitch, 0.4], [5.2, 235 * pitch, 0.0001]], { filter: ['bandpass', 520 * pitch, 1.3], gain: 0.30, vibrato: 4, wet: true, delay });
+  }
+
+  // Somebody very big, who has not quite woken up.
+  bigGrumble() {
+    this.voice([[0, 48, 0.3], [0.35, 66, 1], [0.9, 58, 0.8], [1.5, 74, 0.9], [2.1, 44, 0.0001]], { filter: ['lowpass', 300, 1.6], gain: 0.85, vibrato: 14 });
+    this.burst({ from: 260, to: 420, q: 1.2, seconds: 1.6, attack: 0.4, gain: 0.12 });
+  }
+
+  bigSnore(strength) {
+    this.voice([[0, 40, 0.2], [0.7, 52, 1], [1.3, 45, 0.8], [1.6, 38, 0.0001]], { filter: ['bandpass', 210, 1.2], gain: 0.7 * strength, vibrato: 12 });
+    this.burst({ from: 700, to: 380, q: 1.6, seconds: 1.3, attack: 0.3, gain: 0.05 * strength, delay: 1.9 });
+  }
+
   horn({ delay = 0, strength = 1, far = false, lower = 1, voice = this.carVoice } = {}) {
     for (const pitch of voice.horn.map((note) => note / lower)) this.voice([[0, pitch, 1], [0.26, pitch, 1], [0.31, pitch * 0.98, 0.0001]], { type: 'square', filter: ['lowpass', far ? 700 : 1700, 1.2], gain: 0.10 * strength, wet: far, delay });
   }

@@ -82,6 +82,9 @@ They wait under a street lamp by the main road. `js/calendar.js` knows the dates
 | **The elves** (päkapikud) | Never seen | You do their job: slippers, darkness, silence | `slipper`, `elf` |
 | **Vanapagan** | Never seen, only blamed | A trickster who likes a drop of beer on the hot stones. Turns whoever forgets him into a hen. | `sauna hens` |
 | **Hiievana**, the old man of the grove | Behind the oak in the grove | Easily taken for a tree: a robe of birch bark, moss on the shoulders, a hat of shingles, a lantern on a crooked staff. Has been standing for four hundred years and has a bad back. Dry, unhurried, hears wishes that nobody says aloud, and does not like horns. Never says the name of the one who takes the sausage. | `hiievana`, `ribbon`, `hobbled`, `grove snow` |
+| **The one who sees people home** | The long forest on the main road, never in the same place twice | A big grey wolf with a dark ruff. Calm, polite, in no hurry. Runs a little ahead, looks round, and sits down where the forest ends. Goes by names such as Võsavillem, Hallivatimees or Vanaonu; nobody in the village uses the real one. A horn sends him off. | `seen home`, `said the word` |
+| **The bear** | Under the snow by the main road | Asleep, and means to stay so. All anybody sees is a nose, a paw and, for those who honk twice, a sign that says *Palun kevadel*. Takes presents without waking up. | `bear`, `polite bear` |
+| **Three small spruces** | By the forest road, then nearer to the village every time nobody looks, and at last at the bus stop | They wear pastlad and woollen socks. Stand perfectly still while anybody watches. The smallest one speaks for all of them. | `shoelace`, `walking trees` |
 | **The pike in glasses** | Under the ice road | Keeps order on the lake like a librarian. Has two thousand children, all asleep until you came. | `pike`, `ice road` |
 
 ### Muri and the animals
@@ -159,6 +162,7 @@ The column **Evenings** shows whose round stops here. *Slipper* marks the eight 
 | **The crossroads** | The four places where a lane meets the main road | Main road samples 185, 245, 350, 789 | `kratt`, `counting`, `lost count` |
 | **The lonely forest** | Two stretches without a house | Main road samples 448–532 and 652–738 | `eksitaja` |
 | **The grove** (Hiis) | A clearing on an old track. A hollow oak with a candle in it, older than the church, a low branch full of ribbons, and a stone with a bowl of ice where people leave coins, and you something else. In hard frost the oak bangs. | Road 26, off the main road at samples 566 and 606. 197, -157 | `grove`, `hiievana`, `ribbon`, `hobbled`, `grove snow` |
+| **The hole in the snow** | A windfall under a heap of snow, with a hole that breathes. The bear's winter quarters. | Main road sample 532. 138, -176 | `bear`, `polite bear` |
 | **The lake** | Frozen, 108 by 86 metres. Answers when you honk. Mall fishes here on some nights, at 99, 37. | 120, 44 | `echo`, `pike`, `burbot` |
 | **The ice road** | Marked with spruce twigs, with its own speed rules on a sign | From 56, 32 to 181, 47 | `ice road`, `pike` |
 | **The rink** | The part of the lake that is swept clean | 149, 50 | `doughnut`, `queasy` |

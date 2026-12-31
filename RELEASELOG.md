@@ -2,6 +2,14 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.49.0 (2026-12-31)
+
+- **Drive calmly through the long forest and somebody may run along.** He is grey, he is polite, and he only wants to see you home. Thank him, but think before you say his name.
+- **There is a hole in the snow by the forest road, and it breathes.** Whoever sleeps in there has set no alarm clock. Your horn will do. Once.
+- **Three small spruces are wearing shoes.** One has a lace undone. Tie it, look the other way, and see where they are off to.
+- He in the hole takes presents, too, without waking up.
+- Six new pictures in the album, three new lines on Muri's list, and a new sign on the big map.
+
 ## 1.48.0 (2026-12-31)
 
 - **There is an old track into the forest.** At the end of it stand an oak that was already old when the church was new, and a stone with a hollow in it. People leave something there. Nobody quite says for whom.

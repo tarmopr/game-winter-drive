@@ -29,6 +29,12 @@ const ANTLER = [0.30, 0.205, 0.120];
 const LYNX_COAT = [0.200, 0.142, 0.095];
 const LYNX_WHITE = [0.40, 0.37, 0.33];
 const LYNX_SPOT = [0.080, 0.052, 0.036];
+const WOLF_FLANK = [0.185, 0.170, 0.150];
+const WOLF_SADDLE = [0.085, 0.078, 0.070];
+const WOLF_PALE = [0.285, 0.258, 0.216];
+const WOLF_RUST = [0.135, 0.092, 0.060];
+const WOLF_EAR = [0.150, 0.124, 0.098];
+const WOLF_LEG = [0.178, 0.152, 0.120];
 const HOUND_LEG = [0.200, 0.092, 0.040];
 const LYNX_TUFT = [0.014, 0.012, 0.012];
 
@@ -81,6 +87,22 @@ const lynxHead = (p) => {
 };
 
 const houndBody = (p) => mix3(BLACK_FUR, WHITE_FUR, step01(0.365, 0.335, p.y) * step01(-0.05, 0.10, p.z) + step01(0.290, 0.320, p.z) * step01(0.50, 0.46, p.y));
+// A winter coat: black tips along the back and over the shoulders, ochre behind the ears and down the legs, a pale mask round the muzzle.
+const wolfBody = (p) => {
+  const patches = 0.05 * (valueNoise(p.x * 14 + 30, p.z * 12 + p.y * 8 + 30) - 0.5);
+  const back = step01(0.650, 0.755, p.y + patches);
+  const saddle = 0.75 * step01(0.36, 0.20, Math.abs(p.z - 0.05)) + 0.25;
+  const belly = step01(0.580, 0.515, p.y + patches);
+  return mix3(mix3(WOLF_FLANK, WOLF_SADDLE, back * saddle), WOLF_PALE, belly);
+};
+const wolfHead = (p) => {
+  const aside = Math.abs(p.x);
+  const mask = Math.max(step01(-0.008, -0.028, p.y) * step01(-0.02, 0.05, p.z), step01(0.042, 0.066, aside) * step01(0.002, -0.022, p.y));
+  const bridge = step01(-0.012, 0.004, p.y) * step01(0.055, 0.100, p.z) * step01(0.030, 0.012, aside);
+  const browSpot = Math.exp(-(((aside - 0.030) / 0.012) ** 2) - ((p.y - 0.044) / 0.009) ** 2) * step01(0.02, 0.05, p.z);
+  return mix3(mix3(mix3(WOLF_FLANK, WOLF_SADDLE, step01(0.020, 0.060, p.y) * 0.55), WOLF_RUST, bridge * 0.6), WOLF_PALE, Math.min(1, mask + browSpot * 0.7));
+};
+
 // Lies square across the neck, which fills its middle.
 const COLLAR = v3(0, -0.075, -0.059);
 const collar = (p) => {
@@ -107,6 +129,24 @@ const SPECIES = {
     legs: { front: { x: 0.060, y: 0.42, z: 0.205, upper: 0.20, lower: 0.22, radii: [0.050, 0.027, 0.020] }, hind: { x: 0.062, y: 0.45, z: -0.215, upper: 0.22, lower: 0.23, radii: [0.078, 0.032, 0.020] }, thigh: (p) => mix3(BLACK_FUR, HOUND_LEG, step01(-0.05, -0.15, p.y)), color: HOUND_LEG, sock: HOUND_LEG, foot: WHITE_FUR, pile: [0.012, 0.004] },
     gait: { style: 'trot', stride: 0.95, swing: 0.52, flex: 0.95, hop: 0.02, pitch: 0.025 },
     print: [0.08, 0.07],
+  },
+  // High on the leg, narrow in the chest, and the head no higher than the back.
+  wolf: {
+    body: { centre: v3(0, 0.66, 0), shape: blend(0.09, ellipsoid(0, 0.640, 0.25, 0.128, 0.172, 0.215), ellipsoid(0, 0.735, 0.24, 0.070, 0.085, 0.16), ellipsoid(0, 0.665, -0.27, 0.102, 0.135, 0.185), ellipsoid(0, 0.665, 0, 0.098, 0.122, 0.34)), color: wolfBody, fur: [0.0045, 34], pile: (p) => 0.036 + 0.026 * step01(0.70, 0.80, p.y) * step01(-0.15, 0.20, p.z) + 0.014 * step01(0.54, 0.48, p.y) },
+    neck: { at: v3(0, 0.715, 0.395), from: v3(0, -0.04, -0.09), to: v3(0, 0.075, 0.130), radii: [0.146, 0.118], color: (p) => mix3(mix3(WOLF_FLANK, WOLF_SADDLE, step01(0.045, 0.110, p.y - p.z * 0.4)), WOLF_PALE, step01(0.01, 0.07, p.z * 0.6 - p.y)), pile: 0.055 },
+    skull: { at: v3(0, 0.105, 0.180), scale: 1.30 },
+    head: [
+      { centre: v3(0, -0.004, 0.030), shape: blend(0.032, ellipsoid(0, 0.012, -0.006, 0.074, 0.062, 0.084), ellipsoid(0.052, -0.022, -0.006, 0.034, 0.046, 0.046), ellipsoid(-0.052, -0.022, -0.006, 0.034, 0.046, 0.046), taperedCapsule(v3(0, -0.012, 0.070), v3(0, -0.027, 0.184), 0.046, 0.0310)), color: wolfHead, across: 60, down: 48, pile: (p) => mix(0.011 + 0.040 * step01(0.046, 0.078, Math.abs(p.x)) * step01(0.05, 0.0, p.z), 0.0022, step01(0.06, 0.13, p.z)), comb: v3(0, -0.5, -0.8) },
+      { centre: v3(0, -0.012, 0.216), shape: ellipsoid(0, -0.012, 0.216, 0.0160, 0.0120, 0.0100), color: LIPS, across: 18, down: 12 },
+      ...[-1, 1].map((s) => ({ centre: v3(s * 0.054, 0.082, -0.026), shape: blend(0.01, taperedCapsule(v3(s * 0.046, 0.048, -0.018), v3(s * 0.056, 0.090, -0.028), 0.030, 0.022), taperedCapsule(v3(s * 0.056, 0.090, -0.028), v3(s * 0.063, 0.124, -0.036), 0.022, 0.009)), color: (p) => mix3(WOLF_EAR, WOLF_SADDLE, step01(0.085, 0.125, p.y)), pile: 0.008 })),
+    ],
+    mouth: { radius: 0.0016, line: [v3(0, -0.0260, 0.2205), v3(0, -0.0400, 0.2145), v3(0.0160, -0.0390, 0.1900), v3(0.0330, -0.0340, 0.1180)] },
+    eyes: { x: 0.0345, y: 0.0165, z: 0.0655, radius: 0.0105 },
+    tail: { at: v3(0, 0.735, -0.425), centre: v3(0, -0.19, -0.075), shape: blend(0.04, taperedCapsule(v3(0, 0, 0), v3(0, -0.18, -0.080), 0.034, 0.052), taperedCapsule(v3(0, -0.18, -0.080), v3(0, -0.385, -0.095), 0.052, 0.014)), color: (p) => mix3(mix3(WOLF_FLANK, WOLF_SADDLE, step01(-0.06, -0.09, p.z + p.y * 0.05)), WOLF_SADDLE, step01(-0.33, -0.37, p.y)), pile: 0.046, comb: DOWNWARD, rest: 0.04 },
+    legs: { front: { x: 0.070, y: 0.60, z: 0.27, upper: 0.29, lower: 0.31, radii: [0.064, 0.032, 0.034] }, hind: { x: 0.076, y: 0.645, z: -0.30, upper: 0.315, lower: 0.33, radii: [0.104, 0.036, 0.034] }, thigh: (p) => mix3(WOLF_FLANK, WOLF_LEG, step01(-0.14, -0.30, p.y)), color: WOLF_LEG, sock: WOLF_LEG, foot: WOLF_PALE, pile: [0.026, 0.0065] },
+    gait: { style: 'trot', stride: 1.55, swing: 0.50, flex: 0.95, hop: 0.018, pitch: 0.018 },
+    sitting: { hips: 0.19, footAhead: 0.155, splay: 0.28 },
+    print: [0.12, 0.10],
   },
   moose: {
     body: { centre: v3(0, 1.44, 0), shape: blend(0.16, ellipsoid(0, 1.42, 0.42, 0.265, 0.40, 0.44), ellipsoid(0, 1.68, 0.36, 0.14, 0.20, 0.36), ellipsoid(0, 1.43, -0.48, 0.270, 0.335, 0.40), ellipsoid(0, 1.42, 0, 0.265, 0.325, 0.58)), color: mooseBody, fur: [0.010, 17], pile: (p) => 0.032 + 0.035 * step01(1.60, 1.88, p.y) + 0.02 * step01(1.22, 1.08, p.y) },
