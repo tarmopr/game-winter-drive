@@ -4,8 +4,8 @@ import { TODO_TASKS } from './todoPages.js';
 import { placesIn } from './villagePlaces.js';
 import { makeRandom } from './util.js';
 
-const PAPER = { left: -204, top: -200, width: 444, height: 428 };
-const TREES = 300;
+const PAPER = { left: -264, top: -200, width: 504, height: 428 };
+const TREES = 340;
 const TREE_KEEPS = { road: 9, lake: 9, house: 24 };
 const PAW = 'M16 17c-3.6 0-5.2 1.7-4.6 3.9s2.3 3.5 4.6 3.5 4-1.3 4.6-3.5-1-3.9-4.6-3.9zM9.6 11.5a1.7 2.2 0 1 0 .1 0M13.6 8a1.7 2.3 0 1 0 .1 0M18.4 8a1.7 2.3 0 1 0 .1 0M22.4 11.5a1.7 2.2 0 1 0 .1 0';
 
@@ -24,6 +24,7 @@ const GLYPHS = {
   well: { walls: 'M7 28V18h18v10z', lights: 'M10 18h12v3H10z', ink: 'M7 22h18M9 18V9M23 18V9M5 10l11-6 11 6M16 6v7M14 13h4v3h-4z' },
   bench: { walls: 'M4 20h24v4H4z', lights: 'M20 13h5v5h-5z', ink: 'M7 24v5M25 24v5M5 13h12v4H5zM22 12c-1.5-2 1.5-3 0-5' },
   grove: { walls: 'M4 14c0-8 6-11 12-10 7-1 12 3 12 10 0 5-6 7-12 6-6 1-12-1-12-6z', lights: 'M14.4 22h3.2v4h-3.2z', ink: 'M12 29c1-4 1-6 0-9M20 29c-1-4-1-6 0-9M8 20v5M10.5 20.5v3M23.5 20v4' },
+  bog: { walls: 'M2 24c5-3 9-1 14-1s9-2 14 0v5H2z', lights: 'M6 26h9M19 26h8', ink: 'M17 23c1-6-3-8-1-14 1-3 0-5-1-7M16 12c4 0 5-2 9-2M15 16c-4 0-5-1-8-3M22 9h6M4 12h6M12 2h7' },
   den: { walls: 'M2 27c4-1 6-14 14-14s10 13 14 14z', lights: 'M12.5 27c0-9 7-9 7 0z', ink: 'M9 15c-3-2-4-5-4-8M14 12c-1-3-1-5 0-8M20 12c2-3 2-5 1-8M25 16c2-2 4-4 4-7' },
   memory: { walls: 'M9 28V14h14v14z', lights: 'M12 17h8v8h-8z', ink: 'M7 14h18l-4-5H11zM16 9V5M16 5a2 2 0 1 0-.1 0' },
 };

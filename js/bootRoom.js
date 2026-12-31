@@ -56,7 +56,7 @@ const RUGS = [
 // Where everything has its place, in metres from the middle of the floor, and the step from one to the next when there are several.
 const PLACES = {
   tankard: { at: [-0.335, 0.012, -0.235], turn: 0.7 },
-  coffee: { at: [-0.215, 0.012, -0.265], turn: -0.3, step: [0.084, 0, 0.09] },
+  coffee: { at: [-0.235, 0.012, -0.275], turn: -0.3, step: [0.084, 0, 0.09] },
   carrot: { at: [0.020, 0.012, -0.185], turn: 1.45, step: [0.036, 0, 0.026] },
   mandarin: { at: [0.165, 0.012, -0.215], turn: 0.5, step: [0, 0.068, 0.046] },
   apple: { at: [0.310, 0.012, -0.215], turn: 0.3, step: [0, 0.076, 0.058] },
@@ -71,6 +71,9 @@ const PLACES = {
   lights: { at: [0.350, 0.012, 0.050], turn: 0.4, step: [0.012, 0.010, 0.030] },
   bolt: { at: [0.225, 0.012, 0.190], turn: 0.5, step: [0.01, 0.034, 0.018] },
   cone: { at: [0.330, 0.012, 0.255], turn: 0.9, step: [0.06, 0.018, 0.028] },
+  cranberries: { at: [0.030, 0.012, 0.112], turn: 0.12, step: [0.108, 0, 0.044] },
+  wellington: { at: [0.175, 0.098, -0.215], turn: 0.22, step: [0, 0.10, 0.09] },
+  jug: { at: [-0.122, 0.012, -0.225], turn: 0.35, step: [0.15, 0, 0.20] },
 };
 const HAND = { towards: 0.1, y: 0.44, z: 0.27 };
 

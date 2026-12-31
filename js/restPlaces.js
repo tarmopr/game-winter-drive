@@ -1,4 +1,5 @@
-import { roads, houses, sauna } from './layout.js';
+import { BOG } from './bogLand.js';
+import { bogTrack, roads, houses, sauna } from './layout.js';
 
 const church = houses.find((house) => house.type === 'church');
 
@@ -26,6 +27,14 @@ const PLACES = [
     lines: [
       ['Tee on kuum. Saun ka.', 'The tea is hot. So is the sauna.'],
       ['Muri loeb tulesid üle järve. Kolme juures läks sassi.', 'Muri is counting the lights across the lake. He got lost at three.'],
+    ],
+  },
+  {
+    find: 'tea by the bog', road: roads.indexOf(bogTrack), index: 92, view: { x: BOG.x - 14, z: BOG.z, height: 6 }, fov: 46,
+    sounds: ['hoot', 'bogBurps', 'farHowl'], star: 10,
+    lines: [
+      ['Tee on kuum. Ümberringi on kümme tuhat aastat vaikust.', 'The tea is hot. All around it lie ten thousand years of quiet.'],
+      ['Raba kasvab millimeetri aastas. Tänane osa on juba tehtud.', 'A bog grows a millimetre a year. It has already done its share for today.'],
     ],
   },
 ];

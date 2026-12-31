@@ -62,6 +62,7 @@ Use real folklore and treat it as an ordinary part of village life. Creatures ar
 | The wolf | Nobody said his name aloud, for fear of calling him closer: hundreds of polite ones were used instead. He walked travellers home and kept worse company away. | Runs beside a calm driver through the long forest and sits down where it ends. Everybody calls him *somebody*. Whoever uses the real word is looked at from all sides. The list, the album and the paper never use it. |
 | Taliharjapäev | On 14 January the bear turns over in his den, and half the winter is over | He turns over when you honk, feels about for the alarm clock, and then puts out a sign |
 | Trees that walk | Three trees went for a walk, a lace came undone, the other two waited, and they never got going again | Three small spruces in *pastlad*, one with a lace undone, on their way to the bus |
+| The bog that keeps things | A priest's treasure sank there, and only two beer jugs were dug up again. Whatever falls in is kept for ever. | It answers a polite horn with a burp, and gives back a left wellington and a jug from 1703 |
 | Mardid and kadrid | Mummers in November, dark and white | Ask to be let into the car, set you a riddle and wish you luck either way |
 | Näärisokk | The New Year goat | Butts the car for luck |
 | Vastlapäev | Shrovetide: whoever slides farthest gets the longest flax | Tow Linda's sledge |

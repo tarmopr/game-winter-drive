@@ -9,10 +9,10 @@ const IN_HIS_HAND = { x: -0.80, y: 1.27, z: 0.14, scale: 2.6 };
 // Socks hang by their cuffs.
 const HANGS = { socks: { drop: 0.24, turn: Math.PI / 2 } };
 
-// How each neighbour takes a present. gives: what comes back, because nobody leaves a house empty-handed. loves: an answer for one thing alone.
+// How each neighbour takes a present. gives: what comes back, because nobody leaves a house empty-handed. loves: an answer for one thing alone. delights: what is found when somebody gets the one thing that was theirs.
 const NEIGHBOURS = {
   kuuse: { to: ['Leidale', 'For Leida'], thanks: ['Mulle? Istu, kohvi juba keeb. Kohv keeb alati.', 'For me? Sit down, the coffee is on. The coffee is always on.'], gives: 'coffee', loves: { coffee: ['See on ju minu kohv! Ja ikka kuum.', 'But this is my own coffee! And still hot.'] } },
-  kase: { to: ['Ainole', 'For Aino'], thanks: ['Oi, kullake. Nüüd pean ma sulle midagi kuduma.', 'Oh, dear. Now I shall have to knit you something.'], gives: 'socks', loves: { socks: ['Kaks vasakut? Siis on paremad kellelgi teisel.', 'Two left ones? Then somebody else has the right ones.'] } },
+  kase: { to: ['Ainole', 'For Aino'], thanks: ['Oi, kullake. Nüüd pean ma sulle midagi kuduma.', 'Oh, dear. Now I shall have to knit you something.'], gives: 'socks', loves: { cranberries: ['Jõhvikad! Nüüd tuleb kook. Kilo suhkrut on juba laual.', 'Cranberries! That means cake. The kilo of sugar is on the table already.'], socks: ['Kaks vasakut? Siis on paremad kellelgi teisel.', 'Two left ones? Then somebody else has the right ones.'] } },
   tamme: { to: ['Jaanile', 'For Jaan'], thanks: ['Aitäh. Vastu annan nõu: ära pidurda jääl.', 'Thanks. Here is some advice in return: do not brake on ice.'] },
   saare: { to: ['Helgile', 'For Helgi'], thanks: ['Ma nägin juba ristmikult, et sul on midagi kaasas.', 'I could see from the crossroads that you had something with you.'] },
   nurme: { to: ['Kaljule', 'For Kalju'], thanks: ['Minu ajal olid need suuremad. Aitäh.', 'In my day they were bigger. Thank you.'] },
@@ -26,7 +26,7 @@ const NEIGHBOURS = {
   jarve: { to: ['Mallele', 'For Mall'], thanks: ['Kass vaatas üle. Kala ei ole, aga sobib.', 'The cat has inspected it. It is no fish, but it will do.'] },
   pihla: { to: ['Sirjele', 'For Sirje'], thanks: ['Näed! Ma ju ütlesin, et olin hea laps!', 'You see! I told you I had been a good child!'], gives: 'apple' },
   lepa: { to: ['Heinole', 'For Heino'], thanks: ['Tasa! Selle ma peidan naise eest ära.', 'Shh! I shall hide this one from my wife.'] },
-  soo: { to: ['Urmasele', 'For Urmas'], thanks: ['Kas kiri oli ka juures? … Ei midagi, niisama küsin.', 'Was there a letter with it? … Never mind, just asking.'] },
+  soo: { to: ['Urmasele', 'For Urmas'], thanks: ['Kas kiri oli ka juures? … Ei midagi, niisama küsin.', 'Was there a letter with it? … Never mind, just asking.'], loves: { wellington: ['Vasak! Ma olen üheksa aastat ainult paremal jalal käinud!', 'The left one! For nine years I have been hopping on the right!'] }, delights: { wellington: 'both boots' } },
   kivi: { to: ['Lindale', 'For Linda'], thanks: ['Lastele! Kümme sekundit vaikust. Aitäh sulle.', 'For the children! Ten whole seconds of quiet. Thank you.'] },
   vana: { to: ['Õiele', 'For Õie'], thanks: ['Nii ilus! … Kes sa oled?', 'How lovely! … Who are you?'], gives: 'kroon', loves: { kroon: ['Näed, ma ju ütlesin, et see tuleb tagasi!', 'There, I told you it would come back!'] } },
 };
@@ -38,7 +38,8 @@ const MAIRE = {
 };
 const PASTOR = {
   to: ['Õpetajale', 'For the pastor'], thanks: ['Andja käsi ei väsi. Võtja oma ka mitte, nagu näha.', 'The hand that gives never tires. Nor does the one that takes, it seems.'],
-  loves: { candle: ['Küünal! Kirikus on neid alati üks puudu.', 'A candle! The church is always one short.'] },
+  loves: { candle: ['Küünal! Kirikus on neid alati üks puudu.', 'A candle! The church is always one short.'], jug: ['1703! Selle peitis minu eelkäija. Kaarti ta ei jätnud, janu küll.', '1703! One of my predecessors hid that. He left no map, only the thirst.'] },
+  delights: { jug: 'old thirst' },
 };
 const SANTA = {
   to: ['Jõuluvanale', 'For Santa'], thanks: ['Mulle? Tavaliselt käib see teistpidi.', 'For me? It usually goes the other way round.'],
@@ -149,6 +150,7 @@ export class Gifts {
       surprises.found.add('present');
       passenger.perform('joy');
     }
+    if (taker.delights?.[id]) surprises.found.add(taker.delights[id]);
     if (taker.id === 'snowman') {
       this.turnSnowman();
       this.handToSnowman(id);

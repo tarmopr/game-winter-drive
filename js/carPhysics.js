@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { clamp, damp, smoothstep, wrapAngle, lerp, makeRandom } from './util.js';
 import { tyreMiddle } from './carShape.js';
-import { driveHeight, roadEdge, nearestRoad, rinkDistance, obstacles, WORLD_HALF } from './layout.js';
+import { driveHeight, roadEdge, nearestRoad, isOnBareIce, obstacles, WORLD_HALF } from './layout.js';
 
 const GRAVITY = 9.81;
 const MAX_STEER = 0.60;
@@ -169,7 +169,7 @@ export class CarPhysics {
 
   surface() {
     const edge = roadEdge(this.x, this.z);
-    if (rinkDistance(this.x, this.z) < 0) return { grip: 0.13, drag: 0.02, edge, deep: 0, steadiness: STEADY_ON_ICE };
+    if (isOnBareIce(this.x, this.z)) return { grip: 0.13, drag: 0.02, edge, deep: 0, steadiness: STEADY_ON_ICE };
     const deep = smoothstep(0.1, 1.8, edge);
     const lost = smoothstep(4.5, 9, edge);
     return { grip: lerp(0.52, 0.40, deep), drag: ROLLING_DRAG + (0.41 * deep + lost * 0.26) * this.dynamics.heldBySnow, edge, deep, steadiness: 1 };

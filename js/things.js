@@ -85,6 +85,21 @@ export const THINGS = {
     sold: [['Lahti harutada tuleb ise. Mina proovisin novembris.', 'You will have to untangle it yourself. I tried in November.'], ['Jälle üks? Küla läheb nii valgeks, et ma pean hakkama pühkima ka taga.', 'Another one? The village is getting so bright that I shall have to sweep the back as well.']],
     uses: [{ says: ['Panen väravale', 'Put them over the gate'], outside: 'gateLights' }],
   },
+  cranberries: {
+    name: ['Jõhvikad', 'Cranberries'], about: ['Rabast, lume alt. Hapu nägu tuleb tasuta kaasa.', 'From the bog, from under the snow. The sour face comes free.'],
+    uses: [
+      eaten(['Söön ära', 'Eat them'], ['Hapu. Kõrvad liikusid ise.', 'Sour. My ears moved by themselves.'], { sound: 'bite' }),
+      forMuri(['Muri sülitas ühe välja. Siis sõi selle ikka ära.', 'Muri spat one out. Then he ate it after all.']),
+    ],
+  },
+  wellington: {
+    name: ['Vasak kummik', 'A left wellington'], about: ['Rabast. Seest kuiv. See teebki kahtlaseks.', 'From the bog. Dry inside, which is the suspicious part.'],
+    uses: [{ says: ['Proovin jalga', 'Try it on'], line: ['Parajasti minu number. Kahju, et jalgu on kaks.', 'Just my size. A pity about the other foot.'], sound: 'card', keeps: true }],
+  },
+  jug: {
+    name: ['Õllekann, 1703', 'A beer jug, 1703'], about: ['Keegi peitis selle rappa ja läks kaarti tooma.', 'Somebody hid it in the bog and went to fetch a map.'],
+    uses: [{ says: ['Puhun sisse', 'Blow across it'], line: ['Huu. Aidast vastati: huu.', 'Hoo. Something in the barn answered: hoo.'], sound: 'hoot', keeps: true }],
+  },
 };
 
 // These always lie in the boot. Nobody has ever taken them out.

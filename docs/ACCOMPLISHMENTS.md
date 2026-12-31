@@ -39,7 +39,7 @@ To play one by hand on the live site, use the **How** column and these from the 
 
 A **sample** is a point along a road, roughly one per metre: `(await import('./js/layout.js')).roads[0].samples[762]` gives its `x` and `z`. Road 0 is the main road, road 1 the lane in the west.
 
-## Muri's album (175)
+## Muri's album (181)
 
 A picture is taken when something turns up for the first time. The album outlives the round.
 
@@ -101,7 +101,7 @@ Any evening, any number of times. Keep the headlights on: a dark car in a yard w
 | `langev täht` | Langev täht<br>A falling star | Under a clear sky a star falls every minute or two. Look up at the right moment. From the console: `harmakyla.nightSky.shootStar(1)`. |
 | `virmalised` | Virmalised<br>Northern lights | Look north under a clear sky. They come every few minutes, and always at midnight. From the console: `harmakyla.nightSky.raiseLights()`. |
 
-### Tea stops (Teepausid, 3)
+### Tea stops (Teepausid, 4)
 
 Each place has a sign and a bench.
 
@@ -110,6 +110,7 @@ Each place has a sign and a bench.
 | `tea by the fields` | Tee põldude ääres<br>Tea by the fields | Stop at the bench on the western lane (road 1, sample 150), headlights off, hands off, 7 s. |
 | `tea by the church` | Tee kiriku juures<br>Tea by the church | The same at the bench by the church (main road, sample 392). |
 | `tea by the lake` | Tee järve ääres<br>Tea by the lake | The same at the bench by the lake (main road, sample 795). |
+| `tea by the bog` | Tee raba ääres<br>Tea by the bog | The same at the bench on the winter road across the bog (road 27, sample 92). |
 
 ### Village life (Külaelu, 19)
 
@@ -260,6 +261,18 @@ He leaves when you do. After 70 m he has forgotten you, and the oak bangs again.
 
 Honking sends the one who runs along away. The bear takes presents: the paw comes out for them.
 
+### The bog (Raba, 5)
+
+A winter road, marked with straw-topped poles, leaves the western lane at its samples 200 and 132, on both sides of Soo, and crosses the bog: road 27. The bog begins at sample 69 and ends at sample 153.
+
+| Find | In the album | How |
+| --- | --- | --- |
+| `quaking bog` | Maa õõtsub<br>The ground sways | Drive across the moss for three seconds, fast enough. The heavier the car, the higher the rings: 12 km/h will do in Siguli, 5 in the bus, and light Mull needs 20. On the ice of a pool nothing sways. |
+| `bog berries` | Marjad lume alt<br>Berries from under the snow | Stop within 5.5 m of the red tussock by the road, sample 118, and choose **Kraabin jõhvikaid**. Once an evening. They lie in the boot afterwards. |
+| `bog gives back` | Raba annab tagasi<br>The bog gives something back | Stop within 16 m of the fenced water, sample 107, and honk. It takes its time. The first honk is answered with a burp, the second with a left wellington, the third with a beer jug from 1703. Pick up the one thing before you ask for the next. |
+| `both boots` | Teine jalg ka<br>The other foot as well | Give the wellington to Urmas at Soo. |
+| `old thirst` | Kolmesaja-aastane janu<br>A thirst three hundred years old | Give the jug to the pastor while he rides along. |
+
 ### Oncoming traffic (Vastutulijad, 9)
 
 Eight neighbours drive about the village, at most three at a time. Stop on the road with one of them in sight: they stop beside you, window to window, and say something. It also works with somebody who is on foot between the car and a door, within 9 m. The horn brings back somebody who has just said their line. After a talk each of them keeps quiet for 75 seconds.
@@ -367,7 +380,7 @@ They follow the real date. **Calendar** on the start screen picks one of them at
 
 ## Muri's list (77)
 
-The list holds the **main** accomplishments, the album holds every one. What only stands in the album is under [Side accomplishments](#side-accomplishments-14).
+The list holds the **main** accomplishments, the album holds every one. What only stands in the album is under [Side accomplishments](#side-accomplishments-17).
 
 In the pause menu, on 7 pages, and in the picture of the last house. The arrows turn the pages, and the menu opens on the page of the newest line. A tap on a line shows its hint. A line with several finds is done when all of them have turned up. Muri says a hint aloud after about two minutes of driving without any discovery.
 
@@ -421,7 +434,7 @@ Once every delivery of the evening is made, the end card and the road show how m
 | Ask the lake a question. | `echo` |
 | Make a wish. | `langev täht` |
 | See the sky dance. | `virmalised` |
-| Drink tea in three quiet places. | `tea by the fields`, `tea by the church`, `tea by the lake` |
+| Drink tea in four quiet places. | `tea by the fields`, `tea by the church`, `tea by the lake`, `tea by the bog` |
 | Meet somebody who lives in a well. | `nakk` |
 
 ### In the warm (Soojas, 12)
@@ -458,7 +471,7 @@ Once every delivery of the evening is made, the end card and the road show how m
 | Leave a light on for somebody. | `own lantern` |
 | Hang lights over a dark gate. | `gate lights` |
 
-### Deep in the woods (Sügaval metsas, 5)
+### Deep in the woods (Sügaval metsas, 7)
 
 | Line | Find |
 | --- | --- |
@@ -467,6 +480,8 @@ Once every delivery of the evening is made, the end card and the road show how m
 | Be walked home. Do not ask by whom. | `seen home` |
 | Help somebody turn over in his sleep. | `bear` |
 | Find out where three trees are going. | `walking trees` |
+| Pick something red in the snow. | `bog berries` |
+| Get back what somebody else lost. | `bog gives back` |
 
 ### Wonders and feasts (Imed ja pühad, 12)
 
@@ -485,7 +500,7 @@ Once every delivery of the evening is made, the end card and the road show how m
 | Send a sledge much too far. | `longest ride` |
 | Salute the flag. | `flag day` |
 
-### Side accomplishments (14)
+### Side accomplishments (17)
 
 These are in the album only, each for a reason. The check `docs` fails when a find is neither on the list nor here.
 
@@ -505,6 +520,9 @@ These are in the album only, each for a reason. The check `docs` fails when a fi
 | `said the word` | A mishap: manners say the opposite |
 | `polite bear` | A second honk at somebody who sleeps is nothing to recommend |
 | `shoelace` | The first step to `walking trees` |
+| `quaking bog` | It happens to everybody who drives there |
+| `both boots` | The way on from `bog gives back`, for those who know who hops |
+| `old thirst` | The way on from `bog gives back`, and it takes a passenger |
 
 ### What the car can wear (15)
 

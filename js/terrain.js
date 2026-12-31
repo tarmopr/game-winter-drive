@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { WORLD_HALF, FIELD_SIZE, ICE_LEVEL, ICE_ROAD_HALF_WIDTH, RINK, groundHeight, roadEdge, packRoadField } from './layout.js';
+import { bogDistance } from './bogLand.js';
 import { villageMaterial } from './lighting.js';
+import { quakeLifts, quakePars, quakeTurns, quakeUniforms } from './quake.js';
 import { smoothstep, valueNoise } from './util.js';
 import { makeSnowDetailTexture, makeCrackTexture } from './textures.js';
 
@@ -30,6 +32,7 @@ export const terrainUniforms = {
   uCrackMap: { value: null },
   // Where the ice has cracked: x, z, how far the crack has run, how visible it still is.
   uCracks: { value: Array.from({ length: MAX_CRACKS }, () => new THREE.Vector4()) },
+  ...quakeUniforms,
 };
 
 const snowPars = /* glsl */ `
@@ -259,7 +262,7 @@ export function terrainMaterials(environment) {
   terrainUniforms.uSnowDetail.value = makeSnowDetailTexture();
   terrainUniforms.uCrackMap.value = makeCrackTexture();
   const snow = villageMaterial({ color: 0xffffff }, {
-    wrap: 0.22, headWrap: 0.05, uniforms: terrainUniforms, fragmentPars: snowPars, fragmentColor: snowColor, fragmentSurface: snowSurface, fragmentFinish: snowFinish,
+    wrap: 0.22, headWrap: 0.05, uniforms: terrainUniforms, vertexPars: quakePars, vertexNormal: quakeTurns, vertexPosition: quakeLifts, fragmentPars: snowPars, fragmentColor: snowColor, fragmentSurface: snowSurface, fragmentFinish: snowFinish,
   });
   const ice = villageMaterial({ color: 0xffffff, roughness: 0.15, envMap: environment }, { fragmentPars: icePars, fragmentColor: iceColor, fragmentSurface: iceSurface, wrap: 0 });
   return { snow, ice };
@@ -271,7 +274,8 @@ export async function buildTerrain(scene, { snow, ice }, onProgress) {
   const split = (x, z, size) => {
     const nearest = nearestEdgeInTile(x, z, size);
     const lakeside = Math.hypot(x + size / 2 - RINK.x, z + size / 2 - RINK.z) < size * 0.7 + 14;
-    if (size > 20 && (nearest < (size > 40 ? 14.5 : 9) || lakeside)) {
+    const onBog = bogDistance(x + size / 2, z + size / 2) < size * 0.7;
+    if (size > 20 && (nearest < (size > 40 ? 14.5 : 9) || lakeside || onBog)) {
       const half = size / 2;
       split(x, z, half);
       split(x + half, z, half);

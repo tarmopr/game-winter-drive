@@ -1,9 +1,10 @@
 import * as THREE from 'three';
-import { makeRandom, clamp, smoothstep, valueNoise } from './util.js';
+import { makeRandom, clamp, lerp, smoothstep, valueNoise } from './util.js';
 import { villageMaterial, shared, grainPars } from './lighting.js';
 import { makeVegetationAtlas, atlasUv } from './vegetationAtlas.js';
 import { cutoutTexture } from './textures.js';
-import { WORLD_HALF, groundHeight, roadEdge, lakeDistance, forestDensity, isClearOfHouses, nearestRoad, obstacles, clearings, houses, saunaPathDistance, isInGrove, isKeptClear } from './layout.js';
+import { WORLD_HALF, groundHeight, roadEdge, lakeDistance, forestDensity, isClearOfHouses, nearestRoad, obstacles, clearings, houses, saunaPathDistance, isByBog, isInGrove, isKeptClear } from './layout.js';
+import { BOG, bogDistance } from './bogLand.js';
 import { distanceToObstacle, addBreakable } from './colliders.js';
 import { TreeDetail } from './treeDetail.js';
 import { strengthOfSpruce, strengthOfAppleTree } from './strengths.js';
@@ -464,6 +465,55 @@ function buildPine(seed, height) {
   return mesh.build();
 }
 
+// Two hundred years old and no taller than a car: a bog gives a pine nothing but rain. needles: the share of its boughs that still have any.
+export function buildBogPine(seed, { height, leans, needles = 1 }) {
+  const random = makeRandom(seed);
+  const mesh = new PlantMesh();
+  const [bark, girth] = needles ? ['pineBark', 0.021] : ['darkBark', 0.017];
+  const steps = 7;
+  const turn = random() * Math.PI * 2;
+  const path = [];
+  const radii = [];
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const bow = leans * height * Math.sin(t * 2.4) + height * 0.05 * Math.sin(t * 7 + seed);
+    path.push(new THREE.Vector3(Math.cos(turn) * bow, t * height - 0.15, Math.sin(turn) * bow));
+    radii.push(height * girth * (1 - t * 0.72));
+  }
+  mesh.tube(path, radii, 7, bark, 1, 0.7);
+  const tuft = (centre, size) => {
+    const facing = random() * Math.PI;
+    for (let k = 0; k < 3; k++) {
+      const yaw = facing + (k * Math.PI) / 3;
+      const across = new THREE.Vector3(Math.cos(yaw), random.range(-0.25, 0.25), Math.sin(yaw)).normalize();
+      const rise = k ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(-Math.sin(yaw), 0.4, Math.cos(yaw)).normalize();
+      const corners = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => {
+        const p = centre.clone().addScaledVector(across, a * size).addScaledVector(rise, b * size * 0.62);
+        const n = p.clone().sub(centre).multiplyScalar(0.9 / size).add(new THREE.Vector3(0, 0.9, 0));
+        return mesh.vertex(p, n, atlasUv('pine', a * 0.5 + 0.5, 0.5 - b * 0.5), 0.74 + b * 0.24, 0.82 + b * 0.60);
+      });
+      mesh.quad(...corners);
+    }
+  };
+  const boughs = 13;
+  for (let b = 0; b < boughs; b++) {
+    const t = 0.26 + 0.70 * (b / (boughs - 1));
+    const k = Math.min(steps - 1, Math.floor(t * steps));
+    const base = path[k].clone().lerp(path[k + 1], t * steps - k);
+    const yaw = b * 2.399 + random.range(-0.5, 0.5);
+    const length = height * (0.25 - 0.09 * t) * random.range(0.6, 1.2);
+    const end = base.clone().add(new THREE.Vector3(Math.cos(yaw) * length, length * random.range(0.05, 0.5), Math.sin(yaw) * length));
+    const mid = base.clone().lerp(end, 0.5).add(new THREE.Vector3(0, -length * 0.14, 0));
+    mesh.tube([base, mid, end], [0.0085, 0.006, 0.003].map((r) => r * height), 4, bark, 0.85);
+    if (random() > needles) continue;
+    const size = height * random.range(0.10, 0.145);
+    tuft(end, size);
+    if (random() < 0.75) tuft(mid.clone().lerp(end, 0.35).add(new THREE.Vector3(0, size * 0.4, 0)), size * 0.85);
+  }
+  if (needles) for (const [across, along] of [[0, 0], [0.09, 0.05], [-0.08, 0.06]]) tuft(path[steps].clone().add(new THREE.Vector3(across * height, -0.02 * height, along * height)), height * 0.12);
+  return mesh.build();
+}
+
 function buildCards(cell, count, size, seed, squash = 1) {
   const random = makeRandom(seed);
   const mesh = new PlantMesh();
@@ -551,10 +601,8 @@ const TRUNK_KINDS = new Set(['spruce', 'birch', 'linden', 'apple', 'pine']);
 export class Vegetation {
   constructor() {
     const atlas = makeVegetationAtlas();
-    this.material = villageMaterial({ map: atlas.texture, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.92 }, {
-      wrap: 0.42, headWrap: 0.35, vertexPars: foliageVertexPars, vertexPosition: 'vTint = tint; vPresence = presence;', fragmentPars: foliagePars, fragmentColor: foliageColor, fragmentSurface: foliageSurface, fragmentFinish: foliageFinish,
-    });
-    this.material.alphaToCoverage = true;
+    this.atlas = atlas.texture;
+    this.material = this.needlesThat({});
     this.bareMaterial = villageMaterial({ map: atlas.texture, side: THREE.DoubleSide, roughness: 0.92 }, {
       wrap: 0.42, headWrap: 0.35, vertexPars: foliageVertexPars, vertexPosition: 'vTint = tint; vPresence = presence;', fragmentPars: foliagePars, fragmentColor: bareColor, fragmentSurface: foliageSurface, fragmentFinish: foliageFinish, captureAlpha: 'diffuseColor.a', silhouette: { alphaTest: 0.3 },
     });
@@ -598,6 +646,15 @@ export class Vegetation {
     this.quad = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
     this.farMaterial = this.makeFarMaterial();
     this.detail = new TreeDetail(this.farMaterial, this.quad);
+  }
+
+  // Needles and bark, for trees that move in a way of their own.
+  needlesThat({ uniforms, vertexPars = '', vertexPosition = '', silhouette }) {
+    const material = villageMaterial({ map: this.atlas, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.92 }, {
+      wrap: 0.42, headWrap: 0.35, uniforms, silhouette, vertexPars: foliageVertexPars + vertexPars, vertexPosition: `vTint = tint; vPresence = presence; ${vertexPosition}`, fragmentPars: foliagePars, fragmentColor: foliageColor, fragmentSurface: foliageSurface, fragmentFinish: foliageFinish,
+    });
+    material.alphaToCoverage = true;
+    return material;
   }
 
   // Distant trees are pictures of the near ones.
@@ -803,9 +860,9 @@ export function plantVegetation(vegetation) {
     obstacles.push({ x, z, r: 0.55 * scale, kind: 'brush' });
   };
 
-  // The forest drew its lots before anybody knew of the grove, so every other tree stands where it always has.
+  // The forest drew its lots before anybody knew of the grove or the bog, so every other tree stands where it always has.
   const edgeOfOldRoads = (x, z) => {
-    if (!isInGrove(x, z)) return roadEdge(x, z);
+    if (!isInGrove(x, z) && !isByBog(x, z)) return roadEdge(x, z);
     const { distance, road } = nearestRoad(x, z);
     return distance - road.halfWidth;
   };
@@ -838,7 +895,7 @@ export function plantVegetation(vegetation) {
 
   const placeTuft = (variant, x, z, scale) => {
     const patch = valueNoise(x / 11 + 40, z / 11);
-    if (patch < 0 || saunaPathDistance(x, z) <= 1) return;
+    if (patch < 0 || saunaPathDistance(x, z) <= 1 || (isByBog(x, z) && roadEdge(x, z) < 1)) return;
     vegetation.place('grass', variant, x, z, scale * (0.55 + 0.7 * patch), { tilt: 0.25 * valueNoise(x * 3, z * 3) });
   };
 
@@ -891,6 +948,31 @@ export function plantVegetation(vegetation) {
       const z = house.z + house.right.z * along + house.front.z * front;
       if (roadEdge(x, z) < 1 || Math.abs(along - house.entrance.across) < KEEPS_DOOR_CLEAR) continue;
       plantShrub(i % 2, x, z, random.range(0.5, 0.8));
+    }
+  }
+}
+
+const BOG_FOREST = { spacing: 3.7, reach: { west: 72, east: 104, north: 86, south: 76 }, thickensOver: 30, dwarfed: 0.34 };
+
+// Pines that get smaller and thinner the nearer they stand to the bog, and the forest along the way there.
+export function plantBogForest(vegetation) {
+  const random = makeRandom(1718);
+  const { spacing, reach, thickensOver, dwarfed } = BOG_FOREST;
+  for (let gz = BOG.z - reach.north; gz < BOG.z + reach.south; gz += spacing) {
+    for (let gx = BOG.x - reach.west; gx < BOG.x + reach.east; gx += spacing) {
+      const x = gx + random.range(0.05, 0.95) * spacing;
+      const z = gz + random.range(0.05, 0.95) * spacing;
+      const [roll, pick, size, stretch] = [random(), random(), random.range(0.8, 1.15), random.range(0.92, 1.1)];
+      const beyond = bogDistance(x, z);
+      if (beyond < 3 || !isByBog(x, z) || forestDensity(x, z) < 0.05) continue;
+      if (roadEdge(x, z) < 1.9 + 0.8 * valueNoise(x / 9, z / 9) || !isClearOfHouses(x, z, 6.5)) continue;
+      const grown = smoothstep(2, thickensOver, beyond);
+      if (roll > lerp(0.42, 0.74, grown)) continue;
+      const species = pick < lerp(0.80, 0.42, grown) ? 'pine' : pick < lerp(0.93, 0.62, grown) ? 'birch' : 'spruce';
+      const variant = Math.floor(random() * Math.min(vegetation.models[species].length, 3));
+      const scale = size * lerp(species === 'pine' ? dwarfed : dwarfed * 0.8, 1, grown);
+      vegetation.place(species, variant, x, z, scale, { stretch: stretch * lerp(0.85, 1, grown) });
+      obstacles.push({ x, z, r: 0.24 * scale, kind: 'tree' });
     }
   }
 }

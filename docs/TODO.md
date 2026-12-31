@@ -10,9 +10,9 @@ What the owner has asked for, cut into releases, and how far each one is. The ru
 
 - [ ] **32** Bog: we are missing a raised bog (raba). Research how it looks and feels and its Estonian folklore, and add fitting items, characters and so on. Here: the place, how it feels to drive on, and the items.
 
-Steps: [x] references and causes [ ] rough version [ ] look and improve [ ] frames, keyboard, phone [ ] critic and second pass [ ] documents and checks [ ] released
+Steps: [x] references and causes [x] rough version [x] look and improve [x] frames, keyboard, phone [x] critic and second pass [x] documents and checks [ ] released
 
-Where it stands: the land, frozen pools, pines, tower, boardwalk and winter road are in the working tree, not committed. Next: the ground that sways, cranberries under the snow, what the open water gives back, and a bench for tea.
+Where it stands: committed as 1.50.0. Next: the whole suite, then the release.
 
 <!-- The one release in work, moved here from Next:
 

@@ -105,6 +105,32 @@ function wrapper(length, width, height) {
   return geometry;
 }
 
+// Salt glaze the colour of the bog, with the year in blue.
+const jugGlaze = () => painted(1024, 1024, (ctx, w, h) => {
+  const random = makeRandom(1703);
+  const glaze = ctx.createLinearGradient(0, h, 0, 0);
+  for (const [at, shade] of [[0, '#4d3420'], [0.35, '#8a6238'], [0.62, '#a57a48'], [0.80, '#6e4a2a'], [1, '#2a1a10']]) glaze.addColorStop(at, shade);
+  ctx.fillStyle = glaze;
+  ctx.fillRect(0, 0, w, h);
+  for (let i = 0; i < 2600; i++) {
+    ctx.fillStyle = random() < 0.6 ? 'rgb(50 28 14 / .35)' : 'rgb(214 176 122 / .28)';
+    ctx.beginPath();
+    ctx.arc(random() * w, random() * h, 1 + random() * 4, 0, 7);
+    ctx.fill();
+  }
+  ctx.strokeStyle = ctx.fillStyle = '#1c2c5e';
+  ctx.lineWidth = 9;
+  for (const y of [0.42, 0.72]) ctx.strokeRect(-20, h * y, w + 40, 0.5);
+  ctx.textAlign = 'center';
+  ctx.font = 'italic 700 104px Georgia, serif';
+  ctx.fillText('1703', w / 2, h * 0.60);
+  for (const side of [-1, 1]) for (let i = 0; i < 4; i++) {
+    ctx.beginPath();
+    ctx.ellipse(w / 2 + side * (190 + i * 34), h * (0.57 + 0.03 * Math.sin(i * 2)), 8, 24, side * 0.7, 0, 7);
+    ctx.fill();
+  }
+});
+
 function checkedCloth() {
   return painted(256, 256, (ctx, w, h) => {
     ctx.fillStyle = '#e9e5da';
@@ -328,6 +354,51 @@ const MODELS = {
     sparklerWire(work);
     work.of('matte').add(new THREE.BoxGeometry(0.050, 0.0065, 0.024), [0.46, 0.045, 0.05], at(-0.078, 0.0035, 0));
     work.of('matte').add(new THREE.BoxGeometry(0.010, 0.0069, 0.0244), [0.80, 0.62, 0.20], at(-0.062, 0.0035, 0));
+  },
+  cranberries(work) {
+    const [half, deep, height] = [0.050, 0.036, 0.044];
+    const bark = (p) => mix3([0.50, 0.43, 0.33], [0.10, 0.075, 0.055], step01(0.60, 0.72, noise(p.x * 60 + p.z * 60 + 40, p.y * 420 + 20)));
+    for (const s of [-1, 1]) {
+      work.of('matte').add(new THREE.BoxGeometry(half * 2, height, 0.003, 24, 12, 1), bark, at(0, height / 2, s * deep));
+      work.of('matte').add(new THREE.BoxGeometry(0.003, height, deep * 2, 1, 12, 20), bark, at(s * half, height / 2, 0));
+      work.of('matte').add(tube([v3(-half - 0.002, height, s * deep), v3(0, height + 0.001, s * (deep + 0.001)), v3(half + 0.002, height, s * deep)], 0.0026), [0.16, 0.055, 0.025]);
+    }
+    work.of('matte').add(new THREE.BoxGeometry(half * 2, 0.026, deep * 2), [0.09, 0.008, 0.012], at(0, 0.013, 0));
+    const random = makeRandom(17);
+    const berry = new THREE.SphereGeometry(1, 14, 10);
+    for (let i = 0; i < 92; i++) {
+      const [x, z] = [random.range(-1, 1), random.range(-1, 1)];
+      const size = random.range(0.0058, 0.0078);
+      const heap = 0.030 + 0.020 * (1 - x * x) * (1 - z * z) + random.range(0, 0.005);
+      work.of('glossy').add(berry, mix3([0.52, 0.014, 0.018], [0.25, 0.006, 0.014], random()), at(x * (half - 0.008), heap, z * (deep - 0.008)).scale(v3(size, size, size)));
+    }
+  },
+  // Lying on its side. The mouth is at -x, the toe points along z.
+  wellington(work) {
+    const [RUBBER, SOLE, LINING, PEAT] = [[0.030, 0.062, 0.034], [0.17, 0.095, 0.040], [0.42, 0.34, 0.24], [0.030, 0.018, 0.010]];
+    const upright = (p) => v3(p.y - 0.050, 0.13 - p.x, p.z);
+    const shaft = taperedCapsule(v3(0, 0.05, -0.035), v3(0, 0.32, -0.045), 0.046, 0.066);
+    const foot = blend(0.04, ellipsoid(0, 0.045, 0.062, 0.045, 0.043, 0.088), ellipsoid(0, 0.045, -0.045, 0.040, 0.050, 0.052));
+    const outside = blend(0.035, shaft, foot);
+    const boot = (p) => {
+      const q = upright(p);
+      const rib = 0.0016 * step01(0.6, 1, Math.sin(q.y * 330)) * step01(0.075, 0.095, q.y) * step01(0.125, 0.105, q.y);
+      return Math.max(outside(q) - rib, q.y - 0.275, 0.004 - q.y);
+    };
+    const colour = (p) => {
+      const q = upright(p);
+      if (q.y > 0.270 && Math.hypot(q.x, q.z + 0.045) < 0.054) return LINING;
+      if (q.y < 0.022) return SOLE;
+      return mix3(RUBBER, PEAT, step01(0.56, 0.74, speckle(p, 34)) * step01(0.20, 0.06, q.y));
+    };
+    work.of('waxy').sculpt(v3(0.02, 0.050, 0.004), boot, colour, { across: 120, down: 90, reach: 0.30 });
+  },
+  jug(work) {
+    const profile = [[0, 0.001], [0.044, 0.001], [0.050, 0.005], [0.066, 0.040], [0.073, 0.074], [0.069, 0.106], [0.053, 0.136], [0.041, 0.156], [0.039, 0.176], [0.044, 0.196], [0.046, 0.200], [0.043, 0.202], [0.036, 0.194], [0.033, 0.170], [0.034, 0.150], [0, 0.146]];
+    const curve = new THREE.CatmullRomCurve3(profile.map(([radius, y]) => v3(radius, y, 0)));
+    const turnedOnWheel = new THREE.LatheGeometry(curve.getPoints(90).map(({ x, y }) => new THREE.Vector2(Math.max(0, x), y)), 72).rotateY(Math.PI);
+    work.printed(turnedOnWheel, jugGlaze(), [0.24, 0]);
+    work.of('glossy').add(tube([v3(0.040, 0.182, 0), v3(0.066, 0.190, 0), v3(0.094, 0.166, 0), v3(0.098, 0.122, 0), v3(0.082, 0.088, 0), v3(0.066, 0.078, 0)], 0.0085, 12, 60), (p) => mix3([0.20, 0.105, 0.045], [0.10, 0.048, 0.022], speckle(p, 90)));
   },
   // Wound up by somebody who meant well.
   lights(work) {

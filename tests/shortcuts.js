@@ -1,6 +1,7 @@
 // Plays any accomplishment in the browser: const { find } = await import('/tests/shortcuts.js'); await find('pike')
-import { DEN, GROVE, WELLS, RINK, houses, iceRoad, nearestOnRoad, roads, sauna } from '../js/layout.js';
+import { DEN, GROVE, WELLS, RINK, bogTrack, houses, iceRoad, nearestOnRoad, roads, sauna } from '../js/layout.js';
 import { PICTURES } from '../js/albumPages.js';
+import { OPEN_WATER } from '../js/bog.js';
 import { restPlaces } from '../js/restPlaces.js';
 import { busStop } from '../js/props.js';
 import { CARS } from '../js/cars.js';
@@ -720,6 +721,16 @@ async function walkedHome() {
   await steer(() => ({ brake: car.speed > 1 ? 0.6 : 0, handbrake: car.speed <= 1 }), () => isFound('seen home') && car.speed < 0.3, 20);
 }
 
+async function askBog(times) {
+  stopBeside(OPEN_WATER);
+  for (let i = 0; i < times; i++) {
+    await until(() => !stories.bog.isAnswering && !stories.bog.water.isStirred);
+    hush();
+    await honk();
+    await until(() => !stories.bog.isAnswering);
+  }
+}
+
 async function tieLace() {
   const { walkingTrees } = stories;
   stopBeside(walkingTrees.middle);
@@ -750,7 +761,7 @@ const PLAYS = {
   'langev täht': () => { onRoad(roads[MAIN], 300); village.nightSky.shootStar(1); },
   virmalised: () => { onRoad(roads[MAIN], FACING_NORTH); village.nightSky.raiseLights(); },
 
-  ...each(['tea by the fields', 'tea by the church', 'tea by the lake'], (find) => () => haveTea(find)),
+  ...each(['tea by the fields', 'tea by the church', 'tea by the lake', 'tea by the bog'], (find) => () => haveTea(find)),
 
   kirik: () => flashBeam(1),
   pastor: () => flashBeam(5),
@@ -847,6 +858,12 @@ const PLAYS = {
     await until(() => stories.walkingTrees.isAtBusStop);
     stopBeside(stories.walkingTrees.middle);
   },
+
+  'quaking bog': async () => { await follow(bogTrack, { from: 60, speed: 10 }, () => isFound('quaking bog')); },
+  'bog berries': async () => { stopBeside(stories.bog.patch); await until(() => { hush(); const { deed } = stories.bog; deed?.does(); return deed; }); },
+  'bog gives back': () => askBog(2),
+  'both boots': async () => { inYard(homeOf('soo')); await until(() => surprises.host?.id === 'soo', { atMost: ELF_HAS_SPOKEN }); hush(); await fromBoot('wellington', 'Urmasele'); },
+  'old thirst': async () => { await drivePastor(); await until(() => stories.pastor.isAboard); await fromBoot('jug', 'Õpetajale'); },
 
   mardid: () => celebrate('mardipaev'),
   kadrid: () => celebrate('kadripaev'),

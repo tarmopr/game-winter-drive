@@ -479,6 +479,25 @@ export class SoundScape {
     this.voice([[0, 760, 0.5], [0.10, 1250, 0.0001]], { type: 'sine', gain: 0.12, wet: true, delay: delay + 0.17 });
   }
 
+  // The bigger the bubble, the deeper the note.
+  bubbleBursts(size) {
+    const pitch = 46 / Math.sqrt(size);
+    this.voice([[0, pitch * 0.8, 0.6], [0.05, pitch * 2.1, 1], [0.10 + size * 0.3, pitch * 1.1, 0.0001]], { type: 'sine', filter: ['lowpass', 900, 1], gain: 0.35 + size * 0.6 });
+    this.burst({ filter: 'lowpass', from: 1300, to: 260, seconds: 0.12 + size * 0.5, gain: 0.12 + size * 0.5 });
+  }
+
+  // Moss and gas from eleven thousand years.
+  bogBurps() {
+    this.voice([[0, 58, 0.5], [0.10, 82, 1], [0.28, 66, 0.9], [0.52, 88, 0.7], [0.95, 41, 0.0001]], { filter: ['bandpass', 240, 2.2], gain: 1.1, vibrato: 13 });
+    this.voice([[0, 116, 0.4], [0.12, 170, 1], [0.36, 128, 0.7], [0.8, 74, 0.0001]], { type: 'square', filter: ['bandpass', 420, 3], gain: 0.16, vibrato: 22, delay: 0.03 });
+  }
+
+  // A floating meadow passes the weight on from one tussock to the next.
+  bogSways(strength) {
+    this.voice([[0, 38, 0.1], [0.5, 47, 1], [1.2, 36, 0.0001]], { type: 'triangle', filter: ['lowpass', 170, 2], gain: 0.5 * strength });
+    this.burst({ filter: 'lowpass', from: 320, to: 130, seconds: 0.9, attack: 0.25, gain: 0.16 * strength });
+  }
+
   plunge() {
     this.burst({ filter: 'lowpass', from: 1900, to: 160, seconds: 0.9, gain: 0.85 });
     this.burst({ from: 3200, to: 1500, seconds: 1.5, attack: 0.05, gain: 0.22, delay: 0.06 });

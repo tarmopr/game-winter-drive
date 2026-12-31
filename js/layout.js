@@ -1,3 +1,4 @@
+import { bogDistance, nearestPool, withBog, withTussocks } from './bogLand.js';
 import { clamp, lerp, smoothstep, valueNoise, fbm } from './util.js';
 
 export const WORLD_HALF = 320;
@@ -146,7 +147,7 @@ for (const house of houses) {
   }
 }
 
-const [, , westShoreLane, eastShoreLane] = roads;
+const [, westernLane, westShoreLane, eastShoreLane] = roads;
 const shoreEnd = (lane) => lane.samples.at(-1);
 const asPoint = ({ x, z }) => [x, z];
 export const iceRoad = makeRoad('ice', [asPoint(shoreEnd(westShoreLane)), [73, 32], [98, 26], [124, 24], [150, 29], [169, 39], asPoint(shoreEnd(eastShoreLane))], ICE_ROAD_HALF_WIDTH);
@@ -189,8 +190,20 @@ function isByDen(x, z) {
   return ahead < TREES_KEEP_OFF_DEN.ahead && ((aside < TREES_KEEP_OFF_DEN.aside && ahead > -TREES_KEEP_OFF_DEN.behind) || (aside < trunk.aside && ahead > -trunk.behind));
 }
 
+// Hay and timber used to come home this way as soon as the bog could bear a horse. Urmas still marks it with spruce twigs.
+const onWesternLane = (index) => asPoint(westernLane.samples[index]);
+export const bogTrack = makeRoad('track', [onWesternLane(200), [-158, -59], [-182, -52], [-205, -39], [-219, -20], [-219, -1], [-211, 17], [-195, 30], [-174, 31], [-156, 19], onWesternLane(132)], LANE_HALF_WIDTH);
+roads.push(bogTrack);
+const BOG_FOREST_REACH = 24;
+
+// The bog, and the forest that one sees from it or drives through on the way there.
+export function isByBog(x, z) {
+  const beyond = bogDistance(x, z);
+  return beyond < BOG_FOREST_REACH || (beyond < Infinity && nearestOnRoad(bogTrack, x, z).distance < BOG_FOREST_REACH);
+}
+
 // Where the forest leaves room for something else.
-export const isKeptClear = (x, z) => isInGrove(x, z) || isByDen(x, z);
+export const isKeptClear = (x, z) => isInGrove(x, z) || isByDen(x, z) || isByBog(x, z);
 
 export const deliveries = houses.filter((house) => house.deliver);
 export const sauna = houses.find((house) => house.type === 'sauna');
@@ -251,7 +264,7 @@ export function rinkDistance(x, z) {
 function hills(x, z) {
   const church = 5.5 * Math.exp(-(((x + 4) / 62) ** 2 + ((z + 158) / 48) ** 2));
   const rolling = 5.2 * fbm(x / 170 + 3.1, z / 170 - 1.7, 3) + 1.4 * fbm(x / 47, z / 47, 2);
-  const natural = 3.6 + rolling + church + 2.5 * smoothstep(150, 320, Math.hypot(x, z));
+  const natural = withBog(x, z, 3.6 + rolling + church + 2.5 * smoothstep(150, 320, Math.hypot(x, z)));
   const shore = lakeDistance(x, z);
   const bowl = lerp(LAKE_LEVEL, LAKE_LEVEL + 1.1, smoothstep(0, 5, shore));
   return lerp(bowl, natural, smoothstep(1, 46, shore));
@@ -307,6 +320,10 @@ for (const road of roads.filter((r) => r.kind === 'lane')) {
   if (nearestOnRoad(mainRoad, last.x, last.z).distance < 1.5) pinEnd(road, false, heightOnMain(last), 26);
 }
 for (const fromStart of [true, false]) pinEnd(groveTrack, fromStart, heightOnMain(groveTrack.samples.at(fromStart ? 0 : -1)), JOINS_SHORE_OVER);
+for (const fromStart of [true, false]) {
+  const { x, z } = bogTrack.samples.at(fromStart ? 0 : -1);
+  pinEnd(bogTrack, fromStart, westernLane.samples[nearestOnRoad(westernLane, x, z).index].y, JOINS_SHORE_OVER);
+}
 pinEnd(iceRoad, true, shoreEnd(westShoreLane).y, JOINS_SHORE_OVER);
 pinEnd(iceRoad, false, shoreEnd(eastShoreLane).y, JOINS_SHORE_OVER);
 for (const house of houses) {
@@ -419,6 +436,7 @@ export function groundHeight(x, z) {
   const openGround = smoothstep(0.3, 2.2, e);
   let bankOnIce = 0;
   if (lake > 0) y += openGround * (0.16 + 0.12 * valueNoise(x / 3.1, z / 3.1) + 0.05 * valueNoise(x / 0.9, z / 0.9)) * smoothstep(0, 3, lake);
+  y = withTussocks(x, z, y, smoothstep(0.6, 3.5, e));
   if (e < FIELD_REACH - 1) {
     const profile = bilinear(roadHeight, x, z);
     if (Number.isFinite(profile)) {
@@ -446,8 +464,12 @@ export const ICE_LEVEL = LAKE_LEVEL - 0.05;
 
 export function driveHeight(x, z) {
   const ground = groundHeight(x, z);
-  return rinkDistance(x, z) < 1 ? Math.max(ground, ICE_LEVEL) : ground;
+  if (rinkDistance(x, z) < 1) return Math.max(ground, ICE_LEVEL);
+  const { pool, distance } = nearestPool(x, z);
+  return distance < 1 ? Math.max(ground, pool.level) : ground;
 }
+
+export const isOnBareIce = (x, z) => rinkDistance(x, z) < 0 || nearestPool(x, z).distance < -0.2;
 
 export function packRoadField() {
   const packed = new Float32Array(cellCount * 4);

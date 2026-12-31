@@ -2,6 +2,15 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.50.0 (2026-12-31)
+
+- **There is a bog behind Soo.** Follow the poles with straw on top, off the western lane. Frozen pools, pines that are a hundred years old and as tall as you, a lookout tower, and a sign that allows one horse.
+- **The ground sways.** That is what it does when several metres of wet moss lie under a road. The heavier the car, the more it shows. The pines nod.
+- One tussock is blushing under the snow. Stop there and dig.
+- **In the middle there is water that never freezes, and it has something to say.** Honk politely, then wait. It keeps everything that anybody has ever lost, and it is prepared to discuss it.
+- Somebody in the village has been missing one of those things for nine years. Somebody else, for three hundred.
+- A fourth bench for tea, six new pictures in the album, two new lines on Muri's list, and a big map that reaches further west.
+
 ## 1.49.0 (2026-12-31)
 
 - **Drive calmly through the long forest and somebody may run along.** He is grey, he is polite, and he only wants to see you home. Thank him, but think before you say his name.
