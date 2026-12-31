@@ -1,0 +1,119 @@
+import { setup } from '../helpers.mjs';
+
+// What a frame may cost on Low, on a phone's screen, with nobody else on the road. Set a little above what it cost when it was last measured.
+const PLACES = {
+  'the village': { sample: 100, triangles: 2100, orders: 920 },
+  'the forest': { sample: 430, triangles: 1800, orders: 350 },
+  'past the lake': { sample: 640, triangles: 1570, orders: 345 },
+  'the church': { sample: 860, triangles: 1220, orders: 350 },
+};
+const CAR = { triangles: 650 };
+const LITTER = { kilobytes: 900 };
+const FRAMES = 300;
+
+const inThousands = (triangles) => Math.round(triangles / 1000);
+
+export default async (page, shot) => {
+  await setup(page);
+  const verdict = (what, cost, limit, unit, more = '') => console.log('BUDGET', cost <= limit ? 'ok' : 'WRONG', what, `${Math.round(cost)} of ${limit} ${unit}`, more);
+
+  const views = await page.evaluate((places) => {
+    const { renderer, car, stories, bus, mode } = Object.assign(harmakyla, { paused: true });
+    const { occupants } = car;
+    const OWNERS = [
+      ['Muri', occupants.muri.root], ...occupants.paws.map(({ pivot }) => ['Muri', pivot]), ['driver', occupants.driver], ['rack', car.rack], ['own car', car.root], ['bus', bus.model.root],
+      ...stories.traffic.neighbours.map(({ car: { root } }) => ['neighbours', root]),
+    ];
+    const KINDS = [[/^ground/, 'ground'], [/tree|plants/, 'trees and plants'], [/^village/, 'village'], [/^bog/, 'bog']];
+    const ownerOf = (thing) => {
+      for (let at = thing; at; at = at.parent) {
+        const owner = OWNERS.find(([, root]) => root === at);
+        if (owner) return owner[0];
+      }
+      if (harmakyla.vegetation.detail.pools.some(({ mesh }) => mesh === thing)) return 'near trees';
+      return KINDS.find(([name]) => name.test(thing.name))?.[1] ?? 'everything else';
+    };
+
+    const { info } = renderer;
+    const plain = renderer.renderBufferDirect;
+    const costOfFrame = () => {
+      harmakyla.render();
+      const bill = {};
+      renderer.renderBufferDirect = function (...all) {
+        const before = info.render.triangles;
+        plain.apply(this, all);
+        const owner = ownerOf(all[4]);
+        bill[owner] ??= { triangles: 0, orders: 0 };
+        bill[owner].triangles += info.render.triangles - before;
+        bill[owner].orders++;
+      };
+      harmakyla.render();
+      renderer.renderBufferDirect = plain;
+      const items = Object.entries(bill).sort(([, a], [, b]) => b.triangles - a.triangles);
+      const sum = (of) => items.reduce((total, [, item]) => total + item[of], 0);
+      return { triangles: sum('triangles'), orders: sum('orders'), items };
+    };
+
+    mode.choose('delivery');
+    return Object.entries(places).map(([name, { sample }]) => {
+      at(0, sample, 1.6, 1);
+      adv(1, { steer: 0, throttle: 0.3, brake: 0, look: 0 });
+      return { name, ...costOfFrame() };
+    });
+  }, PLACES);
+  for (const { name, triangles, orders, items } of views) {
+    const heaviest = items.slice(0, 8).map(([owner, item]) => `${owner} ${inThousands(item.triangles)}k in ${item.orders}`).join(', ');
+    verdict(`${name}, triangles:`, triangles / 1000, PLACES[name].triangles, 'thousand', `(${heaviest})`);
+    verdict(`${name}, drawing orders:`, orders, PLACES[name].orders, 'orders');
+  }
+
+  const cars = await page.evaluate(async () => {
+    const { CARS } = await import('/js/cars.js');
+    const { car, renderer } = harmakyla;
+    const plain = renderer.renderBufferDirect;
+    const isOnCar = (thing) => { for (let at = thing; at; at = at.parent) if (at === car.root) return true; return false; };
+    const own = car.car;
+    at(0, 430);
+    const cars = CARS.map((other) => {
+      car.change(other);
+      adv(0.2);
+      harmakyla.render();
+      let triangles = 0;
+      renderer.renderBufferDirect = function (...all) {
+        const before = renderer.info.render.triangles;
+        plain.apply(this, all);
+        if (isOnCar(all[4])) triangles += renderer.info.render.triangles - before;
+      };
+      harmakyla.render();
+      renderer.renderBufferDirect = plain;
+      return { name: other.name, triangles };
+    });
+    car.change(own);
+    return cars;
+  });
+  for (const { name, triangles } of cars) verdict(`${name} with everybody in it:`, triangles / 1000, CAR.triangles, 'thousand triangles');
+
+  const browser = await page.context().newCDPSession(page);
+  const drive = () => page.evaluate((frames) => {
+    at(0, 100);
+    for (let i = 0; i < frames; i++) {
+      adv(1 / 60, { steer: 0, throttle: 0.4, brake: 0 });
+      harmakyla.render();
+    }
+  }, FRAMES);
+  await drive();
+  await browser.send('HeapProfiler.enable');
+  await browser.send('HeapProfiler.startSampling', { samplingInterval: 8192, includeObjectsCollectedByMajorGC: true, includeObjectsCollectedByMinorGC: true });
+  await drive();
+  const { profile } = await browser.send('HeapProfiler.stopSampling');
+  const litter = {};
+  const sweep = ({ callFrame: { functionName, url, lineNumber }, selfSize, children }) => {
+    const by = `${functionName || 'nameless'} ${url.split('/').pop()}:${lineNumber + 1}`;
+    litter[by] = (litter[by] ?? 0) + selfSize / FRAMES / 1024;
+    children.forEach(sweep);
+  };
+  sweep(profile.head);
+  const worst = Object.entries(litter).sort(([, a], [, b]) => b - a).slice(0, 8).map(([by, kilobytes]) => `${by} ${Math.round(kilobytes)}`).join(', ');
+  verdict('thrown away in every frame:', Object.values(litter).reduce((sum, kilobytes) => sum + kilobytes, 0), LITTER.kilobytes, 'kB', `(${worst})`);
+  await shot('1-last');
+};

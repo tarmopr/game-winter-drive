@@ -51,6 +51,8 @@ Two base classes save work:
 
 ## How to add things
 
+Whatever is drawn or worked out in every frame follows [PERFORMANCE.md](PERFORMANCE.md#building-something-new).
+
 **Every new find** needs all of these. The checks `docs` and `accomplishments-1` or `-2` fail when one is missing:
 
 1. `surprises.found.add('<find>')` where it happens
@@ -133,24 +135,7 @@ Coordinates are metres. A road is a list of `samples`, roughly one per metre; ro
 
 ## Quality
 
-**Graphics** has High, Medium and Low; phones start on Low. Each step down draws fewer pixels, and Low also has simpler trees, two samples at the edges and coarser haze. Every change has to look right on Low too.
-
-`js/resolution.js` watches the frame rate, simplifies trees first and only then lowers the sharpness, never below 70 %, and not at all when it is the processor that is behind. It takes two slow verdicts in a row, so that one hitch costs nothing. After two useless tries it rests for two minutes, and each time for twice as long.
-
-### A phone that stays cool
-
-A phone that gets warm gets slow, so nothing is worked out or drawn for nothing:
-
-- **`js/pacing.js` decides which frames are drawn.** Phones get 60 a second, 30 with **Battery: Save it**; computers get what their screen shows. A loop that draws asks `village.pacer.isDue(now)` first.
-- **`js/places.js` works out once a frame where everything stands,** for the shadow, the mirrors and the picture together. It leaves out what is hidden. So the `matrixWorld` of a hidden thing is old: ask with `localToWorld` or `getWorldPosition`, which bring it up to date, or call `updateWorldMatrix` first.
-- **`js/forgetting.js` tells the graphics chip what it need not keep.** A new picture that is painted over completely goes through `paintOver`, and one with samples is followed by `forgetSamples`.
-- **`js/sightlines.js` leaves out what houses and forest hide from the road.** What that is cannot be worked out while driving, so `npm run sightlines` in `tests/` drives every road once and writes it down in `js/sightlinesRecord.js`, and what the village looked like at that time in `tests/fingerprints.json`. **Run it after you have added, moved or removed anything that stands still.** Only things with a name take part: the ground, the trees far away, and whatever is built with `new Kit('a name')`. Whatever glows is always drawn. Off the road, or high above it, everything is. The record also knows from where each stretch of road and each yard can be seen, so cars that drive or park behind something are left out too: `sightlines.follow(root, reach)`. They are away only while the picture is drawn, and nobody else notices.
-- **The shadow of the headlights gets only what the beam reaches.** `trees.withTreesInBeam` shows the trees in the beam, in their coarsest shape.
-- **`js/keptOnce.js` lets go of the second copy of a shape** once the graphics chip has it. Use it for anything large that nobody reads or changes later. If a phone takes the graphics away, the page loads again and the round goes on.
-- **Long work is done in small steps.** A villager is sewn a stitch at a time (`sewNext`) while there is still time, instead of all at once.
-- **Hide, don't leave out of sight.** Whatever is not needed gets `visible = false`; then it costs next to nothing.
-
-**Speed figures** in the settings show frames a second, the milliseconds the processor works on each, and the sharpness.
+High, Medium and Low, how the game keeps a phone cool, and **how to build something new so that it stays that way**: [PERFORMANCE.md](PERFORMANCE.md).
 
 ## Deployment
 

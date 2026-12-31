@@ -10,11 +10,12 @@ What the owner has asked for, cut into releases, and how far each one is. The ru
 
 - [ ] **47** The own car and Muri simpler when seen from outside, the full model in the garage, in photos and close by. The owner sees before and after first.
 - [ ] **48** Neighbours' cars simpler when far away.
+- [x] **91** The optimisations, how to build and maintain models, and the quality levels in the agent instructions and the documents, "so that next time the same mistakes would not be added back when new features or models are added": [PERFORMANCE.md](PERFORMANCE.md), and the check `budget`. The levels of detail follow with 47.
 - [ ] **90** Stories built when they are needed, left over from 45: today all of them are built before the evening begins.
 
-Steps: [ ] references and causes [ ] rough version [ ] look and improve [ ] frames, keyboard, phone [ ] critic and second pass [ ] documents and checks [ ] released
+Steps: [x] references and causes [x] rough version [ ] look and improve [ ] frames, keyboard, phone [ ] critic and second pass [ ] documents and checks [ ] released
 
-Where it stands: not begun.
+Where it stands: shapes with three levels of detail work in a working tree of their own, not committed yet. Muri and the cars need a third of the triangles. Next: look at them from close by, the checks, and pictures before and after for the owner, who says whether it is released.
 
 <!-- The one release in work, moved here from Next:
 

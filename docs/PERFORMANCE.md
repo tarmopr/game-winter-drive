@@ -1,0 +1,102 @@
+# Performance
+
+The game runs in the browser of a phone, for a whole evening. A phone that has to work hard gets warm, and a warm phone gets slow. So the question is never only "is it smooth on this computer?", but **"what does it cost in every frame, and does anybody see it?"**
+
+All of this was found the hard way: by 1.51 the game started smooth on a phone and stuttered after a few minutes. Everything below keeps that from coming back.
+
+## The three levels
+
+**Graphics** has High, Medium and Low; phones start on Low. Each step down draws fewer pixels, and Low also has simpler trees, two samples at the edges and coarser haze. Every change has to look right on Low too.
+
+`js/resolution.js` watches the frame rate, simplifies trees first and only then lowers the sharpness, never below 70 %, and not at all when it is the processor that is behind. It takes two slow verdicts in a row, so that one hitch costs nothing. After two useless tries it rests for two minutes, and each time for twice as long.
+
+The figures of each level are in one table, `QUALITY` in `js/main.js`. A new thing whose cost can be scaled gets a figure there. It never asks which level is on. Every level shows the same village and the same finds: Low is less sharp, never less to discover.
+
+## The budget
+
+The check `budget` draws the same four places on Low, in a phone's shape, and sits everybody into every car. It fails when a frame needs more than its limit of:
+
+| What | Why it counts |
+| --- | --- |
+| **Triangles** | Each one is worked out up to three times: for the picture, the shadow and the mirrors |
+| **Drawing orders** | One for every mesh and material in every picture. This is what the processor of a phone suffers from most |
+| **Triangles of a car** with driver, Muri and rack | It is always in the picture, and the neighbours drive cars too |
+| **Memory thrown away** | The browser clears it up whenever it likes, and that is a stutter |
+
+It prints who used how much, so you see at once what became heavy:
+
+```bash
+npm test budget
+```
+
+**A limit is not raised to make the check pass.** First look for what is drawn for nothing. If the new thing is worth it, save as much somewhere else. Only then raise the limit, in a commit that says why. When something got cheaper, lower the limit in the same commit, or the gain is soon gone.
+
+## Building something new
+
+### Shapes
+
+1. **As few meshes as possible.** One mesh for each material, not one for each part. Things that stand still go through a `Kit`, vehicles through `PartMesh`, people and animals through `Figure`: all three sew everything of one material together. What has to turn or swing is a mesh of its own, nothing else.
+2. **Use the materials that are there** (`makeMaterials`, `villageMaterial`). If only the colour differs, colour the vertices. Every new kind of material is also a new program, and its first appearance a stutter.
+3. **Detail where somebody looks.** Muri's face and a cockpit are seen from close by. The back of a shed, the inside of a wheel arch and a button at thirty metres are not. Ask how many pixels it covers on a phone: a ball that covers ten needs no forty columns.
+4. **What is the same many times is one shape** drawn often (`InstancedMesh`), as the trees are.
+5. **Rows and columns are whole numbers.** Round `across` and `down` when you work them out. With 13.5 rows the last one is missing, and there is a slit in the coat.
+
+### Things that stand still
+
+1. **Give the kit a name:** `new Kit('a name')`. Only then is it left out where houses and forest hide it, and only then does its second copy leave the memory.
+2. **Run `npm run sightlines`** in `tests/` after you have added, moved or removed anything, and commit both files it writes. With an old record, something is missing from the picture or drawn for nothing.
+3. **What glows is on layer 1** and is always drawn, because its light is seen from far away. Keep it small.
+
+### Things that move or come later
+
+1. **`visible = false` as long as it is not needed.** Behind a house, under the ground or a kilometre away still costs. Nobody wears or carries what has no use at the moment: the roof rack is there only while something stands on it.
+2. **Whoever drives or parks is followed:** `sightlines.follow(root, reach)`.
+3. **What is heavy and appears in the middle of the evening** goes into the list of `compileHidden([...])` in `js/main.js`. Otherwise the game stands still for a moment when it comes.
+4. **What few players look at is built when they do,** as the cockpits are.
+5. **Long work is cut into steps** and done while there is time, as `sewNext` does with clothes.
+6. **No new lamp with a shadow, and no second look at the scene.** Each is a whole picture more. The moon, the headlights and the mirrors are what there is room for.
+
+### Code that runs in every frame
+
+1. **Throw nothing away.** No `new THREE.Vector3()`, no `{ ...spread }`, no `[a, b]`, no `map`, `filter` or `entries()` in what runs for every tree, person or piece. Keep a scratch vector or a list at the top of the module and use it again. Once in a frame it does not matter; a thousand times it does.
+2. **Ask first whether there is anything to do:** far away, hidden, indoors, asleep. Return early.
+3. **Compare squared distances** where there are many. `Math.hypot` is slow.
+4. **Not everything needs every frame.** The mirrors are drawn in every second or third, the way to the next goal is looked up now and then.
+5. **Time comes from `dt`.** Phones draw 60 or 30 frames, computers up to 120 or more.
+
+## What keeps a phone cool
+
+- **`js/pacing.js` decides which frames are drawn.** Phones get 60 a second, 30 with **Battery: Save it**; computers get what their screen shows. A loop that draws asks `village.pacer.isDue(now)` first.
+- **`js/places.js` works out once a frame where everything stands,** for the shadow, the mirrors and the picture together. It leaves out what is hidden. So the `matrixWorld` of a hidden thing is old: ask with `localToWorld` or `getWorldPosition`, which bring it up to date, or call `updateWorldMatrix` first.
+- **`js/forgetting.js` tells the graphics chip what it need not keep.** A new picture that is painted over completely goes through `paintOver`, and one with samples is followed by `forgetSamples`.
+- **`js/sightlines.js` leaves out what houses and forest hide from the road.** What that is cannot be worked out while driving, so `npm run sightlines` in `tests/` drives every road once and writes it down in `js/sightlinesRecord.js`, and what the village looked like at that time in `tests/fingerprints.json`. **Run it after you have added, moved or removed anything that stands still.** Only things with a name take part: the ground, the trees far away, and whatever is built with `new Kit('a name')`. Whatever glows is always drawn. Off the road, or high above it, everything is. The record also knows from where each stretch of road and each yard can be seen, so cars that drive or park behind something are left out too: `sightlines.follow(root, reach)`. They are away only while the picture is drawn, and nobody else notices.
+- **The shadow of the headlights gets only what the beam reaches.** `trees.withTreesInBeam` shows the trees in the beam, in their coarsest shape.
+- **`js/keptOnce.js` lets go of the second copy of a shape** once the graphics chip has it. Use it for anything large that nobody reads or changes later. If a phone takes the graphics away, the page loads again and the round goes on.
+- **Long work is done in small steps.** A villager is sewn a stitch at a time (`sewNext`) while there is still time, instead of all at once.
+- **Hide, don't leave out of sight.** Whatever is not needed gets `visible = false`; then it costs next to nothing.
+
+**Speed figures** in the settings show frames a second, the milliseconds the processor works on each, and the sharpness. This is what to ask for when somebody with a real phone says that it stutters: the figures at the beginning, and after a quarter of an hour.
+
+## Measure, don't guess
+
+| Question | Tool |
+| --- | --- |
+| Has the frame become heavier, and by what? | `npm test budget`; the details are in `tests/out/budget.txt` |
+| How many milliseconds, against the last version? | `tests/scenarios/cost.mjs`, both versions in turns on the same computer. See [TESTING.md](TESTING.md#look-at-it) |
+| Does something get lost that should be seen? | `npm test sightlines` |
+| Do frames come evenly? | `npm test pace` |
+| Does it look right on every level? | `look.mjs` with `915 412 low` and `TOUCH=1`, then `1920 1080 high` |
+
+Measure before you change anything, change one thing, measure again. Several fine ideas saved nothing and were thrown out. A saving is only good when nobody sees it: take the same picture before and after, put them side by side at the size of a phone, and count the pixels that differ.
+
+## Mistakes we made
+
+| What happened | What it teaches |
+| --- | --- |
+| The new code that leaves out hidden things threw away more memory than before: small lists for every tree and piece in every frame | A saving can cost more than it brings. Run `budget` on it too |
+| A whole village of stories was sewn at once, and the game stood still in the middle of the drive | Cut long work into steps |
+| Empty roof racks on every car, 24,000 triangles in every frame | Ask what is there for nobody |
+| Every shape was in memory twice | `keepOnce` for what is large and never read again |
+| The pastor's coat had a slit down the side | Whole numbers for rows and columns |
+| A test for "does it glow" looked at what was hidden at that moment, and lamps went missing | Ask what a thing is, not what state it is in |
+| The figures were good on the computer and bad on the phone | Always measure on Low, in a phone's shape, and ask for figures from a real one |

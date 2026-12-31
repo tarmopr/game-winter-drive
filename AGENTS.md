@@ -12,6 +12,7 @@ Read what the task needs before you change anything:
 | [docs/VILLAGE.md](docs/VILLAGE.md) | Write a line for somebody, or need to know who lives where |
 | [docs/CARS.md](docs/CARS.md) | Touch a car or how cars drive, or write something about one |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Touch the code |
+| [docs/PERFORMANCE.md](docs/PERFORMANCE.md) | **Add or change anything that is drawn or runs in every frame:** a house, a car, a person, a story, an effect |
 | [docs/TESTING.md](docs/TESTING.md) | Check your work, by script or by looking |
 | [docs/ACCOMPLISHMENTS.md](docs/ACCOMPLISHMENTS.md) | Need to know how something is found, earned or tested |
 | [README.md](README.md) | Want the player's view, or to run it locally |
@@ -94,6 +95,16 @@ For each new thing that can be found or earned, decide **what type it is** befor
 3. **A side one goes under** [Side accomplishments](docs/ACCOMPLISHMENTS.md#side-accomplishments-19), with the reason.
 4. **Before a release, go through all new finds once more.** The check `docs` fails when a find is neither on the list nor under the side ones, or is in both. It cannot tell whether the type is right.
 
+### Keep it light
+
+A phone in somebody's hand has to draw all of this for a whole evening. [docs/PERFORMANCE.md](docs/PERFORMANCE.md) tells how to build new things so that they cost little; this is the short form:
+
+1. **Few meshes, few materials.** What stands still goes through a named `Kit`, vehicles through `PartMesh`, people and animals through `Figure`.
+2. **Hidden while it is not needed** (`visible = false`), built when it is needed, and in small steps.
+3. **Nothing is thrown away in a loop that runs in every frame:** no new vectors, lists or objects.
+4. **After anything that stands still has changed,** run `npm run sightlines` and commit both files.
+5. **Look at it and measure it on Low, in a phone's shape,** before and after: `npm test budget`. Never raise a limit just to make the check pass.
+
 ### Keep the documents true
 
 **Every change to the game includes a look at the documents, in the same commit.** A change is not finished while a document still describes the old game. This goes for fixes and changed numbers too, not only for new things.
@@ -106,6 +117,7 @@ For each new thing that can be found or earned, decide **what type it is** befor
 | A car's figures, its character, or the physics of driving | [docs/CARS.md](docs/CARS.md), with new measurements |
 | The tone, the look, the sound, a creature of folklore | [docs/DESIGN.md](docs/DESIGN.md) |
 | A module, a pattern, a way to add things, the deployment | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+| What a frame costs, a quality level, a way to save work | [docs/PERFORMANCE.md](docs/PERFORMANCE.md), and the limits in `tests/scenarios/budget.mjs` |
 | The checks or the test tools | [docs/TESTING.md](docs/TESTING.md) |
 | Controls, or anything a player is told | [README.md](README.md) |
 | Anything that stands still: a house, a tree, a fence, the ground | `js/sightlinesRecord.js`: run `npm run sightlines` in `tests/` |

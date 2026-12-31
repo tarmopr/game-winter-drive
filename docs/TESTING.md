@@ -66,6 +66,8 @@ Falling stars, northern lights and animals come at random and may talk over the 
 
 `scenarios/cost.mjs` tells what a frame costs. It is a tool and not a check, because the numbers depend on the computer. Unpack the old version somewhere (`git archive <commit>`) and measure the two in turns: `GAME=<folder of the old version> node look.mjs scenarios/cost.mjs 1280 720 high`.
 
+`npm test budget` tells how many triangles and drawing orders a frame needs, for whom, and fails when it is too many. Those numbers are the same on every computer. [PERFORMANCE.md](PERFORMANCE.md) tells what to do about them.
+
 Look at whatever you changed the way a player sees it, not only from close by. Try it on Low and in a phone's shape as well. [QUALITY.md](QUALITY.md) tells what to look for, and how to take frames that follow each other.
 
 ## Write down what can be seen

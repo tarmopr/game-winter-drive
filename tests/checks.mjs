@@ -99,6 +99,7 @@ export const CHECKS = [
   { name: 'graphics-levels', about: 'High, Medium and Low draw fewer pixels in that order on a phone', ...scenario('graphics-levels', { size: '915 412', quality: 'low', env: { TOUCH: '1' } }), expects: /LEVELS ok/, times: 1 },
   { name: 'graphics-lost', about: 'A game that lost its graphics in the background comes back with its round', ...scenario('graphics-lost', { quality: 'low' }), expects: /GRAPHICS the round goes on/, times: 1 },
   { name: 'sightlines', about: 'What is left out behind houses and forest is never missed, and the record of it is up to date', ...scenario('sightlines', { size: '915 412', quality: 'low', env: { TOUCH: '1' } }), expects: /SIGHT ok/, times: 3 },
+  { name: 'budget', about: 'A frame on a phone stays within its budget: triangles, drawing orders, what every car weighs, and what is thrown away', ...scenario('budget', { size: '915 412', quality: 'low', env: { TOUCH: '1' } }), expects: /BUDGET ok/, times: 23 },
   { name: 'docs', about: 'The documents know every accomplishment, house, car and its figures, module and link, and the list of work loses nothing', ...page('docs.mjs'), expects: /DOCS ok/, times: 8 },
   { name: 'webkit', about: 'The game in the engine of Safari and every iPhone', ...page('webkit/check.mjs'), only: 'darwin', expects: /"err":0|driving [2-9]|390\/390|forest|photo fits/, times: 5 },
 ];

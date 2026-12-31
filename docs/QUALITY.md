@@ -84,7 +84,7 @@ Without shortcuts and without knowing the answer. With the keyboard, and in a ph
 
 Then be a nuisance: come too fast, from the wrong side, backwards, twice. Honk, ram it, drive away in the middle, pause, do two things at once. Does it still make sense, and does it stay calm?
 
-And is it still smooth? Whatever is worked out or drawn in every frame gets measured before and after with `tests/scenarios/cost.mjs`, on Low as well. A thing that makes the game choppy is not finished, however good it looks.
+And is it still smooth? Whatever is worked out or drawn in every frame gets measured before and after with `npm test budget` and `tests/scenarios/cost.mjs`, on Low as well. [PERFORMANCE.md](PERFORMANCE.md) tells how to build it so that it costs little. A thing that makes the game choppy is not finished, however good it looks.
 
 ### 6. When you think you are done, it is the first draft
 
