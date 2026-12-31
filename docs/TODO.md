@@ -14,10 +14,11 @@ Decided by the owner. A mode is a ready-made setting of five switches: deliverie
 - [x] **50** Switching features on and off: "Choose yourself" shows the five switches.
 - [x] **51** Opening the world gradually, for new players only: first the deliveries, then strangers, races and stories one by one. No locks. Whoever has a saved game keeps everything open.
 - [x] **52** "When I have finished something, then I might not be interested in that anymore and could switch it off." One switch, "Let finished things rest", off to begin with.
+- [ ] **58** "The title screen is messy now as so many things to select. Can the "settings" be added under one button that you can tap/click and that opens settings where you can choose and where you have more space to explain the settings and the values as well, so that in-experienced players would not be overwhelmed with the information and the unknowns."
 
-Steps: [x] rough version [x] look and improve [x] frames, keyboard, phone [ ] critic and second pass [x] documents and checks [ ] released
+Steps: [ ] rough version [ ] look and improve [ ] frames, keyboard, phone [ ] critic and second pass [ ] documents and checks [ ] released
 
-Where it stands: all of it is built and checked. The kinds of evening are a table in `js/modes.js`. What comes next is a fresh critic, then the release.
+Where it stands: the kinds of evening (49 to 52) are built and checked, a table in `js/modes.js`. Item 58 is in work: a sheet for the settings, and Evening and Calendar on the sheet for tonight. Then a fresh critic, then the release.
 
 <!-- The one release in work, moved here from Next:
 
