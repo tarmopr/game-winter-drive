@@ -472,7 +472,7 @@ export class ChaseCamera {
     const lerp = THREE.MathUtils.lerp;
     const x = lerp(seats[this.seat], OVER_SHOULDER.x, turnedBack);
     const turn = lerp(this.orbit * DRIVER.turns, OVER_SHOULDER.turn, turnedBack);
-    const eye = new THREE.Vector3(x, lerp(DRIVER.height, OVER_SHOULDER.height, turnedBack) + seats.lift, lerp(DRIVER.z, OVER_SHOULDER.z, turnedBack) + seats.ahead);
+    const eye = new THREE.Vector3(x, lerp(DRIVER.height, OVER_SHOULDER.height, turnedBack) + seats.lift + (this.seat === 'dog' ? seats.perch ?? 0 : 0), lerp(DRIVER.z, OVER_SHOULDER.z, turnedBack) + seats.ahead);
     const ahead = new THREE.Vector3(-Math.sin(turn), -Math.tan(DRIVER.nods * (1 - 0.6 * turnedBack)), Math.cos(turn));
     this.position.copy(body.localToWorld(eye.clone()));
     this.look.copy(body.localToWorld(eye.add(ahead)));

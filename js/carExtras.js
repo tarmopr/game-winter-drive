@@ -1,6 +1,5 @@
 import * as THREE from 'three';
 import { villageMaterial } from './lighting.js';
-import { rackLift } from './carBody.js';
 import { textureOf } from './coachwork.js';
 import { knit } from './mittenPattern.js';
 import { clamp } from './util.js';
@@ -10,6 +9,7 @@ import { Figure, v3, ellipsoid, taperedCapsule, blend, mix3, step01 } from './sc
 const COVER = { halfWidth: 0.985, thickness: 0.014 };
 const PIKE_BEHIND_NOSE = 0.23;
 const ANTLERS_APART = 0.60;
+const ANTLERS_AT = { roof: 1.335, z: 0.10 };
 const NOSE_AT = { aboveLamps: 0.037, ahead: 0.09 };
 const STITCHES = { across: 78, along: 52, pixels: 12 };
 const ANTLER = [0.20, 0.115, 0.055];
@@ -99,13 +99,18 @@ export class CarExtras {
     car.body.add(...this.everything);
     car.whenChanged(({ shape, lamps, plate }) => {
       cover.layOver(shape);
-      horns.position.y = rackLift(shape);
-      horns.scale.x = (shape.cabin.halfWidths[1] + 0.055) / ANTLERS_APART;
-      nose.position.set(0, lamps.y + NOSE_AT.aboveLamps, shape.nose + NOSE_AT.ahead);
+      const { roof, halfWidths } = shape.cabin;
+      const crown = shape.crown ?? { y: roof, z: ANTLERS_AT.z, half: halfWidths[1] };
+      horns.position.set(0, crown.y - ANTLERS_AT.roof, crown.z - ANTLERS_AT.z);
+      horns.scale.x = (crown.half + 0.055) / ANTLERS_APART;
+      const { y: noseY, z: noseZ } = shape.redNoseAt ?? { y: lamps.y + NOSE_AT.aboveLamps, z: shape.nose + NOSE_AT.ahead };
+      nose.position.set(0, noseY, noseZ);
       // On a low nose it is a smaller one and hangs higher, or the bow would cover the number plate.
       const size = clamp((lamps.y - plate.front.y) / WREATH_AT.fitsAbovePlate, WREATH_AT.smallest, 1);
       wreath.scale.setScalar(size);
-      wreath.position.set(0, Math.max(lamps.y + WREATH_AT.aboveLamps, plate.front.y + WREATH_AT.bowHangs * size), shape.nose + WREATH_AT.ahead);
+      const { y, z, lean = 0 } = shape.wreathAt ?? { y: Math.max(lamps.y + WREATH_AT.aboveLamps, plate.front.y + WREATH_AT.bowHangs * size), z: shape.nose + WREATH_AT.ahead };
+      wreath.position.set(0, y, z);
+      wreath.rotation.x = lean;
       bench.position.copy(benchPlace(shape));
       this.lights.hangOn(shape);
       const perch = shape.nose - PIKE_BEHIND_NOSE;

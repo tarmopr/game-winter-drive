@@ -33,7 +33,7 @@ float flakes(vec2 at, float size, float amount) {
 `;
 
 // What has settled since a blade last came by. Before its first sweep is over, the rest of the glass still wears the old snow.
-const snowColor = (pivots, reach) => /* glsl */ `
+const snowColor = (pivots, reach, frosts) => /* glsl */ `
 vec2 onGlass = vPane;
 float amount = 0.75;
 float turnsAt[${pivots.length}] = float[](${pivots.map(glsl).join(', ')});
@@ -51,7 +51,7 @@ float settled = max(0.7 * flakes(sagging, 0.021, amount * 0.35), max(flakes(sagg
 vec2 rim = min(vPart, 1.0 - vPart);
 float ferns = texture2D(uNoise, onGlass * 2.1).g * 0.6 + texture2D(uNoise, onGlass * 5.3).g * 0.4;
 float speckle = texture2D(uNoise, onGlass * 7.0).r;
-float frost = smoothstep(0.10, 0.0, min(rim.x * 1.6, rim.y) + (ferns - 0.5) * 0.20) * (0.35 + 0.55 * speckle);
+float frost = smoothstep(0.10, 0.0, min(rim.x * 1.6, rim.y) + (ferns - 0.5) * 0.20) * (0.35 + 0.55 * speckle) * ${glsl(frosts)};
 // three.js draws the pane once for each side. From outside, single flakes are too small to see, so there it is a film with thinner and thicker places.
 #ifdef FLIP_SIDED
 settled = max(settled * 0.42, frost);
@@ -66,10 +66,11 @@ diffuseColor = vec4(flakeColor, settled);
 
 // The glass in front of the driver, its wipers, and the snow on it.
 // glass: point(across, up) in metres on the outside, height, and panes: how wide each is at a given height.
+// frosts: how much ice clings to its rim, from 0 to 1.
 export class Windscreen {
-  constructor({ glass, pivots, reach }, bodywork, wiperMaterial, root) {
+  constructor({ glass, pivots, reach, frosts = 1 }, bodywork, wiperMaterial, root) {
     this.glass = glass;
-    this.pivots = pivots;
+    Object.assign(this, { pivots, frosts });
     this.reach = Math.min(reach, glass.height + PIVOT_BELOW - CLEAR_ABOVE);
     this.uniforms = { uPhase: { value: 0 }, uTurned: { value: 0 }, uPerTurn: { value: 0 }, uBefore: { value: 0.62 }, uMost: { value: 0.62 }, uResting: { value: 0 }, uFalling: { value: 0 } };
     this.wipers = new THREE.Mesh(this.wiperGeometry(), wiperMaterial);
@@ -85,7 +86,7 @@ export class Windscreen {
       vertexPars: 'attribute vec2 pane;\nvarying vec2 vPane;\nvarying vec2 vPart;',
       vertexAfter: 'vPart = uv; vPane = pane;',
       fragmentPars: snowPars,
-      fragmentColor: snowColor(this.pivots, this.reach),
+      fragmentColor: snowColor(this.pivots, this.reach, this.frosts),
       uniforms: this.uniforms,
     });
   }

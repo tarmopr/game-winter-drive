@@ -2,6 +2,16 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.45.0 (2026-12-31)
+
+- **A racing car.** Viuh has one seat, four bare wheels and nothing between you and the weather. It sits lower than a snowbank, and it goes round the village faster than anything else here.
+- **Linda drives it.** She has three children and one seat, and she is the quickest rival so far. Beat her, and the car stands in the garage.
+- It is not a hard car, only a quick one: it turns when you think of turning, and it slides when you think of something else. Try the driver's seat.
+- Whoever comes along sits out on the side with their legs in the wind. The parcel travels on the wing, and so does the hen.
+- Neighbours whose car has no door climb out over the edge.
+- Fixed: the side mirrors of the tractor showed the road lying on its side.
+- Muri's album has two new pictures.
+
 ## 1.44.0 (2026-12-31)
 
 - **Two new cars, the smallest and the longest.** Mull has thirteen horses, and its door is in front. Esimees has a bonnet like a dance floor, fins, and room for the whole wedding.

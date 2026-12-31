@@ -23,7 +23,10 @@ export const HOSTS = {
   nurme: {
     name: 'Kalju', pitch: 86, scale: [1.05, 0.97, 1.06],
     outfit: { ...man, cloth: [0.16, 0.19, 0.22], trim: [0.10, 0.045, 0.02], hair: [0.36, 0.33, 0.29], belly: 0.055 },
-    welcomes: { ants: [['Tere! Tõin su sae tagasi. Üks kolmest on sinu oma.', 'Hello! I have brought your saw back. One of these three is yours.'], ['Vanasti oli külas üks saag. Ja see oli minu.', 'In my day the village had one saw. And it was mine.']] },
+    welcomes: {
+      ants: [['Tere! Tõin su sae tagasi. Üks kolmest on sinu oma.', 'Hello! I have brought your saw back. One of these three is yours.'], ['Vanasti oli külas üks saag. Ja see oli minu.', 'In my day the village had one saw. And it was mine.']],
+      linda: [['Tere, Kalju! Lapsed tegid vist su akna katki.', 'Hello, Kalju! I believe the children broke your window.'], ['Ainult ühe? Vanasti tegid lapsed kaks.', 'Only one? In my day children broke two.']],
+    },
     goodbye: ['Vanasti ei läinud külalised nii vara.', 'In my day guests did not leave this early.'],
   },
   kuuse: {
@@ -66,7 +69,10 @@ export const HOSTS = {
   soo: {
     name: 'Urmas', pitch: 112, scale: [1.02, 1, 1.02],
     outfit: { ...man, cloth: [0.20, 0.26, 0.15], trim: [0.30, 0.08, 0.06], hair: [0.12, 0.07, 0.04] },
-    welcomes: { ranger: [['Tere, Urmas! Kas su siga on kodus?', 'Hello, Urmas! Is your pig at home?'], ['On. Ta vaatab televiisorit. Tule ka!', 'She is. She is watching television. Come and join her!']] },
+    welcomes: {
+      ranger: [['Tere, Urmas! Kas su siga on kodus?', 'Hello, Urmas! Is your pig at home?'], ['On. Ta vaatab televiisorit. Tule ka!', 'She is. She is watching television. Come and join her!']],
+      linda: [['Tere! Lapsed küsivad, kas siga tuleb mängima.', 'Hello! The children ask if the pig can come out to play.'], ['Tuleb, kui multikas läbi saab.', 'She can, as soon as her cartoon is over.']],
+    },
     goodbye: ['Siga saadab tervisi!', 'The pig sends her regards!'],
   },
   jarve: {
@@ -74,12 +80,6 @@ export const HOSTS = {
     outfit: { ...woman, cloth: [0.12, 0.24, 0.28], trim: [0.08, 0.14, 0.17], hair: [0.34, 0.27, 0.18] },
     welcomes: { ranger: [['Tere, Mall! Kas kass lubab mu sisse?', 'Hello, Mall! Will the cat let me in?'], ['Kass alles mõtleb. Aga mina luban.', 'The cat is still thinking. But I will.']] },
     goodbye: ['Kass vaatab aknast, kas sa ikka lähed.', 'The cat is at the window, making sure that you leave.'],
-  },
-  kivi: {
-    name: 'Linda', pitch: 190, scale: [0.97, 0.98, 0.97],
-    outfit: { ...woman, cloth: [0.24, 0.12, 0.20], trim: [0.14, 0.07, 0.12], hair: [0.42, 0.24, 0.08] },
-    welcomes: { ranger: [['Tere, Linda! Kas lapsed magavad?', 'Hello, Linda! Are the children asleep?'], ['Magavad. Nad ise lihtsalt ei tea seda veel.', 'They are. They just do not know it yet.']] },
-    goodbye: ['Tasa! Kui nad ärkavad, võta nad kaasa.', 'Quiet! If they wake up, you are taking them with you.'],
   },
 };
 

@@ -13,9 +13,9 @@ Items 25 and 28 were begun in 1.44.0 with Mull (a bubble car, Maie's) and Esimee
 - [ ] **25** More cars in the present manner (cult, TV, recognisable classics) but with more extreme differences in size, height, power and balance, so that each is a totally different thing to drive.
 - [ ] **28** Cars: the new ones are unlocked in the garage by winning a race against them, or by some other means.
 
-Steps: [ ] references and causes [ ] rough version [ ] look and improve [ ] frames, keyboard, phone [ ] critic and second pass [ ] documents and checks [ ] released
+Steps: [x] references and causes [x] rough version [x] look and improve [x] frames, keyboard, phone [x] critic and second pass [x] documents and checks [ ] released
 
-Where it stands: not begun. The passengers sit astride behind the driver, as on a bobsleigh.
+Where it stands: Viuh, Linda and her race are in the working tree, finished. Next: the full checks and the release.
 
 <!-- The one release in work, moved here from Next:
 

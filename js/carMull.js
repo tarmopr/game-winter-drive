@@ -26,7 +26,7 @@ export const MULL = {
       { at: [0, TRUNK.high - HIPS * 0.66, -1.30], size: 0.66, turn: Math.PI, knees: 1.35 },
     ],
   },
-  doorway: { angle: 1.42, turns: 0, edge: { x: 0.16, z: 0.34 }, upright: { x: -0.06, z: 1.52 }, clear: { x: -0.98, z: 1.36 } },
+  doorway: { angle: 1.42, turns: 0, edge: { x: 0.16, z: 0.34, up: 0, over: 0 }, upright: { x: -0.06, z: 1.52 }, clear: { x: -0.98, z: 1.36 } },
   key: { opens: ({ album }) => album.found.has('beat maie'), clue: ['Trepikojas seisab lapsevanker, millel on numbrimärk.', 'There is a pram in the stairwell, and it has a number plate.'] },
   dynamics: new Dynamics({ drive: REAR_DRIVE, stance: MULL_STANCE, mass: 360, balance: 0.48, wheelbase: MULL_STANCE.wheelbase, height: 0.46, clearance: 0.150, wheels: { radius: 0.240, width: 0.115 }, pull: 1150, power: 5850, topSpeed: 19, swing: 1.0, tyres: { front: 1.02, rear: 1.26 }, steering: 7.6, softness: 1.25, brakes: 0.85 }),
   advice: ['Kolmteist hobust, aga väikesed. Hoogu ära kaota, uut ei anta.', 'Thirteen horses, but small ones. Do not lose your speed: you will not be given another.'],

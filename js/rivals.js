@@ -57,6 +57,14 @@ export const RIVALS = {
     beaten: ['Esimees oli teine. Protokolli see ei lähe.', 'The chairman came second. That will not go into the minutes.'],
     wins: ['Esimees on esimene. Selleks ta ongi.', 'The chairman is first. That is what chairmen are for.'],
   },
+  linda: {
+    find: 'beat linda', eagerness: [0.70, 1.00], wakesAfter: 0.25,
+    dares: ['Sõidame ringi? Mul on lapsehoidja kella üheksani.', 'Shall we do a lap? I have a babysitter until nine.'],
+    daresAgain: ['Veel üks ring! Lapsed panid sinu peale kommi.', 'One more lap! The children have bet their sweets on you.'],
+    ready: ['Üks ring, kui Muri haugub. Kes viimane, see peseb nõud.', 'One lap, when Muri barks. Last one home does the dishes.'],
+    beaten: ['Kaotasin. Lapsed tahavad nüüd sinu juurde kolida.', 'I lost. Now the children want to move in with you.'],
+    wins: ['Võitsin! Aga koju ma veel ei lähe.', 'I won! But I am not going home yet.'],
+  },
 };
 
 export const RACE_IT = ['Teeme ringi!', 'Once round, then!'];

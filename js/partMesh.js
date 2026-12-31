@@ -3,6 +3,17 @@ import { clamp } from './util.js';
 
 export const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
 
+// Points at an even pace along a line with corners.
+export function paced(corners, count) {
+  const lengths = corners.slice(1).map((corner, i) => corner.distanceTo(corners[i]));
+  const whole = lengths.reduce((sum, length) => sum + length, 0);
+  return Array.from({ length: count }, (_, k) => {
+    let left = (k / (count - 1)) * whole;
+    const i = Math.min(lengths.length - 1, lengths.findIndex((length, at) => left <= length + 1e-6 || at === lengths.length - 1 || ((left -= length), false)));
+    return corners[i].clone().lerp(corners[i + 1], Math.min(1, left / lengths[i]));
+  });
+}
+
 // Collects the pieces of one material, so that they are drawn in one go.
 export class PartMesh {
   constructor() {

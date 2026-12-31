@@ -166,6 +166,33 @@ export const HATS = {
   },
 };
 
+// A border as wide as the net is fine, so that it shows no steps.
+const mixed = (from, to, inside) => from.map((value, i) => lerp(value, to[i], clamp(inside / 0.0035 + 0.5, 0, 1)));
+
+// An open one of the seventies with goggles on it. The children were allowed to add the spots.
+const STICKERS = [[0.55, 0.075, [0.75, 0.52, 0.06]], [0.95, 0.020, [0.10, 0.34, 0.16]], [1.45, 0.070, [0.08, 0.22, 0.50]], [-0.60, 0.030, [0.50, 0.10, 0.34]], [-1.10, 0.080, [0.62, 0.26, 0.05]], [-1.75, 0.030, [0.08, 0.30, 0.42]], [2.50, 0.050, [0.75, 0.52, 0.06]]];
+HATS.helmet = (figure, { hat, hatBand, hair }) => {
+  const RUBBER = [0.014, 0.014, 0.016];
+  const shell = ellipsoid(0, 0.030, -0.014, 0.104, 0.118, 0.120);
+  const opening = ellipsoid(0, -0.048, 0.125, 0.080, 0.112, 0.120);
+  const strapAt = (p) => Math.abs(p.y - 0.062 - 0.22 * p.z);
+  const sticker = (p) => STICKERS.find(([turn, y]) => Math.hypot(0.105 * (Math.atan2(p.x, p.z) - turn), p.y - y) < 0.0125);
+  const painted = (p) => {
+    const shellColour = mixed(sticker(p)?.[2] ?? hat, hatBand, 0.015 - Math.abs(p.x));
+    return mixed(shellColour, RUBBER, Math.max(0.007 - opening(p), -0.048 - p.y, 0.0085 - strapAt(p)));
+  };
+  figure.sculpt(v3(0, -0.075, -0.075), ellipsoid(0, -0.075, -0.075, 0.062, 0.050, 0.030), hair, { across: 24, down: 18 });
+  figure.sculpt(v3(0, 0.030, -0.030), (p) => Math.max(shell(p), -0.054 - p.y, -opening(p)), painted, { across: 110, down: 84 });
+  for (const s of [-1, 1]) {
+    const eye = v3(s * 0.034, 0.090, 0.094);
+    const cup = ellipsoid(eye.x, eye.y, eye.z, 0.036, 0.026, 0.020);
+    figure.sculpt(eye, cup, (p) => (Math.hypot((p.x - eye.x) / 0.027, (p.y - eye.y) / 0.018) < 1 && p.z > eye.z ? [0.42, 0.24, 0.05] : RUBBER), { across: 30, down: 22, reach: 0.12 });
+    const buckle = v3(s * 0.082, -0.050, 0.012);
+    figure.sculpt(buckle.clone().lerp(v3(0, -0.112, 0.050), 0.5), taperedCapsule(buckle, v3(0, -0.112, 0.050), 0.006, 0.006), RUBBER, { across: 10, down: 14, reach: 0.12 });
+  }
+  return figure;
+};
+
 // Tall grey felt with a coloured brim, against the heat.
 HATS.felt = (figure, { hat, hatBand }) => {
   const crown = blend(0.03, taperedCapsule(v3(0, 0.080, -0.010), v3(0.010, 0.175, -0.030), 0.090, 0.050), ellipsoid(0, 0.056, -0.010, 0.124, 0.016, 0.130));
@@ -228,16 +255,29 @@ export class Villager {
       elbow.rotation.order = 'YXZ';
       return { side, shoulder, elbow, now: { ...AT_EASE.arms[0] } };
     });
-    this.legs = (isSeated ? [] : [1, -1]).map((side) => {
-      const hip = this.joint(this.body, v3(side * 0.092, 0, 0), () => sleeve(THIGH, 0.095, 0.072, trousers));
-      const knee = this.joint(hip, v3(0, -THIGH, 0), shin);
-      return { side, hip, knee };
-    });
+    Object.assign(this, { trousers, shin, legs: [] });
+    if (!isSeated) this.layOutLegs();
     this.wanted = AT_EASE;
     this.now = { ...AT_EASE };
     this.phase = 0;
     this.effort = 0;
     this.clock = Math.random() * 9;
+    this.beginSewing();
+  }
+
+  layOutLegs() {
+    const { trousers, shin } = this;
+    this.legs = [1, -1].map((side) => {
+      const hip = this.joint(this.body, v3(side * 0.092, 0, 0), () => sleeve(THIGH, 0.095, 0.072, trousers));
+      const knee = this.joint(hip, v3(0, -THIGH, 0), shin);
+      return { side, hip, knee };
+    });
+  }
+
+  // Whoever sits in a car has none until somebody can see them.
+  growLegs() {
+    if (this.legs.length) return;
+    this.layOutLegs();
     this.beginSewing();
   }
 

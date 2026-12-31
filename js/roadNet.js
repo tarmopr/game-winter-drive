@@ -59,10 +59,23 @@ export function wayBetween(from, to, isAllowed = anyStretch) {
   return best.get(to).way;
 }
 
-// Once all the way round the main road and back to the same gate.
+// Out at one end of the lane, the long way round the village, and home by the other end.
+function roundFromLane(from, lane, direction) {
+  const number = roads.indexOf(lane);
+  const mouths = placesAlong(mainRoad).filter(({ name }) => name.endsWith(` of ${number}`));
+  const count = mainRoad.samples.length;
+  const metresTo = (one, other) => ((other.index - one.index) * direction + count) % count;
+  const [out, back] = metresTo(mouths[0], mouths[1]) > metresTo(mouths[1], mouths[0]) ? mouths : mouths.toReversed();
+  const byLane = ({ road }) => road === lane;
+  return [...wayBetween(from, out.name, byLane), { road: mainRoad, from: out, to: back, direction, metres: metresTo(out, back) }, ...wayBetween(back.name, from, byLane)];
+}
+
+// Once all the way round the village and back to the same gate. A lane has to end on the main road at both ends for that.
 export function wholeRound(from, direction) {
   const road = mainRoad;
-  const { index } = nearestOnRoad(road, homes.get(from).gate.x, homes.get(from).gate.z);
+  const { gate } = homes.get(from);
+  if (gate.road !== road) return roundFromLane(from, gate.road, direction);
+  const { index } = nearestOnRoad(road, gate.x, gate.z);
   const place = { name: from, index };
   return [{ road, from: place, to: place, direction, metres: road.samples.length }];
 }

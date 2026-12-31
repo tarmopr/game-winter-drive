@@ -257,7 +257,7 @@ function buildCab(parts) {
     for (let i = 0; i < 4; i++) board.box(side * 0.385, 0.46 + i * 0.172, CAB.front + 0.012 + 0.002 * (i % 2), 0.33, 0.164, 0.022, 0.004);
     chrome.tube([v3(side * 0.575, 1.44, 0.15), v3(side * 0.72, 1.41, 0.21), v3(side * 0.82, 1.35, 0.20)], 0.007, 8);
     dark.add(rod(0.072, 0.022, 26).rotateX(ACROSS), placed(side * 0.86, 1.33, 0.20));
-    parts.of('mirror').add(rod(0.064, 0.004, 26).rotateX(ACROSS), placed(side * 0.86, 1.33, 0.187));
+    parts.of('mirror').add(new THREE.CircleGeometry(0.064, 26).rotateY(Math.PI), placed(side * 0.86, 1.33, 0.187));
   }
   board.box(0, 1.108, CAB.front + 0.012, 1.13, 0.034, 0.034, 0.005).box(0, under - 0.055, CAB.front, 1.06, 0.075, 0.028, 0.005).box(0, under - 0.035, CAB.rear, 1.06, 0.062, 0.030, 0.005);
   const { front, rear, half } = CAB.eaves;

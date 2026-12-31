@@ -168,9 +168,7 @@ export class Visitor {
   }
 
   * getOut() {
-    this.car.isDoorOpen = true;
     this.isInCar = false;
-    this.hear(() => this.sound.carDoor(this.quietly));
     yield* this.film((t) => t);
     this.standUp(this.boarding.heading, this.boarding.beside);
   }
@@ -179,19 +177,20 @@ export class Visitor {
     this.isAfoot = false;
     this.grid.remove(this.body);
     this.car.model.coachRoot.add(this.person.root);
-    this.car.isDoorOpen = true;
-    this.hear(() => this.sound.carDoor(this.quietly));
     yield* this.film((t) => TAKES - t);
     this.isInCar = true;
     this.car.takeSeat();
   }
 
   * film(at) {
+    const { hasDoor } = this.boarding;
+    this.car.isDoorOpen = hasDoor;
+    if (hasDoor) this.hear(() => this.sound.carDoor(this.quietly));
     let dt = yield;
     for (let t = 0; t < TAKES; t += dt = yield) this.boarding.show(at(t), dt);
     this.boarding.show(at(TAKES), dt);
     this.car.isDoorOpen = false;
-    this.hear(() => this.sound.shutCarDoor(this.quietly));
+    if (hasDoor) this.hear(() => this.sound.shutCarDoor(this.quietly));
   }
 
   standUp(heading, at = this.at) {

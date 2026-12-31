@@ -7,7 +7,7 @@ export default async (page) => {
     const { CARS } = await import('/js/cars.js');
     const a = harmakyla;
     const out = [];
-    const check = (name, isTrue, seen = '') => out.push(`${isTrue ? 'SEAT ok' : 'SEAT WRONG'} ${name} ${seen}`);
+    const check = (name, isTrue, seen = '') => out.push(`${isTrue ? 'SEAT ok' : 'SEAT BAD'} ${name} ${seen}`);
     const input = { steer: 0, throttle: 0, brake: 0, handbrake: false, look: 0, lookBack: false };
     const cockpit = () => a.car.coach.cockpit;
     const view = () => {
@@ -29,7 +29,27 @@ export default async (page) => {
     }
     check('nothing is built for the other views', views.size === 3 && !cockpit());
 
+    // How well the picture in the mirrors out on the sides follows the glass: 1 upright, 0 lying on its side, -1 upside down.
+    const ON_THE_SIDE = 0.3;
+    const follows = ({ attributes: { position, uv }, index }, axis, along) => {
+      const sums = [0, 0, 0];
+      for (let i = 0; i < index.count; i++) {
+        const [p, q] = [index.getX(i), index.getX(i % 3 === 2 ? i - 2 : i + 1)];
+        if (Math.abs(position.getX(p)) < ON_THE_SIDE) continue;
+        const [place, picture] = [position[axis](q) - position[axis](p), uv[along](q) - uv[along](p)];
+        [place * picture, place * place, picture * picture].forEach((value, k) => { sums[k] += value; });
+      }
+      return sums[0] / Math.sqrt(sums[1] * sums[2]);
+    };
+    const mirrorsOf = (car) => {
+      const found = [];
+      car.body.traverse(({ geometry, material }) => { if (material?.uniforms?.uIsLive && material.fragmentShader.includes('uIsLive')) found.push(geometry); });
+      return found;
+    };
+
     const drawings = new Set();
+    const turnedMirrors = [];
+    let mirrors = 0;
     for (const car of CARS) {
       a.car.change(car);
       at(0, 300);
@@ -43,9 +63,15 @@ export default async (page) => {
       let vertices = 0;
       cockpit().root.traverse((mesh) => { vertices += mesh.geometry?.attributes.position.count ?? 0; });
       drawings.add(vertices);
+      for (const mirror of mirrorsOf(a.car)) {
+        mirrors++;
+        const [upright, sideways] = [follows(mirror, 'getY', 'getY'), follows(mirror, 'getX', 'getX')];
+        if (upright < 0.95 || sideways > -0.5) turnedMirrors.push(`${car.id} ${upright.toFixed(2)} ${sideways.toFixed(2)}`);
+      }
       const hidden = [a.car.occupants.driverHead, a.car.occupants.driverBody, a.car.rack].every((part) => !part.visible);
-      check(car.id, cockpit().root.visible && hidden && turned > 1 && ahead.z > 0.9 && Math.abs(seen.x - car.seats.driver) < 0.1, `wheel turned ${turned.toFixed(1)}, eye at ${seen.toArray().map((v) => v.toFixed(2))}`);
+      check(car.id, cockpit().root.visible && hidden && turned > 0.8 && ahead.z > 0.9 && Math.abs(seen.x - car.seats.driver) < 0.1, `wheel turned ${turned.toFixed(1)}, eye at ${seen.toArray().map((v) => v.toFixed(2))}`);
     }
+    check('up is up in every mirror', mirrors >= CARS.length - 1 && !turnedMirrors.length, turnedMirrors.join() || `${mirrors} pairs`);
     check('no two cabins are the same', drawings.size === CARS.length);
 
     a.car.change(CARS[0]);

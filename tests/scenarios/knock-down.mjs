@@ -9,7 +9,7 @@ export default async (page) => {
     const a = harmakyla;
     const { physics } = a;
     const out = [];
-    const check = (name, isTrue, seen = '') => out.push(`${isTrue ? 'KNOCK ok' : 'KNOCK WRONG'} ${name} ${seen}`);
+    const check = (name, isTrue, seen = '') => out.push(`${isTrue ? 'KNOCK ok' : 'KNOCK BAD'} ${name} ${seen}`);
     const NOTHING = { steer: 0, throttle: 0, brake: 0, handbrake: false };
     a.wildlife.wait = 1e9;
 

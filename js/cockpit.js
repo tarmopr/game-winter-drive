@@ -147,14 +147,14 @@ export class Cockpit {
 
   read(headline) {
     const { y, z, tilt, heldAt } = PAPER;
-    const x = this.seats.dog;
+    const { dog: x, perch = 0 } = this.seats;
     if (!this.newspaper) {
       this.newspaper = new Newspaper(this.bodywork);
-      this.newspaper.mesh.applyMatrix4(facingDriver({ x, y, z, tilt }));
+      this.newspaper.mesh.applyMatrix4(facingDriver({ x, y: y + perch, z, tilt }));
       this.root.add(this.newspaper.mesh);
     }
     this.newspaper.print(headline);
-    const mount = facingDriver({ x, y: heldAt.y, z: heldAt.z, tilt });
+    const mount = facingDriver({ x, y: heldAt.y + perch, z: heldAt.z, tilt });
     for (const [arm, side] of [[this.arms.left, 1], [this.arms.right, -1]]) arm.reach(mount.clone().multiply(this.gripAt(side * HALF_ROUND, heldAt.halfWidth, side)), x);
   }
 

@@ -125,7 +125,7 @@ function buildTrim(parts, shape) {
     dark.box(bracket.x, bracket.y, bracket.z, 0.055, 0.085, 0.055, 0.016);
     chrome.tube([bracket, v3(side * 1.21, 2.06, 3.24), v3(side * 1.31, 1.99, 3.30), v3(side * 1.31, 1.91, 3.295)], 0.017, 8);
     dark.box(side * 1.31, 1.76, 3.29, 0.185, 0.330, 0.050, 0.022);
-    mirror.box(side * 1.31, 1.76, 3.262, 0.160, 0.300, 0.006, 0.002);
+    mirror.add(new THREE.PlaneGeometry(0.160, 0.300).rotateY(Math.PI), new THREE.Matrix4().makeTranslation(side * 1.31, 1.76, 3.262));
     const back = HALF_ROUND - 0.99;
     outward(shape, chrome, 6, 10, (a, b) => shape.skin(back + (a - 0.5) * 0.150, lerp(0.76, 1.19, b), side), { offset: 0.010 });
     for (const [part, low, high] of [[amber, 1.075, 1.175], [tail, 0.900, 1.065], [reverse, 0.775, 0.890]]) outward(shape, part, 5, 5, (a, b) => shape.skin(back + (a - 0.5) * 0.118, lerp(low, high, b), side), { offset: 0.026 });

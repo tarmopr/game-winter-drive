@@ -204,11 +204,14 @@ export class SeatedMuri {
     this.lids = [1, -1].map((side) => part(eyelid(side), v3(side * DOG_EYE.x, DOG_EYE.y + LID_ROOT, DOG_EYE.z), this.head));
     this.forelegs = [-1, 1].map((side) => new Foreleg(side, part, this.root));
     this.sill = null;
+    this.leansOut = 1;
   }
 
   // The sill is where a chin fits between the door and the glass, seen from the seat. A bus has none beside the conductor.
-  sitBeside(sill) {
+  // Who sits outside already has less far to lean.
+  sitBeside(sill, leansOut = 1) {
     this.sill = sill;
+    this.leansOut = leansOut;
   }
 
   showLegs(isShown, areForelegsFree) {
@@ -219,7 +222,8 @@ export class SeatedMuri {
   }
 
   pose(mood, { lean, roll, isDriving }) {
-    const { clock, out, toDriver, sleep, surge } = mood;
+    const { clock, toDriver, sleep, surge } = mood;
+    const out = mood.out * this.leansOut;
     const rest = this.sill ? mood.rest : 0;
     const lie = Math.max(mood.lie, mood.rest - rest);
     const bounce = mood.bounce * Math.abs(Math.sin(clock * 9)) * 0.022;

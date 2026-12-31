@@ -73,7 +73,7 @@ export default async (page, shot) => {
       Object.assign(found, { doorOpened: false, carOpened: false });
       visitor.comeOut(id);
       const cameOut = runTraffic(90, () => { step(); return !visitor.isInCar; });
-      const isFine = [arrival, found].every(({ jump, floats, doorOpened, carOpened }) => doorOpened && carOpened && jump < 0.12 && floats < 0.12) && wentIn < 60 && cameOut < 60;
+      const isFine = [arrival, found].every(({ jump, floats, doorOpened, carOpened }) => doorOpened && carOpened === visitor.boarding.hasDoor && jump < 0.12 && floats < 0.12) && wentIn < 60 && cameOut < 60;
       if (!isFine) wrong.push([who.id, id, wentIn, cameOut, arrival, { ...found }]);
     }
     return wrong;

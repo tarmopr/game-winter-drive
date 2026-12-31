@@ -197,7 +197,7 @@ export class Occupants {
     this.seats = seats;
     this.wheel = wheel;
     this.cab.position.set(0, seats.lift, seats.ahead);
-    this.muri.sitBeside(sillOf(shape, seats));
+    this.muri.sitBeside(sillOf(shape, seats), seats.leansOut);
     this.changeSeats(this.dogDrives ?? false);
   }
 
@@ -210,11 +210,13 @@ export class Occupants {
 
   showParts() {
     const { isSeenFromWithin: isWithin, dogDrives } = this;
-    const showsLegs = isWithin || Boolean(this.seats.legroom);
+    const { legroom = false, perch = 0 } = this.seats;
+    const showsLegs = isWithin || legroom;
+    const isInOpenAir = perch > 0;
     this.driverHead.visible = this.driverBody.visible = !isWithin;
     this.newspaper.visible = dogDrives && !isWithin;
-    for (const legs of this.legs) legs.visible = showsLegs;
-    this.muri.showLegs(showsLegs, !dogDrives);
+    for (const legs of this.legs) legs.visible = showsLegs || (isInOpenAir && dogDrives);
+    this.muri.showLegs(showsLegs || (isInOpenAir && !dogDrives), !dogDrives);
     for (const { pivot } of this.paws) pivot.visible = dogDrives;
   }
 
@@ -233,10 +235,10 @@ export class Occupants {
 
   changeSeats(dogDrives) {
     this.dogDrives = dogDrives;
-    const { driver, dog } = this.seats;
-    this.driver.position.x = dogDrives ? dog : driver;
+    const { driver, dog, perch = 0 } = this.seats;
+    this.driver.position.set(dogDrives ? dog : driver, dogDrives ? perch : 0, 0);
     this.dogSide.scale.x = dogDrives ? -1 : 1;
-    this.dogSide.position.x = dogDrives ? driver + DOG_SEAT : dog - DOG_SEAT;
+    this.dogSide.position.set(dogDrives ? driver + DOG_SEAT : dog - DOG_SEAT, dogDrives ? 0 : perch, 0);
     this.showParts();
   }
 

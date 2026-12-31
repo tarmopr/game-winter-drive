@@ -377,7 +377,7 @@ export class Santa {
 
   aboard(dt) {
     const { car, seated } = this;
-    seated.wanted = { ...AT_EASE, nod: 0.05, turn: 0.35 * Math.sin(this.clock * 0.37), tilt: clamp(-(car.yawRate ?? 0) * 0.10, -0.2, 0.2), arms: [{ forward: 0.5, out: 0.05, bend: 1.2 }, { forward: 0.5, out: 0.05, bend: 1.2 }] };
+    seated.wanted = { ...seated.ride, nod: 0.05, turn: 0.35 * Math.sin(this.clock * 0.37), tilt: clamp(-(car.yawRate ?? 0) * 0.10, -0.2, 0.2), arms: [{ forward: 0.5, out: 0.05, bend: 1.2 }, { forward: 0.5, out: 0.05, bend: 1.2 }] };
     seated.update(dt);
     if (this.game.isTalking) return;
     if (this.isCarStill && Math.hypot(car.x - sauna.x, car.z - sauna.z) < GETS_OFF_WITHIN.sauna) {

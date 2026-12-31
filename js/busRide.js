@@ -166,7 +166,7 @@ export class BusRide {
   aboard(dt) {
     const { car, seated, bus } = this;
     const hands = { forward: 0.5, out: 0.03, bend: 1.2, inward: 0.55 };
-    seated.wanted = { ...AT_EASE, nod: 0.06, turn: 0.55 + 0.15 * Math.sin(this.clock * 0.3), tilt: clamp(-(car.yawRate ?? 0) * 0.10, -0.2, 0.2), arms: [hands, hands] };
+    seated.wanted = { ...seated.ride, nod: 0.06, turn: 0.55 + 0.15 * Math.sin(this.clock * 0.3), tilt: clamp(-(car.yawRate ?? 0) * 0.10, -0.2, 0.2), arms: [hands, hands] };
     seated.update(dt);
     const left = Math.hypot(car.x - bus.body.x, car.z - bus.body.z);
     this.nearest = Math.min(this.nearest, left);

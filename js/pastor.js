@@ -233,7 +233,7 @@ export class Pastor extends RoadsideScene {
   aboard(dt) {
     const { car, seated } = this;
     const hands = [{ forward: 0.5, out: 0.02, bend: 1.2, inward: 0.6 }, { forward: 0.5, out: 0.02, bend: 1.2, inward: 0.6 }];
-    seated.wanted = { ...AT_EASE, nod: 0.04, turn: 0.4 * Math.sin(this.clock * 0.41), tilt: clamp(-(car.yawRate ?? 0) * 0.10, -0.2, 0.2), arms: hands };
+    seated.wanted = { ...seated.ride, nod: 0.04, turn: 0.4 * Math.sin(this.clock * 0.41), tilt: clamp(-(car.yawRate ?? 0) * 0.10, -0.2, 0.2), arms: hands };
     seated.expression.isTalking = this.clock < this.speaksUntil;
     seated.update(dt);
     const isThere = Math.min(Math.hypot(car.x - pub.gate.x, car.z - pub.gate.z), Math.hypot(car.x - pub.doorstep.x, car.z - pub.doorstep.z)) < ARRIVES_WITHIN;

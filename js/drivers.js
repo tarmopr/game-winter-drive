@@ -59,7 +59,7 @@ export const DRIVERS = [
     note: ['Olen ära. Kass näeb kõike.', 'I am out. The cat sees everything.'],
   },
   {
-    id: 'ranger', name: 'Metsavaht', home: 'ait', find: 'moose hunt', pitch: 92, cruises: 7, errands: ['metsa', 'soo', 'jarve', 'kivi'],
+    id: 'ranger', name: 'Metsavaht', home: 'ait', find: 'moose hunt', pitch: 92, cruises: 7, errands: ['metsa', 'soo', 'jarve'],
     car: carOf('metsis', '404 PDR'),
     outfit: { cloth: [0.085, 0.115, 0.055], trim: [0.055, 0.075, 0.040], hat: 'ushanka', hatColor: [0.075, 0.095, 0.050], hatBand: [0.20, 0.15, 0.10], beard: [0.34, 0.32, 0.29], scarf: [[0.33, 0.12, 0.05], [0.11, 0.09, 0.05]] },
     lines: [
@@ -91,5 +91,17 @@ export const DRIVERS = [
     ],
     toOwner: ['Teine esimees? Siis tuleb koosolek.', 'A second chairman? Then there has to be a meeting.'],
     note: ['Olen pulmas. Kelle omas, seda veel ei tea.', 'I am at a wedding. I do not know whose yet.'],
+  },
+  {
+    id: 'linda', name: 'Linda', home: 'kivi', find: 'one seat', pitch: 190, cruises: 11, errands: ['kivi', 'nurme', 'soo'],
+    car: carOf('viuh', '003 LPS', [0xb01c14]),
+    outfit: { cloth: [0.24, 0.12, 0.20], trim: [0.14, 0.07, 0.12], mitten: [0.50, 0.36, 0.08], hat: 'helmet', hatColor: [0.62, 0.60, 0.55], hatBand: [0.45, 0.05, 0.04], hair: [0.42, 0.24, 0.08], scarf: [[0.55, 0.42, 0.10], [0.24, 0.12, 0.20]] },
+    lines: [
+      ['Kolm last, üks iste. Selles ongi kogu mõte.', 'Three children, one seat. That is the whole point.'],
+      ['Üks ring ümber küla on peaaegu kaks minutit vaikust.', 'Once round the village is nearly two minutes of quiet.'],
+      ['Värvi valisid lapsed. Punane pidi kiirem olema.', 'The children chose the colour. They had heard that red is faster.'],
+    ],
+    toOwner: ['Ära lastele ütle, et neid on kaks!', 'Do not tell the children that there are two of them!'],
+    note: ['Läksin korraks vaikust kuulama. Lapsed on Leida juures.', "Gone to listen to the quiet for a bit. The children are at Leida's."],
   },
 ];

@@ -39,7 +39,7 @@ To play one by hand on the live site, use the **How** column and these from the 
 
 A **sample** is a point along a road, roughly one per metre: `(await import('./js/layout.js')).roads[0].samples[762]` gives its `x` and `z`. Road 0 is the main road, road 1 the lane in the west.
 
-## Muri's album (134)
+## Muri's album (136)
 
 A picture is taken when something turns up for the first time. The album outlives the round.
 
@@ -232,9 +232,9 @@ One more thing appears after every finished round, whichever evening it was. To 
 | `santa at the pub` | Jõuluvana kõrtsis<br>Santa at the pub | Stop at the pub with him in the car. For Santa the door is never locked. An evening has room for one of the two. |
 | `santa in the sauna` | Jõuluvana leilis<br>Santa in the sauna | Drive him to the beach sauna and stop. |
 
-### Oncoming traffic (Vastutulijad, 8)
+### Oncoming traffic (Vastutulijad, 9)
 
-Seven neighbours drive about the village, at most three at a time. Stop on the road with one of them in sight: they stop beside you, window to window, and say something. It also works with somebody who is on foot between the car and a door, within 9 m. The horn brings back somebody who has just said their line. After a talk each of them keeps quiet for 75 seconds.
+Eight neighbours drive about the village, at most three at a time. Stop on the road with one of them in sight: they stop beside you, window to window, and say something. It also works with somebody who is on foot between the car and a door, within 9 m. The horn brings back somebody who has just said their line. After a talk each of them keeps quiet for 75 seconds.
 
 | Find | In the album | How |
 | --- | --- | --- |
@@ -242,26 +242,28 @@ Seven neighbours drive about the village, at most three at a time. Stop on the r
 | `namesake` | Sirje sõidab Sirjega<br>Sirje in a Sirje | Sirje from Pihla, plate 112 SRJ, on her way to Kuuse, Mäe or Oja |
 | `sleepwalker` | Heino magab<br>Heino is asleep | Heino from Lepa, plate 000 ZZZ, on his way to the pub or back. His lamps stay off for the first and the last 70 m. |
 | `night patrol` | Külas kõik korras<br>Nothing to report | Helgi from Saare, plate 123 KES, once round the village at 20 km/h |
-| `moose hunt` | Põder jäi leidmata<br>No moose tonight | The forest ranger from the hay barn, plate 404 PDR, on his way to Metsa, Soo, Järve or Kivi |
+| `moose hunt` | Põder jäi leidmata<br>No moose tonight | The forest ranger from the hay barn, plate 404 PDR, on his way to Metsa, Soo or Järve |
 | `not a pram` | See ei ole lapsevanker<br>It is not a pram | Maie from the flats in a yellow Mull, plate 007 KRT, on her way to Mäe or Kuuse at 25 km/h. She gets out through the front of it. |
 | `two places` | Üks auto, kaks kohta<br>One car, two places | Rein from Lõuna in a black Esimees, plate 002 KOH, on his way to Vana or Metsa |
-| `at the door` | Tere, astu sisse!<br>Do come in | Follow Ants, Sirje, Maie, Rein or the ranger to somebody's gate. Within 26 m of the door one hears both lines, about 20 seconds after they have parked. Nobody drives into a yard while somebody else stands in it or in its gateway, so do not wait there for them. |
+| `one seat` | Kolm last, üks iste<br>Three children, one seat | Linda from Kivi in a red Viuh, plate 003 LPS, once round the village or on her way to Nurme or Soo. She wears a helmet, and is the fastest on the road at 40 km/h. |
+| `at the door` | Tere, astu sisse!<br>Do come in | Follow Ants, Sirje, Maie, Rein, Linda or the ranger to somebody's gate. Within 26 m of the door one hears both lines, about 20 seconds after they have parked. Nobody drives into a yard while somebody else stands in it or in its gateway, so do not wait there for them. |
 
 Whoever expects one of tonight's deliveries stays at home until it has come. Somebody whose car you are driving stays at home as well.
 
-### Races (Võidusõidud, 7)
+### Races (Võidusõidud, 8)
 
-Stop on the road beside one of the seven who drive. After their line they offer a race: **Teeme ringi!** The road is cleared, the two cars line up before a washing line across the main road, and Muri barks after 5–6 seconds. One lap, 1045 m. A clean lap takes the player 65–80 s.
+Stop on the road beside one of the eight who drive. After their line they offer a race: **Teeme ringi!** The road is cleared, the two cars line up before a washing line across the main road, and Muri barks after 5–6 seconds. One lap, 1045 m. A clean lap takes the player 65–80 s.
 
 | Find | In the album | How |
 | --- | --- | --- |
 | `beat ants` | Õige auto jäi koju<br>The right car stayed at home | Against a Siguli. He has three, so you may drive yours. |
-| `beat sirje` | Sirje jäi teiseks<br>Sirje came second | Against a Sirje. The fastest of the seven. |
+| `beat sirje` | Sirje jäi teiseks<br>Sirje came second | Against a Sirje, driven faster than she would like Santa to know |
 | `beat heino` | Heino magas võidu maha<br>Heino slept through it | Against a Mossu. He needs 1.9 s to wake up when Muri barks. |
-| `beat helgi` | Kass tahab revanši<br>The cat wants a rematch | Against a Taatsun, driven by the gentlest of the seven |
+| `beat helgi` | Kass tahab revanši<br>The cat wants a rematch | Against a Taatsun, driven by the gentlest of the eight |
 | `beat ranger` | Põder oleks võitnud<br>The moose would have won | Against the Metsis |
 | `beat maie` | Kolmteist väikest hobust<br>Thirteen small horses | Against a Mull, which is flat out all the way. Also earns the car. |
 | `beat rein` | Esimees oli teine<br>The chairman came second | Against an Esimees: hard to catch on the straight, easy in the bends. Also earns the car. |
+| `beat linda` | Linda peseb nõud<br>Linda does the dishes | Against a Viuh, the hardest of the eight. Easier in a Sirje or a Taatsun than in a Siguli. Also earns the car. |
 
 - They wait a little when they are far ahead and try harder when they are behind. After each lap you lose, up to four, they take it easier. Losing costs nothing, and they offer again after 40 seconds.
 - Nobody races somebody who sits in their own car. While a car is out racing, its place in the garage is empty.
@@ -375,10 +377,10 @@ Once every delivery of the evening is made, the end card and the road show how m
 | Line | Find |
 | --- | --- |
 | Pull somebody out of a long argument. | `tractor` |
-| Hold up the traffic, all of it. | `three sigulis`, `namesake`, `sleepwalker`, `night patrol`, `moose hunt`, `not a pram`, `two places` |
+| Hold up the traffic, all of it. | `three sigulis`, `namesake`, `sleepwalker`, `night patrol`, `moose hunt`, `not a pram`, `two places`, `one seat` |
 | Overhear two people being polite. | `at the door` |
-| Get home before a neighbour does. | Any one of the five below |
-| Beat them all to the washing line. | `beat ants`, `beat sirje`, `beat heino`, `beat helgi`, `beat ranger`, `beat maie`, `beat rein` |
+| Get home before a neighbour does. | Any one of those below |
+| Beat them all to the washing line. | `beat ants`, `beat sirje`, `beat heino`, `beat helgi`, `beat ranger`, `beat maie`, `beat rein`, `beat linda` |
 | Help an answer on its way. | `postman`, `cure`, `letter from 1987`, `answer` |
 | Give something away. | `present` |
 | Feed two guests who never say thanks. | `hare supper`, `fox supper` |
@@ -443,7 +445,7 @@ What rides on the trailer answers every other honk. How it drives: [CARS.md](CAR
 
 To test them: `harmakyla.outfit.earn(58)`, then press O. The next line that gets done, or a reload, puts the true number back.
 
-## Cars (12)
+## Cars (13)
 
 In **Garage**, from the pause menu, and from the start screen once there is a choice. A car that has not been earned stands under a sheet with its hint.
 
@@ -459,6 +461,7 @@ In **Garage**, from the pause menu, and from the start screen once there is a ch
 | KÄRT | `kärt` | Eight lines of Muri’s list | Front |
 | Mull | `mull` | `beat maie` | Rear, close together |
 | Esimees | `esimees` | `beat rein` | Rear |
+| Viuh | `viuh` | `beat linda` | Rear |
 | Paasik | `paasik` | `spare key` | Rear |
 | Jonnipunn | `jonnipunn` | `tractor` | Rear, on tall wheels |
 

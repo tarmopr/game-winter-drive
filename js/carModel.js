@@ -128,7 +128,7 @@ export class CarModel {
     this.car = car;
     this.coach = this.coachOf(car);
     this.body.add(this.coach.root);
-    this.rack.position.y = rackLift(car.shape);
+    this.rack.position.set(0, rackLift(car.shape), car.shape.luggageBack ?? 0);
     this.fitWheels(car.dynamics);
     this.occupants.sitIn(car, this.wheelSeenFromStreet);
     this.castShadow();

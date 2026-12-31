@@ -172,6 +172,7 @@ export const PAGES = [
     'moose hunt': ['Põder jäi leidmata', 'No moose tonight'],
     'not a pram': ['See ei ole lapsevanker', 'It is not a pram'],
     'two places': ['Üks auto, kaks kohta', 'One car, two places'],
+    'one seat': ['Kolm last, üks iste', 'Three children, one seat'],
     'at the door': ['Tere, astu sisse!', 'Do come in'],
   } },
   { title: ['Võidusõidud', 'Races'], outline: WASHING, pictures: {
@@ -182,6 +183,7 @@ export const PAGES = [
     'beat ranger': ['Põder oleks võitnud', 'The moose would have won'],
     'beat maie': ['Kolmteist väikest hobust', 'Thirteen small horses'],
     'beat rein': ['Esimees oli teine', 'The chairman came second'],
+    'beat linda': ['Linda peseb nõud', 'Linda does the dishes'],
   } },
   { title: ['Post', 'The post'], outline: LETTER, pictures: {
     postman: ['Postiljon nohus', 'The postman has a cold'],

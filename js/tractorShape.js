@@ -1,5 +1,5 @@
 import { lerp } from './util.js';
-import { v3 } from './partMesh.js';
+import { paced, v3 } from './partMesh.js';
 import { TRACTOR_STANCE } from './stance.js';
 
 const [FRONT_AXLE, REAR_AXLE] = TRACTOR_STANCE.axles;
@@ -14,17 +14,6 @@ export const PIPE = { x: -0.28, z: 0.72, foot: 0.80, top: 1.84 };
 
 const STRING_POINTS = 41;
 const glsl = (value) => value.toFixed(4);
-
-// Points at an even pace along a line with corners.
-function paced(corners, count) {
-  const lengths = corners.slice(1).map((corner, i) => corner.distanceTo(corners[i]));
-  const whole = lengths.reduce((sum, length) => sum + length, 0);
-  return Array.from({ length: count }, (_, k) => {
-    let left = (k / (count - 1)) * whole;
-    const i = Math.min(lengths.length - 1, lengths.findIndex((length, at) => left <= length + 1e-6 || at === lengths.length - 1 || ((left -= length), false)));
-    return corners[i].clone().lerp(corners[i + 1], Math.min(1, left / lengths[i]));
-  });
-}
 
 // A narrow bonnet, a cab of planks, two big fenders and a box behind: nothing is wider than it has to be.
 export class TractorShape {

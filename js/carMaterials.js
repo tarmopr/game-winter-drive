@@ -28,13 +28,15 @@ float shutLine(float offset, float along, float from, float to) {
   return smoothstep(0.0035 + soft, 0.0035 - soft * 0.4, abs(offset)) * step(from, along) * step(along, to) * min(1.0, 0.0075 / soft);
 }
 `;
-const glassColor = /* glsl */ `
+// below: how high up the car the ice from the lower edge reaches. rim: how much of the pane's width the ice round its edge takes.
+const WINDOW_FROST = { below: 0.96, rim: 0.10 };
+const glassColor = ({ below, rim }) => /* glsl */ `
 vec2 rim = min(vPart, 1.0 - vPart);
 vec3 paneFaces = abs(cross(dFdx(bodyAt), dFdy(bodyAt)));
 vec2 paneAt = paneFaces.x > max(paneFaces.y, paneFaces.z) ? bodyAt.zy : bodyAt.xy;
 float ferns = texture2D(uNoise, paneAt * 2.1).g * 0.6 + texture2D(uNoise, paneAt * 5.3).g * 0.4;
-float frost = smoothstep(0.10, 0.0, min(rim.x, rim.y) + (ferns - 0.5) * 0.24);
-frost = max(frost, smoothstep(0.96, 0.90, bodyAt.y + (ferns - 0.5) * 0.16));
+float frost = smoothstep(${rim.toFixed(3)}, 0.0, min(rim.x, rim.y) + (ferns - 0.5) * ${(rim * 2.4).toFixed(3)});
+frost = max(frost, smoothstep(${below.toFixed(3)}, ${(below - 0.06).toFixed(3)}, bodyAt.y + (ferns - 0.5) * 0.16));
 frost *= 0.45 + 0.55 * speckle;
 diffuseColor = vec4(mix(vec3(0.004), vec3(0.50, 0.56, 0.62), frost), mix(0.34, 0.90, frost));
 `;
@@ -133,7 +135,7 @@ function auroraMaterial({ inverse }) {
 }
 
 const LACQUER = { roughness: 0.42, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.07, envMapIntensity: 1.8 };
-const REFLECTS = ['chrome', 'glass', 'rim', 'amber'];
+const REFLECTS = ['chrome', 'rim', 'amber'];
 
 // Strip lights along the ceiling, which only a bus has.
 const cabinLightPars = /* glsl */ `
@@ -212,19 +214,24 @@ export class Bodywork {
 
 export const lacquerOf = (color, environment) => ({ color, ...LACQUER, envMap: environment });
 
-// What every car is made of, whatever its shape.
-export function commonMaterials(environment, bodywork) {
-  const carMaterial = (...parts) => bodywork.material(...parts);
-  const glass = carMaterial({ color: 0x06090c, roughness: 0.05, metalness: 0, envMapIntensity: 2.1, transparent: true }, { salt: 0, fragmentColor: glassColor, fragmentFinish: glassFinish });
+// A window freezes from its lower edge up, wherever that is on the car.
+export function windowGlass(environment, bodywork, frost = WINDOW_FROST) {
+  const glass = bodywork.material({ color: 0x06090c, roughness: 0.05, metalness: 0, envMap: environment, envMapIntensity: 2.1, transparent: true }, { salt: 0, fragmentColor: glassColor(frost), fragmentFinish: glassFinish });
   glass.blending = THREE.CustomBlending;
   glass.blendSrc = THREE.OneFactor;
   glass.blendDst = THREE.OneMinusSrcAlphaFactor;
+  return glass;
+}
+
+// What every car is made of, whatever its shape.
+export function commonMaterials(environment, bodywork) {
+  const carMaterial = (...parts) => bodywork.material(...parts);
   const materials = {
     dark: carMaterial({ color: 0x0b0c0d, roughness: 0.7 }, { salt: 0.7 }),
     plastic: carMaterial({ color: 0x2a2d31, roughness: 0.6 }, { salt: 0.6 }),
     rubber: carMaterial({ color: 0x0e0e0f, roughness: 0.86 }, { salt: 0.6 }),
     chrome: carMaterial({ color: 0xc9ccd0, roughness: 0.16, metalness: 1, envMapIntensity: 2.2 }, { salt: 0.6 }),
-    glass,
+    glass: windowGlass(environment, bodywork),
     mirror: doorMirrorMaterial(),
     underside: carMaterial({ color: 0x030303, roughness: 1 }, { salt: 0, ambient: 0.3 }),
     dashboard: bodywork.inside({ color: 0x100e0d, roughness: 0.9 }, { ambient: 0.3 }),

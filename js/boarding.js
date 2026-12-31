@@ -20,10 +20,11 @@ const HOLDS_FRAME = { forward: 0.9, out: 0.35, bend: 0.7 };
 
 // Sideways out of the driver's door, on a car as wide as it is.
 // angle: how far the door opens. turns: how far one turns to get out. edge, upright and clear: where one sits, stands up and steps aside to.
+// Without a door one climbs: up is how much higher the edge is than the seat, and over how much higher still one gets on the way there.
 function besideTheSeat({ seats: { ahead }, shape }) {
   const wider = shape.plan.halfWidth - ORDINARY_HALF_WIDTH;
   const place = (x, z) => ({ x: x + wider, z: z + ahead });
-  return { angle: 1.18, turns: Math.PI / 2, edge: place(0.50, 0), upright: place(1.16, 0.02), clear: place(1.32, -0.70) };
+  return { angle: 1.18, turns: Math.PI / 2, edge: { ...place(0.50, 0), up: 0, over: 0 }, upright: place(1.16, 0.02), clear: place(1.32, -0.70) };
 }
 
 const during = ([from, to], t) => smoothstep(from, to, t);
@@ -36,6 +37,10 @@ export class Boarding {
     this.seat = { x, y, z, size: person.root.scale.x };
     this.ground = -model.coachRoot.position.y;
     this.doorway = model.car.doorway ?? besideTheSeat(model.car);
+  }
+
+  get hasDoor() {
+    return this.doorway.angle > 0;
   }
 
   // Where one stands once the door is shut.
@@ -61,11 +66,12 @@ export class Boarding {
 
     const out = during([RISES[0] - 0.05, RISES[1] - 0.25], t);
     const alongCoach = (axis) => lerp(lerp(lerp(seat[axis], edge[axis], turned), upright[axis], out), clear[axis], aside);
-    person.placeAt(alongCoach('x'), lerp(seat.y, ground, risen), alongCoach('z'), turns * turned * (1 - aside));
+    const sitsAt = seat.y + edge.up * turned + edge.over * Math.sin(Math.PI * turned);
+    person.placeAt(alongCoach('x'), lerp(sitsAt, ground, risen), alongCoach('z'), turns * turned * (1 - aside));
     person.root.scale.setScalar(lerp(seat.size, 1, risen));
 
     const bow = Math.sin(Math.PI * clamp((t - TURNS[0]) / (RISES[1] - TURNS[0]), 0, 1));
-    const isShutting = t > DOOR.shuts[0] - 0.35 && t < DOOR.shuts[1] - LETS_GO_BEFORE;
+    const isShutting = this.hasDoor && t > DOOR.shuts[0] - 0.35 && t < DOOR.shuts[1] - LETS_GO_BEFORE;
     const isMoving = t > TURNS[0] && t < RISES[1];
     person.wanted = { sit: 1 - risen, lean: 0.02 + LEANS * bow, nod: 0.2 * bow, arms: isShutting ? [AT_EASE.arms[0], person.reachFor(1, this.model.door.corner)] : isMoving ? [RESTS_ON_KNEE, HOLDS_FRAME] : AT_EASE.arms };
     Object.assign(person.now, { sit: person.wanted.sit, lean: person.wanted.lean });
@@ -75,11 +81,11 @@ export class Boarding {
 
   // One foot after the other, over the sill and down into the snow.
   plantFeet(t) {
-    const { person, seat, ground, doorway: { turns, upright }, model: { car, coachRoot } } = this;
+    const { person, seat, ground, doorway: { turns, upright, stepsOver = OVER_THE_SILL }, model: { car, coachRoot } } = this;
     person.root.updateWorldMatrix(true, true);
     FEET.forEach(({ side, lifts }, i) => {
       const moved = during(lifts, t);
-      const lift = OVER_THE_SILL * Math.sin(Math.PI * moved);
+      const lift = stepsOver * Math.sin(Math.PI * moved);
       const [aside, along] = [side * FEET_APART * Math.cos(turns), -side * FEET_APART * Math.sin(turns)];
       const target = v3(lerp(seat.x + side * FEET_APART, upright.x + aside, moved), lerp(PEDALS.y, ground + 0.02, moved) + lift, lerp(PEDALS.z + car.seats.ahead, upright.z + along, moved));
       person.stepOn(i, coachRoot.localToWorld(target));

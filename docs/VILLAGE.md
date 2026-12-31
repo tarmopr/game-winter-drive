@@ -14,9 +14,9 @@ Words in `code` are finds: [ACCOMPLISHMENTS.md](ACCOMPLISHMENTS.md) tells how to
 
 Most of them stay indoors and speak from behind their windows and doors: when you stop in the yard, honk or deliver something. Lines about a visit are in `js/surprises.js`, about honking in `js/horn.js`, about deliveries in `js/evenings.js`.
 
-Six of them drive, and so does the forest ranger. When they are out, a note hangs on the door. Who drives what, how fast, to whom, and what they say through the window is in `js/drivers.js`.
+Seven of them drive, and so does the forest ranger. When they are out, a note hangs on the door. Who drives what, how fast, to whom, and what they say through the window is in `js/drivers.js`.
 
-At the end of a drive they get out, knock and go in. Who opens the door, what they wear at home, how they answer each visitor and how they say goodbye is in `js/hosts.js`: Õie, Kalju, Leida, Tiiu, Evi, Uno and Urmas so far. These are the only neighbours one ever sees in their own doorway.
+At the end of a drive they get out, knock and go in. Who opens the door, what they wear at home, how they answer each visitor and how they say goodbye is in `js/hosts.js`: Õie, Kalju, Leida, Tiiu, Evi, Uno, Urmas and Mall so far. These are the only neighbours one ever sees in their own doorway.
 
 | Name | Lives at | Character | Also seen or heard |
 | --- | --- | --- | --- |
@@ -36,7 +36,7 @@ At the end of a drive they get out, knock and go in. Who opens the door, what th
 | **Sirje** | Pihla | Her chimney is blocked, which matters when Santa is due. Sure that she has been a good child. Drives faster than she would like Santa to know. | `namesake`. Not the car of the same name, though she drives one: it was named after her, she says |
 | **Heino** | Lepa | Pretends to be asleep, for his wife's sake. Sings only the chorus, but loudly. Slips out to the pub in a dark green Mossu, without lights until the bend, because light wakes his wife. | `sleepwalker` |
 | **Urmas** | Soo | Lives by the bog, where only a wrong GPS brings people. Gets love letters. | His pig wants to see the world, from your trailer |
-| **Linda** | Kivi | Mother of lively children, and the keenest sledger in the village | Waits by the road at Shrovetide (`longest ride`) |
+| **Linda** | Kivi | Mother of three lively children, and the keenest sledger in the village. Counts quiet in seconds. Drives a red racing car with one seat, for the sake of the one seat, in a helmet that the children have decorated. Leida minds them meanwhile. | `one seat`, `beat linda`. Waits by the road at Shrovetide (`longest ride`) |
 | **Õie** | Vana | Has been waiting since 1987: for a visitor, and for an answer to a letter. Forgets who you are, delighted all the same. The letter was in the postman's bag the whole time (`letter from 1987`), and her answer is yes. | Had enough skirt cloth in her chest for a whole car |
 
 Everybody with a house also takes a present out of your boot (`present`), and has an answer to it. Leida, Aino, Evi, Ants, Uno, Sirje and Õie give something back.
@@ -175,8 +175,8 @@ The column **Evenings** shows whose round stops here. *Slipper* marks the eight 
 | --- | --- | --- |
 | Three odds and ends that glint: rake, bucket, whisk | Main road, samples 128, 386, 762 | `kratt` |
 | Lost cassettes | Main road, samples 214, 578, 905; road 1, samples 82, 262 | `fiddle tape`, `jaw harp tape`, `disco tape`, `bagpipe tape`, `choir tape` |
-| Neighbours in their cars: Ants, Sirje, Heino, Helgi, Maie, Rein and the forest ranger, at most three at once | All the roads, and the yard of whoever they visit | `three sigulis`, `namesake`, `sleepwalker`, `night patrol`, `moose hunt`, `not a pram`, `two places`, `at the door` |
-| A race against one of them: a washing line with a sheet that says FINIŠ, two posts and two lanterns | Across the main road, on the nearest straight and empty piece | `beat ants`, `beat sirje`, `beat heino`, `beat helgi`, `beat ranger`, `beat maie`, `beat rein` |
+| Neighbours in their cars: Ants, Sirje, Heino, Helgi, Maie, Rein, Linda and the forest ranger, at most three at once | All the roads, and the yard of whoever they visit | `three sigulis`, `namesake`, `sleepwalker`, `night patrol`, `moose hunt`, `not a pram`, `two places`, `one seat`, `at the door` |
+| A race against one of them: a washing line with a sheet that says FINIŠ, two posts and two lanterns | Across the main road, on the nearest straight and empty piece | `beat ants`, `beat sirje`, `beat heino`, `beat helgi`, `beat ranger`, `beat maie`, `beat rein`, `beat linda` |
 | The postman on his bicycle | Once round the main road, then along the western lane | `postman`, `bless you`, `cure` |
 | Prints of the lynx | Main road, samples 452, 598, 868 | `lynx tracks`, `lynx` |
 | What the village puts up, one after each round | By the southern sign, the flats, the shop, the cow barn, the western lane and the sauna lane | `lanterns by the sign`, `snow hound`, `street lights`, `bird table`, `muri road`, `snow castle`, `lanterns by the lake`, `village swing` |
@@ -198,5 +198,6 @@ How each of them drives, and why: [CARS.md](CARS.md).
 | **KÄRT** | Itself | Cold-proof, Extremely Calm Travelling Companion. It talks. Mostly it does not. | Eight lines of Muri's list |
 | **Mull** | Maie | The door is in front, the engine is behind, and in between there is you | `beat maie` |
 | **Esimees** | Rein, since a wedding in 1994 | Once drove the chairman, and later the brides. Neither of them ever tipped. | `beat rein` |
+| **Viuh** | Linda | One seat, on purpose. Everybody else sits outside. | `beat linda` |
 | **Paasik** | Arvo, and the county | Line 94, seven metres of patience. Arvo rides along and does not interfere. Heino sleeps and has not noticed that the driver changed. | `spare key` |
 | **Jonnipunn** | Jaan | One cylinder, twenty horses and an opinion. *Käib küll* (it runs all right) is written on the tailboard, and for years it was not true. | `tractor` |
