@@ -297,7 +297,7 @@ export class ShopVan extends RoadVehicle {
     this.castShadow();
     this.shine(isOpen ? HATCH_LAMP : HEADLAMP_AT, color);
     const lampAt = isOpen ? HATCH_LAMP.clone().setX(1.5) : HEADLAMP_AT.clone().setZ(2.6);
-    this.glow.position.copy(lampAt).applyMatrix4(root.matrixWorld);
+    this.glow.position.copy(root.localToWorld(lampAt));
     this.glow.color.copy(color).multiplyScalar(0.35);
   }
 

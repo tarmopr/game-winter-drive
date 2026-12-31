@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { forgetSamples } from './forgetting.js';
 import { shared } from './lighting.js';
 import { depthWithStencil } from './post.js';
 import { atmosphereGlsl, atmosphereUniforms, throughAirGlsl } from './sky.js';
@@ -138,7 +139,7 @@ export class RearView {
     renderer.setRenderTarget(this.target);
     renderer.clear();
     renderer.render(scene, this.camera);
-    renderer.setRenderTarget(null);
+    forgetSamples(renderer, this.target);
     root.visible = true;
     uniforms.uBehind.value = this.target.texture;
     uniforms.uBehindDepth.value = this.target.depthTexture;

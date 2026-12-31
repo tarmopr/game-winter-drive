@@ -96,6 +96,7 @@ select { min-height: 32px; margin-left: 6px; padding: 4px 8px 1px; border: 0; bo
 .driving #purse { pointer-events: auto; }
 #purse:hover { color: var(--snow); }
 #purse.news { color: var(--lamp); }
+#frame-meter { position: fixed; top: max(3px, env(safe-area-inset-top)); left: 50%; margin: 0; padding: 0 8px; border-radius: 8px; background: rgb(8 10 18 / .55); color: #cfd6e6; font-size: 12px; font-variant-numeric: tabular-nums; line-height: 1.5; translate: -50% 0; pointer-events: none; }
 #tools { position: absolute; top: max(20px, env(safe-area-inset-top)); right: max(22px, env(safe-area-inset-right)); display: flex; gap: 8px; }
 .driving #tools { pointer-events: auto; }
 #tools button { min-height: 38px; padding: 4px 14px 1px; border-radius: 7px; background: var(--plate); box-shadow: inset 0 0 0 1px var(--plate-edge); font-size: 14px; }
@@ -915,11 +916,11 @@ h2 { margin: 0 0 10px; font-size: 32px; line-height: 1.1; }
 @media (pointer: coarse) and (max-height: 280px) {
   #chart { width: 58px; }
 }
-@media (pointer: fine) and (min-width: 800px) and (max-height: 700px) {
+@media (pointer: fine) and (min-width: 800px) and (max-height: 880px) {
   #title { width: min(820px, 100%); }
   #title dl { grid-template-columns: repeat(5, auto); }
 }
-@media (pointer: fine) and (max-width: 799px) and (max-height: 700px), (pointer: fine) and (max-height: 600px) {
+@media (pointer: fine) and (max-width: 799px) and (max-height: 880px), (pointer: fine) and (max-height: 600px) {
   #title dl { display: none; }
   #title-options { margin-top: 16px; }
 }

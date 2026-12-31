@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { shared, lightingPars } from './lighting.js';
+import { forgetPicture, forgetSamples } from './forgetting.js';
 import { atmosphereGlsl, atmosphereUniforms, throughAirGlsl } from './sky.js';
 
 const GLOW_LAMPS = 14;
@@ -31,7 +32,7 @@ float stipple(vec2 p) {
 export const depthWithStencil = (width, height) => new THREE.DepthTexture(width, height, THREE.UnsignedInt248Type, THREE.UVMapping, undefined, undefined, undefined, undefined, undefined, THREE.DepthStencilFormat);
 
 export class PostPipeline {
-  constructor(renderer, samples) {
+  constructor(renderer, { samples, airSteps }) {
     this.renderer = renderer;
     this.lamps = [];
     this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2));
@@ -52,6 +53,7 @@ export class PostPipeline {
       uniform float uHaze, uFog, uContactShade;
       uniform vec4 uGlowPosition[${GLOW_LAMPS}];
       uniform vec3 uGlowColor[${GLOW_LAMPS}];
+      const int STEPS = ${airSteps};
       void main() {
         float depth = linearDepth(vUv);
         vec3 p = viewPoint(vUv, depth);
@@ -69,16 +71,16 @@ export class PostPipeline {
           float radius = 0.85;
           float screenRadius = clamp(radius / depth * 0.9, 0.004, 0.16);
           float aspect = uTexel.y / uTexel.x;
-          for (int i = 0; i < 14; i++) {
-            float t = (float(i) + 0.5) / 14.0;
+          for (int i = 0; i < STEPS; i++) {
+            float t = (float(i) + 0.5) / float(STEPS);
             float a = t * 5.0 * 6.2831853 + noise * 6.2831853;
-            vec2 o = vec2(cos(a) / aspect, sin(a)) * screenRadius * sqrt((float(i) + 0.25 + 0.5 * noise) / 14.0);
+            vec2 o = vec2(cos(a) / aspect, sin(a)) * screenRadius * sqrt((float(i) + 0.25 + 0.5 * noise) / float(STEPS));
             vec2 q = vUv + o;
             vec3 d = viewPoint(q, linearDepth(q)) - p;
             float l2 = dot(d, d);
             occlusion += max(dot(d, n) - 0.0035 * depth - 0.02, 0.0) / (l2 + 0.012) * clamp(1.0 - l2 / (radius * radius), 0.0, 1.0);
           }
-          occlusion = 0.78 * uContactShade * (1.0 - exp(-occlusion * 3.4 * radius / 14.0)) * (1.0 - smoothstep(55.0, 90.0, depth));
+          occlusion = 0.78 * uContactShade * (1.0 - exp(-occlusion * 3.4 * radius / float(STEPS))) * (1.0 - smoothstep(55.0, 90.0, depth));
         }
         vec3 origin = uCameraWorld[3].xyz;
         vec3 ray = mat3(uCameraWorld) * p;
@@ -100,7 +102,6 @@ export class PostPipeline {
         vec3 beam = vec3(0.0);
         float reach = min(travel, 46.0);
         vec3 unused;
-        const int STEPS = 14;
         for (int i = 0; i < STEPS; i++) {
           float t = (float(i) + noise) / float(STEPS);
           float s = reach * t * t;
@@ -298,6 +299,11 @@ export class PostPipeline {
     });
   }
 
+  paintOver(material, target) {
+    forgetPicture(this.renderer, target);
+    this.draw(material, target);
+  }
+
   draw(material, target) {
     this.quad.material = material;
     this.renderer.setRenderTarget(target);
@@ -343,25 +349,26 @@ export class PostPipeline {
     renderer.setClearColor(0x000000, 1);
     renderer.clear();
     renderer.render(scene, camera);
+    forgetSamples(renderer, this.sceneTarget);
 
     this.camera.uInverseProjection.value.copy(camera.projectionMatrixInverse);
     this.camera.uCameraWorld.value.copy(camera.matrixWorld);
     this.camera.uNearFar.value.set(camera.near, camera.far);
     this.gatherLamps(camera);
-    this.draw(this.airMaterial, this.airTarget);
+    this.paintOver(this.airMaterial, this.airTarget);
     this.blurMaterial.uniforms.uAir.value = this.airTarget.texture;
-    this.draw(this.blurMaterial, this.airBlurred);
+    this.paintOver(this.blurMaterial, this.airBlurred);
 
     this.compositeMaterial.uniforms.uScene.value = this.sceneTarget.texture;
     this.compositeMaterial.uniforms.uAir.value = this.airBlurred.texture;
-    this.draw(this.compositeMaterial, this.compositeTarget);
+    this.paintOver(this.compositeMaterial, this.compositeTarget);
 
     let source = this.compositeTarget;
     this.bloomTargets.forEach((target, i) => {
       this.downMaterial.uniforms.uSource.value = source.texture;
       this.downMaterial.uniforms.uTexel.value.set(1 / source.width, 1 / source.height);
       this.downMaterial.uniforms.uFirst.value = i === 0 ? 1 : 0;
-      this.draw(this.downMaterial, target);
+      this.paintOver(this.downMaterial, target);
       source = target;
     });
     renderer.autoClear = false;

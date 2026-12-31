@@ -96,7 +96,7 @@ Two base classes save work:
 | Land | `layout` (houses, roads, lake, wells: the map), `terrain`, `textures`, `trees`, `treeDetail`, `vegetationAtlas`, `snowDebris` |
 | Buildings and things | `kit`, `buildings`, `props`, `coachwork`, `partMesh`, `colliders`, `breakables`, `strengths` (how much each thing takes), `shattering` (what goes to pieces), `firewood` (a stack that rolls apart), `gardenSwing`, `toppling` (what falls over), `wires` (they hang, snap and lie on the snow), `looseThings`, `lostThings`, `restPlaces`, `keepsakes`, `iceHole` |
 | Map | `chart` (the drawing, shared by both), `villageMap` (the big one), `villagePlaces`, `wayfinder` (the picked place the arrow points to) |
-| Light and picture | `lighting`, `bakedShadows`, `sky`, `nightSky`, `post`, `flare`, `particles`, `resolution` |
+| Light and picture | `lighting`, `bakedShadows`, `sky`, `nightSky`, `post`, `flare`, `particles`, `resolution`, `pacing`, `places`, `forgetting`, `frameMeter` |
 | The car | `carPhysics`, `carDynamics`, `carModel`, `carShape`, `carBody`, `carFittings`, `carWheels`, `carMaterials`, `carVolume`, `windscreen` (snow on the glass), `wipers`, `stance` (where the wheels stand), `backSeat`, `cargo`; one car or two each in `carSiguli`, `carSedans`, `carEighties`, `carBandVan`, `carMetsis`, `carEsimees`, `carMull`, `carViuh`, `carKahlaja`, `carPaasik`, `carJonnipunn`; `bubbleShape` and `bubbleCoach` (the egg of Mull and its door), `racerShape` and `racerCoach` (the wedge of Viuh, its engine and its wing), `waderShape` and `waderCoach` (the boat of Kahlaja and all that is tied to it), `carpentry` (wood, rods and how parts are put in place, for the tractor and the boat), `skinPanes` (panes and frames in a body with one skin all the way round, for the bubble and the bus); `vehicleModel` (any of them with somebody else at the wheel); `cars` lists them |
 | Driver's seat | `driversSeat` (when it is shown), `cockpit`, `cockpits` (one entry for each car), `cockpitRoom`, `cockpitTrim`, `cockpitGauges` (dials), `cockpitTractor`, `cockpitMull`, `cockpitEsimees`, `cockpitViuh`, `cockpitKahlaja`, `cockpitArms`, `rearView` (what every mirror shows, also the ones on the doors), `cockpitNewspaper`, `instruments`, `gearbox` |
 | What the car wears | `outfit` (what is earned and worn), `dressing` (the wardrobe), `carExtras`, `carOrnaments`, `carCoats`, `mittenPattern`, `trailer` (how it looks), `towing` (where anything on the hook goes, and what it gets caught on), `trailerLoads` |
@@ -130,7 +130,20 @@ Coordinates are metres. A road is a list of `samples`, roughly one per metre; ro
 
 ## Quality
 
-**Graphics** has High, Medium and Low; phones start on Low. `js/resolution.js` watches the frame rate, simplifies trees first and only then lowers the sharpness. Every change has to look right on Low too.
+**Graphics** has High, Medium and Low; phones start on Low. Each step down draws fewer pixels, and Low also has simpler trees, two samples at the edges and coarser haze. Every change has to look right on Low too.
+
+`js/resolution.js` watches the frame rate, simplifies trees first and only then lowers the sharpness, never below 70 %, and not at all when it is the processor that is behind. It takes two slow verdicts in a row, so that one hitch costs nothing. After two useless tries it rests for two minutes, and each time for twice as long.
+
+### A phone that stays cool
+
+A phone that gets warm gets slow, so nothing is worked out or drawn for nothing:
+
+- **`js/pacing.js` decides which frames are drawn.** Phones get 60 a second, 30 with **Battery: Save it**; computers get what their screen shows. A loop that draws asks `village.pacer.isDue(now)` first.
+- **`js/places.js` works out once a frame where everything stands,** for the shadow, the mirrors and the picture together. It leaves out what is hidden. So the `matrixWorld` of a hidden thing is old: ask with `localToWorld` or `getWorldPosition`, which bring it up to date, or call `updateWorldMatrix` first.
+- **`js/forgetting.js` tells the graphics chip what it need not keep.** A new picture that is painted over completely goes through `paintOver`, and one with samples is followed by `forgetSamples`.
+- **Hide, don't leave out of sight.** Whatever is not needed gets `visible = false`; then it costs next to nothing.
+
+**Frame rate: Shown** on the start screen shows frames a second, the milliseconds the processor works on each, and the sharpness.
 
 ## Deployment
 

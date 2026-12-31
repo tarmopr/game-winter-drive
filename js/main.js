@@ -97,6 +97,9 @@ import { GreyOne } from './greyOne.js';
 import { Sleeper } from './sleeper.js';
 import { WalkingTrees } from './walkingTrees.js';
 import { ResolutionGuide } from './resolution.js';
+import { chosenBattery, Pacer } from './pacing.js';
+import { FrameMeter } from './frameMeter.js';
+import { settlePlaces } from './places.js';
 import { Album } from './album.js';
 import { Slip } from './slip.js';
 import { TodoList } from './todo.js';
@@ -126,9 +129,9 @@ const PUFF_EVERY = 0.10;
 const WORTH_SAVING_AFTER = 30;
 // Nobody sees that a mirror is a frame or two late, and the frames between are spared a second picture.
 const QUALITY = {
-  high: { pixelRatio: 2, samples: 4, moon: 8192, lamp: 1024, head: 2048, flakes: 26000, pixels: 4.2e6, mirrorEvery: 2 },
-  medium: { pixelRatio: 1.25, samples: 4, moon: 4096, lamp: 640, head: 1280, flakes: 17000, pixels: 2.4e6, mirrorEvery: 2 },
-  low: { pixelRatio: 1.5, samples: 4, moon: 4096, lamp: 512, head: 1024, flakes: 9000, pixels: 1.3e6, mirrorEvery: 3 },
+  high: { pixelRatio: 2, samples: 4, moon: 8192, lamp: 1024, head: 2048, flakes: 26000, pixels: 4.2e6, mirrorEvery: 2, trees: 1, airSteps: 14 },
+  medium: { pixelRatio: 1.75, samples: 4, moon: 4096, lamp: 640, head: 1280, flakes: 17000, pixels: 2.4e6, mirrorEvery: 2, trees: 1, airSteps: 14 },
+  low: { pixelRatio: 1.5, samples: 2, moon: 4096, lamp: 512, head: 1024, flakes: 9000, pixels: 1.3e6, mirrorEvery: 3, trees: 0.6, airSteps: 8 },
 };
 
 const PARKED = { steer: 0, throttle: 0, brake: 0, handbrake: true, look: 0 };
@@ -177,6 +180,7 @@ class Application {
     this.quality = QUALITY[this.qualityName];
     this.scale = 1;
     this.scene = new THREE.Scene();
+    this.scene.matrixWorldAutoUpdate = false;
     this.camera = new THREE.PerspectiveCamera(54, 1, 0.12, 1100);
     this.camera.layers.enable(1);
     this.viewport = new THREE.Vector2(1, 1);
@@ -190,6 +194,8 @@ class Application {
     this.time = 0;
     this.random = makeRandom(3);
     this.resolutionGuide = new ResolutionGuide();
+    this.pacer = new Pacer(chosenBattery());
+    this.frameMeter = new FrameMeter($('frame-meter'));
   }
 
   async load() {
@@ -206,7 +212,7 @@ class Application {
     const materials = this.materials = makeMaterials(environment);
     this.vegetation = new Vegetation();
     this.car = new CarModel(scene, environment, fontsReady, chosenCar());
-    this.post = new PostPipeline(renderer, quality.samples);
+    this.post = new PostPipeline(renderer, quality);
     this.limelight = new Limelight();
     buildSky(scene);
     const shadersReady = this.tryShadersOn([...this.vegetation.samples(), sampleOf(materials)]);
@@ -242,6 +248,7 @@ class Application {
     lights.buildTextures();
     this.lights = lights;
     await progress(0.76, 'Raising the moon');
+    settlePlaces(scene);
     this.bakedShadows = new BakedShadows(renderer, scene, lights, quality, { movers: [this.car.root, this.den.heap], trees: this.vegetation.detail });
     await progress(0.84, 'Warming the engine');
     this.physics = new CarPhysics(this.car.car.dynamics);
@@ -393,6 +400,7 @@ class Application {
     scene.add(stage);
     await post.compile(scene, this.camera);
     this.vegetation.photographTrees(renderer);
+    settlePlaces(scene);
     drawAll(scene, () => post.render(scene, this.camera));
     stage.removeFromParent();
   }
@@ -575,10 +583,20 @@ class Application {
         location.reload();
         return;
       }
-      const { pixelRatio, samples, pixels } = QUALITY[quality.value];
-      this.quality = { ...this.quality, pixelRatio, samples, pixels };
+      const { pixelRatio, samples, pixels, trees } = QUALITY[quality.value];
+      this.quality = { ...this.quality, pixelRatio, samples, pixels, trees };
       this.resize();
     });
+    const battery = $('battery');
+    battery.value = chosenBattery();
+    battery.addEventListener('change', () => {
+      remember('battery', battery.value);
+      this.pacer.save(battery.value);
+      this.resolutionGuide.startCounting();
+    });
+    const frameRate = $('frame-rate');
+    frameRate.value = this.frameMeter.isShown ? 'shown' : 'hidden';
+    frameRate.addEventListener('change', () => this.frameMeter.choose(frameRate.value));
     this.glance = new Glance(this.canvas);
     this.touch = new TouchControls({
       onHorn: () => this.honk(),
@@ -1088,6 +1106,7 @@ class Application {
     }
     const lookingBack = this.driversSeat.settle();
     this.tracks.flush(this.renderer, this.pose.x, this.pose.z);
+    settlePlaces(this.scene);
     this.bakedShadows.update();
     updateTerrainDetail(this.camera.position.x, this.camera.position.z);
     this.vegetation.detail.update(this.camera.position, [this.camera, this.headShadow.camera], lookingBack);
@@ -1097,9 +1116,9 @@ class Application {
     this.post.render(this.scene, this.camera);
   }
 
-  adaptResolution(milliseconds) {
-    const scale = this.resolutionGuide.scaleAfter(milliseconds, this.scale);
-    this.vegetation.detail.share = this.resolutionGuide.treeDetail;
+  adaptResolution(frame) {
+    const scale = this.resolutionGuide.scaleAfter({ ...frame, smoothGap: this.pacer.smoothGap }, this.scale);
+    this.vegetation.detail.share = Math.min(this.quality.trees, this.resolutionGuide.treeDetail);
     if (scale === this.scale) return;
     this.scale = scale;
     this.resize();
@@ -1109,14 +1128,18 @@ class Application {
     let last = performance.now();
     const loop = (now) => {
       this.nextFrame = requestAnimationFrame(loop);
+      if (this.paused || document.hidden || !this.pacer.isDue(now)) return;
       const elapsed = now - last;
       last = now;
-      if (this.paused || document.hidden) return;
+      const began = performance.now();
       this.advance(Math.min(elapsed / 1000, 0.05));
       this.render();
       if (this.game.state === 'title') this.tour.afterDrawing();
       this.album.afterDrawing();
-      if (elapsed < 200) this.adaptResolution(elapsed);
+      if (elapsed > 200) return;
+      const frame = { elapsed, thinking: performance.now() - began };
+      this.adaptResolution(frame);
+      this.frameMeter.count(frame, this.scale);
     };
     this.nextFrame = requestAnimationFrame(loop);
   }

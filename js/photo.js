@@ -181,6 +181,7 @@ export class PhotoMode {
     const loop = (now) => {
       if (!this.isOpen) return;
       requestAnimationFrame(loop);
+      if (!this.village.pacer.isDue(now)) return;
       const step = Math.min(0.05, (now - last) / 1000) * WALKS;
       last = now;
       const has = (direction) => (this.held.has(direction) ? step : 0);

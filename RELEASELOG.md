@@ -2,6 +2,14 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.52.0 (2026-12-31)
+
+- **Phones stay cooler.** The game draws 60 pictures a second and no more, also on screens that ask for 120. Those only made the phone warm, and a warm phone stutters.
+- **Everything out of sight rests.** The village no longer works out every frame where a hidden moose is standing.
+- **Battery: Save it** on the start screen draws 30 pictures a second, for long evenings far from a socket.
+- **Graphics does what it says.** On phones, Medium used to be softer than Low. Now each step up is sharper, and the game no longer makes the picture as soft as it did when it is busy.
+- **Frame rate: Shown** tells how the phone is keeping up: pictures a second, milliseconds of work for each, and sharpness.
+
 ## 1.51.0 (2026-12-31)
 
 - **Blue lights hover over the bog.** They cannot stand headlights. Switch yours off, and one of them goes ahead and waits for you.

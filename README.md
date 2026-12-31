@@ -39,6 +39,12 @@ The buttons are see-through icons, so the road stays visible. On the start scree
 - **Steering**: buttons, a slide bar that steers as far as you push it, or tilting the phone like a steering wheel.
 - **Pedals**: under the right or the left thumb.
 
+If the phone gets warm or slow, the start screen has more:
+
+- **Graphics**: phones start on Low, the lightest. High and Medium are sharper.
+- **Battery**: *Save it* draws 30 pictures a second instead of 60.
+- **Frame rate**: shows how many pictures a second you get, how long the processor works on each, and how sharp they are.
+
 ## Things to find
 
 The village reacts to where you stop, what you light up and when you honk, and the sky has its moments too. The end card counts how many surprises you found.

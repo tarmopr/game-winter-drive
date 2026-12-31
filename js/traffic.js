@@ -91,7 +91,7 @@ export class RoadVehicle {
   }
 
   shine(at, color) {
-    this.village.limelight.askForLamp(this, { position: at.clone().applyMatrix4(this.model.root.matrixWorld), color, distance: this.distance });
+    this.village.limelight.askForLamp(this, { position: this.model.root.localToWorld(at.clone()), color, distance: this.distance });
   }
 
   hide() {

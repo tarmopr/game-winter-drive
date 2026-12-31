@@ -121,6 +121,7 @@ export class DressingUp {
     const loop = (now) => {
       if (!this.isOpen) return;
       requestAnimationFrame(loop);
+      if (!this.village.pacer.isDue(now)) return;
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       this.show(dt);

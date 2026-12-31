@@ -53,6 +53,7 @@ export class Limelight {
       return;
     }
     shared.uVanHalf.value.copy(box.half);
+    box.root.updateWorldMatrix(true, false);
     shared.uVanInverse.value.copy(box.root.matrixWorld).multiply(new THREE.Matrix4().setPosition(box.centre)).invert();
   }
 }

@@ -207,7 +207,7 @@ export class Bus extends RoadVehicle {
     if (this.state === 'asleep') return;
     this.castShadow();
     this.shine(HEADLAMPS_AT, LAMP_COLOR.clone().multiplyScalar(this.lamps));
-    this.glow.position.copy(HEADLAMPS_AT).setZ(GLOWS_AT).applyMatrix4(this.model.root.matrixWorld);
+    this.model.root.localToWorld(this.glow.position.copy(HEADLAMPS_AT).setZ(GLOWS_AT));
     this.glow.color.copy(LAMP_COLOR).multiplyScalar(0.35 * this.lamps);
   }
 

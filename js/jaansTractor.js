@@ -194,7 +194,7 @@ export class JaansTractor {
   shine(distance) {
     const { at, color } = this.lightSource;
     this.glow.color.copy(color).multiplyScalar(this.root.visible ? 0.22 : 0);
-    this.glow.position.copy(at).applyMatrix4(this.root.matrixWorld);
+    this.root.localToWorld(this.glow.position.copy(at));
     if (distance > SHINES_WITHIN) return;
     const { limelight } = this.village;
     limelight.askForShadow(this, { ...CASTS[this.lantern.visible ? 'yard' : 'road'], root: this.root, distance });

@@ -6,18 +6,18 @@ What the owner has asked for, cut into releases, and how far each one is. The ru
 
 ## Now
 
-### Cool: 1.52.0
+### Game modes: 1.53.0
 
-What the owner wrote: "The phone starts smooth but then warms up and starts lagging/stuttering and feels slow." With the screen set to 60 Hz it stayed cool and was smoother.
+Decided by the owner. A mode is a ready-made setting of five switches: deliveries, strangers and chores, race offers, traffic, Muri's hints. Switched off means that it does not come to you, never that it is gone: whoever drives to a place finds what is there.
 
-- [ ] **38** A limit of 60 frames a second on phones, and "Save battery" with 30 as a choice.
-- [ ] **39** No work for hidden and still things, once a frame instead of twice, and working pictures that the graphics chip may forget after use.
-- [ ] **40** "Simpler trees" and "Rougher edges" are fine to implement: on Low. Lighter shading too.
-- [ ] **41** "Fewer pixels" affects the look a lot. "Does the High, Medium, Low graphics setting already cover this?" The levels have to do what they say: Medium drew fewer pixels than Low on a phone. Automatic softness only as the last step, and not as far as before on phones.
-- [ ] **42** An optional frame rate display, to compare the start and the end of a long drive.
+- [ ] **49** Choosing a game mode: just quiet driving around, delivery, finding all the secrets, racing, the full experience. Quiet drive, Delivery, Explorer, Races, Everything (the default). On the start screen and in the pause menu.
+- [ ] **50** Switching features on and off: "Choose yourself" shows the five switches.
+- [ ] **51** Opening the world gradually, for new players only: first the deliveries, then strangers, races and stories one by one. No locks. Whoever has a saved game keeps everything open.
+- [ ] **52** "When I have finished something, then I might not be interested in that anymore and could switch it off." One switch, "Let finished things rest", off to begin with.
 
-Steps: [x] references [ ] rough version [ ] look and improve [ ] frames, keyboard, phone [ ] critic and second pass [ ] documents and checks [ ] released
-Where it stands: measured and researched, nothing built yet.
+Steps: [ ] references and causes [ ] rough version [ ] look and improve [ ] frames, keyboard, phone [ ] critic and second pass [ ] documents and checks [ ] released
+
+Where it stands: not begun.
 
 <!-- The one release in work, moved here from Next:
 
@@ -33,15 +33,6 @@ Where it stands: what is finished, what is in the working tree but not committed
 ## Next
 
 In this order. The first one is the next release.
-
-### Game modes
-
-Decided by the owner. A mode is a ready-made setting of five switches: deliveries, strangers and chores, race offers, traffic, Muri's hints. Switched off means that it does not come to you, never that it is gone: whoever drives to a place finds what is there.
-
-- [ ] **49** Choosing a game mode: just quiet driving around, delivery, finding all the secrets, racing, the full experience. Quiet drive, Delivery, Explorer, Races, Everything (the default). On the start screen and in the pause menu.
-- [ ] **50** Switching features on and off: "Choose yourself" shows the five switches.
-- [ ] **51** Opening the world gradually, for new players only: first the deliveries, then strangers, races and stories one by one. No locks. Whoever has a saved game keeps everything open.
-- [ ] **52** "When I have finished something, then I might not be interested in that anymore and could switch it off." One switch, "Let finished things rest", off to begin with.
 
 ### Nothing drawn for nothing
 
@@ -74,6 +65,14 @@ None.
 ## Done
 
 Newest first, each with its version. Items keep their numbers.
+
+### Cool: 1.52.0 (2026-12-31)
+
+- [x] **38** A limit of 60 frames a second on phones, and "Save battery" with 30 as a choice.
+- [x] **39** No work for hidden and still things, once a frame instead of twice, and working pictures that the graphics chip may forget after use.
+- [x] **40** "Simpler trees" and "Rougher edges" are fine to implement: on Low. Lighter shading too.
+- [x] **41** "Fewer pixels" affects the look a lot. "Does the High, Medium, Low graphics setting already cover this?" The levels have to do what they say: Medium drew fewer pixels than Low on a phone. Automatic softness only as the last step, and not as far as before on phones.
+- [x] **42** An optional frame rate display, to compare the start and the end of a long drive.
 
 ### The bog, 2: those who live there: 1.51.0 (2026-12-31)
 

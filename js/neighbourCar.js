@@ -193,12 +193,12 @@ export class NeighbourCar {
 
   shine(distance) {
     const { limelight } = this.village;
-    const at = LAMPS_AT.clone().applyMatrix4(this.root.matrixWorld);
+    const at = this.root.localToWorld(LAMPS_AT.clone());
     const color = LAMP_COLOR.clone().multiplyScalar(this.lamps);
     this.glow.position.copy(at);
     this.glow.color.copy(color).multiplyScalar(GLOW);
     if (distance > SHINES_WITHIN) return;
-    if (this.isDoorOpen) limelight.askForLamp(this, { position: DOME_SHINES_FROM.clone().applyMatrix4(this.model.coachRoot.matrixWorld), color: DOME_COLOR.clone().multiplyScalar(this.dome), distance });
+    if (this.isDoorOpen) limelight.askForLamp(this, { position: this.model.coachRoot.localToWorld(DOME_SHINES_FROM.clone()), color: DOME_COLOR.clone().multiplyScalar(this.dome), distance });
     else limelight.askForLamp(this, { position: at, color, distance });
     limelight.askForShadow(this, { ...this.casts, root: this.root, distance });
   }

@@ -62,7 +62,8 @@ export default async (page, shot) => {
   say('escape closes it', !/reading/.test(await body()) && (await focus()) === 'version' && (await state()) === 'title');
   // lists
   const evening = await ev(() => document.querySelector('#calendar').value);
-  for (let i = 0; i < 6 && (await focus()) !== 'calendar'; i++) await k.press(i % 2 ? 'ArrowRight' : 'ArrowUp');
+  await k.press('ArrowUp');
+  for (let i = 0; i < 6 && (await focus()) !== 'calendar'; i++) await k.press('ArrowRight');
   say(
     'arrows reach a list and leave it alone',
     (await focus()) === 'calendar' && (await ev(() => document.querySelector('#calendar').value)) === evening,
