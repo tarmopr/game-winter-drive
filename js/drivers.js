@@ -69,4 +69,27 @@ export const DRIVERS = [
     ],
     toOwner: ['Minu auto! … Ei, minu oma on siin. Unusta ära.', 'That is my car! … No, mine is here. Forget it.'],
   },
+  {
+    id: 'maie', name: 'Maie', home: 'korterid', find: 'not a pram', pitch: 187, cruises: 7, errands: ['mae', 'kuuse'],
+    car: carOf('mull', '007 KRT', [0xc79a35]),
+    outfit: SINGERS.korterid,
+    lines: [
+      ['See ei ole lapsevanker. Lapsevankril on neli korralikku ratast.', 'It is not a pram. A pram has four proper wheels.'],
+      ['Uks on ees. Kui ma sõidan ninaga vastu seina, siis seal ma ka elan.', 'The door is in front. If I park with my nose to a wall, that is where I live.'],
+      ['Ta mahub postkastide alla. Majakoosolek lubas, aga ainult suvel.', 'It fits under the letterboxes. The house meeting allowed it, but only in summer.'],
+    ],
+    toOwner: ['Kaks mulli! Ära liiga lähedale tule, lähevad katki.', 'Two bubbles! Do not come too close, or they will burst.'],
+  },
+  {
+    id: 'rein', name: 'Rein', home: 'lounatalu', find: 'two places', pitch: 101, cruises: 6.5, errands: ['vana', 'metsa'],
+    car: carOf('esimees', '002 KOH', [0x08080a]),
+    outfit: { cloth: [0.040, 0.040, 0.050], trim: [0.025, 0.025, 0.030], hat: 'ushanka', hatColor: [0.050, 0.038, 0.030], hatBand: [0.11, 0.080, 0.055], beard: [0.28, 0.17, 0.09], belly: 0.10, scarf: [[0.52, 0.49, 0.42], [0.30, 0.045, 0.050]] },
+    lines: [
+      ['Parkla omanik pargib tasuta. Kahel kohal.', 'The owner of the car park parks for free. On two places.'],
+      ['Rentisin selle 1994. aastal pulmaks. Keegi ei ole tagasi küsinud.', 'I hired it for a wedding in 1994. Nobody has asked for it back.'],
+      ['Ma keeran ringi. Alustasin eelmisel talvel.', 'I am turning round. I started last winter.'],
+    ],
+    toOwner: ['Teine esimees? Siis tuleb koosolek.', 'A second chairman? Then there has to be a meeting.'],
+    note: ['Olen pulmas. Kelle omas, seda veel ei tea.', 'I am at a wedding. I do not know whose yet.'],
+  },
 ];

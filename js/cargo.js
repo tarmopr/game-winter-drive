@@ -26,7 +26,7 @@ const UNCLE_BEARD = [0.60, 0.58, 0.54];
 const LID_AT = { y: 0.36, z: 0.20 };
 
 export const LADDER_ENDS = [{ z: 3.25, r: 0.14 }, { z: -2.95, r: 0.14 }];
-const BOOT_LID = { from: -1.38, to: -1.52 };
+const REACHES_ACROSS = 0.07;
 const SETTLES = 0.004;
 
 const placed = (x, y, z, rx = 0, ry = 0, rz = 0) => new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx, ry, rz)).setPosition(x, y, z);
@@ -194,8 +194,9 @@ export class Cargo {
     for (const model of [soup, hen, parcel]) car.body.add(model);
     car.rack.add(ladderRack);
     car.whenChanged(({ shape }) => {
-      const height = Math.max(shape.topAt(BOOT_LID.from), shape.topAt(BOOT_LID.to)) - SETTLES;
-      for (const model of [soup, hen, parcel]) model.position.set(0, height, (BOOT_LID.from + BOOT_LID.to) / 2);
+      const { goodsAt } = shape;
+      const height = Math.max(shape.topAt(goodsAt + REACHES_ACROSS), shape.topAt(goodsAt - REACHES_ACROSS)) - SETTLES;
+      for (const model of [soup, hen, parcel]) model.position.set(0, height, goodsAt);
     });
     this.show(null);
   }

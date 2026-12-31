@@ -2,13 +2,13 @@ import * as THREE from 'three';
 import { clamp, lerp, makeRandom, valueNoise } from './util.js';
 import { PartMesh, v3 } from './partMesh.js';
 import { textureOf } from './coachwork.js';
-import { WHEELS, ARCH_RADIUS, ARCH_Y, SILL, DRAWN } from './carShape.js';
+import { SILL, DRAWN } from './carShape.js';
 import { skinMaterials } from './carMaterials.js';
 import { CAR_SOLID } from './carVolume.js';
+import { CarDoor } from './carDoor.js';
 import { Windscreen } from './windscreen.js';
 
 const GLOWING_PARTS = ['lens', 'tail', 'reverse', 'aurora', 'tube', 'marker'];
-const AXLES = [WHEELS[0], WHEELS[2]];
 const RACK_AT = 1.335;
 // Leans the other way than a real one, or its rim would show above the bonnet in the simple view from inside.
 const STREET_WHEEL = { x: 0.32, y: 0.93, z: 0.31, tilt: -0.45, radius: 0.17 };
@@ -135,30 +135,36 @@ function windows(shape, parts, frontGlass, windowTrim) {
   }
 }
 
+const insideArches = ({ stance: { halfTrack } }) => halfTrack - 0.255;
+
 function wheelArches(shape, parts, archTrim) {
+  const { arch, stance: { axles, halfTrack } } = shape;
+  const [front, rear] = axles;
+  const inner = insideArches(shape);
   const arches = parts.of('underside');
-  for (const { z: axle } of AXLES) {
+  for (const axle of axles) {
     const round = (radius, from, to) => (a, b) => {
       const angle = lerp(0.02, Math.PI - 0.02, a);
       const r = radius + lerp(from, to, b);
-      const [z, y] = [axle - Math.cos(angle) * r, ARCH_Y + Math.sin(angle) * r];
+      const [z, y] = [axle - Math.cos(angle) * r, arch.y + Math.sin(angle) * r];
       return v3(shape.sideX(z, y), y, z);
     };
-    if (archTrim) parts.of(archTrim).patch(30, 1, round(ARCH_RADIUS, 0.004, 0.018), { offset: 0.004, flip: true });
+    if (archTrim) parts.of(archTrim).patch(30, 1, round(arch.radius, 0.004, 0.018), { offset: 0.004, flip: true });
     arches.patch(24, 6, (a, b) => {
       const angle = a * Math.PI;
-      const [z, y] = [axle - Math.cos(angle) * ARCH_RADIUS, ARCH_Y + Math.sin(angle) * ARCH_RADIUS];
-      return v3(lerp(shape.sideX(z, y) - 0.002, 0.40, b), y, z);
+      const [z, y] = [axle - Math.cos(angle) * arch.radius, arch.y + Math.sin(angle) * arch.radius];
+      return v3(lerp(shape.sideX(z, y) - 0.002, inner, b), y, z);
     });
-    for (const s of [-1, 1]) arches.box(s * 0.40, 0.44, axle, 0.02, 0.44, 0.74, 0.004);
+    const [low, high] = [0.22, arch.y + arch.radius + 0.008];
+    for (const s of [-1, 1]) arches.box(s * inner, (low + high) / 2, axle, 0.02, high - low, arch.radius * 2 + 0.036, 0.004);
   }
-  arches.box(0, 0.27, 0.08, 1.30, 0.10, 3.06, 0.02);
+  arches.box(0, 0.27, (front + rear) / 2 + 0.065, halfTrack * 2 - 0.01, 0.10, front - rear + 0.77, 0.02);
 }
 
 // What carries the axles hangs lower than the floor, and that is where clearance is measured.
-function underside(dark) {
+function underside(dark, { stance: { axles: [front, rear] } }) {
   const y = DRAWN.clearance + 0.035;
-  dark.box(0, y, 1.02, 0.34, 0.07, 0.42, 0.02).box(0, y, WHEELS[2].z, 0.26, 0.07, 0.24, 0.03);
+  dark.box(0, y, front - 0.14, 0.34, 0.07, 0.42, 0.02).box(0, y, rear, 0.26, 0.07, 0.24, 0.03);
 }
 
 // Returns the windows that wind down, of which the passenger's is the one Muri looks out of, and the sheet metal that is in the way of whoever sits inside.
@@ -176,7 +182,7 @@ function buildOutside(car, materials, root, bodywork) {
   const frontGlass = { driver: new PartMesh(), passenger: new PartMesh() };
   windows(shape, parts, frontGlass, windowTrim);
   wheelArches(shape, parts, archTrim);
-  underside(parts.of('dark'));
+  underside(parts.of('dark'), shape);
   car.fit(parts, shape);
   parts.build(materials, root);
   const [driverWindow, passengerWindow] = [frontGlass.driver, frontGlass.passenger].map((pane) => pane.build(materials.glass));
@@ -254,37 +260,44 @@ export function buildRack(materials, rack) {
 }
 
 // Just enough for whoever looks in from the street. The shelf hides what is below the windows, until somebody winds one down and leans over.
-function buildInside(shape, materials) {
+function buildInside(shape, seats, materials) {
+  const { arch, stance: { axles: [, rear] }, inside: { bench, halfWidth } } = shape;
+  const wheelhouse = { front: rear + arch.radius, top: arch.y + arch.radius + 0.01, inner: insideArches(shape) - 0.01 };
+  const { ahead, lift } = seats;
   const at = (x, y, z, tilt) => new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(tilt, 0, 0)).setPosition(x, y, z);
   const dark = new PartMesh();
-  const shelf = new PartMesh().box(0, 0.914, -0.19, 1.26, 0.02, 1.52, 0.004);
-  dark.box(0, 0.30, -0.19, 1.26, 0.03, 1.60, 0.004).box(0, 0.62, 0.56, 1.22, 0.60, 0.05, 0.01);
-  dark.box(0, 0.935, 0.50, 1.18, 0.07, 0.20, 0.03);
-  dark.add(new THREE.TorusGeometry(STREET_WHEEL.radius, 0.012, 8, 36), at(STREET_WHEEL.x, STREET_WHEEL.y, STREET_WHEEL.z, STREET_WHEEL.tilt));
+  const shelf = new PartMesh().box(0, 0.914 + lift, (ahead + bench) / 2 + 0.225, halfWidth * 2, 0.02, ahead - bench + 0.69, 0.004);
+  dark.box(0, 0.30 + lift, (ahead + bench) / 2 + 0.225, halfWidth * 2, 0.03, ahead - bench + 0.77, 0.004).box(0, 0.62 + lift, ahead + 0.56, halfWidth * 2 - 0.04, 0.60, 0.05, 0.01);
+  dark.box(0, 0.935 + lift, ahead + 0.50, halfWidth * 2 - 0.08, 0.07, 0.20, 0.03);
+  dark.add(new THREE.TorusGeometry(STREET_WHEEL.radius, 0.012, 8, 36), at(seats.driver, STREET_WHEEL.y + lift, STREET_WHEEL.z + ahead, STREET_WHEEL.tilt));
   const mirrorAt = shape.windscreen[1] - 0.055;
   const mirrorHeight = shape.roofLine(mirrorAt) - 0.052;
   dark.box(0, mirrorHeight, mirrorAt, 0.17, 0.046, 0.018, 0.009).box(0, mirrorHeight + 0.028, mirrorAt + 0.012, 0.014, 0.05, 0.012, 0.004);
   const mirror = new PartMesh().box(0, mirrorHeight, mirrorAt - 0.009, 0.158, 0.036, 0.004, 0.002);
 
   const seat = new PartMesh();
-  for (const x of [0.32, -0.32]) {
-    seat.box(x, 0.965, -0.21, 0.44, 0.19, 0.10, 0.045, [-0.2, 0, 0]).box(x, 0.70, -0.155, 0.46, 0.50, 0.09, 0.04, [-0.2, 0, 0]);
-    seat.box(x, 0.43, 0.09, 0.46, 0.13, 0.46, 0.05);
-    seat.box(Math.sign(x) * 0.635, 0.62, -0.19, 0.03, 0.56, 1.50, 0.01);
+  for (const x of [seats.driver, -seats.driver]) {
+    seat.box(x, 0.965 + lift, ahead - 0.21, 0.44, 0.19, 0.10, 0.045, [-0.2, 0, 0]).box(x, 0.70 + lift, ahead - 0.155, 0.46, 0.50, 0.09, 0.04, [-0.2, 0, 0]);
+    seat.box(x, 0.43 + lift, ahead + 0.09, 0.46, 0.13, 0.46, 0.05);
+    for (const [from, to, low] of [[wheelhouse.front, ahead + 0.56, 0.34 + lift], [bench - 0.11, wheelhouse.front, wheelhouse.top]]) {
+      seat.box(Math.sign(x) * (halfWidth + 0.005), (low + 0.90 + lift) / 2, (from + to) / 2, 0.03, 0.90 + lift - low, to - from, 0.01);
+    }
   }
-  seat.box(0, 0.94, -0.83, 1.10, 0.14, 0.12, 0.05, [-0.25, 0, 0]).box(0, 0.62, -0.95, 1.28, 0.62, 0.05, 0.01);
+  seat.box(0, 0.94 + lift, bench, halfWidth * 2 - 0.16, 0.14, 0.12, 0.05, [-0.25, 0, 0]);
+  for (const [low, high, half] of [[0.31 + lift, wheelhouse.top, wheelhouse.inner], [wheelhouse.top, 0.93 + lift, halfWidth + 0.01]]) seat.box(0, (low + high) / 2, bench - 0.12, half * 2, high - low, 0.05, 0.01);
   return { shelf: shelf.build(materials.dashboard), rest: [dark.build(materials.dashboard), mirror.build(materials.mirror), seat.build(materials.seat)] };
 }
 
 // How every car is put together that has a bonnet, a cabin and a boot.
 export const SALOON = {
   solid: CAR_SOLID,
+  Door: CarDoor,
   materials: skinMaterials,
   assemble(car, materials, root, bodywork) {
     const { driverWindow, passengerWindow, lidUnderCabin } = buildOutside(car, materials, root, bodywork);
-    const { shelf, rest } = buildInside(car.shape, materials);
+    const { shelf, rest } = buildInside(car.shape, car.seats, materials);
     const [low, high] = car.shape.paneHeights;
     root.add(shelf, ...rest, buildSnow(car, materials.snow), buildRackFeet(car, materials.chrome));
-    return { driverWindow, passengerWindow, coversInside: [lidUnderCabin, shelf], wheelSeenFromStreet: STREET_WHEEL, seenFromStreet: [lidUnderCabin, shelf, ...rest], windscreen: new Windscreen(car.shape.screen, bodywork, materials.dark, root), windsDown: v3(0.045, low - high - 0.012, 0), light: () => bodywork.cabinLight.value.setScalar(0) };
+    return { driverWindow, passengerWindow, coversInside: [lidUnderCabin, shelf], wheelSeenFromStreet: { ...STREET_WHEEL, x: car.seats.driver }, seenFromStreet: [lidUnderCabin, shelf, ...rest], windscreen: new Windscreen(car.shape.screen, bodywork, materials.dark, root), windsDown: v3(0.045, low - high - 0.012, 0), light: () => bodywork.cabinLight.value.setScalar(0) };
   },
 };

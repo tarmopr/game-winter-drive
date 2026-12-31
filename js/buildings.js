@@ -452,13 +452,17 @@ function flats(kit, lights, house) {
       }
     }
   }
-  for (const i of [2, 5]) {
-    const x = -L / 2 + (L * (i + 0.5)) / columns;
-    door(kit, x, base - 0.45, D / 2, v3(0, 0, 1), color(0x4b3a2c), color(0x6b6258), { w: 1.2, h: 2.05, glass: true });
+  const doorTint = color(0x4b3a2c);
+  const stairwell = { across: house.driveSide * L * 1.5 / columns, from: D / 2, floor: base - 0.45, width: 1.2, height: 2.05 };
+  for (const x of [-stairwell.across, stairwell.across]) {
+    const { floor, width: w, height: h } = stairwell;
+    door(kit, x, floor, D / 2, v3(0, 0, 1), doorTint, color(0x6b6258), { w, h, glass: true });
+    steps(kit, x, D / 2, v3(0, 0, 1), floor, 1.7);
     kit.box('paint', x, base + 1.95, D / 2 + 0.6, 2.2, 0.12, 1.25, color(0x8c8780), { skipBottom: false });
     kit.box('snow', x, base + 2.1, D / 2 + 0.6, 2.14, 0.2, 1.2, SNOW);
     porchLamp(kit, lights, x + 0.85, base + 1.72, D / 2, v3(0, 0, 1), 4);
   }
+  house.entrance = { ...DOORSTEP, ...stairwell, lined: 'stairwell', to: D / 2 + STEP_DEPTH, tint: doorTint.toArray(), glass: true };
   for (const x of [-L * 0.32, 0, L * 0.32]) chimney(kit, x, eave + rise, 0, { tall: 0.8, tint: 0x9a4c38, smoke: x === 0 });
   solidBox(kit, 0, 0, L / 2 + 0.1, D / 2 + 0.1);
 }

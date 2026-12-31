@@ -30,10 +30,12 @@ function paced(corners, count) {
 export class TractorShape {
   nose = HOOD.front;
   tail = BOX.rear - 0.02;
+  goodsAt = -1.45;
   plan = { halfWidth: FENDER.outer };
   deck = { rounding: 0 };
   cabin = { front: CAB.front, rear: CAB.rear, roof: CAB.roof + 0.03, halfWidths: [CAB.eaves.half, CAB.eaves.half] };
   bonnet = { from: 0.20, to: 1.26 };
+  teaAt = { z: 0.73, snow: 0.012 };
   handOut = v3(0.74, 1.32, -0.30);
   eyes = { x: 0, height: 1.43, front: -0.40, rear: -2.36 };
   screen = {

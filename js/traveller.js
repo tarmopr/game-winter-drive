@@ -1,14 +1,9 @@
 import { distanceToObstacle } from './colliders.js';
 import { nearestRoad } from './layout.js';
 import { trackAlong, trackOnwards, trackOutOf, parkedAt, wayBetween, wholeRound } from './roadNet.js';
-import { CAR_STANCE } from './stance.js';
 import { clamp } from './util.js';
 
-const { axles: [FRONT, REAR], wheelbase: WHEELBASE } = CAR_STANCE;
-const OVERHANG = 0.75;
-const HALF_LENGTH = 1.88;
-const HALF_WIDTH = 0.80;
-const NEEDS_ROOM = 1.12;
+const ROOM_BESIDE = 0.32;
 const LOOKS_BACK = 3;
 const LEAVES_GAP_AT_JUNCTION = 4.5;
 const SLOWEST_GUESS = 2;
@@ -35,12 +30,13 @@ const towards = (from, to, most) => from + clamp(to - from, -most, most);
 
 // Somebody driving from one yard to another: out backwards, along the right-hand lane, and in again. Knows nothing of what the car looks like.
 export class Traveller {
-  constructor(village, cruises) {
+  constructor(village, { cruises, stance }) {
     const { physics, wildlife } = village;
-    Object.assign(this, { player: physics, grid: physics.grid, wildlife, usually: { ...UNHURRIED, cruises } });
+    Object.assign(this, { player: physics, grid: physics.grid, wildlife, stance, usually: { ...UNHURRIED, cruises } });
     this.manner = this.usually;
-    this.body = { box: true, x: 0, z: 0, yaw: 0, hx: HALF_WIDTH, hz: HALF_LENGTH, kind: 'house', pace: 0, isBacking: false };
-    this.playersBody = { box: true, hx: HALF_WIDTH, hz: HALF_LENGTH };
+    this.needsRoom = stance.size.hx + ROOM_BESIDE;
+    this.body = { box: true, x: 0, z: 0, yaw: 0, ...stance.size, kind: 'house', pace: 0, isBacking: false };
+    this.playersBody = { box: true };
     this.speed = this.aside = this.turned = this.blockedFor = 0;
     this.track = null;
     this.stopsAt = null;
@@ -65,41 +61,47 @@ export class Traveller {
     return road.kind === 'main' && distance < road.halfWidth ? Math.sign(Math.sin(yaw) * tx + Math.cos(yaw) * tz) : 0;
   }
 
-  parkAt(id) {
-    const { x, z, tx, tz } = parkedAt(id);
-    Object.assign(this, { at: id, to: null, leg: 'parked', track: null, speed: 0, aside: 0, blockedFor: 0, stopsAt: null, manner: this.usually });
+  // The rear axle stands behind the front one, along the way.
+  standAt({ x, z, tx, tz }) {
+    const { wheelbase } = this.stance;
     this.front = { x, z };
-    this.rear = { x: x - tx * WHEELBASE, z: z - tz * WHEELBASE };
+    this.rear = { x: x - tx * wheelbase, z: z - tz * wheelbase };
     this.settle();
+  }
+
+  // Which way it looks, as a place on a track.
+  get pose() {
+    const { front, rear, stance: { wheelbase } } = this;
+    return { ...front, tx: (front.x - rear.x) / wheelbase, tz: (front.z - rear.z) / wheelbase };
+  }
+
+  parkAt(id) {
+    Object.assign(this, { at: id, to: null, leg: 'parked', track: null, speed: 0, aside: 0, blockedFor: 0, stopsAt: null, manner: this.usually });
+    this.standAt(parkedAt(id));
   }
 
   // to: a house. The same one again means once all the way round.
   setOff(to) {
     this.way = to === this.at ? wholeRound(to, 1) : wayBetween(this.at, to);
-    Object.assign(this, { to, leg: 'backing', metres: WHEELBASE, blockedFor: 0 });
+    Object.assign(this, { to, leg: 'backing', metres: this.stance.wheelbase, blockedFor: 0 });
     this.track = trackOutOf(this.at, this.way);
   }
 
   driveOff() {
-    const { front, rear } = this;
     Object.assign(this, { leg: 'ahead', metres: 0, aside: 0, speed: 0 });
-    this.track = trackAlong(this.way, this.to, { ...front, tx: (front.x - rear.x) / WHEELBASE, tz: (front.z - rear.z) / WHEELBASE });
+    this.track = trackAlong(this.way, this.to, this.pose);
   }
 
   // From where the track begins, with a manner of its own.
   race(track, manner) {
-    const { x, z, tx, tz } = track.pose(0);
     Object.assign(this, { track, manner, leg: 'ahead', metres: 0, aside: 0, speed: 0, blockedFor: 0, stopsAt: null });
-    this.front = { x, z };
-    this.rear = { x: x - tx * WHEELBASE, z: z - tz * WHEELBASE };
-    this.settle();
+    this.standAt(track.pose(0));
   }
 
   // Lets the others go, and drives on to a house as usual.
   goOnTo(to, direction) {
-    const { front, rear } = this;
     Object.assign(this, { to, leg: 'ahead', metres: 0, aside: 0, manner: this.usually });
-    this.track = trackOnwards({ ...front, tx: (front.x - rear.x) / WHEELBASE, tz: (front.z - rear.z) / WHEELBASE }, direction, to);
+    this.track = trackOnwards(this.pose, direction, to);
   }
 
   takeAway() {
@@ -158,18 +160,19 @@ export class Traveller {
     this[leader] = lead;
     const dx = this[trailer].x - lead.x;
     const dz = this[trailer].z - lead.z;
+    const { wheelbase } = this.stance;
     const length = Math.hypot(dx, dz) || 1;
-    this[trailer] = { x: lead.x + (dx / length) * WHEELBASE, z: lead.z + (dz / length) * WHEELBASE };
+    this[trailer] = { x: lead.x + (dx / length) * wheelbase, z: lead.z + (dz / length) * wheelbase };
     const before = this.body.yaw;
     this.settle();
     this.turned = dt > 0 ? Math.atan2(Math.sin(this.body.yaw - before), Math.cos(this.body.yaw - before)) / dt : 0;
   }
 
   settle() {
-    const { front, rear, body } = this;
+    const { front, rear, body, stance: { axles: [, behind] } } = this;
     const yaw = Math.atan2(front.x - rear.x, front.z - rear.z);
     this.takeAway();
-    Object.assign(body, { x: rear.x - Math.sin(yaw) * REAR, z: rear.z - Math.cos(yaw) * REAR, yaw, pace: this.speed, isBacking: this.isBacking });
+    Object.assign(body, { x: rear.x - Math.sin(yaw) * behind, z: rear.z - Math.cos(yaw) * behind, yaw, pace: this.speed, isBacking: this.isBacking });
     this.grid.add(body);
   }
 
@@ -185,10 +188,11 @@ export class Traveller {
     return tries.find(({ free }) => free === Infinity) ?? tries.reduce((best, one) => (one.free > best.free ? one : best));
   }
 
-  freeAlong(way, reach) {
+  freeAlong(way, sees) {
     if (this.isBlockedByAnimal()) return { free: 0, isStanding: false };
-    const { track, metres } = this;
-    for (let ahead = -LOOKS_BACK; ahead < Math.min(reach, track.length - metres + OVERHANG); ahead++) {
+    const { track, metres, stance: { reach, axles: [front] } } = this;
+    const overhang = reach.front - front;
+    for (let ahead = -LOOKS_BACK; ahead < Math.min(sees, track.length - metres + overhang); ahead++) {
       const { x, z, tx, tz } = track.pose(metres + ahead);
       if (ahead > 0 && this.isLetThrough({ x, z, tx, tz }, ahead)) return { free: ahead, isStanding: false, gap: LEAVES_GAP_AT_JUNCTION };
       const aside = towards(this.aside, way, Math.max(0, ahead) * this.steersBy);
@@ -228,10 +232,10 @@ export class Traveller {
   }
 
   blockerAt(x, z) {
-    const { player, playersBody, body } = this;
-    Object.assign(playersBody, { x: player.x, z: player.z, yaw: player.yaw, pace: Math.hypot(player.vx, player.vz) });
-    if (distanceToObstacle(playersBody, x, z) < NEEDS_ROOM) return playersBody;
-    const solid = this.grid.near(x, z).find((one) => one !== body && one.kind !== 'brush' && distanceToObstacle(one, x, z) < NEEDS_ROOM);
+    const { player, playersBody, body, needsRoom } = this;
+    Object.assign(playersBody, player.dynamics.stance.size, { x: player.x, z: player.z, yaw: player.yaw, pace: Math.hypot(player.vx, player.vz) });
+    if (distanceToObstacle(playersBody, x, z) < needsRoom) return playersBody;
+    const solid = this.grid.near(x, z).find((one) => one !== body && one.kind !== 'brush' && distanceToObstacle(one, x, z) < needsRoom);
     return solid && { pace: solid.pace ?? 0, yaw: solid.yaw ?? 0, isBacking: solid.isBacking, isOvertaken: solid.isOvertaken };
   }
 
@@ -263,6 +267,6 @@ export class Traveller {
       const off = Math.hypot(at.x - x, at.z - z);
       if (off < nearest.off) nearest = { ahead, off };
     }
-    return { ahead: nearest.ahead + FRONT, off: nearest.off };
+    return { ahead: nearest.ahead + this.stance.axles[0], off: nearest.off };
   }
 }

@@ -94,9 +94,9 @@ export default async (page, shot) => {
     drift = (r) => +r.gas4.split('/')[1].split('@')[0],
     turned = (s) => +s.split('/')[0];
   for (const row of rows) console.log(`measured ${JSON.stringify(row)}`);
-  say('ten cars', rows.length === 10);
-  // An engine at the back, four tonnes of bus or the pace of a tractor keep the driven wheels where they are.
-  const HOLDS_ITS_TAIL = ['sapakas', 'paasik', 'jonnipunn'];
+  say('twelve cars', rows.length === 12);
+  // An engine at the back, five and a half metres of limousine, four tonnes of bus or the pace of a tractor keep the driven wheels where they are.
+  const HOLDS_ITS_TAIL = ['sapakas', 'mull', 'esimees', 'paasik', 'jonnipunn'];
   say(
     'rear drive swings its tail, front and four wheel drive do not',
     rows.filter((r) => !HOLDS_ITS_TAIL.includes(r.id)).every((r) => (r.toFront ? drift(r) < 15 : drift(r) > 45)),

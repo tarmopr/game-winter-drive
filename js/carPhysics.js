@@ -249,7 +249,7 @@ export class CarPhysics {
     forceForward -= stop;
     // On ice the tyres alone need ten seconds for a turn, so spinning wheels swing the car harder than they should.
     const swing = SPINNING_SWING * inertia * (1 - steadiness) * this.wheelSpin * (this.steer / MAX_STEER) * Math.sign(drive);
-    const torque = (frontSide * ahead + frontLong * across) * toFrontAxle - rearSide * toRearAxle + handbrakeDrag * this.handbrakePull * stance.halfTrack + swing;
+    const torque = (frontSide * ahead + frontLong * across) * toFrontAxle - rearSide * toRearAxle + handbrakeDrag * this.handbrakePull * stance.rearHalfTrack + swing;
     const acceleration = forceForward / (mass + this.towed);
     const sideAcceleration = forceSide / mass;
 

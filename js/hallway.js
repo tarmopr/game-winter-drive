@@ -85,16 +85,78 @@ function drawLogs(ctx, [left, top, width, height], random) {
   }
 }
 
-function sheet() {
+// Oil paint as high as the shoulders and whitewash above it, like in every stairwell.
+function drawOilPaint(ctx, [left, top, width, height]) {
+  ctx.fillStyle = '#d8d2c0';
+  ctx.fillRect(left, top, width, height);
+  ctx.fillStyle = '#5f8172';
+  ctx.fillRect(left, top + height - 1.45, width, 1.45);
+  ctx.fillStyle = '#2f4a40';
+  ctx.fillRect(left, top + height - 1.47, width, 0.035);
+  ctx.fillRect(left, top + height - 0.12, width, 0.12);
+}
+
+// Twelve letterboxes, and beside them the stairs to the flats.
+function drawLetterboxes(ctx, [left, top, , height], random) {
+  const floor = top + height;
+  for (let i = 0; i < 12; i++) {
+    const [x, y] = [left + 0.22 + (i % 4) * 0.285, floor - 1.92 + Math.floor(i / 4) * 0.25];
+    ctx.fillStyle = `rgb(${52 + random() * 10} ${78 + random() * 14} ${112 + random() * 16})`;
+    ctx.fillRect(x, y, 0.27, 0.235);
+    ctx.fillStyle = '#141c26';
+    ctx.fillRect(x + 0.045, y + 0.035, 0.18, 0.022);
+    ctx.fillStyle = '#e8e2cc';
+    ctx.fillRect(x + 0.095, y + 0.11, 0.08, 0.05);
+  }
+  ctx.fillStyle = '#efe9d6';
+  ctx.fillRect(left + 0.85, floor - 1.95, 0.13, 0.09);
+  for (let i = 0; i < 9; i++) {
+    ctx.fillStyle = i % 2 ? '#7f7b72' : '#908c82';
+    ctx.fillRect(left + 1.55 + i * 0.13, floor - (i + 1) * 0.17, 1.2 - i * 0.13, 0.17);
+  }
+  ctx.strokeStyle = '#3a2a1c';
+  ctx.lineWidth = 0.055;
+  ctx.beginPath();
+  ctx.moveTo(left + 1.50, floor - 1.0);
+  ctx.lineTo(left + 2.70, floor - 2.57);
+  ctx.stroke();
+}
+
+function drawTiles(ctx, [left, top, width, height], random) {
+  for (let i = 0; i * 0.15 < width; i++) for (let k = 0; k * 0.15 < height; k++) {
+    const light = random() * 10;
+    ctx.fillStyle = (i + k) % 2 ? `rgb(${134 + light} ${62 + light} 46)` : `rgb(${186 + light} ${172 + light} 138)`;
+    ctx.fillRect(left + i * 0.15, top + k * 0.15, 0.144, 0.144);
+  }
+}
+
+const SHEETS = {
+  home(ctx, random) {
+    drawPaper(ctx, FACES.side, random);
+    drawPaper(ctx, FACES.back, random);
+    drawInnerDoor(ctx, FACES.back);
+    drawFloor(ctx, FACES.floor, random);
+    drawLogs(ctx, FACES.logs, random);
+  },
+  stairwell(ctx, random) {
+    drawOilPaint(ctx, FACES.side);
+    drawOilPaint(ctx, FACES.back);
+    drawLetterboxes(ctx, FACES.back, random);
+    drawTiles(ctx, FACES.floor, random);
+  },
+};
+const LININGS = {
+  paper: { sheet: 'home', side: FACES.side, back: FACES.back, tints: PAPERS, hasCoats: true },
+  logs: { sheet: 'home', side: FACES.logs, back: FACES.logs, tints: [PAPERS[0]], hasCoats: true },
+  stairwell: { sheet: 'stairwell', side: FACES.side, back: FACES.back, tints: [PAPERS[0]], hasCoats: false },
+};
+
+function drawSheet(name) {
   const canvas = Object.assign(document.createElement('canvas'), { width: SHEET.size, height: SHEET.size });
   const ctx = canvas.getContext('2d');
   const random = makeRandom(1987);
   ctx.scale(SHEET.metre, SHEET.metre);
-  drawPaper(ctx, FACES.side, random);
-  drawPaper(ctx, FACES.back, random);
-  drawInnerDoor(ctx, FACES.back);
-  drawFloor(ctx, FACES.floor, random);
-  drawLogs(ctx, FACES.logs, random);
+  SHEETS[name](ctx, random);
   ctx.fillStyle = '#fff';
   ctx.fillRect(...FACES.plain);
   const texture = new THREE.CanvasTexture(canvas);
@@ -146,7 +208,8 @@ class Walls {
 function furnish({ width, height, lined, seed }) {
   const walls = new Walls();
   const random = makeRandom(seed);
-  const [side, back, tint] = lined === 'logs' ? [FACES.logs, FACES.logs, PAPERS[0]] : [FACES.side, FACES.back, random.pick(PAPERS)];
+  const { side, back, tints, hasCoats } = LININGS[lined];
+  const tint = random.pick(tints);
   const flat = (w, h) => new THREE.PlaneGeometry(w, h, 8, 8);
   const middle = -WALL - DEEP / 2;
   walls.add(flat(WIDE, HIGH).translate(0, HIGH / 2, -WALL - DEEP), back, lampOn(tint));
@@ -160,6 +223,14 @@ function furnish({ width, height, lined, seed }) {
   walls.add(flat(width, WALL).rotateX(Math.PI / 2).translate(0, height, -WALL / 2), FACES.plain, lampOn(wood, inTheDoor));
   walls.add(flat(width, WALL).rotateX(-Math.PI / 2).translate(0, 0, -WALL / 2), FACES.plain, lampOn([0.30, 0.22, 0.14], inTheDoor));
 
+  if (hasCoats) hangCoats(walls, random);
+  walls.add(new THREE.CylinderGeometry(0.006, 0.006, HIGH - LAMP.y, 5).translate(LAMP.x, (HIGH + LAMP.y) / 2, LAMP.z), FACES.plain, lampOn([0.1, 0.1, 0.1]));
+  walls.add(new THREE.CylinderGeometry(0.05, 0.17, 0.13, 16, 1, true).translate(LAMP.x, LAMP.y, LAMP.z), FACES.plain, alight([2.6, 1.9, 0.95]));
+  walls.add(new THREE.SphereGeometry(0.05, 12, 8).translate(LAMP.x, LAMP.y - 0.04, LAMP.z), FACES.plain, alight([4.5, 3.6, 2.2]));
+  return walls.geometry;
+}
+
+function hangCoats(walls, random) {
   const wall = -WALL - DEEP;
   for (const x of COATS_AT) {
     const cloth = lampOn(random.pick(CLOTHS));
@@ -172,10 +243,6 @@ function furnish({ width, height, lined, seed }) {
     walls.add(new THREE.CylinderGeometry(0.055, 0.06, 0.30, 10).translate(x, 0.17, wall + 0.20), FACES.plain, lampOn([0.07, 0.06, 0.05]));
     walls.add(new THREE.SphereGeometry(0.06, 10, 8).scale(1, 0.75, 2.1).rotateY(turn).translate(x, 0.05, wall + 0.27), FACES.plain, lampOn([0.07, 0.06, 0.05]));
   }
-  walls.add(new THREE.CylinderGeometry(0.006, 0.006, HIGH - LAMP.y, 5).translate(LAMP.x, (HIGH + LAMP.y) / 2, LAMP.z), FACES.plain, lampOn([0.1, 0.1, 0.1]));
-  walls.add(new THREE.CylinderGeometry(0.05, 0.17, 0.13, 16, 1, true).translate(LAMP.x, LAMP.y, LAMP.z), FACES.plain, alight([2.6, 1.9, 0.95]));
-  walls.add(new THREE.SphereGeometry(0.05, 12, 8).translate(LAMP.x, LAMP.y - 0.04, LAMP.z), FACES.plain, alight([4.5, 3.6, 2.2]));
-  return walls.geometry;
 }
 
 const made = {};
@@ -187,18 +254,18 @@ const scissors = () => (made.scissors ??= new THREE.ShaderMaterial({
   fragmentShader: 'void main() { gl_FragColor = vec4(0.0); }',
 }));
 const marker = () => (made.marker ??= new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, stencilWrite: true, stencilRef: 1, stencilZPass: THREE.ReplaceStencilOp }));
-const paper = () => (made.paper ??= new THREE.MeshBasicMaterial({ ...SHOWS_ONLY, map: sheet(), vertexColors: true }));
+const papered = (sheet) => (made[sheet] ??= new THREE.MeshBasicMaterial({ ...SHOWS_ONLY, map: drawSheet(sheet), vertexColors: true }));
 
 // The room behind a front door, seen through a hole that is cut into the finished picture. The house itself is solid.
 // First the opening is marked where nothing stands before it, then the wall is forgotten there, and then the room is drawn into it.
 export class Hallway {
-  constructor({ width, height, lined }, seed) {
+  constructor({ width, height, lined = 'paper' }, seed) {
     this.root = new THREE.Group();
     this.root.renderOrder = COMES_AFTER_HOUSES;
     const opening = new THREE.PlaneGeometry(width, height).translate(0, height / 2, 0);
     const mark = new THREE.Mesh(opening, marker());
     const cut = new THREE.Mesh(opening, scissors());
-    const room = new THREE.Mesh(furnish({ width, height: Math.min(height, HIGH - HEADROOM), lined, seed }), paper());
+    const room = new THREE.Mesh(furnish({ width, height: Math.min(height, HIGH - HEADROOM), lined, seed }), papered(LININGS[lined].sheet));
     [mark, cut, room].forEach((part, i) => {
       part.renderOrder = i;
       this.root.add(part);

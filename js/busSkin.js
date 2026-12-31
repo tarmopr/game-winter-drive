@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { lacquerOf, lacquerWear, lampMaterials } from './carMaterials.js';
-import { BUS_BELT, roundedBoxGlsl } from './busShape.js';
+import { BUS_BELT } from './busShape.js';
+import { roundedBoxGlsl } from './skinPanes.js';
 import { canvasOf, speckle, textureOf } from './coachwork.js';
 
 const CREAM = 0xdccfac;

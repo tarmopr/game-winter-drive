@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import { makeFlare } from './flare.js';
 import { Eyelids } from './occupants.js';
-import { CAR_STANCE } from './stance.js';
 import { standOnGround } from './standing.js';
 import { VehicleModel } from './vehicleModel.js';
 import { AT_EASE, SKIN, Villager } from './villager.js';
@@ -25,7 +24,7 @@ const BETWEEN_CARS = 0.95;
 const LAMPS_AT = v3(0, 1.25, 4.6);
 const LAMP_COLOR = new THREE.Color(9.4, 7.8, 5.4);
 const GLOW = 0.32;
-const CASTS = { centre: v3(0, 0.78, -0.05), half: v3(0.70, 0.52, 1.72) };
+const CASTS = { height: 0.78, half: 0.52, withinWidth: 0.07, withinLength: 0.20 };
 const DOME_SHINES_FROM = v3(0.73, 1.28, 0.10);
 const DOME_COLOR = new THREE.Color(2.6, 1.75, 0.95);
 const LAMPS_COME_ON = 6;
@@ -34,7 +33,9 @@ const WINDS_DOWN = 5;
 const RUTS = { steps: 10, step: 1.1, laidWithin: 20, goneBeyond: 45 };
 const DAZZLE = { size: 0.75, perMetre: 0.022, light: new THREE.Color(6.5, 5.5, 4.1), narrow: 3, inFront: 0.10 };
 const SWEEPS_IN = 1.9;
-const EXHAUST = v3(-0.42, 0.24, -1.95);
+
+// The box that stands in for the car where its shadow falls.
+const shadowOf = ({ nose, tail, plan: { halfWidth } }) => ({ centre: v3(0, CASTS.height, (nose + tail) / 2), half: v3(halfWidth - CASTS.withinWidth, CASTS.half, (nose - tail) / 2 - CASTS.withinLength) });
 
 // A car from the garage with its owner at the wheel.
 export class NeighbourCar {
@@ -42,6 +43,8 @@ export class NeighbourCar {
     Object.assign(this, { village, trackSlots });
     this.model = new VehicleModel(village.environment, car);
     this.root = this.model.root;
+    this.casts = shadowOf(car.shape);
+    this.exhaust = v3(car.pipe.x, car.pipe.y, car.pipe.z ?? car.shape.tail - 0.01);
     this.driver = new Villager(this.model.materials.figure, { ...outfit, length: JACKET });
     this.eyelids = new Eyelids(this.driver.head, this.model.materials.figure, SKIN);
     this.windows = { driver: 0, passenger: 0 };
@@ -71,7 +74,7 @@ export class NeighbourCar {
     const { x, y, z, tilt, radius } = model.wheelSeenFromStreet;
     this.hands = HANDS_AT.map((angle, i) => {
       const up = Math.sin(angle) * radius;
-      return driver.reachFor(i, model.coachRoot.localToWorld(v3(x + Math.cos(angle) * radius, y + up * Math.cos(tilt), z + up * Math.sin(tilt))), 0.2);
+      return driver.reachFor(i, model.coachRoot.localToWorld(v3(x + Math.cos(angle) * radius, y + seats.lift + up * Math.cos(tilt), z + seats.ahead + up * Math.sin(tilt))), 0.2);
     });
   }
 
@@ -110,8 +113,12 @@ export class NeighbourCar {
     return this.root.localToWorld(eye);
   }
 
+  get stance() {
+    return this.model.car.dynamics.stance;
+  }
+
   place({ x, z, yaw }) {
-    standOnGround(this.root, { x, z, yaw, axles: CAR_STANCE.axles, aside: CAR_STANCE.halfTrack });
+    standOnGround(this.root, { x, z, yaw, axles: this.stance.axles, aside: this.stance.halfTrack });
     this.model.follow();
   }
 
@@ -193,7 +200,7 @@ export class NeighbourCar {
     if (distance > SHINES_WITHIN) return;
     if (this.isDoorOpen) limelight.askForLamp(this, { position: DOME_SHINES_FROM.clone().applyMatrix4(this.model.coachRoot.matrixWorld), color: DOME_COLOR.clone().multiplyScalar(this.dome), distance });
     else limelight.askForLamp(this, { position: at, color, distance });
-    limelight.askForShadow(this, { ...CASTS, root: this.root, distance });
+    limelight.askForShadow(this, { ...this.casts, root: this.root, distance });
   }
 
   // One is blinded by lamps that look one in the eye.
@@ -210,7 +217,7 @@ export class NeighbourCar {
 
   smoke(dt, speed) {
     if (Math.random() > dt * (speed < 5 ? 9 : 4)) return;
-    const { x, y, z } = this.root.localToWorld(EXHAUST.clone());
+    const { x, y, z } = this.root.localToWorld(this.exhaust.clone());
     const yaw = this.root.rotation.y;
     this.village.puffs.emit({ x, y, z }, { x: -Math.sin(yaw) * 0.6, y: 0.22, z: -Math.cos(yaw) * 0.6 }, { size: 0.08, growth: 0.45, life: 1.3, alpha: 0.14, gravity: -0.25 });
   }
@@ -228,11 +235,11 @@ export class NeighbourCar {
   }
 
   leaveTracks({ x, z, yaw }) {
-    const { halfTrack, axles: [, rear] } = CAR_STANCE;
+    const { rearHalfTrack, axles: [, rear] } = this.stance;
     const [sin, cos] = [Math.sin(yaw), Math.cos(yaw)];
     const { width } = this.model.car.dynamics.wheels;
     this.trackSlots.forEach((slot, i) => {
-      const side = i ? -halfTrack : halfTrack;
+      const side = i ? -rearHalfTrack : rearHalfTrack;
       this.village.tracks.stampWheel(slot, x + sin * rear + cos * side, z + cos * rear - sin * side, width, 0.7);
     });
   }

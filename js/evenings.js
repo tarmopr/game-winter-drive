@@ -96,7 +96,7 @@ export const EVENINGS = [
       kivi: ['Lapsed tahavad ahjukartuleid. Kohe.', 'The children want baked potatoes. At once.'],
       jarve: ['Nüüd sulab kohvikann ka üles.', 'Now the coffee pot can thaw as well.'],
       ranna: ['Saun ilma puudeta on lihtsalt väike pime tuba.', 'Without firewood, a sauna is just a small dark room.'],
-      lounatalu: ['Oleksin ise toonud, aga auto on kraavis.', 'I would have fetched it myself, but my car is in the ditch.'],
+      lounatalu: ['Oleksin ise toonud, aga auto ei mahu poe ette ära.', 'I would have fetched it myself, but my car does not fit in front of the shop.'],
     },
     ends: ['Kõik ahjud soojad', 'Every stove is warm, and there is smoke from every chimney.'],
     news: ['Külas lõhnab kasesuitsu järele. Kassid on rahul.', 'The village smells of birch smoke. The cats are content.'],

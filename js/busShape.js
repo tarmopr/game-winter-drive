@@ -1,6 +1,7 @@
 import { clamp, lerp } from './util.js';
 import { v3 } from './partMesh.js';
 import { BUS_STANCE } from './stance.js';
+import { holesGlsl } from './skinPanes.js';
 
 const HALF_WIDTH = 1.12;
 const SILL = 0.44;
@@ -49,29 +50,31 @@ export const PANES = [
   { from: -0.70, to: 0.70, low: 1.42, high: 1.99, side: 0, radius: 0.16 },
 ];
 
-// Where on the skin a pane has its spot (a, b), counted from one corner to the opposite one.
-export const placeOn = ({ from, to, low, high, side }, a, b) => {
-  const along = lerp(from, to, a);
-  return side ? [along, lerp(low, high, b), side] : [HALF_ROUND - Math.abs(along), lerp(low, high, b), Math.sign(along) || 1];
-};
-
 // A country bus: one skin all the way round, closed by a roof like the lid of a butter dish.
 export class BusShape {
   nose = FRONT.end;
   tail = REAR.end;
+  goodsAt = -1.45;
   plan = { halfWidth: HALF_WIDTH };
   deck = { rounding: 0 };
   cabin = { front: 0, rear: 0, roof: SHOULDER + DOME.height, halfWidths: [HALF_WIDTH, 0.56] };
   // Where a knitted cover lies when there is no bonnet.
   bonnet = { from: 1.55, to: 2.60 };
+  teaAt = { z: 2.10, snow: 0.070 };
   // Where a hand is that reaches out of the driver's window.
   handOut = v3(1.42, 1.62, 2.38);
   eyes = { x: 0.50, height: 1.86, front: 2.76, rear: -3.62 };
+  halfRound = HALF_ROUND;
 
   get screen() {
     const [{ from, to, low, high }] = WINDSCREENS;
     const point = (across, up) => this.skin(Math.abs(across), low + up, Math.sign(across) || 1);
     return { pivots: [0.90, -0.26], reach: 0.62, glass: { point, height: high - low, panes: [() => [-to, -from], () => [from, to]] } };
+  }
+
+  // A spot in the middle of the bus, from which the skin faces away.
+  within({ y, z }) {
+    return v3(0, clamp(y, 0.9, 1.8), clamp(z, -2.3, 2.3));
   }
 
   wall(along, y) {
@@ -163,25 +166,13 @@ salt += smoothstep(-3.05, -3.35, bodyAt.z) * smoothstep(1.55, 0.6, bodyAt.y) * (
 
   // Cuts out the panes, the wheel arches and the front door.
   get openingsGlsl() {
-    const holes = [...PANES, DOG_WINDOW].map(({ from, to, low, high, side, radius }) => {
-      const along = side ? 'vPart.x' : 'behind';
-      const which = side ? `bodyAt.x * ${glsl(side)} > 0.0 && ` : '';
-      return `if (${which}roundedBox(vec2(${along} - ${glsl((from + to) / 2)}, bodyAt.y - ${glsl((low + high) / 2)}), vec2(${glsl((to - from) / 2)}, ${glsl((high - low) / 2)}), ${glsl(radius)}) < 0.0) discard;`;
-    });
     const arches = this.arches.map(({ z, y, radius }) => `if (length(bodyAt.zy - vec2(${glsl(z)}, ${glsl(y)})) < ${glsl(radius)} && abs(bodyAt.x) > 0.6) discard;`);
     return /* glsl */ `
-float behind = (${glsl(HALF_ROUND)} - vPart.x) * sign(bodyAt.x);
-${holes.join('\n')}
+${holesGlsl(this, [...PANES, DOG_WINDOW])}
 ${arches.join('\n')}
 if (bodyAt.x < -0.9 && bodyAt.z < ${glsl(DOOR.from)} && bodyAt.z > ${glsl(DOOR.to)} && bodyAt.y > ${glsl(DOOR.low)} && bodyAt.y < ${glsl(DOOR.high)}) discard;
 `;
   }
 }
 
-export const roundedBoxGlsl = /* glsl */ `
-float roundedBox(vec2 p, vec2 half_, float radius) {
-  vec2 q = abs(p) - half_ + radius;
-  return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - radius;
-}
-`;
 export { SILL as BUS_SILL, SHOULDER as BUS_SHOULDER, BELT as BUS_BELT };

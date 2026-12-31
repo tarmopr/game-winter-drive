@@ -334,6 +334,7 @@ class Application {
     this.stories.sparkler = new SparklerRide(scene, this);
     this.stories.gateLights = new GateLights(scene, this);
     this.stories.tractor = new TractorChore(scene, this);
+    this.weather = new Weather(this);
     await progress(0.90, 'Waking the neighbours');
     this.stories.traffic = new VillageTraffic(scene, this);
     this.stories.races = new Races(scene, this);
@@ -343,7 +344,6 @@ class Application {
     this.deeds = new Deeds(this);
     this.stroll = new Stroll(scene, this);
     this.map = new VillageMap(this);
-    this.weather = new Weather(this);
     this.tour = new Tour(this);
     this.chauffeur = new Chauffeur(this);
     this.tipsy = new Tipsy(this);

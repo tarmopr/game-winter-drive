@@ -7,7 +7,7 @@ const FRAME = 0.036;
 const REACHES_IN = 0.55;
 const LARGEST_TRIANGLE = 0.9;
 const [LEAF_FROM, FRAME_FROM] = [0.618, 0.42];
-const MIRRORS = { beyond: 0.80, above: 0.85 };
+const MIRRORS = { beside: 0.025, above: 0.85 };
 const [GRIP_ABOVE_BELT, GRIP_INSIDE] = [0.06, 0.05];
 const HINGE_INSIDE = 0.03;
 const UNLIT = 0x050505;
@@ -25,7 +25,7 @@ function outlineOf(shape) {
   const slope = (pillarAt(high) - pillarAt(low)) / (high - low);
   const corners = [[rear, BOTTOM], [front, BOTTOM], [front, belt], [Math.min(front, pillarAt(belt)), belt], [pillarAt(top), top], [rear, top], [rear, belt]];
   const insides = [([, y]) => y - BOTTOM, ([, y]) => top - y, ([z]) => z - rear, ([z]) => front - z, ([z, y]) => (y < belt ? 1 : pillarAt(low) + slope * (y - low) - z)];
-  return { corners, insides, front, rear, belt };
+  return { corners, insides, front, rear, belt, mirrorsFrom: shape.plan.halfWidth + MIRRORS.beside };
 }
 
 // Splits triangles along a line. A vertex is a list of numbers, of which the first three are its place.
@@ -64,11 +64,11 @@ function geometryOf(vertices) {
 }
 
 // Sorts the triangles of a mesh into those of the door and those that stay. Whatever lies across the outline is cut in two.
-function cutOut({ geometry: { attributes, index } }, { insides, front, rear }) {
+function cutOut({ geometry: { attributes, index } }, { insides, front, rear, mirrorsFrom }) {
   const { array: places } = attributes.position;
   const vertexAt = (i) => Object.entries(SIZES).flatMap(([name, size]) => Array.from({ length: size }, (_, k) => attributes[name].array[i * size + k]));
   const isNear = (i) => places[i * 3] > REACHES_IN && places[i * 3 + 2] > rear - LARGEST_TRIANGLE && places[i * 3 + 2] < front + LARGEST_TRIANGLE;
-  const isMirror = (i) => places[i * 3] > MIRRORS.beyond && places[i * 3 + 1] > MIRRORS.above;
+  const isMirror = (i) => places[i * 3] > mirrorsFrom && places[i * 3 + 1] > MIRRORS.above;
   const door = { index: [], pieces: [] };
   const rest = { index: [], pieces: [] };
   const fan = (polygon, { pieces }) => { for (let i = 2; i < polygon.length; i++) pieces.push(polygon[0], polygon[i - 1], polygon[i]); };
@@ -159,6 +159,33 @@ export class CarDoor {
   get corner() {
     const { rear, belt } = this.outline;
     return this.leaf.localToWorld(v3(this.pivot.position.x, belt + GRIP_ABOVE_BELT, rear + GRIP_INSIDE));
+  }
+
+  follow() {
+    this.pivot.updateWorldMatrix(true, true);
+    this.inverse.value.copy(this.leaf.matrixWorld).invert();
+  }
+}
+
+// The whole face of a bubble car, which was made to open. It only has to change into metal that knows where it swings.
+export class FaceDoor {
+  constructor({ coach: { frontDoor }, materials, hingedMaterials, inverse }) {
+    Object.assign(this, frontDoor, { inverse });
+    const nameOf = new Map(Object.entries(materials).map(([name, material]) => [material, name]));
+    this.leaf.traverse((part) => { part.material = hingedMaterials[nameOf.get(part.material)] ?? part.material; });
+    this.swing(0);
+  }
+
+  // There is nothing to cut.
+  cutNext() {}
+
+  swing(angle) {
+    this.pivot.rotation.y = angle;
+    this.follow();
+  }
+
+  get corner() {
+    return this.leaf.localToWorld(this.grip.clone());
   }
 
   follow() {

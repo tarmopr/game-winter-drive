@@ -5,7 +5,8 @@ import { Parts } from './carBody.js';
 import { BUS_STANCE } from './stance.js';
 import { BUS_SOLID } from './carVolume.js';
 import { DRAWN } from './carShape.js';
-import { BUS_BELT, BUS_SILL, DOG_WINDOW, DOOR, HALF_ROUND, PANES, REAR_DOOR, WINDSCREENS, placeOn, roundTo } from './busShape.js';
+import { BUS_BELT, BUS_SILL, DOG_WINDOW, DOOR, HALF_ROUND, PANES, REAR_DOOR, WINDSCREENS, roundTo } from './busShape.js';
+import { frame, glaze, outward, skinSheet } from './skinPanes.js';
 import { Windscreen } from './windscreen.js';
 import { apology, busSkin, destination, litSign, routeAlongSide } from './busSkin.js';
 
@@ -38,62 +39,6 @@ export const BENCHES = [
 // Where somebody of a certain size sits: beside the window (0) or beside the aisle (1).
 export const placeOnBench = ({ side, z }, seat, size) => [side * (BENCH_AT + (seat ? -0.20 : 0.17)), CUSHION - HIPS * size, z + 0.02];
 
-const axisOf = ({ y, z }) => v3(0, clamp(y, 0.9, 1.8), clamp(z, -2.3, 2.3));
-
-// A patch of anything that lies on the skin, facing away from the inside of the bus.
-function outward(part, nu, nv, point, { offset = 0, inwards = false } = {}) {
-  const [a, b, c] = [point(0.5, 0.5), point(0.502, 0.5), point(0.5, 0.502)];
-  const normal = b.sub(a).cross(c.sub(a));
-  const looksIn = normal.dot(a.clone().sub(axisOf(a))) < 0;
-  return part.patch(nu, nv, point, { mirror: false, offset, flip: looksIn !== inwards });
-}
-
-function framePoint({ from, to, low, high, radius }, grow, turn) {
-  const [halfWidth, halfHeight, r] = [(to - from) / 2 + grow, (high - low) / 2 + grow, Math.max(0.002, radius + grow)];
-  const quarter = Math.floor((turn % 1) * 4);
-  const share = ((turn % 1) * 4) % 1;
-  const [sx, sy] = [[1, 1], [-1, 1], [-1, -1], [1, -1]][quarter];
-  const arc = 0.6;
-  const next = [[-1, 1], [-1, -1], [1, -1], [1, 1]][quarter];
-  const corner = [sx * (halfWidth - r), sy * (halfHeight - r)];
-  const end = [next[0] * (halfWidth - r), next[1] * (halfHeight - r)];
-  if (share < arc) {
-    const angle = (quarter + share / arc) * (Math.PI / 2);
-    return [corner[0] + r * Math.cos(angle), corner[1] + r * Math.sin(angle)];
-  }
-  const along = (share - arc) / (1 - arc);
-  const angle = (quarter + 1) * (Math.PI / 2);
-  return [lerp(corner[0], end[0], along) + r * Math.cos(angle), lerp(corner[1], end[1], along) + r * Math.sin(angle)];
-}
-
-export function frame(part, shape, pane, from, to, offset) {
-  const middle = [(pane.from + pane.to) / 2, (pane.low + pane.high) / 2];
-  outward(part, 72, 1, (a, b) => {
-    const [along, up] = framePoint(pane, lerp(from, to, b), a);
-    return onPane(shape, pane, middle[0] + along, middle[1] + up);
-  }, { offset });
-}
-
-const onPane = (shape, { side }, along, y) => (side ? shape.skin(along, y, side) : shape.skin(HALF_ROUND - Math.abs(along), y, Math.sign(along) || 1));
-
-function glaze(part, shape, pane, offset = -0.012) {
-  const wide = pane.to - pane.from;
-  outward(part, Math.max(6, Math.round(wide * 22)), 8, (a, b) => shape.skin(...placeOn(pane, a, b)), { offset });
-}
-
-function buildSkin(shape, offset, across, up, materials, material, root) {
-  for (const side of [1, -1]) {
-    const part = new PartMesh();
-    outward(part, across, up, (a, b) => {
-      const point = shape.section(a * HALF_ROUND, b * 2);
-      point.x *= side;
-      return point;
-    }, { offset });
-    for (let i = 0; i < part.uv.length; i += 2) part.uv[i] *= HALF_ROUND;
-    root.add(part.build(materials[material]));
-  }
-}
-
 function buildArches(parts, shape) {
   for (const { z: axle, y: centre, radius } of shape.arches) {
     const lowest = Math.asin((BUS_SILL - centre) / radius);
@@ -106,7 +51,7 @@ function buildArches(parts, shape) {
         const [z, y] = round(radius + lerp(-0.004, 0.030, b), a);
         return v3(side * (shape.sideX(z, y) + 0.018 * Math.sin(Math.PI * b)), y, z);
       };
-      outward(parts.of('rubber'), 40, 3, lip, { offset: 0.004 });
+      outward(shape, parts.of('rubber'), 40, 3, lip, { offset: 0.004 });
       const liner = (a, b) => {
         const [z, y] = round(radius, a);
         return v3(side * lerp(shape.sideX(z, y), 0.42, b), y, z);
@@ -120,7 +65,7 @@ function buildArches(parts, shape) {
 // One band from corner to corner, standing clear of the skin.
 function bumper(part, shape, { from, to, low, high, depth }) {
   for (const side of [1, -1]) {
-    outward(part, 46, 10, (a, b) => {
+    outward(shape, part, 46, 10, (a, b) => {
       const point = shape.skin(lerp(from, to, a), lerp(low, high, b), side);
       const fades = Math.min(1, (1 - a) / 0.05);
       const out = depth * Math.sin(Math.PI * clamp(b, 0.001, 0.999)) ** 0.35 * (0.35 + 0.65 * fades);
@@ -141,7 +86,7 @@ function buildFace(parts, shape, { lamps }) {
     for (let i = 1; i < 9; i++) {
       const y = lerp(grille.low, grille.high, i / 9);
       const inset = i === 1 || i === 8 ? 0.045 : 0.015;
-      outward(chrome, 14, 2, (a, b) => shape.skin(lerp(grille.from + inset, grille.to - inset, a), y + (b - 0.5) * 0.010, side), { offset: 0.012 });
+      outward(shape, chrome, 14, 2, (a, b) => shape.skin(lerp(grille.from + inset, grille.to - inset, a), y + (b - 0.5) * 0.010, side), { offset: 0.012 });
     }
     for (const [x, radius] of [[lamps.x + lamps.apart, 0.088], [lamps.x - lamps.apart, 0.088]]) {
       const z = faceAt(shape, x, lamps.y);
@@ -149,7 +94,7 @@ function buildFace(parts, shape, { lamps }) {
       chrome.add(new THREE.TorusGeometry(radius, 0.013, 10, 36), at(0.034)).add(new THREE.CylinderGeometry(radius * 1.04, radius * 1.16, 0.09, 32, 1, true).rotateX(Math.PI / 2), at(-0.005));
       lens.add(new THREE.SphereGeometry(radius * 1.02, 24, 12, 0, Math.PI * 2, 0, 1.15).rotateX(Math.PI / 2), at(0.012, 0.42));
     }
-    outward(amber, 6, 3, (a, b) => shape.skin(lerp(1.13, 1.27, a), lerp(0.60, 0.70, b), side), { offset: 0.014 });
+    outward(shape, amber, 6, 3, (a, b) => shape.skin(lerp(1.13, 1.27, a), lerp(0.60, 0.70, b), side), { offset: 0.014 });
   }
   for (const y of slots) {
     dark.box(0, y, shape.nose - 0.004, 0.52, 0.090, 0.03, 0.03);
@@ -170,7 +115,7 @@ const faceAt = (shape, x, y) => {
 
 function buildTrim(parts, shape) {
   const [chrome, dark, mirror, tail, amber, reverse, marker] = ['chrome', 'dark', 'mirror', 'tail', 'amber', 'reverse', 'marker'].map((name) => parts.of(name));
-  const strip = (part, from, to, y, height, side, offset = 0.008) => outward(part, Math.max(4, Math.round((to - from) * 14)), 3, (a, b) => shape.skin(lerp(from, to, a), y + (b - 0.5) * height, side), { offset });
+  const strip = (part, from, to, y, height, side, offset = 0.008) => outward(shape, part, Math.max(4, Math.round((to - from) * 14)), 3, (a, b) => shape.skin(lerp(from, to, a), y + (b - 0.5) * height, side), { offset });
   const door = [roundTo(DOOR.from + 0.03), roundTo(DOOR.to - 0.03)];
   strip(chrome, 0, HALF_ROUND, BUS_BELT, 0.016, 1);
   for (const [from, to] of [[0, door[0]], [door[1], REAR_DOOR.from - 0.03], [REAR_DOOR.to + 0.03, HALF_ROUND]]) strip(chrome, from, to, BUS_BELT, 0.016, -1);
@@ -182,8 +127,8 @@ function buildTrim(parts, shape) {
     dark.box(side * 1.31, 1.76, 3.29, 0.185, 0.330, 0.050, 0.022);
     mirror.box(side * 1.31, 1.76, 3.262, 0.160, 0.300, 0.006, 0.002);
     const back = HALF_ROUND - 0.99;
-    outward(chrome, 6, 10, (a, b) => shape.skin(back + (a - 0.5) * 0.150, lerp(0.76, 1.19, b), side), { offset: 0.010 });
-    for (const [part, low, high] of [[amber, 1.075, 1.175], [tail, 0.900, 1.065], [reverse, 0.775, 0.890]]) outward(part, 5, 5, (a, b) => shape.skin(back + (a - 0.5) * 0.118, lerp(low, high, b), side), { offset: 0.026 });
+    outward(shape, chrome, 6, 10, (a, b) => shape.skin(back + (a - 0.5) * 0.150, lerp(0.76, 1.19, b), side), { offset: 0.010 });
+    for (const [part, low, high] of [[amber, 1.075, 1.175], [tail, 0.900, 1.065], [reverse, 0.775, 0.890]]) outward(shape, part, 5, 5, (a, b) => shape.skin(back + (a - 0.5) * 0.118, lerp(low, high, b), side), { offset: 0.026 });
     marker.box(side * 0.74, 2.50, 2.99, 0.075, 0.040, 0.050, 0.014);
     marker.box(side * 0.70, 2.52, -2.92, 0.075, 0.040, 0.050, 0.014);
   }
@@ -319,8 +264,8 @@ function buildRackFeet(part, shape) {
 
 function assembleBus(car, materials, root, bodywork) {
   const { shape } = car;
-  buildSkin(shape, 0, 156, 46, materials, 'paint', root);
-  buildSkin(shape, -INNER_WALL, 100, 34, materials, 'lining', root);
+  const section = (along, share) => shape.section(along, share * 2);
+  root.add(...skinSheet(shape, section, { across: 156, up: 46 }, materials.paint), ...skinSheet(shape, section, { across: 100, up: 34, offset: -INNER_WALL }, materials.lining));
 
   const parts = new Parts(bodywork);
   for (const pane of PANES) {

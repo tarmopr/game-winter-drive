@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { lerp } from './util.js';
 import { v3 } from './partMesh.js';
-import { WHEELS, ARCH_RADIUS, SILL } from './carShape.js';
+import { SILL } from './carShape.js';
 import { sheet } from './instruments.js';
 
 const LONGEST_WRAP = 0.30;
@@ -19,7 +19,10 @@ export function sideStrip(part, shape, { from, to, low, high, offset = 0.006 }) 
   }, { offset, flip: true });
 }
 
-export const sillStrip = (part, shape, high = 0.285) => sideStrip(part, shape, { from: WHEELS[2].z + ARCH_RADIUS + 0.002, to: WHEELS[0].z - ARCH_RADIUS - 0.002, low: SILL, high, offset: 0.010 });
+export function sillStrip(part, shape, high = 0.285) {
+  const { arch: { radius }, stance: { axles: [front, rear] } } = shape;
+  sideStrip(part, shape, { from: rear + radius + 0.002, to: front - radius - 0.002, low: SILL, high, offset: 0.010 });
+}
 
 // Bends round the corners as far as there is metal to bend round, and tucks its ends in behind it.
 export function chromeBumper(parts, shape, { z, sign, height, width = 0.752, thickness = 0.047, overriders = 0.36 }) {
@@ -85,12 +88,12 @@ export function doorMirrors(parts, frame, shape, { z = 0.605, x = 0.865, y = 0.9
   }
 }
 
-export function mudFlaps(parts) {
-  for (const s of [-1, 1]) parts.of('rubber').box(s * 0.655, 0.385, WHEELS[2].z - 0.372, 0.18, 0.06, 0.010, 0.004);
+export function mudFlaps(parts, { arch, stance: { halfTrack, axles: [, rear] } }) {
+  for (const s of [-1, 1]) parts.of('rubber').box(s * halfTrack, 0.385, rear - arch.radius - 0.020, 0.18, 0.06, 0.010, 0.004);
 }
 
 export function exhaust(parts, shape) {
-  parts.of('chrome').tube([v3(-0.42, 0.245, -1.45), v3(-0.42, 0.235, shape.tail + 0.10), v3(-0.42, 0.230, shape.tail - 0.06)], 0.021, 9);
+  parts.of('chrome').tube([v3(-0.42, 0.245, shape.stance.axles[1] - 0.32), v3(-0.42, 0.235, shape.tail + 0.10), v3(-0.42, 0.230, shape.tail - 0.06)], 0.021, 9);
 }
 
 export const aerial = (parts, shape) => {
@@ -105,7 +108,7 @@ export function plateHolder(parts, { y, z }) {
 
 // What no car in the village goes without.
 export function commonFittings(parts, shape, { plate }) {
-  mudFlaps(parts);
+  mudFlaps(parts, shape);
   exhaust(parts, shape);
   plateHolder(parts, { y: plate.rear.y, z: shape.tail });
 }

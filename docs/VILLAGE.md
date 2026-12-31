@@ -14,7 +14,7 @@ Words in `code` are finds: [ACCOMPLISHMENTS.md](ACCOMPLISHMENTS.md) tells how to
 
 Most of them stay indoors and speak from behind their windows and doors: when you stop in the yard, honk or deliver something. Lines about a visit are in `js/surprises.js`, about honking in `js/horn.js`, about deliveries in `js/evenings.js`.
 
-Four of them drive, and so does the forest ranger. When they are out, a note hangs on the door. Who drives what, how fast, to whom, and what they say through the window is in `js/drivers.js`.
+Six of them drive, and so does the forest ranger. When they are out, a note hangs on the door. Who drives what, how fast, to whom, and what they say through the window is in `js/drivers.js`.
 
 At the end of a drive they get out, knock and go in. Who opens the door, what they wear at home, how they answer each visitor and how they say goodbye is in `js/hosts.js`: Õie, Kalju, Leida, Tiiu, Evi, Uno and Urmas so far. These are the only neighbours one ever sees in their own doorway.
 
@@ -27,11 +27,11 @@ At the end of a drive they get out, knock and go in. Who opens the door, what th
 | **Kalju** | Nurme | An old man for whom everything was better in his day. Says he is younger than your car. Keeps his comments to himself, and says so. | Plays cards in the pub (`turakas`, `must notsu`, `usun ei usu`): believes nobody, and strokes his moustache when he bluffs. His tab is on the wall. Lends you his trailer, potatoes and all. |
 | **Evi** | Mäe | Lives for her hens. Pays with an egg. | Wants to swap a rooster for an alarm clock (newspaper) |
 | **Ants** | Põllu | Has three of everything, including three saunas, and nobody at home to tell it to. Musical ear. | On the sauna bench (`sauna bench`). First to raise the flag (`flag day`). Gave you one of his three sets of fairy lights. Drives one of three Sigulis, all with the same number plate (`three sigulis`): beige, green and blue, one after another. |
-| **Maie** | Kortermaja | Collects the post for the whole building and passes it on once she has read it | The whole building answers the horn |
+| **Maie** | Kortermaja | Collects the post for the whole building and passes it on once she has read it. Keeps a yellow Mull under the letterboxes; the house meeting allowed it, but only in summer. | `not a pram`, `beat maie`. The whole building answers the horn |
 | **Tiiu** | Oja | Has to put her teeth in first. Hard of hearing. Sings when the teeth are in. | |
 | **Uno** | Metsa | Lives alone in the forest, had one visitor before you: a polite bear. Hardly speaks. Wrote Õie a long letter in 1987 (`answer`). | Sits in the pub and says „…“ |
 | **Kaja** | Ranna | Rules the beach sauna. Warm, quick, knows what her grandmother used to say. Puts a barrel sauna on your trailer. | `ranna`, `sauna`, `sauna bench`, `sauna hens`, `last on the bench` |
-| **Rein** | Lõuna | Charges two pancakes an hour for parking. His own car is in the ditch. | His wedding is still remembered at the pub |
+| **Rein** | Lõuna | Charges two pancakes an hour for parking, and parks for free himself, on two places. Hired his limousine for a wedding in 1994, and nobody has asked for it back. Calls himself chairman, though nobody remembers of what. | `two places`, `beat rein`. His wedding is still remembered at the pub |
 | **Mall** | Järve | Lives by the lake with a cat that expects fish and believes the house is its own | |
 | **Sirje** | Pihla | Her chimney is blocked, which matters when Santa is due. Sure that she has been a good child. Drives faster than she would like Santa to know. | `namesake`. Not the car of the same name, though she drives one: it was named after her, she says |
 | **Heino** | Lepa | Pretends to be asleep, for his wife's sake. Sings only the chorus, but loudly. Slips out to the pub in a dark green Mossu, without lights until the bend, because light wakes his wife. | `sleepwalker` |
@@ -122,7 +122,7 @@ The column **Evenings** shows whose round stops here. *Slipper* marks the eight 
 | **Nurme talu** | `nurme` | Kalju | Brown farm | -45, -64 | Post, sauerkraut, spruces, sauna, slipper | `nurme` |
 | **Mäe talu** | `mae` | Evi | Blue cottage with the hens | 4, 124 | Post, sauerkraut, sauna | `mae`, `gossip` |
 | **Põllu talu** | `poldu` | Ants | Farm with three of everything in the shed | -7, 88 | Firewood, sauerkraut, sauna, slipper | `poldu` |
-| **Kortermaja** | `korterid` | Maie | The block of flats, with thin walls | 6, -44 | Post, spruces, choir | `snowman`, `snow hound` and `snow castle` in front of it |
+| **Kortermaja** | `korterid` | Maie | The block of flats, with thin walls. In the stairwell: oil paint, tiles and twelve letterboxes. | 6, -44 | Post, spruces, choir | `snowman`, `snow hound` and `snow castle` in front of it |
 | **Oja talu** | `oja` | Tiiu | Yellow cottage | 5, -84 | Gingerbread, sauerkraut, choir | `oja` |
 | **Metsa talu** | `metsa` | Uno | Log farm alone in the northern forest | 152, -124 | Gingerbread, post, spruces | `metsa` |
 | **Lõuna talu** | `lounatalu` | Rein | Large red farm in the far south, with paid parking | 97, 187 | Gingerbread, firewood, sauerkraut, sauna | `lounatalu`, `nakk`: the well |
@@ -175,8 +175,8 @@ The column **Evenings** shows whose round stops here. *Slipper* marks the eight 
 | --- | --- | --- |
 | Three odds and ends that glint: rake, bucket, whisk | Main road, samples 128, 386, 762 | `kratt` |
 | Lost cassettes | Main road, samples 214, 578, 905; road 1, samples 82, 262 | `fiddle tape`, `jaw harp tape`, `disco tape`, `bagpipe tape`, `choir tape` |
-| Neighbours in their cars: Ants, Sirje, Heino, Helgi and the forest ranger, at most three at once | All the roads, and the yard of whoever they visit | `three sigulis`, `namesake`, `sleepwalker`, `night patrol`, `moose hunt`, `at the door` |
-| A race against one of them: a washing line with a sheet that says FINIŠ, two posts and two lanterns | Across the main road, on the nearest straight and empty piece | `beat ants`, `beat sirje`, `beat heino`, `beat helgi`, `beat ranger` |
+| Neighbours in their cars: Ants, Sirje, Heino, Helgi, Maie, Rein and the forest ranger, at most three at once | All the roads, and the yard of whoever they visit | `three sigulis`, `namesake`, `sleepwalker`, `night patrol`, `moose hunt`, `not a pram`, `two places`, `at the door` |
+| A race against one of them: a washing line with a sheet that says FINIŠ, two posts and two lanterns | Across the main road, on the nearest straight and empty piece | `beat ants`, `beat sirje`, `beat heino`, `beat helgi`, `beat ranger`, `beat maie`, `beat rein` |
 | The postman on his bicycle | Once round the main road, then along the western lane | `postman`, `bless you`, `cure` |
 | Prints of the lynx | Main road, samples 452, 598, 868 | `lynx tracks`, `lynx` |
 | What the village puts up, one after each round | By the southern sign, the flats, the shop, the cow barn, the western lane and the sauna lane | `lanterns by the sign`, `snow hound`, `street lights`, `bird table`, `muri road`, `snow castle`, `lanterns by the lake`, `village swing` |
@@ -196,5 +196,7 @@ How each of them drives, and why: [CARS.md](CARS.md).
 | **Simmanibuss** | The village band | Accordion in the back, fourth man missing | `singers evening` |
 | **Metsis** | The forest ranger | Knows every mushroom spot and tells nobody | `moose` |
 | **KÄRT** | Itself | Cold-proof, Extremely Calm Travelling Companion. It talks. Mostly it does not. | Eight lines of Muri's list |
+| **Mull** | Maie | The door is in front, the engine is behind, and in between there is you | `beat maie` |
+| **Esimees** | Rein, since a wedding in 1994 | Once drove the chairman, and later the brides. Neither of them ever tipped. | `beat rein` |
 | **Paasik** | Arvo, and the county | Line 94, seven metres of patience. Arvo rides along and does not interfere. Heino sleeps and has not noticed that the driver changed. | `spare key` |
 | **Jonnipunn** | Jaan | One cylinder, twenty horses and an opinion. *Käib küll* (it runs all right) is written on the tailboard, and for years it was not true. | `tractor` |

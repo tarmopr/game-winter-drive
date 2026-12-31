@@ -97,7 +97,7 @@ export default async (page, shot) => {
     }
     return results;
   });
-  say('all five stop beside whoever stands on the road, however fast they come', Object.values(pulledUp).every(Boolean), JSON.stringify(pulledUp));
+  say('all of them stop beside whoever stands on the road, however fast they come', Object.values(pulledUp).every(Boolean), JSON.stringify(pulledUp));
 
   const window = await page.evaluate(() => {
     everybodyHome();

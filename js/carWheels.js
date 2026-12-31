@@ -32,6 +32,13 @@ export const WHEEL_PATTERNS = {
     hubcap(parts);
     holes(parts, 6, 0.017, 0.122);
   },
+  // More plate than wheel, polished once a week for forty years.
+  fullDisc(parts) {
+    parts.of('rim').add(profile(RIM));
+    parts.of('snow').add(profile([[0.236, 0.0842], [0.230, 0.0868], [0.186, 0.0760]]));
+    parts.of('chrome').add(profile([[0.180, 0.052], [0.172, 0.070], [0.150, 0.060], [0.120, 0.052], [0.086, 0.058], [0.074, 0.074], [0.040, 0.083], [0, 0.086]]));
+    for (let i = 0; i < 16; i++) parts.of('dark').add(new THREE.BoxGeometry(0.004, 0.026, 0.010), facing((i / 16) * TAU, 0.135, 0.056));
+  },
   slotted(parts) {
     parts.of('dark').add(profile(DEEP_RIM));
     parts.of('chrome').add(profile([[0.187, 0.072], [0.174, 0.074], [0.166, 0.050]]));

@@ -110,6 +110,7 @@ export class Indoors {
     this.eye.set(...eye);
     this.aim.set(...aim);
     this.fov = fov;
+    this.film(0);
   }
 
   // Walks over to another place in the room.

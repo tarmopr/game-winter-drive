@@ -170,6 +170,8 @@ export const PAGES = [
     sleepwalker: ['Heino magab', 'Heino is asleep'],
     'night patrol': ['Külas kõik korras', 'Nothing to report'],
     'moose hunt': ['Põder jäi leidmata', 'No moose tonight'],
+    'not a pram': ['See ei ole lapsevanker', 'It is not a pram'],
+    'two places': ['Üks auto, kaks kohta', 'One car, two places'],
     'at the door': ['Tere, astu sisse!', 'Do come in'],
   } },
   { title: ['Võidusõidud', 'Races'], outline: WASHING, pictures: {
@@ -178,6 +180,8 @@ export const PAGES = [
     'beat heino': ['Heino magas võidu maha', 'Heino slept through it'],
     'beat helgi': ['Kass tahab revanši', 'The cat wants a rematch'],
     'beat ranger': ['Põder oleks võitnud', 'The moose would have won'],
+    'beat maie': ['Kolmteist väikest hobust', 'Thirteen small horses'],
+    'beat rein': ['Esimees oli teine', 'The chairman came second'],
   } },
   { title: ['Post', 'The post'], outline: LETTER, pictures: {
     postman: ['Postiljon nohus', 'The postman has a cold'],

@@ -2,9 +2,11 @@ import { clamp, lerp, smoothstep } from './util.js';
 import { v3 } from './partMesh.js';
 import { CAR_STANCE } from './stance.js';
 
-export const WHEELS = CAR_STANCE.wheels;
-export const ARCH_RADIUS = 0.352;
-export const ARCH_Y = 0.30;
+const ORDINARY_ARCH = { radius: 0.352, y: 0.30 };
+// Where the back seat ends, how far out the seats reach, and how high the doors go.
+const ORDINARY_INSIDE = { bench: -0.83, halfWidth: 0.63 };
+const DOORS_UP_TO = 0.80;
+const GOODS_AT = -1.45;
 export const SILL = 0.215;
 // Every coach and every wheel is drawn at this size, and then fitted to the figures of its car.
 export const DRAWN = { clearance: 0.17, radius: 0.292, width: 0.166 };
@@ -12,7 +14,6 @@ const BESIDE_ARCH = 1e-4;
 const FLARE_ENDS_AT = [0.24, 0.40];
 const STEEP = 0.4;
 
-const AXLES = CAR_STANCE.axles;
 const DRIVERS_EYES = { upTheGlass: 0.65, behindGlass: 0.40, behindCabin: 0.03 };
 const WIPERS = { pivots: [0.36, -0.10], reach: 0.47 };
 const COVER = { beforeCabin: 0.04, behindNose: 0.145 };
@@ -22,10 +23,10 @@ const soften = (a, b, k) => {
   return lerp(b, a, h) - k * h * (1 - h);
 };
 
-// The sheet metal of one car. The axles are where they are for every car; the car's clearance only decides how tall it stands on them.
+// The sheet metal of one car. Most of them stand on the same axles, under arches of the same size; the car's clearance only decides how tall it stands on them.
 export class CarShape {
-  constructor({ nose, tail, plan, sides, deck, cabin, panes, paneHeights, windscreen, rearScreen, doors, lids }) {
-    Object.assign(this, { nose, tail, plan, sides, deck, cabin, panes, paneHeights, windscreen, rearScreen, doors, lids });
+  constructor({ nose, tail, plan, sides, deck, cabin, panes, paneHeights, windscreen, rearScreen, doors, lids, doorsUpTo = DOORS_UP_TO, goodsAt = GOODS_AT, inside = ORDINARY_INSIDE, stance = CAR_STANCE, arch = ORDINARY_ARCH }) {
+    Object.assign(this, { nose, tail, plan, sides, deck, cabin, panes, paneHeights, windscreen, rearScreen, doors, lids, doorsUpTo, goodsAt, inside, stance, arch });
   }
 
   // Where the driver looks out, and what is seen when looking back.
@@ -50,6 +51,11 @@ export class CarShape {
 
   get bonnet() {
     return { from: this.cabin.front + COVER.beforeCabin, to: this.nose - COVER.behindNose };
+  }
+
+  get teaAt() {
+    const { from, to } = this.bonnet;
+    return { z: (from + to) / 2, snow: 0.012 };
   }
 
   // How high the metal reaches over a spot seen from above.
@@ -78,13 +84,13 @@ export class CarShape {
   }
 
   sideX(z, y) {
-    const { waist, tumble, flare } = this.sides;
+    const { arch, sides: { waist, tumble, flare } } = this;
     const belt = (y - waist) / 0.36;
     let x = this.planWidth(z) * (1 - tumble * belt * belt);
     const flared = flare * smoothstep(...FLARE_ENDS_AT, y);
-    for (const axle of AXLES) {
-      const d = Math.hypot(z - axle, y - ARCH_Y);
-      x += flared * Math.exp(-(((d - ARCH_RADIUS) / 0.055) ** 2));
+    for (const axle of this.stance.axles) {
+      const d = Math.hypot(z - axle, y - arch.y);
+      x += flared * Math.exp(-(((d - arch.radius) / 0.055) ** 2));
     }
     return x;
   }
@@ -172,7 +178,7 @@ export class CarShape {
   }
 
   valanceEdge(z) {
-    return SILL + 0.155 * smoothstep(WHEELS[2].z - 0.23, WHEELS[2].z - 0.47, z) + 0.035 * smoothstep(this.nose - 0.27, this.nose - 0.05, z);
+    return SILL + 0.155 * smoothstep(this.stance.axles[1] - 0.23, this.stance.axles[1] - 0.47, z) + 0.035 * smoothstep(this.nose - 0.27, this.nose - 0.05, z);
   }
 
   // Where the white of a flag ends and the blue begins: under the belt, and at the edge of the lids.
@@ -196,33 +202,37 @@ export class CarShape {
 
   // How far something may reach back from the nose, or forward from the tail, before it is in a wheel arch.
   overhang(sign) {
-    return sign > 0 ? this.nose - AXLES[0] - ARCH_RADIUS : AXLES[1] - ARCH_RADIUS - this.tail;
+    const { arch, stance: { axles: [front, rear] } } = this;
+    return sign > 0 ? this.nose - front - arch.radius : rear - arch.radius - this.tail;
   }
 
   archLow(z) {
+    const { radius, y } = this.arch;
     let low = this.valanceEdge(z);
-    for (const axle of AXLES) {
+    for (const axle of this.stance.axles) {
       const d = z - axle;
-      if (Math.abs(d) < ARCH_RADIUS) low = Math.max(low, ARCH_Y + Math.sqrt(ARCH_RADIUS ** 2 - d * d));
+      if (Math.abs(d) < radius) low = Math.max(low, y + Math.sqrt(radius ** 2 - d * d));
     }
     return low;
   }
 
   bodyColumns() {
+    const { arch: { radius }, stance: { axles: [front, rear] } } = this;
     const columns = [];
     const push = (from, to, count) => {
       for (let i = 0; i < count; i++) columns.push(lerp(from, to, i / count));
     };
     const arc = (centre) => {
-      for (let i = 0; i <= 26; i++) columns.push(centre - Math.cos((i / 26) * Math.PI) * (ARCH_RADIUS - 1e-5));
+      for (let i = 0; i <= 26; i++) columns.push(centre - Math.cos((i / 26) * Math.PI) * (radius - 1e-5));
     };
-    const [front, rear] = AXLES;
     push(this.tail, this.tail + 0.17, 11);
-    push(this.tail + 0.17, rear - ARCH_RADIUS, 6);
+    push(this.tail + 0.17, rear - radius - BESIDE_ARCH, 6);
+    columns.push(rear - radius - BESIDE_ARCH);
     arc(rear);
-    push(rear + ARCH_RADIUS + BESIDE_ARCH, front - ARCH_RADIUS - BESIDE_ARCH, 24);
+    push(rear + radius + BESIDE_ARCH, front - radius - BESIDE_ARCH, 24);
+    columns.push(front - radius - BESIDE_ARCH);
     arc(front);
-    push(front + ARCH_RADIUS + BESIDE_ARCH, this.nose - 0.17, 5);
+    push(front + radius + BESIDE_ARCH, this.nose - 0.17, 5);
     push(this.nose - 0.17, this.nose, 11);
     columns.push(this.nose);
     return columns.filter((z, i) => i === 0 || z > columns[i - 1]);
@@ -236,8 +246,10 @@ export class CarShape {
   // Black gaps between the panels, and nothing but shadow where the lid runs on under the cabin.
   get shutLinesGlsl() {
     const [front, ...others] = this.doors;
+    const top = glslFloat(this.doorsUpTo);
+    const overWheel = this.stance.axles[1] + this.arch.radius;
     const last = others.at(-1);
-    const upright = [`shutLine(at.z - (${glslFloat(front)}), at.y, 0.30, 0.80)`, ...others.map((z, i) => `shutLine(at.z - (${glslFloat(z)}), at.y, ${i === others.length - 1 && z < -0.75 ? '0.62' : '0.30'}, 0.80)`)];
+    const upright = [`shutLine(at.z - (${glslFloat(front)}), at.y, 0.30, ${top})`, ...others.map((z, i) => `shutLine(at.z - (${glslFloat(z)}), at.y, ${i === others.length - 1 && z < overWheel + 0.03 ? '0.62' : '0.30'}, ${top})`)];
     const sill = `shutLine(at.y - 0.30, at.z, ${glslFloat(last)}, ${glslFloat(front)})`;
     const lids = this.lids.flatMap(({ halfWidth, from, to, hinge }) => [`shutLine(at.x - ${glslFloat(halfWidth)}, at.z, ${glslFloat(from)}, ${glslFloat(to)})`, `shutLine(at.z - (${glslFloat(hinge)}), at.x, -1.0, ${glslFloat(halfWidth)})`]);
     const darkest = (list) => list.reduce((all, one) => `max(${all}, ${one})`);
@@ -245,7 +257,7 @@ export class CarShape {
     return /* glsl */ `
 {
   vec3 at = vec3(abs(bodyAt.x), bodyAt.yz);
-  float side = step(0.62, at.x) * step(at.y, 0.80);
+  float side = step(0.62, at.x) * step(at.y, ${top});
   float lid = step(${glslFloat(this.deck.lidsAbove)}, at.y) * step(at.x, 0.70);
   float gap = max(${darkest([...upright, sill])} * side, ${lids.length ? darkest(lids) : '0.0'} * lid);
   bool underCabin = at.y > ${glslFloat(foot - 0.015)} && at.x < ${glslFloat(halfWidths[0] - 0.035)} && at.z > ${glslFloat(cabinRear + 0.04)} && at.z < ${glslFloat(cabinFront - 0.035)};

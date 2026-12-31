@@ -8,7 +8,7 @@ import { Traveller } from './traveller.js';
 import { clamp, lerp } from './util.js';
 import { Visitor } from './visitor.js';
 
-const FIRST_TRACK_SLOT = 20;
+const FIRST_TRACK_SLOT = 40;
 const AT_ONCE = 3;
 const [AT_HOME_FOR, FIRST_LEAVES_AFTER, VISITS_FOR] = [[35, 110], [8, 75], [50, 130]];
 const ALREADY_UNDER_WAY = [16, 30];
@@ -48,7 +48,7 @@ class Neighbour {
   constructor(traffic, who, trackSlots) {
     const { village } = traffic;
     Object.assign(this, { who, village, traffic });
-    this.traveller = new Traveller(village, who.cruises);
+    this.traveller = new Traveller(village, { cruises: who.cruises, stance: who.car.dynamics.stance });
     this.car = new NeighbourCar(village.scene, village, who, trackSlots);
     this.visitor = new Visitor(traffic, who, this.car);
     this.reset();

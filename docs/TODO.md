@@ -6,19 +6,16 @@ What the owner has asked for, cut into releases, and how far each one is. The ru
 
 ## Now
 
-### The extreme cars
+### The extreme cars, 2: the racing car
 
-Needs races, because most of them are won. Item 29 is a rule for all new finds; it goes into DESIGN.md when races begin.
+Items 25 and 28 were begun in 1.44.0 with Mull (a bubble car, Maie's) and Esimees (a limousine, Rein's), and end with part 3. Now Viuh, a racing car with one seat, driven by Linda: the last and the fastest rival.
 
 - [ ] **25** More cars in the present manner (cult, TV, recognisable classics) but with more extreme differences in size, height, power and balance, so that each is a totally different thing to drive.
 - [ ] **28** Cars: the new ones are unlocked in the garage by winning a race against them, or by some other means.
-- [ ] **26** Cars: accomplishments for driving different cars and reaching a specific objective with them, so that there is a reason to unlock and drive them all.
-- [ ] **27** Cars: unlocking and driving all the cars is a line in Muri's list.
-- [ ] **29** Muri's list and the album: the list has the main, general accomplishments, such as driving all cars or winning all races. The album has an item for every single car unlocked and every single race won.
 
 Steps: [ ] references and causes [ ] rough version [ ] look and improve [ ] frames, keyboard, phone [ ] critic and second pass [ ] documents and checks [ ] released
 
-Where it stands: not begun.
+Where it stands: not begun. The passengers sit astride behind the driver, as on a bobsleigh.
 
 <!-- The one release in work, moved here from Next:
 
@@ -34,6 +31,16 @@ Where it stands: what is finished, what is in the working tree but not committed
 ## Next
 
 In this order. The first one is the next release.
+
+### The extreme cars, 3: on the lake
+
+Items 25 and 28 end here. Kahlaja (balloon tyres, made at home, Mall's), with Mall fishing beside it: earned by another means than a race.
+
+### The extreme cars, 4: a reason to drive them all
+
+- [ ] **26** Cars: accomplishments for driving different cars and reaching a specific objective with them, so that there is a reason to unlock and drive them all.
+- [ ] **27** Cars: unlocking and driving all the cars is a line in Muri's list.
+- [ ] **29** Muri's list and the album: the list has the main, general accomplishments, such as driving all cars or winning all races. The album has an item for every single car unlocked and every single race won.
 
 ### The forest
 
@@ -61,6 +68,10 @@ None.
 ## Done
 
 Newest first, each with its version. Items keep their numbers.
+
+### The extreme cars, 1, the smallest and the longest: 1.44.0 (2026-12-31)
+
+The first two of the new cars. Items **25** and **28** are still open and stand under [Now](#now).
 
 ### Races: 1.43.0 (2026-12-31)
 

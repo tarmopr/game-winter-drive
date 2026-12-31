@@ -17,8 +17,9 @@ const LIFTS_AFTER = 4;
 const CRANE_SECONDS = 34;
 const UPRIGHT_WIDENS = 1.3;
 const STEAM_EVERY = 0.11;
-const MUG = { across: -0.10, along: 1.40, radius: 0.043, height: 0.085 };
-const FLASK = { across: 0.11, along: 1.17, radius: 0.046, height: 0.27 };
+// Before and behind the place that the car's shape gives for the tea.
+const MUG = { across: -0.10, along: 0.115, radius: 0.043, height: 0.085 };
+const FLASK = { across: 0.11, along: -0.115, radius: 0.046, height: 0.27 };
 const FOUND_SIGN = ['Puhkekoht. Muri teab, et termos on tagaistmel.', 'A rest place. Muri knows there is a flask on the back seat.'];
 const TOO_BRIGHT = ['Siin on ilus. Tuled segavad.', 'It is pretty here, but the headlights are in the way.'];
 
@@ -62,7 +63,9 @@ export class QuietStops {
     things.visible = false;
     village.car.body.add(things);
     village.car.whenChanged(({ shape }) => {
-      for (const thing of things.children) thing.position.y = shape.deckPoint(thing.position.z, 0).y + 0.012;
+      const { z, snow } = shape.teaAt;
+      things.position.z = z;
+      for (const { position } of things.children) position.y = shape.topAt(z + position.z) + snow;
     });
     this.eye = new THREE.Vector3();
     this.aim = new THREE.Vector3();

@@ -30,7 +30,8 @@ float shutLine(float offset, float along, float from, float to) {
 `;
 const glassColor = /* glsl */ `
 vec2 rim = min(vPart, 1.0 - vPart);
-vec2 paneAt = abs(bodyAt.x) > 0.62 - (bodyAt.y - 0.85) * 0.3 ? bodyAt.zy : bodyAt.xy;
+vec3 paneFaces = abs(cross(dFdx(bodyAt), dFdy(bodyAt)));
+vec2 paneAt = paneFaces.x > max(paneFaces.y, paneFaces.z) ? bodyAt.zy : bodyAt.xy;
 float ferns = texture2D(uNoise, paneAt * 2.1).g * 0.6 + texture2D(uNoise, paneAt * 5.3).g * 0.4;
 float frost = smoothstep(0.10, 0.0, min(rim.x, rim.y) + (ferns - 0.5) * 0.24);
 frost = max(frost, smoothstep(0.96, 0.90, bodyAt.y + (ferns - 0.5) * 0.16));
@@ -235,6 +236,7 @@ export function commonMaterials(environment, bodywork) {
     wood: carMaterial({ color: 0x99764a, roughness: 0.8 }, { salt: 0 }),
     paper: carMaterial({ color: 0xa57c4c, roughness: 0.85 }, { salt: 0 }),
     ribbon: carMaterial({ color: 0xa31818, roughness: 0.5 }, { salt: 0 }),
+    silk: carMaterial({ color: 0xe6dfd2, roughness: 0.45, side: THREE.DoubleSide }, { salt: 0.2 }),
     amber: carMaterial({ color: 0xc46a10, roughness: 0.25, emissive: 0x3a1a02 }, { salt: 0.3 }),
     reverse: new THREE.MeshBasicMaterial({ color: new THREE.Color(0.1, 0.1, 0.1) }),
     aurora: auroraMaterial(bodywork),

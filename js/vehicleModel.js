@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import { Bodywork, commonMaterials } from './carMaterials.js';
 import { Parts } from './carBody.js';
-import { CarDoor } from './carDoor.js';
 import { wheelOf } from './cockpits.js';
 import { DRAWN } from './carShape.js';
 import { buildWheel } from './carWheels.js';
@@ -91,7 +90,7 @@ export class VehicleModel {
     const inverse = { value: new THREE.Matrix4() };
     const hingedMaterials = this.materialsOf(this.bodywork.hungAt(inverse));
     for (const part of PAINTED) if (materials[part]) hingedMaterials[part].color = materials[part].color;
-    return new CarDoor({ car, coach, coachRoot, materials, hingedMaterials, inverse });
+    return new car.coachwork.Door({ car, coach, coachRoot, materials, hingedMaterials, inverse });
   }
 
   buildPlates(bodywork) {

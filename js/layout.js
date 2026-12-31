@@ -186,12 +186,15 @@ export function saunaPathDistance(x, z) {
 deliveries.forEach((house, index) => { house.deliveryIndex = index; });
 houses.forEach((house, index) => { house.lightGroup = deliveries.length + index; });
 
+// Asked a million times while the village is built. Chrome keeps giving up on fast code that reads numbers out of small objects, so here they are bare.
+const [LAKE_X, LAKE_Z, LAKE_RX, LAKE_RZ, LAKE_LEVEL] = [LAKE.x, LAKE.z, LAKE.rx, LAKE.rz, LAKE.level];
+
 export function lakeDistance(x, z) {
-  const dx = x - LAKE.x;
-  const dz = z - LAKE.z;
+  const dx = x - LAKE_X;
+  const dz = z - LAKE_Z;
   const angle = Math.atan2(dz, dx);
   const wobble = 1 + 0.09 * Math.sin(angle * 3 + 0.6) + 0.06 * Math.sin(angle * 5 + 2.1);
-  const r = Math.hypot(dx / LAKE.rx, dz / LAKE.rz) / wobble;
+  const r = Math.hypot(dx / LAKE_RX, dz / LAKE_RZ) / wobble;
   return (r - 1) * 46;
 }
 
@@ -210,27 +213,23 @@ function hills(x, z) {
   const rolling = 5.2 * fbm(x / 170 + 3.1, z / 170 - 1.7, 3) + 1.4 * fbm(x / 47, z / 47, 2);
   const natural = 3.6 + rolling + church + 2.5 * smoothstep(150, 320, Math.hypot(x, z));
   const shore = lakeDistance(x, z);
-  const bowl = lerp(LAKE.level, LAKE.level + 1.1, smoothstep(0, 5, shore));
+  const bowl = lerp(LAKE_LEVEL, LAKE_LEVEL + 1.1, smoothstep(0, 5, shore));
   return lerp(bowl, natural, smoothstep(1, 46, shore));
 }
 
-const pads = [];
+// The level ground around each house: x, z, height, radius.
+const PAD_FIGURES = 4;
+const [PAD_LEVEL, PAD_ENDS] = [1, 13];
+const pads = Float64Array.from(houses.flatMap(({ x, z, length, depth }) => [x, z, hills(x, z), Math.hypot(length, depth) / 2]));
 
 function groundWithPads(x, z) {
   let y = hills(x, z);
-  for (const pad of pads) {
-    const dx = x - pad.x;
-    const dz = z - pad.z;
-    if (Math.abs(dx) > pad.outer || Math.abs(dz) > pad.outer) continue;
-    const d = Math.hypot(dx, dz);
-    if (d < pad.outer) y = lerp(pad.y, y, smoothstep(pad.inner, pad.outer, d));
+  for (let i = 0; i < pads.length; i += PAD_FIGURES) {
+    const d = Math.hypot(x - pads[i], z - pads[i + 1]);
+    const radius = pads[i + 3];
+    if (d < radius + PAD_ENDS) y = lerp(pads[i + 2], y, smoothstep(radius + PAD_LEVEL, radius + PAD_ENDS, d));
   }
   return y;
-}
-
-for (const house of houses) {
-  const radius = Math.hypot(house.length, house.depth) / 2;
-  pads.push({ x: house.x, z: house.z, y: hills(house.x, house.z), inner: radius + 1, outer: radius + 13 });
 }
 
 function smoothProfile(heights, closed, radius) {
@@ -395,13 +394,13 @@ export function groundHeight(x, z) {
       y += 0.016 * valueNoise(x / 0.45, z / 0.45) * (1 - openGround);
     }
   }
-  if (lake < 1.5 && e > 0) y = lerp(LAKE.level + 0.05 * valueNoise(x / 4, z / 4) - 0.28 * (1 - smoothstep(0.1, 0.9, rinkDistance(x, z))) + bankOnIce, y, smoothstep(-0.6, 1.5, lake));
+  if (lake < 1.5 && e > 0) y = lerp(LAKE_LEVEL + 0.05 * valueNoise(x / 4, z / 4) - 0.28 * (1 - smoothstep(0.1, 0.9, rinkDistance(x, z))) + bankOnIce, y, smoothstep(-0.6, 1.5, lake));
   if (lake < 1.5) y += 0.3 * Math.exp(-(((rinkDistance(x, z) - 0.9) / 0.55) ** 2)) * (0.7 + 0.4 * valueNoise(x / 0.8, z / 0.8));
   if (lake < 1.5) y -= 0.9 * (1 - smoothstep(0.12, 0.38, iceHoleDistance(x, z)));
   return y - 0.13 * (1 - smoothstep(0.22, 0.62, saunaPathDistance(x, z)));
 }
 
-export const ICE_LEVEL = LAKE.level - 0.05;
+export const ICE_LEVEL = LAKE_LEVEL - 0.05;
 
 export function driveHeight(x, z) {
   const ground = groundHeight(x, z);

@@ -91,7 +91,7 @@ Everything is synthesised in the browser; there are no sound files. The music is
 
 ## The cars
 
-Ten cars, one of them a tractor, each a nod to something that stood in Estonian yards, always under a village name and without badges. Each is earned by a deed that fits it, is described by a dry sentence, and drives differently. A new car must differ in how it drives, not only in how it looks. Its character comes from weight, power, wheelbase, height, driven axle and where the engine sits: [CARS.md](CARS.md) explains the physics and describes each car.
+Twelve cars, one of them a tractor, each a nod to something that stood in Estonian yards, always under a village name and without badges. Each is earned by a deed that fits it, is described by a dry sentence, and drives differently. A new car must differ in how it drives, not only in how it looks. Its character comes from weight, power, wheelbase, height, driven axle and where the engine sits: [CARS.md](CARS.md) explains the physics and describes each car.
 
 ## What the car wears
 

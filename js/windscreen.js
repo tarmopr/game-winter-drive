@@ -36,8 +36,9 @@ float flakes(vec2 at, float size, float amount) {
 const snowColor = (pivots, reach) => /* glsl */ `
 vec2 onGlass = vPane;
 float amount = 0.75;
-for (int i = 0; i < 2; i++) {
-  vec2 fromPivot = onGlass - (i == 0 ? vec2(${glsl(pivots[0])}, ${glsl(-PIVOT_BELOW)}) : vec2(${glsl(pivots[1])}, ${glsl(-PIVOT_BELOW)}));
+float turnsAt[${pivots.length}] = float[](${pivots.map(glsl).join(', ')});
+for (int i = 0; i < ${pivots.length}; i++) {
+  vec2 fromPivot = onGlass - vec2(turnsAt[i], ${glsl(-PIVOT_BELOW)});
   float along = length(fromPivot);
   float share = (atan(fromPivot.x, fromPivot.y) - (${glsl(RESTS_AT)})) / ${glsl(TURNS_BACK_AT - RESTS_AT)};
   if (along < ${glsl(reach * BLADE_FROM)} || along > ${glsl(reach)} || share < 0.0 || share > 1.0) continue;
@@ -63,7 +64,7 @@ vec3 flakeColor = vec3(0.80, 0.86, 0.94);
 diffuseColor = vec4(flakeColor, settled);
 `;
 
-// The glass in front of the driver, its two wipers, and the snow on it.
+// The glass in front of the driver, its wipers, and the snow on it.
 // glass: point(across, up) in metres on the outside, height, and panes: how wide each is at a given height.
 export class Windscreen {
   constructor({ glass, pivots, reach }, bodywork, wiperMaterial, root) {

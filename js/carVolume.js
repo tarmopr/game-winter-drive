@@ -33,12 +33,12 @@ function cabin([x, y, z], { front, rear, frontRun, rearRun, foot, roof, crown, h
 const toWheels = (p, dynamics) => Math.min(...[-1, 1].flatMap((side) => [0, 2].map((i) => wheel(p, side, dynamics.stance.wheels[i], dynamics))));
 const toParcels = (p, roof) => roundedBox(p, [0, roof + 0.22, -0.24], [0.43, 0.10, 0.41], 0.02);
 
-function carDistance(p, { nose, tail, deck, cabin: upper }) {
+function carDistance(p, { nose, tail, deck, plan: { halfWidth }, cabin: upper }) {
   const [middle, length] = [(nose + tail) / 2, (nose - tail) / 2];
   const lid = (deck.hood[1] + deck.boot[1]) / 2;
   return Math.min(
-    roundedBox(p, [0, (0.215 + lid) / 2, middle], [0.76, (lid - 0.215) / 2, length], 0.10),
-    roundedBox(p, [0, 0.42, middle], [0.80, 0.09, length + 0.12], 0.05),
+    roundedBox(p, [0, (0.215 + lid) / 2, middle], [halfWidth - 0.01, (lid - 0.215) / 2, length], 0.10),
+    roundedBox(p, [0, 0.42, middle], [halfWidth + 0.03, 0.09, length + 0.12], 0.05),
     cabin(p, upper),
   );
 }
@@ -54,10 +54,20 @@ const TRACTOR_BOXES = [
 ];
 const tractorDistance = (p) => Math.min(...TRACTOR_BOXES.map(({ at, half }) => roundedBox(p, at, half, 0.02)));
 
+// An egg, a suitcase behind it and two ears.
+function bubbleDistance([x, y, z], { cabin: { roof }, plan: { halfWidth } }) {
+  const [across, up, along] = [x / halfWidth, (y - 0.62) / (y > 0.62 ? roof - 0.62 : 0.46), (z - 0.05) / (z > 0.05 ? 1.07 : 1.19)];
+  const egg = (length3(across, up, along) ** 0.9 - 1) * 0.55;
+  const ear = length3(Math.abs(x) - 0.742, y - 0.69, (z - 0.68) * 0.7) - 0.09;
+  return Math.min(egg, ear, roundedBox([x, y, z], [0, 0.64, -1.29], [0.39, 0.14, 0.20], 0.02));
+}
+
 // The box in which distances are measured, and how far a point is from the metal.
 export const CAR_SOLID = { centre: [0, 0.95, 0], half: [1.25, 1.05, 2.40], distance: carDistance };
+export const LONG_CAR_SOLID = { centre: [0, 0.95, -0.08], half: [1.40, 1.05, 3.20], distance: carDistance };
 export const BUS_SOLID = { centre: [0, 1.55, 0], half: [1.70, 1.70, 4.0], distance: busDistance };
 
+export const BUBBLE_SOLID = { centre: [0, 0.95, -0.15], half: [1.15, 1.05, 1.95], distance: bubbleDistance };
 export const TRACTOR_SOLID = { centre: [0, 1.05, -0.40], half: [1.30, 1.20, 2.40], distance: tractorDistance };
 
 // How far every point around the car is from its surface, for soft shadows that turn with it.

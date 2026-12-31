@@ -5,43 +5,62 @@ import { along, cylinder, facingDriver, knob, rounded } from './cockpitTrim.js';
 
 const FLOOR = 0.335;
 const FIREWALL = 0.665;
-const BENCH = { z: -0.80, back: -1.0 };
+const BENCH = { cushion: 0.03, back: -0.17, reach: 0.19 };
 const SHELF = 0.905;
 const TUNNEL = { halfWidth: 0.10, height: 0.115 };
+// How far the tin round a rear wheel keeps away from the tyre.
+const HOUSING = { inside: 0.180, above: 0.060 };
 const DOOR_BULGE = 0.012;
 // A mirror under a high roof hangs lower, where the driver sees it without looking up.
 const MIRROR_SIGHT = { eye: 1.125, rises: 0.29, from: -0.17 };
 export const STEERING_WHEEL = { x: 0.32, y: 0.915, z: 0.335, tilt: 0.42, radius: 0.172 };
 
-// The room inside the sheet metal: how wide it is at the belt, and how high the belt is.
+// The room inside the sheet metal, measured from where the driver sits: how wide it is at the belt, and how high the belt is.
 export class Room {
-  constructor(shape) {
-    this.shape = shape;
-    this.belt = shape.paneHeights[0] - 0.006;
+  constructor({ shape, seats: { ahead, lift, driver, dog } }) {
+    Object.assign(this, { shape, ahead, lift, places: [driver, dog] });
+    this.belt = shape.paneHeights[0] - 0.006 - lift;
+    this.tail = shape.cabin.rear + 0.05 - ahead;
+    this.top = shape.windscreen[1] - ahead;
+    this.doors = shape.doors.map((z) => z - ahead);
+    const bench = shape.inside.bench - ahead;
+    const { arch, stance: { rearHalfTrack, axles: [, rearAxle] } } = shape;
+    this.housing = { x: rearHalfTrack - HOUSING.inside, y: arch.y - lift, z: rearAxle - ahead, radius: arch.radius + HOUSING.above };
+    this.bench = { z: bench + BENCH.cushion, back: bench + BENCH.back };
+  }
+
+  // The outer skin at the belt.
+  skin(z) {
+    return this.shape.cabinX(z + this.ahead, this.belt + this.lift);
   }
 
   wall(z) {
-    return this.shape.cabinX(z, this.belt) - 0.052;
+    return this.skin(z) - 0.052;
+  }
+
+  roof(z) {
+    return this.shape.roofLine(z + this.ahead) - this.lift;
+  }
+
+  // A bench far enough back stands between the rear wheels, which reach past the front of its cushion.
+  get isBetweenWheels() {
+    return this.housing.z + this.housing.radius > this.bench.z + BENCH.reach;
   }
 
   get glassFoot() {
-    const [z] = this.shape.windscreen;
-    return v3(0, this.shape.roofLine(z) - 0.014, z + 0.006);
-  }
-
-  get tail() {
-    return this.shape.cabin.rear + 0.05;
+    const z = this.shape.windscreen[0] - this.ahead;
+    return v3(0, this.roof(z) - 0.014, z + 0.006);
   }
 }
 
 export function buildTub(trim, room, { doors: { ribs = 0, armrest = 'pull', crank = 'chrome' } = {} }) {
-  const { shape, belt } = room;
+  const { belt, bench } = room;
   const wide = room.wall(0) + 0.03;
-  trim.span('carpet', rounded([v3(0, SHELF, BENCH.back - 0.02), v3(0, FLOOR, BENCH.back - 0.02), v3(0, FLOOR, 0.44), v3(0, 0.56, FIREWALL), v3(0, 0.80, FIREWALL)], 0.05), [-wide, wide]);
+  trim.span('carpet', rounded([v3(0, SHELF, bench.back - 0.02), v3(0, FLOOR, bench.back - 0.02), v3(0, FLOOR, 0.44), v3(0, 0.56, FIREWALL), v3(0, 0.80, FIREWALL)], 0.05), [-wide, wide]);
   const ridge = (a) => TUNNEL.height * Math.min(1, 1.9 * Math.sin(Math.PI * a)) ** 0.6;
-  trim.sheet('carpet', 18, 6, (a, b) => v3(lerp(-TUNNEL.halfWidth, TUNNEL.halfWidth, a), FLOOR + ridge(a) * lerp(1, 1.5, smoothstep(0.75, 1, b)), lerp(BENCH.z, FIREWALL, b)), { towards: v3(0, 2, 0) });
+  trim.sheet('carpet', 18, 6, (a, b) => v3(lerp(-TUNNEL.halfWidth, TUNNEL.halfWidth, a), FLOOR + ridge(a) * lerp(1, 1.5, smoothstep(0.75, 1, b)), lerp(bench.z, FIREWALL, b)), { towards: v3(0, 2, 0) });
 
-  const [front, back] = [FIREWALL, BENCH.back];
+  const [front, back] = [FIREWALL, bench.back];
   const upright = (finish, low, high, nu, depth) => trim.sheet(finish, nu, 6, (a, b) => {
     const z = lerp(front, back, a);
     return v3(room.wall(z) + depth(z, b), lerp(low, high, b), z);
@@ -49,7 +68,7 @@ export function buildTub(trim, room, { doors: { ribs = 0, armrest = 'pull', cran
   upright('carpet', FLOOR, 0.44, 8, () => 0.01);
   const ribbed = (z) => (ribs && z < 0.50 && z > -0.10 ? 0.0035 * Math.abs(Math.sin(z * ribs)) : 0);
   upright('card', 0.44, belt - 0.075, ribs ? 150 : 24, (z, b) => DOOR_BULGE * Math.sin(Math.PI * b) + ribbed(z));
-  const sill = (z) => [v3(0, belt - 0.075, 0), v3(-0.016, belt - 0.05, 0), v3(-0.014, belt - 0.008, 0), v3(0.014, belt + 0.002, 0), v3(shape.cabinX(z, belt) - 0.010 - room.wall(z), belt + 0.004, 0)];
+  const sill = (z) => [v3(0, belt - 0.075, 0), v3(-0.016, belt - 0.05, 0), v3(-0.014, belt - 0.008, 0), v3(0.014, belt + 0.002, 0), v3(room.skin(z) - 0.010 - room.wall(z), belt + 0.004, 0)];
   trim.sheet('cardTop', 24, 24, (a, b) => {
     const z = lerp(front, back, a);
     const line = rounded(sill(z), 0.012, 4);
@@ -60,7 +79,7 @@ export function buildTub(trim, room, { doors: { ribs = 0, armrest = 'pull', cran
   }, { mirror: true, towards: v3(0, 1.6, 0) });
 
   for (const s of [1, -1]) {
-    for (const z of shape.doors.slice(0, 2)) trim.of('gap').box(s * (room.wall(z) + 0.004), 0.64, z, 0.016, 0.44, 0.005, 0.001);
+    for (const z of room.doors.slice(0, 2)) trim.of('gap').box(s * (room.wall(z) + 0.004), 0.64, z, 0.016, 0.44, 0.005, 0.001);
     const at = (z) => s * (room.wall(z) + DOOR_BULGE);
     if (armrest === 'pull') trim.of('cardTop').box(at(0.05) - s * 0.012, 0.715, 0.03, 0.05, 0.036, 0.30, 0.016);
     else trim.of('cardTop').box(at(0.05) - s * 0.012, 0.70, -0.02, 0.055, 0.07, 0.46, 0.022);
@@ -73,19 +92,28 @@ export function buildTub(trim, room, { doors: { ribs = 0, armrest = 'pull', cran
     trim.of('chrome').box(at(0.36) - s * 0.008, 0.765, 0.33, 0.010, 0.014, 0.075, 0.004);
   }
 
-  trim.span('shelf', [v3(0, SHELF, BENCH.back), v3(0, SHELF, Math.min(room.tail, BENCH.back - 0.03))], [-wide, wide], { towards: v3(0, 2, -1) });
+  if (room.isBetweenWheels) wheelHousings(trim, room);
+  trim.span('shelf', [v3(0, SHELF, bench.back), v3(0, SHELF, Math.min(room.tail, bench.back - 0.03))], [-wide, wide], { towards: v3(0, 2, -1) });
+}
+
+function wheelHousings(trim, { housing: { x, y, z, radius } }) {
+  const rim = (a, r) => v3(0, y + Math.sin(a * Math.PI) * r, z + Math.cos(a * Math.PI) * r);
+  const inwards = { mirror: true, towards: v3(0, 0.9, z + 1.5) };
+  trim.sheet('carpet', 24, 4, (a, b) => rim(a, radius).setX(lerp(x, x + 0.30, b)), { mirror: true, towards: v3(0.5, 3, z) });
+  trim.sheet('carpet', 24, 4, (a, b) => rim(a, radius * b).setX(x), inwards);
 }
 
 // The back seat goes from wall to wall, in one piece or in several.
 export function rearBench(trim, room, { seats: { pleats = 7, headrest = false }, places = 1 }) {
-  const whole = 2 * room.wall(BENCH.z) - 0.03;
+  const { bench } = room;
+  const whole = 2 * (room.isBetweenWheels ? room.housing.x : room.wall(bench.z)) - 0.03;
   const w = whole / places;
   for (let i = 0; i < places; i++) {
     const x = (i + 0.5) * w - whole / 2;
     const seams = Math.round((pleats * 2) / places);
-    trim.pad('seat', { at: [x, 0.555, BENCH.z - 0.03], size: [w - 0.004, 0.17, 0.44], pleats: seams, squareness: 0.32 / places });
-    trim.pad('seat', { at: [x, 0.765, BENCH.back + 0.015], size: [w - 0.004, 0.44, 0.12], tilt: -0.16, pleats: seams, squareness: 0.32 / places });
-    if (headrest) trim.pad('seat', { at: [x, 1.015, BENCH.back - 0.035], size: [0.23, 0.10, 0.07], tilt: -0.16 });
+    trim.pad('seat', { at: [x, 0.555, bench.z - 0.03], size: [w - 0.004, 0.17, 0.44], pleats: seams, squareness: 0.32 / places });
+    trim.pad('seat', { at: [x, 0.765, bench.back + 0.015], size: [w - 0.004, 0.44, 0.12], tilt: -0.16, pleats: seams, squareness: 0.32 / places });
+    if (headrest) trim.pad('seat', { at: [x, 1.015, bench.back - 0.035], size: [0.23, 0.10, 0.07], tilt: -0.16 });
   }
 }
 
@@ -93,24 +121,25 @@ const BOTTLE = [[0, 0], [0.033, 0], [0.033, 0.150], [0.028, 0.178], [0.013, 0.20
 
 // A van has no back seat. Whatever the band needs stands on bare planks.
 export function loadArea(trim, room) {
-  const wide = room.wall(BENCH.z) - 0.01;
+  const { bench } = room;
+  const wide = room.wall(bench.z) - 0.01;
   const deck = 0.60;
-  for (let i = 0; i < 4; i++) trim.of('plank').box(0, deck, BENCH.back + 0.05 + i * 0.112, wide * 2, 0.022, 0.104, 0.003);
-  trim.of('plank').box(0, deck - 0.13, BENCH.back + 0.445, wide * 2, 0.25, 0.018, 0.003);
-  trim.of('hollow').box(0.36, deck + 0.11, BENCH.z, 0.42, 0.18, 0.28, 0.002);
+  for (let i = 0; i < 4; i++) trim.of('plank').box(0, deck, bench.back + 0.05 + i * 0.112, wide * 2, 0.022, 0.104, 0.003);
+  trim.of('plank').box(0, deck - 0.13, bench.back + 0.445, wide * 2, 0.25, 0.018, 0.003);
+  trim.of('hollow').box(0.36, deck + 0.11, bench.z, 0.42, 0.18, 0.28, 0.002);
   for (const y of [0.04, 0.12, 0.20]) {
-    for (const z of [0.15, -0.15]) trim.of('plank').box(0.36, deck + y, BENCH.z + z, 0.45, 0.062, 0.014, 0.003);
-    for (const s of [1, -1]) trim.of('plank').box(0.36 + s * 0.225, deck + y, BENCH.z, 0.014, 0.062, 0.30, 0.003);
+    for (const z of [0.15, -0.15]) trim.of('plank').box(0.36, deck + y, bench.z + z, 0.45, 0.062, 0.014, 0.003);
+    for (const s of [1, -1]) trim.of('plank').box(0.36 + s * 0.225, deck + y, bench.z, 0.014, 0.062, 0.30, 0.003);
   }
-  for (let i = 0; i < 6; i++) trim.of('bottle').add(new THREE.LatheGeometry(BOTTLE, 16), along(0.23 + (i % 3) * 0.13, deck + 0.05, BENCH.z + (i < 3 ? 0.07 : -0.07)));
-  trim.of('quilt').box(-0.34, deck + 0.18, BENCH.z, 0.40, 0.34, 0.24, 0.040);
-  trim.of('chrome').box(-0.34, deck + 0.37, BENCH.z, 0.13, 0.014, 0.016, 0.004);
-  for (const x of [-0.48, -0.20]) trim.of('chrome').box(x, deck + 0.27, BENCH.z + 0.122, 0.030, 0.045, 0.006, 0.002);
+  for (let i = 0; i < 6; i++) trim.of('bottle').add(new THREE.LatheGeometry(BOTTLE, 16), along(0.23 + (i % 3) * 0.13, deck + 0.05, bench.z + (i < 3 ? 0.07 : -0.07)));
+  trim.of('quilt').box(-0.34, deck + 0.18, bench.z, 0.40, 0.34, 0.24, 0.040);
+  trim.of('chrome').box(-0.34, deck + 0.37, bench.z, 0.13, 0.014, 0.016, 0.004);
+  for (const x of [-0.48, -0.20]) trim.of('chrome').box(x, deck + 0.27, bench.z + 0.122, 0.030, 0.045, 0.006, 0.002);
 }
 
-export function buildSeats(trim, { w = 0.46, top = 1.0, pleats = 7, sides = null, headrest = false }) {
+export function buildSeats(trim, { places }, { w = 0.46, top = 1.0, pleats = 7, sides = null, headrest = false }) {
   const [low, tilt] = [0.56, -0.17];
-  for (const x of [0.32, -0.31]) {
+  for (const x of places) {
     trim.pad('seat', { at: [x, 0.530, -0.085], size: [w - (sides ? 0.10 : 0), 0.15, 0.47], pleats });
     trim.pad('seat', { at: [x, (low + top) / 2, -0.380], size: [w - (sides ? 0.10 : 0), top - low, 0.115], tilt, pleats });
     trim.of('carpet').box(x, 0.415, -0.10, w - 0.08, 0.13, 0.38, 0.02);
@@ -129,17 +158,17 @@ export function buildSeats(trim, { w = 0.46, top = 1.0, pleats = 7, sides = null
 
 // The top of the windscreen: visors folded up, and the mirror between them.
 export function buildHeader(trim, room, { mirror = 'dark', visor = 'visor' }) {
-  const [, z] = room.shape.windscreen;
-  const roof = room.shape.roofLine(z - 0.03) - 0.028;
-  for (const x of [0.31, -0.31]) trim.of(visor).box(x, room.shape.roofLine(z - 0.10) - 0.026, z - 0.090, 0.31, 0.010, 0.095, 0.005, [-0.06, 0, 0]);
+  const z = room.top;
+  const roof = room.roof(z - 0.03) - 0.028;
+  for (const x of [0.31, -0.31]) trim.of(visor).box(x, room.roof(z - 0.10) - 0.026, z - 0.090, 0.31, 0.010, 0.095, 0.005, [-0.06, 0, 0]);
   const at = v3(0, Math.min(roof - 0.050, MIRROR_SIGHT.eye + MIRROR_SIGHT.rises * (z - MIRROR_SIGHT.from)), z - 0.045);
   trim.of(mirror).box(at.x, at.y, at.z, 0.200, 0.052, 0.016, 0.008).tube([v3(0, at.y, at.z + 0.012), v3(0, roof + 0.010, at.z + 0.032)], 0.006, 8);
   return at.add(v3(0, 0, -0.0088));
 }
 
-export function buildPedals(trim) {
+export function buildPedals(trim, { places: [driver] }) {
   const rubber = trim.of('rubber');
-  for (const [x, w, h] of [[0.42, 0.055, 0.050], [0.32, 0.055, 0.050], [0.215, 0.042, 0.11]]) rubber.box(x, 0.455, 0.515, w, h, 0.016, 0.005, [-0.6, 0, 0]).box(x, 0.56, 0.575, 0.012, 0.20, 0.010, 0.003, [-0.45, 0, 0]);
+  for (const [x, w, h] of [[0.10, 0.055, 0.050], [0, 0.055, 0.050], [-0.105, 0.042, 0.11]]) rubber.box(driver + x, 0.455, 0.515, w, h, 0.016, 0.005, [-0.6, 0, 0]).box(driver + x, 0.56, 0.575, 0.012, 0.20, 0.010, 0.003, [-0.45, 0, 0]);
 }
 
 // How the wheel is made: a rim, whatever holds it, and what the driver presses to be heard.
@@ -213,12 +242,12 @@ export function cowl(trim, finish, { x, y, z, tilt }, { w, h, depth, radius = 0.
 // Everything that the makers of one car had in common with all the others.
 export function furnishCar(cabin, style) {
   const { trim } = cabin;
-  cabin.room = new Room(cabin.car.shape);
+  cabin.room = new Room(cabin.car);
   buildTub(trim, cabin.room, style);
-  buildSeats(trim, style.seats);
+  buildSeats(trim, cabin.room, style.seats);
   (style.behind ?? rearBench)(trim, cabin.room, style);
   style.leaves?.(trim);
-  buildPedals(trim);
+  buildPedals(trim, cabin.room);
   cabin.hangMirror(buildHeader(trim, cabin.room, style), 0.188, 0.042);
   style.fit(cabin);
 }

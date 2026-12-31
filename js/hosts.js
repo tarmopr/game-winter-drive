@@ -14,7 +14,10 @@ export const HOSTS = {
   vana: {
     name: 'Õie', pitch: 214, scale: [0.94, 0.90, 0.94],
     outfit: { ...woman, cloth: [0.10, 0.14, 0.24], trim: [0.42, 0.08, 0.07], hat: 'kerchief', hatColor: [0.55, 0.50, 0.42], hatBand: [0.40, 0.09, 0.08], hair: [0.52, 0.51, 0.49] },
-    welcomes: { ants: [['Tere, Õie! Mina, Ants.', 'Hello, Õie! It is me, Ants.'], ['Tule sisse, Arvo! Kohvi juba keeb.', 'Come in, Arvo! The coffee is on.']] },
+    welcomes: {
+      ants: [['Tere, Õie! Mina, Ants.', 'Hello, Õie! It is me, Ants.'], ['Tule sisse, Arvo! Kohvi juba keeb.', 'Come in, Arvo! The coffee is on.']],
+      rein: [['Tere, Õie! Su õu on parkimiseks väga hea.', 'Hello, Õie! You have a very good yard for parking.'], ['Kaks pannkooki tund, eks ole? Juba praen.', 'Two pancakes an hour, was it not? They are in the pan.']],
+    },
     goodbye: ['Tule jälle! Muidu ma ootan jälle kaua.', 'Come again! Or it will be another long wait.'],
   },
   nurme: {
@@ -29,6 +32,7 @@ export const HOSTS = {
     welcomes: {
       ants: [['Tere õhtust! Ma tulin ainult korraks.', 'Good evening! I only came for a minute.'], ['Korraks on kolm tassi kohvi. Pühi jalad puhtaks!', 'A minute is three cups of coffee. Wipe your feet!']],
       sirje: [['Tere! Kas jõuluvana käis juba?', 'Hello! Has Santa been here yet?'], ['Ei. Aga kohv on valmis ja sina oled siin.', 'No. But the coffee is ready, and you are here.']],
+      maie: [['Tere, Leida! Trepikoda saadab tervitusi.', 'Hello, Leida! The stairwell sends its greetings.'], ['Kõik kaksteist korterit? Siis on vaja suuremat tassi.', 'All twelve flats? Then we need a bigger cup.']],
     },
     goodbye: ['Juba lähed? Võta kooki kaasa!', 'Leaving already? Take some cake with you!'],
   },
@@ -44,13 +48,19 @@ export const HOSTS = {
   mae: {
     name: 'Evi', pitch: 198, scale: [0.96, 0.96, 0.96],
     outfit: { ...woman, cloth: [0.34, 0.25, 0.09], trim: [0.20, 0.14, 0.05], hair: [0.22, 0.12, 0.06] },
-    welcomes: { sirje: [['Tere, Evi! Kas sul mune on?', 'Hello, Evi! Have you got any eggs?'], ['On. Aga küsi enne kanade käest.', 'I have. But ask the hens first.']] },
+    welcomes: {
+      sirje: [['Tere, Evi! Kas sul mune on?', 'Hello, Evi! Have you got any eggs?'], ['On. Aga küsi enne kanade käest.', 'I have. But ask the hens first.']],
+      maie: [['Tere, Evi! Kas võtan auto tuppa kaasa?', 'Hello, Evi! Shall I bring the car inside?'], ['Too. Kanad annavad ruumi.', 'Do. The hens will move up.']],
+    },
     goodbye: ['Kanad jäid magama. Sõida tasa!', 'The hens have fallen asleep. Drive quietly!'],
   },
   metsa: {
     name: 'Uno', pitch: 96, scale: [1, 1.02, 1],
     outfit: { ...man, cloth: [0.36, 0.055, 0.045], trim: [0.045, 0.035, 0.035], beard: [0.30, 0.135, 0.050] },
-    welcomes: { ranger: [['Tere, Uno! Põtra ei ole näinud?', 'Hello, Uno! You have not seen a moose?'], ['… Kohvi?', '… Coffee?']] },
+    welcomes: {
+      ranger: [['Tere, Uno! Põtra ei ole näinud?', 'Hello, Uno! You have not seen a moose?'], ['… Kohvi?', '… Coffee?']],
+      rein: [['Tere, Uno! Kuhu ma võin parkida?', 'Hello, Uno! Where may I park?'], ['… Metsa.', '… In the forest.']],
+    },
     goodbye: ['…', '…'],
   },
   soo: {

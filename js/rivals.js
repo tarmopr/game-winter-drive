@@ -41,6 +41,22 @@ export const RIVALS = {
     beaten: ['Sina said võidu, mina sain jäljed. Enda omad.', 'You got the win, I got some tracks. My own.'],
     wins: ['Võitsin. Põder oleks meist mõlemast möödunud.', 'I won. The moose would have beaten us both.'],
   },
+  maie: {
+    find: 'beat maie', eagerness: [0.66, 0.98], wakesAfter: 0.5,
+    dares: ['Sõidame võidu? Allamäge olen ma päris kiire.', 'Shall we race? Downhill I am really quite fast.'],
+    daresAgain: ['Veel üks ring? Vihmavari jääb koju, see kaalub.', 'Another lap? The umbrella stays at home, it weighs me down.'],
+    ready: ['Üks ring, kui Muri haugub. Vaata alla, siis sa näed mind.', 'One lap, when Muri barks. Look down, or you will not see me.'],
+    beaten: ['Kolmteist hobust, ja üks neist lonkab. Proovi ise!', 'Thirteen horses, and one of them limps. Try it yourself!'],
+    wins: ['Lapsevanker võitis! Trepikoda ei usu seda iial.', 'The pram won! The stairwell will never believe it.'],
+  },
+  rein: {
+    find: 'beat rein', eagerness: [0.55, 0.86], wakesAfter: 1.1,
+    dares: ['Ring ümber küla? Võitja pargib tasuta. Kaotaja ka, aga ühel kohal.', 'Once round the village? The winner parks for free. The loser too, but on one place.'],
+    daresAgain: ['Uuesti? Mu nina on niikuinii juba finišis.', 'Again? My nose is at the finish already, as it is.'],
+    ready: ['Üks ring, kui Muri haugub. Tseremoonia jääb ära.', 'One lap, when Muri barks. There will be no ceremony.'],
+    beaten: ['Esimees oli teine. Protokolli see ei lähe.', 'The chairman came second. That will not go into the minutes.'],
+    wins: ['Esimees on esimene. Selleks ta ongi.', 'The chairman is first. That is what chairmen are for.'],
+  },
 };
 
 export const RACE_IT = ['Teeme ringi!', 'Once round, then!'];

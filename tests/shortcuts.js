@@ -635,9 +635,9 @@ const PLAYS = {
   'weather report': () => village.radio.choose('harmakyla'),
 
   tractor: pullTractor,
-  ...each(['three sigulis', 'namesake', 'sleepwalker', 'night patrol', 'moose hunt'], stopInFrontOf),
+  ...each(['three sigulis', 'namesake', 'sleepwalker', 'night patrol', 'moose hunt', 'not a pram', 'two places'], stopInFrontOf),
   'at the door': listenAtDoor,
-  ...each(['ants', 'sirje', 'heino', 'helgi', 'ranger'], winAgainst, (id) => `beat ${id}`),
+  ...each(['ants', 'sirje', 'heino', 'helgi', 'ranger', 'maie', 'rein'], winAgainst, (id) => `beat ${id}`),
 
   postman: meetPostman,
   'bless you': async () => { await meetPostman(); stories.postman.sneezesAt = 0; await until(() => { const { deed } = stories.postman; deed?.does(); return deed; }); },

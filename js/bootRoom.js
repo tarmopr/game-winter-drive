@@ -41,6 +41,8 @@ const BOOTS = {
   simman: DOORS,
   metsis: { ...DOORS, width: 1.24, rug: 2 },
   paasik: { ...DOORS, width: 1.40, rug: 0 },
+  mull: { ...LID, width: 1.02, depth: 0.70, rug: 2 },
+  esimees: { ...LID, width: 1.38, depth: 0.88, rug: 1 },
   jonnipunn: BED,
 };
 const RUGS = [

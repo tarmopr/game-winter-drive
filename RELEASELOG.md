@@ -2,6 +2,15 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.44.0 (2026-12-31)
+
+- **Two new cars, the smallest and the longest.** Mull has thirteen horses, and its door is in front. Esimees has a bonnet like a dance floor, fins, and room for the whole wedding.
+- **Neither is for sale.** Maie and Rein drive them, talk through the window and take part in the races. Beat them, and the car stands in the garage.
+- They really are different: one is flat out all the way, the other glides on the straight and needs two goes at a bend. Try the yards with both.
+- The stairwell of the block of flats: twelve letterboxes, tiles, and Maie.
+- Better bodywork on the old cars as well: whole wheel arches, and no more goods or mugs hanging in the air.
+- Muri's album has four new pictures.
+
 ## 1.43.0 (2026-12-31)
 
 - **Races.** Stop beside a neighbour on the road, have a chat, and you may be asked for a lap round the village. Two cars line up before a washing line, and Muri barks for the start.

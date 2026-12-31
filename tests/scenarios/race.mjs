@@ -200,5 +200,5 @@ export default async (page, shot) => {
     }
     return results;
   });
-  say('all five offer a race after their line, and drive on when it is some other time', Object.values(dares).every(Boolean), JSON.stringify(dares));
+  say('all of them offer a race after their line, and drive on when it is some other time', Object.values(dares).every(Boolean), JSON.stringify(dares));
 };
