@@ -848,6 +848,25 @@ async function swapWithoutMinding() {
   await until(() => { if (!rehepapp.talk.isGoing) hush(); return isFound('hat of gold'); });
 }
 
+async function liftStone() {
+  const { giant } = stories;
+  giant.reset();
+  const { x, z } = giant.stone.at(0, 0, 13);
+  park(x, z, giant.stone.place.position);
+  await until(() => { hush(); const { deed } = giant; deed?.does(); return deed; });
+  await until(() => isFound('stone carrier'));
+}
+
+// Three buckets, and the car stands where the water comes.
+async function boilWell() {
+  const { boilingWell } = stories;
+  boilingWell.reset();
+  const { x, z } = boilingWell.well.at(-3, 0, 9);
+  park(x, z, boilingWell.well.root.position);
+  await until(() => { boilingWell.talk.hurry(); boilingWell.deed?.does(); return boilingWell.isOver; });
+  await until(() => isFound('car in the sauna'));
+}
+
 async function startleHim() {
   ontoThreshingFloor();
   await until(() => { hush(); village.honk(); return isFound('both legs'); });
@@ -1213,6 +1232,10 @@ const PLAYS = {
   potatoes: deliverLoad('potatoes', 'cellar', 'lepa', 'korts'),
   'right way up': pushShopUpright,
   'good swap': swapUntilItCrows,
+  'stone carrier': liftStone,
+  'early cock': async () => { await liftStone(); await until(() => stories.giant.isListening); village.honk(); await until(() => isFound('early cock')); },
+  'boiling well': boilWell,
+  'car in the sauna': boilWell,
   'hat of gold': swapWithoutMinding,
   'both legs': startleHim,
   'on its side': () => fallOver(() => isFound('on its side')),

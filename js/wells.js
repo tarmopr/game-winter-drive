@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 import { WELLS, groundHeight } from './layout.js';
 import { villageMaterial } from './lighting.js';
-import { Kit } from './kit.js';
 import { Figure, v3, ellipsoid, taperedCapsule, blend, mix3, step01 } from './sculpt.js';
 import { recall, remember } from './storage.js';
 import { damp, valueNoise } from './util.js';
+import { WellSweep } from './wellSweep.js';
 import { CALLS, GIFTS, WELL_LINES } from './wellTalk.js';
 
 const HONKS_BACK_WITHIN = 30;
@@ -12,17 +12,11 @@ const ASKS_AGAIN_BEYOND = 9;
 const ASKS_AFTER = 2.6;
 const ASKING_STAYS = 90;
 const COIN = 10;
-const PIVOT = v3(-2.5, 3.1, 0);
-const SWEEP = { ahead: 3.52, behind: 3.36, upright: 0.731, dipped: 0.274 };
-const ROD = 3.95;
-const BUCKET_X = 0.12;
 const WATER_Y = 0.34;
 const NAKK = { hidden: 0.10, peeping: 0.98, out: 0.27, pitch: 168 };
 const NODS = 0.10;
 const LOOKED_INTO_FROM = 2.5;
 
-const WOOD = new THREE.Color(0x4a3b2f);
-const BUCKET = new THREE.Color(0x6f6250);
 const SKIN = [0.22, 0.36, 0.25];
 const HAIR = [0.030, 0.105, 0.055];
 const ICICLE = [0.52, 0.70, 0.78];
@@ -31,22 +25,6 @@ const PUPIL = [0.010, 0.018, 0.012];
 const LIPS = [0.10, 0.19, 0.13];
 
 const quoted = ([estonian, english]) => [`„${estonian}“`, `“${english}”`];
-
-function movingParts(materials) {
-  const sweep = new THREE.Group();
-  const beam = new Kit().setFrame(0, 0, 0, 0);
-  beam.cylinder('paint', v3(-SWEEP.behind, 0, 0), v3(SWEEP.ahead, 0, 0), 0.10, 0.045, 9, WOOD);
-  beam.finish(sweep, materials);
-
-  const rod = new THREE.Group();
-  const kit = new Kit().setFrame(0, 0, 0, 0);
-  kit.cylinder('paint', v3(0, -ROD, 0), v3(0, 0, 0), 0.02, 0.02, 6, WOOD);
-  kit.cylinder('paint', v3(0, -ROD - 0.33, 0), v3(0, -ROD, 0), 0.11, 0.13, 12, BUCKET, { caps: false });
-  kit.cylinder('paint', v3(0, -ROD - 0.33, 0), v3(0, -ROD - 0.05, 0), 0.10, 0.115, 12, WOOD);
-  for (const y of [0.05, 0.25]) kit.cylinder('metal', v3(0, -ROD - y - 0.02, 0), v3(0, -ROD - y, 0), 0.134 - y * 0.06, 0.134 - y * 0.06, 14, WOOD, { caps: false });
-  kit.finish(rod, materials);
-  return { sweep, rod };
-}
 
 // A näkk: lives in the water, knows everybody's business, and wears icicles in winter.
 function nakkFigure() {
@@ -91,17 +69,15 @@ export class Wells {
       const root = new THREE.Group();
       root.position.set(x, groundHeight(x, z), z);
       root.rotation.y = yaw;
-      const { sweep, rod } = movingParts(materials);
-      sweep.position.copy(PIVOT);
+      const sweep = new WellSweep(root, materials);
       const surface = new THREE.Mesh(new THREE.CircleGeometry(0.57, 28).rotateX(-Math.PI / 2), water);
       surface.position.y = WATER_Y;
-      root.add(sweep, rod, surface);
+      root.add(surface);
       scene.add(root);
-      return { x, z, reach, root, sweep, rod, dip: 0, wantedDip: 0 };
+      return { x, z, reach, root, sweep };
     });
     this.nakk = this.buildNakk(scene);
     this.reset();
-    for (const well of this.wells) this.swing(well);
   }
 
   buildNakk(scene) {
@@ -125,7 +101,7 @@ export class Wells {
     this.clock = 0;
     this.nakk.up = this.nakk.wanted = 0;
     this.nakk.root.visible = false;
-    for (const well of this.wells) well.wantedDip = 0;
+    for (const { sweep } of this.wells) sweep.wanted = 0;
   }
 
   save() {
@@ -166,7 +142,7 @@ export class Wells {
     if (this.doing?.next(dt).done) this.doing = null;
     if (!this.doing) this.idle(isStill);
     if (this.stoodFor > ASKS_AFTER && !this.doing && this.isWelcomeToAsk) this.ask();
-    for (const well of this.wells) this.swing(well, dt);
+    for (const { sweep } of this.wells) sweep.update(dt);
     this.poseNakk(dt);
   }
 
@@ -174,17 +150,9 @@ export class Wells {
   idle(isStill) {
     this.nakk.wanted = 0;
     const nods = isStill && !this.askedFrom;
-    for (const well of this.wells) well.wantedDip = nods && well === this.near ? NODS * (1 - Math.cos(this.stoodFor * 2.6)) : 0;
+    for (const well of this.wells) well.sweep.wanted = nods && well === this.near ? NODS * (1 - Math.cos(this.stoodFor * 2.6)) : 0;
     if (nods && this.stoodFor > 0.9 && !this.hasCreaked) this.sound.creak();
     this.hasCreaked = nods && this.stoodFor > 0.9;
-  }
-
-  swing(well, dt = 1) {
-    well.dip = damp(well.dip, well.wantedDip, 3.2, dt);
-    const angle = THREE.MathUtils.lerp(SWEEP.upright, SWEEP.dipped, well.dip);
-    well.sweep.rotation.z = angle;
-    well.rod.position.set(PIVOT.x + Math.cos(angle) * SWEEP.ahead, PIVOT.y + Math.sin(angle) * SWEEP.ahead, 0);
-    well.rod.rotation.z = -Math.asin((well.rod.position.x - BUCKET_X) / ROD);
   }
 
   poseNakk(dt) {
@@ -250,7 +218,7 @@ export class Wells {
     const { coins } = this.memory;
     this.keepInMind({ coins: coins + 1 });
     const hasCoin = this.purse.pay(COIN);
-    this.near.wantedDip = 0;
+    this.near.sweep.wanted = 0;
     if (!hasCoin) this.game.say(...WELL_LINES.noCoin, 3);
     yield* this.wait(hasCoin ? 1.1 : 3);
     this.sound.dropDeep();
@@ -272,7 +240,7 @@ export class Wells {
     const { calls } = this.memory;
     this.keepInMind({ calls: calls + 1 });
     const { call, echo, answer, inPerson } = CALLS[calls % CALLS.length];
-    this.near.wantedDip = 0.25;
+    this.near.sweep.wanted = 0.25;
     this.game.say(...quoted(call), 2);
     this.sound.mumble(4, 140);
     yield* this.wait(2.1);
@@ -285,18 +253,18 @@ export class Wells {
       this.sound.mumble(6, NAKK.pitch * 0.7);
       yield* this.say(quoted(answer), 4);
     }
-    this.nakk.wanted = this.near.wantedDip = 0;
+    this.nakk.wanted = this.near.sweep.wanted = 0;
     yield* this.wait(0.8);
   }
 
   // On Christmas night, for an hour, a well gives something better than water.
   *taste() {
-    this.near.wantedDip = 1;
+    this.near.sweep.wanted = 1;
     this.sound.creak();
     yield* this.wait(1.8);
     this.sound.dropDeep();
     yield* this.wait(0.8);
-    this.near.wantedDip = 0;
+    this.near.sweep.wanted = 0;
     this.sound.creak();
     yield* this.wait(1.6);
     this.sound.swallow();
@@ -318,9 +286,9 @@ export class Wells {
   *honkBack() {
     yield* this.wait(1.7);
     this.sound.horn({ far: true, strength: 1.4, lower: 2 });
-    this.near.wantedDip = 0.35;
+    this.near.sweep.wanted = 0.35;
     yield* this.wait(0.9);
-    this.near.wantedDip = 0;
+    this.near.sweep.wanted = 0;
     yield* this.say(WELL_LINES.honksBack, 4.5);
   }
 }

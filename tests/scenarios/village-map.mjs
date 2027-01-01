@@ -15,7 +15,7 @@ export default async (page, shot) => {
   await page.click('#chart-button');
   say('a click on the small map opens the big one', /mapping/.test(await body()) && (await ev(() => harmakyla.halted)));
   const places = await ev(() => document.querySelectorAll('#map-marks button').length);
-  say('it shows every house and corner', places === 38, places);
+  say('it shows every house and corner', places === 40, places);
   say('nobody has been visited yet', (await stateOf('tamme')) === 'unseen' && (await ev(() => document.querySelector('#map-count').textContent)) === '0 of 25 houses visited');
   say('tonight’s doors carry a flag', (await ev(() => document.querySelectorAll('#map-marks .waiting').length)) === 8);
   const silent = await ev(() => harmakyla.map.places.filter(({ id }) => {

@@ -1,5 +1,5 @@
 import { BOG } from './bogLand.js';
-import { DEN, GROVE, LAKE, THRESHING_BARN, WELLS, houses } from './layout.js';
+import { DEN, GIANTS_STONE, GROVE, LAKE, THRESHING_BARN, WELLS, WITCHES_WELL, houses } from './layout.js';
 import { PAGES } from './albumPages.js';
 import { busStop } from './props.js';
 import { restPlaces } from './restPlaces.js';
@@ -43,6 +43,8 @@ const corners = () => [
   { id: 'bog', kind: 'bog', x: BOG.x, z: BOG.z, name: ['Raba', 'The bog'], finds: ['bog berries', 'bog gives back', 'bog ball'] },
   { id: 'den', kind: 'den', x: DEN.x, z: DEN.z, name: ['Auk lume sees', 'A hole in the snow'], finds: ['bear'] },
   { id: 'threshing barn', kind: 'threshing', x: THRESHING_BARN.x, z: THRESHING_BARN.z, name: ['Rehi', 'The threshing barn'], finds: ['hat of gold', 'both legs'] },
+  { id: 'giants stone', kind: 'stone', x: GIANTS_STONE.x, z: GIANTS_STONE.z, name: ['Hiiu kivi', "The giant's stone"], finds: ['stone carrier'] },
+  { id: 'witches well', kind: 'well', x: WITCHES_WELL.x, z: WITCHES_WELL.z, name: ['Nõiakaev', "The witches' well"], finds: ['boiling well'] },
   ...WELLS.map(({ x, z }, i) => ({ id: `well ${i}`, kind: 'well', x, z, name: ['Kaev', 'A well'], finds: ['nakk'] })),
   ...restPlaces.map(({ find, bench }) => ({ id: find, kind: 'bench', x: bench.x, z: bench.z, name: ['Pink', 'A bench'], finds: [find] })),
 ];

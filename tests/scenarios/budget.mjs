@@ -10,6 +10,9 @@ const PLACES = {
   'the snow fort': { stands: { x: -110.1, z: -80.5, yaw: 2.2 }, triangles: 1130, orders: 660 },
   'Õie at the barn': { stands: { x: -69.5, z: -110.5, yaw: 1.3 }, triangles: 1120, orders: 410 },
   'Asta and the lorry': { stands: { x: -112.4, z: 36.1, yaw: 0.46 }, triangles: 1170, orders: 810 },
+  'the stone in the field': { stands: { x: 158.5, z: 196.6, yaw: 0.45 }, triangles: 420, orders: 200 },
+  'the village beyond the witches\' well': { stands: { x: -143.1, z: -36.6, yaw: 2.0 }, triangles: 1400, orders: 750 },
+  'where one pours into the well': { stands: { x: -141.7, z: -46.5, yaw: 0.84 }, triangles: 1640, orders: 1340 },
   'on the threshing floor': { stands: { x: 113.9, z: 225.2, yaw: -1.477 }, triangles: 1120, orders: 660 },
 };
 const CAR = { triangles: 230 };

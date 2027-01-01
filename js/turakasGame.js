@@ -1,6 +1,7 @@
 import { Turakas } from './turakas.js';
 import { CARDS } from './deck.js';
-import { CardGame, PLAYERS, YOU, wait } from './cardGame.js';
+import { CardGame, PLAYERS, YOU } from './cardGame.js';
+import { wait } from './takingTime.js';
 import { drawSuit } from './cardFaces.js';
 import { nameOf, suitName } from './cardNames.js';
 

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
-import { SNOW, v3 } from './houseParts.js';
+import { v3 } from './houseParts.js';
 import { solidPost } from './colliders.js';
+import { SNOW_ON_GRANITE, graniteAt, graniteMaterial } from './granite.js';
 import { Kit } from './kit.js';
 import { GROVE, groundHeight } from './layout.js';
 import { GROVE_GROUP, shared, villageMaterial } from './lighting.js';
@@ -26,20 +27,7 @@ const BARE = 0.12;
 const HIDDEN_BY_FOREST_BEYOND = 190;
 // What a horn brings down: lumps that fall at once, and a veil that hangs in the air after them.
 const AVALANCHE = { waits: 0.35, seconds: 1.9, lumps: 620, veils: 130, capacity: 760 };
-const GRANITE = [[0.34, 0.285, 0.26], [0.185, 0.17, 0.17]];
-// Grain and the edge of the snow are finer than the mesh.
-const granitePars = 'varying vec3 vStone;';
-const graniteColor = /* glsl */ `
-{
-  vec2 side = vec2(vStone.x + vStone.z * 0.63, vStone.y + vStone.z * 0.31), top = vStone.xz;
-  float grain = texture2D(uNoise, side * 3.1).b * 0.5 + texture2D(uNoise, top * 3.7).g * 0.5;
-  float whiteness = dot(diffuseColor.rgb, vec3(0.333));
-  float snow = smoothstep(0.40, 0.52, whiteness + (grain - 0.5) * 0.30);
-  vec3 rock = min(diffuseColor.rgb, vec3(0.30)) * mix(0.55, 1.35, smoothstep(0.30, 0.70, grain));
-  diffuseColor.rgb = mix(rock, vec3(0.80), snow);
-}
-`;
-const [LICHEN, DEEP_ICE, CLOUDY_ICE, WHITE] = [[0.30, 0.33, 0.22], [0.050, 0.075, 0.095], [0.24, 0.30, 0.35], SNOW.toArray().map((c) => c * 0.8)];
+const [DEEP_ICE, CLOUDY_ICE] = [[0.050, 0.075, 0.095], [0.24, 0.30, 0.35]];
 
 // Ribbons that others have tied, and room for one's own, which goes where the old man can reach.
 const CLOTHS = [[0.42, 0.030, 0.028], [0.52, 0.49, 0.42], [0.42, 0.030, 0.028], [0.055, 0.13, 0.34], [0.42, 0.30, 0.10], [0.50, 0.48, 0.44], [0.10, 0.22, 0.09], [0.36, 0.05, 0.10]];
@@ -68,9 +56,8 @@ function stone() {
   const lying = (p) => 0.105 * step01(0.34, 0.58, p.y) * step01(0.62, 1.05, upwards(p) + 0.16 * valueNoise(p.x * 5 + 40, p.z * 5 + 40)) * step01(0.33, 0.50, swept(p));
   const shape = (p) => Math.max(split(p) - worn(p) * (1 - 0.7 * step01(0, 0.05, lying(p))) - lying(p), -hollow(p));
   const colour = (p) => {
-    const speckled = mix3(GRANITE[0], GRANITE[1], 0.35 + 0.9 * valueNoise(p.x * 7 + 9, p.y * 7 + p.z * 6 + 9));
-    const rock = mix3(speckled, LICHEN, step01(0.15, 0.4, valueNoise(p.x * 4 + 70, p.y * 4 + p.z * 3 + 70) ) * 0.8);
-    return mix3(rock.map((c) => c * (hollow(p) < 0.015 ? 0.55 : 1)), WHITE, step01(0.004, 0.030, lying(p)));
+    const rock = graniteAt(p);
+    return mix3(rock.map((c) => c * (hollow(p) < 0.015 ? 0.55 : 1)), SNOW_ON_GRANITE, step01(0.004, 0.030, lying(p)));
   };
   return new Figure().sculpt(v3(0, 0.12, 0), shape, colour, { across: 210, down: 150, reach: 1.7 });
 }
@@ -190,7 +177,7 @@ export class Grove {
 
     this.oak = growOldOak(vegetation, this.snowOnLimbs);
     this.stand(this.oak, OAK);
-    this.stone = stone().build(villageMaterial({ vertexColors: true, roughness: 0.9 }, { wrap: 0.12, vertexPars: granitePars, vertexPosition: 'vStone = position;', fragmentPars: granitePars, fragmentColor: graniteColor }));
+    this.stone = stone().build(graniteMaterial());
     this.stone.add(smallChange(new Figure()).build(villageMaterial({ vertexColors: true, roughness: 0.9 }, { wrap: 0.12 })));
     this.stand(this.stone, STONE);
     const ribbons = hangRibbons();

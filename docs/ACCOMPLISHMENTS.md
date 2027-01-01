@@ -39,7 +39,7 @@ To play one by hand on the live site, use the **How** column and these from the 
 
 A **sample** is a point along a road, roughly one per metre: `(await import('./js/layout.js')).roads[0].samples[762]` gives its `x` and `z`. Road 0 is the main road, road 1 the lane in the west.
 
-## Muri's album (240)
+## Muri's album (244)
 
 A picture is taken when something turns up for the first time. The album outlives the round.
 
@@ -263,7 +263,7 @@ One more thing appears after every finished round, whichever evening it was. To 
 | `lanterns by the lake` | Valgus jääni<br>Lights to the ice | Stands after round 7. Drive past it. |
 | `village swing` | Külakiik<br>The village swing | Stands after round 8. Drive past it. |
 
-### Odd things (Imelikud asjad, 16)
+### Odd things (Imelikud asjad, 20)
 
 | Find | In the album | How |
 | --- | --- | --- |
@@ -280,6 +280,10 @@ One more thing appears after every finished round, whichever evening it was. To 
 | `elf` | Päkapikk<br>An elf at work | Fill all five slippers in one round. |
 | `hat of gold` | Müts oli auguga<br>There was a hole in the hat | Stop on the floor of the threshing barn (114, 225), let Rehepapp finish, and hand over your bad mood (Enter, or the button). He gives you a grain of gold for it. Then stop at neighbours who are at home and have nothing else to offer, and choose **Vahetame**: seventeen of them swap, each once, and every swap is worse than the last. After three or more stop in the barn again and listen to the end. Then say what you want instead of it all, a sack of rye or a hatful of gold. Whoever drives off in the middle hears it again. Once only; the company stays. |
 | `both legs` | Kukkus parrelt<br>Fell off a beam | Honk on the threshing floor, while nobody is talking. He comes down into the chaff and climbs back up, as often as you like. |
+| `stone carrier` | Põll ette ja läheb<br>An apron helps | Stop within 17 m of the big stone in the field by the main road (164, 208) and choose **Proovin ikka**. It does not move, but somebody comes out of the forest to show how it is done. Once an evening. He remembers how often he has been woken, and has other words the second and the third time. |
+| `early cock` | Peeti kukeks<br>Taken for a cock | Honk while he stands there with the stone in his apron. Left alone, the rooster at Mäe crows about seven seconds after his last word. |
+| `boiling well` | Kaev ajas üle<br>The well boiled over | Stop within 15 m of the old well in the meadow between Soo and Kivi (-135, -40) and choose **Viskan leili** three times. Once an evening. |
+| `car in the sauna` | Auto käis saunas<br>The car had a sauna | Be in the water when it is up, or drive in. It comes as far as the lane, stays for about a minute and drains away in fourteen seconds. |
 | `santa` | Jõuluvana<br>Santa | After the second delivery Santa waits under a street lamp. Stop, and finish his poem with two rhymes. Not on the evenings of the sauna guests and the choir, when the car is full. |
 | `santa at the pub` | Jõuluvana kõrtsis<br>Santa at the pub | Stop at the pub with him in the car. For Santa the door is never locked. An evening has room for one of the two. |
 | `santa in the sauna` | Jõuluvana leilis<br>Santa in the sauna | Drive him to the beach sauna and stop. |
@@ -466,9 +470,9 @@ They follow the real date. **Calendar** in *What shall we do tonight?* on the st
 | `longest ride` | Pikk liug<br>A long slide | Shrovetide: stop beside Linda, tow her sledge, get up speed on a straight and let go of the rope (Enter, the button, or the horn). It takes 40 m. |
 | `flag day` | Lipp vardasse<br>Flag day | Independence Day (24 February): honk near a house with its flag out. |
 
-## Muri's list (100)
+## Muri's list (102)
 
-The list holds the **main** accomplishments, the album holds every one. What only stands in the album is under [Side accomplishments](#side-accomplishments-38).
+The list holds the **main** accomplishments, the album holds every one. What only stands in the album is under [Side accomplishments](#side-accomplishments-40).
 
 In the pause menu, on 10 pages, and in the picture of the last house. The arrows turn the pages, and the menu opens on the page of the newest line. A tap on a line shows its hint. A line with several finds is done when all of them have turned up. Muri says a hint aloud after about two minutes of driving without any discovery.
 
@@ -524,7 +528,7 @@ Once every delivery of the evening is made, the end card and the road show how m
 | Drink tea in four quiet places. | `tea by the fields`, `tea by the church`, `tea by the lake`, `tea by the bog` |
 | Meet somebody who lives in a well. | `nakk` |
 
-### In the warm (Soojas, 9)
+### In the warm (Soojas, 10)
 
 | Line | Find |
 | --- | --- |
@@ -537,6 +541,7 @@ Once every delivery of the evening is made, the end card and the road show how m
 | Live through a whole week. | `gingerbread evening`, `post evening`, `firewood evening`, `sauerkraut evening`, `spruce evening`, `sauna evening`, `singers evening` |
 | Win or lose at everything there is. | `turakas`, `must notsu`, `usun ei usu` |
 | Pay for everybody. | `round` |
+| Overheat somebody else's sauna. | `boiling well` |
 
 ### At the village hall (Rahvamajas, 5)
 
@@ -548,7 +553,7 @@ Once every delivery of the evening is made, the end card and the road show how m
 | Be the fourth of two couples. | `folk dance` |
 | Hold eleven voices in one hand. | `twelfth voice` |
 
-### On the road (Teel, 10)
+### On the road (Teel, 11)
 
 | Line | Find |
 | --- | --- |
@@ -562,6 +567,7 @@ Once every delivery of the evening is made, the end card and the road show how m
 | See what only a horse can see. | `cross on the road` |
 | Put the clink back into a horse. | `horseshoe`, `raudi shod` |
 | Trade the car for one horsepower. | `at the reins` |
+| Ignore a polite sign. | `stone carrier` |
 
 ### In the yards (Hoovis, 12)
 
@@ -624,7 +630,7 @@ Once every delivery of the evening is made, the end card and the road show how m
 | Send a sledge much too far. | `longest ride` |
 | Salute the flag. | `flag day` |
 
-### Side accomplishments (38)
+### Side accomplishments (40)
 
 These are in the album only, each for a reason. The check `docs` fails when a find is neither on the list nor here.
 
@@ -668,6 +674,8 @@ These are in the album only, each for a reason. The check `docs` fails when a fi
 | `luck for three` | The way on from `poured luck`, and she asks by herself who is next |
 | `on its side` | A mishap, and sooner or later it happens to everybody in that van |
 | `both legs` | One honk in a place where everybody honks, and Muri may do it for you |
+| `early cock` | The way on from `stone carrier`: one honk, and only for those who think of it in time |
+| `car in the sauna` | What happens anyway after `boiling well`, if you stay |
 
 ### What the car can wear (15)
 
@@ -734,6 +742,7 @@ To test the garage itself, play the deed with `find`, or set the storage (`harma
 | The pub is open | The pastor got his lift. | `pub` |
 | The sauna is open | Kaja got her firewood. | `sauna` |
 | Swaps for Rehepapp | Who has swapped, and whether he still has your bad mood. | `swaps` |
+| How often the giant has come | After the second and the third time he says something else. | `giant` |
 | The bus runs | Arvo found his bus. | `bus` |
 | The kratt | Stays built, and stays at his job. | `kratt` |
 | What you told Urmo about your age | Asked once, before the first drink. | `pub` |

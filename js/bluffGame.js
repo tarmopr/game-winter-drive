@@ -1,6 +1,7 @@
 import { AT_MOST, Bluff } from './bluff.js';
 import { CARDS } from './deck.js';
-import { CardGame, PLAYERS, YOU, wait } from './cardGame.js';
+import { CardGame, PLAYERS, YOU } from './cardGame.js';
+import { wait } from './takingTime.js';
 import { drawRank } from './cardFaces.js';
 import { capital, countOf, rankNamed, someOf } from './cardNames.js';
 import { TELLS } from './cardTells.js';

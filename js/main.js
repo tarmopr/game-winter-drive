@@ -105,6 +105,10 @@ import { SnowLanterns, keepSpareLamps } from './snowLanterns.js';
 import { SparklerRide } from './sparklerRide.js';
 import { GateLights, reserveGates } from './gateLights.js';
 import { BearDen } from './bearDen.js';
+import { BoilingWell } from './boilingWell.js';
+import { GiantsStone } from './giantsStone.js';
+import { GiantStory } from './giantStory.js';
+import { WitchesWell } from './witchesWell.js';
 import { Bog } from './bog.js';
 import { BogBall } from './bogBall.js';
 import { BogStory } from './bogStory.js';
@@ -263,6 +267,8 @@ class Application {
     await progress(0.66, 'Planting the forest');
     this.grove = new Grove(scene, materials, lights, this.vegetation);
     this.den = new BearDen(scene);
+    this.giantsStone = new GiantsStone(scene, kit, addSign);
+    this.witchesWell = new WitchesWell(scene, kit, addSign, materials, environment);
     plantVegetation(this.vegetation);
     plantBogForest(this.vegetation);
     this.bog = new Bog(scene, environment, materials, this.vegetation);
@@ -279,7 +285,7 @@ class Application {
     this.lights = lights;
     await progress(0.76, 'Raising the moon');
     settlePlaces(scene);
-    this.bakedShadows = new BakedShadows(renderer, scene, lights, quality, { movers: [this.car.root, this.den.heap], trees: this.vegetation.detail });
+    this.bakedShadows = new BakedShadows(renderer, scene, lights, quality, { movers: [this.car.root, this.den.heap, this.giantsStone.carried], trees: this.vegetation.detail });
     await progress(0.84, 'Warming the engine');
     this.physics = new CarPhysics(this.car.car.dynamics);
     this.tracks = new TrackPainter();
@@ -408,6 +414,8 @@ class Application {
     this.stories.greyOne = soon(() => new GreyOne(scene, this));
     this.stories.sleeper = new Sleeper(this);
     this.stories.walkingTrees = new WalkingTrees(scene, this);
+    this.stories.giant = new GiantStory(scene, this);
+    this.stories.boilingWell = new BoilingWell(scene, this);
     this.stories.traffic = new VillageTraffic(scene, this);
     this.sightlines.follow(this.bus.model.root, 5.8);
     for (const root of [this.stories.tractor.tractor.root, ...this.stories.traffic.neighbours.map(({ car }) => car.root)]) this.sightlines.follow(root, 2.8);
@@ -453,7 +461,7 @@ class Application {
     await progress(0.93, 'Almost there');
     await this.post.compile(scene, this.camera);
     this.advance(1 / 60);
-    this.compileHidden([this.bus.model.root, this.bus.model.driver.root, ...this.wildlife.herd.map((animal) => animal.root), this.horn.boots[0].mesh, this.sauna.guest.root, this.iceRoad.pike.root, this.errands.hen.root, this.stories.wells.nakk.root, this.kratt.model.root, this.stories.moose.animal.root, this.stories.lynx.animal.root, this.stories.slippers.parcel, this.stories.santa.person.root, this.stories.santa.sack, this.stories.eksitaja.sign.root, this.stories.eksitaja.wisp, this.stories.shopVan.model.root, this.stories.shopVan.customer.root, ...this.stories.calendar.roots, this.stories.quietStops.things, this.stories.pastor.root, this.stories.pastor.seated.root, this.stories.queasy.spill, ...this.stroll.roots, this.stories.tractor.tractor.root, this.trailer.root, ...this.stories.traffic.everything, this.stories.postman.root, this.stories.kaljusRide.root, this.stories.kaljusRide.devil.mesh, this.stories.iceFishing.camp.root, this.stories.oneSki.leena.root, this.stories.oneSki.fort.root, this.stories.yesterdaysCar.waiting.root, this.stories.astasLorry.waiting.root, this.stories.astasLorry.can, this.stories.kustasShop.shop.root, this.stories.kustasShop.flying.root, this.stories.kustasShop.onRack.root, this.stories.rehepapp.company.root, this.stories.grove.old.root, ...this.stories.ball.roots, this.stories.greyOne.animal.root, this.den.arm, this.den.board, this.stories.races.line.root, ...this.outfit.extras.everything]);
+    this.compileHidden([this.bus.model.root, this.bus.model.driver.root, ...this.wildlife.herd.map((animal) => animal.root), this.horn.boots[0].mesh, this.sauna.guest.root, this.iceRoad.pike.root, this.errands.hen.root, this.stories.wells.nakk.root, this.kratt.model.root, this.stories.moose.animal.root, this.stories.lynx.animal.root, this.stories.slippers.parcel, this.stories.santa.person.root, this.stories.santa.sack, this.stories.eksitaja.sign.root, this.stories.eksitaja.wisp, this.stories.shopVan.model.root, this.stories.shopVan.customer.root, ...this.stories.calendar.roots, this.stories.quietStops.things, this.stories.pastor.root, this.stories.pastor.seated.root, this.stories.queasy.spill, ...this.stroll.roots, this.stories.tractor.tractor.root, this.trailer.root, ...this.stories.traffic.everything, this.stories.postman.root, this.stories.kaljusRide.root, this.stories.kaljusRide.devil.mesh, this.stories.iceFishing.camp.root, this.stories.oneSki.leena.root, this.stories.oneSki.fort.root, this.stories.yesterdaysCar.waiting.root, this.stories.astasLorry.waiting.root, this.stories.astasLorry.can, this.stories.kustasShop.shop.root, this.stories.kustasShop.flying.root, this.stories.kustasShop.onRack.root, this.stories.rehepapp.company.root, this.stories.grove.old.root, ...this.stories.ball.roots, this.stories.greyOne.animal.root, this.stories.giant.giant.root, this.giantsStone.carried, this.giantsStone.beneath, this.witchesWell.wet, this.witchesWell.curtain, this.witchesWell.whisk, this.den.arm, this.den.board, this.stories.races.line.root, ...this.outfit.extras.everything]);
     openTailor();
     this.renderStill();
     await progress(1, 'Ready');

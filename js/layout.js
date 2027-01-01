@@ -238,6 +238,14 @@ roads.push(barnTrack);
 
 const isByBarn = (x, z) => barnDistance(x, z) < TREES_KEEP_OFF_BARN || (barnDistance(x, z) < GROVE_REACH && nearestOnRoad(barnTrack, x, z).distance < TREES_KEEP_OFF_TRACK);
 
+// Out in the open, where there is room for whoever it belongs to. Local z runs to the road.
+const facingRoad = (x, z) => {
+  const road = nearestRoad(x, z);
+  return { x, z, yaw: Math.atan2(road.x - x, road.z - z) };
+};
+export const GIANTS_STONE = facingRoad(164, 208);
+export const WITCHES_WELL = facingRoad(-134.6, -40.2);
+
 // Where the forest leaves room for something else.
 export const isKeptClear = (x, z) => isInGrove(x, z) || isByDen(x, z) || isByBog(x, z) || isByBarn(x, z);
 

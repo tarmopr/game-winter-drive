@@ -2,6 +2,13 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.76.0 (2027-01-01)
+
+- **A stone in a field, and a polite sign beside it.** Nobody knows who put the sign there. Somebody may come and show you how it is done.
+- **An old well on the way to Soo is steaming**, and three brooms are parked beside it. Whoever sits down there would like it a little hotter.
+- Boots, paws and other feet leave smoother prints in the snow.
+- Four new pictures for the album and two more lines on Muri's list.
+
 ## 1.75.0 (2027-01-01)
 
 - **Somebody is asleep under a quilt at Lepa.** It is rather large, and it has not had anything warm for thirty years. Asta knows what it needs, and Kaja has it at the sauna.

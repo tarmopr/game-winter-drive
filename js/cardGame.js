@@ -1,4 +1,5 @@
 import { SHARED_REMARKS } from './cardTalk.js';
+import { wait } from './takingTime.js';
 
 export const YOU = 0;
 export const PLAYERS = [null, 'kalju', 'pastor', 'leida'];
@@ -8,10 +9,6 @@ const PATIENCE = 16;
 const WITHOUT_YOU = 0.4;
 const SIP = 0.24;
 const LEAST_TO_CHEER = 0.05;
-
-export function* wait(seconds) {
-  for (let left = seconds; left > 0;) left -= yield;
-}
 
 // An evening at the round table, whatever is played there: deals, asks whoever is next, and shows what came of it.
 // A game says how: deck, newRules(), handLooks, isYourPart, turn(), and a method for each thing that can happen in it.

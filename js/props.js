@@ -16,6 +16,7 @@ import { buildSnowFort } from './snowFort.js';
 import { buildYards } from './yards.js';
 import { fieldstone } from './fieldstone.js';
 import { lightString, bulbMaterial, groupGlowMaterial } from './stringLights.js';
+import { sweepPosts } from './wellSweep.js';
 
 const SODIUM = [1.0, 0.50, 0.145];
 const LED = [0.86, 0.92, 1.0];
@@ -510,10 +511,8 @@ function buildWell(kit, { x, z, yaw }) {
     const lumps = 0.055 + 0.030 * Math.sin(turn * 3 + x) + 0.014 * Math.sin(turn * 8 + z);
     return v3(Math.cos(turn) * across, 0.895 + Math.sin(v * Math.PI) * Math.max(0.012, lumps), Math.sin(turn) * across);
   }, SNOW);
-  for (const s of [-1, 1]) kit.cylinder('pole', v3(-2.5, -0.3, s * 0.13), v3(-2.5, 3.3, s * 0.10), 0.09, 0.07, 7, wood);
+  sweepPosts(kit);
   solidPost(kit, 0, 0, 0.8, 'house');
-  solidPost(kit, -2.5, 0, 0.22);
-  solidPost(kit, -4.8, 0, 0.2);
 }
 
 // Three balls and what was borrowed from the house. Each comes off by itself when he falls apart.

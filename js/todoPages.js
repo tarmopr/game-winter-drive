@@ -1,5 +1,5 @@
 import { PAGES as ALBUM_PAGES } from './albumPages.js';
-import { DEN, GROVE, THRESHING_BARN, WELLS, houses, iceRoad, nearestOnRoad, rinkDistance, sauna } from './layout.js';
+import { DEN, GIANTS_STONE, GROVE, THRESHING_BARN, WELLS, WITCHES_WELL, houses, iceRoad, nearestOnRoad, rinkDistance, sauna } from './layout.js';
 import { BOG } from './bogLand.js';
 import { GARAGE_PICTURES, OWN_WAYS } from './ownWayPictures.js';
 import { RIVALS } from './rivals.js';
@@ -72,6 +72,7 @@ export const TODO_PAGES = [
     { id: 'sauna bench', clue: 'Earn a seat on the bench.', hint: ['Saunauksel küsitakse puid. Lauda juures on terve virn.', 'They want firewood at the sauna door. There is a whole stack by the cow barn.'], suits: isWithin(60, sauna) },
     { id: 'sauna hens', clue: 'Stand a round in the heat.', hint: ['Laval maitseb iga jook paremini. Urmo annab kaasa ka.', 'Every drink tastes better on the bench. Urmo also does takeaway.'] },
     { id: 'last on the bench', clue: 'Be the last one sitting.', hint: ['Viska leili, kuni teistele tulevad kodused tööd meelde.', 'Keep throwing water until the others remember things to do at home.'] },
+    { id: 'boiling well', clue: "Overheat somebody else's sauna.", hint: ['Soo ja Kivi vahel heinamaal aurab vana kaev. Luudad on korralikult pargitud.', 'In the meadow between Soo and Kivi an old well is steaming. The brooms are neatly parked.'], suits: isWithin(70, WITCHES_WELL) },
     { id: 'evenings', finds: ['gingerbread evening', 'post evening', 'firewood evening', 'sauerkraut evening', 'spruce evening', 'sauna evening', 'singers evening'], clue: 'Live through a whole week.', hint: ['Nädalas on seitse õhtut ja igal oma töö. Pühapäeval lauldakse.', 'A week has seven evenings, and each has its own job. On Sunday there is singing.'] },
     { id: 'card games', finds: ['turakas', 'must notsu', 'usun ei usu'], clue: 'Win or lose at everything there is.', hint: ['Kaardilauas osatakse kolme mängu. Kaotada saab igaühes isemoodi.', 'They know three games at the card table. Each has its own way of losing.'] },
     { id: 'round', clue: 'Pay for everybody.', hint: ['Kui rahakott on raske, aitab Urmo seda kergendada. Tal on selle jaoks kell.', 'When a purse gets heavy, Urmo can help. He has a bell for it.'] },
@@ -94,6 +95,7 @@ export const TODO_PAGES = [
     { id: 'cross on the road', clue: 'See what only a horse can see.', hint: ['Kalju sõidab hobusega ringi. Peatu ja oota teda. Hobune näeb rohkem kui juht.', 'Kalju is out with his horse. Stop, and wait for him. A horse sees more than a driver does.'], isUseful: ({ stories }) => stories.kaljusRide.isOut },
     { id: 'raudi shod', finds: ['horseshoe', 'raudi shod'], clue: 'Put the clink back into a horse.', hint: ['Raudi jookseb: kõlks ja mütsti. Üks raud on tee ääres hanges, ja sepal on tuli üleval.', 'Raudi trots: clink and thud. One shoe is in a snowbank by the road, and the smith has a fire going.'], suits: isWithin(70, smithy) },
     { id: 'at the reins', clue: 'Trade the car for one horsepower.', hint: ['Kui Raudil on neli rauda all, peatu ja oota Kaljut. Ta pole elu sees autoroolis istunud.', 'Once Raudi has four shoes on, stop and wait for Kalju. He has never in his life sat at the wheel of a car.'], isUseful: ({ stories }) => stories.kaljusRide.isOut && stories.lostShoe.whereabouts === 'shod' },
+    { id: 'stone carrier', clue: 'Ignore a polite sign.', hint: ['Suure tee ääres põllul on kivi, ja kivi juures silt. Silt ei ütle, kes selle pani.', 'In a field by the main road there is a stone, and by the stone a sign. It does not say who put it there.'], suits: isWithin(70, GIANTS_STONE) },
   ] },
   { title: ['Hoovis', 'In the yards'], tasks: [
     { id: 'vacant', clue: 'Find the one that is free.', hint: ['Põllu Antsul on kolm ust reas ja igaühes süda. Ühes on pime.', 'Ants at Põllu has three doors in a row, and a heart in every one. One of them is dark.'], suits: isWithin(70, poldu) },

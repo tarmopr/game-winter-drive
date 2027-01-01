@@ -81,8 +81,8 @@ export default async (page, shot) => {
     until(() => !W.doing, 20);
     adv(2);
     const w = W.near;
-    w.wantedDip = 1;
-    for (let i = 0; i < 120; i++) W.swing(w, 1 / 60);
+    w.sweep.wanted = 1;
+    for (let i = 0; i < 120; i++) w.sweep.update(1 / 60);
     const y = w.root.position.y,
       r = w.root.rotation.y;
     look(w.x + Math.sin(r) * 9 - Math.cos(r) * 1, y + 3.2, w.z + Math.cos(r) * 9, w.x - 1.5 * Math.cos(r), y + 2, w.z + 1.5 * Math.sin(r), 50);

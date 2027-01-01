@@ -390,7 +390,8 @@ function buildIce(material) {
   return ice;
 }
 
-const PRINT_SLOT = 4;
+// Tyres have lugs, and soles and paws have none.
+const BETWEEN_LUGS = 0.4 / 48;
 
 export class TrackPainter {
   constructor(resolution = 2048) {
@@ -430,11 +431,10 @@ export class TrackPainter {
   }
 
   stampPrint(x, z, heading, length, width) {
-    const dx = Math.sin(heading) * length * 0.5;
-    const dz = Math.cos(heading) * length * 0.5;
-    this.wheels[PRINT_SLOT] = null;
-    this.stampWheel(PRINT_SLOT, x - dx, z - dz, width, 1);
-    this.stampWheel(PRINT_SLOT, x + dx, z + dz, width, 1);
+    const [alongX, alongZ] = [Math.sin(heading), Math.cos(heading)];
+    const [dx, dz] = [alongX * length * 0.5, alongZ * length * 0.5];
+    const edge = { nx: -alongZ * width * 0.5, nz: alongX * width * 0.5 };
+    this.press({ x: x - dx, z: z - dz, edge, arc: BETWEEN_LUGS }, { x: x + dx, z: z + dz, edge, arc: BETWEEN_LUGS }, 1);
   }
 
   stampWheel(wheel, x, z, width, strength) {
@@ -451,13 +451,14 @@ export class TrackPainter {
       this.wheels[wheel] = null;
       return;
     }
-    const nx = (-dz / length) * width * 0.5;
-    const nz = (dx / length) * width * 0.5;
-    const start = previous.edge ?? { nx, nz };
-    const corners = [
-      [previous.x + start.nx, previous.z + start.nz, -1, previous.arc], [previous.x - start.nx, previous.z - start.nz, 1, previous.arc],
-      [x + nx, z + nz, -1, previous.arc + length], [x - nx, z - nz, 1, previous.arc + length],
-    ];
+    const edge = { nx: (-dz / length) * width * 0.5, nz: (dx / length) * width * 0.5 };
+    const now = { x, z, arc: previous.arc + length, edge };
+    this.press({ ...previous, edge: previous.edge ?? edge }, now, strength);
+    this.wheels[wheel] = now;
+  }
+
+  press(from, to, strength) {
+    const { x, z } = to;
     const tileX = Math.floor(x / TRACK_WINDOW);
     const tileZ = Math.floor(z / TRACK_WINDOW);
     for (let ox = -1; ox <= 1; ox++) {
@@ -465,15 +466,19 @@ export class TrackPainter {
         const u = x / TRACK_WINDOW - tileX + ox;
         const v = z / TRACK_WINDOW - tileZ + oz;
         if (u < -0.05 || u > 1.05 || v < -0.05 || v > 1.05 || this.count >= this.capacity) continue;
-        corners.forEach(([cx, cz, side, arc], k) => {
+        for (let k = 0; k < 4; k++) {
+          const end = k < 2 ? from : to;
+          const side = k % 2 ? 1 : -1;
           const o = (this.count * 4 + k) * 3;
-          this.positions.set([cx / TRACK_WINDOW - tileX + ox, cz / TRACK_WINDOW - tileZ + oz, 0], o);
-          this.stamps.set([side, arc % 64, strength], o);
-        });
+          this.positions[o] = (end.x - side * end.edge.nx) / TRACK_WINDOW - tileX + ox;
+          this.positions[o + 1] = (end.z - side * end.edge.nz) / TRACK_WINDOW - tileZ + oz;
+          this.stamps[o] = side;
+          this.stamps[o + 1] = end.arc % 64;
+          this.stamps[o + 2] = strength;
+        }
         this.count++;
       }
     }
-    this.wheels[wheel] = { x, z, arc: previous.arc + length, edge: { nx, nz } };
   }
 
   clearEntered(renderer, x, z) {

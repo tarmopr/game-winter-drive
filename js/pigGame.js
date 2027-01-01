@@ -1,6 +1,7 @@
 import { BlackPig } from './blackPig.js';
 import { CARDS, PIG, shuffled } from './deck.js';
-import { CardGame, PLAYERS, YOU, wait } from './cardGame.js';
+import { CardGame, PLAYERS, YOU } from './cardGame.js';
+import { wait } from './takingTime.js';
 import { TELLS } from './cardTells.js';
 
 const GIVES_TIME = 5;

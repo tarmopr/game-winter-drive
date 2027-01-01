@@ -376,6 +376,21 @@ export class SoundScape {
     this.burst({ filter: 'lowpass', from: 900, to: 90, seconds: 0.3, gain: clamp(strength * 0.22, 0.05, 0.9) });
   }
 
+  // Something far too heavy has been put down. Felt more than heard.
+  groundShakes(strength) {
+    this.burst({ filter: 'lowpass', from: 190, to: 38, seconds: 0.55, gain: clamp(1.3 * strength, 0.10, 1.4) });
+    this.voice([[0, 58, 1], [0.12, 41, 0.9], [0.55, 30, 0.0001]], { type: 'sine', filter: ['lowpass', 160, 0.7], gain: clamp(0.9 * strength, 0.06, 0.95) });
+    this.burst({ filter: 'bandpass', from: 2600, to: 900, q: 0.5, seconds: 0.5, attack: 0.08, gain: 0.05 * strength, delay: 0.10 });
+  }
+
+  // Two strings of an apron, one after the other.
+  stringsSnap() {
+    for (const [delay, from] of [[0, 1900], [0.11, 1500]]) {
+      this.burst({ from, to: from * 0.4, q: 2.2, seconds: 0.07, gain: 0.5, delay });
+      this.voice([[0, from / 7, 1], [0.05, from / 11, 0.5], [0.22, from / 15, 0.0001]], { type: 'triangle', filter: ['lowpass', 900, 2], gain: 0.25, delay });
+    }
+  }
+
   // The wooden bed of a lorry after a jump: all its boards at once, and the chains a moment later.
   bedLands(strength) {
     this.burst({ filter: 'lowpass', from: 620, to: 130, seconds: 0.14, gain: 0.55 * strength });
@@ -444,6 +459,18 @@ export class SoundScape {
   whisk(delay = 0) {
     this.burst({ filter: 'highpass', from: 2600, to: 1100, seconds: 0.16, gain: 0.30, delay });
     this.burst({ filter: 'lowpass', from: 480, to: 140, seconds: 0.12, gain: 0.5, delay: delay + 0.015 });
+  }
+
+  // The same, through planks and two metres of earth.
+  whiskBelow(nearness) {
+    this.burst({ filter: 'bandpass', from: 1500, to: 600, q: 0.8, seconds: 0.15, gain: 0.05 + 0.22 * nearness });
+    this.burst({ filter: 'lowpass', from: 360, to: 110, seconds: 0.13, gain: 0.10 + 0.40 * nearness, delay: 0.015 });
+  }
+
+  // A whole meadow goes down one hole. The last of it is the loudest.
+  drainsAway() {
+    this.burst({ from: 420, to: 260, q: 1.2, seconds: 9, attack: 2, gain: 0.16 });
+    for (let i = 0; i < 9; i++) this.voice([[0, 150 + 16 * i, 0.3], [0.10, 250 + 30 * i, 1], [0.26, 120 + 10 * i, 0.0001]], { type: 'sine', filter: ['lowpass', 1100, 3], gain: 0.20 + 0.03 * i, vibrato: 18, delay: 9.5 + 0.34 * i });
   }
 
   ladle(delay = 0) {
