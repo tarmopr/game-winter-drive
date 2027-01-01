@@ -74,7 +74,7 @@ Whatever is drawn or worked out in every frame follows [PERFORMANCE.md](PERFORMA
 | A special day | An entry in `HOLIDAYS` (`js/calendar.js`), an option in `#calendar` in `index.html` |
 | A lasting mark on the village | An entry in `KEEPSAKES` (`js/keepsakes.js`), and raise `KEEPSAKES` in `js/lighting.js` |
 | Something to find | `surprises.found.add('name')`, a caption in `js/albumPages.js`, its place in `js/villagePlaces.js` or `js/villageMap.js`, a play in `tests/shortcuts.js`. Then its type: [main or side](../AGENTS.md#every-accomplishment-gets-its-place). |
-| A line on Muri's list | For a main accomplishment. An entry in `TODO_PAGES` (`js/todoPages.js`) with its clue and its hint. A page has room for twelve. |
+| A line on Muri's list | For a main accomplishment. An entry in `TODO_PAGES` (`js/todoPages.js`) with its clue and its hint. A page has room for twelve, if each clue stays on one line: about 36 letters, or 28 when the line counts its finds. The check `pause-menu-fits` notices when one does not. |
 | A car | An object in a `car*.js`, listed in `js/cars.js`. What it would like to do once: `js/ownWayPictures.js` and `js/ownWays.js`. Take the one most like it as a pattern: it needs everything Mossu has, from `id` and `key` to `shape` and `fit`. [CARS.md](CARS.md) tells what each figure does. The check `car-dynamics` measures them. |
 | A radio station or cassette | `STATIONS` in `js/stations.js`, `TAPES` and the tunes in `js/tunes.js`; `js/cassettes.js` decides where a cassette lies |
 | Something from the well | `GIFTS` or `CALLS` in `js/wellTalk.js` |

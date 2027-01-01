@@ -570,12 +570,12 @@ Once every delivery of the evening is made, the end card and the road show how m
 | Find the one that is free. | `vacant` |
 | Be polite to a hive. | `hive choir` |
 | Make the washing dance. | `long johns` |
-| Disturb three people who are busy. | `man in the kennel`, `one more jar`, `milk lorry` |
+| Disturb three busy people. | `man in the kennel`, `one more jar`, `milk lorry` |
 | Pull somebody out of a long argument. | `tractor` |
 | Bring a grandmother her ski. | `one ski` |
 | Open a door that opens upwards. | `yesterday` |
-| Wake somebody very large with ten litres. | `hot water` |
-| Deliver something thirty years late, and thirty sacks. | `milk delivered`, `potatoes` |
+| Wake a big sleeper with ten litres. | `hot water` |
+| Deliver what no boot can hold. | `milk delivered`, `potatoes` |
 | Swap a bowl until it crows. | `right way up`, `good swap` |
 | Hand over your bad mood. | `hat of gold` |
 | Hang lights over a dark gate. | `gate lights` |
