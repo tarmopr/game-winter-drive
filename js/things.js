@@ -100,6 +100,16 @@ export const THINGS = {
     name: ['Äratuskell', 'An alarm clock'], about: ['Heliseb ainult siis, kui keegi magab.', 'It only rings when somebody is asleep.'],
     uses: [{ says: ['Keeran üles', 'Wind it up'], line: ['Trrrr! Muri on ärkvel. Külas läks kolm tuld põlema.', 'Brrring! Muri is awake. Three lights came on in the village.'], sound: 'alarmClock', keeps: true }],
   },
+  bowl: {
+    name: ['Savikauss', 'A clay bowl'], about: ['Kustalt, vaeva eest. Kinkida ei soovita, vahetada küll.', 'From Kusta, for helping. Not to be given away, he says. To be swapped.'],
+    uses: [{
+      says: ['Koputan', 'Knock on it'], sound: 'bowlRings', keeps: true,
+      lines: [
+        ['Terve. Kumiseb kauem kui kell.', 'Not a crack in it. It rings longer than a clock.'],
+        ['Muri kuulis supiaega.', 'Muri heard that as soup time.'],
+      ],
+    }],
+  },
   calendar: {
     name: ['Kalender, 1987', 'A calendar, 1987'], about: ['Ajakohane. Umbes iga kümne aasta tagant.', 'Up to date. About once every ten years.'],
     uses: [{

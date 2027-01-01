@@ -140,14 +140,13 @@ function windows(shape, parts, frontGlass, windowTrim) {
   }
 }
 
-const insideArches = ({ stance: { halfTrack } }) => halfTrack - 0.255;
+const insideArches = ({ stance: { rearHalfTrack } }) => rearHalfTrack - 0.255;
 
 function wheelArches(shape, parts, archTrim) {
-  const { arch, stance: { axles, halfTrack } } = shape;
-  const [front, rear] = axles;
+  const { arch, stance: { arched, rearHalfTrack, floor: [from, to] } } = shape;
   const inner = insideArches(shape);
   const arches = parts.of('underside');
-  for (const axle of axles) {
+  for (const axle of arched) {
     const round = (radius, from, to) => (a, b) => {
       const angle = lerp(0.02, Math.PI - 0.02, a);
       const r = radius + lerp(from, to, b);
@@ -163,13 +162,14 @@ function wheelArches(shape, parts, archTrim) {
     const [low, high] = [0.22, arch.y + arch.radius + 0.008];
     for (const s of [-1, 1]) arches.box(s * inner, (low + high) / 2, axle, 0.02, high - low, arch.radius * 2 + 0.036, 0.004);
   }
-  arches.box(0, 0.27, (front + rear) / 2 + 0.065, halfTrack * 2 - 0.01, 0.10, front - rear + 0.77, 0.02);
+  arches.box(0, 0.27, (from + to) / 2, rearHalfTrack * 2 - 0.01, 0.10, to - from, 0.02);
 }
 
 // What carries the axles hangs lower than the floor, and that is where clearance is measured.
-function underside(dark, { stance: { axles: [front, rear] } }) {
+function underside(dark, { stance: { arched, axles: [front, rear] } }) {
   const y = DRAWN.clearance + 0.035;
-  dark.box(0, y, front - 0.14, 0.34, 0.07, 0.42, 0.02).box(0, y, rear, 0.26, 0.07, 0.24, 0.03);
+  dark.box(0, y, rear, 0.26, 0.07, 0.24, 0.03);
+  if (arched.includes(front)) dark.box(0, y, front - 0.14, 0.34, 0.07, 0.42, 0.02);
 }
 
 // Returns the windows that wind down, of which the passenger's is the one Muri looks out of, and the sheet metal that is in the way of whoever sits inside.

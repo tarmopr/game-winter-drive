@@ -704,6 +704,52 @@ async function openYesterdaysCar() {
   await until(() => isFound('yesterday'));
 }
 
+const KUSTAS_BEND = 929;
+const atKustas = () => onRoad(roads[MAIN], KUSTAS_BEND);
+
+async function doKustasDeed() {
+  const { kustasShop } = stories;
+  await untilUndisturbed(() => { if (!kustasShop.talk.isGoing) hush(); const { deed } = kustasShop; deed?.does(); return deed; });
+}
+
+async function pushShopUpright() {
+  const { kustasShop } = stories;
+  for (const find of ['right way up', 'good swap']) village.album.found.delete(find);
+  kustasShop.reset();
+  atKustas();
+  await doKustasDeed();
+  await until(() => isFound('right way up') && village.purse.count('bowl'));
+}
+
+// The bowl for the clock, the clock for the rooster, and the rooster for the van.
+async function swapUntilItCrows() {
+  await pushShopUpright();
+  await giveAtDoor('oja', 'bowl', 'Tiiule');
+  await until(() => village.purse.count('alarm'));
+  await giveAtDoor('mae', 'alarm', 'Evile');
+  await until(() => isFound('rooster'));
+  await doKustasDeed();
+  await until(() => stories.kustasShop.isRoosterAboard);
+  atKustas();
+  await doKustasDeed();
+  await until(() => isFound('good swap'));
+}
+
+// Off the throttle and the wheel hard over, on the straight where there is room for it.
+async function fallOver(isDone) {
+  drive('kolmas');
+  await alongMain(15, () => car.speed > 14.5);
+  await steer(() => ({ steer: 1 }), isDone, 12);
+}
+
+// A little less wheel the higher it hangs. It may take more than one bend to get the feel of it.
+async function balance(isDone) {
+  for (let bends = 0; bends < 6 && !isDone(); bends++) {
+    await alongMain(12, () => car.speed > 11.8 || isDone());
+    await steer(() => ({ steer: Math.max(1 - 3 * car.tipping.angle - 1.5 * car.tipping.rate, -0.5), throttle: 0 }), () => isDone() || car.speed < 6, 5);
+  }
+}
+
 const neighbours = ['kuuse', 'kase', 'tamme', 'saare', 'nurme', 'mae', 'poldu', 'kuur', 'oja', 'metsa', 'ranna', 'lounatalu', 'jarve', 'pihla', 'lepa', 'soo', 'kivi', 'ait', 'vana'];
 const tapes = ['fiddle tape', 'jaw harp tape', 'choir tape', 'disco tape', 'bagpipe tape'];
 const keepsakes = ['lanterns by the sign', 'snow hound', 'street lights', 'bird table', 'muri road', 'snow castle', 'lanterns by the lake', 'village swing'];
@@ -917,6 +963,7 @@ const OWN_WAY_PLAYS = {
   paasik: rideLine94,
   'külgkorv': (isDone) => alongMain(19, isDone),
   eilne: (isDone) => alongMain(25, isDone, LONG_RUN_UP),
+  kolmas: balance,
   jonnipunn: (isDone) => { const { solid } = stories.looseThings.things.find(({ home }) => home.kind === 'bale' && home.x === 62); park(solid.x, solid.z - 5, solid); return steer(() => ({ throttle: 1 }), isDone, 12); },
 };
 
@@ -1042,6 +1089,9 @@ const PLAYS = {
   burbot: catchBurbot,
   'one ski': bringSki,
   yesterday: openYesterdaysCar,
+  'right way up': pushShopUpright,
+  'good swap': swapUntilItCrows,
+  'on its side': () => fallOver(() => isFound('on its side')),
   vacant: visitOuthouse,
   'hive choir': greetBees,
   'long johns': honkInYard('washing', 'oja', 3, 1),

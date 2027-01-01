@@ -32,6 +32,8 @@ import { NightSky } from './nightSky.js';
 import { Weather } from './weather.js';
 import { Tour } from './tour.js';
 import { News } from './news.js';
+import { KustasShop } from './kustasShop.js';
+import { OnItsSide } from './onItsSide.js';
 import { OwnWays } from './ownWays.js';
 import { Races } from './races.js';
 import { Radio } from './radio.js';
@@ -282,6 +284,7 @@ class Application {
     this.sound = new SoundScape();
     this.car.whenChanged(({ dynamics, voice }) => {
       this.physics.dynamics = dynamics;
+      this.physics.tipping.reset();
       this.sound.carVoice = voice;
     });
     this.wildlife = new Wildlife(scene, this.physics.grid, this.puffs, this.tracks, this.sound);
@@ -404,6 +407,8 @@ class Application {
     this.stories.iceFishing = new IceFishing(scene, this);
     this.stories.oneSki = new OneSki(scene, this);
     this.stories.yesterdaysCar = new YesterdaysCar(scene, this);
+    this.stories.kustasShop = new KustasShop(scene, this);
+    this.stories.onItsSide = new OnItsSide(this);
     this.stories.grove = new GroveStory(this);
     this.stories.ball = new BogBall(scene, this);
     this.stories.bog = new BogStory(scene, this);
@@ -435,7 +440,7 @@ class Application {
     await progress(0.93, 'Almost there');
     await this.post.compile(scene, this.camera);
     this.advance(1 / 60);
-    this.compileHidden([this.bus.model.root, this.bus.model.driver.root, ...this.wildlife.herd.map((animal) => animal.root), this.horn.boots[0].mesh, this.sauna.guest.root, this.iceRoad.pike.root, this.errands.hen.root, this.stories.wells.nakk.root, this.kratt.model.root, this.stories.moose.animal.root, this.stories.lynx.animal.root, this.stories.slippers.parcel, this.stories.santa.person.root, this.stories.santa.sack, this.stories.eksitaja.sign.root, this.stories.eksitaja.wisp, this.stories.shopVan.model.root, this.stories.shopVan.customer.root, ...this.stories.calendar.roots, this.stories.quietStops.things, this.stories.pastor.root, this.stories.pastor.seated.root, this.stories.queasy.spill, ...this.stroll.roots, this.stories.tractor.tractor.root, this.trailer.root, ...this.stories.traffic.everything, this.stories.postman.root, this.stories.kaljusRide.root, this.stories.kaljusRide.devil.mesh, this.stories.iceFishing.camp.root, this.stories.oneSki.leena.root, this.stories.oneSki.fort.root, this.stories.yesterdaysCar.waiting.root, this.stories.grove.old.root, ...this.stories.ball.roots, this.stories.greyOne.animal.root, this.den.arm, this.den.board, this.stories.races.line.root, ...this.outfit.extras.everything]);
+    this.compileHidden([this.bus.model.root, this.bus.model.driver.root, ...this.wildlife.herd.map((animal) => animal.root), this.horn.boots[0].mesh, this.sauna.guest.root, this.iceRoad.pike.root, this.errands.hen.root, this.stories.wells.nakk.root, this.kratt.model.root, this.stories.moose.animal.root, this.stories.lynx.animal.root, this.stories.slippers.parcel, this.stories.santa.person.root, this.stories.santa.sack, this.stories.eksitaja.sign.root, this.stories.eksitaja.wisp, this.stories.shopVan.model.root, this.stories.shopVan.customer.root, ...this.stories.calendar.roots, this.stories.quietStops.things, this.stories.pastor.root, this.stories.pastor.seated.root, this.stories.queasy.spill, ...this.stroll.roots, this.stories.tractor.tractor.root, this.trailer.root, ...this.stories.traffic.everything, this.stories.postman.root, this.stories.kaljusRide.root, this.stories.kaljusRide.devil.mesh, this.stories.iceFishing.camp.root, this.stories.oneSki.leena.root, this.stories.oneSki.fort.root, this.stories.yesterdaysCar.waiting.root, this.stories.kustasShop.shop.root, this.stories.kustasShop.flying.root, this.stories.kustasShop.onRack.root, this.stories.grove.old.root, ...this.stories.ball.roots, this.stories.greyOne.animal.root, this.den.arm, this.den.board, this.stories.races.line.root, ...this.outfit.extras.everything]);
     openTailor();
     this.renderStill();
     await progress(1, 'Ready');
@@ -1158,9 +1163,27 @@ class Application {
     return { distance, sideways: textShare * distance * tangent * (width / height), upwards: portrait ? 0.30 * distance * tangent : -0.05 * distance * tangent };
   }
 
+  // One broad scrape instead of wheel tracks, and snow along the whole flank.
+  scrape(dt, speed) {
+    const { physics, tracks } = this;
+    const { stance: { wheels, size } } = physics.dynamics;
+    const [sin, cos] = [Math.sin(physics.yaw), Math.cos(physics.yaw)];
+    const { aside } = physics.tipping;
+    const isMoving = speed > 0.3;
+    wheels.forEach((_, i) => tracks.stampWheel(i, physics.x + cos * aside, physics.z - sin * aside, size.hx * 1.5, isMoving && !i ? 0.7 : 0));
+    if (!isMoving || this.random() > speed * dt * 9) return;
+    const along = this.random.range(-size.hz, size.hz);
+    const [x, z] = [physics.x + cos * aside + sin * along, physics.z - sin * aside + cos * along];
+    this.puffs.emit({ x, y: groundHeight(x, z) + 0.12, z }, { x: physics.vx * 0.5 + this.random.range(-1, 1), y: this.random.range(0.6, 1.9), z: physics.vz * 0.5 + this.random.range(-1, 1) }, { size: this.random.range(0.28, 0.52), growth: 1.4, life: this.random.range(0.6, 1.2), alpha: 0.34, gravity: 1.5 });
+  }
+
   leaveTracks(dt) {
     const physics = this.physics;
     const speed = Math.hypot(physics.vx, physics.vz);
+    if (physics.tipping.isDown) {
+      this.scrape(dt, speed);
+      return;
+    }
     physics.dynamics.stance.wheels.forEach((wheel, i) => {
       const p = physics.wheelWorld(i);
       const locked = physics.isLocked(i);

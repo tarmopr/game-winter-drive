@@ -9,7 +9,7 @@ const IN_HIS_HAND = { x: -0.80, y: 1.27, z: 0.14, scale: 2.6 };
 // Socks hang by their cuffs.
 const HANGS = { socks: { drop: 0.24, turn: Math.PI / 2 } };
 
-// How each neighbour takes a present. gives: what comes back, because nobody leaves a house empty-handed. loves: an answer for one thing alone. delights: what is found when somebody gets the one thing that was theirs.
+// How each neighbour takes a present. gives: what comes back, because nobody leaves a house empty-handed. swaps: what one thing alone is worth to them, every time. loves: an answer for one thing alone. delights: what is found when somebody gets the one thing that was theirs.
 const NEIGHBOURS = {
   kuuse: { to: ['Leidale', 'For Leida'], thanks: ['Mulle? Istu, kohvi juba keeb. Kohv keeb alati.', 'For me? Sit down, the coffee is on. The coffee is always on.'], gives: 'coffee', loves: { coffee: ['See on ju minu kohv! Ja ikka kuum.', 'But this is my own coffee! And still hot.'] } },
   kase: { to: ['Ainole', 'For Aino'], thanks: ['Oi, kullake. Nüüd pean ma sulle midagi kuduma.', 'Oh, dear. Now I shall have to knit you something.'], gives: 'socks', loves: { cranberries: ['Jõhvikad! Nüüd tuleb kook. Kilo suhkrut on juba laual.', 'Cranberries! That means cake. The kilo of sugar is on the table already.'], socks: ['Kaks vasakut? Siis on paremad kellelgi teisel.', 'Two left ones? Then somebody else has the right ones.'] } },
@@ -19,7 +19,7 @@ const NEIGHBOURS = {
   mae: { to: ['Evile', 'For Evi'], thanks: ['Kanad arutasid. Nad on nõus.', 'The hens have talked it over. They accept.'], gives: 'egg', delights: { alarm: 'rooster' }, loves: { alarm: ['Äratuskell! Kukk on sinu! … Kukk ütles ei.', 'An alarm clock! The rooster is yours! … The rooster says no.'], egg: ['See on ju meie oma! Kana tahab seletust.', 'But that is one of ours! The hen would like an explanation.'] } },
   poldu: { to: ['Antsule', 'For Ants'], thanks: ['Kolmas sel nädalal! Nüüd on komplekt.', 'The third one this week! Now I have the set.'], gives: 'bolt', loves: { knob: ['Minu nupp! Nüüd on puudu ainult masin.', 'My knob! Now the only thing missing is the machine.'], bolt: ['Siin see ongi! Traktor sõidab juba kuu aega ainult vasakule.', 'There it is! For a month now the tractor has only turned left.'] } },
   korterid: { to: ['Maiele', 'For Maie'], thanks: ['Annan edasi. Kohe, kui olen ise proovinud.', 'I shall pass it on. As soon as I have tried it myself.'] },
-  oja: { to: ['Tiiule', 'For Tiiu'], thanks: ['Mis? Kingitus? Oota, ma panen hambad suhu!', 'What? A present? Wait, let me put my teeth in!'] },
+  oja: { to: ['Tiiule', 'For Tiiu'], thanks: ['Mis? Kingitus? Oota, ma panen hambad suhu!', 'What? A present? Wait, let me put my teeth in!'], swaps: { bowl: 'alarm' }, loves: { bowl: ['Kauss! Hammastele, ööseks! Vastu saad kella. Ma ei kuule seda nagunii.', 'A bowl! For my teeth, at night! Take the clock. I cannot hear it anyway.'] } },
   metsa: { to: ['Unole', 'For Uno'], thanks: ['…', '… (For Uno, that was a speech.)'], gives: 'cone', loves: { cone: ['… !', '… ! (It was one of his favourites.)'] } },
   ranna: { to: ['Kajale', 'For Kaja'], thanks: ['Vanaema ütles: tühja käega sauna ei tulda.', 'My grandmother said: never come to a sauna empty-handed.'] },
   lounatalu: { to: ['Reinule', 'For Rein'], thanks: ['Hea küll. Täna on parkimine tasuta.', 'Very well. Tonight the parking is free.'] },
@@ -63,7 +63,7 @@ const MOOSE = {
   },
 };
 
-const BACK = { coffee: 'Coffee in a jar, in return', socks: 'Wool socks, in return', egg: 'An egg, in return', bolt: 'A spare bolt, in return', cone: 'A pine cone, in return', apple: 'An apple, in return', kroon: 'An old kroon, in return' };
+const BACK = { coffee: 'Coffee in a jar, in return', socks: 'Wool socks, in return', egg: 'An egg, in return', bolt: 'A spare bolt, in return', cone: 'A pine cone, in return', apple: 'An apple, in return', alarm: 'An alarm clock, in return', kroon: 'An old kroon, in return' };
 
 const quoted = (name) => ([estonian, english]) => [`${name}: „${estonian}“`, `“${english}”`];
 const asTold = (line) => line;
@@ -126,7 +126,7 @@ export class Gifts {
   // Who would take it: the one in the car first, then whoever stands outside, then the house whose yard this is.
   get taker() {
     const { stories, surprises, snowman, physics } = this.village;
-    const { pastor, santa, nightShop, moose, postman, kaljusRide, iceFishing, grove, sleeper, hall } = stories;
+    const { pastor, santa, nightShop, moose, postman, kaljusRide, iceFishing, grove, sleeper, hall, calendar } = stories;
     const awayFrom = ({ x, z }) => Math.hypot(physics.x - x, physics.z - z);
     if (santa.isAboard) return { ...SANTA, id: 'santa', pitch: 88, voice: quoted('Jõuluvana') };
     if (pastor.isAboard) return { ...PASTOR, id: 'pastor', pitch: 110, voice: quoted('Õpetaja') };
@@ -137,10 +137,16 @@ export class Gifts {
     if (grove.taker) return grove.taker;
     if (sleeper.taker) return sleeper.taker;
     if (hall.taker) return hall.taker;
+    const outdoors = calendar.festivities.find(({ receives }) => receives)?.receives;
+    if (outdoors) return this.neighbour(outdoors);
     if (nightShop.canServe) return { ...MAIRE, id: 'maire', pitch: 205, voice: quoted('Poe-Maire') };
     if (!snowman.piece.isBroken && awayFrom(snowman.place) < SNOWMAN_REACH) return { ...SNOWMAN, id: 'snowman', voice: asTold };
     const { host } = surprises;
-    return NEIGHBOURS[host?.id] && !surprises.noteOnDoorOf(host) ? { ...NEIGHBOURS[host.id], id: host.id, pitch: 150, voice: quoted(host.person), house: host } : null;
+    return NEIGHBOURS[host?.id] && !surprises.noteOnDoorOf(host) ? this.neighbour(host) : null;
+  }
+
+  neighbour(house) {
+    return { ...NEIGHBOURS[house.id], id: house.id, pitch: 150, voice: quoted(house.person), house };
   }
 
   give(id, taker) {
@@ -165,7 +171,9 @@ export class Gifts {
     if (taker.pitch) sound.mumble(6, taker.pitch);
     const isAgain = times > 0 && taker.house;
     game.say(...taker.voice(taker.loves?.[id] ?? (isAgain ? AGAIN[(times - 1) % AGAIN.length] : taker.thanks)), LINE_STAYS);
-    if (taker.gives && taker.gives !== id && times === 0) this.returnFavour(taker.gives);
+    const favour = taker.gives !== id && times === 0 ? taker.gives : null;
+    const back = taker.swaps?.[id] ?? favour;
+    if (back) this.returnFavour(back);
   }
 
   returnFavour(thing) {

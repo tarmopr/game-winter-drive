@@ -1,9 +1,12 @@
-import { clamp, damp } from './util.js';
+import { clamp, damp, lerp, smoothstep } from './util.js';
 
 const RESTLESS_AFTER = 10;
 const SINGS_AFTER = 24;
 const SLEEPS_AFTER = 40;
 const FAST = 9;
+// A hound knows when a wheel is about to leave the ground, and which way to throw his weight.
+const FEELS_IT_LIFT = [0.70, 0.92];
+const LEANS_AGAINST = 0.15;
 const WILDLIFE_REACH = 48;
 const ACTS = {
   joy: { seconds: 3.6, barks: [0.25, 0.7, 1.5] },
@@ -76,7 +79,8 @@ export class Passenger {
     const acceleration = clamp((car.speed - this.lastSpeed) / dt, -12, 12);
     this.lastSpeed = car.speed;
     this.spring(this.surge, clamp(-acceleration * 0.011, -0.07, 0.10), dt);
-    this.spring(this.lean, clamp(-car.speed * car.yawRate * 0.016, -0.10, 0.10), dt);
+    const thrownOut = clamp(-car.speed * car.yawRate * 0.016, -0.10, 0.10);
+    this.spring(this.lean, lerp(thrownOut, -Math.sign(thrownOut) * LEANS_AGAINST, smoothstep(...FEELS_IT_LIFT, car.tipping.strain)), dt);
   }
 
   keepTime(car, dt, spotted) {

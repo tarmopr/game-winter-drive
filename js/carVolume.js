@@ -156,11 +156,14 @@ float carShadow(vec3 worldPoint, vec3 toLight, float reach, float hardness) {
 
 float carOcclusion(vec3 worldPoint) {
   vec3 local = (uCarInverse * vec4(worldPoint, 1.0)).xyz;
-  if (any(greaterThan(abs(local - uCarVolumeCentre), uCarVolumeHalf + vec3(-0.02, 0.4, -0.02)))) return 1.0;
-  float low = clamp(carDistance(local + vec3(0.0, 0.07, 0.0)) / 0.16, 0.0, 1.0);
-  float high = clamp(carDistance(local + vec3(0.0, 0.26, 0.0)) / 0.52, 0.0, 1.0);
-  vec2 toEdge = uCarVolumeHalf.xz - abs(local.xz - uCarVolumeCentre.xz);
-  float reach = smoothstep(0.02, 0.42, min(toEdge.x, toEdge.y));
+  // A car that lies on its side is above the ground with its doors.
+  vec3 up = mat3(uCarInverse) * vec3(0.0, 1.0, 0.0);
+  vec3 toEdge = uCarVolumeHalf - abs(local - uCarVolumeCentre) + abs(up);
+  float nearest = min(min(toEdge.x, toEdge.y), toEdge.z);
+  if (nearest < 0.02) return 1.0;
+  float low = clamp(carDistance(local + up * 0.07) / 0.16, 0.0, 1.0);
+  float high = clamp(carDistance(local + up * 0.26) / 0.52, 0.0, 1.0);
+  float reach = smoothstep(0.02, 0.42, nearest);
   return mix(1.0, (0.35 + 0.65 * low) * (0.12 + 0.88 * high), reach);
 }
 `;

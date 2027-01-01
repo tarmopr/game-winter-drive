@@ -53,6 +53,8 @@ const DEEDS = {
   play: ['Rahvamajas mängiti „Kadunud hapukoort“. Hapukoort otsitakse edasi.', 'The Missing Sour Cream was performed at the village hall. The search for the sour cream goes on.'],
   'prompter did it': ['Rahvamaja varguses tunnistati süüdi suflöör. Ta ei lausunud sõnagi. Ta sosistas.', 'The prompter has been found guilty of the theft at the village hall. The prompter did not say a word. The prompter whispered.'],
   'sour cream': ['Poes on hapukoort! Üks purk. Müüki see ei tule.', 'There is sour cream at the shop! One jar. It is not for sale.'],
+  'right way up': ['Maanteeäärne pood on nüüd püsti. Riiulid vajavad harjumist.', 'The shop by the main road is upright now. The shelves take some getting used to.'],
+  'good swap': ['Rändkaupmees vahetas bussi kuke vastu. Kumbki ei kahetse, kukk kaasa arvatud.', 'The travelling trader has swapped his van for a rooster. Nobody has any regrets, and that includes the rooster.'],
   rooster: ['Mäe Evi sai äratuskella. Kukk on lähemad nädalad vaba.', 'Evi at Mäe has an alarm clock. The rooster has the next few weeks off.'],
   'raudi shod': ['Kadunud hobuseraud on jalas tagasi. Hobune kommentaare ei andnud.', 'The missing horseshoe is back on its hoof. The horse declined to comment.'],
   'white heat': ['Sepikoja kohal nähti tähesadu. Ilmateenistus seda ei lubanud.', 'A shower of stars was seen over the smithy. The weather service had not promised any.'],

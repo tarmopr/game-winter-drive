@@ -824,6 +824,13 @@ export class SoundScape {
     for (const [ratio, level] of [[1, 1], [2.32, 0.5], [4.25, 0.25]]) this.voice([[0, 2150 * ratio, level], [0.28 / ratio, 2150 * ratio, 0.0001]], { type: 'sine', filter: ['highpass', 1200, 0.5], gain: 0.07, wet: true, delay: delay + this.random() * 0.02 });
   }
 
+  // Fired clay without a crack in it. With one it would only say "tock".
+  bowlRings(strength = 1) {
+    const pitch = 0.97 + this.random() * 0.06;
+    for (const [note, level, seconds] of [[930, 1, 0.34], [2380, 0.42, 0.16], [4050, 0.20, 0.08]]) this.voice([[0, note * pitch, level], [seconds, note * pitch, 0.0001]], { type: 'sine', filter: ['lowpass', 6000, 0.5], gain: 0.14 * strength, wet: true });
+    this.burst({ from: 1700, to: 1100, q: 1.4, seconds: 0.025, gain: 0.16 * strength });
+  }
+
   card(delay = 0) {
     this.burst({ filter: 'highpass', from: 2400, to: 900, q: 0.6, seconds: 0.045, gain: 0.13, delay });
     this.burst({ from: 420, to: 240, q: 1.2, seconds: 0.05, gain: 0.12, delay: delay + 0.012 });

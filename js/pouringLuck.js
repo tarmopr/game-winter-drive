@@ -3,17 +3,19 @@ import { distanceToObstacle } from './colliders.js';
 import { FortuneCorner, POURING } from './fortuneCorner.js';
 import { FORTUNES, WISHERS } from './fortunes.js';
 import { HOSTS } from './hosts.js';
-import { groundHeight } from './layout.js';
+import { groundHeight, houses } from './layout.js';
 import { OUT_OF_SIGHT, placesByRoad, RoadsideScene } from './roadsides.js';
 import { Talk } from './talk.js';
 import { shuffled } from './util.js';
 
 const HOME = 'oja';
+const home = houses.find(({ id }) => id === HOME);
 const NEEDS_ROOM = 1.9;
 const FOOTPRINT = 1.0;
 const SLOPES_BY = 0.24;
 const HEARS_HORN_WITHIN = 30;
 const LINE_STAYS = 5;
+const TAKES_WITHIN = 11;
 const SMOKES_EVERY = 0.5;
 const KEEPS_OFF_CAR = 0.4;
 const SHEET = { x: 0.71, z: -0.95, hx: 0.85, hz: 0.06 };
@@ -87,6 +89,11 @@ export class PouringLuck extends RoadsideScene {
 
   get since() {
     return this.pouredAt === null ? null : this.clock - this.pouredAt;
+  }
+
+  // The house of whoever stands here and would take a present.
+  get receives() {
+    return this.root.visible && this.distance < TAKES_WITHIN && this.state !== 'pouring' ? home : null;
   }
 
   // Not while somebody is on the way to her door, or she would have to be in two places.

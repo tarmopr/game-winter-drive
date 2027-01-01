@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Figure, v3, ellipsoid, taperedCapsule, blend, mix3, step01 } from './sculpt.js';
+import { GLAZES, addBowl, placedBowl } from './bowls.js';
 import { valueNoise, makeRandom } from './util.js';
 import { villageMaterial } from './lighting.js';
 
@@ -601,6 +602,9 @@ const MODELS = {
     work.of('glossy').add(lathe([[0.041, 0.084], [0.041, 0.096], [0.034, 0.106], [0.034, 0.112], [0, 0.112]], 48), glass);
     work.of('waxy').add(lathe([[0.0372, 0.106], [0.0380, 0.108], [0.0380, 0.121], [0.0365, 0.123], [0, 0.123]], 48), lid);
     work.printed(new THREE.CylinderGeometry(0.0416, 0.0416, 0.046, 24, 1, true, -0.95, 1.9).translate(0, 0.048, 0), handLabel('Hapukoor', 'rekvisiit'));
+  },
+  bowl(work) {
+    addBowl(work.of('glossy'), GLAZES.honey, placedBowl(0, 0.001, 0, { size: 0.78 }), 72);
   },
   jug(work) {
     const profile = [[0, 0.001], [0.044, 0.001], [0.050, 0.005], [0.066, 0.040], [0.073, 0.074], [0.069, 0.106], [0.053, 0.136], [0.041, 0.156], [0.039, 0.176], [0.044, 0.196], [0.046, 0.200], [0.043, 0.202], [0.036, 0.194], [0.033, 0.170], [0.034, 0.150], [0, 0.146]];

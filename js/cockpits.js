@@ -5,6 +5,7 @@ import { STEERING_WHEEL, buildGearLever, buildHandbrake, cowl, furnishBus, furni
 import { BLACK, WHITE, gauge, small } from './cockpitGauges.js';
 import { JONNIPUNN } from './cockpitTractor.js';
 import { EILNE } from './cockpitEilne.js';
+import { KOLMAS } from './cockpitKolmas.js';
 import { ESIMEES } from './cockpitEsimees.js';
 import { MULL } from './cockpitMull.js';
 import { KAHLAJA } from './cockpitKahlaja.js';
@@ -445,6 +446,6 @@ const PAASIK = {
   },
 };
 
-export const COCKPITS = { punane: SIGULI, mossu: MOSSU, sapakas: SAPAKAS, taatsun: TAATSUN, sirje: SIRJE, kärt: KART, simman: SIMMAN, metsis: METSIS, esimees: ESIMEES, mull: MULL, viuh: VIUH, kahlaja: KAHLAJA, paasik: PAASIK, jonnipunn: JONNIPUNN, 'külgkorv': KYLGKORV, eilne: EILNE };
+export const COCKPITS = { punane: SIGULI, mossu: MOSSU, sapakas: SAPAKAS, taatsun: TAATSUN, sirje: SIRJE, kärt: KART, simman: SIMMAN, metsis: METSIS, esimees: ESIMEES, mull: MULL, viuh: VIUH, kahlaja: KAHLAJA, paasik: PAASIK, jonnipunn: JONNIPUNN, 'külgkorv': KYLGKORV, eilne: EILNE, kolmas: KOLMAS };
 
 export const wheelOf = ({ id }) => ({ ...STEERING_WHEEL, ...COCKPITS[id].wheel.at });

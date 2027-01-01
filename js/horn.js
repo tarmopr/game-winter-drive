@@ -138,6 +138,10 @@ export class Horn {
     this.ring(car);
   }
 
+  get lastHonk() {
+    return this.honks.at(-1) ?? null;
+  }
+
   ring(car) {
     this.honks = [...this.honks.filter((at) => this.clock - at < TUNE_LONGEST_GAP * TUNE_LENGTH), this.clock];
     const leapt = this.wildlife.alarm();

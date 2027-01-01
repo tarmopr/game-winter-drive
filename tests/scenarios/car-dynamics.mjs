@@ -107,10 +107,10 @@ export default async (page, shot) => {
     drift = (r) => +r.gas4.split('/')[1].split('@')[0],
     turned = (s) => +s.split('/')[0];
   for (const row of rows) console.log(`measured ${JSON.stringify(row)}`);
-  say('sixteen cars', rows.length === 16);
-  // An engine at the back, five and a half metres of limousine, four tonnes of bus, the pace of a tractor or a single wheel right behind the rider keep the driven wheels where they are.
+  say('seventeen cars', rows.length === 17);
+  // An engine at the back, five and a half metres of limousine, four tonnes of bus, the pace of a tractor, a single wheel right behind the rider or a single one in front that soon slides keep the driven wheels where they are.
   const LETS_GO_LATE = 'eilne';
-  const HOLDS_ITS_TAIL = ['sapakas', 'mull', 'esimees', 'paasik', 'jonnipunn', 'külgkorv'];
+  const HOLDS_ITS_TAIL = ['sapakas', 'mull', 'esimees', 'paasik', 'jonnipunn', 'külgkorv', 'kolmas'];
   say(
     'rear drive swings its tail, front and four wheel drive do not',
     rows.filter((r) => !HOLDS_ITS_TAIL.includes(r.id)).every((r) => (r.toFront ? drift(r) < 15 : drift(r) > 45)),
@@ -145,9 +145,10 @@ export default async (page, shot) => {
     rows.map((r) => `${r.id} ${(r.deep / r.top).toFixed(2)}`).join(', '),
   );
   say('a boat on balloons does not notice it at all', of.kahlaja.deep > 0.95 * of.kahlaja.top, `${of.kahlaja.deep} of ${of.kahlaja.top} km/h`);
+  const LIES_DOWN = 'kolmas';
   say(
     'light braking in a fast bend stays calm',
-    rows.every((r) => r.dab < 16),
+    rows.every((r) => r.id === LIES_DOWN || r.dab < 16),
     rows.map((r) => `${r.id} ${r.dab}`).join(', '),
   );
   const heights = await page.evaluate(async () => {

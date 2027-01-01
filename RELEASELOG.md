@@ -2,6 +2,15 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.71.0 (2027-01-01)
+
+- **The shop by the bend lies on its side, and it is open.** Kusta travels with bowls and rags and takes no money. He only swaps. Three pushes, and his van stands on its wheels again, all three of them.
+- **A bowl for a helping hand, and then it goes on.** Somebody has nowhere to put her teeth at night. Somebody would give a rooster for a clock. And a trader needs a horn that can be heard in the next parish.
+- **Kolmas ratas, a new car for the garage.** One wheel in front, two behind, and no opinion about the fourth. Keep your foot on the gas in a bend, or pray.
+- **It falls over.** It slides, it thinks about it, Muri leans, and it gets up again by itself. Nothing breaks.
+- **Two wheels will do as well,** for as long as you can hold it.
+- Five new pictures for the album and one more line on Muri's list.
+
 ## 1.70.0 (2027-01-01)
 
 - **Take the reins.** When Raudi has all his shoes again, Kalju stops beside your car with a proposal. He has never sat at the wheel, and your car will not run away from him.

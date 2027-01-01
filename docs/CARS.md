@@ -1,6 +1,6 @@
 # The cars
 
-Sixteen cars, sixteen characters. One of them is a tractor, one is a boat, one is a motorcycle with a basket beside it, one has its only door in its face, one has doors that open upwards, one needs two parking places, and one has a single seat. A car's character comes from the same things as in a real one: how heavy it is, how strong, how long, which wheels pull, and where the weight sits. It is never scripted: no line of code says "this car drifts". The cars of the neighbours are the exception: they roll along a line (`js/traveller.js`), and only yours obeys the snow. In a race they pull, brake and take bends by the figures of their own car (`js/racing.js`), but they never slide. When two rolling cars bump, only the difference in speed counts, and each takes about half of it.
+Seventeen cars, seventeen characters. One of them is a tractor, one is a boat, one is a motorcycle with a basket beside it, one has three wheels and falls over, one has its only door in its face, one has doors that open upwards, one needs two parking places, and one has a single seat. A car's character comes from the same things as in a real one: how heavy it is, how strong, how long, which wheels pull, and where the weight sits. It is never scripted: no line of code says "this car drifts". The cars of the neighbours are the exception: they roll along a line (`js/traveller.js`), and only yours obeys the snow. In a race they pull, brake and take bends by the figures of their own car (`js/racing.js`), but they never slide. When two rolling cars bump, only the difference in speed counts, and each takes about half of it.
 
 Who owns which car and how it is earned is also in [VILLAGE.md](VILLAGE.md#cars-and-their-owners) and [ACCOMPLISHMENTS.md](ACCOMPLISHMENTS.md). How to add one to the code is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
@@ -142,7 +142,11 @@ A cabin is an entry in `COCKPITS` (`js/cockpits.js`), built from parts in `js/co
 Know these before you promise a behaviour:
 
 - **Leaning costs little.** Two wheels that share a load hold better than one that carries most of it, but on snow this takes only one to three per cent of the grip, from both axles alike. Height is felt when you brake and when you give gas, hardly in a steady bend.
-- **No car can roll over.** Snow cannot push hard enough for that: even the tallest one would need half as much grip again. Külgkorv is the one that could, because its weight sits close to the two wheels in line. Here the basket stops at 17 degrees, where a driver in life would let go of the throttle. The lean is only to be seen and to be found: the wheel in the air takes no weight away from the other two and draws no track.
+- **Only Kolmas ratas can roll over.** One law holds for all cars (`js/tipping.js`): a car goes over when a bend pushes harder than its weight holds it down, and that depends on how high the weight sits and how far it is from the line between the outer wheels. Snow cannot push hard enough to lift anybody with four wheels; the nearest is Mull, at two thirds of what it takes. With one wheel in front that line runs close past the weight, and closer still on the brakes, when the weight moves forward to where there is only the one wheel.
+- **Kolmas ratas falls over more easily than its kind does in winter.** In life one on packed snow would rather slide than tip. Its tyres hold 1.15 times an ordinary grip here, and that is just enough to fall at 40 km/h with the wheel hard over. Otherwise nobody would ever find out.
+- **A car that lies on its side gets up by itself** within four to eight seconds, by how far it slid, and nothing is broken. Meanwhile neither pedal nor wheel does anything; **Back to road** helps at once. What lies there is as wide as it looks: it stops at trees and walls, and the neighbours drive round it. A trailer on its hook is pulled aside by the ball and does not fall over itself.
+- **Muri leans against it, and it does not help.** He moves before the wheel lifts, so whoever watches him knows. His thirty kilos are not in the sum.
+- **Külgkorv could roll over, and does not.** Its weight sits close to the two wheels in line, and it is left out of that law by name (`reachesOut` in `SidecarStance`), because whoever rides one hangs out on the light side. Here the basket stops at 17 degrees, where a driver in life would let go of the throttle. The lean is only to be seen and to be found: the wheel in the air takes no weight away from the other two and draws no track.
 - **Külgkorv pulls aside less than in life.** The arms of the driver hold most of it (`HELD_BY_ARMS`). Nobody wants to steer against a motor for a whole evening. It has no brake on the third wheel, and the basket is as heavy empty as with Muri in it.
 - **Külgkorv's figures come from general knowledge about its class:** heavy machines with a basket, of the fifties to the seventies. No measured road test was found.
 - **Eilne is quicker through the bends of winter than its kind.** Nobody seems to have measured one on snow. That it pushes wide first and swings late is told by its weight, a third in front, and by what owners say about cars with everything behind the axle. Its front tyres hold better here than in life, or it would not turn in at all.
@@ -150,7 +154,7 @@ Know these before you promise a behaviour:
 - **The heights are estimates** from the class of the car (saloons, vans, off-roaders), because nobody seems to have published them for these old types.
 - **There is no left and right,** except for the handbrake, whose cable bites on one side first, and for whatever has a wheel beside it (`aside`). Otherwise each axle is one wheel, and there is no differential.
 - **On the rink, spinning wheels swing the car harder** than they would in life. Otherwise a doughnut would take ten seconds.
-- **All ordinary cars have the same drawn axles and the same outline for collisions,** and their `wheelbase` is a figure for handling, not for the drawing. `js/stance.js` holds the outlines. The bus has 3.45 m between the axles and five circles along its sides instead of three. Esimees has 3.07 m and five narrower circles. The tractor has 1.70 m. Viuh has 2.32 m, and Kahlaja 1.94 m and the widest stance of all. Külgkorv has 1.45 m, two wheels in line and a third one 1.13 m beside them. Eilne has 2.41 m, and its figure is the same as its drawing. Mull has 1.46 m, and its hind wheels are drawn close together, but the physics, which knows no left and right, does not notice.
+- **All ordinary cars have the same drawn axles and the same outline for collisions,** and their `wheelbase` is a figure for handling, not for the drawing. `js/stance.js` holds the outlines. The bus has 3.45 m between the axles and five circles along its sides instead of three. Esimees has 3.07 m and five narrower circles. The tractor has 1.70 m. Viuh has 2.32 m, and Kahlaja 1.94 m and the widest stance of all. Külgkorv has 1.45 m, two wheels in line and a third one 1.13 m beside them. Eilne has 2.41 m, and its figure is the same as its drawing. Kolmas ratas has 1.83 m, one wheel in front and two behind, 1.20 m apart. Mull has 1.46 m, and its hind wheels are drawn close together, but the physics, which knows no left and right, does not notice.
 - **The tractor is twice as fast as in life.** Its kind did 15 to 18 km/h in top gear. A lap round the village would take a quarter of an hour, so here it runs out of breath at 35.
 - **The bus stands lower than in life** (21 cm instead of about 30), because it would wade through deep snow nearly like Metsis otherwise. In life it would dig itself in with its narrow driven wheels, and here nobody gets stuck.
 - **Wheel size does not change the pull or the top speed.** In a real car the gearing makes up for it, and here it is in `pull` and `topSpeed` already. Nor does width change the grip on the road: narrow tyres cut through snow and wide ones float, and which is better depends on the snow, so `tyres` says it.
@@ -160,7 +164,7 @@ Know these before you promise a behaviour:
 - **Kahlaja is faster than in life.** Its kind crawls over the ice at 20 to 30 km/h. Its tyres are figured a third smaller than the largest of them, because there has to be a body between them.
 - **There are no gears,** neither to choose nor in the pull. You only hear them, and see them on a rev counter (`js/gearbox.js`).
 
-Removing one of these is a change of the physics of all sixteen cars: measure before and after, and drive each of them.
+Removing one of these is a change of the physics of all seventeen cars: measure before and after, and drive each of them.
 
 ## The figures
 
@@ -184,6 +188,7 @@ The check `docs` compares these three tables with the code.
 | **Jonnipunn** | Rear | 1560 | 38 % | 1.70 | 0.80 | 7600 | 20 | 40 |
 | **Külgkorv** | Rear | 420 | 33 % | 1.45 | 0.66 | 1700 | 44 | 86 |
 | **Eilne** | Rear | 1230 | 35 % | 2.41 | 0.46 | 3800 | 173 | 104 |
+| **Kolmas ratas** | Rear | 470 | 37 % | 1.83 | 0.66 | 1900 | 29 | 79 |
 
 | Car | Tyres, front / rear | Steering | Softness | Brakes | Unwillingness to turn, kg·m² |
 | --- | --- | --- | --- | --- | --- |
@@ -203,6 +208,7 @@ The check `docs` compares these three tables with the code.
 | **Jonnipunn** | 1.05 / 1.25 | 5.00 | 0.55 | 0.80 | 1045 |
 | **Külgkorv** | 1.06 / 1.12 | 5.50 | 0.70 | 0.75 | 215 |
 | **Eilne** | 1.40 / 0.94 | 6.20 | 1.10 | 1.08 | 2963 |
+| **Kolmas ratas** | 1.16 / 1.14 | 6.50 | 1.20 | 0.90 | 384 |
 
 The last column is worked out from mass, wheelbase and `swing`.
 
@@ -224,6 +230,7 @@ The last column is worked out from mass, wheelbase and `swing`.
 | **Jonnipunn** | 400 mm | 610 mm | 210 mm | 0.14 |
 | **Külgkorv** | 125 mm | 340 mm | 105 mm | 1.39 |
 | **Eilne** | 150 mm | 308 mm | 225 mm | 1.25 |
+| **Kolmas ratas** | 152 mm | 285 mm | 140 mm | 1.16 |
 
 The last column is worked out from the others: 1 is Siguli, and less is better. Jonnipunn's front wheels are smaller, 330 mm and 150 mm wide, and so are Viuh's, 255 mm and 190 mm wide, and Kahlaja's, 560 mm and 400 mm wide.
 
@@ -249,8 +256,9 @@ Measured with the real physics by the check `car-dynamics`, on a ploughed road u
 | Jonnipunn | never | never | 35 km/h | 18.5 m | 49° → 44° | 2° | 6° | 22 km/h | 1.5 |
 | Külgkorv | 3.4 s | 5.4 s | 79 km/h | 19.3 m | 42° → 27° | 3° | 12° | 7 km/h | 1.9 |
 | Eilne | 3.5 s | 5.6 s | 96 km/h | 14.1 m | 44° → 42° | 50° | 15° | 9 km/h | 1.9 |
+| Kolmas ratas | 2.9 s | 6.5 s | 70 km/h | 16.5 m | 52° → 37° | 5° | falls over | 12 km/h | 1.9 |
 
-How to read it: with rear-wheel drive the second number of the turn is larger, with front-wheel drive it is smaller. Kahlaja does not notice deep snow at all, and Metsis goes through it at half its speed; nobody else comes near them. Sapakas hardly slides, because the engine presses on the driven wheels and there is little power to break them loose. Paasik does not slide at all under gas: 115 horsepower have four tonnes to move. Jonnipunn loses a third of its speed in deep snow where Siguli loses six sevenths, and turns on a saucer. Mull needs three times as long as Siguli to reach 54 km/h, and turns nearly as far as KÄRT. Eilne has the highest speed after Viuh and needs the longest road for it; gas in a bend does nothing at first, and after four seconds the tail is 50° out. Nobody else's comes out so late and so far. Esimees needs the longest road to stop. Viuh is the quickest in everything that has to do with a ploughed road, and the slowest of all beside it. Kahlaja is the other way round: quick off the mark, soon out of breath, the last to stop, and on the open lake it leaves everybody behind.
+How to read it: with rear-wheel drive the second number of the turn is larger, with front-wheel drive it is smaller. Kahlaja does not notice deep snow at all, and Metsis goes through it at half its speed; nobody else comes near them. Sapakas hardly slides, because the engine presses on the driven wheels and there is little power to break them loose. Paasik does not slide at all under gas: 115 horsepower have four tonnes to move. Jonnipunn loses a third of its speed in deep snow where Siguli loses six sevenths, and turns on a saucer. Mull needs three times as long as Siguli to reach 54 km/h, and turns nearly as far as KÄRT. Eilne has the highest speed after Viuh and needs the longest road for it; gas in a bend does nothing at first, and after four seconds the tail is 50° out. Nobody else's comes out so late and so far. Kolmas ratas turns further than Siguli off the gas and less than Metsis on it: the single wheel in front has little to hold on to once the weight moves back. Braking in a fast bend has no angle of the tail, because by then it lies on its side. Esimees needs the longest road to stop. Viuh is the quickest in everything that has to do with a ploughed road, and the slowest of all beside it. Kahlaja is the other way round: quick off the mark, soon out of breath, the last to stop, and on the open lake it leaves everybody behind.
 
 Külgkorv is the only one that is not the same to both sides. The table shows its bends to the left. Measured by the same check:
 
@@ -265,7 +273,7 @@ All other cars turn as far to one side as to the other and keep their line, and 
 
 ## What each one would like to do
 
-Every car has one thing it would like to do once, and says so on its card in the garage. It follows from the figures above: it is what this car does better than the others, or at least with more conviction. The exact conditions are in [ACCOMPLISHMENTS.md](ACCOMPLISHMENTS.md#in-its-own-way-omamoodi-16), the code in `js/ownWays.js`. Measured with an autopilot.
+Every car has one thing it would like to do once, and says so on its card in the garage. It follows from the figures above: it is what this car does better than the others, or at least with more conviction. The exact conditions are in [ACCOMPLISHMENTS.md](ACCOMPLISHMENTS.md#in-its-own-way-omamoodi-17), the code in `js/ownWays.js`. Measured with an autopilot.
 
 | Car | Would like to | Why this one, and what was measured |
 | --- | --- | --- |
@@ -285,6 +293,7 @@ Every car has one thing it would like to do once, and says so on its card in the
 | Jonnipunn | Push a silage bale 7 metres | Its pull, at walking pace, against 420 kilograms. |
 | Külgkorv | Fly the basket for 2.2 seconds | The only one with something to lift. An autopilot at 65 km/h keeps it up for 2.8 seconds in the longest right-hand bend of the main road. |
 | Eilne | Drive exactly 88 km/h | Heavy, smooth and with a long breath: it goes past the figure slowly enough to hit it. Most of the others never get that far. From a standstill it needs one of about ten stretches of the main road. |
+| Kolmas ratas | Take a bend on two wheels | The only one that can. A wheel has to hang in the air for 0.9 seconds and come down again on the side it belongs to. About 40 km/h, the wheel hard over, and straight again as soon as it lifts. |
 
 ## Car by car
 
@@ -447,15 +456,26 @@ Every car has one thing it would like to do once, and says so on its card in the
 - **Aboard:** three behind the seats with their knees up, four on the roof. The boot is in front.
 - **How it is made:** an ordinary body (`js/carBody.js`) with its own shape and steel, on `EILNE_STANCE`; the wheels on it are wider behind than in front. `js/roofDoors.js` cuts the doors out of the finished metal with `js/cutMetal.js`, which `js/carDoor.js` uses too, and only when somebody is about to open them. In the garage they go up by themselves, as long as there is room under the lamp. `js/cockpitEilne.js` is the driver's place. What happens at 88 km/h is in `js/backIn1987.js` and has nothing to do with how it drives.
 
+### Kolmas ratas, "Third Wheel"
+
+- **Type:** a small delivery van of the seventies with one wheel in front and two behind. Three wheels counted as a motorcycle, so the tax was lower and the licence easier. Its body is of plastic, and its makers knew what people said about it.
+- **Whose:** Kusta's, who travels with bowls and rags and has never in his life sold anything. He swapped the fourth wheel for a bowl. Earned with `good swap`, by finding him a rooster for a horn.
+- **Drives:** light, narrow and willing, and then it lies down. 470 kg and 29 horses take it to 36 km/h quicker than Siguli. In a bend the gas is the safe pedal: the weight goes back to where there are two wheels, and the nose pushes wide. Lift off or brake with the wheel hard over from about 40 km/h, and the inner wheel comes up. Up to then it is a game, and it can be won: straighten the wheel and it comes down again. Ordinary driving round the village never lifts it.
+- **Inside:** a thin wheel, one dial, two people with a bulge between their knees where the front wheel and the engine live, and behind them shelves with bowls.
+- **Advice:** *In a bend, keep your foot on the gas or pray. Brake only when going straight.*
+- **Sounds:** a small, eager engine right beside your feet, and a horn of two cheerful notes.
+- **Aboard:** three between the shelves, four on the roof, who get down more quickly than they got up.
+- **How it is made:** an ordinary body (`js/carBody.js`) with its own shape, on `KOLMAS_STANCE`, which is a `TricycleStance`: it knows how a body lies on three points and how far it is to the edge. `js/carKolmas.js` holds the figures and the paint, `js/cockpitKolmas.js` the driver's place. Going over is in `js/tipping.js`, and nothing there knows this car by name. Until it is earned, the same van lies by the main road (`js/shopOnItsSide.js`).
+
 ## Adding or tuning a car
 
 Follow [QUALITY.md](QUALITY.md). For a car it means:
 
-1. **Study the real type first.** Find its weight, weight distribution, wheelbase, driven axle, power, torque, tyre size, ground clearance and height, and read what owners and testers of the time said about driving it. Look at photographs from the front, side, rear and three-quarters. Ordinary cars are drawn on axles 2.29 m apart. Anything much shorter or longer needs its own `Stance`, as Esimees and Eilne have. What is not a box with a cabin on top needs its own `coachwork` too, as Mull, Viuh, Kahlaja, Paasik, Jonnipunn and Külgkorv have; a shape with one skin all the way round takes its panes from `js/skinPanes.js`. What a car does not say itself comes from `ORDINARY` in `js/cars.js`. For the sound, listen to one. Numbers and facts may be used; pictures, badges and texts stay out.
+1. **Study the real type first.** Find its weight, weight distribution, wheelbase, driven axle, power, torque, tyre size, ground clearance and height, and read what owners and testers of the time said about driving it. Look at photographs from the front, side, rear and three-quarters. Ordinary cars are drawn on axles 2.29 m apart. Anything much shorter or longer needs its own `Stance`, as Esimees and Eilne have. What is not a box with a cabin on top needs its own `coachwork` too, as Mull, Viuh, Kahlaja, Paasik, Jonnipunn and Külgkorv have; a car that may fall over says in its stance where its flanks touch the ground (`flanks`, `liesAt`, `liesAside`); a shape with one skin all the way round takes its panes from `js/skinPanes.js`. What a car does not say itself comes from `ORDINARY` in `js/cars.js`. For the sound, listen to one. Numbers and facts may be used; pictures, badges and texts stay out.
 2. **Say its character in one sentence** before you choose figures. If an existing car already fits the sentence, choose another type.
 3. **Fill in the figures** from the real ones (`dynamics` stays on one line, because the check `docs` reads it), then exaggerate a little: the difference has to be felt on snow at 40 km/h.
-4. **Measure:** `npm test car-dynamics handling garage garage-drive`. The first one has rules about what each driven axle does. Sapakas, Mull, Esimees, Kahlaja, Paasik, Jonnipunn, Külgkorv and Eilne are the exceptions by name; if a new car breaks a rule for a good physical reason, change the rule and say why. Compare the `measured` lines with the table above and with what the real car is known for.
+4. **Measure:** `npm test car-dynamics handling garage garage-drive`. The first one has rules about what each driven axle does. Sapakas, Mull, Esimees, Kahlaja, Paasik, Jonnipunn, Külgkorv, Eilne and Kolmas ratas are the exceptions by name; if a new car breaks a rule for a good physical reason, change the rule and say why. Compare the `measured` lines with the table above and with what the real car is known for.
 5. **Drive it by hand,** straight after Siguli: a start, a bend with and without gas, a stop, the handbrake, a drift, deep snow and the lake. On a keyboard and in a phone's shape.
 6. **Look at it** from all sides, by night and in the garage, beside your photographs. Snow, lamps, plate, passengers and things on the roof belong to it too. The rack is there only while something stands on it, so look at the car with it and without. What carries it is built by `buildRackFeet` in its coachwork, and nothing else may hang on that. Then `npm test budget`: a new car needs no more triangles and meshes than the others, because neighbours drive it too. [PERFORMANCE.md](PERFORMANCE.md#shapes) tells how. From a little way off it is drawn with fewer triangles by itself; `npm test detail` shows whether one sees it.
 7. **Write its name, clue, description and advice** in both languages, and give it a `voice`. It also needs a boot: an entry in `BOOTS` (`js/bootRoom.js`), and something it would like to do once: a hint and captions in `js/ownWayPictures.js`, a measure in `js/ownWays.js`.
-8. **Update** this document, [VILLAGE.md](VILLAGE.md), [ACCOMPLISHMENTS.md](ACCOMPLISHMENTS.md), [DESIGN.md](DESIGN.md), the modules in [ARCHITECTURE.md](ARCHITECTURE.md), and the number of cars wherever it is counted: `grep -rniE "sixteen (cars|characters|ways)|Cars \(16\)|=== 16" docs tests --include='*.md' --include='*.mjs' --exclude-dir=node_modules`. A new deed goes into `tests/scenarios/garage.mjs`.
+8. **Update** this document, [VILLAGE.md](VILLAGE.md), [ACCOMPLISHMENTS.md](ACCOMPLISHMENTS.md), [DESIGN.md](DESIGN.md), the modules in [ARCHITECTURE.md](ARCHITECTURE.md), and the number of cars wherever it is counted: `grep -rniE "seventeen (cars|characters|ways)|Cars \(17\)|=== 17" docs tests --include='*.md' --include='*.mjs' --exclude-dir=node_modules`. A new deed goes into `tests/scenarios/garage.mjs`.

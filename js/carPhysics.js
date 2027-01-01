@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { clamp, damp, smoothstep, wrapAngle, lerp, makeRandom } from './util.js';
 import { tyreMiddle } from './carShape.js';
+import { Tipping } from './tipping.js';
 import { driveHeight, roadEdge, nearestRoad, isOnBareIce, obstacles, WORLD_HALF } from './layout.js';
 
 const GRAVITY = 9.81;
@@ -36,6 +37,11 @@ const LIFTS = 6;
 const OFF_THE_GROUND = 0.012;
 const MOST_LIFT = 0.30;
 const LIFT_FOLLOWS = 5;
+
+// What a driven axle can still do with one of its wheels in the air.
+const LEFT_BY_ONE_WHEEL = 0.25;
+const METAL_ON_SNOW = 0.32;
+const SPINS_DOWN = 1.6;
 
 class ObstacleGrid {
   constructor(list) {
@@ -115,6 +121,8 @@ export class CarPhysics {
     this.dynamics = dynamics;
     this.grid = new ObstacleGrid(obstacles);
     this.orientation = new THREE.Quaternion();
+    // How far the middle of the car is from where it would be on all its wheels.
+    this.leansTo = new THREE.Vector3();
     this.suspension = [0, 0, 0, 0];
     this.spin = [0, 0, 0, 0];
     this.up = new THREE.Vector3(0, 1, 0);
@@ -127,6 +135,7 @@ export class CarPhysics {
     this.overhang = [];
     this.overhangImpact = 0;
     this.towing = null;
+    this.tipping = new Tipping();
     this.random = makeRandom(41);
     this.placeAt(70, 205, 0);
   }
@@ -146,6 +155,7 @@ export class CarPhysics {
     Object.assign(this, { x, z, yaw, vx: 0, vz: 0, yawRate: 0, steer: 0, bodyPitch: 0, bodyRoll: 0, pitchRate: 0, rollRate: 0, bodyHeave: 0, heaveRate: 0, lift: 0, throttle: 0, brake: 0, slip: 0, rearSlip: 0, wheelSpin: 0, frontSpin: 0, rearSpin: 0, offroad: 0, speed: 0, lateral: 0, handbrake: false, cablePull: 0, handbrakePull: 0, stuckTime: 0 });
     this.y = driveHeight(x, z);
     this.up.set(0, 1, 0);
+    this.tipping.reset();
     this.settle(1);
     this.towing?.lineUp();
     this.previous = this.snapshot();
@@ -171,7 +181,8 @@ export class CarPhysics {
   }
 
   snapshot() {
-    return { x: this.x, y: this.y, z: this.z, orientation: this.orientation.clone(), bodyPitch: this.bodyPitch, bodyRoll: this.bodyRoll, bodyHeave: this.bodyHeave, steer: this.steer, suspension: [...this.suspension], spin: [...this.spin], towedYaw: this.towing?.heading };
+    const { x, y, z } = this.leansTo;
+    return { x: this.x + x, y: this.y + y, z: this.z + z, orientation: this.orientation.clone(), bodyPitch: this.bodyPitch, bodyRoll: this.bodyRoll, bodyHeave: this.bodyHeave, steer: this.steer, suspension: [...this.suspension], spin: [...this.spin], towedYaw: this.towing?.heading };
   }
 
   surface() {
@@ -184,6 +195,10 @@ export class CarPhysics {
 
   step(input, dt) {
     this.previous = this.snapshot();
+    if (this.tipping.isDown) {
+      this.slideOnSide(dt);
+      return;
+    }
     const { mass, weight, inertia, toFrontAxle, toRearAxle, wheelbase, tyres, brakes, steering, pull, power, topSpeed, stance, aside, drive: { toFront } } = this.dynamics;
     const sin = Math.sin(this.yaw);
     const cos = Math.cos(this.yaw);
@@ -219,14 +234,15 @@ export class CarPhysics {
     const maxFront = frontLoad * grip * tyres.front * evenness;
     const maxRear = rearLoad * grip * tyres.rear * evenness;
     const maxBeside = besideLoad * grip * tyres.rear * evenness;
+    const maxPull = this.tipping.isOffGround ? maxRear * LEFT_BY_ONE_WHEEL : Infinity;
     const [frontDrive, rearDrive] = [drive * toFront, drive * (1 - toFront)];
     const spinning = (force, most) => clamp((Math.abs(force) - most * 0.92) / most, 0, 1);
     this.frontSpin = spinning(frontDrive, maxFront);
-    this.rearSpin = spinning(rearDrive, maxRear);
+    this.rearSpin = spinning(rearDrive, Math.min(maxPull, maxRear));
     this.wheelSpin = Math.max(this.frontSpin, this.rearSpin);
     const handbrakeDrag = input.handbrake ? Math.sign(forward) * maxRear * 0.7 * smoothstep(0, 0.8, speed) : 0;
     const frontLong = clamp(frontDrive, -maxFront * TRACTION, maxFront * TRACTION);
-    const rearLong = clamp(rearDrive - handbrakeDrag, -maxRear * TRACTION, maxRear * TRACTION);
+    const rearLong = clamp(clamp(rearDrive, -maxPull, maxPull) - handbrakeDrag, -maxRear * TRACTION, maxRear * TRACTION);
     const brakeForce = braking * weight * grip * 0.85 * brakes;
 
     const safeForward = Math.max(speed, ROLLING_SPEED);
@@ -291,6 +307,7 @@ export class CarPhysics {
     this.stuckTime = input.throttle > 0.5 && Math.abs(forward) < 0.3 ? this.stuckTime + dt : 0;
 
     this.lift = damp(this.lift, this.liftOf(sideAcceleration), LIFT_FOLLOWS, dt);
+    this.tip(acceleration, sideAcceleration, dt);
     this.settle(1 - Math.exp(-22 * dt));
     // A slope pulls at the body itself, so the tyres push harder than the car speeds up.
     this.sway(acceleration + uphill / mass, sideAcceleration, dt);
@@ -304,8 +321,37 @@ export class CarPhysics {
     });
   }
 
+  tip(along, across, dt) {
+    const { tipping, dynamics } = this;
+    tipping.step(dynamics, along, across, Math.hypot(this.vx, this.vz), dt);
+    this.impact = Math.max(this.impact, tipping.jolt);
+    tipping.jolt = 0;
+  }
+
+  // No wheel does anything any more, and the metal rubs along the snow.
+  slideOnSide(dt) {
+    const pace = Math.hypot(this.vx, this.vz);
+    const left = pace ? Math.max(0, pace - METAL_ON_SNOW * GRAVITY * dt) / pace : 0;
+    this.vx *= left;
+    this.vz *= left;
+    this.yawRate *= Math.exp(-SPINS_DOWN * dt);
+    this.yaw = wrapAngle(this.yaw + this.yawRate * dt);
+    this.x = clamp(this.x + this.vx * dt, -WORLD_HALF + 12, WORLD_HALF - 12);
+    this.z = clamp(this.z + this.vz * dt, -WORLD_HALF + 12, WORLD_HALF - 12);
+    this.collide(dt);
+    this.towing?.follow(dt);
+    this.speed = this.vx * Math.sin(this.yaw) + this.vz * Math.cos(this.yaw);
+    this.lateral = this.vx * Math.cos(this.yaw) - this.vz * Math.sin(this.yaw);
+    Object.assign(this, { throttle: 0, brake: 0, reversing: false, handbrake: false, slip: smoothstep(0.5, 6, pace), rearSlip: 0, wheelSpin: 0, frontSpin: 0, rearSpin: 0, wheelSpeed: 0, stuckTime: 0 });
+    this.tip(0, 0, dt);
+    this.settle(1 - Math.exp(-22 * dt));
+    this.sway(0, 0, dt);
+  }
+
   isInAir(wheel) {
-    return this.lift > OFF_THE_GROUND && Boolean(this.dynamics.stance.wheels[wheel].isBeside);
+    const { x, front, isBeside } = this.dynamics.stance.wheels[wheel];
+    const { isDown, isOffGround, side } = this.tipping;
+    return isDown || (isOffGround && !front && x * side < 0) || (this.lift > OFF_THE_GROUND && Boolean(isBeside));
   }
 
   spinOf(wheel) {
@@ -327,7 +373,7 @@ export class CarPhysics {
     const own = mass + this.towed;
     for (const part of [...stance.hull, ...this.overhang]) {
       const sticksOut = this.overhang.includes(part);
-      const { x: aside = 0 } = part;
+      const aside = (part.x ?? 0) + this.tipping.aside;
       const [rx, rz] = [sin * part.z + cos * aside, cos * part.z - sin * aside];
       const [x, z] = [this.x + rx, this.z + rz];
       for (const o of this.grid.near(x, z)) {
@@ -424,6 +470,9 @@ export class CarPhysics {
     const z = flatForward.addScaledVector(this.up, -flatForward.dot(this.up)).normalize();
     const x = this.up.clone().cross(z).normalize();
     this.orientation.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, this.up, z));
+    this.tipping.lean(stance);
+    this.leansTo.copy(this.tipping.moved).applyQuaternion(this.orientation);
+    this.orientation.multiply(this.tipping.turned);
     this.y = rate >= 1 ? base : lerp(this.y, base, rate);
     wheels.forEach((w, i) => {
       const plane = this.y + (x.y * w.x + z.y * w.z);

@@ -13,6 +13,7 @@ export const DRAWN = { clearance: 0.17, radius: 0.292, width: 0.166 };
 // How far out the middle of a tyre is. Its outer face stays flush with the body, whatever the width.
 export const tyreMiddle = (dynamics, place) => place.x + (Math.sign(place.x) * (DRAWN.width - dynamics.tyreOf(place).width)) / 2;
 const BESIDE_ARCH = 1e-4;
+const LONGEST_COLUMN = 0.07;
 const FLARE_ENDS_AT = [0.24, 0.40];
 const STEEP = 0.4;
 
@@ -90,7 +91,7 @@ export class CarShape {
     const belt = (y - waist) / 0.36;
     let x = this.planWidth(z) * (1 - tumble * belt * belt);
     const flared = flare * smoothstep(...FLARE_ENDS_AT, y);
-    for (const axle of this.stance.axles) {
+    for (const axle of this.stance.arched) {
       const d = Math.hypot(z - axle, y - arch.y);
       x += flared * Math.exp(-(((d - arch.radius) / 0.055) ** 2));
     }
@@ -204,14 +205,14 @@ export class CarShape {
 
   // How far something may reach back from the nose, or forward from the tail, before it is in a wheel arch.
   overhang(sign) {
-    const { arch, stance: { axles: [front, rear] } } = this;
-    return sign > 0 ? this.nose - front - arch.radius : rear - arch.radius - this.tail;
+    const { arch: { radius }, stance: { arched } } = this;
+    return sign > 0 ? this.nose - arched[0] - radius : arched.at(-1) - radius - this.tail;
   }
 
   archLow(z) {
     const { radius, y } = this.arch;
     let low = this.valanceEdge(z);
-    for (const axle of this.stance.axles) {
+    for (const axle of this.stance.arched) {
       const d = z - axle;
       if (Math.abs(d) < radius) low = Math.max(low, y + Math.sqrt(radius ** 2 - d * d));
     }
@@ -219,7 +220,7 @@ export class CarShape {
   }
 
   bodyColumns() {
-    const { arch: { radius }, stance: { axles: [front, rear] } } = this;
+    const { arch: { radius }, stance: { arched } } = this;
     const columns = [];
     const push = (from, to, count) => {
       for (let i = 0; i < count; i++) columns.push(lerp(from, to, i / count));
@@ -228,13 +229,14 @@ export class CarShape {
       for (let i = 0; i <= 26; i++) columns.push(centre - Math.cos((i / 26) * Math.PI) * (radius - 1e-5));
     };
     push(this.tail, this.tail + 0.17, 11);
-    push(this.tail + 0.17, rear - radius - BESIDE_ARCH, 6);
-    columns.push(rear - radius - BESIDE_ARCH);
-    arc(rear);
-    push(rear + radius + BESIDE_ARCH, front - radius - BESIDE_ARCH, 24);
-    columns.push(front - radius - BESIDE_ARCH);
-    arc(front);
-    push(front + radius + BESIDE_ARCH, this.nose - 0.17, 5);
+    let from = this.tail + 0.17;
+    for (const [i, axle] of [...arched].reverse().entries()) {
+      push(from, axle - radius - BESIDE_ARCH, i ? 24 : 6);
+      columns.push(axle - radius - BESIDE_ARCH);
+      arc(axle);
+      from = axle + radius + BESIDE_ARCH;
+    }
+    push(from, this.nose - 0.17, Math.max(5, Math.round((this.nose - 0.17 - from) / LONGEST_COLUMN)));
     push(this.nose - 0.17, this.nose, 11);
     columns.push(this.nose);
     return columns.filter((z, i) => i === 0 || z > columns[i - 1]);

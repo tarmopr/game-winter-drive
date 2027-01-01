@@ -123,6 +123,17 @@ const isFarFromRoads = ({ x, z }) => {
 // In radians: how high the third wheel hangs before it counts as flying.
 const FLIES_FROM = 0.07;
 
+// Radians from which anybody would call it two wheels, and seconds. It counts on the way down again, not on the way over.
+const ON_TWO = { from: 0.025, lasts: 0.9 };
+const restsOneWheel = () => {
+  let hangs = 0;
+  return ({ physics: { tipping: { angle, rate, isDown } }, dt }) => {
+    hangs = angle > ON_TWO.from && !isDown ? hangs + dt : 0;
+    const isComingBack = hangs > ON_TWO.lasts && rate < 0;
+    return isComingBack ? 1 : Math.min(0.99, hangs / ON_TWO.lasts);
+  };
+};
+
 const isPushedAlong = ({ input }) => input.throttle > 0 || input.brake > 0 || input.handbrake;
 
 // How each car shows what it is good at. Every one of them gives a function that is asked in each frame how much of it is done, from 0 to 1.
@@ -142,6 +153,7 @@ const MEASURES = {
   paasik: runsLine94,
   jonnipunn: pushesBale,
   eilne: () => ({ village }) => (village.stories.backIn1987.isPlaying ? 1 : 0),
+  kolmas: restsOneWheel,
   'külgkorv': unbroken(2.2, ({ physics, dt }) => (physics.lift > FLIES_FROM && physics.speed > 2 ? dt : null), { forgives: 0.5 }),
 };
 

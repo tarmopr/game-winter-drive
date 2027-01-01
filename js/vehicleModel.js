@@ -44,7 +44,8 @@ export class VehicleModel {
     this.coach = car.coachwork.assemble(car, this.materials, this.coachRoot, bodywork);
     hangPlates(car, bodywork.material({ map: textureOf(numberPlate(car.plate.text)), roughness: 0.5 }, { salt: 0.3 }), this.coachRoot);
     this.wheels = this.buildWheels(bodywork);
-    this.root.add(shadowsOf(car).mesh);
+    this.contact = shadowsOf(car).mesh;
+    this.root.add(this.contact);
     this.lean = this.dip = this.steer = 0;
   }
 

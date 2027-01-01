@@ -34,16 +34,16 @@ export function chromeBumper(parts, shape, { z, sign, height, width = 0.752, thi
   if (overriders) for (const s of [-1, 1]) parts.of('rubber').box(s * overriders, height, z + sign * 0.148, 0.055, 0.125, 0.045, 0.015);
 }
 
-// A band of plastic wrapped round one end of the car, from one wheel to the other.
-export function mouldedBumper(part, shape, { sign, high, low, bulge = 0.035, offset = 0.012 }) {
+// A band of plastic wrapped round one end of the car, from one wheel to the other. It swells to its full depth over the share of it that grows.
+export function mouldedBumper(part, shape, { sign, high, low, bulge = 0.035, offset = 0.012, wraps = shape.overhang(sign) - BESIDE_WHEEL, grows = 0.12 }) {
   const end = sign > 0 ? shape.nose : shape.tail;
-  const start = end - sign * (shape.overhang(sign) - BESIDE_WHEEL);
+  const start = end - sign * wraps;
   part.patch(44, 8, (a, b) => {
     const swell = bulge * Math.sqrt(Math.sin(Math.PI * Math.min(1, Math.max(0, b))));
     if (a < 0.7) {
       const z = lerp(start, end, Math.sin((a / 0.7) * Math.PI * 0.5));
       const y = lerp(Math.min(low, shape.valanceEdge(z) - 0.004), high, b);
-      const grown = Math.min(1, a / 0.12);
+      const grown = Math.min(1, a / grows);
       return v3(shape.sideX(z, y) + swell * grown * 0.6, y, z + sign * swell * (a / 0.7) ** 4);
     }
     const y = lerp(Math.min(low, shape.valanceEdge(end) - 0.004), high, b);
@@ -88,8 +88,8 @@ export function doorMirrors(parts, frame, shape, { z = 0.605, x = 0.865, y = 0.9
   }
 }
 
-export function mudFlaps(parts, { arch, stance: { halfTrack, axles: [, rear] } }) {
-  for (const s of [-1, 1]) parts.of('rubber').box(s * halfTrack, 0.385, rear - arch.radius - 0.020, 0.18, 0.06, 0.010, 0.004);
+export function mudFlaps(parts, { arch, stance: { rearHalfTrack, axles: [, rear] } }) {
+  for (const s of [-1, 1]) parts.of('rubber').box(s * rearHalfTrack, 0.385, rear - arch.radius - 0.020, 0.18, 0.06, 0.010, 0.004);
 }
 
 export function exhaust(parts, shape) {

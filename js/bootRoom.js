@@ -48,6 +48,7 @@ const BOOTS = {
   kahlaja: BED,
   'külgkorv': { ...LID, width: 0.84, depth: 0.60, rug: 1 },
   eilne: { ...LID, width: 0.98, depth: 0.52, rug: 0 },
+  kolmas: { ...DOORS, width: 1.12, depth: 0.84, rug: 2 },
 };
 const RUGS = [
   ['#7d2622', '#d8c9a4', '#2d4468', '#c0843a', '#42633f'],
@@ -76,6 +77,7 @@ const PLACES = {
   cranberries: { at: [0.030, 0.012, 0.112], turn: 0.12, step: [0.108, 0, 0.044] },
   wellington: { at: [0.175, 0.098, -0.215], turn: 0.22, step: [0, 0.10, 0.09] },
   alarm: { at: [0.262, 0.012, -0.090], turn: -0.25, step: [0.09, 0, 0.02] },
+  bowl: { at: [0.300, 0.012, -0.215], turn: 0.6, step: [0, 0.040, 0] },
   calendar: { at: [-0.225, 0.012, -0.110], turn: 0.30, step: [0.02, 0, 0.05] },
   doily: { at: [-0.075, 0.011, 0.105], turn: 0.4, step: [0.02, 0.012, 0.004] },
   pigPortrait: { at: [0.060, 0.012, -0.270], turn: 0.10, step: [0.03, 0, 0.05] },

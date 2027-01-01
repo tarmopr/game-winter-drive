@@ -342,6 +342,10 @@ const VIEWS = [
 const DRIVER = { height: 1.125, z: -0.17, nods: 0.10, turns: 1.25, widens: 14 };
 const OVER_SHOULDER = { x: 0.02, height: 1.14, z: -0.30, turn: Math.PI };
 const REVERSING_SECONDS = 0.45;
+// When the car goes over, the neck does a part of the work, and the picture turns less than the car.
+const UPRIGHT = new THREE.Vector3(0, 1, 0);
+const HEAD_STAYS_UP = 0.45;
+const TILTS = [0.10, 1.2];
 
 const ROOF = { height: 1.85, ahead: 0.6, halfWidth: 1.15 };
 const HIDDEN_WITHIN = [2.5, 26];
@@ -479,9 +483,10 @@ export class ChaseCamera {
     this.attraction.copy(attraction);
   }
 
-  // While the car stands still, the driver may as well enjoy the show.
+  // While the car stands still, or lies, the driver may as well enjoy the show.
   watch(dt, car, pose, attraction, { throttle, brake, steer, look, lookBack }) {
-    const hasTime = Math.hypot(car.vx, car.vz) < 0.8 && !throttle && !brake && !steer && !look && !lookBack;
+    const isIdle = Math.hypot(car.vx, car.vz) < 0.8 && !throttle && !brake && !steer;
+    const hasTime = (isIdle || car.tipping.isDown) && !look && !lookBack;
     if (attraction) {
       this.attractionSize = attraction.size ?? 1;
       this.seenFrom = attraction.seenFrom ?? -Infinity;
@@ -509,7 +514,7 @@ export class ChaseCamera {
   }
 
   // The head turns with the shoulders, and to look back it leans over to the middle.
-  lookFromSeat() {
+  lookFromSeat({ tipping: { angle: tilted } }) {
     const { seats, turnedBack, body } = this;
     const lerp = THREE.MathUtils.lerp;
     const x = lerp(seats[this.seat], OVER_SHOULDER.x, turnedBack);
@@ -519,6 +524,7 @@ export class ChaseCamera {
     this.position.copy(body.localToWorld(eye.clone()));
     this.look.copy(body.localToWorld(eye.add(ahead)));
     this.camera.up.set(0, 1, 0).transformDirection(body.matrixWorld);
+    this.camera.up.lerp(UPRIGHT, HEAD_STAYS_UP * THREE.MathUtils.smoothstep(tilted, ...TILTS)).normalize();
   }
 
   update(dt, car, pose, { look: lookAround = 0, lookBack = false }, snapped = false) {
@@ -533,7 +539,7 @@ export class ChaseCamera {
     this.turnedBack = damp(this.turnedBack, this.wantsRearView(dt, car, lookBack) ? 1 : 0, 9, dt);
     this.height = snapped ? pose.y : damp(this.height, pose.y, 7, dt);
     this.shake *= Math.exp(-7 * dt);
-    if (view.seat) this.lookFromSeat();
+    if (view.seat) this.lookFromSeat(car);
     else if (view.hood) {
       const facing = this.turnedBack > 0.5 ? -1 : 1;
       const forward = new THREE.Vector3(0, 0, facing).applyQuaternion(pose.orientation);

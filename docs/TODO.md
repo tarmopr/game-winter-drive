@@ -6,15 +6,15 @@ What the owner has asked for, cut into releases, and how far each one is. The ru
 
 ## Now
 
-### Kolmas ratas
+### The threshing barn
 
-The second car that drives like nothing else. From Külgkorv it can take over any number of wheels, how a body lies on three points (`lieOf`) and an outline off the middle. Not the lean itself: that is worked out for a basket on the right (`liftOf`, `besideLoad`) and only to be seen.
+Swapping is something new to do. Folklore, but the grove, the forest and the bog already have much of it.
 
-- [ ] **80** Kolmas ratas (Third wheel), the travelling trader's van. One wheel in front, two behind. Tips over in fast bends, Muri leans against it. Needs new physics.
+- [ ] **70** The threshing barn with Rehepapp and his swaps.
 
-Steps: [x] references and causes [ ] rough version [ ] look and improve [ ] frames, keyboard, phone [ ] critic and second pass [ ] documents and checks [ ] released
+Steps: [ ] references and causes [ ] rough version [ ] look and improve [ ] frames, keyboard, phone [ ] critic and second pass [ ] documents and checks [ ] released
 
-Where it stands: not committed yet: one law of tipping for all cars (measured, only this van can fall over), the body, and its own way on two wheels. Next: the cockpit, then the trader whose van lies on its side by the main road and who only ever swaps (a bowl, an alarm clock, a rooster, the van).
+Where it stands: not begun.
 
 <!-- The one release in work, moved here from Next:
 
@@ -33,19 +33,13 @@ In this order. The first one is the next release.
 
 ### New things, the most valuable first
 
-Everything from here on is approved. The owner asked for small releases, "more valuable items before less valuable", and the small screen before the new cars. The order is a judgement, not measured: how many players meet it and how often, whether it is something new to do, what it costs, and the season. In short: the village before most cars, because everybody meets it, while a car has to be earned and there are fifteen already. Only cars that drive like nothing else stand higher up.
+Everything from here on is approved. The owner asked for small releases, "more valuable items before less valuable", and the small screen before the new cars. The order is a judgement, not measured: how many players meet it and how often, whether it is something new to do, what it costs, and the season. In short: the village before most cars, because everybody meets it, while a car has to be earned and there are seventeen already. Only cars that drive like nothing else stand higher up.
 
 **For everything in the village:** "Research the folklore first, give each its accomplishments, and measure the frame rate on phone settings."
 
 **So that nothing has to be made twice when the seasons come (92):** the snow on a new thing is a piece of its own and not part of the thing. Nothing new depends on the road over the ice. Leena's story does depend on winter: the fort of the children is made of snow, so in summer her ski needs another flagpole.
 
 **For every car:** "Study photos, sizes, weight and how the original drives before designing each one. Each must be clearly different to drive." "Each car needs an owner, a deed to earn it, a cockpit, a line in the garage and one thing it likes to do." Village names only: no brands, no copied numbers, paint schemes or logos. Which originals to study is kept outside this repository; ask the owner.
-
-### The threshing barn
-
-Swapping is something new to do. Folklore, but the grove, the forest and the bog already have much of it.
-
-- [ ] **70** The threshing barn with Rehepapp and his swaps.
 
 ### The village hall, 3: dance and song
 
@@ -167,6 +161,10 @@ Suggested by an agent or left over from earlier work. **Not to be built before t
 ## Done
 
 Newest first, each with its version. Items keep their numbers.
+
+### Kolmas ratas: 1.71.0 (2027-01-01)
+
+- [x] **80** Kolmas ratas (Third wheel), the travelling trader's van. One wheel in front, two behind. Tips over in fast bends, Muri leans against it. Needs new physics.
 
 ### The horse, 2: at the reins: 1.70.0 (2027-01-01)
 
