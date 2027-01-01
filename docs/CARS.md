@@ -124,7 +124,7 @@ Slowest speed in km/h that brings it down, in a straight hit with the middle of 
 | **Esimees** (2050 kg) | 5 | 5 | 6 | 6 | 8 | 14 | 6–12 | 7 | 21–27 | 8 | 34 | 28 |
 | **Paasik** (4000 kg) | 4 | 4 | 4 | 5 | 6 | 10 | 5–9 | 5 | 15–19 | 6 | 24 | 20 |
 
-A hit with a corner turns the car instead, so it takes more. Mailboxes, benches, road markers, hedges, lilacs, washing lines, kennels and the snowman give way to anybody. Silage bales, the kicksled and the hockey goals are not fixed to anything: the car pushes them, and a bale of 420 kg pushes back.
+A hit with a corner turns the car instead, so it takes more. Mailboxes, benches, road markers, hedges, lilacs, washing lines, kennels, the snowman and the men of straw in Rein's yard give way to anybody. Silage bales, the kicksled and the hockey goals are not fixed to anything: the car pushes them, and a bale of 420 kg pushes back.
 
 What falls leans over in front of the bumper, so nothing goes through the car. A pole takes its wires down until they snap, and breaks the fence or the mailbox it lands on.
 

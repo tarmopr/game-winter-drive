@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { cornerLists, drawByApparentSize, joinGrid, joinRows, setCorners } from './detail.js';
+import { cornerLists, drawByApparentSize, joinBundle, joinGrid, joinRows, setCorners } from './detail.js';
 import { keepOnce } from './keptOnce.js';
 import { sew, sewn } from './tailor.js';
 
@@ -119,11 +119,17 @@ export class Figure {
 
   add(geometry, colorAt, matrix = new THREE.Matrix4()) {
     const g = geometry.clone().applyMatrix4(matrix);
-    this.stitches.push(() => this.takeIn(g, colorAt));
+    this.stitches.push(() => this.takeIn(g, colorAt, g.index.count));
     return this;
   }
 
-  takeIn(g, colorAt) {
+  // Many small things of the same kind in one geometry, each with so many corners. From afar only some of them are drawn.
+  addBundle(geometry, colorAt, cornersOfEach) {
+    this.stitches.push(() => this.takeIn(geometry, colorAt, cornersOfEach));
+    return this;
+  }
+
+  takeIn(g, colorAt, cornersOfEach) {
     const base = this.position.length / 3;
     const p = g.attributes.position;
     this.position.push(...p.array);
@@ -134,7 +140,7 @@ export class Figure {
       this.pile.push(0);
       this.lie.push(0, 0, 0);
     }
-    for (const list of this.corners) for (const i of g.index.array) list.push(base + i);
+    joinBundle(this.corners, base, g.index.array, cornersOfEach);
   }
 
   get isFurry() {

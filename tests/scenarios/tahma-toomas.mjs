@@ -137,8 +137,9 @@ export default async (page, shot) => {
     toomas.restore({ ...aboard, isInCar: false, standsAt: 'mae' });
     return (isAboard && toomas.standsAt.house.id === 'mae' && toomas.root.visible && toomas.root.parent === a.scene) || aboard;
   }));
-  say('once he has been passed on, he stays away on some evenings, but not when the year turns', await page.evaluate(() => {
+  say('once he has been passed on and parked, he stays away on some evenings, but not when the year turns', await page.evaluate(() => {
     const { calendar } = a.stories;
+    a.album.found.add('tahma-toomas').add('fourteen');
     const comes = () => { toomas.reset(); toomas.comesAt.progress = 0; toomas.comesTonight = false; onTheRoad(); return until(() => toomas.isInCar, 10); };
     const { holidays } = calendar;
     calendar.holidays = [];

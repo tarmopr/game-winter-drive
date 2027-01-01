@@ -667,6 +667,30 @@ async function getToomasBack() {
   await untilUndisturbed(() => isFound('back again'));
 }
 
+// The thirteen are there as soon as one has been passed on.
+function openCarPark() {
+  village.album.found.add('tahma-toomas');
+  stories.carPark.reset();
+}
+
+async function parkToomas() {
+  await meetToomas();
+  openCarPark();
+  const rein = homeOf('lounatalu');
+  game.delivered.add(rein.id);
+  inYard(rein);
+  await untilUndisturbed(() => { hush(); const { deed } = stories.carPark; deed?.does(); return deed; });
+  await until(() => isFound('fourteen') && !village.stroll.isGoing);
+}
+
+async function playSkittles() {
+  openCarPark();
+  const [first, second] = stories.carPark.men;
+  const [alongX, alongZ] = [second.x - first.x, second.z - first.z];
+  park(first.x - alongX * 3.5, first.z - alongZ * 3.5, first);
+  await until(() => isFound('skittles'), { atMost: 20, input: { ...HANDS_OFF, throttle: 1 } });
+}
+
 async function meetSanta() {
   const { santa } = stories;
   deliver(2);
@@ -1388,6 +1412,8 @@ const PLAYS = {
   'tahma-toomas': leaveToomas,
   'two toomases': async () => { await meetToomas(); await sneakUpOn('kuuse', always); },
   'back again': getToomasBack,
+  fourteen: parkToomas,
+  skittles: playSkittles,
 
   grove: hearKnock,
   hiievana: meetOldMan,

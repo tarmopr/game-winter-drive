@@ -92,6 +92,8 @@ const DEEDS = {
   'tahma-toomas': ['Ukse tagant leiti õlgedest mees. Kohvi ta ei soovinud.', 'A man of straw was found on a doorstep. He did not want coffee.'],
   'two toomases': ['Õues nähti kahte Tahma-Toomast. Üks neist aevastas.', 'Two Tahma-Toomases were seen in a yard. One of them sneezed.'],
   'back again': ['Tahma-Toomas on tagasi seal, kust ta tuli. Keegi ei ole midagi teinud.', 'Tahma-Toomas is back where he came from. Nobody has done anything.'],
+  fourteen: ['Reinu parkla on täis. Ükski klient ei ole veel ära sõitnud.', "Rein's car park is full. None of the customers has driven off yet."],
+  skittles: ['Lõuna talus mängiti kurni. Kurnid olid pileti ostnud.', 'Skittles were played at Lõuna. The skittles had paid for parking.'],
   'shop van': ['Poe-Vello oli jälle ees. Tee oli jälle taga.', "Vello's shop van was in the way again. So was the road."],
   'last kohuke': ['Viimane kohuke on müüdud. Küla leinab.', 'The last kohuke has been sold. The village is in mourning.'],
   kohuke: ['Autos söödi kohuke. Muri teatas sellest kõigile.', 'A kohuke was eaten in a car. Muri has told everybody.'],

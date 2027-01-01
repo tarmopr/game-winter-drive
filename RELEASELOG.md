@@ -2,6 +2,14 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.79.0 (2027-01-01)
+
+- **Rein has opened a car park.** Not for cars. Once you have passed on your first man of straw, thirteen of them stand in his yard, each with a number and a ticket.
+- There is one place left, and you may know somebody for it. Rein takes pancakes. Afterwards, look back.
+- They never move. Not while you are looking.
+- The yard by the fence is narrow, and straw falls easily.
+- Two new pictures for the album and one more line on Muri's list.
+
 ## 1.78.0 (2027-01-01)
 
 - **Somebody is sitting in the back of your car.** He is made of straw, stares out of the rear window, and there is a note on him. Nobody in the village wants to be left with him when the year ends.

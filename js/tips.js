@@ -33,6 +33,8 @@ const WITHHELD = {
   lilac: 'No tip. Ask again in June.',
   milkStand: 'No tip. Three cans to straighten.',
   swing: 'No tip. It went into the new swing.',
+  strawMan: 'No tip. Parking fines.',
+  parkingSign: 'No tip. Numbers cost extra.',
 };
 
 // A tip for every delivery, unless the car has been through the fence.

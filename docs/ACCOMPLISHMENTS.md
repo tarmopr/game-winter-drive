@@ -39,7 +39,7 @@ To play one by hand on the live site, use the **How** column and these from the 
 
 A **sample** is a point along a road, roughly one per metre: `(await import('./js/layout.js')).roads[0].samples[762]` gives its `x` and `z`. Road 0 is the main road, road 1 the lane in the west.
 
-## Muri's album (250)
+## Muri's album (252)
 
 A picture is taken when something turns up for the first time. The album outlives the round.
 
@@ -459,13 +459,15 @@ The postman rides the whole evening: once round the main road, then along the we
 | `letter from 1987` | Kiri aastast 1987<br>A letter from 1987 | With a clear nose he finds a letter behind the lining of his bag and holds it up: from Uno to Õie. Stop at Vana. It may be another evening. |
 | `answer` | Vastus on jah<br>The answer is yes | Take Õie's answer to Uno at Metsa. From the next evening on both have news of it at the door, and so has the postman. |
 
-### Christmas customs (Jõulukombed, 3)
+### Christmas customs (Jõulukombed, 5)
 
 | Find | In the album | How |
 | --- | --- | --- |
-| `tahma-toomas` | Õlgedest mees ukse taga<br>A man of straw at the door | From the second evening on, after two deliveries, stop somewhere quiet: somebody made of straw gets into the back. He comes every evening until you have passed him on once, and while the year turns; after that on one evening in three. Stop in a yard where no parcel is due, with the lights off, and choose **Vii Toomas ukse taha**. Press and hold (Enter, W, Space, or a finger on the picture) to tiptoe; let go as soon as the window lights up. S leads back to the car, and so does doing nothing for eight seconds. At fourteen houses, not where the owner is out or something is going on in the yard. |
+| `tahma-toomas` | Õlgedest mees ukse taga<br>A man of straw at the door | From the second evening on, after two deliveries, stop somewhere quiet: somebody made of straw gets into the back. He comes every evening until you have passed him on once and parked him once, and while the year turns; after that on one evening in three. Stop in a yard where no parcel is due, with the lights off, and choose **Vii Toomas ukse taha**. Press and hold (Enter, W, Space, or a finger on the picture) to tiptoe; let go as soon as the window lights up. S leads back to the car, and so does doing nothing for eight seconds. At fourteen houses, not where the owner is out or something is going on in the yard. |
 | `two toomases` | Kaks Toomast, üks hingab<br>Two of them, one breathing | On the way to the door, walk on while somebody looks out. That house stays awake for the rest of the evening, and he stays in the car. |
 | `back again` | Ta tuli tagasi<br>He came back | Leave him at a door and stay more than 75 m away. He moves on by himself to two more doors, after twelve seconds at each, and after two more deliveries or two and a half minutes he is in the back again. Twice an evening is the most. |
+| `fourteen` | Neliteist, ja kõik vaatavad<br>Fourteen, and all of them staring | Once `tahma-toomas` is found, thirteen of them stand in the yard of Lõuna, and place 14 is free, on every evening to come. They come and go while you are more than 95 m away. With Tahma-Toomas in the back, his note read and no parcel due there, stop in Rein's drive or in front of the rows and choose **Pargi Toomas ära**; whoever stands on place 14 is told so. Nothing has to be held, holding hurries it. Two pancakes go onto the post. Walk away, look back: that is when it counts, or when one is called away after paying. From then on he is there every evening. |
+| `skittles` | Kurnimäng<br>Skittles | Bring down a whole row of seven in Rein's car park before the first of them is up again. Along the fence one push at the end is enough, at 3 m/s or faster: each takes the next one with him. In the row by the house six are enough while place 14 is free. They get up by themselves after seven seconds, when nobody looks and the car is more than 6.5 m away. |
 
 ### Special days (Tähtpäevad, 7)
 
@@ -481,9 +483,9 @@ They follow the real date. **Calendar** in *What shall we do tonight?* on the st
 | `longest ride` | Pikk liug<br>A long slide | Shrovetide: stop beside Linda, tow her sledge, get up speed on a straight and let go of the rope (Enter, the button, or the horn). It takes 40 m. |
 | `flag day` | Lipp vardasse<br>Flag day | Independence Day (24 February): honk near a house with its flag out. |
 
-## Muri's list (104)
+## Muri's list (105)
 
-The list holds the **main** accomplishments, the album holds every one. What only stands in the album is under [Side accomplishments](#side-accomplishments-42).
+The list holds the **main** accomplishments, the album holds every one. What only stands in the album is under [Side accomplishments](#side-accomplishments-43).
 
 In the pause menu, on 11 pages, and in the picture of the last house. The arrows turn the pages, and the menu opens on the page of the newest line. A tap on a line shows its hint. A line with several finds is done when all of them have turned up. Muri says a hint aloud after about two minutes of driving without any discovery.
 
@@ -625,7 +627,7 @@ Once every delivery of the evening is made, the end card and the road show how m
 | Dance where there is no floor. | `bog ball` |
 | Get lost on a road you know. | `eksitaja` |
 
-### At Christmas (Jõuluajal, 6)
+### At Christmas (Jõuluajal, 7)
 
 | Line | Find |
 | --- | --- |
@@ -635,6 +637,7 @@ Once every delivery of the evening is made, the end card and the road show how m
 | Give Santa an evening off. | `santa in the sauna` |
 | Show Santa where the locals sit. | `santa at the pub` |
 | Pass on a man made of straw. | `tahma-toomas` |
+| Fill Rein's car park. | `fourteen` |
 
 ### Wonders and feasts (Imed ja pühad, 7)
 
@@ -648,7 +651,7 @@ Once every delivery of the evening is made, the end card and the road show how m
 | Send a sledge much too far. | `longest ride` |
 | Salute the flag. | `flag day` |
 
-### Side accomplishments (42)
+### Side accomplishments (43)
 
 These are in the album only, each for a reason. The check `docs` fails when a find is neither on the list nor here.
 
@@ -698,6 +701,7 @@ These are in the album only, each for a reason. The check `docs` fails when a fi
 | `car in the sauna` | What happens anyway after `boiling well`, if you stay |
 | `two toomases` | A mishap on the way to `tahma-toomas`, and a pretty one |
 | `back again` | What happens anyway after `tahma-toomas`, if you drive on |
+| `skittles` | A mishap with a car, or a little mischief: one push is enough |
 
 ### What the car can wear (15)
 

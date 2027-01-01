@@ -40,6 +40,13 @@ export function joinGrid(lists, base, across, down, { isTurned, finerBy = 0 } = 
   });
 }
 
+// Things that lie in a list one after the other: every so many-th of them, and always the first.
+export function joinBundle(lists, base, corners, cornersOfEach) {
+  LEVELS.forEach(({ step }, level) => corners.forEach((corner, i) => {
+    if (Math.floor(i / cornersOfEach) % step === 0) lists[level].push(base + corner);
+  }));
+}
+
 export function setCorners(geometry, lists) {
   const kept = [];
   const levels = [];

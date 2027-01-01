@@ -10,7 +10,9 @@ const NOTICED_FROM = 2.4;
 const FLAKES = { size: 0.14, growth: 0.55, life: 0.9, alpha: 0.42, gravity: 1.6 };
 const THROWN_UP = { size: 0.3, growth: 1.3, life: 1.1, alpha: 0.34, gravity: 2.2 };
 const FELT_WITHIN = 22;
-const CRUSHED_BELOW = 2500;
+// What the morning paper counts. Straw gets up again by itself.
+const COUNTED_AS = { pole: ['breakages', 'poles'], strawMan: [], parkingSign: [] };
+const USUALLY = ['breakages'];
 const CRUSHED_WITH = 1.6;
 
 const OUTCRIES = {
@@ -95,6 +97,11 @@ const OUTCRIES = {
   marker: [
     ['Tee serv oli siin. Enam ei ole.', 'This was the edge of the road. Not any more.'],
   ],
+  strawMan: [
+    ['Ta seisis omal kohal! Pilet oli ka!', 'He was in his own place! With a ticket!'],
+    ['Avarii parklas. Kannatanu ei kurda.', 'An accident in the car park. The victim has no complaints.'],
+    ['Lamades saab poole hinnaga.', 'Lying down is half price.'],
+  ],
   snowman: [
     ['Lumememm läks laiali. Porgand jäi terveks.', 'The snowman has gone to pieces. The carrot is fine.'],
   ],
@@ -135,6 +142,8 @@ const COMPLAINTS = {
   kennel: ['Aitäh! Koer magab täna minu voodis. Jälle.', 'Thank you! The dog sleeps in my bed tonight. Again.'],
   lilac: ['Aitäh! Juunis tuled ja lõhnad ise.', 'Thank you! In June you can come and smell nice yourself.'],
   milkStand: ['Aitäh! Piimaauto nüüd küll enam ei peatu.', 'Thank you! Now the milk lorry will never stop here.'],
+  strawMan: ['Aitäh! Parklas on täna ruumi. Liiga palju.', 'Thank you! There is room in my car park tonight. Too much of it.'],
+  parkingSign: ['Aitäh! Nüüd ei tea keegi enam, kus ta seisab.', 'Thank you! Now nobody knows where he stands.'],
   hedge: ['Aitäh! Hekist räägime kevadel.', 'Thank you! We will talk about the hedge in spring.'],
 };
 
@@ -177,8 +186,7 @@ export class Breakables {
     this.shakeSnowOff(piece, blow);
     this.sound.splinter(clamp(speedOf(blow) / 12, 0.3, 1), piece.kind);
     if (piece.body.lamp) this.shortCircuit(piece.body.lamp);
-    this.news.count('breakages');
-    if (piece.kind === 'pole') this.news.count('poles');
+    for (const tally of COUNTED_AS[piece.kind] ?? USUALLY) this.news.count(tally);
     if (piece.house) this.upset.set(piece.house, piece.kind);
     this.remark(piece, OUTCRIES);
   }
@@ -216,7 +224,7 @@ export class Breakables {
   }
 
   crushUnder(wreck) {
-    const crushed = breakables.filter((piece) => !piece.isBroken && piece.strength < CRUSHED_BELOW && piece.solids.some((solid) => wreck.isOver(solid)));
+    const crushed = breakables.filter((piece) => !piece.isBroken && piece.strength < wreck.crushesBelow && piece.solids.some((solid) => wreck.isOver(solid)));
     for (const piece of crushed) {
       for (const solid of piece.solids) this.car.grid.remove(solid);
       const [{ x, z }] = piece.solids;
@@ -250,6 +258,7 @@ export class Breakables {
 
   mend(piece) {
     piece.isBroken = false;
+    this.wrecks = this.wrecks.filter((wreck) => wreck !== piece.body);
     piece.body.standUp(this);
     for (const solid of piece.solids) this.car.grid.add(solid);
     this.bakedShadows.changedAt(this.middleOf(piece), piece.body.shadowReach);
@@ -271,7 +280,8 @@ export class Breakables {
   restore(broken) {
     for (const [place, heading] of broken) {
       const piece = breakables.find((candidate) => placeOf(candidate) === place);
-      if (!piece || piece.isBroken) continue;
+      const isThere = piece && piece.strength < Infinity;
+      if (!isThere || piece.isBroken) continue;
       piece.isBroken = true;
       for (const solid of piece.solids) this.car.grid.remove(solid);
       piece.body.beGone(this, heading);

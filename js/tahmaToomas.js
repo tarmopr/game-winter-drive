@@ -13,7 +13,8 @@ const LINING = 0.18;
 const COMES_AT = 2;
 const COMES_AGAIN_AFTER = { progress: 2, seconds: 150 };
 const COMES_AT_MOST = 2;
-// Once he has been passed on, he only comes on some evenings, except when the year turns.
+// Once he has been passed on, and parked, he only comes on some evenings, except when the year turns.
+const FIRST_FINDS = ['tahma-toomas', 'fourteen'];
 const COMES_ON_ONE_IN = 3;
 const STILL_BELOW = 0.5;
 const STANDS_FOR = 1.6;
@@ -148,7 +149,7 @@ export class TahmaToomas {
 
   get isExpected() {
     const { album, stories: { calendar } } = this.village;
-    return this.comesTonight || this.times > 0 || !album.found.has('tahma-toomas') || calendar.holidays.some(({ name }) => name === 'naarid');
+    return this.comesTonight || this.times > 0 || FIRST_FINDS.some((find) => !album.found.has(find)) || calendar.holidays.some(({ name }) => name === 'naarid');
   }
 
   get isUndisturbed() {
@@ -302,6 +303,12 @@ export class TahmaToomas {
     this.doors.push(next.house.id);
     this.complaint = pick(ALREADY_HERE);
     this.standAt(next);
+  }
+
+  // Somebody else has room for him tonight.
+  handOver() {
+    this.isInCar = false;
+    this.leave();
   }
 
   leave() {

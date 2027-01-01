@@ -24,7 +24,7 @@ export class BakedShadows {
   }
 
   changedAt(point, reach) {
-    this.waiting.push({ point, reach });
+    if (reach) this.waiting.push({ point, reach });
   }
 
   // One spot a frame, so that a whole fence going down does not hold up the picture.

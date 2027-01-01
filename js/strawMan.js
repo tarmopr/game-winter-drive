@@ -12,6 +12,8 @@ const RAGS = [0.40, 0.36, 0.30];
 const SOOT = [0.030, 0.026, 0.024];
 const SMUDGE = [0.090, 0.066, 0.055];
 const EYE_WHITE = [0.80, 0.78, 0.74];
+const TICKET = [0.78, 0.66, 0.20];
+const SNOW = [0.84, 0.88, 0.95];
 const PATCHES = [[0.46, 0.105, 0.065], [0.14, 0.24, 0.37], [0.46, 0.36, 0.18]];
 
 // From the soles up.
@@ -22,7 +24,7 @@ const HEAD = v3(0, 1.375, 0.012);
 const SHOULDERS = 1.135;
 const SLEEVES_END = 0.555;
 const POLE_HALF = 0.72;
-const SHADE = { width: 0.80, length: 0.85, x: 0, z: -0.06 };
+export const STRAW_MANS_SHADE = { width: 0.80, length: 0.85, x: 0, z: -0.06 };
 export const STRAW_MAN_HIPS = HIPS;
 export const STRAW_MAN_ARMS = 0.74;
 
@@ -55,7 +57,7 @@ function tuft(figure, random, { at, towards, count, length, spread, thick = 0.00
   geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normal, 3));
   geometry.setIndex(index);
   let next = 0;
-  return figure.add(geometry, () => tints[next++]);
+  return figure.addBundle(geometry, () => tints[next++], index.length / count);
 }
 
 const lumps = (p, size, depth) => valueNoise(p.x * size + 20, p.y * size + p.z * size + 20) * depth;
@@ -86,11 +88,14 @@ function coalFace(p, { eyes, mouth }) {
   return Math.min(EYES[eyes](x, y), brows, nose, MOUTHS[mouth](x, y));
 }
 
-function head(figure, random, looks) {
+// How finely the head is modelled, all round and from top to bottom: for one who sits in the car, and for one of many.
+const HEADS = { alone: { across: 84, down: 60 }, inTheRow: { across: 60, down: 44 } };
+
+function head(figure, random, looks, grid) {
   const sack = blend(0.03, ellipsoid(HEAD.x, HEAD.y, HEAD.z, 0.106, 0.122, 0.108), taperedCapsule(v3(0, NECK + 0.05, 0.004), v3(0, NECK, 0), 0.052, 0.058));
   const weave = (p) => SACKING.map((c) => c * (0.86 + 0.28 * valueNoise(p.x * 130 + 40, p.y * 130 + p.z * 90 + 40)));
   const colour = (p) => mix3(mix3(weave(p), SOOT, 0.5 * step01(0.55, 0.95, valueNoise(p.x * 14 + 9, p.y * 14 + 9))), COAL, step01(0.0062, 0.0038, coalFace(p, looks)));
-  figure.sculpt(HEAD, (p) => sack(p) - lumps(p, 24, 0.008), colour, { across: 84, down: 60, reach: 0.25, finerBy: 1 });
+  figure.sculpt(HEAD, (p) => sack(p) - lumps(p, 24, 0.008), colour, { ...grid, reach: 0.25, finerBy: 1 });
   figure.add(new THREE.TorusGeometry(0.060, 0.010, 6, 20).rotateX(Math.PI / 2).translate(0, NECK + 0.012, 0), ROPE);
   for (const turn of [0, 1.9, 3.4, 4.8]) tuft(figure, random, { at: v3(Math.sin(turn) * 0.05, NECK - 0.01, Math.cos(turn) * 0.05), towards: v3(Math.sin(turn), 0.25, Math.cos(turn)), count: 12, length: 0.14, spread: 1.0 });
 }
@@ -149,7 +154,8 @@ function arms(figure, random, { coat: colour }) {
 }
 
 // Whoever has one of these through both sleeves cannot put the arms down.
-export const poleThroughSleeves = (half, up) => new Figure().add(new THREE.CylinderGeometry(0.0135, 0.0155, half * 2, 8).rotateZ(Math.PI / 2).translate(0, up, 0), (p) => worn(POLE, p));
+const poleInto = (figure, half, up) => figure.add(new THREE.CylinderGeometry(0.0135, 0.0155, half * 2, 8).rotateZ(Math.PI / 2).translate(0, up, 0), (p) => worn(POLE, p));
+export const poleThroughSleeves = (half, up) => poleInto(new Figure(), half, up);
 
 // On the face of somebody who has been caught with him: rings of soot with two wide eyes in them, and a thumb across the nose.
 export function sootRoundTheEyes() {
@@ -166,11 +172,10 @@ export function sootRoundTheEyes() {
 }
 
 // With a stake behind him he has three legs, and stands by himself.
-const stake = () => new Figure().add(new THREE.CylinderGeometry(0.014, 0.017, 0.86, 7).rotateX(0.36).translate(0, 0.40, -0.235), (p) => worn(POLE, p));
+const stakeInto = (figure) => figure.add(new THREE.CylinderGeometry(0.014, 0.017, 0.86, 7).rotateX(0.36).translate(0, 0.40, -0.235), (p) => worn(POLE, p));
 
 // Two bolsters.
-function legs(random, { trousers: colour }) {
-  const figure = new Figure();
+function legs(figure, random, { trousers: colour }) {
   for (const s of [-1, 1]) {
     const [hip, knee, ankle] = [v3(s * 0.085, HIPS, 0), v3(s * 0.115, 0.36, 0.012), v3(s * 0.120, 0.105, 0)];
     const leg = blend(0.05, taperedCapsule(hip, knee, 0.108, 0.094), taperedCapsule(knee, ankle, 0.092, 0.072));
@@ -186,21 +191,66 @@ function upperHalf(random, looks) {
   const figure = new Figure();
   jacket(figure, random, looks);
   arms(figure, random, looks);
-  head(figure, random, looks);
+  return headInHat(figure, random, looks, HEADS.alone);
+}
+
+function headInHat(figure, random, looks, grid) {
+  head(figure, random, looks, grid);
   HATS[looks.hat](figure, looks.hatColour);
   return figure;
+}
+
+// Paid for, and pinned on.
+function ticket(figure) {
+  const pinned = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(-0.10, 0.34, 0.08)).setPosition(0.098, 1.045, 0.160);
+  figure.add(new THREE.BoxGeometry(0.098, 0.136, 0.002), TICKET, pinned);
+  for (const [up, half] of [[0.044, 0.030], [0.014, 0.036], [0.000, 0.028], [-0.014, 0.034], [-0.046, 0.020]]) figure.add(new THREE.BoxGeometry(half * 2, up > 0.03 ? 0.016 : 0.0055, 0.004).translate(0, up, 0), COAL, pinned);
+}
+
+// What has come down on him since he was put there. It lies on his sleeves and his shoulders, and not in him.
+function snowOnSleeves(figure) {
+  for (const s of [-1, 1]) {
+    const [from, to] = [v3(s * 0.11, SHOULDERS + 0.064, -0.004), v3(s * 0.50, SHOULDERS + 0.040, -0.004)];
+    const lying = taperedCapsule(from, to, 0.050, 0.034);
+    figure.sculpt(from.clone().lerp(to, 0.5), (p) => lying(p) - lumps(p, 17, 0.016), SNOW, { across: 22, down: 18, reach: 0.35 });
+  }
+}
+
+const TOP_OF_HAT = { cap: [0.132, 0.120, 0.034], felt: [0.205, 0.086, 0.030], scarf: [0.122, 0.092, 0.040] };
+
+function snowOnHat(figure, { hat }) {
+  const [up, wide, high] = TOP_OF_HAT[hat];
+  const lying = ellipsoid(0, HEAD.y + up, HEAD.z - 0.008, wide, high, wide);
+  figure.sculpt(v3(0, HEAD.y + up, HEAD.z - 0.008), (p) => lying(p) - lumps(p, 22, 0.012), SNOW, { across: 24, down: 14, reach: 0.25 });
+}
+
+// One of many: nothing on him moves but his head, and it does not fold up to sit in a car.
+export function strawManInTheRow(looks) {
+  const random = makeRandom(looks.seed + 100);
+  const body = new Figure();
+  jacket(body, random, looks);
+  arms(body, random, looks);
+  legs(body, random, looks);
+  poleInto(body, POLE_HALF, SHOULDERS - 0.015);
+  stakeInto(body);
+  ticket(body);
+  snowOnSleeves(body);
+  const top = headInHat(new Figure(), random, looks, HEADS.inTheRow);
+  snowOnHat(top, looks);
+  return { body, head: top };
 }
 
 // Tahma-Toomas: straw in clothes that are past mending. He faces local z and stands on the origin.
 export class StrawMan {
   constructor(material, looks) {
     const random = makeRandom(looks.seed);
+    this.looks = looks;
     this.root = new THREE.Group();
     this.upper = upperHalf(random, looks).build(material);
-    this.legs = legs(random, looks).build(material);
+    this.legs = legs(new Figure(), random, looks).build(material);
     this.pole = poleThroughSleeves(POLE_HALF, SHOULDERS - 0.015).build(material);
-    this.stake = stake().build(material);
-    this.shade = new ContactShadows([SHADE]).mesh;
+    this.stake = stakeInto(new Figure()).build(material);
+    this.shade = new ContactShadows([STRAW_MANS_SHADE]).mesh;
     this.parts = [this.upper, this.legs, this.pole, this.stake];
     this.root.add(...this.parts, this.shade);
   }

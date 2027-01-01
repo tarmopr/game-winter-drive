@@ -6,15 +6,13 @@ What the owner has asked for, cut into releases, and how far each one is. The ru
 
 ## Now
 
-### Christmas customs, 2: fourteen in one yard
+### Christmas customs, 3: blood sausages
 
-The old story of 1.78.0: one farmyard is said to have had fourteen of them at once.
+- [ ] **67** Blood sausages.
 
-- [ ] **111** The rest of Tahma-Toomas (65): thirteen of them stand in Rein's yard, each with a number, and yours is the fourteenth.
+Steps: [x] references and causes [ ] rough version [ ] look and improve [ ] frames, keyboard, phone [ ] critic and second pass [ ] documents and checks [ ] released
 
-Steps: [ ] references and causes [ ] rough version [ ] look and improve [ ] frames, keyboard, phone [ ] critic and second pass [ ] documents and checks [ ] released
-
-Where it stands: not begun.
+Where it stands: the customs are read and the design is reviewed, nothing is built. Two stages, each a release. First the old prank: on Christmas evening somebody is sent from farm to farm for the tool that bends the sausages, which does not exist. You are fooled on the first evening, and on later ones you are in on it. Then the loud gift: a small ring of sausages for Õie, with sleigh bells on it, so that the whole road hears who brought it.
 
 <!-- The one release in work, moved here from Next:
 
@@ -40,10 +38,6 @@ Everything from here on is approved. The owner asked for small releases, "more v
 **So that nothing has to be made twice when the seasons come (92):** the snow on a new thing is a piece of its own and not part of the thing. Nothing new depends on the road over the ice. Leena's story does depend on winter: the fort of the children is made of snow, so in summer her ski needs another flagpole.
 
 **For every car:** "Study photos, sizes, weight and how the original drives before designing each one. Each must be clearly different to drive." "Each car needs an owner, a deed to earn it, a cockpit, a line in the garage and one thing it likes to do." Village names only: no brands, no copied numbers, paint schemes or logos. Which originals to study is kept outside this repository; ask the owner.
-
-### Christmas customs, 3: blood sausages
-
-- [ ] **67** Blood sausages.
 
 ### The libahunt
 
@@ -134,6 +128,10 @@ Suggested by an agent or left over from earlier work. **Not to be built before t
 ## Done
 
 Newest first, each with its version. Items keep their numbers.
+
+### Christmas customs, 2: fourteen in one yard: 1.79.0 (2027-01-01)
+
+- [x] **111** The rest of Tahma-Toomas (65): thirteen of them stand in Rein's yard, each with a number, and yours is the fourteenth.
 
 ### Christmas customs, 1: Tahma-Toomas: 1.78.0 (2027-01-01)
 

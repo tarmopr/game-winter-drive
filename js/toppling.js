@@ -17,6 +17,7 @@ const ROLLS_FROM = 0.7;
 const ARM_DIPS_BY = 0.35;
 const WIRES_SNAP_FROM = 0.3;
 const WIRES_LIE_FROM = 0.92;
+const CRUSHES_BELOW = 2500;
 const CRUSHES_WITHIN = 0.15;
 const CRUSHES_EVERY = 0.5;
 const LYING_KIND = 'brush';
@@ -135,11 +136,12 @@ class Topple {
   }
 }
 
-// What the two that fall over have in common.
-class Toppling {
+// What everything that falls over in one piece has in common.
+export class Toppling {
   constructor({ foot, length, widthAt }) {
     Object.assign(this, { foot, length, widthAt });
     this.shadowReach = length + SHADOW_AROUND;
+    this.crushesBelow = CRUSHES_BELOW;
   }
 
   comeDown({ vx, vz, heading = wayDown(this.foot, { vx, vz }, this.length) }, village) {

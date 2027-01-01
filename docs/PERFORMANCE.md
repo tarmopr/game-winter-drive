@@ -38,7 +38,7 @@ npm test budget
 1. **As few meshes as possible.** One mesh for each material, not one for each part. Things that stand still go through a `Kit`, vehicles through `PartMesh`, people and animals through `Figure`: all three sew everything of one material together. What has to turn or swing is a mesh of its own, nothing else.
 2. **Use the materials that are there** (`makeMaterials`, `villageMaterial`). If only the colour differs, colour the vertices. Every new kind of material is also a new program, and its first appearance a stutter.
 3. **Detail where somebody looks.** Muri's face and a cockpit are seen from close by. The back of a shed, the inside of a wheel arch and a button at thirty metres are not. Ask how many pixels it covers on a phone: a ball that covers ten needs no forty columns.
-4. **What is the same many times is one shape** drawn often (`InstancedMesh`), as the trees are.
+4. **What is the same many times is one shape** drawn often (`InstancedMesh`), as the trees are. Set `count` to how many there really are: one that is scaled to nothing costs as much as one that is seen.
 5. **Rows and columns are whole numbers.** Round `across` and `down` when you work them out. With 13.5 rows the last one is missing, and there is a slit in the coat.
 
 ### Things that stand still
@@ -70,7 +70,7 @@ npm test budget
 Whatever looks small is drawn with fewer triangles, and nobody writes a second model for it. `js/detail.js` joins the same vertices three times: every one, every second, every third row and column. Which one is used depends on how many pixels the shape covers, so close by, in the garage and in photos everything is full except what is tiny on the picture even there, and a sharper picture gets more detail by itself.
 
 - **It comes by itself** with `Figure.sculpt` for people and animals, and with `patch`, `ring`, `tube` and `box` of `PartMesh` for vehicles.
-- **What is put in ready made has only one level:** `add(new THREE.SphereGeometry(...))`. Keep those shapes small and simple.
+- **What is put in ready made has only one level:** `add(new THREE.SphereGeometry(...))`. Keep those shapes small and simple. Many small things of one kind go in with `addBundle(geometry, colour, cornersOfEach)`: from afar only every second or third of them is drawn, such as the straws of a man of straw.
 - **What is thin, or lies close on something else, stays one level finer:** `finerBy: 1`. A belt slips between two rows, snow sinks into the roof under it, and paint glints at its edges. So does a pattern that is painted on the points of the shape, such as the zigzag of a knitted hat: a row that is left out takes its colour with it.
 - **What stands still** (houses, fences) and the ground have no levels. Build them simply from the start. Trees have their own in `js/treeDetail.js`. Hedges, lilacs and apple trees have no flat picture for afar, so they stay shapes at any distance: plant them by the piece, not by the hundred.
 - **Whoever swaps a mesh's geometry loses the levels.** A car whose door has been cut out wears its whole sheets again as soon as the door is shut (`showCut` in `js/carDoor.js`).

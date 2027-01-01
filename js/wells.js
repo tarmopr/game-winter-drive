@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { WELLS, groundHeight } from './layout.js';
+import { WELLS, groundHeight, isClearOfHouses } from './layout.js';
 import { villageMaterial } from './lighting.js';
 import { Figure, v3, ellipsoid, taperedCapsule, blend, mix3, step01 } from './sculpt.js';
 import { recall, remember } from './storage.js';
@@ -15,6 +15,7 @@ const COIN = 10;
 const WATER_Y = 0.34;
 const NAKK = { hidden: 0.10, peeping: 0.98, out: 0.27, pitch: 168 };
 const NODS = 0.10;
+const LOOKS_FOR_WALLS = 12;
 const LOOKED_INTO_FROM = 2.5;
 
 const SKIN = [0.22, 0.36, 0.25];
@@ -127,7 +128,7 @@ export class Wells {
 
   get isWelcomeToAsk() {
     const { stories, game, choice, isAtTheWheel } = this.village;
-    return !this.askedFrom && !game.isTalking && !choice.isOpen && !game.isWrappingUp && isAtTheWheel && !stories.quietStops.isResting && !stories.busStop.ride.isOn;
+    return !this.askedFrom && !stories.carPark.deed && !game.isTalking && !choice.isOpen && !game.isWrappingUp && isAtTheWheel && !stories.quietStops.isResting && !stories.busStop.ride.isOn;
   }
 
   update(dt) {
@@ -276,8 +277,13 @@ export class Wells {
     return isOffered ? { says: WELL_LINES.leanOver, does: () => this.ask() } : null;
   }
 
+  // Nobody wants to be shown the wall of a house.
+  isBehindHouse({ x, z }) {
+    return Array.from({ length: LOOKS_FOR_WALLS }, (_, i) => (i + 1) / (LOOKS_FOR_WALLS + 1)).some((share) => !isClearOfHouses(this.car.x + (x - this.car.x) * share, this.car.z + (z - this.car.z) * share, 0));
+  }
+
   hearHorn() {
-    if (!this.near || this.doing || this.isAsking || this.honked.has(this.near) || this.distanceTo(this.near) > HONKS_BACK_WITHIN) return false;
+    if (!this.near || this.doing || this.isAsking || this.honked.has(this.near) || this.distanceTo(this.near) > HONKS_BACK_WITHIN || this.isBehindHouse(this.near)) return false;
     this.honked.add(this.near);
     this.doing = this.honkBack();
     return true;

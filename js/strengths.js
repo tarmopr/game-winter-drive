@@ -13,6 +13,9 @@ export const strengthOfAppleTree = (scale, variant) => trunkStrength(APPLE_TRUNK
 export const STRENGTHS = {
   marker: 120,
   snowman: 260,
+  // Straw, and a stick behind it.
+  strawMan: 150,
+  parkingSign: 90,
   // Three children stand behind it.
   snowFort: Infinity,
   mailbox: 900,

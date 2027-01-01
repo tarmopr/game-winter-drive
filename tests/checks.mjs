@@ -98,6 +98,7 @@ export const CHECKS = [
   { name: 'village-song', about: 'Choir practice at the village hall: the warm-up, leading by key and by thumb, a hand that falls too soon, a note nobody can hold but Tiiu, what they make of it, the twelfth voice, mops, and leaving in the middle', ...scenario('village-song', { ...SMALL, quality: 'low' }), expects: /SONG ok/, times: 21 },
   { name: 'village-quiz', about: 'The quiz at the village hall: slips, right and wrong answers, a protest that is upheld, the egg, later evenings, mops, and leaving in the middle', ...scenario('village-quiz', { ...SMALL, quality: 'low' }), expects: /QUIZ ok/, times: 15 },
   { name: 'tahma-toomas', about: 'The man of straw: how he gets in, tiptoeing to a door, soot round the eyes, and how he comes back', ...scenario('tahma-toomas', { ...SMALL, quality: 'low' }), expects: /TOOMAS ok/, times: 28 },
+  { name: 'car-park', about: "Rein's car park: thirteen men of straw and the fourteenth, heads that turn while nobody looks, skittles, and how they get up again", ...scenario('car-park', { ...SMALL, quality: 'low' }), expects: /PARK ok/, times: 35 },
   { name: 'sauna-hens', about: 'A tankard to go, and who is still a person afterwards', ...scenario('sauna-hens', SMALL), expects: /HENS ok/, times: 10 },
   { name: 'bus', about: 'Arvo, his bus under the snow and the line afterwards', ...scenario('bus', SMALL), expects: /BUS ok/, times: 19 },
   { name: 'spare-key', about: 'Waiting for the bus, its spare key, and driving it', ...scenario('spare-key', SMALL), expects: /KEY ok/, times: 10 },

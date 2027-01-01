@@ -230,6 +230,8 @@ export const PAGES = [
     'tahma-toomas': ['Õlgedest mees ukse taga', 'A man of straw at the door'],
     'two toomases': ['Kaks Toomast, üks hingab', 'Two of them, one breathing'],
     'back again': ['Ta tuli tagasi', 'He came back'],
+    fourteen: ['Neliteist, ja kõik vaatavad', 'Fourteen, and all of them staring'],
+    skittles: ['Kurnimäng', 'Skittles'],
   } },
   { title: ['Hiis', 'The grove'], outline: OAK, pictures: {
     grove: ['Keegi koputab', 'Somebody is knocking'],
