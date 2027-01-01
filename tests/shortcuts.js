@@ -678,6 +678,12 @@ const honkInYard = (kind, id, times, gap) => async () => {
   await honk(times, gap);
 };
 
+// Once Jaan is rid of his tractor, the first honk of an evening is his.
+async function honkAtMilkStand() {
+  stories.tractor.hasHonkedFromHome = true;
+  await honkInYard('milkStand', 'tamme', 1)();
+}
+
 const doYardDeed = () => until(() => { const { deed } = stories.yards; deed?.does(); return deed; });
 
 async function visitOuthouse() {
@@ -1097,7 +1103,7 @@ const PLAYS = {
   'long johns': honkInYard('washing', 'oja', 3, 1),
   'man in the kennel': honkInYard('kennel', 'lepa', 3),
   'one more jar': honkInYard('cellar', 'nurme', 3),
-  'milk lorry': honkInYard('milkStand', 'tamme', 1),
+  'milk lorry': honkAtMilkStand,
   ...each(['three sigulis', 'namesake', 'sleepwalker', 'night patrol', 'moose hunt', 'not a pram', 'two places', 'one seat'], stopInFrontOf),
   'at the door': listenAtDoor,
   ...each(['ants', 'sirje', 'heino', 'helgi', 'ranger', 'maie', 'rein', 'linda'], winAgainst, (id) => `beat ${id}`),

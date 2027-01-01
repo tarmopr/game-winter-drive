@@ -3,7 +3,7 @@ import { setup } from '../helpers.mjs';
 // The neighbours who drive: from yard to yard, past each other and past the player, and what they say through the window.
 export default async (page, shot) => {
   const say = (name, ok, extra = '') => console.log(`TRAFFIC ${ok ? 'ok' : 'BAD'} ${name} ${extra}`);
-  await setup(page, { hud: true, drive: true, traffic: true });
+  await setup(page, { hud: true, drive: true, traffic: true, travellers: false });
   await page.evaluate(async () => {
     const a = harmakyla;
     a.wildlife.wait = 1e9;
