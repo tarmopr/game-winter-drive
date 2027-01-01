@@ -177,6 +177,17 @@ export default async (page, shot) => {
     return wait(40, () => K.isBesideCar && K.isTelling);
   }));
 
+  const bored = await page.evaluate(() => {
+    found.delete('cross on the road');
+    refuse();
+    const { metres } = K;
+    wait(80, () => !K.spirit);
+    const isPatient = Boolean(K.spirit) && K.metres === metres;
+    const wentOff = wait(40, () => K.metres > metres + 5);
+    return { isPatient, wentOff, isGone: !K.devil.mesh.visible, isCross: found.has('cross on the road') };
+  });
+  say('without a cross it gets bored in the end, and he goes on', bored.isPatient && bored.wentOff && bored.isGone && !bored.isCross, JSON.stringify(bored));
+
   const farOff = await page.evaluate(() => {
     startAt(STRAIGHT);
     standAhead(-25, 0);
@@ -189,7 +200,7 @@ export default async (page, shot) => {
     for (let i = 0; i < 500; i++) { adv(0.25, STOP); const line = K.isTelling ? said() : ''; if (line && line !== before) reminders++; before = line; }
     return { isAnswered, reminders };
   });
-  say('an answer to a horn can be read, and three hints are enough', farOff.isAnswered && farOff.reminders === 3, JSON.stringify(farOff));
+  say('an answer to a horn can be read, and three hints and a farewell are enough', farOff.isAnswered && farOff.reminders === 4, JSON.stringify(farOff));
 
   say('a bump: the sleigh stays where it is, and he asks about the brakes', await page.evaluate(() => {
     startAt(STRAIGHT);

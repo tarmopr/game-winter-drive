@@ -10,6 +10,7 @@ What each version of Härmaküla brought. The version is shown on the start scre
 - **Everything is allowed in there, white iron too.** What is left of it is called art and hangs on the wall.
 - Forge a hook, a poker or a candlestick, or let her ask you riddles. They have no wrong answer.
 - Four new pictures for the album and one more line on Muri's list.
+- Mended: when Raudi refused to go on and nobody helped him, he could hold up the bus and the postman for the rest of the evening.
 
 ## 1.68.0 (2027-01-01)
 

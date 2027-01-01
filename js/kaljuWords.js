@@ -29,6 +29,7 @@ export const STILL_REFUSES = [
   ['Üks jälg piki teed on juba olemas. Teine peaks üle tee käima.', 'There is a track along the road already. The other one ought to go across.'],
   ['Meil ei ole kiiret. Temal seal ees ka mitte.', 'We are in no hurry. Neither is whoever that is.'],
 ];
+export const SPIRIT_IS_BORED = ['Ära läks. Hakkas vist igav. Tondil on ka oma õhtu.', 'It has gone. Got bored, I suppose. Even a ghost has other plans for the evening.'];
 export const GOES_ON = [
   ['Läks! Nägid? … Mina ka ei näinud.', 'Gone! Did you see? … Neither did I.'],
   ['Rist autoga! Minu ajal tehti vitsaga. Aga mõjub.', 'A cross made with a car! In my day we used a twig. But it works.'],

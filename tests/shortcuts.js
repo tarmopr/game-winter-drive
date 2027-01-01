@@ -46,6 +46,8 @@ export async function until(isTrue, { atMost = LONGEST, input } = {}) {
 }
 
 const hush = () => { game.messageUntil = 0; };
+// Nobody stops for a chat beside the car, or stands in front of it with a horse.
+const untilUndisturbed = (isTrue) => until(() => { sendTravellersOff(); return isTrue(); });
 const isFound = (find) => surprises.found.has(find);
 const standStillFor = (find) => until(() => isFound(find));
 
@@ -366,7 +368,7 @@ async function waitForBus() {
   village.bus.reset();
   stories.busStop.reset();
   atBusStop();
-  await standStillFor('spare key');
+  await untilUndisturbed(() => isFound('spare key'));
 }
 
 function meetShopVan(visits) {
@@ -512,7 +514,7 @@ const UNDER_ITS_WAY = 248;
 async function waitForPisuhand(isDone, waitAt = () => onRoad(roads[MAIN], UNDER_ITS_WAY)) {
   waitAt();
   stories.pisuhand.setOut(homeOf('nurme'));
-  await until(isDone);
+  await untilUndisturbed(isDone);
 }
 
 async function undoButtons() {
@@ -792,7 +794,8 @@ const winAgainst = (id) => async () => {
   const { who } = traffic.neighbours.find((neighbour) => neighbour.who.id === id);
   if (village.car.car.id === who.car.id) drive(CARS.find((other) => other.id !== who.car.id).id);
   await stopInFrontOf(who.find)();
-  await answer(0);
+  await untilUndisturbed(() => races.asking && choice.isOpen);
+  choice.pick(0);
   await until(() => races.isOn && !indoors.isMoving);
   await curtain();
   await until(() => races.race.hasBarked);

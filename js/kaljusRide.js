@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { distanceToObstacle } from './colliders.js';
 import { HorseAndSleigh, APART } from './horseAndSleigh.js';
 import { driveHeight, houses } from './layout.js';
-import { ANSWERS_HORN, BUMPED, CHATS, GOES_ON, HELLO, KALJU, NOTE, OF_THE_SHOE, REFUSES, STILL_REFUSES, TIPS_HAT, TOO_FAST, TREATS } from './kaljuWords.js';
+import { ANSWERS_HORN, BUMPED, CHATS, GOES_ON, HELLO, KALJU, NOTE, OF_THE_SHOE, REFUSES, SPIRIT_IS_BORED, STILL_REFUSES, TIPS_HAT, TOO_FAST, TREATS } from './kaljuWords.js';
 import { closedRound } from './roadNet.js';
 import { SlowTraveller } from './slowTraveller.js';
 import { SnowDevil } from './snowDevil.js';
@@ -35,7 +35,7 @@ const TALKS_AGAIN_AFTER = 80;
 const TOUCHES_WITHIN = 2.4;
 const PASSES = { within: 5.5, politely: 9.5, tooFast: 15, greetsFor: 2.6, again: 20 };
 // As metres from the middle of the horse. Whoever stands there is only seen by the horse, and by the snow.
-const SPIRIT = { ahead: 5.2, reminds: 17, givesUpBeyond: 75, comesBack: 0.4, gathersFor: 2.5, goesFor: 3.8, goesOff: { aside: 11, along: 5, trails: 0.10 } };
+const SPIRIT = { ahead: 5.2, reminds: 17, isBoredAfter: 95, givesUpBeyond: 75, comesBack: 0.4, gathersFor: 2.5, goesFor: 3.8, goesOff: { aside: 11, along: 5, trails: 0.10 } };
 const KICKS = { every: 0.07, size: 0.35, growth: 0.7, life: 1.5, alpha: 0.20 };
 // Where a track across the road makes a cross with the ruts, and how steep it has to be.
 const CROSS = { from: 1.9, to: 13, line: -1.25, steep: Math.sin(0.61) };
@@ -245,7 +245,7 @@ export class KaljusRide extends SlowTraveller {
     const { spirit } = this;
     if (!spirit) return;
     if (this.clock > spirit.leavesAt) {
-      this.goOn();
+      spirit.afterwards();
       return;
     }
     if (spirit.leavesAt < Infinity) return;
@@ -254,15 +254,31 @@ export class KaljusRide extends SlowTraveller {
       return;
     }
     if (this.isCrossed()) {
-      spirit.leavesAt = this.clock + SPIRIT.goesFor;
-      if (this.isTelling) this.breakOff();
-      this.sound.whoosh();
-      this.sound.whisper(0.15);
+      this.sendSpiritOff(() => this.goOn());
+      return;
+    }
+    if (this.clock - spirit.since > SPIRIT.isBoredAfter && !this.isTelling) {
+      this.sendSpiritOff(() => this.goOnUncrossed());
       return;
     }
     if (this.clock < spirit.remindsAt || this.told.reminders >= STILL_REFUSES.length || this.distance > HEARD_FROM.calling || !this.maySpeak) return;
     this.tell([this.another(STILL_REFUSES, 'reminders')], undefined, HEARD_FROM.calling);
     spirit.remindsAt = this.clock + SPIRIT.reminds;
+  }
+
+  sendSpiritOff(afterwards) {
+    Object.assign(this.spirit, { leavesAt: this.clock + SPIRIT.goesFor, afterwards });
+    if (this.isTelling) this.breakOff();
+    this.sound.whoosh();
+    this.sound.whisper(0.15);
+  }
+
+  // Nobody may be held up for a whole evening, least of all the bus behind him.
+  goOnUncrossed() {
+    this.forgetSpirit();
+    this.leavesAt = this.clock + 1;
+    this.talksAgainAt = this.clock + TALKS_AGAIN_AFTER;
+    if (this.distance < HEARD_FROM.calling && this.maySpeak) this.tell([SPIRIT_IS_BORED], undefined, HEARD_FROM.calling);
   }
 
   // The car as seen from the horse: how far ahead and how far to the right of it.
