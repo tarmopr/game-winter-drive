@@ -816,6 +816,7 @@ const OWN_WAY_PLAYS = {
 
 const driveItsOwnWay = (find) => async () => {
   const { car: id } = OWN_WAYS[find];
+  unhitchTrailer();
   drive(id);
   await OWN_WAY_PLAYS[id](() => isFound(find));
 };
