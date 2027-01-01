@@ -14,7 +14,7 @@ The figures of each level are in one table, `QUALITY` in `js/main.js`. A new thi
 
 ## The budget
 
-The check `budget` draws the same six places on Low, in a phone's shape, and sits everybody into every car. It fails when a frame needs more than its limit of:
+The check `budget` draws the same seven places on Low, in a phone's shape, and sits everybody into every car. It fails when a frame needs more than its limit of:
 
 | What | Why it counts |
 | --- | --- |
@@ -137,3 +137,4 @@ Measure before you change anything, change one thing, measure again. Several fin
 | The first version of the simpler shapes needed 15 MB more memory, and saved no time on the computer | Look at all of it: triangles, orders, milliseconds **and** memory. In the end people let go of their second copy, and the memory went down by a third |
 | The figures were good on the computer and bad on the phone | Always measure on Low, in a phone's shape, and ask for figures from a real one |
 | The horse and the sleigh were 255,000 triangles from near by, most of them in the layers of the fur | A layer of fur draws the whole shape again. Under fur nobody sees a corner, so sculpt it coarsely: a third less, and no difference in the picture |
+| The check `budget` counted what was within its limits and did not fail when something was over. The memory thrown away had crept from under 1000 to 1100 kB a frame, most of it in the sums of Three.js, one for every drawing order | A check that has never failed has to be made to fail once. Any line with BAD or WRONG fails now |

@@ -108,6 +108,7 @@ export const PAGES = [
     'spare key': { caption: ['Kolmkümmend aastat taskus', 'Thirty years in a pocket'], outline: BUS },
     tractor: { caption: ['Jonnipunn läks käima', 'Old Stubborn gave in'], outline: TRACTOR },
     'one ski': ['Üheks õhtuks, neljakümneks aastaks', 'For one evening, for forty years'],
+    yesterday: ['Ta lubas eile tagasi tulla', 'He said he would be back yesterday'],
     'shop van': ['Poe-Vello auto', "Vello's shop van"],
     'last kohuke': ['Viimane kohuke', 'The last kohuke'],
     kohuke: ['Päris oma kohuke', 'A kohuke of your own'],

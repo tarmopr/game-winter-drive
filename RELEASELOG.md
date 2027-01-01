@@ -2,6 +2,15 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.67.0 (2027-01-01)
+
+- **Eilne, Yesterday's.** The sixteenth car is a wedge of bare steel. A man left it in Õie's yard in 1987 and said he would be back yesterday. She has swept it every evening since.
+- **Its doors open upwards, in theory.** They froze shut long ago, and nobody gets to touch them while Õie is still waiting. She is waiting for a letter too. Perhaps somebody could help with that one.
+- **It drives in two halves.** The engine sits behind the rear wheels. For a long time nothing happens, and then all of it does.
+- **One spot on its speedometer is marked with nail varnish.** Drive exactly that fast.
+- **The church has a clock.** It is right. Nearly always.
+- Three new pictures for the album, and one more line on Muri's list.
+
 ## 1.66.0 (2027-01-01)
 
 - **The village hall puts on a play: “The Missing Sour Cream”.** Evi, Rein, Tiiu and Milvi act. You do the rest. Pull the curtain, whisper when somebody forgets a line, and make the weather.

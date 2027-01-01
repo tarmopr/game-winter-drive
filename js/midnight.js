@@ -90,6 +90,7 @@ export class Midnight {
     this.heard = new Map();
     this.muriSpeaksAt = FIRST_WORDS_AFTER;
     for (let i = 0; i < STROKES; i++) this.sound.bell(i * STROKE_SECONDS, 0.55);
+    this.village.stories.villageTime.strikeMidnight(HOUR);
     this.nightSky.raiseLights();
     this.game.say(...STRIKES, FIRST_WORDS_AFTER - 0.5);
   }

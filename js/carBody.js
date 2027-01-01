@@ -35,6 +35,7 @@ export class Parts {
 
   build(materials, root) {
     for (const [material, pile] of this.piles) {
+      if (pile.isEmpty) continue;
       const mesh = pile.build(materials[material]);
       if (GLOWING_PARTS.includes(material)) mesh.layers.set(1);
       root.add(mesh);
@@ -264,14 +265,14 @@ export function buildRack(materials, rack) {
 
 // Just enough for whoever looks in from the street. The shelf hides what is below the windows, until somebody winds one down and leans over.
 function buildInside(shape, seats, materials) {
-  const { arch, stance: { axles: [, rear] }, inside: { bench, halfWidth } } = shape;
+  const { arch, stance: { axles: [, rear] }, inside: { bench, halfWidth, backrest = 0, firewall = 0.56, soft = [], hard = [] } } = shape;
   const wheelhouse = { front: rear + arch.radius, top: arch.y + arch.radius + 0.01, inner: insideArches(shape) - 0.01 };
   const { ahead, lift } = seats;
   const at = (x, y, z, tilt) => new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(tilt, 0, 0)).setPosition(x, y, z);
   const dark = new PartMesh();
-  const shelf = new PartMesh().box(0, 0.914 + lift, (ahead + bench) / 2 + 0.225, halfWidth * 2, 0.02, ahead - bench + 0.69, 0.004);
-  dark.box(0, 0.30 + lift, (ahead + bench) / 2 + 0.225, halfWidth * 2, 0.03, ahead - bench + 0.77, 0.004).box(0, 0.62 + lift, ahead + 0.56, halfWidth * 2 - 0.04, 0.60, 0.05, 0.01);
-  dark.box(0, 0.935 + lift, ahead + 0.50, halfWidth * 2 - 0.08, 0.07, 0.20, 0.03);
+  const shelf = new PartMesh().box(0, 0.914 + lift, (ahead + bench + firewall - 0.11) / 2, halfWidth * 2, 0.02, ahead - bench + firewall + 0.13, 0.004);
+  dark.box(0, 0.30 + lift, (ahead + bench + firewall - 0.11) / 2, halfWidth * 2, 0.03, ahead - bench + firewall + 0.21, 0.004).box(0, 0.62 + lift, ahead + firewall, halfWidth * 2 - 0.04, 0.60, 0.05, 0.01);
+  dark.box(0, 0.935 + lift, ahead + (firewall + 0.44) / 2, halfWidth * 2 - 0.08, 0.07, firewall - 0.36, 0.03);
   dark.add(new THREE.TorusGeometry(STREET_WHEEL.radius, 0.012, 8, 36), at(seats.driver, STREET_WHEEL.y + lift, STREET_WHEEL.z + ahead, STREET_WHEEL.tilt));
   const mirrorAt = shape.windscreen[1] - 0.055;
   const mirrorHeight = shape.roofLine(mirrorAt) - 0.052;
@@ -280,12 +281,13 @@ function buildInside(shape, seats, materials) {
 
   const seat = new PartMesh();
   for (const x of [seats.driver, -seats.driver]) {
-    seat.box(x, 0.965 + lift, ahead - 0.21, 0.44, 0.19, 0.10, 0.045, [-0.2, 0, 0]).box(x, 0.70 + lift, ahead - 0.155, 0.46, 0.50, 0.09, 0.04, [-0.2, 0, 0]);
-    seat.box(x, 0.43 + lift, ahead + 0.09, 0.46, 0.13, 0.46, 0.05);
-    for (const [from, to, low] of [[wheelhouse.front, ahead + 0.56, 0.34 + lift], [bench - 0.11, wheelhouse.front, wheelhouse.top]]) {
+    seat.box(x, 0.965 + lift, ahead - 0.21 - backrest, 0.44, 0.19, 0.10, 0.045, [-0.2, 0, 0]).box(x, 0.70 + lift, ahead - 0.155 - backrest, 0.46, 0.50, 0.09, 0.04, [-0.2, 0, 0]);
+    seat.box(x, 0.43 + lift, ahead + 0.09 - backrest / 2, 0.46, 0.13, 0.46 + backrest, 0.05);
+    for (const [from, to, low] of [[wheelhouse.front, ahead + firewall, 0.34 + lift], [bench - 0.11, wheelhouse.front, wheelhouse.top]]) {
       seat.box(Math.sign(x) * (halfWidth + 0.005), (low + 0.90 + lift) / 2, (from + to) / 2, 0.03, 0.90 + lift - low, to - from, 0.01);
     }
   }
+  for (const [pile, boxes] of [[seat, soft], [dark, hard]]) for (const [x, y, z, w, h, d] of boxes) pile.box(x, y + lift, z + ahead, w, h, d, 0.02);
   seat.box(0, 0.94 + lift, bench, halfWidth * 2 - 0.16, 0.14, 0.12, 0.05, [-0.25, 0, 0]);
   for (const [low, high, half] of [[0.31 + lift, wheelhouse.top, wheelhouse.inner], [wheelhouse.top, 0.93 + lift, halfWidth + 0.01]]) seat.box(0, (low + high) / 2, bench - 0.12, half * 2, high - low, 0.05, 0.01);
   return { shelf: shelf.build(materials.dashboard), rest: [dark.build(materials.dashboard), mirror.build(materials.mirror), seat.build(materials.seat)] };

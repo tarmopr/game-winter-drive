@@ -634,6 +634,18 @@ async function bringSki() {
   await until(() => isFound('one ski'));
 }
 
+// Õie lets go of it once her letter has been answered. Then it takes three pulls.
+async function openYesterdaysCar() {
+  const { yesterdaysCar } = stories;
+  for (const find of ['letter from 1987', 'answer']) village.album.found.add(find);
+  village.album.found.delete('yesterday');
+  yesterdaysCar.reset();
+  const { berth } = yesterdaysCar.waiting;
+  park(berth.x - 6, berth.z + 1, berth);
+  for (let pulls = 0; pulls < 3; pulls++) await until(() => { if (!yesterdaysCar.talk.isGoing) hush(); const { deed } = yesterdaysCar; deed?.does(); return deed; });
+  await until(() => isFound('yesterday'));
+}
+
 const neighbours = ['kuuse', 'kase', 'tamme', 'saare', 'nurme', 'mae', 'poldu', 'kuur', 'oja', 'metsa', 'ranna', 'lounatalu', 'jarve', 'pihla', 'lepa', 'soo', 'kivi', 'ait', 'vana'];
 const tapes = ['fiddle tape', 'jaw harp tape', 'choir tape', 'disco tape', 'bagpipe tape'];
 const keepsakes = ['lanterns by the sign', 'snow hound', 'street lights', 'bird table', 'muri road', 'snow castle', 'lanterns by the lake', 'village swing'];
@@ -750,6 +762,7 @@ const takeLetterTo = (id, ...soFar) => async () => {
 
 // The main road where it runs straight for longest, and where a round of it begins at the bus stop.
 const STRAIGHT = 520;
+const LONG_RUN_UP = 960;
 const OPEN_FIELD = { x: 75, z: 255 };
 const MUSHROOM_SPOT = [-10, 250];
 // Nobody slow is in front of whoever drives a round without looking.
@@ -797,6 +810,7 @@ const OWN_WAY_PLAYS = {
   kahlaja: (isDone) => crossCountry(isDone),
   paasik: rideLine94,
   'külgkorv': (isDone) => alongMain(19, isDone),
+  eilne: (isDone) => alongMain(25, isDone, LONG_RUN_UP),
   jonnipunn: (isDone) => { const { solid } = stories.looseThings.things.find(({ home }) => home.kind === 'bale' && home.x === 62); park(solid.x, solid.z - 5, solid); return steer(() => ({ throttle: 1 }), isDone, 12); },
 };
 
@@ -920,6 +934,7 @@ const PLAYS = {
   tractor: pullTractor,
   burbot: catchBurbot,
   'one ski': bringSki,
+  yesterday: openYesterdaysCar,
   ...each(['three sigulis', 'namesake', 'sleepwalker', 'night patrol', 'moose hunt', 'not a pram', 'two places', 'one seat'], stopInFrontOf),
   'at the door': listenAtDoor,
   ...each(['ants', 'sirje', 'heino', 'helgi', 'ranger', 'maie', 'rein', 'linda'], winAgainst, (id) => `beat ${id}`),

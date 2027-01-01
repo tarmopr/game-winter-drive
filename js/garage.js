@@ -20,6 +20,7 @@ export class Garage {
     Object.assign(this, { car, physics, deeds: { album, todo, keepsakes }, game, sound, passenger });
     this.memory = stored();
     this.drivenFor = 0;
+    this.heldBack = null;
     car.whenChanged(() => { this.drivenFor = 0; });
     this.showNews();
     this.pasteIn();
@@ -83,7 +84,7 @@ export class Garage {
     if (this.physics.speed > MOVING) this.drivenFor += dt;
     if (this.game.isTalking || this.game.race || this.game.isWrappingUp || this.game.state === 'title') return;
     if (this.drivenFor > ADVISES_AFTER) this.advise(this.car.car);
-    const waiting = this.earned.filter((car) => car !== FIRST && !this.memory.told.includes(car.id));
+    const waiting = this.earned.filter((car) => car !== FIRST && car.id !== this.heldBack && !this.memory.told.includes(car.id));
     if (!waiting.length) return;
     this.keepInMind({ told: [...this.memory.told, ...waiting.map(({ id }) => id)] });
     const [{ name }] = waiting;

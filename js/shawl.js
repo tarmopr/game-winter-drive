@@ -13,7 +13,7 @@ export function bigShawl(colours) {
 
 // What hangs down over an arm and goes wherever the arm goes.
 export function shawlEnd(side, colours) {
-  const over = taperedCapsule(v3(-side * 0.012, 0.004, 0), v3(side * 0.010, -0.170, 0.004), 0.080, 0.079);
+  const over = taperedCapsule(v3(-side * 0.012, 0.004, 0), v3(side * 0.010, -0.170, 0.004), 0.087, 0.084);
   const around = (p) => Math.atan2(p.x * side, p.z);
   const hem = (p) => -0.165 - 0.050 * Math.cos(around(p) - 2.0);
   const fringe = (p) => 0.016 * Math.abs(Math.sin(around(p) * 14));

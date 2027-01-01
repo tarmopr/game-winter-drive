@@ -1,10 +1,12 @@
 // The neighbours stay at home unless a scenario asks for traffic, because they would hold up a lap that is being measured.
-export const setup = async (page, { hud = false, drive = true, traffic = false } = {}) => {
+// The postman and Kalju begin anywhere on their round. Unless a scenario asks for travellers, they ride where the car is not, and answer no horn meant for somebody else.
+export const setup = async (page, { hud = false, drive = true, traffic = false, travellers = traffic } = {}) => {
   await page.addStyleTag({
     content: '*{transition:none!important}#loading{display:none!important}' + (hud ? '' : '#hud,#title,#say,#end{display:none!important}'),
   });
-  await page.evaluate(async ({ drive, traffic }) => {
+  await page.evaluate(async ({ drive, traffic, travellers }) => {
     const a = harmakyla;
+    if (!travellers) for (const one of [a.stories.postman, a.stories.kaljusRide]) Object.assign(one, { update: () => { one.rideOnUnseen(); one.root.visible = false; }, hearHorn: () => false });
     if (!traffic) {
       Object.assign(a.stories.traffic, { letOut() {}, letOneBeUnderWay() {} });
       a.stories.traffic.reset();
@@ -85,7 +87,7 @@ export const setup = async (page, { hud = false, drive = true, traffic = false }
       a.game.begin();
       document.body.classList.add('driving');
     }
-  }, { drive, traffic });
+  }, { drive, traffic, travellers });
 };
 
 // Where the car is and what light it stands in.

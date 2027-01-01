@@ -634,6 +634,10 @@ export class SoundScape {
     }
   }
 
+  broomSweeps(nearness) {
+    this.burst({ filter: 'highpass', from: 1900, to: 3300, seconds: 0.26, attack: 0.08, gain: 0.05 * nearness });
+  }
+
   bootOpens() {
     this.burst({ from: 1700, to: 700, q: 2, seconds: 0.05, gain: 0.3 });
     this.creak(0.12);

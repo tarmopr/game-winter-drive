@@ -6,7 +6,7 @@ import { GarageRoom } from './garageRoom.js';
 import { PICTURES } from './albumPages.js';
 import { OWN_WAYS } from './ownWayPictures.js';
 import { OWN_WAY_OF } from './ownWays.js';
-import { damp } from './util.js';
+import { clamp, damp } from './util.js';
 
 const NAME = ['Garaaž', 'The garage'];
 const COVERED = ['Lina all', 'Under the sheet'];
@@ -19,6 +19,7 @@ const LIGHTS_OUT = 190;
 const BLINKS = [0.10, 0.22, 0.34, 0.50];
 const ADMIRES_FOR = 0.75;
 const BEFORE_PULLING = 0.8;
+const DOORS = { wait: 0.9, rise: 1.7, fall: 0.5 };
 const $ = (id) => document.getElementById(id);
 
 // Choosing a car: one at a time on the turntable, the ones not earned yet under a sheet.
@@ -122,6 +123,7 @@ export class GarageVisit {
 
   show(index) {
     const { car: model, garage } = this.village;
+    this.shutDoors();
     this.index = index;
     const { car, isEarned, isTaken, room } = this;
     const isNew = isEarned && !isTaken && garage.isNew(car);
@@ -131,6 +133,7 @@ export class GarageVisit {
       room.castShadowsOf(model.root);
     }
     model.root.visible = isEarned && !isNew && !isTaken;
+    this.doorsRiseAt = model.root.visible ? this.clock + DOORS.wait : Infinity;
     this.pullsAt = isNew ? this.clock + BEFORE_PULLING : Infinity;
     if (isEarned && !isNew) room.uncover();
     else room.cover(car);
@@ -199,6 +202,7 @@ export class GarageVisit {
     this.speed = damp(this.speed, this.clock > this.turnsAgainAt ? TURNS : 0, 3, dt);
     this.angle += this.speed * dt;
     if (this.clock > this.pullsAt) this.reveal();
+    this.raiseDoors(dt);
     this.placeCar();
     if (this.clock > this.leavesAt) {
       this.leavesAt = Infinity;
@@ -210,10 +214,39 @@ export class GarageVisit {
     const { car: model, garage, sound } = this.village;
     this.pullsAt = Infinity;
     model.root.visible = true;
+    this.doorsRiseAt = this.clock + DOORS.wait;
     this.room.pullSheet();
     garage.hasShown(this.car);
     sound.whoosh();
     sound.chime();
+  }
+
+  // Doors that go up need the parcels out of the way.
+  raiseDoors(dt) {
+    const { car: model, sound } = this.village;
+    const { doorsUp = 0 } = this.car.garage;
+    if (!doorsUp || this.doorsRiseAt === Infinity) return;
+    if (this.clock < this.doorsRiseAt) {
+      model.prepareDoor();
+      return;
+    }
+    const isLeaving = this.leavesAt < Infinity;
+    const raised = clamp(this.raised + (isLeaving ? -dt / DOORS.fall : dt / DOORS.rise), 0, 1);
+    if (raised === this.raised) return;
+    if (!this.raised) {
+      this.room.castShadowsOf(model.root);
+      sound.airDoor();
+    }
+    if (!raised) sound.shutCarDoor();
+    this.raised = raised;
+    model.rack.visible = !raised;
+    model.openDoor(doorsUp * (1 - (1 - raised) ** 2.4));
+  }
+
+  shutDoors() {
+    this.raised = 0;
+    this.village.car.openDoor(0);
+    this.village.car.rack.visible = true;
   }
 
   placeCar() {
@@ -246,6 +279,7 @@ export class GarageVisit {
     const { village } = this;
     const { car, physics, scene } = village;
     this.room.uncover();
+    this.shutDoors();
     this.giveLightBack();
     if (car.car !== this.arrivedIn) car.change(this.arrivedIn);
     car.reflect(this.outdoorReflections);

@@ -3,7 +3,7 @@ import { setup } from '../helpers.mjs';
 // The postman on his bicycle: his round, his cold, the cure, and a letter from 1987.
 export default async (page, shot) => {
   const say = (name, ok, extra = '') => console.log(`POST ${ok ? 'ok' : 'BAD'} ${name} ${extra}`);
-  await setup(page, { hud: true, drive: true });
+  await setup(page, { hud: true, drive: true, travellers: true });
   await page.evaluate(async () => {
     const a = harmakyla;
     a.wildlife.wait = 1e9;

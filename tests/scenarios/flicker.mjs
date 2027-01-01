@@ -1,7 +1,7 @@
 import { setup } from '../helpers.mjs';
 // second difference over consecutive frames: |a-2b+c| is ~0 for smooth motion, high for alternation
 export default async (page, shot) => {
-  await setup(page, { hud: false });
+  await setup(page, { hud: false, travellers: true });
   // He starts anywhere on his round, and whoever meets him here brakes and shakes the picture.
   await page.evaluate(() => { harmakyla.stories.postman.metres = 0; });
   const cases = [

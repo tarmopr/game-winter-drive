@@ -73,7 +73,7 @@ export default async (page, shot) => {
     const { neighbours } = stories.traffic;
     const doors = neighbours.filter(({ car }) => isWaiting(car.root)).map(({ car: { root, model } }) => {
       model.openDoor(0.6);
-      const { sheets } = model.door;
+      const sheets = model.door.metal?.sheets;
       model.openDoor(0);
       return { name: model.car.id, sheets: sheets?.length, isWaiting: isWaiting(root) };
     });

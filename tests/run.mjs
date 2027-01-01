@@ -7,7 +7,7 @@ import { CHECKS } from './checks.mjs';
 
 const AT_ONCE = +(process.env.AT_ONCE ?? 4);
 const LONGEST = 180_000;
-const PROBLEM = /PAGEERR|SHADER|FAILED|TIMEOUT|REJECT|\[error\]|Error:|did not start| BAD [a-z]/;
+const PROBLEM = /PAGEERR|SHADER|FAILED|TIMEOUT|REJECT|\[error\]|Error:|did not start| (BAD|WRONG) /;
 
 const names = process.argv.slice(2);
 const unknown = names.filter((name) => !CHECKS.some((check) => check.name === name));

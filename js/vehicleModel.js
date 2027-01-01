@@ -71,10 +71,14 @@ export class VehicleModel {
 
   markDoor() {
     const { car, coach, coachRoot, materials } = this;
-    const inverse = { value: new THREE.Matrix4() };
-    const hingedMaterials = this.materialsOf(this.bodywork.hungAt(inverse));
-    for (const part of PAINTED) if (materials[part]) hingedMaterials[part].color = materials[part].color;
-    return new car.coachwork.Door({ car, coach, coachRoot, materials, hingedMaterials, inverse });
+    return new car.coachwork.Door({ car, coach, coachRoot, materials, hang: (inverse) => this.materialsHungAt(inverse) });
+  }
+
+  // The same metal for a door, which knows where it swings.
+  materialsHungAt(inverse) {
+    const hung = this.materialsOf(this.bodywork.hungAt(inverse));
+    for (const part of PAINTED) if (this.materials[part]) hung[part].color = this.materials[part].color;
+    return hung;
   }
 
   buildWheels(bodywork) {

@@ -14,6 +14,7 @@ export const GARAGE_PICTURES = {
   paasik: { find: 'new paasik', caption: ['Liin 94 sai juhi', 'Line 94 has a driver'] },
   jonnipunn: { find: 'new jonnipunn', caption: ['Käivitus kolmandal katsel', 'It started on the third try'] },
   'külgkorv': { find: 'new külgkorv', caption: ['Muri istub esimeses klassis', 'Muri travels first class'] },
+  eilne: { find: 'new eilne', caption: ['Homme on jälle eile', 'Tomorrow it will be yesterday again'] },
 };
 
 // What each car would like to do once. clue: on its card in the garage, for as long as it has not. seenFrom, ahead and height: where its picture is taken from, how far before the car it aims, and how much has to fit in.
@@ -33,4 +34,5 @@ export const OWN_WAYS = {
   'line 94': { car: 'paasik', caption: ['Täpselt hiljaks', 'Punctually late'], clue: ['Liin 94: peatusest ring peale ja peatusse tagasi.', 'Line 94: from the stop, all the way round, and back to the stop.'] },
   'argues back': { car: 'jonnipunn', seenFrom: 'side', ahead: 0.9, height: 4.9, caption: ['Pall andis järele', 'The bale gave in'], clue: ['Põllul on silopallid. Nemad on ka jonnakad.', 'There are silage bales in the field. They are stubborn too.'] },
   'basket flies': { car: 'külgkorv', caption: ['Muri lendab', 'Muri flies'], clue: ['Korv on raske, aga mitte iga kurvi jaoks. Paremale keerates vaata Muri nägu.', "The basket is heavy, but not for every bend. When you turn right, watch Muri's face."], height: 3.2 },
+  'back in 1987': { car: 'eilne', caption: ['Käisime eile ära', 'We went to yesterday and back'], clue: ['Spidomeetril on üks koht küünelakiga ära märgitud. Sõida täpselt nii kiiresti, mitte rohkem.', 'One spot on the speedometer is marked with nail varnish. Drive exactly that fast, and no faster.'] },
 };

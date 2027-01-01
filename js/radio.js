@@ -81,11 +81,11 @@ export class Radio {
     this.playOnce(tapeIn({ tune }));
   }
 
-  playOnce(channel) {
-    const before = this.chosen;
+  playOnce(channel, item = this.nextSong()) {
+    const before = this.guest ? this.guest.before : this.chosen;
     this.tuneIn(channel);
     this.guest = { before };
-    this.item = this.nextSong();
+    this.item = item;
   }
 
   sendGuestHome() {

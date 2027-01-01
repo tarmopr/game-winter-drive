@@ -4,6 +4,7 @@ import { along, bezel, cylinder, knob, lid, rounded, roundVent, slattedVent } fr
 import { STEERING_WHEEL, buildGearLever, buildHandbrake, cowl, furnishBus, furnishCar, loadArea } from './cockpitRoom.js';
 import { BLACK, WHITE, gauge, small } from './cockpitGauges.js';
 import { JONNIPUNN } from './cockpitTractor.js';
+import { EILNE } from './cockpitEilne.js';
 import { ESIMEES } from './cockpitEsimees.js';
 import { MULL } from './cockpitMull.js';
 import { KAHLAJA } from './cockpitKahlaja.js';
@@ -209,7 +210,7 @@ const TAATSUN = {
       const place = { x: 0.105 - i * 0.082, y: 0.920, z: 0.452, tilt: 0.02 };
       cowl(trim, 'dash', place, { w: 0.076, h: 0.074, depth: 0.026, radius: 0.036, lip: 0.005 });
       if (reads) gauge(cabin, place, small(reads, 31));
-      else gauge(cabin, place, { r: 31, max: 12, step: 1, every: 3, from: 0, to: 360, marks: ['', '3', '6', '9', '12'], digits: 0.28, numbers: 0.56, reads: 'hours' });
+      else gauge(cabin, place, { r: 31, max: 12, step: 1, every: 3, from: 0, to: 360, marks: ['', '3', '6', '9', '12'], digits: 0.28, numbers: 0.56, reads: 'hourHand' });
     }
     cabin.panel({ x: 0.02, y: 0.800, z: 0.474, tilt: 0.10 }, (flat) => {
       flat.of('dash').box(0, -0.10, -0.03, 0.245, 0.29, 0.07, 0.016);
@@ -444,6 +445,6 @@ const PAASIK = {
   },
 };
 
-export const COCKPITS = { punane: SIGULI, mossu: MOSSU, sapakas: SAPAKAS, taatsun: TAATSUN, sirje: SIRJE, kärt: KART, simman: SIMMAN, metsis: METSIS, esimees: ESIMEES, mull: MULL, viuh: VIUH, kahlaja: KAHLAJA, paasik: PAASIK, jonnipunn: JONNIPUNN, 'külgkorv': KYLGKORV };
+export const COCKPITS = { punane: SIGULI, mossu: MOSSU, sapakas: SAPAKAS, taatsun: TAATSUN, sirje: SIRJE, kärt: KART, simman: SIMMAN, metsis: METSIS, esimees: ESIMEES, mull: MULL, viuh: VIUH, kahlaja: KAHLAJA, paasik: PAASIK, jonnipunn: JONNIPUNN, 'külgkorv': KYLGKORV, eilne: EILNE };
 
 export const wheelOf = ({ id }) => ({ ...STEERING_WHEEL, ...COCKPITS[id].wheel.at });

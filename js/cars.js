@@ -11,6 +11,7 @@ import { KAHLAJA } from './carKahlaja.js';
 import { PAASIK } from './carPaasik.js';
 import { JONNIPUNN } from './carJonnipunn.js';
 import { KYLGKORV } from './carKulgkorv.js';
+import { EILNE } from './carEilne.js';
 
 const [INSIDE, ON_ROOF] = [-0.455, 0.985];
 
@@ -35,4 +36,4 @@ const ORDINARY = {
   },
 };
 
-export const CARS = [SIGULI, MOSSU, SAPAKAS, TAATSUN, SIRJE, SIMMAN, METSIS, KART, MULL, ESIMEES, VIUH, KAHLAJA, PAASIK, JONNIPUNN, KYLGKORV].map((car) => ({ ...ORDINARY, ...car }));
+export const CARS = [SIGULI, MOSSU, SAPAKAS, TAATSUN, SIRJE, SIMMAN, METSIS, KART, MULL, ESIMEES, VIUH, KAHLAJA, PAASIK, JONNIPUNN, KYLGKORV, EILNE].map((car) => ({ ...ORDINARY, ...car }));

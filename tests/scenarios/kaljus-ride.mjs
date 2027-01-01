@@ -3,7 +3,7 @@ import { setup } from '../helpers.mjs';
 // Kalju and his horse Raudi: their round, the talk beside the car, what the horse sees, and everybody who shares the road with them.
 export default async (page, shot) => {
   const say = (name, ok, extra = '') => console.log(`RIDE ${ok ? 'ok' : 'BAD'} ${name} ${extra}`);
-  await setup(page, { hud: true, drive: true });
+  await setup(page, { hud: true, drive: true, travellers: true });
   await page.evaluate(async () => {
     const a = harmakyla;
     a.wildlife.wait = 1e9;

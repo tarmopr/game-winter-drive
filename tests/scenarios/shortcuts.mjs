@@ -4,7 +4,7 @@ const { PART = '1/1' } = process.env;
 const [part, parts] = PART.split('/').map(Number);
 
 export default async (page) => {
-  await setup(page, { hud: true, drive: false });
+  await setup(page, { hud: true, drive: false, travellers: true });
   await page.addScriptTag({ type: 'module', content: "globalThis.S = await import('/tests/shortcuts.js')" });
   await page.waitForFunction(() => globalThis.S);
   const { shortcuts, missing } = await page.evaluate(() => ({ shortcuts: S.shortcuts, missing: S.missing() }));

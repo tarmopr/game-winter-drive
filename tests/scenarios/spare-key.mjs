@@ -1,7 +1,7 @@
 import { setup } from '../helpers.mjs';
 
 export default async (page, shot) => {
-  await setup(page, { hud: true });
+  await setup(page, { hud: true, travellers: true });
   const say = (name, ok, extra = '') => console.log(`KEY ${ok ? 'ok' : 'BAD'} ${name} ${extra}`);
   await page.evaluate(async () => {
     const a = harmakyla;

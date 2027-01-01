@@ -47,6 +47,7 @@ const BOOTS = {
   jonnipunn: BED,
   kahlaja: BED,
   'külgkorv': { ...LID, width: 0.84, depth: 0.60, rug: 1 },
+  eilne: { ...LID, width: 0.98, depth: 0.52, rug: 0 },
 };
 const RUGS = [
   ['#7d2622', '#d8c9a4', '#2d4468', '#c0843a', '#42633f'],

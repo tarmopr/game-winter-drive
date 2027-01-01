@@ -8,6 +8,11 @@ export class CarOffer {
     Object.assign(this, { village, id, lines, quoted, says, berth, leave, isOpen: false });
   }
 
+  // The car counts as earned before its owner has found the words.
+  holdBackNews() {
+    this.village.garage.heldBack = this.id;
+  }
+
   // With somebody else's cart on the hook it can only go to the garage.
   make() {
     const { village: { trailer, game, choice, indoors }, lines } = this;
@@ -25,10 +30,12 @@ export class CarOffer {
   }
 
   sendToGarage() {
+    this.village.garage.heldBack = null;
     this.says(this.lines.bringsIt);
   }
 
   withdraw() {
+    this.village.garage.heldBack = null;
     if (!this.isOpen) return;
     const { choice, game } = this.village;
     this.isOpen = false;
@@ -46,6 +53,7 @@ export class CarOffer {
     const { village, id, lines } = this;
     const { x, z, yaw } = this.berth();
     this.leave();
+    village.garage.heldBack = null;
     village.garage.handOver(id);
     village.placeCar(x, z, yaw);
     this.says(lines.takesYourCar);

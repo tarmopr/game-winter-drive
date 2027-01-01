@@ -1,9 +1,7 @@
 import * as THREE from 'three';
-import { SNOW } from './buildings.js';
 import { skirtCloth } from './carCoats.js';
 import { KYLGKORV } from './carKulgkorv.js';
 import { textureOf } from './coachwork.js';
-import { Kit } from './kit.js';
 import { LanternLight } from './lanternLight.js';
 import { groundHeight } from './layout.js';
 import { villageMaterial } from './lighting.js';
@@ -12,6 +10,7 @@ import { bigShawl, shawlEnd } from './shawl.js';
 import { BASKET, BESIDE, SADDLE, SEATED, STEERS_ABOUT, barsAsWheel } from './sidecarShape.js';
 import { Figure, ellipsoid, mix3, step01, taperedCapsule, blend, v3 } from './sculpt.js';
 import { placeOnRim } from './steeringGrips.js';
+import { drifted } from './wheelDrifts.js';
 import { stormLantern } from './stormLantern.js';
 import { clamp, damp, lerp, smoothLine, wrapAngle } from './util.js';
 import { VehicleModel } from './vehicleModel.js';
@@ -86,21 +85,6 @@ function legs() {
     figure.sculpt(v3(ankle.x, 0.440, ankle.z + 0.03), (p) => Math.max(boot(p), 0.351 - p.y), (p) => mix3(FELT, GALOSH, step01(0.402, 0.394, p.y)), { across: 34, down: 34, reach: 0.4 });
   }
   return figure;
-}
-
-// What the wind has laid against a wheel that has not turned since it snowed.
-function drift(kit, { x, z, wide, long, high }) {
-  kit.grid('snow', 30, 9, (u, v) => {
-    const turn = u * Math.PI * 2;
-    const lobed = 1 + 0.13 * Math.sin(turn * 2 + z * 5) + 0.08 * Math.sin(turn * 3 + x * 7);
-    return v3(x + Math.cos(turn) * wide * lobed * v, high * (1 - v * v) ** 2 - 0.03 * v, z + Math.sin(turn) * long * lobed * v);
-  }, SNOW);
-}
-
-function drifted(heaps, materials) {
-  const kit = new Kit().setFrame(0, 0, 0, 0);
-  for (const heap of heaps) drift(kit, heap);
-  return kit.finish(new THREE.Group(), materials);
 }
 
 // Leena came from Kihnu for one evening, and sits on her machine as if she were about to leave. All places are those of the coach.

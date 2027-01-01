@@ -39,7 +39,7 @@ To play one by hand on the live site, use the **How** column and these from the 
 
 A **sample** is a point along a road, roughly one per metre: `(await import('./js/layout.js')).roads[0].samples[762]` gives its `x` and `z`. Road 0 is the main road, road 1 the lane in the west.
 
-## Muri's album (206)
+## Muri's album (209)
 
 A picture is taken when something turns up for the first time. The album outlives the round.
 
@@ -112,7 +112,7 @@ Each place has a sign and a bench.
 | `tea by the lake` | Tee järve ääres<br>Tea by the lake | The same at the bench by the lake (main road, sample 795). |
 | `tea by the bog` | Tee raba ääres<br>Tea by the bog | The same at the bench on the winter road across the bog (road 28, sample 92). |
 
-### Village life (Külaelu, 20)
+### Village life (Külaelu, 21)
 
 | Find | In the album | How |
 | --- | --- | --- |
@@ -135,6 +135,7 @@ Each place has a sign and a bench.
 | `errands` | Neli kummalist asja<br>Four odd things | Take the soup, the hen, the ladder and the parcel to the right doors in one round. A neighbour hands one over about 5 s after a delivery. Not on the evenings of the sauna guests and the choir. |
 | `weather report` | Ilm on lõppenud<br>The weather has ended | Tune the radio (T) to Raadio Härmaküla and listen to the weather to the end. |
 | `one ski` | Üheks õhtuks, neljakümneks aastaks<br>For one evening, for forty years | Leena sits on her machine beside the beach sauna (192, 66) until she has her ski. Stop within 13 m of her: she tells what is missing. The ski is the flagpole of the snow fort in front of Kivi (-114, -88). Stop within 17 m of it, let Muri say the password (Enter, or the button), and it flies onto the car. Back at the sauna give it to her. She offers the machine at once: climb into the saddle, or let Kaja bring it to the garage. Whoever comes to the fort without having met Leena may pass, but the mast stays, and the children say who is looking for it. After that they ask again only when the ski is wanted. A new evening forgets both the meeting and the ski on the car. While Leena has something to say or to get, Kaja does not call from the sauna. If you drive off without answering, she stays until you are 60 m away, and the machine stands in the garage. |
+| `yesterday` | Ta lubas eile tagasi tulla<br>He said he would be back yesterday | Õie sweeps the snow off a steel car beside her house (-62, -109). Stop within 9.5 m of it. Until she has answered Uno (`answer`) she only keeps you off it and waits: for him, for spring and for a letter. After that she has stopped waiting, and the car is yours if it can be opened. Pull the door (Enter, or the button) three times. At the third both fly up, and her missing hen sits behind the wheel. She offers the car at once: duck under the door, or let Uno bring it to the garage. If you drive off before she has offered it, it is in the garage anyway. While a neighbour is visiting her she is at the door and not at the car. |
 
 ### The boot of the car (Pagasnik, 8)
 
@@ -339,7 +340,7 @@ Stop on the road beside one of the eight who drive. After their line they offer 
 - Cutting across the fields (more than 20 m off the road for 5 s) or standing still for 14 s ends the race without a winner.
 - No offer while the moose is on the road, Muri drives, or the bus or the tractor is out.
 
-### The garage (Garaaž, 14)
+### The garage (Garaaž, 15)
 
 One for every car but the first. It stands in the album as soon as the car is earned. The photograph is taken 25 metres into the first drive.
 
@@ -359,8 +360,9 @@ One for every car but the first. It stands in the album as soon as the car is ea
 | `new paasik` | Liin 94 sai juhi<br>Line 94 has a driver | Paasik. Earned by: `spare key`. |
 | `new jonnipunn` | Käivitus kolmandal katsel<br>It started on the third try | Jonnipunn. Earned by: `tractor`. |
 | `new külgkorv` | Muri istub esimeses klassis<br>Muri travels first class | Külgkorv. Earned by: `one ski`. |
+| `new eilne` | Homme on jälle eile<br>Tomorrow it will be yesterday again | Eilne. Earned by: `yesterday`. |
 
-### In its own way (Omamoodi, 15)
+### In its own way (Omamoodi, 16)
 
 What each car would like to do once. The hint stands on its card in the garage until it is done, and then what came of it. Nothing counts during a race, while Muri drives or while somebody is on foot. The figures are in `js/ownWays.js`.
 
@@ -381,6 +383,7 @@ What each car would like to do once. The hint stands on its card in the garage u
 | `line 94` | Täpselt hiljaks<br>Punctually late | **Paasik.** Stand at the bus stop, go once round the main road, either way, and stand at the stop again. Stops on the way do not matter. |
 | `argues back` | Pall andis järele<br>The bale gave in | **Jonnipunn.** Push a silage bale 7 metres. They lie in the fields, for example at 62, 158. |
 | `basket flies` | Muri lendab<br>Muri flies | **Külgkorv.** Keep the basket 4 degrees or more in the air for 2.2 seconds, faster than 7 km/h. It comes down for half a second at most, or the count starts again. The longest right-hand bend of the main road at about 65 km/h does it, and so does a circle to the right on any open road. |
+| `back in 1987` | Käisime eile ära<br>We went to yesterday and back | **Eilne.** Let the speedometer show exactly 88 for an eighth of a second. One does it in passing, on the way up as well as down. The main road has about ten stretches that are long enough for it from a standstill, in either direction. The radio then sends one of three programmes of 1987, and a waltz backwards; the clock in the car and the one on the church show 13:00 and go backwards. It ends with the music, or when somebody switches the radio off. It happens again after the car has been slower than 60. Not while the radio has a cassette or other guests. |
 
 ### Kalju and Raudi (Kalju ja Raudi, 4)
 
@@ -419,7 +422,7 @@ They follow the real date. **Calendar** in *What shall we do tonight?* on the st
 | `longest ride` | Pikk liug<br>A long slide | Shrovetide: stop beside Linda, tow her sledge, get up speed on a straight and let go of the rope (Enter, the button, or the horn). It takes 40 m. |
 | `flag day` | Lipp vardasse<br>Flag day | Independence Day (24 February): honk near a house with its flag out. |
 
-## Muri's list (87)
+## Muri's list (88)
 
 The list holds the **main** accomplishments, the album holds every one. What only stands in the album is under [Side accomplishments](#side-accomplishments-28).
 
@@ -502,12 +505,12 @@ Once every delivery of the evening is made, the end card and the road show how m
 | Overhear two people being polite. | `at the door` |
 | Get home before a neighbour does. | Any one of those below |
 | Beat them all to the washing line. | `beat ants`, `beat sirje`, `beat heino`, `beat helgi`, `beat ranger`, `beat maie`, `beat rein`, `beat linda` |
-| Drive every car the way it likes. | `tail first`, `rolls by itself`, `engine in front`, `granddad dances`, `folders stayed`, `accordion asleep`, `mushroom spot`, `no pulse`, `all thirteen`, `motorcade`, `said its name`, `no road`, `line 94`, `argues back`, `basket flies` |
+| Drive every car the way it likes. | `tail first`, `rolls by itself`, `engine in front`, `granddad dances`, `folders stayed`, `accordion asleep`, `mushroom spot`, `no pulse`, `all thirteen`, `motorcade`, `said its name`, `no road`, `line 94`, `argues back`, `basket flies`, `back in 1987` |
 | Find five lost songs. | `fiddle tape`, `jaw harp tape`, `choir tape`, `disco tape`, `bagpipe tape` |
 | Fill the garage. | `new mossu`, `new sapakas`, `new taatsun`, `new sirje`, `new simman`, `new metsis`, `new kärt`, `new mull`, `new esimees`, `new viuh`, `new kahlaja`, `new paasik`, `new jonnipunn` |
 | See what only a horse can see. | `cross on the road` |
 
-### Every little helps (Abiks ikka, 8)
+### Every little helps (Abiks ikka, 9)
 
 | Line | Find |
 | --- | --- |
@@ -517,6 +520,7 @@ Once every delivery of the evening is made, the end card and the road show how m
 | Give something away. | `present` |
 | Get a cat the supper it ordered. | `burbot` |
 | Bring a grandmother her ski. | `one ski` |
+| Open a door that opens upwards. | `yesterday` |
 | Leave a light on for somebody. | `own lantern` |
 | Hang lights over a dark gate. | `gate lights` |
 
@@ -615,7 +619,7 @@ What rides on the trailer answers every other honk. How it drives: [CARS.md](CAR
 
 To test them: `harmakyla.outfit.earn(58)`, then press O. The next line that gets done, or a reload, puts the true number back.
 
-## Cars (15)
+## Cars (16)
 
 In **Garage**, from the pause menu, and from the start screen once there is a choice. A car that has not been earned stands under a sheet with its hint.
 
@@ -636,6 +640,7 @@ In **Garage**, from the pause menu, and from the start screen once there is a ch
 | Paasik | `paasik` | `spare key` | Rear |
 | Jonnipunn | `jonnipunn` | `tractor` | Rear, on tall wheels |
 | Külgkorv | `külgkorv` | `one ski` | Rear, the only one; the third wheel only runs along |
+| Eilne | `eilne` | `yesterday` | Rear, with the engine behind it |
 
 To test the garage itself, play the deed with `find`, or set the storage (`harmakyla-rounds`, `harmakyla-todo`) and reload.
 

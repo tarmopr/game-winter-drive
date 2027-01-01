@@ -141,6 +141,7 @@ const MEASURES = {
   kahlaja: unbroken(150, (now) => (now.physics.offroad > 0.9 && now.physics.speed > 2 ? now.metres : null), { forgives: 0.8 }),
   paasik: runsLine94,
   jonnipunn: pushesBale,
+  eilne: () => ({ village }) => (village.stories.backIn1987.isPlaying ? 1 : 0),
   'külgkorv': unbroken(2.2, ({ physics, dt }) => (physics.lift > FLIES_FROM && physics.speed > 2 ? dt : null), { forgives: 0.5 }),
 };
 

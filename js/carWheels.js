@@ -82,6 +82,14 @@ export const WHEEL_PATTERNS = {
     parts.of('chrome').add(profile([[0.187, 0.072], [0.176, 0.076], [0.166, 0.060]]));
     spokes(parts, 'chrome', 14, 0.016, 0.5);
   },
+  // Thin blades from the hub to the rim, as grey as the rest of the car.
+  finned(parts) {
+    parts.of('dark').add(profile(DEEP_RIM));
+    parts.of('rim').add(profile([[0.187, 0.070], [0.170, 0.074], [0.158, 0.052]]));
+    for (let i = 0; i < 12; i++) for (const k of [-1, 1]) parts.of('rim').add(new THREE.BoxGeometry(0.026, 0.106, 0.007), facing(((i + k * 0.13) / 12) * TAU, 0.113, 0.046));
+    parts.of('rim').add(new THREE.CylinderGeometry(0.058, 0.064, 0.052, 28).rotateZ(-Math.PI / 2), new THREE.Matrix4().setPosition(0.030, 0, 0));
+    parts.of('dark').add(new THREE.CylinderGeometry(0.030, 0.030, 0.006, 24).rotateZ(-Math.PI / 2), new THREE.Matrix4().setPosition(0.058, 0, 0));
+  },
   // A dished disc held to the rim by lugs, and a hub that sticks out. Nothing hides the back of it.
   tractorRear(parts) {
     backOfWheel(parts);

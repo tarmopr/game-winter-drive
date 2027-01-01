@@ -1,6 +1,6 @@
 import { setup } from '../helpers.mjs';
 export default async (page, shot) => {
-  await setup(page, { hud: true });
+  await setup(page, { hud: true, travellers: true });
   console.log(
     await page.evaluate(async () => {
       const L = await import('/js/layout.js');

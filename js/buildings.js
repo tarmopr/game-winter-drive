@@ -567,7 +567,7 @@ function church(kit, lights, house) {
   kit.box('snow', 0, 13.94, tz, TW + 0.3, 0.12, TW + 0.3, SNOW);
   door(kit, 0, 0.6, tz + TW / 2, v3(0, 0, 1), color(0x4a2c1e), color(0xd8d3c6), { w: 1.7, h: 2.7 });
   steps(kit, 0, tz + TW / 2, v3(0, 0, 1), 0.6, 3);
-  arch(kit, 0, 6.9, tz + TW / 2, v3(0, 0, 1), 1.0, 1.5, 0.9);
+  arch(kit, 0, 6.55, tz + TW / 2, v3(0, 0, 1), 1.0, 1.5, 0.9);
   for (const facing of [v3(0, 0, 1), v3(1, 0, 0), v3(-1, 0, 0), v3(0, 0, -1)]) {
     const wx = facing.x * (TW / 2);
     const wz = tz + facing.z * (TW / 2);

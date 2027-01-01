@@ -50,7 +50,7 @@ export default async (page, shoot) => {
 };
 ```
 
-`setup(page, { traffic: true })` lets the neighbours drive about. Without it they stay at home, so that nobody stands in the way of what is measured.
+`setup(page, { traffic: true })` lets the neighbours drive about, and the postman and Kalju with them. Without it they stay at home, so that nobody stands in the way of what is measured, or answers a horn that is meant for somebody else. `travellers: true` lets out only the postman and Kalju.
 
 | In the page | What it does |
 | --- | --- |

@@ -85,9 +85,9 @@ export class Coats {
   }
 
   // Returns the finish and the colour that the metal underneath has to take on.
-  putOn(worn, { flagBands }) {
+  putOn(worn, { shape: { flagBands }, finish: bare = ENAMEL }) {
     const name = Object.keys(COATS).find((coat) => worn.has(coat));
-    const { cloth, covers = [1, 1], hem = 0, bands = 0, finish = ENAMEL, colour } = COATS[name] ?? {};
+    const { cloth, covers = [1, 1], hem = 0, bands = 0, finish = bare, colour } = COATS[name] ?? {};
     if (cloth && !this.woven.has(name)) this.woven.set(name, repeating(cloth()));
     const { uCloth, uClothCovers, uFlagBands, uCoat } = this.uniforms;
     uCloth.value = this.woven.get(name) ?? null;

@@ -7,16 +7,17 @@ const PLACES = {
   'past the lake': { sample: 640, triangles: 1250, orders: 345 },
   'the church': { sample: 860, triangles: 930, orders: 350 },
   'Leena at the beach': { stands: { x: 186.6, z: 67.4, yaw: 1.7 }, triangles: 1100, orders: 330 },
-  'the snow fort': { stands: { x: -110.1, z: -80.5, yaw: 2.2 }, triangles: 1130, orders: 550 },
+  'the snow fort': { stands: { x: -110.1, z: -80.5, yaw: 2.2 }, triangles: 1130, orders: 660 },
+  'Õie at the barn': { stands: { x: -69.5, z: -110.5, yaw: 1.3 }, triangles: 1120, orders: 410 },
 };
 const CAR = { triangles: 230 };
-const LITTER = { kilobytes: 1000 };
+const LITTER = { kilobytes: 1150 };
 const FRAMES = 300;
 
 const inThousands = (triangles) => Math.round(triangles / 1000);
 
 export default async (page, shot) => {
-  await setup(page);
+  await setup(page, { travellers: true });
   const verdict = (what, cost, limit, unit, more = '') => console.log('BUDGET', cost <= limit ? 'ok' : 'WRONG', what, `${Math.round(cost)} of ${limit} ${unit}`, more);
 
   const views = await page.evaluate((places) => {

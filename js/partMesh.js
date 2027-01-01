@@ -29,6 +29,10 @@ export class PartMesh {
     this.stitches = [];
   }
 
+  get isEmpty() {
+    return !this.stitches.length && !this.position.length;
+  }
+
   // Something that is done to it later, when its turn has come.
   stitch(work) {
     this.stitches.push(work);

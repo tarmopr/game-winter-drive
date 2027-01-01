@@ -118,7 +118,7 @@ Everything is synthesised in the browser; there are no sound files. The music is
 
 ## The cars
 
-Fifteen cars, one of them a tractor, one a boat and one a motorcycle, each a nod to something that stood in Estonian yards, garages, paddocks or boatsheds, always under a village name and without badges. Each is earned by a deed that fits it, is described by a dry sentence, and drives differently. A new car must differ in how it drives, not only in how it looks. Its character comes from weight, power, wheelbase, height, driven axle and where the engine sits: [CARS.md](CARS.md) explains the physics and describes each car. Each also has one thing it would like to do once. It is a wish on a card, never a task on the screen: no counter, no clock, no word when it fails, except from an accordion.
+Sixteen cars, one of them a tractor, one a boat and one a motorcycle, each a nod to something that stood in Estonian yards, garages, paddocks or boatsheds, always under a village name and without badges. Each is earned by a deed that fits it, is described by a dry sentence, and drives differently. A new car must differ in how it drives, not only in how it looks. Its character comes from weight, power, wheelbase, height, driven axle and where the engine sits: [CARS.md](CARS.md) explains the physics and describes each car. Each also has one thing it would like to do once. It is a wish on a card, never a task on the screen: no counter, no clock, no word when it fails, except from an accordion.
 
 ## What the car wears
 

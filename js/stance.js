@@ -72,6 +72,8 @@ export class SidecarStance extends Stance {
 export const CAR_STANCE = new Stance({ halfTrack: 0.655, front: 1.16, rear: -1.13, hull: [{ z: 1.12, r: 0.76 }, { z: 0, r: 0.78 }, { z: -1.10, r: 0.76 }], doors: [{ x: 1.1, z: -0.3 }, { x: -1.1, z: -0.3 }] });
 // Five and a half metres, most of them between the axles.
 export const ESIMEES_STANCE = new Stance({ halfTrack: 0.745, front: 1.60, rear: -1.47, hull: [{ z: 1.66, r: 0.90 }, { z: 0.72, r: 0.92 }, { z: -0.22, r: 0.92 }, { z: -1.10, r: 0.92 }, { z: -1.84, r: 0.90 }], doors: [{ x: 1.25, z: 0 }, { x: -1.25, z: 0 }] });
+// Low and wide, with most of what it weighs behind the seats.
+export const EILNE_STANCE = new Stance({ halfTrack: 0.712, front: 1.22, rear: -1.19, hull: [{ z: 1.18, r: 0.82 }, { z: 0, r: 0.84 }, { z: -1.14, r: 0.82 }], doors: [{ x: 1.15, z: -0.3 }, { x: -1.15, z: -0.3 }] });
 // Two wheels in front and nearly one behind. Everybody gets in and out through the face.
 export const MULL_STANCE = new Stance({ halfTrack: 0.535, rearHalfTrack: 0.225, front: 0.66, rear: -0.80, hull: [{ z: 0.56, r: 0.62 }, { z: -0.36, r: 0.62 }, { z: -1.06, r: 0.46 }], doors: [{ x: 0.75, z: 1.40 }, { x: -0.75, z: 1.40 }] });
 // As wide as a car and a third as high. The wheels stand outside, and the nose goes first.

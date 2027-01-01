@@ -6,7 +6,6 @@ import { RearView } from './rearView.js';
 const REVS_FOLLOW = 5;
 const WARMS_UP_IN = 240;
 const FUEL = 0.62;
-const EVENING_BEGINS = 7.2;
 const WITHIN = { halfWidth: 0.9, low: 0.5, high: 2.4 };
 
 // Decides when the inside of the car is worth drawing, and tells it what the car is doing.
@@ -35,7 +34,8 @@ export class DriversSeat {
       revs: this.revs,
       fuel: FUEL,
       heat: 0.55 * Math.min(1, this.running / WARMS_UP_IN),
-      hours: EVENING_BEGINS + this.running / 3600,
+      hours: stories.villageTime.shown,
+      hourHand: stories.villageTime.shown % 12,
     });
   }
 

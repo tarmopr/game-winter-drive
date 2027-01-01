@@ -107,8 +107,9 @@ export default async (page, shot) => {
     drift = (r) => +r.gas4.split('/')[1].split('@')[0],
     turned = (s) => +s.split('/')[0];
   for (const row of rows) console.log(`measured ${JSON.stringify(row)}`);
-  say('fifteen cars', rows.length === 15);
+  say('sixteen cars', rows.length === 16);
   // An engine at the back, five and a half metres of limousine, four tonnes of bus, the pace of a tractor or a single wheel right behind the rider keep the driven wheels where they are.
+  const LETS_GO_LATE = 'eilne';
   const HOLDS_ITS_TAIL = ['sapakas', 'mull', 'esimees', 'paasik', 'jonnipunn', 'külgkorv'];
   say(
     'rear drive swings its tail, front and four wheel drive do not',
@@ -118,10 +119,14 @@ export default async (page, shot) => {
   say(
     'gas pushes a front drive car wide',
     rows.every((r) =>
-      r.toFront === 1 ? turned(r.gas) < turned(r.coast) - 4 : r.toFront ? true : HOLDS_ITS_TAIL.includes(r.id) || turned(r.gas) > turned(r.coast) + 4,
+      r.toFront === 1 ? turned(r.gas) < turned(r.coast) - 4 : r.toFront ? true : r.id === LETS_GO_LATE || HOLDS_ITS_TAIL.includes(r.id) || turned(r.gas) > turned(r.coast) + 4,
     ),
     rows.map((r) => `${r.id} ${turned(r.coast)}>${turned(r.gas)}`).join(', '),
   );
+  const late = of[LETS_GO_LATE];
+  say('the one with everything behind its axle goes wide on the gas at first', turned(late.gas) < turned(late.coast), `${late.coast} coasting, ${late.gas} on the gas`);
+  say('then its tail comes round', drift(late) > 45, `${late.gas4} four seconds later`);
+  say('and takes the nose far with it', turned(late.gas4) > 2.5 * turned(late.gas));
   const isLopsided = ({ sides: { left, right, onGas, onBrake } }) => Math.abs(left.turned + right.turned) > 0.5 || Math.abs(onGas) > 0.5 || Math.abs(onBrake) > 0.5;
   say('only the one with a basket tells left from right', rows.filter(isLopsided).map(({ id }) => id).join() === 'külgkorv');
   say(

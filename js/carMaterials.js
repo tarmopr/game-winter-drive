@@ -255,9 +255,9 @@ export function commonMaterials(environment, bodywork) {
 export const lampMaterials = ({ lamps, tailLamps }, bodywork) => ({ lens: lensMaterial(lamps, bodywork), tail: tailLampMaterial(tailLamps, bodywork) });
 
 // The skin of one car: its paint, its windows and its lamps.
-export function skinMaterials({ shape, paints, livery = '', lamps, tailLamps }, environment, bodywork) {
+export function skinMaterials({ shape, paints, finish, livery = '', lamps, tailLamps }, environment, bodywork) {
   const carMaterial = (...parts) => bodywork.material(...parts);
-  const lacquer = lacquerOf(paints[0], environment);
+  const lacquer = { ...lacquerOf(paints[0], environment), ...finish };
   const { saltGlsl } = shape;
   return {
     paint: bodywork.painted(lacquer, { livery, saltGlsl, fragmentColor: shape.shutLinesGlsl }),

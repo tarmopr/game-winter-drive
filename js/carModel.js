@@ -100,7 +100,7 @@ export class CarModel {
     feet.build(materials, rackFeet);
     root.add(rackFeet);
     const built = (pattern) => pattern && buildWheel(pattern, new Parts(this.bodywork), materials);
-    return { ...parts, root, rackFeet, skin, plateMaterial, wheel: built(wheels), frontWheel: built(frontWheels), besideWheel: built(besideWheel), volume: carVolume(car) };
+    return { ...parts, root, rackFeet, skin, hung: [], plateMaterial, wheel: built(wheels), frontWheel: built(frontWheels), besideWheel: built(besideWheel), volume: carVolume(car) };
   }
 
   // Kept once it has been built, like the coach around it.
@@ -190,7 +190,7 @@ export class CarModel {
   // What the lacquer, the glass and the chrome mirror: the night outside, or the room the car stands in.
   reflect(environment) {
     this.environment = environment;
-    for (const materials of [this.materials, ...[...this.coaches.values()].flatMap(({ skin, cockpit }) => [skin, cockpit?.surfaces ?? {}])]) {
+    for (const materials of [this.materials, ...[...this.coaches.values()].flatMap(({ skin, hung, cockpit }) => [skin, ...hung, cockpit?.surfaces ?? {}])]) {
       for (const material of Object.values(materials)) if (material.envMap) material.envMap = environment;
     }
   }
@@ -202,9 +202,42 @@ export class CarModel {
 
   // Wool or gold instead of lacquer.
   putOnCoat(worn) {
-    const { finish, colour } = this.bodywork.coats.putOn(worn, this.car.shape);
+    const { finish, colour } = this.bodywork.coats.putOn(worn, this.car);
     if (colour) this.paint(colour);
-    for (const part of PAINTED) Object.assign(this.coach.skin[part] ?? {}, finish);
+    this.finish = finish;
+    for (const skin of [this.coach.skin, ...this.coach.hung]) this.polish(skin);
+  }
+
+  polish(skin) {
+    for (const part of PAINTED) Object.assign(skin[part] ?? {}, this.finish);
+  }
+
+  // From shut at 0 to an angle in radians. The player gets in and out unseen, so this is for a car that is on show.
+  openDoor(angle) {
+    if (!angle && !this.coach.door) return;
+    this.coach.door ??= this.markDoor();
+    this.coach.door.swing(angle);
+  }
+
+  // Somebody will open it before long.
+  prepareDoor() {
+    this.coach.door ??= this.markDoor();
+    this.coach.door.cutNext();
+  }
+
+  markDoor() {
+    const { car, coach, materials } = this;
+    return new car.coachwork.Door({ car, coach, coachRoot: coach.root, materials: { ...materials, ...coach.skin }, hang: (inverse) => this.materialsHungAt(inverse) });
+  }
+
+  materialsHungAt(inverse) {
+    const { car, coach, environment } = this;
+    const bodywork = this.bodywork.hungAt(inverse);
+    const hung = { ...commonMaterials(environment, bodywork), ...car.coachwork.materials(car, environment, bodywork) };
+    for (const part of PAINTED) if (coach.skin[part]) hung[part].color = coach.skin[part].color;
+    this.polish(hung);
+    coach.hung.push(hung);
+    return hung;
   }
 
   get windscreen() {
@@ -227,7 +260,7 @@ export class CarModel {
   // The car wears its rack only while something stands on it.
   showRack() {
     const { rack, rackFloor, coach } = this;
-    rackFloor.visible = coach.rackFeet.visible = rack.children.some((thing) => thing !== rackFloor && thing.visible);
+    rackFloor.visible = coach.rackFeet.visible = rack.visible && rack.children.some((thing) => thing !== rackFloor && thing.visible);
   }
 
   pose(state, passenger) {
@@ -249,6 +282,7 @@ export class CarModel {
     this.occupants.pose(state, passenger);
     this.showRack();
     root.updateMatrixWorld(true);
+    coach.door?.follow();
     shared.uCarInverse.value.copy(body.matrixWorld).invert();
     this.placeLights(coach.turnFork ? state.steer : 0);
   }

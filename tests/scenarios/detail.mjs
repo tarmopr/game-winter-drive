@@ -41,6 +41,8 @@ export default async (page, shot) => {
     const stand = () => {
       at(0, 239, 0, 1);
       adv(0.6, { steer: 0, throttle: 0, brake: 1, handbrake: true, look: 0 });
+      // The dice decide who comes by, and each of them would add pixels of their own.
+      for (const root of [...stories.traffic.neighbours.map((other) => other.car.root), stories.postman.root, stories.kaljusRide.root]) root.visible = false;
     };
     while (chase.mode !== 0) harmakyla.nextCamera();
 

@@ -98,4 +98,10 @@ export function barsOf({ melody, chords }) {
   });
 }
 
+// The tape has been put in the wrong way round.
+export function playedBackwards({ melody, chords, ...tune }, title) {
+  const turnRound = (bar) => (bar.trim().match(/\S+(?:\s+\.)*/g) ?? []).reverse().join(' ');
+  return { ...tune, title, melody: melody.split('|').map(turnRound).reverse().join(' | '), chords: chords.split(' ').reverse().join(' ') };
+}
+
 export const secondsOf = (tune) => barsOf(tune).reduce((sum, { beats }) => sum + beats, 0) * tune.beat * tune.repeats;

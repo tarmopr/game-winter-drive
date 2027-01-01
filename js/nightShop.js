@@ -1,10 +1,10 @@
 import * as THREE from 'three';
+import { broom } from './broom.js';
 import { houses, groundHeight } from './layout.js';
 import { villageMaterial } from './lighting.js';
 import { Villager, AT_EASE } from './villager.js';
-import { Figure, v3, ellipsoid, taperedCapsule } from './sculpt.js';
 import { nearby } from './tailor.js';
-import { valueNoise, wrapAngle, clamp, damp } from './util.js';
+import { wrapAngle, clamp, damp } from './util.js';
 
 const SEEN_WITHIN = 70;
 const SERVES_WITHIN = 13;
@@ -13,8 +13,6 @@ const ASKS_AFTER = 3.6;
 const ANSWER_STAYS = 4.6;
 const STANDS = { across: 1.7, out: 1.95 };
 const SWEEPS_TOWARDS_DOOR = -1.0;
-const WOOD = [0.30, 0.19, 0.10];
-const BIRCH_TWIGS = [0.13, 0.075, 0.045];
 
 const shop = houses.find(({ id }) => id === 'kauplus');
 const keeperSays = ([estonian, english]) => [`Poe-Maire: „${estonian}“`, `“${english}”`];
@@ -30,13 +28,6 @@ const ANSWERS = [
   { order: ['Kas hapukoort on?', 'Is there any sour cream?'], does: (shop) => shop.finish(NO_CREAM) },
   { order: ['Head ööd!', 'Good night!'], does: (shop) => shop.finish(GOOD_NIGHT) },
 ];
-
-function broom() {
-  const twigs = (p) => ellipsoid(0, -0.86, 0, 0.085, 0.24, 0.075)(p) - valueNoise(p.x * 110 + 30, p.y * 9 + p.z * 110 + 30) * 0.022;
-  return new Figure()
-    .sculpt(v3(0, 0, 0), taperedCapsule(v3(0, 0.55, 0), v3(0, -0.72, 0), 0.013, 0.015), WOOD, { across: 10, down: 20, reach: 1 })
-    .sculpt(v3(0, -0.86, 0), twigs, BIRCH_TWIGS, { across: 40, down: 24, reach: 0.5 });
-}
 
 // Poe-Maire sweeps the shop's step all night, and opens the hatch for anyone who stops.
 export class NightShop {
@@ -116,7 +107,7 @@ export class NightShop {
     held.position.set(isBusy ? 0.05 * stroke : 0.19, 0.94, isBusy ? 0.40 : 0.36);
     held.rotation.set(isBusy ? -0.42 : -0.05, 0, isBusy ? 0.30 * stroke : 0.03);
     const isOnSnow = isBusy && Math.abs(stroke) > 0.98;
-    if (isOnSnow && !this.wasOnSnow && this.distance < 30) this.sound.burst({ filter: 'highpass', from: 1900, to: 3300, seconds: 0.26, attack: 0.08, gain: 0.05 * clamp(1 - this.distance / 30, 0, 1) });
+    if (isOnSnow && !this.wasOnSnow && this.distance < 30) this.sound.broomSweeps(1 - this.distance / 30);
     this.wasOnSnow = isOnSnow;
     keeper.placeAt(this.x, groundHeight(this.x, this.z) + 0.02, this.z, this.heading);
   }

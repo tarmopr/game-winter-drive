@@ -108,4 +108,9 @@ export class Hosts {
     if (person) sewn(person.root);
     return person;
   }
+
+  isAtDoor(id) {
+    const root = this.people[id]?.root;
+    return Boolean(root?.parent && root.visible);
+  }
 }
