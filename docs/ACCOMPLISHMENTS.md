@@ -39,7 +39,7 @@ To play one by hand on the live site, use the **How** column and these from the 
 
 A **sample** is a point along a road, roughly one per metre: `(await import('./js/layout.js')).roads[0].samples[762]` gives its `x` and `z`. Road 0 is the main road, road 1 the lane in the west.
 
-## Muri's album (219)
+## Muri's album (223)
 
 A picture is taken when something turns up for the first time. The album outlives the round.
 
@@ -398,13 +398,15 @@ What each car would like to do once. The hint stands on its card in the garage u
 | `basket flies` | Muri lendab<br>Muri flies | **Külgkorv.** Keep the basket 4 degrees or more in the air for 2.2 seconds, faster than 7 km/h. It comes down for half a second at most, or the count starts again. The longest right-hand bend of the main road at about 65 km/h does it, and so does a circle to the right on any open road. |
 | `back in 1987` | Käisime eile ära<br>We went to yesterday and back | **Eilne.** Let the speedometer show exactly 88 for an eighth of a second. One does it in passing, on the way up as well as down. The main road has about ten stretches that are long enough for it from a standstill, in either direction. The radio then sends one of three programmes of 1987, and a waltz backwards; the clock in the car and the one on the church show 13:00 and go backwards. It ends with the music, or when somebody switches the radio off. It happens again after the car has been slower than 60. Not while the radio has a cassette or other guests, and not with a loaded trailer on the hook: with that it does not get past 83. |
 
-### Kalju and Raudi (Kalju ja Raudi, 8)
+### Kalju and Raudi (Kalju ja Raudi, 12)
 
 Kalju goes round the main road with his horse all evening, against the postman: 1056 m in about six minutes, at a trot of 12 km/h, uphill at a walk. Wait on the road and he stops beside you. The horn is answered by the horse, and they stop too. He stays at home while somebody has business at Nurme, and while there is a race.
 
 One of Raudi's shoes is missing: in his trot every other clink is a thud. Kalju mentions it, and so does Hilja. Later he has two more remarks, one for the shoe that is found and one for the shoe that is on. Each is said once for good.
 
 In the smithy nothing can go wrong. Cold iron goes back into the fire, a wrong number of blows gets another remark and counts all the same, and if the shoe burns, a new one lies ready. Black, dark red, red, orange, yellow, white: one colour for each pull at the bellows. Whoever has no horseshoe can forge something else: a hook, a poker and a candlestick, one after another. They hang over the bench for good. And she asks six riddles that have no wrong answer.
+
+With four shoes on, Raudi can be had for a drive. Kalju offers it once in an evening, and as long as he has that to say, Raudi does not refuse to go on. Kalju then sits in the car with the lamp on, where you left it, and Muri runs beside the sleigh. On the motorcycle he takes the basket. The throttle is "nõõ", the brake is "ptruu", and a second "ptruu" once he stands makes Raudi take a few steps back. He goes round whatever stands in the way, trees included, or stops in front of it. The horn is a neigh. To be back in the car, stop beside it, or stand still anywhere for three seconds, and choose **Anna ohjad tagasi**. The garage, the wardrobe, another evening and a new round end the drive as well, and so does leaving the game: a saved round begins in the car. The boot stays where the car is. Nobody who wants something of a car turns up meanwhile: no Eksitaja, no counter at the shop, no hitchhiker, no children with a sledge. The postman and the neighbours on the road have something to say about it, each once.
 
 | Find | In the album | How |
 | --- | --- | --- |
@@ -416,6 +418,10 @@ In the smithy nothing can go wrong. Cold iron goes back into the fire, a wrong n
 | `sepikoda` | Kuum või raske<br>Hot or heavy | Stop at the gate of the smithy (-4, 172) and choose **Astun sisse**. Open on every evening. |
 | `raudi shod` | Neli ühesugust<br>Four of the same | Bring the horseshoe to Hilja and choose **Raudi hobuseraud**. Blow until the iron is orange or yellow (three or four times), take it to the anvil, and strike as many times as she taps, three rounds of it. The rest she does herself. Kalju and Raudi come in by themselves, wherever they are. |
 | `white heat` | Küsijale: kunst<br>If anybody asks, it is art | Blow once more when the iron is yellow. It burns up in a shower of stars, and what is left hangs on the wall. |
+| `at the reins` | Ohjad peos<br>Reins in hand | Once Raudi is shod, stand on the road until Kalju stops beside you, and hear out his offer and choose **Võta ohjad**. Not with a trailer on the hook, an errand or somebody in the car, in a borrowed bus, or while the somebody whom only Raudi sees is there. |
+| `loose reins` | Isesõitev<br>Self-driving | Say "nõõ" once (a touch of the throttle) and then nothing for 120 m. He keeps to the road by himself. |
+| `usual stop` | Raudi peatus<br>The usual stop | Drive him past the gate of the pub (Kõrtsi), within 5 m of it. He slows down in time and stands there for six and a half seconds, once in an evening, whatever you say. |
+| `parcel by horse` | Kullerhobune<br>Courier on four legs | Deliver a parcel from the sleigh: stop at a gate as you would with the car. |
 
 ### The post (Post, 5)
 
@@ -443,9 +449,9 @@ They follow the real date. **Calendar** in *What shall we do tonight?* on the st
 | `longest ride` | Pikk liug<br>A long slide | Shrovetide: stop beside Linda, tow her sledge, get up speed on a straight and let go of the rope (Enter, the button, or the horn). It takes 40 m. |
 | `flag day` | Lipp vardasse<br>Flag day | Independence Day (24 February): honk near a house with its flag out. |
 
-## Muri's list (93)
+## Muri's list (94)
 
-The list holds the **main** accomplishments, the album holds every one. What only stands in the album is under [Side accomplishments](#side-accomplishments-30).
+The list holds the **main** accomplishments, the album holds every one. What only stands in the album is under [Side accomplishments](#side-accomplishments-33).
 
 In the pause menu, on 9 pages, and in the picture of the last house. The arrows turn the pages, and the menu opens on the page of the newest line. A tap on a line shows its hint. A line with several finds is done when all of them have turned up. Muri says a hint aloud after about two minutes of driving without any discovery.
 
@@ -518,7 +524,7 @@ Once every delivery of the evening is made, the end card and the road show how m
 | Win or lose at everything there is. | `turakas`, `must notsu`, `usun ei usu` |
 | Pay for everybody. | `round` |
 
-### On the road (Teel, 9)
+### On the road (Teel, 10)
 
 | Line | Find |
 | --- | --- |
@@ -531,6 +537,7 @@ Once every delivery of the evening is made, the end card and the road show how m
 | Fill the garage. | `new mossu`, `new sapakas`, `new taatsun`, `new sirje`, `new simman`, `new metsis`, `new kärt`, `new mull`, `new esimees`, `new viuh`, `new kahlaja`, `new paasik`, `new jonnipunn` |
 | See what only a horse can see. | `cross on the road` |
 | Put the clink back into a horse. | `horseshoe`, `raudi shod` |
+| Trade the car for one horsepower. | `at the reins` |
 
 ### In the yards (Hoovis, 8)
 
@@ -589,7 +596,7 @@ Once every delivery of the evening is made, the end card and the road show how m
 | Send a sledge much too far. | `longest ride` |
 | Salute the flag. | `flag day` |
 
-### Side accomplishments (30)
+### Side accomplishments (33)
 
 These are in the album only, each for a reason. The check `docs` fails when a find is neither on the list nor here.
 
@@ -612,6 +619,9 @@ These are in the album only, each for a reason. The check `docs` fails when a fi
 | `treat for raudi` | One of the answers to a present |
 | `sepikoda` | The first step to `raudi shod` |
 | `white heat` | A mishap, and a pretty one |
+| `loose reins` | The way on from `at the reins`, for whoever does nothing |
+| `usual stop` | The way on from `at the reins`, and Raudi's idea |
+| `parcel by horse` | The way on from `at the reins` |
 | `bless you` | Good manners, and the way to `cure` leads past it |
 | `grove` | The first step to `hiievana` |
 | `hobbled` | An old custom that only luck or a history lesson brings back |

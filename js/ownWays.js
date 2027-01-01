@@ -181,8 +181,8 @@ export class OwnWays {
 
   // Whether it is the player who drives, and for no other reason than to drive.
   get isOwnDrive() {
-    const { game, chauffeur, stroll } = this.village;
-    return !game.race && !chauffeur.isDriving && !stroll.isGoing && !game.isWrappingUp;
+    const { game, isAtTheWheel } = this.village;
+    return !game.race && isAtTheWheel && !game.isWrappingUp;
   }
 
   update(dt) {

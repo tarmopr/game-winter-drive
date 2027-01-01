@@ -1,7 +1,8 @@
-import { roads, nearestOnRoad, nearestRoad } from './layout.js';
+import { roads } from './layout.js';
 import { distanceToObstacle } from './colliders.js';
 import { clamp, lerp, wrapAngle } from './util.js';
 import { RoadMovie } from './roadMovie.js';
+import { RoadSense, waysOut } from './roadSense.js';
 
 const CRUISES = 8.5;
 const HURRIES = 11.5;
@@ -9,8 +10,6 @@ const TURNS_AT = 3;
 const KEEPS_RIGHT = 1.2;
 const WAYS_ROUND = [KEEPS_RIGHT, 0.2, -0.9];
 const NEEDS_ROOM = 1;
-const LEAVES_SIDE_ROAD_WITHIN = 5;
-const JOINS_WITHIN = 3;
 const HANDS_ON = 0.3;
 const GATE = 9;
 const HONKS_AFTER = 5;
@@ -34,18 +33,6 @@ const HAS_HAD_ENOUGH = ['Muri: „Sõida ise.“', 'Muri: “Drive yourself.”'
 
 const offer = document.querySelector('#muri-drives span');
 const [mainRoad] = roads;
-const endOf = ({ samples }, direction) => (direction > 0 ? samples.at(-1) : samples[0]);
-
-const meetsMainRoad = ({ x, z }) => nearestOnRoad(mainRoad, x, z).distance < JOINS_WITHIN;
-
-// Driveways start at the gate. A lane may join the main road at both ends, and then either way will do.
-function onlyWayOut(road) {
-  if (road.kind === 'drive') return -1;
-  const [startsThere, endsThere] = [-1, 1].map((direction) => meetsMainRoad(endOf(road, direction)));
-  if (road === mainRoad || startsThere === endsThere) return null;
-  return startsThere ? -1 : 1;
-}
-const waysOut = new Map(roads.map((road) => [road, onlyWayOut(road)]));
 
 // Muri takes the wheel and goes for a drive along the roads. Any touch of the controls takes it back.
 export class Chauffeur {
@@ -53,6 +40,7 @@ export class Chauffeur {
     const { physics, game, passenger, horn, news } = application;
     Object.assign(this, { village: application, car: physics, game, passenger, horn, news });
     this.movie = new RoadMovie(application, this);
+    this.sense = new RoadSense(waysOut);
     this.isDriving = false;
     this.clock = 0;
     this.soberAt = this.soberingUpTakes = 0;
@@ -68,6 +56,7 @@ export class Chauffeur {
   }
 
   toggle() {
+    if (this.game.isByHorse) return;
     if (this.isInCharge) this.refuse();
     else if (this.isDriving) this.handBack(GIVES_WHEEL_BACK);
     else this.takeWheel();
@@ -79,7 +68,7 @@ export class Chauffeur {
     this.heldUp = this.stuck = this.excitedUntil = 0;
     this.backing = false;
     this.hasDrivenPast = false;
-    this.direction = null;
+    this.sense.forget();
     offer.textContent = 'Take the wheel';
     this.movie.begin();
     this.game.say(...TAKES_WHEEL, 3.5);
@@ -145,40 +134,9 @@ export class Chauffeur {
     if (!this.game.isTalking) this.game.say(...SEES_ANIMAL, 4.5);
   }
 
-  // The road under the car, and which way along it to go.
-  chooseRoad() {
-    const { x, z, yaw } = this.car;
-    let hit = nearestRoad(x, z, ['main', 'lane', 'ice', 'drive', 'track']);
-    if (hit.road !== mainRoad) {
-      const wayOut = waysOut.get(hit.road) ?? this.direction ?? 1;
-      const end = endOf(hit.road, wayOut);
-      if (Math.hypot(end.x - x, end.z - z) < LEAVES_SIDE_ROAD_WITHIN) hit = nearestRoad(x, z, hit.road.kind === 'drive' ? ['main', 'lane'] : ['main']);
-    }
-    const isNewRoad = this.road !== hit.road;
-    this.road = hit.road;
-    this.index = hit.index;
-    const along = Math.sin(yaw) * hit.tx + Math.cos(yaw) * hit.tz;
-    const facing = along < 0 ? -1 : 1;
-    const keepsGoing = this.direction && !isNewRoad && along * this.direction > -0.5;
-    this.direction = waysOut.get(this.road) ?? (keepsGoing ? this.direction : facing);
-  }
-
-  ahead(metres, across) {
-    const { samples, closed } = this.road;
-    const at = (index) => samples[closed ? ((index % samples.length) + samples.length) % samples.length : clamp(index, 0, samples.length - 1)];
-    const index = this.index + this.direction * Math.round(metres);
-    const here = at(index);
-    const from = at(index - this.direction * 2);
-    const to = at(index + this.direction * 2);
-    const length = Math.hypot(to.x - from.x, to.z - from.z) || 1;
-    const tx = (to.x - from.x) / length;
-    const tz = (to.z - from.z) / length;
-    return { x: here.x - tz * across, z: here.z + tx * across, tx, tz };
-  }
-
   isClear(across, reach) {
     for (let metres = 3; metres < reach; metres++) {
-      const { x, z } = this.ahead(metres, across);
+      const { x, z } = this.sense.ahead(metres, across);
       if (this.car.grid.near(x, z).some((o) => o.kind !== 'brush' && distanceToObstacle(o, x, z) < NEEDS_ROOM)) return false;
     }
     return true;
@@ -192,13 +150,13 @@ export class Chauffeur {
   drive(dt) {
     const { car } = this;
     const speed = Math.hypot(car.vx, car.vz);
-    this.chooseRoad();
-    const lane = this.road === mainRoad ? WAYS_ROUND : [0];
+    this.sense.look(car.x, car.z, car.yaw);
+    const lane = this.sense.road === mainRoad ? WAYS_ROUND : [0];
     const across = lane.find((way) => this.isClear(way, 5 + speed * 1.3));
     if (across === undefined || this.isAnimalInTheWay()) return this.waitBehind(dt, speed);
 
     this.heldUp = 0;
-    const goal = this.ahead(4 + speed * 0.7, across);
+    const goal = this.sense.ahead(4 + speed * 0.7, across);
     const turn = wrapAngle(Math.atan2(goal.x - car.x, goal.z - car.z) - car.yaw);
     this.backing = Math.abs(turn) > (this.backing ? 1.1 : 2);
     this.stuck = speed < 0.4 ? this.stuck + dt : 0;

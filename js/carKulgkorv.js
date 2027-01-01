@@ -20,7 +20,7 @@ export const KYLGKORV = {
   garage: { view: 'car', forward: 0, lamps: 1, sheet: { beyond: 0.25, props: [] } },
   pipe: { x: -0.172, y: 0.262, z: -1.02 },
   seats: {
-    driver: 0, dog: BASKET.x, ...SEATED, perch: -0.165, leansOut: 0.35, astride: true, guest: [0, PILLION.y - HIPS, PILLION.z], guestLegs: ASTRIDE,
+    driver: 0, dog: BASKET.x, ...SEATED, perch: -0.165, leansOut: 0.35, astride: true, basket: { x: BASKET.x, head: 1.06, z: -0.34 }, guest: [0, PILLION.y - HIPS, PILLION.z], guestLegs: ASTRIDE,
     company: [behind(PILLION.z + 0.06, 0.72), behind(PILLION.z - 0.20, 0.66), onNose(0, 0.30), onRack(0.215, -0.10), onRack(-0.215, -0.10, { turn: -Math.PI / 2 }), onRack(0.215, -0.46, { turn: Math.PI }), onRack(-0.215, -0.46, { turn: Math.PI })],
   },
   key: { opens: ({ album }) => album.found.has('one ski'), clue: ['Rannas istub keegi mootorrattal, mis ei sõida. Üks suusk on puudu.', 'Somebody at the beach sits on a motorcycle that goes nowhere. It is one ski short.'] },

@@ -29,6 +29,7 @@ export class Game {
     this.cargo = null;
     this.misdirection = null;
     this.race = null;
+    this.isByHorse = false;
     this.landmarks = [];
     this.litGates = [];
     this.wayfinder = null;
@@ -171,9 +172,9 @@ export class Game {
     return this.clock < this.messageUntil;
   }
 
-  // Somebody is being led astray, or races. Nobody else drives out onto the road or starts a story there.
+  // Somebody is being led astray, or races, or goes along at the pace of a horse. Nobody else drives out onto the road or starts a story there.
   get isRoadTaken() {
-    return Boolean(this.misdirection || this.race);
+    return Boolean(this.misdirection || this.race || this.isByHorse);
   }
 
   say(estonian, english, seconds = 5) {
@@ -360,10 +361,8 @@ const UPRIGHT_SCREEN = { height: 3.2, raisedBy: 0.50 };
 const ROOMY_SCREEN = { height: ATTRACTION_HEIGHT, raisedBy: 0 };
 
 export class ChaseCamera {
-  // body: the car itself, which carries whoever looks out from its driver's seat.
-  constructor(camera, body) {
+  constructor(camera) {
     this.camera = camera;
-    this.body = body;
     this.mode = 0;
     this.seat = 'driver';
     this.yaw = 0;
@@ -384,8 +383,9 @@ export class ChaseCamera {
     this.tow({ back: 0, up: 0 });
   }
 
-  // room: how much more of everything a larger vehicle needs.
-  sitIn({ shape: { eyes }, dynamics: { clearance }, room, seats }) {
+  // room: how much more of everything a larger vehicle needs. body: the vehicle itself, which carries whoever looks out from its driver's seat.
+  sitIn({ shape: { eyes }, dynamics: { clearance }, room, seats }, body) {
+    this.body = body;
     this.seats = seats;
     this.eyes = { ...eyes, height: eyes.height + clearance - DRAWN.clearance };
     this.vehicleRoom = room;

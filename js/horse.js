@@ -298,7 +298,7 @@ export class Horse {
   update(dt, speed, rolled) {
     this.clock += dt;
     this.trots = damp(this.trots, speed > TROTS_FROM ? 1 : 0, 4, dt);
-    this.effort = damp(this.effort, clamp(speed / 0.7, 0, 1), 7, dt);
+    this.effort = damp(this.effort, clamp(Math.abs(speed) / 0.7, 0, 1), 7, dt);
     const [stride, onGround, lift, bob, nods] = GAITS.map((name) => lerp(WALK[name], TROT[name], this.trots));
     const before = this.phase;
     this.phase += rolled / stride;

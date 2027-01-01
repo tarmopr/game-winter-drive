@@ -13,14 +13,14 @@ export class Hints {
   }
 
   update(dt) {
-    const { game, surprises, physics, chauffeur, choice, todo, passenger, mode } = this.village;
+    const { game, surprises, physics, isAtTheWheel, choice, todo, passenger, mode } = this.village;
     if (!mode.has('hints')) return;
     const discoveries = surprises.found.size + game.delivered.size;
     if (discoveries !== this.discoveries) {
       this.discoveries = discoveries;
       this.quiet = 0;
     }
-    const isDriving = Math.hypot(physics.vx, physics.vz) > DRIVING_FASTER_THAN && !chauffeur.isDriving;
+    const isDriving = Math.hypot(physics.vx, physics.vz) > DRIVING_FASTER_THAN && isAtTheWheel;
     if (!isDriving) return;
     this.quiet += dt;
     if (this.quiet < HELPS_NEARBY_AFTER || game.isTalking || game.race || choice.isOpen) return;

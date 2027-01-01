@@ -339,6 +339,7 @@ function assembleBubble(car, materials, root, bodywork) {
   return {
     driverWindow, passengerWindow,
     coversInside: [],
+    hasDome: true,
     seenFromStreet: [dashboard],
     windscreen: new Windscreen(shape.screen, bodywork, materials.dark, leaf),
     windsDown: v3(0.030, -0.33, 0),

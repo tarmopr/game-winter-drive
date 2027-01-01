@@ -90,7 +90,7 @@ export class NightShop {
     this.sweep(dt);
     if (this.distance > LEFT_BEHIND) this.stopServing();
     else if (this.isServing) this.takeOrder();
-    else if (this.canServe && !this.hasServed && !this.game.isTalking && !this.choice.isOpen && Math.hypot(this.car.vx, this.car.vz) < 0.5) this.greet();
+    else if (this.canServe && !this.hasServed && !this.game.isByHorse && !this.game.isTalking && !this.choice.isOpen && Math.hypot(this.car.vx, this.car.vz) < 0.5) this.greet();
   }
 
   sweep(dt) {

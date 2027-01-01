@@ -84,8 +84,8 @@ export class BogStory {
   }
 
   get maySpeak() {
-    const { game, choice, chauffeur, stroll } = this.village;
-    return ['driving', 'finished'].includes(game.state) && !game.isWrappingUp && !game.isTalking && !choice.isOpen && !chauffeur.isDriving && !stroll.isGoing;
+    const { game, choice, isAtTheWheel } = this.village;
+    return ['driving', 'finished'].includes(game.state) && !game.isWrappingUp && !game.isTalking && !choice.isOpen && isAtTheWheel;
   }
 
   update(dt) {

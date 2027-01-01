@@ -178,8 +178,8 @@ export class OneSki {
   }
 
   get maySpeak() {
-    const { game, choice, chauffeur, stroll } = this.village;
-    return ['driving', 'finished'].includes(game.state) && !game.isWrappingUp && !game.isTalking && !choice.isOpen && !chauffeur.isDriving && !stroll.isGoing && !game.race;
+    const { game, choice, isAtTheWheel } = this.village;
+    return ['driving', 'finished'].includes(game.state) && !game.isWrappingUp && !game.isTalking && !choice.isOpen && isAtTheWheel && !game.race;
   }
 
   get isIdle() {

@@ -1,3 +1,4 @@
+import { NO_BOOT } from './reinsWords.js';
 import { Browsing } from './browsing.js';
 import { BootRoom } from './bootRoom.js';
 import { borrowLamplight } from './lamplight.js';
@@ -29,6 +30,10 @@ export class BootVisit extends Browsing {
     const { village } = this;
     const { indoors, physics, game, stroll } = village;
     if (indoors.isAway || indoors.isMoving || game.state === 'title') return;
+    if (village.stories.reins.isHeld) {
+      game.say(...NO_BOOT, LINE_STAYS);
+      return;
+    }
     village.driveOn();
     stroll.stop();
     if (Math.hypot(physics.vx, physics.vz) > STANDS_STILL) {

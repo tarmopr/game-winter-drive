@@ -54,7 +54,7 @@ export class RoadMovie {
 
   placeBesideRoad(pose) {
     for (const across of ROADSIDE.across) {
-      const spot = this.chauffeur.ahead(ROADSIDE.ahead, across);
+      const spot = this.chauffeur.sense.ahead(ROADSIDE.ahead, across);
       const eye = above(0.95 + Math.random() * 0.8, spot);
       const isFree = this.car.grid.near(spot.x, spot.z).every((o) => distanceToObstacle(o, spot.x, spot.z) > (o.kind === 'tree' ? BRANCHES : ROADSIDE.room));
       if (isFree && this.isSeen(eye, pose)) return eye;

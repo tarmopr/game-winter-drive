@@ -246,7 +246,7 @@ export class Santa {
     this.person.wanted = this.thumbOut();
     this.person.update(dt);
     const isBusy = this.game.isTalking;
-    if (this.distance < HEARS_WITHIN && this.isCarStill && !isBusy && !this.village.isCarFull) {
+    if (this.distance < HEARS_WITHIN && this.isCarStill && !isBusy && !this.village.isCarFull && !this.game.isByHorse) {
       if (this.isApproved) this.state = 'boarding';
       else this.askForPoem();
       return;

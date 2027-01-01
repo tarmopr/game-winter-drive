@@ -305,6 +305,14 @@ export class Villager {
     });
   }
 
+  // Whoever sits in a car is lit by what shines in there.
+  litAs(material) {
+    this.root.traverse((part) => {
+      if (part.material === this.material) part.material = material;
+    });
+    this.material = material;
+  }
+
   // Whoever sits in a car has none until somebody can see them.
   growLegs() {
     if (!this.legs.length) this.layOutLegs();

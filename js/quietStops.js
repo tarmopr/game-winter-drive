@@ -108,6 +108,7 @@ export class QuietStops {
       this.askedAt = null;
       return;
     }
+    if (stories.reins.isHeld) return;
     if (!this.knowsSigns && !game.isTalking && !chauffeur.isDriving) {
       this.knowsSigns = true;
       remember('rest-places', true);

@@ -304,6 +304,6 @@ export const SALOON = {
     const { shelf, rest } = buildInside(car.shape, car.seats, materials);
     const [low, high] = car.shape.paneHeights;
     root.add(shelf, ...rest, buildSnow(car, materials.snow));
-    return { driverWindow, passengerWindow, coversInside: [lidUnderCabin, shelf], wheelSeenFromStreet: { ...STREET_WHEEL, x: car.seats.driver }, seenFromStreet: [lidUnderCabin, shelf, ...rest], windscreen: new Windscreen(car.shape.screen, bodywork, materials.dark, root), windsDown: v3(0.045, low - high - 0.012, 0), light: () => bodywork.cabinLight.value.setScalar(0) };
+    return { driverWindow, passengerWindow, coversInside: [lidUnderCabin, shelf], hasDome: true, wheelSeenFromStreet: { ...STREET_WHEEL, x: car.seats.driver }, seenFromStreet: [lidUnderCabin, shelf, ...rest], windscreen: new Windscreen(car.shape.screen, bodywork, materials.dark, root), windsDown: v3(0.045, low - high - 0.012, 0), light: () => bodywork.cabinLight.value.setScalar(0) };
   },
 };

@@ -638,13 +638,16 @@ export class Vegetation {
 }
 
 const CROWN_WHEN_LYING = 0.42;
+// How far the lowest branches of a spruce reach, for whoever would rather not walk through them.
+const BRANCHES = 1.5;
+const trunk = (species, x, z, r, scale) => ({ x, z, r, kind: 'tree', ...(species === 'spruce' && { branches: BRANCHES * scale }) });
 const strengthOf = { spruce: strengthOfSpruce, apple: strengthOfAppleTree };
 
 // One that gives way to a car.
 export function growSmallTree(vegetation, { species, variant = 0, x, z, yaw, scale, stretch = 1, radius, solidKind = 'tree', kind, house, strength = strengthOf[species]?.(scale, variant) }) {
   const tree = vegetation.place(species, variant, x, z, scale, { stretch, yaw });
   const { min, max } = vegetation.models[species][variant].boundingBox;
-  const solid = { x, z, r: radius, kind: solidKind };
+  const solid = { ...trunk(species, x, z, radius, scale), kind: solidKind };
   obstacles.push(solid);
   addBreakable({ kind, house, strength, solids: [solid], body: new TopplingTree(tree, { height: max.y * scale * stretch, crown: max.x * scale * CROWN_WHEN_LYING, buried: -min.y * scale * stretch }) });
 }
@@ -670,7 +673,7 @@ export function plantVegetation(vegetation) {
         return;
       }
       vegetation.place(species, variant, x, z, scale, { stretch });
-      obstacles.push({ x, z, r: 0.24 * scale, kind: 'tree' });
+      obstacles.push(trunk(species, x, z, 0.24 * scale, scale));
       return;
     }
     const isNear = distance < 30;
@@ -678,7 +681,7 @@ export function plantVegetation(vegetation) {
     const variant = isNear ? Math.floor(random() * vegetation.models[kind].length) : random.pick(farTile[species]);
     const [size, stretch] = isNear ? [scale, random.range(0.92, 1.1)] : [scale * random.range(0.9, 1.15), 1];
     if (isKeptClear(x, z)) return;
-    obstacles.push({ x, z, r: 0.24 * scale, kind: 'tree' });
+    obstacles.push(trunk(species, x, z, 0.24 * scale, scale));
     vegetation.place(kind, variant, x, z, size, { stretch });
   };
 
@@ -754,7 +757,7 @@ export function plantVegetation(vegetation) {
     if (roadEdge(x, z) < 2.2 || !isClearOfHouses(x, z, 2)) continue;
     const variant = species === 'spruce' ? Math.floor(random() * 3) : Math.floor(random() * vegetation.models[species].length);
     vegetation.place(species, variant, x, z, random.range(0.8, 1.05));
-    obstacles.push({ x, z, r: 0.35, kind: 'tree' });
+    obstacles.push(trunk(species, x, z, 0.35, 1));
   }
 
   for (const house of houses) {
@@ -799,7 +802,7 @@ export function plantBogForest(vegetation) {
       const variant = Math.floor(random() * Math.min(vegetation.models[species].length, 3));
       const scale = size * lerp(species === 'pine' ? dwarfed : dwarfed * 0.8, 1, grown);
       vegetation.place(species, variant, x, z, scale, { stretch: stretch * lerp(0.85, 1, grown) });
-      obstacles.push({ x, z, r: 0.24 * scale, kind: 'tree' });
+      obstacles.push(trunk(species, x, z, 0.24 * scale, scale));
     }
   }
 }

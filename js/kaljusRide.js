@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { distanceToObstacle } from './colliders.js';
-import { HorseAndSleigh, APART } from './horseAndSleigh.js';
+import { HorseAndSleigh, APART, drawBehind } from './horseAndSleigh.js';
 import { driveHeight, houses } from './layout.js';
 import { ANSWERS_HORN, BUMPED, CHATS, GOES_ON, HELLO, KALJU, NOTE, OF_THE_SHOE, REFUSES, SPIRIT_IS_BORED, STILL_REFUSES, TIPS_HAT, TOO_FAST, TREATS } from './kaljuWords.js';
 import { closedRound } from './roadNet.js';
@@ -31,6 +31,7 @@ const WAITS_WITH_YOU = 14;
 const HAS_MORE_TO_SAY = 9;
 const SAYS_AT_MOST = 2;
 const TALKS_AGAIN_AFTER = 80;
+const SWAPS_WITHIN = 4;
 
 const TOUCHES_WITHIN = 2.4;
 const PASSES = { within: 5.5, politely: 9.5, tooFast: 15, greetsFor: 2.6, again: 20 };
@@ -40,7 +41,7 @@ const KICKS = { every: 0.07, size: 0.35, growth: 0.7, life: 1.5, alpha: 0.20 };
 // Where a track across the road makes a cross with the ruts, and how steep it has to be.
 const CROSS = { from: 1.9, to: 13, line: -1.25, steep: Math.sin(0.61) };
 
-const LANTERN = { color: new THREE.Color(2.7, 1.85, 1.0), strength: 2.1, glow: 0.12, out: 0.55 };
+const LANTERN = { lightsRoad: 1.1, color: new THREE.Color(2.7, 1.85, 1.0), strength: 2.1, glow: 0.12, out: 0.55 };
 const RUNNER_SLOTS = [10, 11];
 const [NECK_TURNS, HORSE_LOOKS] = [1.2, 0.9];
 const [FACE_FILLS, KEEPS_OFF_CAR] = [0.42, 0.45];
@@ -84,6 +85,7 @@ export class KaljusRide extends SlowTraveller {
     this.hasMadeWay = false;
     this.side = 0;
     this.isWalking = false;
+    this.isLent = false;
     this.isOut = !this.isAwaitedAtHome;
     this.place();
   }
@@ -112,8 +114,9 @@ export class KaljusRide extends SlowTraveller {
 
   update(dt) {
     this.clock += dt;
-    this.bodies.forEach((body) => this.grid.remove(body));
     this.talk.update();
+    if (this.isLent) return;
+    this.bodies.forEach((body) => this.grid.remove(body));
     this.comeAndGo();
     if (!this.isOut) {
       this.hide();
@@ -167,10 +170,45 @@ export class KaljusRide extends SlowTraveller {
     this.veerTo(way, rolled);
     const at = this.spotAt(this.metres, this.aside);
     this.spot = { ...at, heading: at.heading - (rolled > 1e-4 ? Math.atan2(this.aside - before, rolled) : 0) };
-    const [dx, dz] = [this.behind.x - at.x, this.behind.z - at.z];
-    const length = Math.hypot(dx, dz) || 1;
-    this.behind = { x: at.x + (dx / length) * APART, z: at.z + (dz / length) * APART, heading: Math.atan2(-dx, -dz) };
+    drawBehind(this.spot, this.behind);
     return rolled;
+  }
+
+  // Somebody else holds the reins from now on, and says where horse and sleigh are. Kalju himself is somewhere else.
+  lend() {
+    this.isLent = true;
+    Object.assign(this.rig.horse.wanted, { turn: 0, drop: 0, alarm: 0 });
+  }
+
+  follow(dt, { horse, sleigh, speed, rolled }) {
+    Object.assign(this.spot, horse);
+    Object.assign(this.behind, sleigh);
+    this.speed = speed;
+    this.bodies.forEach((body) => this.grid.remove(body));
+    this.draw(dt, rolled);
+    this.block();
+  }
+
+  // And goes on with his round where he left it, or a little further on if somebody stands there by now.
+  takeBack() {
+    this.bodies.forEach((body) => this.grid.remove(body));
+    Object.assign(this, { isLent: false, speed: 0 });
+    Object.assign(this.rig.horse.wanted, { turn: 0, drop: 0 });
+    for (let tried = 0; tried < ROUND.length && !this.isFreeAlong(this.aside); tried++) this.metres = (this.metres + 1) % ROUND.length;
+    this.place();
+    this.block();
+  }
+
+  waitForSwap() {
+    this.leavesAt = this.talksAgainAt = this.clock + SWAPS_WITHIN;
+  }
+
+  // A word when they meet again beside the car.
+  greetAgain(lines) {
+    this.stoodFor = MANNER.stopsBeyond;
+    this.leavesAt = this.clock + WAITS_WITH_YOU;
+    this.talksAgainAt = this.clock + TALKS_AGAIN_AFTER;
+    this.tell(lines);
   }
 
   get slopeAhead() {
@@ -205,11 +243,13 @@ export class KaljusRide extends SlowTraveller {
     this.saidHere++;
     const isFirst = !this.told.hello;
     if (isFirst) this.told.hello = 1;
-    this.tell(isFirst ? HELLO : [this.ofTheShoe() ?? this.another(CHATS, 'chats')], () => {
+    const offer = isFirst ? [] : this.village.stories.reins.nextOffer();
+    const news = isFirst ? HELLO : [...this.ofTheShoe(), ...offer];
+    this.tell(news.length ? news : [this.another(CHATS, 'chats')], () => {
       const isDone = this.saidHere >= SAYS_AT_MOST;
       this.leavesAt = this.clock + (isDone ? 1 : WAITS_WITH_YOU);
       this.talksAgainAt = this.clock + (isDone ? TALKS_AGAIN_AFTER : HAS_MORE_TO_SAY);
-      if (isDone && this.mayRefuse) this.refuse();
+      if (isDone && !offer.length && this.mayRefuse) this.refuse();
     });
   }
 
@@ -220,9 +260,9 @@ export class KaljusRide extends SlowTraveller {
   // News first, and only once: tomorrow it is no news either.
   ofTheShoe() {
     const { shoe } = this;
-    if (recall(NEWS_TOLD) === shoe) return null;
+    if (recall(NEWS_TOLD) === shoe) return [];
     remember(NEWS_TOLD, shoe);
-    return OF_THE_SHOE[shoe];
+    return OF_THE_SHOE[shoe] ? [OF_THE_SHOE[shoe]] : [];
   }
 
   // Until there has been a cross. In later evenings now and then.
@@ -333,14 +373,14 @@ export class KaljusRide extends SlowTraveller {
 
   hit() {
     const { x, z } = this.player;
-    if (!this.isOut || !this.root.visible || this.bodies.every((body) => distanceToObstacle(body, x, z) > TOUCHES_WITHIN)) return;
+    if (this.isLent || !this.isOut || !this.root.visible || this.bodies.every((body) => distanceToObstacle(body, x, z) > TOUCHES_WITHIN)) return;
     this.startledUntil = this.clock + 3;
     this.sound.snort(1);
     if (this.maySpeak) this.tell([BUMPED], undefined, HEARD_FROM.calling);
   }
 
   hearHorn() {
-    if (!this.isOut || !this.root.visible || this.distance > MANNER.hearsHornWithin) return false;
+    if (this.isLent || !this.isOut || !this.root.visible || this.distance > MANNER.hearsHornWithin) return false;
     this.sound.neigh(clamp(1.2 - this.distance / 45, 0.2, 1));
     if (this.spirit) return true;
     this.hailedUntil = this.clock + HAILED_FOR;
@@ -354,7 +394,7 @@ export class KaljusRide extends SlowTraveller {
 
   // What Raudi would take out of the boot.
   get taker() {
-    if (!this.isOut || !this.root.visible || !this.isStopped || this.distance > TALKS_WITHIN) return null;
+    if (this.isLent || !this.isOut || !this.root.visible || !this.isStopped || this.distance > TALKS_WITHIN) return null;
     return { ...TREATS, id: 'raudi', pitch: KALJU.pitch, takesOnly: Object.keys(TREATS.loves), voice: ([estonian, english]) => [`Kalju: „${estonian}“`, `“${english}”`], receives: (id) => this.receive(id) };
   }
 
@@ -367,7 +407,7 @@ export class KaljusRide extends SlowTraveller {
   }
 
   show(dt, rolled) {
-    const { rig, spot, behind } = this;
+    const { rig, behind } = this;
     const isStartled = this.clock < this.startledUntil;
     const looksAtCar = this.isTelling || this.clock < this.greetsUntil || this.isBesideCar;
     rig.manner.greets = this.clock < this.greetsUntil ? 1 : 0;
@@ -378,11 +418,16 @@ export class KaljusRide extends SlowTraveller {
       drop: this.clock < this.nodsUntil || this.clock < this.greetsUntil ? 0.35 : 0,
       alarm: this.spirit || isStartled ? 1 : 0,
     });
+    this.draw(dt, rolled);
+    this.whirl(dt);
+  }
+
+  draw(dt, rolled) {
+    const { rig, spot, behind } = this;
     const landed = rig.update(dt, Object.assign(this.where, { horse: spot, sleigh: behind, speed: this.speed, rolled }));
     this.leaveTracks(landed);
     this.sing(landed);
     this.steam();
-    this.whirl(dt);
     this.shine();
   }
 
@@ -469,8 +514,9 @@ export class KaljusRide extends SlowTraveller {
   shine() {
     const { glow, lamp, behind } = this;
     glow.position.copy(this.rig.sleigh.flameAt);
-    glow.position.x += Math.cos(behind.heading) * LANTERN.out;
-    glow.position.z -= Math.sin(behind.heading) * LANTERN.out;
+    const ahead = this.isLent ? LANTERN.lightsRoad : 0;
+    glow.position.x += Math.cos(behind.heading) * LANTERN.out + Math.sin(behind.heading) * ahead;
+    glow.position.z += Math.cos(behind.heading) * ahead - Math.sin(behind.heading) * LANTERN.out;
     lamp.color.copy(LANTERN.color).multiplyScalar(LANTERN.strength * flickerOf(this.clock));
     glow.color.copy(lamp.color).multiplyScalar(LANTERN.glow);
     lamp.distance = this.distance;
@@ -496,14 +542,14 @@ export class KaljusRide extends SlowTraveller {
 
   // His face, or past the horse at what it sees.
   get attraction() {
-    if (!this.isShown) return null;
+    if (this.isLent || !this.isShown) return null;
     const { rig, spirit, viewpoint } = this;
     if (spirit) return Object.assign(rig.horse.root.localToWorld(this.between.copy(HAUNTED.to)), { size: HAUNTED.size, viewpoint });
     return Object.assign(rig.face, { size: FACE_FILLS, viewpoint });
   }
 
   get spectacle() {
-    if (!this.isOut || !this.root.visible) return [];
+    if (this.isLent || !this.isOut || !this.root.visible) return [];
     const { x, z } = this.behind;
     return [{ x, z, distance: this.distance, seen: this.distance < 40, isHushed: this.talk.isGoing, letsPass: true, heading: this.spot.heading }];
   }

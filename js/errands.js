@@ -105,6 +105,10 @@ export class Errands {
     this.hen.egg.visible = false;
   }
 
+  get isBusy() {
+    return Boolean(this.current || this.pickup);
+  }
+
   drop() {
     this.current = null;
     this.game.cargo = null;
@@ -147,7 +151,7 @@ export class Errands {
   }
 
   delivered(house) {
-    if (this.evenings.carriesPeople || !this.mode.brings('errands')) return;
+    if (this.evenings.carriesPeople || this.game.isByHorse || !this.mode.brings('errands')) return;
     const stillToVisit = this.game.remaining;
     const givesNext = !this.current && stillToVisit > 0 && stillToVisit < this.waiting.length * 2;
     if (givesNext) this.pickup = { at: this.clock + HANDS_OVER_AFTER, host: house };

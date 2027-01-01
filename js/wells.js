@@ -150,8 +150,8 @@ export class Wells {
   }
 
   get isWelcomeToAsk() {
-    const { chauffeur, stories, game, choice } = this.village;
-    return !this.askedFrom && !game.isTalking && !choice.isOpen && !game.isWrappingUp && !chauffeur.isDriving && !stories.quietStops.isResting && !stories.busStop.ride.isOn;
+    const { stories, game, choice, isAtTheWheel } = this.village;
+    return !this.askedFrom && !game.isTalking && !choice.isOpen && !game.isWrappingUp && isAtTheWheel && !stories.quietStops.isResting && !stories.busStop.ride.isOn;
   }
 
   update(dt) {

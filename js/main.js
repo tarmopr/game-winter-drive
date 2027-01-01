@@ -127,6 +127,7 @@ import { TractorChore } from './tractorChore.js';
 import { VillageTraffic } from './villageTraffic.js';
 import { Postman } from './postman.js';
 import { KaljusRide } from './kaljusRide.js';
+import { AtTheReins } from './atTheReins.js';
 import { IceFishing } from './iceFishing.js';
 import { OneSki } from './oneSki.js';
 import { BackIn1987 } from './backIn1987.js';
@@ -293,11 +294,12 @@ class Application {
     this.game = new Game(this.physics, this.sound, {
       mode: this.mode,
       nextIdea: () => this.todo.nextIdea,
-      thanksFor: (house) => this.errands.arriveAt(house) ?? this.breakables.complaintOf(house),
+      thanksFor: (house) => this.errands.arriveAt(house) ?? this.breakables.complaintOf(house) ?? this.stories.reins.thanks,
       onDelivery: (house) => {
         this.tips.give(house);
         this.errands.delivered(house);
         this.kratt.delivered();
+        this.stories.reins.delivered();
         this.evenings.delivered(house);
         this.news.count('deliveries');
         buzz([30, 60, 30]);
@@ -324,9 +326,9 @@ class Application {
     this.nightSky = new NightSky(this);
     this.doughnuts = new Doughnuts(this);
     this.wipers = new Wipers(this);
-    this.chase = new ChaseCamera(this.camera, this.car.body);
+    this.chase = new ChaseCamera(this.camera);
     this.driversSeat = new DriversSeat(this);
-    this.car.whenChanged((car) => this.chase.sitIn(car));
+    this.car.whenChanged((car) => this.chase.sitIn(car, this.car.body));
     this.choice = new Choice();
     this.drinksMenu = new DrinksMenu();
     this.indoors = new Indoors(this);
@@ -398,6 +400,7 @@ class Application {
     this.stories.raceEvening = new RaceEvening(this);
     this.stories.postman = soon(() => new Postman(scene, this));
     this.stories.kaljusRide = soon(() => new KaljusRide(scene, this));
+    this.stories.reins = soon(() => new AtTheReins(this));
     this.stories.iceFishing = new IceFishing(scene, this);
     this.stories.oneSki = new OneSki(scene, this);
     this.stories.yesterdaysCar = new YesterdaysCar(scene, this);
@@ -541,8 +544,8 @@ class Application {
       KeyL: () => this.nextLights(),
       KeyH: () => this.honk(),
       Enter: () => this.deeds.do(),
-      KeyV: () => this.wipers.next(),
-      KeyT: () => this.radio.chooseNext(),
+      KeyV: () => this.stories.reins.isHeld || this.wipers.next(),
+      KeyT: () => this.stories.reins.isHeld || this.radio.chooseNext(),
       KeyK: () => this.chauffeur.toggle(),
       Escape: () => this.setHalted(true),
     };
@@ -737,6 +740,7 @@ class Application {
   // Another kind of evening begins on the spot. Whoever is not wanted leaves, and comes back as they were.
   changeEvening() {
     const { game, evenings } = this;
+    this.stories.reins.comeBack();
     if (game.state !== 'title') {
       this.receive();
       this.stories.raceEvening.reset();
@@ -766,6 +770,7 @@ class Application {
   // Puts the village back to how an evening finds it.
   tidyUp(evening) {
     if (this.chauffeur.isDriving) this.chauffeur.handBack();
+    this.stories.reins.comeBack();
     this.news.reset();
     this.choice.close();
     this.stroll.stop();
@@ -822,7 +827,7 @@ class Application {
   }
 
   roundSoFar() {
-    const { x, z, yaw } = this.physics;
+    const { x, z, yaw } = this.stories.reins.parked ?? this.physics;
     const stories = Object.fromEntries(Object.entries(this.stories).map(([name, story]) => [name, this.setAside.get(name) ?? story.save()]));
     return { x, z, yaw, found: [...this.surprises.found], game: this.game.save(), ...stories };
   }
@@ -857,19 +862,28 @@ class Application {
   rescue() {
     if (this.stories.races.isLiningUp) return;
     this.news.count('rescues');
-    this.physics.rescue();
     this.game.freed();
+    if (this.stories.reins.isHeld) {
+      this.stories.reins.backToRoad();
+      return;
+    }
+    this.physics.rescue();
     this.chase.snap(this.physics, this.physics.snapshot());
   }
 
   honk() {
     if (this.halted || this.indoors.isAway || this.game.state === 'title') return;
+    if (this.stories.reins.isHeld) {
+      this.stories.reins.neigh();
+      return;
+    }
     this.news.count('honks');
     this.horn.press(this.physics);
   }
 
   // Low, high, off, and low again.
   nextLights() {
+    if (this.stories.reins.isHeld) return;
     const [wasOn, wasHigh] = [this.headlights, this.highBeam];
     this.headlights = !wasHigh;
     this.highBeam = wasOn && !wasHigh;
@@ -879,6 +893,7 @@ class Application {
 
   openGarage() {
     if (this.game.state === 'title' && $('title-garage').hidden) return;
+    this.stories.reins.comeBack();
     this.garageVisit.open();
   }
 
@@ -894,6 +909,7 @@ class Application {
 
   openWardrobe() {
     this.stroll.stop();
+    this.stories.reins.comeBack();
     this.lookAside(this.wardrobe, $('open-outfit'));
   }
 
@@ -981,8 +997,47 @@ class Application {
     }
     if (this.stroll.isGoing) this.answerWithPad();
     const input = idle ? this.tour.input : this.stroll.isGoing ? PARKED : this.stories.races.hold(this.chauffeur.overrule(this.readInput(), dt));
-    const physics = this.physics;
     this.input = input;
+    if (this.stories.reins.isHeld) this.stories.reins.drive(dt, input);
+    else this.driveCar(dt, input);
+    this.updateCamera(dt, input);
+    this.driversSeat.update(dt);
+    this.churchClock.update();
+    this.snowfall.update(dt, this.chase.velocity);
+    this.puffs.update(dt);
+    this.sparks.update(dt, this.physics);
+    if (idle) this.wildlife.perform(dt, this.camera);
+    else this.wildlife.update(dt, this.physics, this.camera);
+    this.game.update(dt, this.camera, this.viewport);
+    if (!idle) {
+      this.surprises.update(dt, this.physics, this.wildlife.active);
+      this.horn.update(dt);
+      this.sauna.update(dt, this.physics);
+      this.doughnuts.update(dt, this.physics);
+      this.iceRoad.update(dt, this.physics);
+      for (const story of Object.values(this.stories)) story.update(dt, this.headlights);
+      this.deeds.update();
+      this.stroll.update(dt);
+      this.todo.update();
+      this.garage.update(dt);
+      this.slip.update();
+      this.purse.update();
+      this.hints.update(dt);
+      if (this.stories.reins.isHeld) this.radio.hush();
+      else this.radio.update(dt);
+      this.tipsy.update(dt);
+      this.keepsakes.update(dt, this);
+      if (this.time > (this.savesAt ?? 0)) this.saveRound();
+    }
+    this.limelight.settle(dt);
+    if (!idle || this.tour.view) this.nightSky.update(dt, this.camera);
+    this.weather.update(dt);
+    this.evenings.update(dt, this.radio.isOn);
+    this.sound.update(this.physics);
+  }
+
+  driveCar(dt, input) {
+    const { physics } = this;
     this.accumulator += dt;
     while (this.accumulator >= STEP) {
       physics.step(input, STEP);
@@ -1006,39 +1061,6 @@ class Application {
     this.leaveTracks(dt);
     this.trailer.update(dt);
     this.wipers.update(dt);
-    this.updateCamera(dt, input);
-    this.driversSeat.update(dt);
-    this.churchClock.update();
-    this.snowfall.update(dt, this.chase.velocity);
-    this.puffs.update(dt);
-    this.sparks.update(dt, this.physics);
-    if (idle) this.wildlife.perform(dt, this.camera);
-    else this.wildlife.update(dt, physics, this.camera);
-    this.game.update(dt, this.camera, this.viewport);
-    if (!idle) {
-      this.surprises.update(dt, physics, this.wildlife.active);
-      this.horn.update(dt);
-      this.sauna.update(dt, physics);
-      this.doughnuts.update(dt, physics);
-      this.iceRoad.update(dt, physics);
-      for (const story of Object.values(this.stories)) story.update(dt, this.headlights);
-      this.deeds.update();
-      this.stroll.update(dt);
-      this.todo.update();
-      this.garage.update(dt);
-      this.slip.update();
-      this.purse.update();
-      this.hints.update(dt);
-      this.radio.update(dt);
-      this.tipsy.update(dt);
-      this.keepsakes.update(dt, this);
-      if (this.time > (this.savesAt ?? 0)) this.saveRound();
-    }
-    this.limelight.settle(dt);
-    if (!idle || this.tour.view) this.nightSky.update(dt, this.camera);
-    this.weather.update(dt);
-    this.evenings.update(dt, this.radio.isOn);
-    this.sound.update(physics);
   }
 
   // While somebody is indoors, the village outside stands still.
@@ -1051,6 +1073,11 @@ class Application {
     this.slip.update();
     this.purse.update();
     this.sound.stayIndoors();
+  }
+
+  // And not Muri, on foot, or at the reins of a horse.
+  get isAtTheWheel() {
+    return !this.chauffeur.isDriving && !this.stroll.isGoing && !this.stories.reins.isHeld;
   }
 
   // Somebody already sits in the back.

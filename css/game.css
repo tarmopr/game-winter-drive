@@ -109,7 +109,8 @@ select { min-height: 32px; margin-left: 6px; padding: 4px 8px 1px; border: 0; bo
 .driving #tools { pointer-events: auto; }
 #tools button { min-height: 38px; padding: 4px 14px 1px; border-radius: 7px; background: var(--plate); box-shadow: inset 0 0 0 1px var(--plate-edge); font-size: 14px; }
 #tools button:hover { background: rgb(8 17 30 / .95); }
-body:not(.finished) #again, body:not(.inside) #wipers { display: none; }
+body:not(.finished) #again, body:not(.inside) #wipers, .at-reins :is(#wipers, #muri-drives) { display: none; }
+.at-reins #t-lights { visibility: hidden; }
 .icon { display: none; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
 .silent, .muted .loud { display: none; }
 .muted .silent { display: inline; }

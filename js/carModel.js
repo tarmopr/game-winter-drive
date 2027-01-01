@@ -13,6 +13,7 @@ import { COCKPITS, wheelOf } from './cockpits.js';
 
 const REVERSING_LIGHT = new THREE.Color(7, 6.2, 4.8);
 const MOST_WHEELS = 4;
+const DOME = { underRoof: 0.09, z: 0.22, color: new THREE.Color(0.30, 0.21, 0.12) };
 export const UPRIGHT = new THREE.Vector3(0, 1, 0);
 export const PAINTED = ['paint', 'cabin', 'paintedTrim'];
 export const PLATE = { width: 0.50, height: 0.108 };
@@ -52,6 +53,13 @@ export function numberPlate(text) {
   ctx.font = '700 20px Arial';
   ctx.fillText('EST', 25, 90);
   return plate;
+}
+
+// The little lamp under the roof, by which one sees from outside who sits there and what they sit on.
+export function lightDome({ bodywork: { dashLamp, dashGlow }, car, coach }, level) {
+  dashLamp.value.set(0, car.shape.cabin.roof - DOME.underRoof, DOME.z);
+  dashGlow.value.copy(DOME.color).multiplyScalar(level);
+  for (const cover of coach.coversInside) cover.visible = level < 0.02;
 }
 
 // The people, the parcels and everything else on board stay where they are; only the coach around them changes.
@@ -117,6 +125,12 @@ export class CarModel {
   // share: 1 right after a puff of the exhaust, 0 just before the next one.
   breatheOut(share) {
     this.coach.openPipe?.(THREE.MathUtils.clamp(share, 0, 1));
+  }
+
+  // For somebody who sits in there while the car stands. An open car has no lamp for that.
+  lightCabin(level) {
+    if (this.coach.hasDome) lightDome(this, level);
+    else this.coach.lightCabin?.(level);
   }
 
   get wheelSeenFromStreet() {

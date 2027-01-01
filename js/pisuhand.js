@@ -224,7 +224,7 @@ export class Pisuhand {
 
   get isDriverBusy() {
     const { game, choice, stroll, indoors, stories } = this.village;
-    return Boolean(game.race) || choice.isOpen || stroll.isGoing || Boolean(indoors.room) || stories.quietStops.isResting;
+    return Boolean(game.race) || choice.isOpen || stroll.isGoing || stories.reins.isHeld || Boolean(indoors.room) || stories.quietStops.isResting;
   }
 
   light(dt) {

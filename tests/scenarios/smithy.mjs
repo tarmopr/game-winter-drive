@@ -56,14 +56,14 @@ export default async (page, shot) => {
 
   say('Kalju knows that a shoe is missing, and says so once', await page.evaluate(() => {
     const news = [kalju.ofTheShoe(), kalju.ofTheShoe()];
-    return /Clink and thud/.test(news[0]?.[1]) && news[1] === null;
+    return /Clink and thud/.test(news[0][0]?.[1]) && news[1].length === 0;
   }));
   say('the shoe lies by the road until somebody stops for it', await page.evaluate(() => {
     const { x, z, yaw } = lostShoe.shoe.spot;
     a.placeCar(x + Math.sin(yaw) * 4, z + Math.cos(yaw) * 4, yaw);
     until(() => found.has('horseshoe'), 20);
     until(() => !lostShoe.shoe, 10);
-    return found.has('horseshoe') && !lostShoe.shoe && /Take it to Hilja/.test(kalju.ofTheShoe()?.[1]);
+    return found.has('horseshoe') && !lostShoe.shoe && /Take it to Hilja/.test(kalju.ofTheShoe()[0]?.[1]);
   }));
 
   say('three strokes bring Raudi into the stall', await page.evaluate(async () => {
@@ -103,7 +103,7 @@ export default async (page, shot) => {
     await goOut();
     adv(0.5);
     const away = Math.hypot(kalju.spot.x - a.physics.x, kalju.spot.z - a.physics.z);
-    const news = kalju.ofTheShoe()?.[1];
+    const news = kalju.ofTheShoe()[0]?.[1];
     return { ok: isDone && kalju.isOut && away < 70 && /two horses/.test(news), detail: JSON.stringify({ isDone, isOut: kalju.isOut, away, news }) };
   });
   say('there is nothing more to hand over, and Kalju is off ahead on his round', off.ok, off.detail);
@@ -123,6 +123,6 @@ export default async (page, shot) => {
       const { lostShoe, kaljusRide, smithy } = stories;
       return { saved: Boolean(offers[0].round), album: album.found.has('raudi shod'), shoe: lostShoe.whereabouts, lies: Boolean(lostShoe.shoe), news: kaljusRide.ofTheShoe(), made: smithy.memory.made.length };
     }, evening === 'a new one begins');
-    say(`after a reload, when ${evening}, Raudi is still shod and the shoe does not lie in the snow again`, after.album && after.shoe === 'shod' && !after.lies && after.news === null && after.made === 2, JSON.stringify(after));
+    say(`after a reload, when ${evening}, Raudi is still shod and the shoe does not lie in the snow again`, after.album && after.shoe === 'shod' && !after.lies && after.news.length === 0 && after.made === 2, JSON.stringify(after));
   }
 };

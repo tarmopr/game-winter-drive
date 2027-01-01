@@ -46,7 +46,7 @@ class ObstacleGrid {
 
   // What gives way is met before whatever stands behind it.
   add(o) {
-    const reach = (o.box ? Math.hypot(o.hx, o.hz) : o.r) + 1;
+    const reach = (o.box ? Math.hypot(o.hx, o.hz) : o.r + (o.branches ?? 0)) + 1;
     const keys = new Set(this.keysOf.get(o));
     for (let i = Math.floor((o.x - reach) / CELL); i <= Math.floor((o.x + reach) / CELL); i++) {
       for (let j = Math.floor((o.z - reach) / CELL); j <= Math.floor((o.z + reach) / CELL); j++) {

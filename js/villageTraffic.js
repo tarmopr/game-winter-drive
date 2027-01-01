@@ -308,8 +308,8 @@ export class VillageTraffic {
   }
 
   get hasTime() {
-    const { game, chauffeur, stroll } = this.village;
-    return ['driving', 'finished'].includes(game.state) && !game.isWrappingUp && !this.choice.isOpen && !chauffeur.isDriving && !stroll.isGoing;
+    const { game, isAtTheWheel } = this.village;
+    return ['driving', 'finished'].includes(game.state) && !game.isWrappingUp && !this.choice.isOpen && isAtTheWheel;
   }
 
   get mayTalk() {

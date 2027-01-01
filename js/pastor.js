@@ -158,7 +158,7 @@ export class Pastor extends RoadsideScene {
     if (this.distance > 85) return;
     this.perform(dt);
     const isFree = !this.game.isTalking && !this.choice.isOpen && !this.game.isWrappingUp && !this.game.awaits(church);
-    if (!isFree || this.village.isCarFull || this.village.chauffeur.isDriving) return;
+    if (!isFree || this.village.isCarFull || this.village.chauffeur.isDriving || this.game.isByHorse) return;
     if (this.distance < HEARS_WITHIN && this.isCarStill) this.greet();
     else if (this.distance < PASSED_WITHIN && this.car.speed > 7 && !this.hasCalled) {
       this.hasCalled = true;

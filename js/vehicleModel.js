@@ -5,7 +5,7 @@ import { wheelOf } from './cockpits.js';
 import { DRAWN, tyreMiddle } from './carShape.js';
 import { buildWheel } from './carWheels.js';
 import { ContactShadows } from './contactShadows.js';
-import { fitWheel, hangPlates, numberPlate, PAINTED, patternAt, UPRIGHT } from './carModel.js';
+import { fitWheel, hangPlates, lightDome, numberPlate, PAINTED, patternAt, UPRIGHT } from './carModel.js';
 import { textureOf } from './coachwork.js';
 import { clamp, damp } from './util.js';
 
@@ -14,7 +14,6 @@ const SETTLES = 5;
 const SHARPEST_TURN = 0.5;
 const LENS_LEVEL = 42;
 const SHADOW = { across: 2.6, along: 2.3 };
-const DOME = { underRoof: 0.09, z: 0.22, color: new THREE.Color(0.30, 0.21, 0.12) };
 const TAIL_LEVEL = { reflecting: 0.12, lit: 1.28, braking: 2.2 };
 
 function shadowsOf({ dynamics }) {
@@ -43,8 +42,6 @@ export class VehicleModel {
     this.materials = this.materialsOf(bodywork);
     this.materials.aurora.uniforms.uLevel.value = 0;
     this.coach = car.coachwork.assemble(car, this.materials, this.coachRoot, bodywork);
-    this.dome = bodywork.dashGlow;
-    bodywork.dashLamp.value.set(0, car.shape.cabin.roof - DOME.underRoof, DOME.z);
     hangPlates(car, bodywork.material({ map: textureOf(numberPlate(car.plate.text)), roughness: 0.5 }, { salt: 0.3 }), this.coachRoot);
     this.wheels = this.buildWheels(bodywork);
     this.root.add(shadowsOf(car).mesh);
@@ -112,10 +109,8 @@ export class VehicleModel {
     this.coach.light(lamps);
   }
 
-  // The little lamp under the roof, by which one sees who it is and what they sit on.
   lightCabin(level) {
-    this.dome.value.copy(DOME.color).multiplyScalar(level);
-    for (const cover of this.coach.coversInside) cover.visible = level < 0.02;
+    lightDome(this, level);
   }
 
   // How far each of the front windows is wound down, from 0 to 1.

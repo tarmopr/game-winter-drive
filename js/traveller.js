@@ -31,8 +31,8 @@ const towards = (from, to, most) => from + clamp(to - from, -most, most);
 // Somebody driving from one yard to another: out backwards, along the right-hand lane, and in again. Knows nothing of what the car looks like.
 export class Traveller {
   constructor(village, { cruises, stance }) {
-    const { physics, wildlife } = village;
-    Object.assign(this, { player: physics, grid: physics.grid, wildlife, stance, usually: { ...UNHURRIED, cruises } });
+    const { physics, wildlife, game } = village;
+    Object.assign(this, { player: physics, grid: physics.grid, wildlife, game, stance, usually: { ...UNHURRIED, cruises } });
     this.manner = this.usually;
     this.needsRoom = stance.size.hx + ROOM_BESIDE;
     this.body = { box: true, x: 0, z: 0, yaw: 0, ...stance.size, kind: 'house', pace: 0, isBacking: false };
@@ -234,7 +234,7 @@ export class Traveller {
   blockerAt(x, z) {
     const { player, playersBody, body, needsRoom } = this;
     const { size, offCentre } = player.dynamics.stance;
-    Object.assign(playersBody, size, { x: player.x + Math.cos(player.yaw) * offCentre, z: player.z - Math.sin(player.yaw) * offCentre, yaw: player.yaw, pace: Math.hypot(player.vx, player.vz) });
+    Object.assign(playersBody, size, { x: player.x + Math.cos(player.yaw) * offCentre, z: player.z - Math.sin(player.yaw) * offCentre, yaw: player.yaw, pace: Math.hypot(player.vx, player.vz), isOvertaken: this.game.isByHorse });
     if (distanceToObstacle(playersBody, x, z) < needsRoom) return playersBody;
     const solid = this.grid.near(x, z).find((one) => one !== body && one.kind !== 'brush' && distanceToObstacle(one, x, z) < needsRoom);
     return solid && { pace: solid.pace ?? 0, yaw: solid.yaw ?? 0, isBacking: solid.isBacking, isOvertaken: solid.isOvertaken };

@@ -6,6 +6,7 @@ import { restPlaces } from '../js/restPlaces.js';
 import { busStop } from '../js/props.js';
 import { CARS } from '../js/cars.js';
 import { DRINKS } from '../js/drinks.js';
+import { APART } from '../js/horseAndSleigh.js';
 import { LAP } from '../js/raceCourse.js';
 import { GARAGE_PICTURES, OWN_WAYS } from '../js/ownWayPictures.js';
 
@@ -43,6 +44,11 @@ export async function until(isTrue, { atMost = LONGEST, input } = {}) {
     if (passed % 1 === 0) await breathe();
   }
   return isTrue();
+}
+
+// A curtain keeps real time. In the village an hour may pass meanwhile, so nobody there moves until it is open again.
+async function curtainOpens() {
+  while (village.indoors.isMoving) await new Promise((resolve) => setTimeout(resolve, 30));
 }
 
 const hush = () => { game.messageUntil = 0; };
@@ -744,7 +750,54 @@ async function meetKalju() {
   await until(() => isFound('one horsepower'));
 }
 
+// Kalju stops, and the two of you change places.
+async function takeReins() {
+  village.album.found.add('raudi shod');
+  surprises.found.add('raudi shod');
+  await meetKalju();
+  stories.kaljusRide.breakOff();
+  stories.reins.told.add('offer');
+  await until(() => village.deeds.atHand?.says[0] === 'Võta ohjad');
+  village.deeds.do();
+  await curtainOpens();
+}
+
+// metres: how far along Kalju's round the sleigh is to go on from.
+async function driveRaudiFrom(metres) {
+  await takeReins();
+  const { kaljusRide, reins } = stories;
+  const { x, z, heading } = kaljusRide.spotAt(metres, 1.25);
+  reins.driving.startFrom({ x: x + Math.sin(heading) * APART, z: z + Math.cos(heading) * APART, heading }, { x, z, heading }, kaljusRide.bodies);
+  reins.arrive();
+}
+
+async function slackenReins() {
+  await takeReins();
+  await steer(() => ({ steer: 0, throttle: 1, brake: 0 }), () => stories.reins.driving.speed > 1.2, 5);
+  await until(() => isFound('loose reins'), { atMost: 180, input: { steer: 0, throttle: 0, brake: 0, handbrake: false, look: 0 } });
+}
+
+async function passPubByHorse() {
+  const { gate } = homeOf('korts');
+  const { kaljusRide } = stories;
+  const away = (metres) => { const { x, z } = kaljusRide.spotAt(metres, 1.25); return Math.hypot(x - gate.x, z - gate.z); };
+  const nearest = Array.from({ length: Math.floor(kaljusRide.round.length) }, (_, metres) => metres).reduce((a, b) => (away(b) < away(a) ? b : a));
+  await driveRaudiFrom(nearest - 24);
+  await steer(() => ({ steer: 0, throttle: 1, brake: 0 }), () => isFound('usual stop'), 30);
+}
+
+async function deliverByHorse() {
+  await takeReins();
+  const { driving } = stories.reins;
+  const { x, z } = village.game.target.marker;
+  driving.startFrom({ x, z: z + APART, heading: 0 }, { x, z, heading: 0 }, stories.kaljusRide.bodies);
+  stories.reins.arrive();
+  await until(() => isFound('parcel by horse'));
+}
+
+// As long as Kalju has something to offer, Raudi lets him finish.
 async function crossForRaudi() {
+  stories.reins.told.add('offer');
   await meetKalju();
   const { kaljusRide } = stories;
   await until(() => kaljusRide.spirit && !kaljusRide.talk.isGoing, { atMost: 120 });
@@ -1006,6 +1059,10 @@ const PLAYS = {
   'tipped hat': passKalju,
   'cross on the road': crossForRaudi,
   'treat for raudi': feedRaudi,
+  'at the reins': takeReins,
+  'loose reins': slackenReins,
+  'usual stop': passPubByHorse,
+  'parcel by horse': deliverByHorse,
   postman: meetPostman,
   'bless you': async () => { await meetPostman(); stories.postman.sneezesAt = 0; await until(() => { const { deed } = stories.postman; deed?.does(); return deed; }); },
   cure: curePostman,

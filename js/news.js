@@ -56,6 +56,8 @@ const DEEDS = {
   rooster: ['Mäe Evi sai äratuskella. Kukk on lähemad nädalad vaba.', 'Evi at Mäe has an alarm clock. The rooster has the next few weeks off.'],
   'raudi shod': ['Kadunud hobuseraud on jalas tagasi. Hobune kommentaare ei andnud.', 'The missing horseshoe is back on its hoof. The horse declined to comment.'],
   'white heat': ['Sepikoja kohal nähti tähesadu. Ilmateenistus seda ei lubanud.', 'A shower of stars was seen over the smithy. The weather service had not promised any.'],
+  'at the reins': ['Peateel nähti autojuhti ohjadega. Puhumist kontrolliti. Hobune oli kaine.', 'A motorist was seen on the main road with reins in hand. There was a breath test. The horse was sober.'],
+  'usual stop': ['Hobune peatus kõrtsi ees omal algatusel. Peremees on üllatunud juba kümnendat aastat.', 'A horse stopped at the pub on its own initiative. This has surprised its owner for ten years now.'],
   'sauna bench': ['Rannasaunas istuti laval. Räägiti tõtt ja natuke juurde.', 'People sat on the bench in the beach sauna. They told the truth, and a little more.'],
   'sauna hens': ['Rannasaunas olla laval istunud kolm kana. Kõik eitavad, ühel on suled suus.', 'Three hens are said to have sat on the bench of the beach sauna. Everybody denies it, one of them with feathers in the mouth.'],
   'last on the bench': ['Rannasaunas peeti kõige kauem vastu autoga. Soomlane läks enne.', 'Whoever came by car lasted longest in the beach sauna. The Finn left first.'],

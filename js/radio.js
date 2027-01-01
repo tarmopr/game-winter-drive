@@ -156,6 +156,12 @@ export class Radio {
     this.volume.gain.setTargetAtTime(level, this.sound.context.currentTime, seconds);
   }
 
+  // Out of the car nobody hears it.
+  hush() {
+    this.clearCaption();
+    if (this.speaker) this.setVolume(0);
+  }
+
   update(dt) {
     if (this.leftOn) this.tuneIn(this.channels.find(({ id }) => id === this.leftOn) ?? OFF);
     if (this.clock > this.captionUntil) this.clearCaption();

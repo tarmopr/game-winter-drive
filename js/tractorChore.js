@@ -127,8 +127,8 @@ export class TractorChore {
   }
 
   get mayAsk() {
-    const { chauffeur, stroll, game, choice } = this.village;
-    return !this.isJaanAway && !game.isTalking && !choice.isOpen && !game.isWrappingUp && !chauffeur.isDriving && !stroll.isGoing;
+    const { game, choice, isAtTheWheel } = this.village;
+    return !this.isJaanAway && !game.isTalking && !choice.isOpen && !game.isWrappingUp && isAtTheWheel;
   }
 
   get deed() {

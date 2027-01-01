@@ -298,17 +298,19 @@ function assembleBus(car, materials, root, bodywork) {
   const passengerWindow = dogWindow.build(materials.glass);
   root.add(passengerWindow);
   const leaves = buildDoor(shape, materials, root, bodywork);
+  const light = (level) => {
+    bodywork.cabinLight.value.copy(CABIN_GLOW).multiplyScalar(CABIN_BRIGHTNESS * level);
+    materials.tube.color.copy(LAMP_GLOW).multiplyScalar(0.10 + 2.6 * level);
+    materials.marker.color.copy(MARKER_GLOW).multiplyScalar(0.06 + 2.6 * level);
+    sign.emissiveIntensity = 1.5 * level;
+  };
   return {
     passengerWindow,
     seenFromStreet: [dashboard],
     windscreen: new Windscreen(shape.screen, bodywork, materials.dark, root),
     windsDown: v3(0.05, -0.56, 0),
-    light(level) {
-      bodywork.cabinLight.value.copy(CABIN_GLOW).multiplyScalar(CABIN_BRIGHTNESS * level);
-      materials.tube.color.copy(LAMP_GLOW).multiplyScalar(0.10 + 2.6 * level);
-      materials.marker.color.copy(MARKER_GLOW).multiplyScalar(0.06 + 2.6 * level);
-      sign.emissiveIntensity = 1.5 * level;
-    },
+    light,
+    lightCabin: light,
     openDoor(openness) {
       for (const { hinge, end } of leaves) hinge.rotation.y = -end * DOOR_SWINGS * openness;
     },

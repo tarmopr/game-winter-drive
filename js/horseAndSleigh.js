@@ -4,7 +4,7 @@ import { villageMaterial } from './lighting.js';
 import { Figure, v3 } from './sculpt.js';
 import { DRAWN_BY, SEAT, Sleigh } from './sleigh.js';
 import { standOnGround } from './standing.js';
-import { damp, smoothstep } from './util.js';
+import { clamp, damp, smoothstep, wrapAngle } from './util.js';
 import { AT_EASE, HATS, Villager } from './villager.js';
 
 const [BOW_WOOD, BOW_RED, BOW_OCHRE] = [[0.30, 0.17, 0.075], [0.33, 0.032, 0.024], [0.55, 0.33, 0.065]];
@@ -14,8 +14,29 @@ const BOW = { top: 2.040, foot: 0.900, half: 0.385, z: [0.735, 0.690] };
 const NOSE = v3(0, -0.05, 0.53);
 const HORSE_AXLES = { axles: [0.48, -0.60], aside: 0.16 };
 const SLEIGH_AXLES = { axles: [0.80, -0.90], aside: 0.315 };
-// From the middle of the sleigh to the middle of the horse.
+// From the middle of the sleigh to the middle of the horse, and to its nose, where the shafts are tied on.
 export const APART = 2.52;
+const NOSE_AT = DRAWN_BY[0].z;
+const BENDS_AT_MOST = 0.62;
+
+// Where the shafts of a horse end.
+export const behindHorse = ({ x, z, heading }, at) => Object.assign(at, { x: x - Math.sin(heading) * (APART - NOSE_AT), z: z - Math.cos(heading) * (APART - NOSE_AT) });
+
+const shaftsEnd = { x: 0, z: 0 };
+
+// The shafts go where the horse goes, and the sleigh follows their ends. In a tight turn they push its nose aside.
+export function drawBehind(horse, sleigh) {
+  const { x, z } = behindHorse(horse, shaftsEnd);
+  const bend = wrapAngle(horse.heading - Math.atan2(x - sleigh.x, z - sleigh.z));
+  sleigh.heading = wrapAngle(horse.heading - clamp(bend, -BENDS_AT_MOST, BENDS_AT_MOST));
+  sleigh.x = x - Math.sin(sleigh.heading) * NOSE_AT;
+  sleigh.z = z - Math.cos(sleigh.heading) * NOSE_AT;
+}
+
+export const pulledApart = (horse, { x, z }) => {
+  const end = behindHorse(horse, shaftsEnd);
+  return Math.hypot(end.x - x, end.z - z) - NOSE_AT;
+};
 const REINS_THROUGH = [1, -1].map((side) => v3(side * 0.115, 1.475, 0.215));
 
 const OUTFIT = {
@@ -27,6 +48,11 @@ const USHANKA = { hat: [0.040, 0.044, 0.052], hatBand: [0.300, 0.235, 0.160] };
 const SIZE = 0.97;
 const HOLDS_REINS = [1, -1].map((side) => v3(side * 0.105, 1.010, -0.115));
 const REINS_IN_HAND = [1, -1].map((side) => v3(side * -0.012, 0, 0.02));
+// How far the hands move: the one on the inside of a bend, both of them for a "ptruu", and up for a "nõõ".
+const HANDS = { pulls: 0.15, gives: 0.06, opens: 0.05, holds: 0.13, flicks: 0.085, leansBack: 0.13 };
+// For whoever wants to see the own mittens.
+const REACHES = { ahead: 0.16, up: 0.07 };
+const HANDS_STILL = { rein: 0, holds: 0, urges: 0, reaches: 0 };
 // On the head: where the hand takes hold of the hat, and how far it goes up with it.
 const LIFTS_HAT = { by: v3(-0.150, 0.045, 0.030), to: v3(-0.085, 0.165, 0.050), tilts: 0.42 };
 
@@ -117,12 +143,12 @@ export class HorseAndSleigh {
     this.horse = new Horse({ leather });
     this.horse.harnessUp(leather);
     this.sleigh = new Sleigh({ paint, metal, painted: (map) => villageMaterial({ map, roughness: 0.7 }, { snowCover: 0, isVan: true }) });
-    this.driver = new Villager(wool, OUTFIT);
-    this.driver.root.scale.setScalar(SIZE);
-    this.driver.root.position.set(SEAT.x, SEAT.y - 0.895 * SIZE, SEAT.z);
-    this.sleigh.root.add(this.driver.root);
+    this.wool = wool;
+    this.manner = { lean: 0.02, nod: 0.05, turn: 0, greets: 0, ...HANDS_STILL };
+    this.owner = new Villager(wool, OUTFIT);
+    this.handReinsTo(this.owner);
     this.hat = HATS.ushanka(new Figure(), USHANKA).build(wool);
-    this.driver.head.add(this.hat);
+    this.owner.head.add(this.hat);
     this.bow = bow().build(paint);
     this.bell = new THREE.Group();
     this.bell.position.set(0, BOW.top - 0.055, BOW.z[1]);
@@ -131,7 +157,6 @@ export class HorseAndSleigh {
     this.lines = new Lines(leather);
     this.root.add(this.horse.root, this.sleigh.root, this.lines.mesh);
     this.clock = 0;
-    this.manner = { lean: 0.02, nod: 0.05, turn: 0, greets: 0 };
     this.greeting = 0;
     this.places = { horse: { ...HORSE_AXLES }, sleigh: { ...SLEIGH_AXLES } };
     this.pose = { ...AT_EASE, sit: 1, arms: [] };
@@ -156,6 +181,16 @@ export class HorseAndSleigh {
     return landed;
   }
 
+  handReinsTo(driver) {
+    this.driver?.root.removeFromParent();
+    this.driver = driver;
+    driver.root.scale.setScalar(SIZE);
+    driver.placeAt(SEAT.x, SEAT.y - 0.895 * SIZE, SEAT.z, 0);
+    this.sleigh.root.add(driver.root);
+    this.greeting = 0;
+    Object.assign(this.manner, HANDS_STILL);
+  }
+
   get face() {
     return this.driver.head.getWorldPosition(this.seen);
   }
@@ -173,11 +208,16 @@ export class HorseAndSleigh {
     hat.position.copy(LIFTS_HAT.to).multiplyScalar(lifts);
     hat.rotation.z = LIFTS_HAT.tilts * lifts;
     hands.forEach((hand, i) => {
-      hand.copy(HOLDS_REINS[i]).z += give;
+      const side = i ? -1 : 1;
+      const inside = Math.max(0, side * manner.rein);
+      hand.copy(HOLDS_REINS[i]);
+      hand.x += side * inside * HANDS.opens;
+      hand.y += manner.reaches * REACHES.up + manner.urges * HANDS.flicks;
+      hand.z += give + manner.reaches * REACHES.ahead - inside * HANDS.pulls + Math.max(0, -side * manner.rein) * HANDS.gives - manner.holds * HANDS.holds;
       sleigh.root.localToWorld(hand);
     });
     hands[1].lerp(hat.localToWorld(this.seen.copy(LIFTS_HAT.by)), grips);
-    pose.lean = manner.lean + 0.02 * Math.min(1, speed / 3) * Math.sin(beat);
+    pose.lean = manner.lean - HANDS.leansBack * manner.holds + 0.02 * Math.min(1, speed / 3) * Math.sin(beat);
     pose.nod = manner.nod;
     pose.turn = manner.turn;
     hands.forEach((hand, i) => { pose.arms[i] = driver.reachFor(i, hand, i ? 0.35 * (1 - grips) : 0.35); });
@@ -187,6 +227,8 @@ export class HorseAndSleigh {
 
   tie() {
     const { horse, sleigh, driver, lines, ends: [from, to, ring, bit, palm, collar] } = this;
+    // To greet somebody he takes both reins in one hand.
+    const isOneHandBusy = this.greeting > 0.05;
     for (const i of [0, 1]) {
       sleigh.root.localToWorld(from.copy(DRAWN_BY[i]));
       horse.root.localToWorld(to.copy(SHAFT_ENDS[i]));
@@ -196,7 +238,7 @@ export class HorseAndSleigh {
       horse.trunk.localToWorld(collar.copy(COLLAR_RINGS[i]));
       lines.stretch(2 + i, bit, collar);
       lines.stretch(4 + i, collar, ring);
-      lines.stretch(6 + i, ring, driver.arms[0].elbow.localToWorld(driver.palmPoint(palm.copy(REINS_IN_HAND[i]))));
+      lines.stretch(6 + i, ring, driver.arms[isOneHandBusy ? 0 : i].elbow.localToWorld(driver.palmPoint(palm.copy(REINS_IN_HAND[i]))));
     }
   }
 }

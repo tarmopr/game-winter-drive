@@ -48,6 +48,7 @@ const NO_LIFT = ['„Ei, aitäh. Buss tuleb kohe.“', '“No, thank you. The bu
 const KOHUKE = ['Võta kohuke', 'Have a kohuke'];
 const THANKS = [['„…“', '“…”'], ['„Aitäh. Keegi pole kolmkümmend aastat midagi pakkunud.“', '“Thank you. Nobody has offered me anything in thirty years.”']];
 const TO_THE_BUS = ['Lähme bussi juurde', 'Let us go and find your bus'];
+const NOT_BY_HORSE = ['Hobusega bussile järele? Buss solvuks.', 'Fetch a bus with a horse? The bus would take offence.'];
 const CAR_IS_FULL = ['Arvo: „Autos on rahvast. Ma ootan. Seda ma oskan.“', '“Your car has people in it. I will wait. I know how.”'];
 const SILENCE = ['Vaikime koos', 'Share the silence'];
 
@@ -271,7 +272,8 @@ export class BusStop {
   get toTheBus() {
     return { answer: TO_THE_BUS, pick: () => {
       this.hasTalked = true;
-      if (this.village.isCarFull) this.tell([CAR_IS_FULL]);
+      if (this.game.isByHorse) this.tell([NOT_BY_HORSE]);
+      else if (this.village.isCarFull) this.tell([CAR_IS_FULL]);
       else this.ride.begin();
     } };
   }

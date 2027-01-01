@@ -1,9 +1,10 @@
 import * as THREE from 'three';
+import { HEAD_AT_WHEEL, SITS, sitAtWheel } from './atWheel.js';
 import { makeFlare } from './flare.js';
 import { Eyelids } from './occupants.js';
 import { standOnGround } from './standing.js';
 import { VehicleModel } from './vehicleModel.js';
-import { AT_EASE, SKIN, Villager } from './villager.js';
+import { SKIN, Villager } from './villager.js';
 import { clamp, damp } from './util.js';
 import { FULL_TURN, MOST_SETTLED } from './wipers.js';
 
@@ -13,10 +14,6 @@ const FIGURE_WITHIN = 60;
 const TRACKS_WITHIN = 70;
 const SHINES_WITHIN = 75;
 const JACKET = 0.12;
-const DRIVER = { size: 0.84, headAt: 1.09, z: -0.03 };
-const HEAD_ABOVE_FEET = 1.635;
-const HANDS_AT = [0.55, 2.59];
-const SITS = { ...AT_EASE, sit: 1, lean: 0.02, knees: 0.75 };
 const HELLO = { forward: 1.75, out: 0.12, bend: 1.25, inward: -0.2 };
 const NECK_TURNS = 1.35;
 const BESIDE_WINDOW = { driver: v3(1.70, 0.04, 0.42), passenger: v3(-1.62, 0.02, 0.22) };
@@ -65,17 +62,8 @@ export class NeighbourCar {
   }
 
   takeSeat() {
-    const { driver, model, model: { car: { seats } } } = this;
-    model.coachRoot.add(driver.root);
-    driver.root.scale.setScalar(DRIVER.size);
-    driver.placeAt(seats.driver, DRIVER.headAt - HEAD_ABOVE_FEET * DRIVER.size + seats.lift, DRIVER.z + seats.ahead, 0);
-    driver.wanted = SITS;
-    driver.update(9);
-    const { x, y, z, tilt, radius } = model.wheelSeenFromStreet;
-    this.hands = HANDS_AT.map((angle, i) => {
-      const up = Math.sin(angle) * radius;
-      return driver.reachFor(i, model.coachRoot.localToWorld(v3(x + Math.cos(angle) * radius, y + seats.lift + up * Math.cos(tilt), z + seats.ahead + up * Math.sin(tilt))), 0.2);
-    });
+    const { driver, model } = this;
+    this.hands = sitAtWheel(driver, model.coachRoot, model.car.seats, model.wheelSeenFromStreet);
   }
 
   get isDrawn() {
@@ -109,7 +97,7 @@ export class NeighbourCar {
     const halfway = this.root.worldToLocal(v3(x, y, z)).x / 2;
     const eye = BESIDE_WINDOW[this.talksThrough].clone();
     eye.x = Math.sign(eye.x) * clamp(Math.abs(halfway), BETWEEN_CARS, Math.abs(eye.x));
-    eye.y += DRIVER.headAt + this.model.car.seats.lift;
+    eye.y += HEAD_AT_WHEEL + this.model.car.seats.lift;
     return this.root.localToWorld(eye);
   }
 

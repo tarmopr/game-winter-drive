@@ -12,6 +12,7 @@ const PLACED_BEYOND = 95;
 const HEARS_WITHIN = 11;
 const LEFT_BEHIND = 17;
 export const OUT_OF_SIGHT = 85;
+const AT_LEISURE = ['away', 'waiting', 'content', 'done'];
 
 const [mainRoad] = roads;
 
@@ -86,6 +87,11 @@ export class RoadsideScene {
     return this.root.visible && Math.hypot(this.root.position.x - x, this.root.position.z - z) < reach;
   }
 
+  // In the middle of something with the driver.
+  get isBusy() {
+    return !AT_LEISURE.includes(this.state);
+  }
+
   get isCarStill() {
     return Math.hypot(this.car.vx, this.car.vz) < 0.6;
   }
@@ -135,7 +141,7 @@ export class RoadsideScene {
   waiting(dt) {
     if (this.distance > OUT_OF_SIGHT) return;
     this.perform(dt);
-    if (this.distance < HEARS_WITHIN && this.isCarStill && !this.game.isTalking && !this.choice.isOpen) this.greet();
+    if (this.distance < HEARS_WITHIN && this.isCarStill && !this.game.isTalking && !this.choice.isOpen && !this.game.isByHorse) this.greet();
   }
 
   // Goes on waving until nobody can see it any more.

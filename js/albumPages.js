@@ -259,6 +259,10 @@ export const PAGES = [
     sepikoda: { caption: ['Kuum või raske', 'Hot or heavy'], outline: ANVIL },
     'raudi shod': ['Neli ühesugust', 'Four of the same'],
     'white heat': { caption: ['Küsijale: kunst', 'If anybody asks, it is art'], outline: ANVIL },
+    'at the reins': ['Ohjad peos', 'Reins in hand'],
+    'loose reins': ['Isesõitev', 'Self-driving'],
+    'usual stop': ['Raudi peatus', 'The usual stop'],
+    'parcel by horse': ['Kullerhobune', 'Courier on four legs'],
   } },
   { title: ['Post', 'The post'], outline: LETTER, pictures: {
     postman: ['Postiljon nohus', 'The postman has a cold'],

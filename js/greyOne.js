@@ -124,9 +124,9 @@ export class GreyOne {
   }
 
   get isBusyElsewhere() {
-    const { game, chauffeur, stroll } = this.village;
+    const { game, isAtTheWheel } = this.village;
     const { eksitaja, moose, shopVan } = this.village.stories;
-    return !this.village.mode.brings('greyOne') || game.state !== 'driving' || Boolean(game.race) || chauffeur.isDriving || stroll.isGoing || Boolean(eksitaja.stretch) || moose.isHere || shopVan.isHere;
+    return !this.village.mode.brings('greyOne') || game.state !== 'driving' || Boolean(game.race) || !isAtTheWheel || Boolean(eksitaja.stretch) || moose.isHere || shopVan.isHere;
   }
 
   lookForTraveller(dt) {

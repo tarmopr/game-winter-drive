@@ -2,6 +2,15 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.70.0 (2027-01-01)
+
+- **Take the reins.** When Raudi has all his shoes again, Kalju stops beside your car with a proposal. He has never sat at the wheel, and your car will not run away from him.
+- **The gas is called nõõ, the brake is called ptruu.** One word is enough, and Raudi walks on by himself. He knows the road, he goes round the trees, and he has an opinion about the pub.
+- **Muri runs along, the parcels lie in the sleigh,** and the neighbours get them by horse. They have something to say about that.
+- Stand still to give the reins back, beside the car or anywhere. A new place to look from: the seat of the sleigh, over Raudi's ears.
+- Four new pictures for the album and one more line on Muri's list.
+- Raudi and the sleigh now turn like a horse and a sleigh, also when Kalju drives: the shafts go with the horse, and the reins are in somebody's hands.
+
 ## 1.69.0 (2027-01-01)
 
 - **The smithy.** Somebody is hammering by the main road in the south, and the gate stands open. Hilja has the fire, and you have two free hands.
