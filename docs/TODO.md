@@ -12,7 +12,7 @@ What the owner has asked for, cut into releases, and how far each one is. The ru
 
 Steps: [x] references and causes [ ] rough version [ ] look and improve [ ] frames, keyboard, phone [ ] critic and second pass [ ] documents and checks [ ] released
 
-Where it stands: the folklore is read and the design is chosen, nothing is built. Leida gives you Rein's shaft bow with its big bells for the roof and one tiny sausage in the middle. The bells only ring when the car swings from side to side, and whoever hears them comes to the door. Õie answers Rein with a ring three times as big. New modules: the story, the bow as a shape, and the lines.
+Where it stands: the folklore is read and the design is chosen, nothing is built. Rein gives you his shaft bow with its big bells for the roof, with one tiny sausage in the middle, for Õie. The bells only ring when the car swings from side to side, and whoever hears them comes to the door. Õie answers Rein with a ring three times as big. New modules: the story, the bow as a shape, and the lines.
 
 <!-- The one release in work, moved here from Next:
 
