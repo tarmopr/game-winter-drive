@@ -6,6 +6,7 @@ import { ALWAYS_THERE, WANTED, tonight } from './notices.js';
 import { inTurn } from './inTurn.js';
 import { Play } from './play.js';
 import { Raffle } from './raffle.js';
+import { Song } from './song.js';
 import { Venue } from './venue.js';
 import { ASKS, FOR_THE_RAFFLE, GOODBYE, WELCOMES } from './hallWords.js';
 
@@ -26,11 +27,12 @@ export class Hall extends Venue {
   constructor(village) {
     super(village, {
       house: hall, entrance: hall.doorstep, name: NAME, storedAs: 'hall', atDoor: AT_DOOR, viewOf: VIEW_OF, hearsWithin: HEARS_WITHIN,
-      memory: { visits: 0, lot: 0, laid: null, yours: [], given: [], tickets: 0, unseen: null, owed: 0, grandWins: 0, wasTreated: false, plays: 0, endings: [], unseenEnding: null, wasPaid: false, dances: 0, figure: null },
+      memory: { visits: 0, lot: 0, laid: null, yours: [], given: [], tickets: 0, unseen: null, owed: 0, grandWins: 0, wasTreated: false, plays: 0, endings: [], unseenEnding: null, wasPaid: false, dances: 0, figure: null, songs: 0 },
     });
     this.raffle = new Raffle(this);
     this.play = new Play(this);
     this.dance = new Dance(this);
+    this.song = new Song(this);
     this.reset();
   }
 
@@ -40,7 +42,7 @@ export class Hall extends Venue {
   }
 
   get programme() {
-    return [...this.atMilvis, this.dance];
+    return [...this.atMilvis, this.dance, this.song];
   }
 
   reset() {
@@ -106,9 +108,10 @@ export class Hall extends Venue {
   // Tonight's programme, something that somebody still wants, and something that will hang there for ever.
   papersTonight(visits) {
     const { found } = this.village.album;
-    const wanted = WANTED.filter(({ until }) => !found.has(until));
+    const evening = this.village.evenings.evening.name;
+    const wanted = WANTED.filter(({ until, notOn }) => !found.has(until) && notOn !== evening);
     const always = (after) => inTurn(ALWAYS_THERE, visits + after);
-    return [tonight(this.village.evenings.evening.name, this.memory.dances ? 4 : 3), inTurn(wanted, visits) ?? always(1), always(0)];
+    return [tonight(evening, this.memory.dances ? 4 : 3), inTurn(wanted, visits) ?? always(1), always(0)];
   }
 
   // Lines of whoever is not here tonight are left out.
@@ -143,8 +146,9 @@ export class Hall extends Venue {
     this.game.say(...this.papers[index].reads, READS_FOR);
     const next = { text: ['Järgmine teade', 'The next notice'], does: () => this.read(index + 1) };
     const back = { text: ['Tagasi Milvi juurde', 'Back to Milvi'], does: () => this.atDesk() };
-    const { invitesTo } = this.papers[index];
-    this.ask([...(invitesTo ? [this[invitesTo].answer] : []), ...(this.papers[index + 1] ? [next] : []), back]);
+    const invitations = (this.papers[index].invitesTo ?? []).map((name) => this[name]);
+    for (const item of invitations) item.expect?.();
+    this.ask([...invitations.map((item) => item.answer), ...(this.papers[index + 1] ? [next] : []), back]);
   }
 
   press(code) {

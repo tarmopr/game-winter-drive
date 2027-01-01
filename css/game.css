@@ -151,7 +151,7 @@ body:not(.finished) #again, body:not(.inside) #wipers, .at-reins :is(#wipers, #m
 #halt #halt-extras button:hover { background: rgb(28 79 156 / .8); }
 #halt-extras .icon { display: block; width: 21px; height: 21px; margin: -2px 0 0; }
 
-.at-drinks :is(#halt, #hud, #say, #deed, #choice, #cards, #dance, #slip, #radio-caption, #tipsy) { display: none; }
+.at-drinks :is(#halt, #hud, #say, #deed, #choice, #cards, #dance, #song, #slip, #radio-caption, #tipsy) { display: none; }
 #drinks { position: fixed; inset: 0; display: none; grid-template-rows: auto minmax(0, 1fr); background: radial-gradient(120% 90% at 30% 0, #26302c, #171d1a 70%); color: #ebe6d8; }
 .at-drinks #drinks { display: grid; }
 #drinks header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; padding: max(12px, env(safe-area-inset-top)) max(22px, env(safe-area-inset-right)) 12px max(22px, env(safe-area-inset-left)); border-bottom: 2px solid rgb(235 230 216 / .16); }
@@ -195,7 +195,7 @@ body:not(.finished) #again, body:not(.inside) #wipers, .at-reins :is(#wipers, #m
   #drinks section button { grid-template-columns: 128px minmax(0, 1fr); gap: 10px; }
   #drinks section p:last-child { gap: 10px; }
 }
-.leafing :is(#halt, #hud, #say, #deed, #choice, #cards, #dance, #slip, #radio-caption, #tipsy) { display: none; }
+.leafing :is(#halt, #hud, #say, #deed, #choice, #cards, #dance, #song, #slip, #radio-caption, #tipsy) { display: none; }
 #album { position: fixed; inset: 0; display: none; grid-template-rows: auto minmax(0, 1fr); background: #221a15; color: #f1e7d0; }
 .leafing #album { display: grid; }
 #album header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: max(12px, env(safe-area-inset-top)) max(22px, env(safe-area-inset-right)) 10px max(22px, env(safe-area-inset-left)); }
@@ -223,7 +223,7 @@ body:not(.finished) #again, body:not(.inside) #wipers, .at-reins :is(#wipers, #m
 #album .large figcaption { min-height: 0; font-size: 16px; }
 #album .large figcaption b { font-size: 19px; }
 
-.reading :is(#title, #halt, #hud, #say, #deed, #choice, #cards, #dance, #slip, #radio-caption, #tipsy) { visibility: hidden; }
+.reading :is(#title, #halt, #hud, #say, #deed, #choice, #cards, #dance, #song, #slip, #radio-caption, #tipsy) { visibility: hidden; }
 #changelog { position: fixed; inset: 0; display: none; grid-template-rows: minmax(0, 1fr); place-items: center; padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); background: rgb(6 13 25 / .6); }
 .reading #changelog { display: grid; }
 #changelog > div { display: grid; grid-template-rows: auto minmax(0, 1fr); width: min(640px, 100%); max-height: min(720px, 100%); padding: 16px 0 0; border-radius: 4px; background: #f1e7d0; color: #33271b; box-shadow: 0 18px 60px rgb(0 0 0 / .6); }
@@ -240,10 +240,10 @@ body:not(.finished) #again, body:not(.inside) #wipers, .at-reins :is(#wipers, #m
 #changelog li { margin-bottom: 5px; font-size: 15.5px; line-height: 1.42; text-wrap: pretty; }
 #changelog a { color: #1c4f9c; }
 
-.mapping :is(#halt, #hud, #say, #deed, #choice, #cards, #dance, #slip, #radio-caption, #tipsy) { display: none; }
+.mapping :is(#halt, #hud, #say, #deed, #choice, #cards, #dance, #song, #slip, #radio-caption, #tipsy) { display: none; }
 #village-map { --ink: #4a3826; position: fixed; inset: 0; display: none; grid-template-columns: auto minmax(250px, 340px); place-content: center; gap: 0; padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); background: #221a15; color: #33271b; }
 .mapping #village-map { display: grid; }
-.dressing :is(#halt, #hud, #say, #deed, #choice, #cards, #dance, #slip, #radio-caption, #tipsy) { display: none; }
+.dressing :is(#halt, #hud, #say, #deed, #choice, #cards, #dance, #song, #slip, #radio-caption, #tipsy) { display: none; }
 #wardrobe { position: fixed; inset: 0; display: none; }
 .dressing #wardrobe { display: block; }
 #wardrobe-view { position: absolute; inset: 0; touch-action: none; cursor: grab; }
@@ -370,7 +370,7 @@ body:not(.finished) #again, body:not(.inside) #wipers, .at-reins :is(#wipers, #m
   #point-arrow { padding-inline: 9px; font-size: 14px; }
 }
 
-.posing :is(#halt, #turn, #hud, #say, #deed, #choice, #cards, #dance, #slip, #radio-caption, #tipsy) { display: none; }
+.posing :is(#halt, #turn, #hud, #say, #deed, #choice, #cards, #dance, #song, #slip, #radio-caption, #tipsy) { display: none; }
 #photo { position: fixed; inset: 0; display: none; background: var(--night); }
 .posing #photo { display: block; }
 #photo-view { position: absolute; inset: 0; width: 100%; height: 100%; outline: none; touch-action: none; cursor: grab; }
@@ -430,6 +430,7 @@ body:not(.finished) #again, body:not(.inside) #wipers, .at-reins :is(#wipers, #m
 #todo-extras button:disabled { background: none; box-shadow: inset 0 0 0 1px #cdbb96; color: #8d7c63; cursor: default; }
 #choice { position: fixed; left: 50%; bottom: max(34px, env(safe-area-inset-bottom)); display: grid; gap: 8px; width: min(430px, calc(100% - 40px)); transform: translate(-50%, 24px); opacity: 0; visibility: hidden; transition: opacity .3s, transform .3s, visibility .3s; }
 #choice.on { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+#choice:has(button:nth-of-type(4)) { grid-template-columns: 1fr 1fr; width: min(720px, calc(100% - 40px)); }
 #choice button { display: flex; align-items: center; gap: 14px; min-height: 54px; padding: 7px 18px 6px 14px; border-radius: 9px; background: var(--plate); box-shadow: inset 0 0 0 1px var(--plate-edge); text-align: left; }
 #deed { position: fixed; left: 50%; bottom: max(34px, env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 5px 20px 4px 14px; border-radius: 24px; background: var(--plate); box-shadow: inset 0 0 0 1px var(--plate-edge); text-align: left; transform: translate(-50%, 16px); opacity: 0; visibility: hidden; transition: opacity .3s, transform .3s, visibility .3s; }
 #deed.on { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
@@ -440,7 +441,7 @@ body:not(.finished) #again, body:not(.inside) #wipers, .at-reins :is(#wipers, #m
 #deed kbd { color: var(--lamp); font: inherit; font-size: 13.5px; font-weight: 700; }
 #choice button:hover { background: rgb(8 17 30 / .95); }
 #choice span { display: grid; }
-.tuning :is(#halt, #hud, #say, #deed, #choice, #cards, #dance, #slip, #radio-caption, #tipsy) { display: none; }
+.tuning :is(#halt, #hud, #say, #deed, #choice, #cards, #dance, #song, #slip, #radio-caption, #tipsy) { display: none; }
 .plan::after { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 0 4px 10px; border: solid; border-width: 0 2px 2px 0; transform: rotate(45deg); }
 #halt h2 .plan { min-height: 38px; margin-left: 8px; padding: 4px 13px 1px; border-radius: 19px; background: none; box-shadow: inset 0 0 0 1.5px var(--plate-edge); color: var(--snow); font-size: 15px; vertical-align: 5px; }
 #halt h2 .plan small { color: var(--mist); font-size: inherit; font-weight: 500; }
@@ -448,7 +449,7 @@ body:not(.finished) #again, body:not(.inside) #wipers, .at-reins :is(#wipers, #m
 #dest:has(#dest-name:empty) { display: none; }
 .sheet { position: fixed; inset: 0; display: none; overflow-y: auto; touch-action: pan-y; padding: max(10px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); background: rgb(6 13 25 / .6); }
 .sheet.on { display: grid; place-items: safe center; }
-.at-sheet :is(#title, #halt, #hud, #say, #deed, #choice, #cards, #dance, #slip, #radio-caption, #tipsy) { visibility: hidden; }
+.at-sheet :is(#title, #halt, #hud, #say, #deed, #choice, #cards, #dance, #song, #slip, #radio-caption, #tipsy) { visibility: hidden; }
 .sheet > div { width: min(780px, 100%); padding: 10px 20px 20px; border-radius: 12px; background: #13233a; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08), 0 18px 60px rgb(0 0 0 / .6); }
 .sheet header { position: sticky; z-index: 1; top: -10px; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 -20px 6px; padding: 6px 20px; background: #13233a; }
 .sheet h2 { margin: 0; font-size: 23px; line-height: 1.15; }
@@ -537,7 +538,7 @@ body:not(.finished) #again, body:not(.inside) #wipers, .at-reins :is(#wipers, #m
 #choice b { font-size: 18px; line-height: 1.2; }
 #choice small { color: var(--mist); font-size: 14px; line-height: 1.25; }
 #choice kbd { color: var(--lamp); font: inherit; font-size: 20px; font-weight: 700; }
-.halted :is(#deed, #choice, #cards.on, #dance), body:not(.driving) #deed, .indoors #deed { visibility: hidden; }
+.halted :is(#deed, #choice, #cards.on, #dance, #song), body:not(.driving) #deed, .indoors #deed { visibility: hidden; }
 .at-things #hud { display: none; }
 .at-things #say { top: max(4%, 16px); }
 #things { position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); display: none; grid-template: "previous card next" auto "tools tools tools" auto / 56px minmax(0, 1fr) 56px; align-items: center; gap: 10px; width: min(620px, calc(100% - 32px)); transform: translateX(-50%); text-align: center; }
@@ -691,6 +692,47 @@ body:not(.finished) #again, body:not(.inside) #wipers, .at-reins :is(#wipers, #m
   #dance-hands button { padding-bottom: calc(max(10px, env(safe-area-inset-bottom)) + 23 * var(--thread) + 8px); }
   #dance-hands span { min-height: 44px; }
 }
+/* The thumb may land anywhere below the captions, and the sheet lies under it. */
+#song { position: fixed; inset: 0; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .3s, visibility .3s; }
+#song.on { opacity: 1; visibility: visible; }
+#song-pad { position: absolute; inset: 30% 0 0; touch-action: none; cursor: ns-resize; }
+#song.on #song-pad { pointer-events: auto; }
+#song-sheet { position: absolute; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); width: min(620px, calc(100% - 20px)); padding-bottom: 6px; border-radius: 6px; background: #ece3cc; color: #2a1a10; box-shadow: 0 6px 20px rgb(20 10 4 / .6); transform: translateX(-50%); opacity: 0; transition: opacity .3s; }
+#song.singing #song-sheet { opacity: 1; }
+#song-score { display: block; width: 100%; border-radius: 6px 6px 0 0; image-rendering: pixelated; }
+/* The words stand under their stitches: 9 threads before them, 15 for each, and 33 behind. */
+#song-words { display: grid; grid-template-columns: repeat(8, 15fr); padding: 3px calc(100% * 33 / 162) 0 calc(100% * 9 / 162); font-size: clamp(13px, 2.5vw, 19px); font-weight: 700; text-align: center; white-space: nowrap; }
+#song-words .now { color: #a3201f; }
+#song-english { margin: 1px 12px 0; font-size: clamp(13px, 2.2vw, 15px); text-align: center; }
+#song.listening #song-words .now { color: #1d5a34; }
+#song.inviting #song-score { animation: beckons .8s ease-in-out infinite alternate; }
+@keyframes beckons { to { filter: brightness(1.12) saturate(2.4); } }
+/* A thumb that stays down and slides, and the keys that do the same. */
+#song-hint { position: absolute; right: 15%; bottom: 84px; display: grid; grid-template-columns: auto auto; align-items: center; gap: 8px 14px; padding: 12px 16px; border-radius: 14px; background: var(--plate); box-shadow: inset 0 0 0 1px var(--plate-edge); transition: opacity .3s; }
+#song-hint i { position: relative; grid-row: span 2; width: 26px; height: 96px; border-radius: 13px; background: rgb(255 255 255 / .12); box-shadow: inset 0 0 0 1.5px var(--plate-edge); }
+#song-hint i::before { content: ""; position: absolute; left: -3px; bottom: 0; width: 32px; height: 32px; border-radius: 50%; background: var(--lamp); box-shadow: 0 0 0 5px rgb(255 190 90 / .28); animation: hand-goes 2.6s ease-in-out infinite; }
+#song-hint kbd { width: 40px; padding: 5px 0; border-radius: 8px; box-shadow: inset 0 0 0 1.5px var(--plate-edge); color: var(--lamp); font: inherit; font-size: 24px; font-weight: 700; line-height: 1.2; text-align: center; }
+#song-hint kbd:first-of-type { animation: key-goes 2.6s linear infinite; }
+#song.led #song-hint { opacity: 0; }
+@keyframes hand-goes { 0%, 100% { transform: translateY(0); } 45%, 60% { transform: translateY(-64px); } }
+@keyframes key-goes { 0%, 55% { background: rgb(201 134 38 / .6); } 60%, 100% { background: none; } }
+@media (pointer: coarse) { #song-hint kbd { display: none; } }
+@media (prefers-reduced-motion: reduce) { #song-hint :is(i::before, kbd), #song.inviting #song-score { animation: none; } }
+.at-choir #say { top: 64px; }
+/* The way out is there, but it is not what one is meant to press. */
+body:has(#song.on) #choice { left: max(16px, env(safe-area-inset-left)); bottom: max(16px, env(safe-area-inset-bottom)); width: fit-content; transform: none; }
+@media (max-height: 480px) {
+  #song-sheet { bottom: max(6px, env(safe-area-inset-bottom)); width: min(430px, calc(100% - 20px)); }
+  #song-words, #song-english { font-size: 13px; line-height: 1.15; }
+  #song-hint { bottom: 54px; }
+  .at-choir #say { top: 14px; }
+}
+@media (orientation: portrait) {
+  #song-hint { right: 26%; bottom: 40px; }
+  .at-choir #say { top: auto; bottom: 212px; width: calc(100% - 32px); }
+  .at-choir #choice { bottom: 48px; }
+  body:has(#song.singing) #choice { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 128px); }
+}
 #cards { --card: 78px; --ready: -12px; --raised: -28px; --row-step: .8; --side: 118px; position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); display: grid; --most-rows: 3; grid-template: "say say say" auto "answers answers answers" auto ". offer ." auto "chip hand tools" auto / var(--side) minmax(0, 1fr) var(--side); align-items: end; gap: 4px 14px; width: min(980px, calc(100% - 28px - env(safe-area-inset-left) - env(safe-area-inset-right))); transform: translate(-50%, 40px); opacity: 0; visibility: hidden; transition: opacity .3s, transform .3s, visibility .3s; }
 #cards:not(.on) { pointer-events: none; }
 #cards.on { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
@@ -751,7 +793,7 @@ body:not(.finished) #again, body:not(.inside) #wipers, .at-reins :is(#wipers, #m
 #radio-caption.on { opacity: .92; }
 #radio-caption b { font-size: 17px; line-height: 1.3; color: #ffdca6; }
 #radio-caption span { font-size: 14px; line-height: 1.3; color: #d8e3ee; }
-body:has(:is(#deed, #choice, #cards, #dance, #slip, #end).on) #radio-caption, .halted #radio-caption { visibility: hidden; }
+body:has(:is(#deed, #choice, #cards, #dance, #song, #slip, #end).on) #radio-caption, .halted #radio-caption { visibility: hidden; }
 #slip { position: fixed; left: 50%; bottom: max(26px, env(safe-area-inset-bottom)); display: grid; justify-items: center; padding: 11px 20px 8px; border-radius: 3px; background: #f1e7d0; color: #33271b; text-align: center; transform: translate(-50%, 40px) rotate(-1.2deg); box-shadow: 0 8px 26px rgb(0 0 0 / .4); opacity: 0; pointer-events: none; transition: opacity .35s, transform .35s; }
 #slip.on { opacity: 1; transform: translate(-50%, 0) rotate(-1.2deg); }
 #slip img { width: 132px; height: 88px; margin: -2px 0 7px; animation: develops .5s ease-out; }

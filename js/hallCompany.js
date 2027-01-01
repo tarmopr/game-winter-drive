@@ -3,6 +3,7 @@ import { Company } from './company.js';
 import { DanceFloor } from './danceFloor.js';
 import { HALL_PEOPLE } from './hallPeople.js';
 import { keyRing, readingGlasses } from './hallTrinkets.js';
+import { SongStand } from './songStand.js';
 import { Troupe } from './troupe.js';
 
 const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -49,6 +50,7 @@ export class HallCompany extends Company {
     this.usually = new Map(Object.values(this.guests).map((guest) => [guest, { place: guest.root.position.clone(), wantedHeading: guest.heading, pose: guest.pose, resting: guest.resting }]));
     this.troupe = new Troupe(this, room);
     this.floor = new DanceFloor(this, room);
+    this.songStand = new SongStand(this, room);
   }
 
   dressUp({ head, body }) {
@@ -71,6 +73,7 @@ export class HallCompany extends Company {
 
   watchedBy(guest) {
     if (this.floor.isOpen) return this.floor.watchedBy(guest);
+    if (this.songStand.isOpen) return this.songStand.watchedBy(guest);
     return this.troupe.isOnStage ? this.troupe.watchedBy(guest) : super.watchedBy(guest);
   }
 

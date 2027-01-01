@@ -22,9 +22,9 @@ function openMitten(wool) {
 // Your own two arms, as far as you can see them when you stand up.
 export class OwnMittens {
   constructor({ materials, root }) {
-    const wool = new THREE.MeshStandardMaterial({ map: textureOf(knit(KNITTED)), roughness: 1 });
-    wool.map.wrapS = wool.map.wrapT = THREE.RepeatWrapping;
-    const [mitten, arm] = [openMitten(wool), forearm(materials.figure)];
+    this.wool = new THREE.MeshStandardMaterial({ map: textureOf(knit(KNITTED)), roughness: 1 });
+    this.wool.map.wrapS = this.wool.map.wrapT = THREE.RepeatWrapping;
+    const [mitten, arm] = [openMitten(this.wool), forearm(materials.figure)];
     this.root = new THREE.Group();
     this.root.visible = false;
     this.arms = [1, -1].map((side) => {

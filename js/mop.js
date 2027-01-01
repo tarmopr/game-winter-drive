@@ -21,7 +21,7 @@ export class Mop {
     Object.assign(this, { name: `${name} (mopp)`, pitch, busy: null, heading: 0, wantedHeading: 0, clock: 0, hands: [null, null], pose: {} });
     const random = makeRandom(name.length * 7);
     const kit = new Kit().setFrame(0, 0, 0, 0);
-    const [wood, cotton] = [color(0xb08a55), [0xd8d2c2, 0xc8c1ae, 0xe2ddd0].map(color)];
+    const [wood, cotton] = [color(0xb08a55), [0xc6bfae, 0xb5ad99, 0xd0cabb].map(color)];
     kit.cylinder('varnish', v3(0, 0, 0), v3(0, HEAD, 0), 0.015, 0.015, 10, wood);
     kit.cylinder('varnish', v3(-0.21, SHOULDERS, 0), v3(0.21, SHOULDERS, 0), 0.013, 0.013, 10, wood);
     kit.box('metal', 0, HEAD, 0, 0.13, 0.035, 0.05, color(0x8a8e92), { skipBottom: false });

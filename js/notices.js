@@ -1,12 +1,14 @@
 // What hangs on the notice board: how it looks, and what it says to whoever reads it.
 const DANCERS = { 3: ['3 inimest', 'kolm inimest', 'three people'], 4: ['4 inimest', 'neli inimest', 'four people'] };
-const alsoTonight = (lines, estonian, english) => (dancers) => {
+const posterWith = (practice, invitesTo) => (lines, estonian, english) => (dancers) => {
   const [written, counted, inEnglish] = DANCERS[dancers];
   return {
-    style: 'poster', title: 'TÄNA', lines: ['Loterii. Rahvatants:', `2 paari, ${written}`, '', ...lines], invitesTo: 'dance',
-    reads: [`TÄNA: loterii. Rahvatants: kaks paari, ${counted}. ${estonian}`, `TONIGHT: a raffle. Folk dancing: two couples, ${inEnglish}. ${english}`],
+    style: 'poster', title: 'TÄNA', lines: ['Loterii. Rahvatants:', `2 paari, ${written}`, practice.written, ...lines], invitesTo,
+    reads: [`TÄNA: loterii. Rahvatants: kaks paari, ${counted}. ${practice.estonian}${estonian}`, `TONIGHT: a raffle. Folk dancing: two couples, ${inEnglish}. ${practice.english}${english}`],
   };
 };
+const alsoTonight = posterWith({ written: 'Kooriproov', estonian: 'Kooriproov. ', english: 'Choir practice. ' }, ['dance', 'song']);
+const withoutChoir = posterWith({ written: '', estonian: '', english: '' }, ['dance']);
 
 export const TONIGHT = {
   gingerbread: alsoTonight(['Piparkoogid', 'said eile otsa'], 'Piparkoogid said eile otsa.', 'The gingerbread ran out yesterday.'),
@@ -15,7 +17,7 @@ export const TONIGHT = {
   sauerkraut: alsoTonight(['Kokandusring:', 'aknad on lahti'], 'Kokandusringis on kapsas. Aknad on lahti.', 'The cookery club is doing cabbage. The windows will be open.'),
   spruce: alsoTonight(['Ehime kuuse.', 'Redel on kadunud'], 'Ehime kuuse. Redel on kadunud. Kuusk valiti madal.', 'We trim the tree. The ladder is missing. A short tree has been chosen.'),
   sauna: alsoTonight(['Tants algab siis,', 'kui saun lõpeb'], 'Tants algab siis, kui saun lõpeb.', 'The dance begins when the sauna ends.'),
-  singers: alsoTonight(['Kooriproov.', 'Koor on kirikus'], 'Kooriproov. Koor on kirikus.', 'Choir practice. The choir is at church.'),
+  singers: withoutChoir(['Kooriproov.', 'Koor on kirikus'], 'Kooriproov. Koor on kirikus.', 'Choir practice. The choir is at church.'),
 };
 
 export const tonight = (evening, dancers) => TONIGHT[evening](dancers);
@@ -24,7 +26,8 @@ const notice = (style, title, lines, estonian, english, more) => ({ style, title
 
 // Somebody in the village wants something. It hangs there until that has been found.
 export const WANTED = [
-  notice('handwritten', 'Rahvatants', ['otsib neljandat.', 'Oskus ei ole', 'tähtis. Jalad on.', 'Milvi'], 'RAHVATANTS otsib neljandat. Oskus ei ole tähtis. Jalad on. Milvi.', 'FOLK DANCERS seek a fourth. Skill does not matter. Feet do. Milvi.', { until: 'folk dance', invitesTo: 'dance' }),
+  notice('handwritten', 'Rahvatants', ['otsib neljandat.', 'Oskus ei ole', 'tähtis. Jalad on.', 'Milvi'], 'RAHVATANTS otsib neljandat. Oskus ei ole tähtis. Jalad on. Milvi.', 'FOLK DANCERS seek a fourth. Skill does not matter. Feet do. Milvi.', { until: 'folk dance', invitesTo: ['dance'] }),
+  notice('typed', 'Segakoor', ['11 häält,', 'vaja on 12.', 'Kes juhatab?', 'Milvi'], 'SEGAKOOR: üksteist häält, vaja on kaksteist. Kes juhatab? Milvi.', 'MIXED CHOIR: eleven voices, twelve needed. Who will lead us? Milvi.', { until: 'twelfth voice', invitesTo: ['song'], notOn: 'singers' }),
   notice('handwritten', 'Näitering', ['otsib suflööri,', 'publikut ja', 'hapukoort.', 'Milvi'], 'NÄITERING otsib suflööri, publikut ja hapukoort. Milvi.', 'THE DRAMA CLUB is looking for a prompter, an audience and some sour cream. Milvi.', { until: 'play' }),
   notice('handwritten', 'Vahetan', ['kuke', 'äratuskella vastu', 'Endiselt kiire!', 'Evi'], 'VAHETAN kuke äratuskella vastu. Endiselt kiire! Evi.', 'WILL SWAP: a rooster for an alarm clock. Still urgent! Evi.', { until: 'rooster' }),
   notice('squared', 'Vahetan', ['äratuskella', 'kausi vastu.', 'Ei kuule nagunii.', 'Tiiu'], 'VAHETAN äratuskella kausi vastu. Ei kuule nagunii. Tiiu Ojalt.', 'WILL SWAP: an alarm clock for a bowl. I cannot hear it anyway. Tiiu at Oja.', { until: 'good swap' }),
@@ -42,7 +45,7 @@ export const WANTED = [
 
 export const ALWAYS_THERE = [
   notice('typed', 'Redel', ['Kes võttis redeli,', 'see tulgu alla.', '', 'Rein'], 'Kes võttis redeli, see tulgu alla. Rein.', 'Whoever took the ladder: please come down. Rein.'),
-  notice('typed', 'Laulukoor', ['otsib bassi.', 'Tenor on olemas', 'ja teab seda.'], 'LAULUKOOR otsib bassi. Tenor on olemas ja teab seda.', 'THE CHOIR is looking for a bass. We have a tenor, and he knows it.'),
+  notice('typed', 'Laulukoor', ['Meil on tenor.', 'Ta teab seda.', '', 'Bassid'], 'LAULUKOOR. Meil on tenor. Ta teab seda. Bassid.', 'THE CHOIR. We have a tenor. He knows it. The basses.'),
   notice('squared', 'Klaver', ['Palun klaverit', 'mitte toita.', '', 'Juhatus'], 'Palun klaverit mitte toita. Juhatus.', 'Please do not feed the piano. The committee.'),
   notice('typed', 'Koosolek', ['algab siis,', 'kui eelmine', 'lõpeb.', 'Rein'], 'KOOSOLEK algab siis, kui eelmine lõpeb. Rein.', 'THE MEETING will begin when the last one ends. Rein.'),
   notice('handwritten', 'Leitud', ['teine kinnas.', 'Ootan esimest.'], 'LEITUD teine kinnas. Ootan esimest.', 'FOUND: the other mitten. Waiting for the first one.'),

@@ -2,6 +2,15 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.74.0 (2027-01-01)
+
+- **Eleven voices, and nobody to lead them.** The choir at the village hall wants to go to the song festival, and for that it needs twelve. Read the notice board and lend them a hand. The baton is lost, so take the wooden spoon.
+- **Hold, and they sing.** The higher your hand, the louder the choir. Let go, and they stop. Most of them.
+- **How long can you hold a note?** Longer than the basses can.
+- Three songs in the old metre, embroidered on linen while you lead. You can hear who the twelfth voice is, and Rein writes it down.
+- Whoever is away sings as a mop on a bucket. In tune, but quietly.
+- Two new pictures for the album and one more line on Muri's list.
+
 ## 1.73.0 (2027-01-01)
 
 - **Two couples, three people.** That has been hanging on the notice board of the village hall for weeks. Read it, and you are the fourth.

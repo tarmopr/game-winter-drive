@@ -10,6 +10,9 @@ const MOUTH_INSIDE = [0.055, 0.012, 0.012];
 const EYE = v3(0.0285, 0.010, 0);
 const NOSE_TIP = -0.018;
 const MOUTH_Y = -0.0485;
+const SHUT = 0.02;
+// Far enough to be seen in a beard.
+const SINGS_FORWARD = 2.4;
 
 const mixed = (a, b, t) => a + (b - a) * t;
 const bristles = (p, fineness) => valueNoise(p.x * fineness + 40, p.y * fineness * 0.6 + p.z * fineness * 0.8 + 40);
@@ -219,13 +222,25 @@ export class Expression {
     this.clock = Math.random() * 5;
     this.blinksAt = 1 + Math.random() * 3;
     this.isTalking = false;
+    this.sung = this.width = 0;
+    this.isRapt = false;
     this.lids.visible = this.mouth.visible = false;
+  }
+
+  // openness: how far the mouth is open, from 0 to 1. width: round for an o, broad for an i. Whoever is rapt sings with their eyes shut.
+  sing(openness, width, isRapt) {
+    Object.assign(this, { sung: openness, width, isRapt });
   }
 
   update(dt) {
     this.clock += dt;
     if (this.clock > this.blinksAt + 0.13) this.blinksAt = this.clock + 2 + Math.random() * 3.6;
-    this.lids.visible = this.clock > this.blinksAt;
+    this.lids.visible = this.isRapt || this.clock > this.blinksAt;
+    if (this.sung > SHUT) {
+      this.mouth.visible = true;
+      this.mouth.scale.set(0.75 + 0.6 * this.width, 0.5 + 3 * this.sung, SINGS_FORWARD);
+      return;
+    }
     const syllable = Math.max(0, Math.sin(this.clock * 15) * 0.6 + Math.sin(this.clock * 23.7) * 0.5);
     this.mouth.visible = this.isTalking && syllable > 0.12;
     this.mouth.scale.set(1 - 0.25 * syllable, 0.25 + 0.9 * syllable, 1);

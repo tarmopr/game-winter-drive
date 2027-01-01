@@ -6,15 +6,15 @@ What the owner has asked for, cut into releases, and how far each one is. The ru
 
 ## Now
 
-### The village hall, 4: the song
+### Kolhoosnik
 
-Cut off from the dance. Whoever conducts holds the choir in one thumb: that is the idea, nothing is built.
+Loads on a flat bed are new, a heavy car is not.
 
-- [ ] **75** Choir rehearsal as a small rhythm game.
+- [ ] **84** Kolhoosnik, a lorry with a flat bed to load things on. Empty it jumps, loaded it is calm.
 
-Steps: [x] references and causes [ ] rough version [ ] look and improve [ ] frames, keyboard, phone [ ] critic and second pass [ ] documents and checks [ ] released
+Steps: [ ] references and causes [ ] rough version [ ] look and improve [ ] frames, keyboard, phone [ ] critic and second pass [ ] documents and checks [ ] released
 
-Where it stands: the references are read and the game is thought out. It joins the `programme` of `js/hall.js` the way the dance does, and begins at the notice board. Nothing is built.
+Where it stands: not begun.
 
 <!-- The one release in work, moved here from Next:
 
@@ -40,12 +40,6 @@ Everything from here on is approved. The owner asked for small releases, "more v
 **So that nothing has to be made twice when the seasons come (92):** the snow on a new thing is a piece of its own and not part of the thing. Nothing new depends on the road over the ice. Leena's story does depend on winter: the fort of the children is made of snow, so in summer her ski needs another flagpole.
 
 **For every car:** "Study photos, sizes, weight and how the original drives before designing each one. Each must be clearly different to drive." "Each car needs an owner, a deed to earn it, a cockpit, a line in the garage and one thing it likes to do." Village names only: no brands, no copied numbers, paint schemes or logos. Which originals to study is kept outside this repository; ask the owner.
-
-### Kolhoosnik
-
-Loads on a flat bed are new, a heavy car is not.
-
-- [ ] **84** Kolhoosnik, a lorry with a flat bed to load things on. Empty it jumps, loaded it is calm.
 
 ### Two small sights
 
@@ -149,11 +143,16 @@ Nobody waits for these: until there is an answer, what stands in brackets holds.
 Suggested by an agent or left over from earlier work. **Not to be built before the owner says yes.** Then an idea gets a number and moves into a release.
 
 - The way to the next stop drawn on the small map, as a satnav does. Now the map shows the roads and where the stop is, and the driver picks the way.
+- Once Muri is in the choir, he sits in the front row at later practices, next to Tiiu, with a folder.
 - Direktor, a car like a soft, wide sofa. The owner: "probably not", too close to Esimees.
 
 ## Done
 
 Newest first, each with its version. Items keep their numbers.
+
+### The village hall, 4: the song: 1.74.0 (2027-01-01)
+
+- [x] **75** Choir rehearsal as a small rhythm game.
 
 ### The village hall, 3: the dance: 1.73.0 (2027-01-01)
 

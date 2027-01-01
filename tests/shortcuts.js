@@ -248,6 +248,28 @@ async function danceRound(dance, feelsLikeClapping) {
 const inTheSilence = ({ bar, tally }) => bar?.kind === 'silence' && !tally.solos && 'o';
 const afterTheMusic = ({ claps, time }) => claps.find(({ kind, isMet, at }) => kind === 'over' && !isMet && Math.abs(at - time) < 0.02)?.sign;
 
+// From the notice board to the stage, and every last note held for so many seconds, until something is found.
+async function singUntil(find, holdsFor) {
+  const { hall } = stories;
+  await goInto(hall);
+  await until(() => choice.isOpen);
+  hall.read(0);
+  await pickFrom('Juhatan koori');
+  await until(() => hall.song.warmUp);
+  for (let frames = 0; !isFound(find); frames++) {
+    if (isHandWanted(hall.song, holdsFor)) village.keys.add('hand');
+    else village.keys.delete('hand');
+    pass(STEP);
+    if (frames % 60 === 0) await breathe();
+  }
+  village.keys.delete('hand');
+}
+
+function isHandWanted({ warmUp, leading }, holdsFor) {
+  if (!leading) return warmUp !== null;
+  return leading.phase === 'waits' || leading.isSinging && !(leading.isHolding && leading.held > holdsFor);
+}
+
 // Something out of the boot, and what is said when choosing what to do with it.
 async function fromBoot(thing, estonian) {
   const { bootVisit, purse } = village;
@@ -1205,6 +1227,8 @@ const PLAYS = {
   'folk dance': () => danceUntil('folk dance', () => null),
   'solo clap': () => danceUntil('solo clap', inTheSilence),
   encore: () => danceUntil('encore', afterTheMusic),
+  'twelfth voice': () => singUntil('twelfth voice', 1),
+  'held note': () => singUntil('held note', 15),
   'sour cream': async () => { stopBeside(stories.nightShop); await until(() => stories.nightShop.canServe); hush(); await fromBoot('sourCream', 'Poe-Mairele'); },
   rooster: () => giveAtDoor('mae', 'alarm', 'Evile'),
   sepikoda: () => goInto(stories.smithy),

@@ -28,7 +28,7 @@ function sleeve(length, from, to) {
 
 const hemmed = (figure, length, radius) => figure.add(new THREE.TorusGeometry(radius, 0.0055, 10, 40).translate(0, 0, length + radius * 0.55), DRIVER.cloth.map((v) => v * 0.7));
 
-function mitten(wool) {
+export function mitten(wool) {
   const hand = blend(0.016,
     ellipsoid(0.006, 0.027, 0.012, 0.042, 0.032, 0.027),
     ellipsoid(-0.003, 0.004, -0.020, 0.043, 0.034, 0.016),

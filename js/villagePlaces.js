@@ -22,7 +22,7 @@ const ALSO_AT = {
   kirik: ['kirik', 'pastor', 'hymn'],
   korterid: ['snowman'],
   korts: ['pastor ride', 'urmo', 'beer', 'koera karv', 'round', 'turakas', 'must notsu', 'usun ei usu', 'santa at the pub'],
-  rahvamaja: ['rahvamaja', 'raffle', 'grand prize', 'own present', 'play', 'prompter did it', 'every ending', 'folk dance', 'solo clap', 'encore'],
+  rahvamaja: ['rahvamaja', 'raffle', 'grand prize', 'own present', 'play', 'prompter did it', 'every ending', 'folk dance', 'solo clap', 'encore', 'twelfth voice', 'held note'],
   sepikoda: ['sepikoda', 'raudi shod', 'white heat'],
   mae: ['rooster'],
   ranna: ['one ski', 'sauna', 'sauna bench', 'sauna hens', 'last on the bench', 'santa in the sauna'],
