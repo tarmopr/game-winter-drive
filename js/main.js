@@ -80,6 +80,7 @@ import { Smithy } from './smithy.js';
 import { SaunaVisit } from './saunaVisit.js';
 import { Pastor } from './pastor.js';
 import { Santa } from './santa.js';
+import { TahmaToomas } from './tahmaToomas.js';
 import { Eksitaja } from './eksitaja.js';
 import { Calendar } from './calendar.js';
 import { Evenings } from './evenings.js';
@@ -163,6 +164,8 @@ const QUALITY = {
   low: { pixelRatio: 1.5, samples: 2, moon: 4096, lamp: 512, head: 1024, flakes: 9000, pixels: 1.3e6, mirrorEvery: 3, trees: 0.6, airSteps: 8 },
 };
 
+const WALKS_ON = { keys: ['up', 'hand', 'enter'], buttons: [0, 7] };
+const TURNS_BACK = { keys: ['down'], buttons: [1, 6] };
 const PARKED = { steer: 0, throttle: 0, brake: 0, handbrake: true, look: 0 };
 const NEW_ROUND = { label: 'Start driving', round: null };
 
@@ -380,6 +383,7 @@ class Application {
       borrowedBus: new BorrowedBus(this),
       santa: soon(() => new Santa(scene, this)),
     };
+    this.stories.toomas = soon(() => new TahmaToomas(scene, this));
     this.stories.eksitaja = new Eksitaja(scene, this);
     this.stories.shopVan = soon(() => new ShopVan(scene, this));
     this.stories.calendar = new Calendar(scene, this);
@@ -461,7 +465,7 @@ class Application {
     await progress(0.93, 'Almost there');
     await this.post.compile(scene, this.camera);
     this.advance(1 / 60);
-    this.compileHidden([this.bus.model.root, this.bus.model.driver.root, ...this.wildlife.herd.map((animal) => animal.root), this.horn.boots[0].mesh, this.sauna.guest.root, this.iceRoad.pike.root, this.errands.hen.root, this.stories.wells.nakk.root, this.kratt.model.root, this.stories.moose.animal.root, this.stories.lynx.animal.root, this.stories.slippers.parcel, this.stories.santa.person.root, this.stories.santa.sack, this.stories.eksitaja.sign.root, this.stories.eksitaja.wisp, this.stories.shopVan.model.root, this.stories.shopVan.customer.root, ...this.stories.calendar.roots, this.stories.quietStops.things, this.stories.pastor.root, this.stories.pastor.seated.root, this.stories.queasy.spill, ...this.stroll.roots, this.stories.tractor.tractor.root, this.trailer.root, ...this.stories.traffic.everything, this.stories.postman.root, this.stories.kaljusRide.root, this.stories.kaljusRide.devil.mesh, this.stories.iceFishing.camp.root, this.stories.oneSki.leena.root, this.stories.oneSki.fort.root, this.stories.yesterdaysCar.waiting.root, this.stories.astasLorry.waiting.root, this.stories.astasLorry.can, this.stories.kustasShop.shop.root, this.stories.kustasShop.flying.root, this.stories.kustasShop.onRack.root, this.stories.rehepapp.company.root, this.stories.grove.old.root, ...this.stories.ball.roots, this.stories.greyOne.animal.root, this.stories.giant.giant.root, this.giantsStone.carried, this.giantsStone.beneath, this.witchesWell.wet, this.witchesWell.curtain, this.witchesWell.whisk, this.den.arm, this.den.board, this.stories.races.line.root, ...this.outfit.extras.everything]);
+    this.compileHidden([this.bus.model.root, this.bus.model.driver.root, ...this.wildlife.herd.map((animal) => animal.root), this.horn.boots[0].mesh, this.sauna.guest.root, this.iceRoad.pike.root, this.errands.hen.root, this.stories.wells.nakk.root, this.kratt.model.root, this.stories.moose.animal.root, this.stories.lynx.animal.root, this.stories.slippers.parcel, this.stories.santa.person.root, this.stories.santa.sack, this.stories.toomas.root, this.stories.toomas.tiptoe.peeker.mesh, this.stories.toomas.tiptoe.door.mesh, this.stories.eksitaja.sign.root, this.stories.eksitaja.wisp, this.stories.shopVan.model.root, this.stories.shopVan.customer.root, ...this.stories.calendar.roots, this.stories.quietStops.things, this.stories.pastor.root, this.stories.pastor.seated.root, this.stories.queasy.spill, ...this.stroll.roots, this.stories.tractor.tractor.root, this.trailer.root, ...this.stories.traffic.everything, this.stories.postman.root, this.stories.kaljusRide.root, this.stories.kaljusRide.devil.mesh, this.stories.iceFishing.camp.root, this.stories.oneSki.leena.root, this.stories.oneSki.fort.root, this.stories.yesterdaysCar.waiting.root, this.stories.astasLorry.waiting.root, this.stories.astasLorry.can, this.stories.kustasShop.shop.root, this.stories.kustasShop.flying.root, this.stories.kustasShop.onRack.root, this.stories.rehepapp.company.root, this.stories.grove.old.root, ...this.stories.ball.roots, this.stories.greyOne.animal.root, this.stories.giant.giant.root, this.giantsStone.carried, this.giantsStone.beneath, this.witchesWell.wet, this.witchesWell.curtain, this.witchesWell.whisk, this.den.arm, this.den.board, this.stories.races.line.root, ...this.outfit.extras.everything]);
     openTailor();
     this.renderStill();
     await progress(1, 'Ready');
@@ -578,7 +582,7 @@ class Application {
   }
 
   bindInput() {
-    const map = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', Space: 'hand', KeyQ: 'lookLeft', KeyE: 'lookRight', KeyX: 'lookBack' };
+    const map = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', Space: 'hand', KeyQ: 'lookLeft', KeyE: 'lookRight', KeyX: 'lookBack', Enter: 'enter' };
     addEventListener('keydown', (event) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       if (this.menuKeys.press(event)) return;
@@ -622,6 +626,9 @@ class Application {
     });
     addEventListener('keyup', (event) => map[event.code] && this.keys.delete(map[event.code]));
     addEventListener('blur', () => this.keys.clear());
+    this.isCanvasPressed = false;
+    this.canvas.addEventListener('pointerdown', () => { this.isCanvasPressed = true; });
+    for (const end of ['pointerup', 'pointercancel', 'blur']) addEventListener(end, () => { this.isCanvasPressed = false; });
     $('start').addEventListener('click', () => this.begin());
     $('fresh').addEventListener('click', () => this.begin(this.offers[1].round));
     $('new-evening').addEventListener('click', () => this.goToTitle());
@@ -768,6 +775,7 @@ class Application {
     const { game, evenings } = this;
     this.stories.reins.comeBack();
     if (game.state !== 'title') {
+      this.stroll.stop();
       this.receive();
       this.stories.raceEvening.reset();
       game.settleState();
@@ -996,6 +1004,20 @@ class Application {
     }
     this.answerWithPad();
     return input;
+  }
+
+  // Whoever is on foot holds anything at all: a finger on the picture, or a key that would drive.
+  get isPressing() {
+    return this.isCanvasPressed || this.holds(WALKS_ON);
+  }
+
+  get isTurningBack() {
+    return this.holds(TURNS_BACK);
+  }
+
+  holds({ keys, buttons }) {
+    const { pad } = this;
+    return keys.some((key) => this.keys.has(key)) || Boolean(pad) && buttons.some((button) => pad.buttons[button].pressed);
   }
 
   get pad() {

@@ -13,6 +13,7 @@ A small Three.js driving game: deliver gingerbread, post, firewood, sauerkraut, 
 | Lights: low, high, off | L |
 | Horn | H |
 | Something friendly, when a button offers it | Enter |
+| Tiptoe, when there is a reason to | Hold Enter, W, ↑ or Space, or press the scene. S or ↓ leads back to the car |
 | Wipers: slow, fast, off | V |
 | Camera: near, far, inside, driver's seat | C |
 | Back to road | R |
@@ -49,7 +50,7 @@ For everybody, and worth a look when a phone gets warm or slow:
 
 The village reacts to where you stop, what you light up and when you honk, and the sky has its moments too. The end card counts how many surprises you found.
 
-The pause menu holds Muri's list: 103 things to do in the village, on ten pages. Tap one for a gentle hint. Crossing them off earns things for the car to wear: colours, ornaments and a trailer with something on it. **Dress the car** in the pause menu puts them on. When the last delivery is made, you see how many are done and what is still open.
+The pause menu holds Muri's list: 104 things to do in the village, on eleven pages. Tap one for a gentle hint. Crossing them off earns things for the car to wear: colours, ornaments and a trailer with something on it. **Dress the car** in the pause menu puts them on. When the last delivery is made, you see how many are done and what is still open.
 
 Everything you find leaves a photo in Muri's album, which opens from the pause menu. Finished rounds leave lasting marks on the village.
 

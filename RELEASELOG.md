@@ -2,6 +2,14 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.78.0 (2027-01-01)
+
+- **Somebody is sitting in the back of your car.** He is made of straw, stares out of the rear window, and there is a note on him. Nobody in the village wants to be left with him when the year ends.
+- **Tiptoe to a door in the dark**, and stand very still when a light goes on. Press and hold to walk, let go to stop. There is no hurry.
+- He gets about without you, too. Fourteen neighbours have something to say when they find him.
+- People who walk to a door have a shadow under their feet now.
+- Three new pictures for the album, and a page of its own for Christmas on Muri's list.
+
 ## 1.77.0 (2027-01-01)
 
 - **Quiz night at the village hall.** Three teams: The Hens, What?, and yours, which is called after your car. Look for the third notice on the board.

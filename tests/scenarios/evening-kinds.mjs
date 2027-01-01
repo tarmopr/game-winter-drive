@@ -11,9 +11,9 @@ export default async (page, shot) => {
     const a = harmakyla;
     a.wildlife.wait = 1e9;
     globalThis.text = (id) => document.getElementById(id).textContent;
-    globalThis.guests = ['moose', 'santa', 'shopVan', 'pastor', 'greyOne', 'eksitaja', 'midnight', 'errands'];
+    globalThis.guests = ['moose', 'santa', 'shopVan', 'pastor', 'greyOne', 'eksitaja', 'midnight', 'toomas', 'errands'];
     globalThis.whoComes = () => guests.filter((name) => a.mode.brings(name)).join();
-    globalThis.isOut = (name) => { const { state } = a.stories[name]; return ['waiting', 'parked', 'standing', 'here'].includes(state); };
+    globalThis.isOut = (name) => { const { state, isInCar } = a.stories[name]; return isInCar || ['waiting', 'parked', 'standing', 'here'].includes(state); };
   });
 
   await setup(page, { hud: true, traffic: true });
@@ -21,7 +21,7 @@ export default async (page, shot) => {
   await check('a newcomer begins step by step', () => harmakyla.mode.chosen.id === 'step by step' && harmakyla.mode.isNewcomer);
   await check('the first evening has deliveries, Santa and the moose, and nobody from the forest', () => harmakyla.game.delivers && whoComes() === 'moose,santa,shopVan,errands' || whoComes());
   await check('and nobody who wants to race', () => !harmakyla.mode.has('races') && !harmakyla.mode.leadsTo('beat ants') && !harmakyla.mode.leadsTo('eksitaja'));
-  await check('the second one has races and more cars', () => { harmakyla.keepsakes.rounds = 1; return harmakyla.mode.has('races') && harmakyla.mode.has('traffic') && whoComes() === 'moose,santa,shopVan,pastor,errands' || whoComes(); });
+  await check('the second one has races and more cars', () => { harmakyla.keepsakes.rounds = 1; return harmakyla.mode.has('races') && harmakyla.mode.has('traffic') && whoComes() === 'moose,santa,shopVan,pastor,toomas,errands' || whoComes(); });
   await check('from the third one on everybody comes', () => { harmakyla.keepsakes.rounds = 2; return whoComes() === guests.join() || whoComes(); });
   await check('Everything opens it all at once', () => { harmakyla.keepsakes.rounds = 0; harmakyla.mode.choose('everything'); return whoComes() === guests.join() || whoComes(); });
 

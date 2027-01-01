@@ -627,6 +627,46 @@ async function fillSlippers(count) {
   }
 }
 
+// He gets in by himself, and then he wants to be taken to a door.
+async function meetToomas() {
+  const { toomas } = stories;
+  toomas.reset();
+  Object.assign(toomas, { comesTonight: true });
+  toomas.comesAt.progress = 0;
+  onRoad(roads[MAIN], FACING_NORTH);
+  await untilUndisturbed(() => toomas.isInCar);
+}
+
+const walksOn = (isWalking) => village.keys[isWalking ? 'add' : 'delete']('enter');
+
+const whileNobodyLooks = ({ watch }) => watch === 'quiet';
+const always = () => true;
+
+async function sneakUpOn(id, mayWalk) {
+  const { toomas, slippers } = stories;
+  slippers.places.forEach(({ house }) => slippers.filled.add(house.id));
+  game.delivered.add(id);
+  inYard(homeOf(id));
+  village.headlights = false;
+  await untilUndisturbed(() => { hush(); const { deed } = toomas; deed?.does(); return deed; });
+  await until(() => { walksOn(mayWalk(toomas.tiptoe)); return toomas.standsAt || toomas.tiptoe.isMarked; });
+  walksOn(false);
+  await until(() => !village.stroll.isGoing);
+}
+
+async function leaveToomas() {
+  await meetToomas();
+  await sneakUpOn('kuuse', whileNobodyLooks);
+}
+
+async function getToomasBack() {
+  await leaveToomas();
+  onRoad(roads[MAIN], FACING_NORTH);
+  await until(() => !stories.toomas.standsAt);
+  stories.toomas.comesAt.progress = 0;
+  await untilUndisturbed(() => isFound('back again'));
+}
+
 async function meetSanta() {
   const { santa } = stories;
   deliver(2);
@@ -1344,6 +1384,10 @@ const PLAYS = {
   santa: meetSanta,
   'santa at the pub': async () => { await meetSanta(); atGate(homeOf('korts')); },
   'santa in the sauna': async () => { await meetSanta(); inYard(sauna); },
+
+  'tahma-toomas': leaveToomas,
+  'two toomases': async () => { await meetToomas(); await sneakUpOn('kuuse', always); },
+  'back again': getToomasBack,
 
   grove: hearKnock,
   hiievana: meetOldMan,

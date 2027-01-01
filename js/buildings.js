@@ -124,13 +124,16 @@ function dwelling(kit, lights, house) {
   const litSet = new Set([0, 1, farm ? 4 : 3]);
   if (random() < 0.4) litSet.add(2);
   const decorate = random.pick([1, 1, 2]);
+  house.frontWindows = [];
   slots.forEach((x, i) => {
     if (Math.abs(x - doorAt) < (veranda ? 1.9 : 1.15)) return;
     const barnEnd = farm && x > L * 0.33 && house.wall === 'log';
     const lit = litSet.has(i) && !barnEnd;
     const type = lit ? (i % 2 === 0 ? decorate : random() < 0.3 ? decorate : 0) : 0;
     addWindow(kit, { x, y: sillY, z: D / 2, facing: front, w: windowW, h: windowH, trim, bars: style, seed: random() * 50, level: lit ? random.range(0.75, 1.15) : 0, type, group: kit.windowGroup, tint: random.pick(roomTints) });
-    if (lit) litWindowLight(lights, kit, x, sillY, D / 2, front, 1.5);
+    if (!lit) return;
+    litWindowLight(lights, kit, x, sillY, D / 2, front, 1.5);
+    house.frontWindows.push({ across: x, up: sillY, out: D / 2 });
   });
   for (let i = 0; i < 3; i++) {
     const x = (-0.32 + i * 0.32) * L;

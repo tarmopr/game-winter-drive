@@ -118,8 +118,12 @@ export class Slippers {
     this.hasHinted = true;
   }
 
-  isWaiting({ house: { id } }) {
+  awaits(id) {
     return this.out.includes(id) && !this.filled.has(id);
+  }
+
+  isWaiting({ house: { id } }) {
+    return this.awaits(id);
   }
 
   distanceTo({ sill }) {

@@ -44,6 +44,7 @@ const TEA = 'M12 14h18v9c0 4-3 6-7 6h-4c-4 0-7-2-7-6zM30 16c6-1 7 8 0 8M17 10c-3
 
 const KRINGEL = 'M9 30C15 27 29 20 30 13c1-7-5-7-6-1-1-6-7-6-6 1 1 7 15 14 21 17M6 18a18 12 0 1 0 36 0a18 12 0 1 0-36 0';
 const SPOON = 'M24 30V15M24 15c-5 0-7-4-7-7 0-3 3-6 7-6s7 3 7 6c0 3-2 7-7 7M20 8c0-2 2-3 3-3M10 13l-4-2M9 19H5M38 13l4-2M39 19h4';
+const STRAW_MAN = 'M24 15a4.200 4.200 0 1 0-.1 0M16 7.500h16M19.500 7.500V3h9v4.500M5 18.500h38M5 18.500l-3-2M5 18.500l-3 2M43 18.500l3-2M43 18.500l3 2M18.500 18.500l-3 11h17l-3-11M17 24.500h14M21 29.500v5M27 29.500v5';
 const WHEEL = 'M24 4a12 12 0 1 0 .1 0M24 13a3 3 0 1 0 .1 0M12.5 14.5l8.6 1M35.5 14.5l-8.6 1M24 19v9';
 
 export const PAGES = [
@@ -224,6 +225,11 @@ export const PAGES = [
     santa: ['Jõuluvana', 'Santa'],
     'santa at the pub': { caption: ['Jõuluvana kõrtsis', 'Santa at the pub'], outline: MUG },
     'santa in the sauna': { caption: ['Jõuluvana leilis', 'Santa in the sauna'], outline: STEAM },
+  } },
+  { title: ['Jõulukombed', 'Christmas customs'], outline: STRAW_MAN, pictures: {
+    'tahma-toomas': ['Õlgedest mees ukse taga', 'A man of straw at the door'],
+    'two toomases': ['Kaks Toomast, üks hingab', 'Two of them, one breathing'],
+    'back again': ['Ta tuli tagasi', 'He came back'],
   } },
   { title: ['Hiis', 'The grove'], outline: OAK, pictures: {
     grove: ['Keegi koputab', 'Somebody is knocking'],

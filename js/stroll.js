@@ -4,6 +4,7 @@ import { villageMaterial, shared } from './lighting.js';
 import { DRIVER } from './driverFigure.js';
 import { Villager, AT_EASE } from './villager.js';
 import { Animal } from './animals.js';
+import { ContactShadows } from './contactShadows.js';
 import { Way } from './way.js';
 import { clamp, damp, lerp, wrapAngle } from './util.js';
 
@@ -17,6 +18,7 @@ const FOV = { wide: 40, upright: 60 };
 const EYES_SEEN_FROM = 5;
 const MURI_LEAVES_POST = 2.2;
 const CLEAR_OF_CAR = 0.4;
+const SHADES = { hero: { width: 0.72, length: 0.62, x: 0, z: 0.04 }, muri: { width: 0.50, length: 1.05, x: 0, z: 0 } };
 
 // The last few steps from the car to a door, on foot: the driver, and Muri a little ahead.
 export class Stroll {
@@ -29,7 +31,9 @@ export class Stroll {
     this.aim = new THREE.Vector3();
     this.isGoing = false;
     this.whileInside = null;
-    for (const { root } of [this.hero, this.muri]) {
+    this.act = null;
+    for (const [{ root }, shade] of [[this.hero, SHADES.hero], [this.muri, SHADES.muri]]) {
+      root.add(new ContactShadows([shade]).mesh);
       root.visible = false;
       scene.add(root);
     }
@@ -112,6 +116,17 @@ export class Stroll {
     this.aimAtHero();
   }
 
+  // Somebody else has use for the two of them: update(dt), eye, aim, fov, seen for what no branch may hide, and calledAway() when it has to stop.
+  play(act) {
+    this.act = act;
+    this.show(true);
+  }
+
+  leaveStage() {
+    this.act = null;
+    this.show(false);
+  }
+
   show(isGoing) {
     this.isGoing = isGoing;
     this.village.car.occupants.cab.visible = !isGoing;
@@ -158,6 +173,10 @@ export class Stroll {
 
   update(dt) {
     if (!this.isGoing) return;
+    if (this.act) {
+      this.act.update(dt);
+      return;
+    }
     this.clock += dt;
     if (this.whileInside) {
       this.guard(dt);
@@ -195,6 +214,12 @@ export class Stroll {
 
   stop() {
     if (!this.isGoing) return;
+    if (this.act) {
+      const { act } = this;
+      this.leaveStage();
+      act.calledAway();
+      return;
+    }
     const { whileInside } = this;
     this.whileInside = null;
     this.muri.seated = 0;
@@ -205,6 +230,7 @@ export class Stroll {
 
   // Whoever is cold may skip the walk.
   hurry() {
+    if (this.act) return;
     if (this.whileInside) this.whileInside.hurry();
     else if (this.isGoing) this.arrive();
   }
@@ -215,13 +241,23 @@ export class Stroll {
   }
 
   film(dt, camera, viewport) {
+    if (this.act) {
+      const { eye, aim, fov, seen } = this.act;
+      this.shoot(camera, eye, aim, fov);
+      shared.uSightline.value.set(seen.x, seen.y, seen.z, 1);
+      return;
+    }
     const { position } = this.hero.root;
     const { middle } = this.doorstep;
     if (!this.whileInside) for (const [axis, wanted] of [['x', lerp(position.x, middle.x, 0.35)], ['y', position.y + 1.05], ['z', lerp(position.z, middle.z, 0.35)]]) this.aim[axis] = damp(this.aim[axis], wanted, 3, dt);
+    this.shoot(camera, this.eye, this.aim, viewport.x < viewport.y ? FOV.upright : FOV.wide);
+  }
+
+  shoot(camera, eye, aim, fov) {
     camera.up.set(0, 1, 0);
-    camera.position.copy(this.eye);
-    camera.lookAt(this.aim);
-    camera.fov = viewport.x < viewport.y ? FOV.upright : FOV.wide;
+    camera.position.copy(eye);
+    camera.lookAt(aim);
+    camera.fov = fov;
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
     shared.uSightline.value.w = 0;

@@ -381,26 +381,27 @@ export class Villager {
   update(dt, speed = 0) {
     this.clock += dt;
     const { now, wanted } = this;
-    for (const key of ['sit', 'lean', 'nod', 'turn', 'tilt', 'knees', 'apart']) now[key] = damp(now[key], wanted[key] ?? 0, 6, dt);
+    const haste = wanted.haste ?? 1;
+    for (const key of ['sit', 'lean', 'nod', 'turn', 'tilt', 'knees', 'apart', 'creeps']) now[key] = damp(now[key] ?? 0, wanted[key] ?? 0, 6 * haste, dt);
     const before = Math.floor(this.phase * 2);
     this.phase += (Math.abs(speed) / STRIDE) * dt;
     this.effort = damp(this.effort, Math.min(1, Math.abs(speed) / 1.3), 8, dt);
     const turn = this.phase * Math.PI * 2 * Math.sign(speed || 1);
     const breath = Math.sin(this.clock * 1.6);
-    this.body.position.y = HIP_HEIGHT + 0.004 * breath - 0.02 * this.effort + 0.03 * this.effort * Math.abs(Math.sin(turn));
+    this.body.position.y = HIP_HEIGHT + 0.004 * breath - 0.02 * this.effort + 0.03 * this.effort * Math.abs(Math.sin(turn)) - 0.035 * now.creeps;
     this.body.rotation.set(now.lean + 0.05 * this.effort, 0.06 * Math.sin(turn) * this.effort, now.tilt * 0.4);
     this.head.rotation.set(now.nod - now.lean * 0.7, now.turn, now.tilt);
     for (const { side, hip, knee } of this.legs) {
       const swing = Math.sin(turn + (side > 0 ? 0 : Math.PI));
       const drive = Math.max(0, Math.cos(turn + (side > 0 ? 0 : Math.PI)));
-      hip.rotation.x = lerp(-now.lean - 0.42 * swing * this.effort, -1.56 - now.lean, now.sit);
+      hip.rotation.x = lerp(-now.lean - 0.42 * swing * this.effort - now.creeps * (0.28 + 0.75 * drive * this.effort), -1.56 - now.lean, now.sit);
       hip.rotation.z = side * now.apart * now.sit;
-      knee.rotation.x = lerp((0.08 + 0.75 * drive) * this.effort, 0.06 + now.knees, now.sit);
+      knee.rotation.x = lerp((0.08 + 0.75 * drive) * this.effort + now.creeps * (0.56 + 0.70 * drive * this.effort), 0.06 + now.knees, now.sit);
     }
     this.expression?.update(dt);
     this.arms.forEach((arm, i) => {
       const goal = (wanted.arms ?? AT_EASE.arms)[i];
-      for (const key of ['forward', 'out', 'bend', 'inward']) arm.now[key] = damp(arm.now[key] ?? 0, goal[key] ?? 0, 7, dt);
+      for (const key of ['forward', 'out', 'bend', 'inward']) arm.now[key] = damp(arm.now[key] ?? 0, goal[key] ?? 0, 7 * haste, dt);
       const swing = 0.32 * this.effort * Math.sin(turn + (arm.side > 0 ? Math.PI : 0));
       arm.shoulder.rotation.set(-arm.now.forward + swing, 0, arm.side * (arm.now.out + 0.008 * breath));
       arm.elbow.rotation.set(-arm.now.bend, -arm.side * arm.now.inward, 0);

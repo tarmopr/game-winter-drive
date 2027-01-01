@@ -133,12 +133,15 @@ export const TODO_PAGES = [
     { id: 'bog ball', clue: 'Dance where there is no floor.', hint: ['Raba kohal hõljuvad tulukesed. Kustuta enda omad ja sõida sinna, kuhu üks neist ees läheb.', 'Small lights hover over the bog. Put out your own, and follow the one that goes ahead.'], suits: isWithin(120, BOG) },
     { id: 'eksitaja', clue: 'Get lost on a road you know.', hint: ['Kui mets hakkab korduma, tee midagi, mida mets ei oota.', 'When the forest starts to repeat itself, do something it does not expect.'], isUseful: hasDelivered(3) },
   ] },
-  { title: ['Imed ja pühad', 'Wonders and feasts'], tasks: [
+  { title: ['Jõuluajal', 'At Christmas'], tasks: [
     { id: 'slipper', clue: 'Leave something on a windowsill.', hint: ['Kui aknalaual seisab suss, tule hiilides. Ilma tuledeta.', 'Where a slipper stands on the windowsill, creep up. Without lights.'] },
     { id: 'elf', clue: "Work an elf's whole night shift.", hint: ['Viis sussi ühe ööga. Ükski ei tohi tühjaks jääda.', 'Five slippers in one night. None may stay empty.'] },
     { id: 'santa', clue: "Finish somebody's poem.", hint: ['Tänavalaterna all seisab punases kasukas mees ja otsib riime.', 'Under a street lamp a man in a red coat is looking for rhymes.'], isUseful: (village) => hasRoomForStrangers(village) && hasDelivered(2)(village) },
     { id: 'santa in the sauna', clue: 'Give Santa an evening off.', hint: ['Ka jõuluvana tahab kord aastas sooja saada. Rannasaun köeb.', 'Even Santa wants to be warm once a year. The beach sauna is hot.'], isUseful: (village) => hasRoomForStrangers(village) && hasDelivered(2)(village) },
     { id: 'santa at the pub', clue: 'Show Santa where the locals sit.', hint: ['Jõuluvana ütleb, et tahab sauna. Aga nina on tal kõrtsi poole.', 'Santa says he wants the sauna. But his nose points to the pub.'], isUseful: (village) => hasRoomForStrangers(village) && hasDelivered(2)(village) },
+    { id: 'tahma-toomas', clue: 'Pass on a man made of straw.', hint: ['Vahel istub tagaistmel keegi, keda sa ei kutsunud. Ukse juurde viiakse ta siis, kui tuled on kustus ja pakk ammu üle antud.', 'Sometimes there is somebody in the back whom you did not invite. He goes to a door when your lights are out, and the parcel is long delivered.'], isUseful: hasRoomForStrangers },
+  ] },
+  { title: ['Imed ja pühad', 'Wonders and feasts'], tasks: [
     { id: 'lost count', clue: "Spoil somebody's sums.", hint: ['Kes helbeid loeb, seda ei tohi segada. Kõige vähem signaaliga.', 'Never disturb somebody who is counting snowflakes. Least of all with a horn.'], suits: isCounting, isUseful: isCounting },
     { id: 'mardid', clue: 'Answer a beggar in a fur coat.', hint: ['Mardid käivad 10. novembril. Avalehe kalendriga saab kaubelda.', "St Martin's mummers come on 10 November. The calendar on the start screen is open to bargaining."], isUseful: isOnlyWritten },
     { id: 'kadrid', clue: 'Answer a beggar dressed in white.', hint: ['Kadrid käivad 25. novembril. Kalender ei pahanda, kui ette keerad.', "St Catherine's mummers come on 25 November. The calendar on the start screen does not mind being turned."], isUseful: isOnlyWritten },
