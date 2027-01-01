@@ -1,5 +1,5 @@
 import { PAGES as ALBUM_PAGES } from './albumPages.js';
-import { DEN, GROVE, WELLS, houses, iceRoad, nearestOnRoad, rinkDistance, sauna } from './layout.js';
+import { DEN, GROVE, THRESHING_BARN, WELLS, houses, iceRoad, nearestOnRoad, rinkDistance, sauna } from './layout.js';
 import { BOG } from './bogLand.js';
 import { GARAGE_PICTURES, OWN_WAYS } from './ownWayPictures.js';
 import { RIVALS } from './rivals.js';
@@ -100,6 +100,7 @@ export const TODO_PAGES = [
     { id: 'one ski', clue: 'Bring a grandmother her ski.', hint: ['Ranna sauna juures istub keegi mootorrattal ja ootab jääd. Tema suusk hoiab Kivi õues lippu.', 'By the beach sauna somebody sits on a motorcycle, waiting for the ice. Her ski is holding up a flag in the yard of Kivi.'], isUseful: ({ stories }) => stories.oneSki.isAtBeach },
     { id: 'yesterday', clue: 'Open a door that opens upwards.', hint: ['Vana talu õues ootab keegi üht meest ja üht kirja. Mehe auto on seal juba.', 'In the yard at Vana somebody is waiting for a man and for a letter. The car of the man is there already.'], isUseful: ({ stories }) => stories.yesterdaysCar.isThere },
     { id: 'good swap', finds: ['right way up', 'good swap'], clue: 'Swap a bowl until it crows.', hint: ['Maantee ääres on pood külili. Kaupmees raha ei võta, aga kõik on millegi vastu vahetatav.', 'By the main road there is a shop lying on its side. The trader takes no money, but everything can be swapped for something.'], isUseful: ({ stories }) => stories.kustasShop.isThere },
+    { id: 'hat of gold', clue: 'Hand over your bad mood.', hint: ['Maantee lähedal pekstakse öösel vilja. Koote on kolm, mees on üks. Sõida sisse, väravad on lahti.', 'Not far from the main road somebody is threshing at night. Three flails, but only one man. Drive in, the gates are open.'], suits: isWithin(110, THRESHING_BARN) },
     { id: 'gate lights', clue: 'Hang lights over a dark gate.', hint: ['Poe-Mairel on letil terve pesa tulukesi. Pimedaid väravaid on külas küll.', 'Maire has a whole nest of little lights on her counter. There is no shortage of dark gates.'] },
   ] },
   { title: ['Abiks ikka', 'Every little helps'], tasks: [

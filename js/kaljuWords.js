@@ -56,3 +56,4 @@ export const TREATS = {
     gingerbread: ['Muri-kujuline? Raudi ei vaadanud kujut. Raudi vaatas kooki.', 'Shaped like Muri? Raudi did not look at the shape. Raudi looked at the gingerbread.'],
   },
 };
+export const FOR_KALJU = { devilsGold: ['See on ju Raudi oma! Aitäh, roosidele.', 'But these are Raudi’s! Thank you, they go on the roses.'] };

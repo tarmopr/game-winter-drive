@@ -83,13 +83,15 @@ Use real folklore and treat it as an ordinary part of village life. Creatures ar
 | Will-o'-the-wisps | Bluish flames over the bog in the weeks before Christmas. They lead people astray. | Go out when headlights fall on them. With yours off, one goes ahead, and politely waits when you stop. |
 | Sookuningas | The king of the bogs: crowned, like a frog. He lifted the bog of Pusu and rowed it through the sky to its place. Where he holds court, creatures as black as soot and shaped like oven forks dance on a bridge in a great light, and in the morning there is no bridge. | Has rowed this bog here in three nights and is tired. His musician fell out on the way, so your radio has to do. Rows it one metre further before he goes. |
 | A horse that will not go on | A *kurivaim*, an evil spirit, stands in its way, and only the horse can see it. Make a cross on the road in front of it and the spirit is gone. | Raudi stops, and snow settles for a moment on somebody who is not there. The ruts are one track, your car makes the other. Whoever makes none sees it get bored in the end. |
+| Rehepapp | He heats the kiln of the threshing barn and threshes at night, black with soot, and is the one man who gets the better of the Old Devil: not by force, but because the other never asks the right question. The Devil flees from the wolves up onto the beams, and his legs hang down. A hat with a hole over a pit is never full of gold. | Takes your bad mood as a pledge, so that nothing can annoy you, and the one on the beam loses his bet. Outside somebody howls; nobody says who. What was gold in the evening is something else in the morning. |
+| A swap that gets worse and worse | Somebody comes home with nothing and is asked: not cross? | Seventeen neighbours swap, every time for something less. The worse, the better. The account at the end tells what you really did. |
 | Mardid and kadrid | Mummers in November, dark and white | Ask to be let into the car, set you a riddle and wish you luck either way |
 | Rahvamaja | Built by the villagers themselves, for plays, choirs, dances and lotteries where the neighbours give the prizes | Everybody wins, because the neighbours gave too much. The grand prize has never left the building. The drama club has rehearsed the same play for 26 years, and nobody knows it by heart. Whatever the prompter whispers is right, because nobody remembers how it should go. |
 | Näärisokk | The New Year goat | Butts the car for luck |
 | Õnnevalamine | On the night the year turns, molten tin (once lead) goes into cold water. The lump, or its shadow by candlelight, tells the year: a ship means travel. Everybody argues about what it is. | Tiiu pours by the road. The shadow on her sheet is never quite clear, the driver says what it is, and that decides the year. No answer is wrong, except the ladle: that one is in her hand. |
 | Vastlapäev | Shrovetide: whoever slides farthest gets the longest flax | Tow Linda's sledge |
 
-*Vanapagan* is only talked about: his joke turns the sauna guests into hens for a while. Not used yet: *libahunt*, *hingedeaeg* and *kiigelaulud*.
+*Vanapagan* is talked about in the sauna, where his joke turns the guests into hens for a while. In the threshing barn he shows two legs, and that is all anybody ever gets to see. Not used yet: *libahunt*, *hingedeaeg* and *kiigelaulud*.
 
 ## The village
 

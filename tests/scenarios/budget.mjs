@@ -5,10 +5,11 @@ const PLACES = {
   'the village': { sample: 100, triangles: 1640, orders: 950 },
   'the forest': { sample: 430, triangles: 1490, orders: 350 },
   'past the lake': { sample: 640, triangles: 1250, orders: 345 },
-  'the church': { sample: 860, triangles: 930, orders: 350 },
+  'the forest past the beach': { sample: 860, triangles: 930, orders: 350 },
   'Leena at the beach': { stands: { x: 186.6, z: 67.4, yaw: 1.7 }, triangles: 1100, orders: 330 },
   'the snow fort': { stands: { x: -110.1, z: -80.5, yaw: 2.2 }, triangles: 1130, orders: 660 },
   'Õie at the barn': { stands: { x: -69.5, z: -110.5, yaw: 1.3 }, triangles: 1120, orders: 410 },
+  'on the threshing floor': { stands: { x: 113.9, z: 225.2, yaw: -1.477 }, triangles: 1120, orders: 660 },
 };
 const CAR = { triangles: 230 };
 const LITTER = { kilobytes: 1150 };

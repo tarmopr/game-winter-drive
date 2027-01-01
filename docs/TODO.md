@@ -6,11 +6,12 @@ What the owner has asked for, cut into releases, and how far each one is. The ru
 
 ## Now
 
-### The threshing barn
+### The village hall, 3: dance and song
 
-Swapping is something new to do. Folklore, but the grove, the forest and the bog already have much of it.
+Good fun for those who go to the hall. Two rhythm games are much work. Milvi's question is full: a phone has room for four answers, and she has four. So the dance and the song need a way in of their own, such as the piano, a couple on the floor or the notice board.
 
-- [ ] **70** The threshing barn with Rehepapp and his swaps.
+- [ ] **74** Folk dance as a small rhythm game.
+- [ ] **75** Choir rehearsal as a small rhythm game.
 
 Steps: [ ] references and causes [ ] rough version [ ] look and improve [ ] frames, keyboard, phone [ ] critic and second pass [ ] documents and checks [ ] released
 
@@ -40,13 +41,6 @@ Everything from here on is approved. The owner asked for small releases, "more v
 **So that nothing has to be made twice when the seasons come (92):** the snow on a new thing is a piece of its own and not part of the thing. Nothing new depends on the road over the ice. Leena's story does depend on winter: the fort of the children is made of snow, so in summer her ski needs another flagpole.
 
 **For every car:** "Study photos, sizes, weight and how the original drives before designing each one. Each must be clearly different to drive." "Each car needs an owner, a deed to earn it, a cockpit, a line in the garage and one thing it likes to do." Village names only: no brands, no copied numbers, paint schemes or logos. Which originals to study is kept outside this repository; ask the owner.
-
-### The village hall, 3: dance and song
-
-Good fun for those who go to the hall. Two rhythm games are much work. Milvi's question is full: a phone has room for four answers, and she has four. So the dance and the song need a way in of their own, such as the piano, a couple on the floor or the notice board.
-
-- [ ] **74** Folk dance as a small rhythm game.
-- [ ] **75** Choir rehearsal as a small rhythm game.
 
 ### Kolhoosnik
 
@@ -161,6 +155,10 @@ Suggested by an agent or left over from earlier work. **Not to be built before t
 ## Done
 
 Newest first, each with its version. Items keep their numbers.
+
+### The threshing barn: 1.72.0 (2027-01-01)
+
+- [x] **70** The threshing barn with Rehepapp and his swaps.
 
 ### Kolmas ratas: 1.71.0 (2027-01-01)
 

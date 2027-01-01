@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { deliveries, houses, groundHeight, WORLD_HALF } from './layout.js';
+import { deliveries, houses, groundHeight, headroomAt, WORLD_HALF } from './layout.js';
 import { Chart } from './chart.js';
 import { shared } from './lighting.js';
 import { damp, lerp, wrapAngle } from './util.js';
@@ -352,6 +352,9 @@ const HIDDEN_WITHIN = [2.5, 26];
 const STANDING_HEIGHT = 1;
 const HIGHEST_RISE = 1.9;
 
+const SEES_CAR_AT = 1;
+const UNDER_ROOF_STEP = 1 / 24;
+
 const VIEWPOINT_AHEAD = 2.6;
 const COMES_NO_CLOSER = 4;
 const BESIDE_CAR = 1.1;
@@ -446,6 +449,17 @@ export class ChaseCamera {
     return CLOSEST_VIEW;
   }
 
+  // As high as one may look from without a roof coming between, when the car stands or drives under one.
+  lowestView(pose, x, z) {
+    const seen = pose.y + SEES_CAR_AT;
+    let lowest = Infinity;
+    for (let t = UNDER_ROOF_STEP; t <= 1; t += UNDER_ROOF_STEP) {
+      const headroom = headroomAt(pose.x + (x - pose.x) * t, pose.z + (z - pose.z) * t);
+      lowest = Math.min(lowest, seen + (headroom - seen) / t);
+    }
+    return lowest;
+  }
+
   follow(turn, rise) {
     this.yaw += turn;
     this.height += rise;
@@ -475,6 +489,11 @@ export class ChaseCamera {
     });
     const wanted = THREE.MathUtils.clamp(Math.max(this.isInside ? 0 : roofLoadHeight, ...rises), 0, HIGHEST_RISE);
     this.risen = damp(this.risen, wanted, wanted > this.risen ? 2.6 : 0.9, dt);
+  }
+
+  // From a place of its own, and not from beside the car.
+  get isStaged() {
+    return this.watching > 0.5 && Boolean(this.viewpoint);
   }
 
   // Is there already when the curtain opens.
@@ -559,6 +578,7 @@ export class ChaseCamera {
       const limit = WORLD_HALF - 2;
       for (const t of [0.6, 0.8, 1]) y = Math.max(y, groundHeight(THREE.MathUtils.clamp(pose.x + (x - pose.x) * t, -limit, limit), THREE.MathUtils.clamp(pose.z + (z - pose.z) * t, -limit, limit)) + 0.85);
       this.smoothY = snapped || this.smoothY === undefined ? y : damp(this.smoothY, y, 6, dt);
+      this.smoothY = Math.min(this.smoothY, this.lowestView(pose, x, z));
       this.position.set(x, this.smoothY, z);
       const ahead = 3.2 * (1 - Math.abs(Math.sin(this.orbit / 2))) * (1 - 2 * this.turnedBack);
       this.look.set(pose.x + Math.sin(this.yaw) * ahead, this.height + view.look, pose.z + Math.cos(this.yaw) * ahead);

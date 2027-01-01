@@ -1,5 +1,5 @@
 import { BOG } from './bogLand.js';
-import { DEN, GROVE, LAKE, WELLS, houses } from './layout.js';
+import { DEN, GROVE, LAKE, THRESHING_BARN, WELLS, houses } from './layout.js';
 import { PAGES } from './albumPages.js';
 import { busStop } from './props.js';
 import { restPlaces } from './restPlaces.js';
@@ -33,7 +33,7 @@ const homes = houses.map(({ id, name, person, type, tint, x, z }) => ({
 }));
 
 // What stands so close to a road or a house that its sign needs room of its own on the map: metres to the east and the south.
-const DRAWN_ASIDE = { bog: [-14, 4], den: [34, -8], 'bus stop': [24, 7], 'well 0': [-34, 2], 'well 1': [-2, -9], 'well 2': [-18, 0], 'tea by the fields': [-12, 16], 'tea by the church': [22, 4], 'tea by the lake': [22, 0], 'tea by the bog': [4, -14] };
+const DRAWN_ASIDE = { bog: [-14, 4], den: [34, -8], 'threshing barn': [0, 7], 'bus stop': [24, 7], 'well 0': [-34, 2], 'well 1': [-2, -9], 'well 2': [-18, 0], 'tea by the fields': [-12, 16], 'tea by the church': [22, 4], 'tea by the lake': [22, 0], 'tea by the bog': [4, -14] };
 
 // The bus stop finds its place while the village is being built.
 const corners = () => [
@@ -42,6 +42,7 @@ const corners = () => [
   { id: 'grove', kind: 'grove', x: GROVE.x, z: GROVE.z, name: ['Hiis', 'The grove'], finds: ['hiievana', 'ribbon'] },
   { id: 'bog', kind: 'bog', x: BOG.x, z: BOG.z, name: ['Raba', 'The bog'], finds: ['bog berries', 'bog gives back', 'bog ball'] },
   { id: 'den', kind: 'den', x: DEN.x, z: DEN.z, name: ['Auk lume sees', 'A hole in the snow'], finds: ['bear'] },
+  { id: 'threshing barn', kind: 'threshing', x: THRESHING_BARN.x, z: THRESHING_BARN.z, name: ['Rehi', 'The threshing barn'], finds: ['hat of gold', 'both legs'] },
   ...WELLS.map(({ x, z }, i) => ({ id: `well ${i}`, kind: 'well', x, z, name: ['Kaev', 'A well'], finds: ['nakk'] })),
   ...restPlaces.map(({ find, bench }) => ({ id: find, kind: 'bench', x: bench.x, z: bench.z, name: ['Pink', 'A bench'], finds: [find] })),
 ];

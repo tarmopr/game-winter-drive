@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { distanceToObstacle } from './colliders.js';
 import { HorseAndSleigh, APART, drawBehind } from './horseAndSleigh.js';
 import { driveHeight, houses } from './layout.js';
-import { ANSWERS_HORN, BUMPED, CHATS, GOES_ON, HELLO, KALJU, NOTE, OF_THE_SHOE, REFUSES, SPIRIT_IS_BORED, STILL_REFUSES, TIPS_HAT, TOO_FAST, TREATS } from './kaljuWords.js';
+import { ANSWERS_HORN, BUMPED, CHATS, FOR_KALJU, GOES_ON, HELLO, KALJU, NOTE, OF_THE_SHOE, REFUSES, SPIRIT_IS_BORED, STILL_REFUSES, TIPS_HAT, TOO_FAST, TREATS } from './kaljuWords.js';
 import { closedRound } from './roadNet.js';
 import { SlowTraveller } from './slowTraveller.js';
 import { SnowDevil } from './snowDevil.js';
@@ -14,6 +14,7 @@ import { clamp } from './util.js';
 // Round the main road against the postman, so that the two meet and never catch up with each other.
 const ROUND = closedRound(['oja', 'kuuse', 'lounatalu', 'metsa'], { main: 1.95, lane: 1.2 });
 const HOME = 'nurme';
+const TAKEN = { ...TREATS.loves, ...FOR_KALJU };
 const MANNER = { waysRound: [0, -1.2, -2.2, -3.2, -4.0], sees: [-4, 15], needsRoom: 0.95, veers: 0.28, minds: 4, stopsBeyond: 0.9, sitsBehind: 2.9, stopsGently: 0.8, noticesWithin: 26, hearsHornWithin: 34 };
 const [TROTS, WALKS, GAINS, BRAKES] = [3.4, 1.5, 0.8, 1.5];
 const SETS_OFF_AHEAD = 22;
@@ -395,7 +396,7 @@ export class KaljusRide extends SlowTraveller {
   // What Raudi would take out of the boot.
   get taker() {
     if (this.isLent || !this.isOut || !this.root.visible || !this.isStopped || this.distance > TALKS_WITHIN) return null;
-    return { ...TREATS, id: 'raudi', pitch: KALJU.pitch, takesOnly: Object.keys(TREATS.loves), voice: ([estonian, english]) => [`Kalju: „${estonian}“`, `“${english}”`], receives: (id) => this.receive(id) };
+    return { ...TREATS, id: 'raudi', pitch: KALJU.pitch, loves: TAKEN, takesOnly: Object.keys(TAKEN), voice: ([estonian, english]) => [`Kalju: „${estonian}“`, `“${english}”`], receives: (id) => this.receive(id) };
   }
 
   receive(id) {

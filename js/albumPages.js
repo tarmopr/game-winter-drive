@@ -201,6 +201,8 @@ export const PAGES = [
     nakk: ['Näkk kaevus', 'The näkk in the well'],
     slipper: { caption: ['Suss aknal', 'A slipper on the sill'], outline: BOOT },
     elf: ['Päkapikk', 'An elf at work'],
+    'hat of gold': ['Müts oli auguga', 'There was a hole in the hat'],
+    'both legs': { caption: ['Kukkus parrelt', 'Fell off a beam'], outline: BOOT },
     santa: ['Jõuluvana', 'Santa'],
     'santa at the pub': { caption: ['Jõuluvana kõrtsis', 'Santa at the pub'], outline: MUG },
     'santa in the sauna': { caption: ['Jõuluvana leilis', 'Santa in the sauna'], outline: STEAM },

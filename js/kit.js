@@ -9,7 +9,7 @@ const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
 
 const SNOW_WHITE = new THREE.Color(1, 1, 1);
 
-export const TILE = { boardV: 1.6, boardH: 1.5, log: 1.5, brick: 1.5, plaster: 3, stone: 2.2, eternit: 1.4, paint: 1.5, snow: 2, metal: 1, logEnds: 1.2, signs: 1, glow: 1, window: 1, ice: 1, varnish: 1.5, polish: 1, cloth: 1 };
+export const TILE = { boardV: 1.6, boardH: 1.5, log: 1.5, sootyLog: 1.5, brick: 1.5, plaster: 3, stone: 2.2, eternit: 1.4, thatch: 2.4, chaff: 1.6, paint: 1.5, snow: 2, metal: 1, logEnds: 1.2, signs: 1, glow: 1, window: 1, ice: 1, varnish: 1.5, polish: 1, cloth: 1 };
 
 function logEndSurface() {
   const size = 256;
@@ -198,6 +198,7 @@ function switchableGlow() {
 
 export function makeMaterials(environment) {
   const board = (vertical) => surfaces.makeBoardSurface(vertical);
+  const logs = surfaces.makeLogSurface();
   const plain = { map: null, normalMap: null };
   const textured = (surface, parameters = {}, options = {}) => villageMaterial({ ...surface, vertexColors: true, roughness: 0.88, ...parameters }, { snowCover: 1, wrap: 0.05, ...options });
   const snowGrain = /* glsl */ `
@@ -216,11 +217,14 @@ export function makeMaterials(environment) {
   return {
     boardV: textured(board(true)),
     boardH: textured(board(false)),
-    log: textured(surfaces.makeLogSurface()),
+    log: textured(logs),
+    sootyLog: textured(logs, {}, { snowCover: 0 }),
     brick: textured(surfaces.makeBrickSurface()),
     plaster: textured(surfaces.makePlasterSurface()),
     stone: textured(surfaces.makeStoneSurface(), { normalScale: new THREE.Vector2(0.6, 0.6) }, { snowCover: 0.75 }),
     eternit: textured(surfaces.makeEternitSurface()),
+    thatch: textured(surfaces.makeThatchSurface(), { roughness: 1 }, { snowCover: 0.35 }),
+    chaff: textured(surfaces.makeChaffSurface(), { roughness: 1 }, { snowCover: 0 }),
     paint: textured(plain, { roughness: 0.62 }),
     pole: textured(plain, { roughness: 0.62, alphaToCoverage: true }, { fragmentPars: grainPars, fragmentFinish: ghostlyFinish }),
     logEnds: textured(logEndSurface(), {}, { snowCover: 0.6 }),
@@ -384,7 +388,7 @@ export class Kit {
     if (!skipBottom) face([-1, -1, -1], [1, -1, -1], [1, -1, 1], [-1, -1, 1]);
   }
 
-  grid(material, nu, nv, point, color, { flip = false, uvScale = 1 } = {}) {
+  grid(material, nu, nv, point, color, { flip = false, uvScale = 1, tiles: [across, up] = [uvScale, uvScale] } = {}) {
     this.startBit();
     const bucket = this.bucket(material);
     const points = [];
@@ -398,7 +402,7 @@ export class Kit {
         const dv = at(i, j + 1).clone().sub(at(i, j - 1));
         const n = du.cross(dv).normalize();
         if (flip) n.negate();
-        this.addVertex(bucket, at(i, j), n, [(i / nu) * uvScale, (j / nv) * uvScale], typeof color === 'function' ? color(at(i, j), n) : color);
+        this.addVertex(bucket, at(i, j), n, [(i / nu) * across, (j / nv) * up], typeof color === 'function' ? color(at(i, j), n) : color);
       }
     }
     for (let j = 0; j < nv; j++) {

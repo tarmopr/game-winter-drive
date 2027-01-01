@@ -1,5 +1,5 @@
 // Plays any accomplishment in the browser: const { find } = await import('/tests/shortcuts.js'); await find('pike')
-import { DEN, GROVE, WELLS, RINK, bogTrack, houses, iceRoad, nearestOnRoad, roads, sauna } from '../js/layout.js';
+import { DEN, GROVE, THRESHING_BARN, WELLS, RINK, bogTrack, houses, iceRoad, nearestOnRoad, roads, sauna } from '../js/layout.js';
 import { PICTURES } from '../js/albumPages.js';
 import { OPEN_WATER } from '../js/bog.js';
 import { restPlaces } from '../js/restPlaces.js';
@@ -741,6 +741,35 @@ async function swapUntilItCrows() {
   await until(() => isFound('good swap'));
 }
 
+const ON_THRESHING_FLOOR = { x: THRESHING_BARN.x + Math.sin(THRESHING_BARN.yaw), z: THRESHING_BARN.z + Math.cos(THRESHING_BARN.yaw) };
+const ontoThreshingFloor = () => park(THRESHING_BARN.x, THRESHING_BARN.z, ON_THRESHING_FLOOR);
+
+async function doPappsDeed() {
+  const { rehepapp } = stories;
+  await untilUndisturbed(() => { if (!rehepapp.talk.isGoing) hush(); const { deed } = rehepapp; deed?.does(); return deed; });
+}
+
+// The bad mood for a grain, and the grain three times over for something worse.
+async function swapWithoutMinding() {
+  const { rehepapp } = stories;
+  rehepapp.keepInMind({ stage: 'strangers', had: [] });
+  rehepapp.reset();
+  ontoThreshingFloor();
+  await doPappsDeed();
+  for (const id of ['kuuse', 'metsa', 'pihla']) {
+    inYard(homeOf(id));
+    await untilGreetedAt(id);
+    await doPappsDeed();
+  }
+  ontoThreshingFloor();
+  await until(() => { if (!rehepapp.talk.isGoing) hush(); return isFound('hat of gold'); });
+}
+
+async function startleHim() {
+  ontoThreshingFloor();
+  await until(() => { hush(); village.honk(); return isFound('both legs'); });
+}
+
 // Off the throttle and the wheel hard over, on the straight where there is room for it.
 async function fallOver(isDone) {
   drive('kolmas');
@@ -1097,6 +1126,8 @@ const PLAYS = {
   yesterday: openYesterdaysCar,
   'right way up': pushShopUpright,
   'good swap': swapUntilItCrows,
+  'hat of gold': swapWithoutMinding,
+  'both legs': startleHim,
   'on its side': () => fallOver(() => isFound('on its side')),
   vacant: visitOuthouse,
   'hive choir': greetBees,

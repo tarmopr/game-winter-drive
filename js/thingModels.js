@@ -606,6 +606,67 @@ const MODELS = {
   bowl(work) {
     addBowl(work.of('glossy'), GLAZES.honey, placedBowl(0, 0.001, 0, { size: 0.78 }), 72);
   },
+  // A grain as anybody knows it, only far too large.
+  goldenGrain(work) {
+    const body = ellipsoid(0, 0.021, 0, 0.021, 0.021, 0.046);
+    const shape = (p) => body(p) + 0.006 * step01(0.0045, 0, Math.abs(p.x)) * step01(0.022, 0.034, p.y) + 0.0006 * Math.sin(p.z * 700 + 3 * noise(p.x * 90, p.z * 60));
+    work.of('metal').sculpt(v3(0, 0.021, 0), shape, (p) => mix3([0.95, 0.58, 0.12], [0.62, 0.30, 0.05], step01(0.034, 0.046, p.z)), { across: 72, down: 48, reach: 0.1 });
+  },
+  // Something in a cloth. What it is has to be told.
+  bundle(work) {
+    const body = ellipsoid(0, 0.040, 0, 0.066, 0.042, 0.060);
+    const gathers = (p) => 0.0055 * Math.sin(Math.atan2(p.x, p.z) * 11 + 2 * noise(p.y * 60, 4)) * step01(0.030, 0.080, p.y);
+    const neck = taperedCapsule(v3(0, 0.060, 0), v3(0, 0.092, 0), 0.034, 0.013);
+    const cloth = (p) => {
+      const [u, w] = [Math.atan2(p.x, p.z) * 0.075, p.y + 0.4 * Math.hypot(p.x, p.z)];
+      const stripe = (v) => (((v * 78) % 1) + 1) % 1 < 0.5;
+      return stripe(u) && stripe(w) ? [0.34, 0.035, 0.035] : stripe(u) || stripe(w) ? [0.50, 0.26, 0.24] : [0.60, 0.56, 0.48];
+    };
+    work.of('matte').sculpt(v3(0, 0.045, 0), (p) => Math.max(blend(0.03, body, neck)(p) - gathers(p), -p.y), cloth, { across: 110, down: 60, reach: 0.2 });
+    for (const [x, z] of [[1, 0.35], [-1, -0.25], [0.3, -1], [-0.35, 1]]) {
+      const tip = v3(x * 0.058, 0.112, z * 0.050);
+      const ear = blend(0.008, taperedCapsule(v3(0, 0.094, 0), v3(x * 0.030, 0.116, z * 0.026), 0.009, 0.013), taperedCapsule(v3(x * 0.030, 0.116, z * 0.026), tip, 0.013, 0.004));
+      work.of('matte').sculpt(v3(x * 0.030, 0.114, z * 0.026), (p) => ear(p) + 0.0015 * Math.sin(p.x * 260 + p.z * 190), cloth, { across: 24, down: 20, reach: 0.1 });
+    }
+  },
+  rye(work) {
+    const bag = blend(0.02, ellipsoid(0, 0.040, 0, 0.050, 0.044, 0.042), ellipsoid(0.012, 0.022, 0.008, 0.052, 0.026, 0.044));
+    const weave = (p) => mix3([0.34, 0.27, 0.17], [0.23, 0.175, 0.105], speckle(p, 420));
+    const mouth = (p) => Math.hypot(p.x, p.z) < 0.030 && p.y > 0.058;
+    work.of('matte').sculpt(v3(0, 0.040, 0), (p) => Math.max(bag(p) - 0.0035 * noise(p.x * 60, p.y * 60 + p.z * 40), -p.y, p.y - 0.074), (p) => (mouth(p) ? [0.20, 0.15, 0.08] : weave(p)), { across: 64, down: 44, reach: 0.15 });
+    work.of('matte').add(new THREE.TorusGeometry(0.031, 0.0085, 8, 30).rotateX(Math.PI / 2).scale(1, 0.8, 0.94), weave, at(0, 0.074, 0));
+    const random = makeRandom(1905);
+    const grain = new THREE.SphereGeometry(1, 7, 5);
+    for (let i = 0; i < 130; i++) {
+      const spilled = i < 22;
+      const [turn, out] = [random() * Math.PI * 2, Math.sqrt(random()) * 0.027];
+      const [x, y, z] = spilled ? [0.055 + random() * 0.04, 0.0016, -0.015 + random() * 0.055] : [Math.cos(turn) * out, 0.079 - out * 0.16 + random() * 0.002, Math.sin(turn) * out];
+      work.of('matte').add(grain, mix3([0.42, 0.30, 0.15], [0.27, 0.20, 0.11], random()), at(x, y, z, turned(0, random() * 6, 0)).scale(v3(0.0014, 0.0014, 0.0036)));
+    }
+  },
+  // Round, and not quite the shape of coins.
+  devilsGold(work) {
+    const fur = (p) => 0.007 * noise(p.x * 170 + 20, p.y * 150 + p.z * 160);
+    const brim = (p) => Math.hypot(Math.hypot(p.x, p.z) - 0.060, (p.y - 0.040) * 0.75) - 0.013;
+    const crown = ellipsoid(0, 0.034, 0, 0.062, 0.036, 0.062);
+    work.of('matte').sculpt(v3(0, 0.034, 0), (p) => Math.max(crown(p), -p.y, p.y - 0.046), [0.085, 0.066, 0.050], { across: 48, down: 26, reach: 0.15 });
+    const RING = 30;
+    for (let i = 0; i < RING; i++) {
+      const turn = (i / RING) * Math.PI * 2;
+      const middle = v3(Math.cos(turn) * 0.060, 0.044, Math.sin(turn) * 0.060);
+      const tuft = ellipsoid(middle.x, middle.y, middle.z, 0.013, 0.016, 0.013);
+      work.of('matte').sculpt(middle, (p) => Math.min(tuft(p), brim(p) + 0.006) - fur(p), [0.125, 0.092, 0.064], { across: 14, down: 10, reach: 0.05 });
+    }
+    const random = makeRandom(13);
+    const lump = new THREE.SphereGeometry(1, 16, 12);
+    for (let i = 0; i < 17; i++) {
+      const turn = i * 2.4;
+      const out = i < 3 ? 0.014 : i < 10 ? 0.026 : 0.042;
+      const y = i < 3 ? 0.073 : i < 10 ? 0.062 : 0.050;
+      const size = random.range(0.0125, 0.0155);
+      work.of('metal').add(lump, mix3([0.98, 0.62, 0.14], [0.66, 0.35, 0.06], random()), at(Math.cos(turn) * out, y, Math.sin(turn) * out, turned(random() * 3, random() * 3, 0)).scale(v3(size, size * 0.86, size * 1.08)));
+    }
+  },
   jug(work) {
     const profile = [[0, 0.001], [0.044, 0.001], [0.050, 0.005], [0.066, 0.040], [0.073, 0.074], [0.069, 0.106], [0.053, 0.136], [0.041, 0.156], [0.039, 0.176], [0.044, 0.196], [0.046, 0.200], [0.043, 0.202], [0.036, 0.194], [0.033, 0.170], [0.034, 0.150], [0, 0.146]];
     const curve = new THREE.CatmullRomCurve3(profile.map(([radius, y]) => v3(radius, y, 0)));

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { solidBox, solidPost } from './colliders.js';
+import { firelight } from './firelight.js';
 import { addWindow, color, crosswise, gableRoof, icicles, litWindowLight, signTexture, smokeSources, SNOW, v3 } from './houseParts.js';
 import { lerp, makeRandom } from './util.js';
 
@@ -7,10 +8,8 @@ export const SMITHY_WALL = { eave: 1.95, rise: 2.95, floor: 0.16 };
 const GATE = { across: 0.62, width: 2.1, height: 2.42, opensBy: 2.55 };
 const INSIDE = { left: -2.75, right: 2.75, floor: 0.24, back: -1.1, wallTop: 2.25, high: 3.35, levelTo: 1.45 };
 const HEARTH = { x: -0.35, z: -0.55, top: 0.86 };
-const FIRE = v3(HEARTH.x, HEARTH.top + 0.22, HEARTH.z + 0.25);
-const FIRELIGHT = [2.45, 1.18, 0.40];
-// From a lantern under the roof, so that wood in the shade of the fire is not red.
-const LANTERN = [0.20, 0.150, 0.095];
+// The lantern hangs under the roof, so that wood in the shade of the fire is not red.
+const { litBy: litByFire, plane, block } = firelight({ fire: v3(HEARTH.x, HEARTH.top + 0.22, HEARTH.z + 0.25), glow: [2.45, 1.18, 0.40], lantern: [0.20, 0.150, 0.095] });
 // What is painted stands clear of the walls behind it.
 const CLEAR = 0.03;
 const SEEN_FROM_ROAD = [8, 2];
@@ -84,31 +83,6 @@ function gables(kit, house, gate) {
   board([gate[1], low], [edge, over], [gate[1], over]);
   board([-edge, over], [edge, over], [0, SMITHY_WALL.eave + SMITHY_WALL.rise]);
   kit.triangle('boardV', v3(length / 2, SMITHY_WALL.eave, -depth / 2), v3(-length / 2, SMITHY_WALL.eave, -depth / 2), v3(0, SMITHY_WALL.eave + SMITHY_WALL.rise, -depth / 2), OLD_BOARDS);
-}
-
-// What the fire makes of a colour at a place that faces that way. Nobody walks in there with a lamp, so the light can be painted on.
-function litByFire(tint, shade = 1) {
-  return (at, normal) => {
-    const toFire = FIRE.clone().sub(at);
-    const away = toFire.length();
-    const faces = Math.max(0, toFire.normalize().dot(normal));
-    const light = shade * (0.045 + (0.25 + 0.75 * faces) * 1.5 / (0.35 + away * away));
-    const [r, g, b] = FIRELIGHT.map((part, i) => part * light + shade * LANTERN[i]);
-    return new THREE.Color(tint.r * r, tint.g * g, tint.b * b);
-  };
-}
-
-function plane(kit, tint, [nu, nv], corner, across, up, shade) {
-  const lit = litByFire(tint, shade);
-  kit.grid('glow', nu, nv, (u, v) => corner.clone().addScaledVector(across, u).addScaledVector(up, v), lit);
-}
-
-function block(kit, tint, x, y, z, w, h, d, shade) {
-  const [l, b, n] = [x - w / 2, y - h / 2, z - d / 2];
-  plane(kit, tint, [2, 2], v3(l, b, n + d), v3(w, 0, 0), v3(0, h, 0), shade);
-  plane(kit, tint, [2, 2], v3(l + w, b, n + d), v3(0, 0, -d), v3(0, h, 0), shade);
-  plane(kit, tint, [2, 2], v3(l, b, n), v3(0, 0, d), v3(0, h, 0), shade);
-  plane(kit, tint, [2, 2], v3(l, b + h, n + d), v3(w, 0, 0), v3(0, 0, -d), shade);
 }
 
 // Everything one sees from the road through the open gate: the hearth with its hood, the bellows, the anvil and what hangs on the wall.

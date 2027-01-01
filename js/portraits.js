@@ -126,7 +126,13 @@ const alongLip = (p, line, thick, half) => {
 const SOOT_MARKS = {
   moustache: (p) => Math.max(alongLip(p, (u) => -0.0340 - 0.0070 * Math.sin(Math.PI * Math.min(1, u * 1.15)) + 0.014 * step01(0.62, 1, u), 0.0082, 0.043), 0.65 * smudge(p, 0.046, -0.012, 0.012)),
   ownMoustache: (p) => Math.max(alongLip(p, (u) => -0.0385 - 0.0085 * u, 0.0120, 0.042), 0.6 * smudge(p, -0.050, -0.022, 0.013)),
+  kiln: (p) => Math.max(0.95 * smudge(p, 0.026, 0.052, 0.040), smudge(p, -0.046, -0.006, 0.036), 0.9 * smudge(p, 0.052, -0.016, 0.032), 0.8 * smudge(p, -0.030, 0.056, 0.030), 0.95 * smudge(p, 0.006, NOSE_TIP + 0.006, 0.019)),
   nose: (p) => Math.max(step01(0.0290, 0.0150, Math.hypot(p.x * 0.9, p.y - NOSE_TIP, (p.z - 0.100) * 0.8)), 0.75 * smudge(p, 0.028, -0.0175, 0.022)),
+};
+
+const coveredWith = (mark, p) => {
+  const rubbed = SOOT_MARKS[mark](p);
+  return rubbed && 0.975 * step01(0.12, 0.62, rubbed + 0.34 * (bristles(p, 240) - 0.5));
 };
 
 // Rubs soot into the colours of a face, and gives back what washes it off.
@@ -136,9 +142,8 @@ export function blacken({ attributes: { position, color } }, mark) {
   for (let i = 0; i < position.count; i++) {
     p.fromBufferAttribute(position, i);
     if (p.z < 0.02) continue;
-    const rubbed = SOOT_MARKS[mark](p);
-    if (!rubbed) continue;
-    const covered = 0.975 * step01(0.12, 0.62, rubbed + 0.34 * (bristles(p, 240) - 0.5));
+    const covered = coveredWith(mark, p);
+    if (!covered) continue;
     color.setXYZ(i, ...mix3([color.getX(i), color.getY(i), color.getZ(i)], SOOT, covered));
   }
   color.needsUpdate = true;
@@ -149,7 +154,7 @@ export function blacken({ attributes: { position, color } }, mark) {
 }
 
 // A face to be looked at from across a table. The coarser faces in occupants.js do for the road.
-export function portrait(figure, { skin, hair, cut = 'cropped', whiskers = 'none', whiskerColor = hair, iris = [0.10, 0.16, 0.20], lips = [0.40, 0.125, 0.105], blush = 0.25, brow = hair, browWeight = 1, browLift = 0, browCalm = 0, smile = 1, coldNose = 0, ...build }) {
+export function portrait(figure, { skin, hair, cut = 'cropped', whiskers = 'none', whiskerColor = hair, iris = [0.10, 0.16, 0.20], lips = [0.40, 0.125, 0.105], blush = 0.25, brow = hair, browWeight = 1, browLift = 0, browCalm = 0, smile = 1, coldNose = 0, sooty = null, ...build }) {
   const face = skull(build);
   const rosy = mix3(skin, [0.50, 0.12, 0.08], blush);
   const surface = (p) => {
@@ -164,7 +169,8 @@ export function portrait(figure, { skin, hair, cut = 'cropped', whiskers = 'none
     const flesh = mix3(mix3(skin, rosy, Math.min(1, cheek + nosy * 0.8)), SORE, runny);
     const bearded = mix3(flesh, whiskerColor.map((c) => c * tone), WHISKERS[whiskers](p).cover);
     const { cover, shade = 1 } = CUTS[cut](p);
-    return mix3(bearded, hair.map((c) => c * tone * shade), cover);
+    const washed = mix3(bearded, hair.map((c) => c * tone * shade), cover);
+    return sooty && p.z > 0.02 ? mix3(washed, SOOT, 0.80 * coveredWith(sooty, p)) : washed;
   };
   figure.sculpt(v3(0, 0, 0), surface, colorAt, { across: 132, down: 96 });
 

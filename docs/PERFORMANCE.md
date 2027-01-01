@@ -46,6 +46,7 @@ npm test budget
 1. **Give the kit a name:** `new Kit('a name')`. Only then is it left out where houses and forest hide it, and only then does its second copy leave the memory.
 2. **Run `npm run sightlines`** in `tests/` after you have added, moved or removed anything, and commit both files it writes. With an old record, something is missing from the picture or drawn for nothing.
 3. **What glows is on layer 1** and is always drawn, because its light is seen from far away. Keep it small.
+4. **Alone in an open field nothing hides it.** Then build it in two kits, as `js/threshingBarn.js` does: walls and roof with the village, and whatever is only seen through the gate in an unnamed kit of its own, whose `visible` follows the distance.
 
 ### Things that move or come later
 

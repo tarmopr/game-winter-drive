@@ -509,6 +509,31 @@ export class SoundScape {
     this.voice([[0, 92, 0.4], [0.18, 138, 1], [0.34, 118, 0.6], [0.5, 170, 0.0001]], { filter: ['bandpass', 1250, 5], gain: 0.5, vibrato: 9, delay });
   }
 
+  // Wood on straw on clay, and the air before it.
+  flailStrikes(strength, pitch = 1) {
+    this.burst({ filter: 'lowpass', from: 420 * pitch, to: 90, seconds: 0.13, gain: 1.1 * strength });
+    this.burst({ from: 1500 * pitch, to: 700, q: 1.4, seconds: 0.05, gain: 0.5 * strength });
+    this.burst({ filter: 'highpass', from: 2600, to: 4200, seconds: 0.16, attack: 0.02, gain: 0.10 * strength, delay: 0.02 });
+  }
+
+  sniff() {
+    for (const delay of [0, 0.17, 0.34]) this.burst({ from: 900, to: 2300, q: 1.3, seconds: 0.10, attack: 0.04, gain: 0.20, delay });
+  }
+
+  chaffFlies() {
+    this.thump(1.1);
+    this.burst({ filter: 'highpass', from: 3800, to: 1800, seconds: 0.9, attack: 0.03, gain: 0.16 });
+  }
+
+  // Small and heavy, one on top of the other, and then far below.
+  goldFalls() {
+    for (let at = 0; at < 0.2; at += 0.05) {
+      const pitch = this.random.range(2900, 5200);
+      this.voice([[0, pitch, 1], [0.04, pitch, 0.3], [0.16, pitch, 0.0001]], { type: 'sine', filter: ['highpass', 1500, 0.5], gain: 0.016 + 0.014 * this.random(), delay: at });
+    }
+    this.burst({ filter: 'lowpass', from: 300, to: 120, seconds: 0.12, gain: 0.07, delay: 0.5 + this.random() * 0.1 });
+  }
+
   // Somebody has moved an accordion that was asleep.
   accordionSighs() {
     for (const [pitch, delay] of [[233, 0], [277, 0.03], [330, 0.05]]) this.voice([[0, pitch * 0.97, 0.2], [0.18, pitch, 1], [0.7, pitch * 0.95, 0.5], [1.15, pitch * 0.82, 0.0001]], { filter: ['bandpass', 1100, 0.8], gain: 0.11, vibrato: 5, delay });

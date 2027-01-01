@@ -224,7 +224,7 @@ export class ShopOnItsSide {
     this.feet = new ContactShadows(STRIDE.map(() => ({ ...FOOT_SHADE, x: 0, z: 0 })));
     this.board = this.sign();
     this.root.add(this.tilted, this.goods, this.onTop, this.person.root, this.feet.mesh, this.personFarOff, this.lantern, this.board, this.sled);
-    this.details.push(shade, this.feet.mesh, this.lantern, this.sled, ...this.inHand);
+    this.details.push(shade, this.feet.mesh, this.lantern, this.board, this.sled, ...this.inHand);
     this.light = new LanternLight(village, this.root, { at: LANTERN.at, size: LANTERN.size, casts: CASTS });
     this.bodies = { van: { box: true, kind: 'house' }, goods: { box: true, kind: 'house' } };
     this.clock = 0;

@@ -1,3 +1,4 @@
+import { FOR_KALJU } from './kaljuWords.js';
 import * as THREE from 'three';
 import { ThingModels, OUTDOORS } from './thingModels.js';
 
@@ -15,8 +16,8 @@ const NEIGHBOURS = {
   kase: { to: ['Ainole', 'For Aino'], thanks: ['Oi, kullake. Nüüd pean ma sulle midagi kuduma.', 'Oh, dear. Now I shall have to knit you something.'], gives: 'socks', loves: { cranberries: ['Jõhvikad! Nüüd tuleb kook. Kilo suhkrut on juba laual.', 'Cranberries! That means cake. The kilo of sugar is on the table already.'], socks: ['Kaks vasakut? Siis on paremad kellelgi teisel.', 'Two left ones? Then somebody else has the right ones.'] } },
   tamme: { to: ['Jaanile', 'For Jaan'], thanks: ['Aitäh. Vastu annan nõu: ära pidurda jääl.', 'Thanks. Here is some advice in return: do not brake on ice.'] },
   saare: { to: ['Helgile', 'For Helgi'], thanks: ['Ma nägin juba ristmikult, et sul on midagi kaasas.', 'I could see from the crossroads that you had something with you.'] },
-  nurme: { to: ['Kaljule', 'For Kalju'], thanks: ['Minu ajal olid need suuremad. Aitäh.', 'In my day they were bigger. Thank you.'] },
-  mae: { to: ['Evile', 'For Evi'], thanks: ['Kanad arutasid. Nad on nõus.', 'The hens have talked it over. They accept.'], gives: 'egg', delights: { alarm: 'rooster' }, loves: { alarm: ['Äratuskell! Kukk on sinu! … Kukk ütles ei.', 'An alarm clock! The rooster is yours! … The rooster says no.'], egg: ['See on ju meie oma! Kana tahab seletust.', 'But that is one of ours! The hen would like an explanation.'] } },
+  nurme: { to: ['Kaljule', 'For Kalju'], thanks: ['Minu ajal olid need suuremad. Aitäh.', 'In my day they were bigger. Thank you.'], loves: FOR_KALJU },
+  mae: { to: ['Evile', 'For Evi'], thanks: ['Kanad arutasid. Nad on nõus.', 'The hens have talked it over. They accept.'], gives: 'egg', delights: { alarm: 'rooster' }, loves: { rye: ['Rukis! Kanad on hommikul kõik üles rivistatud.', 'Rye! In the morning the hens will be standing in line.'], alarm: ['Äratuskell! Kukk on sinu! … Kukk ütles ei.', 'An alarm clock! The rooster is yours! … The rooster says no.'], egg: ['See on ju meie oma! Kana tahab seletust.', 'But that is one of ours! The hen would like an explanation.'] } },
   poldu: { to: ['Antsule', 'For Ants'], thanks: ['Kolmas sel nädalal! Nüüd on komplekt.', 'The third one this week! Now I have the set.'], gives: 'bolt', loves: { knob: ['Minu nupp! Nüüd on puudu ainult masin.', 'My knob! Now the only thing missing is the machine.'], bolt: ['Siin see ongi! Traktor sõidab juba kuu aega ainult vasakule.', 'There it is! For a month now the tractor has only turned left.'] } },
   korterid: { to: ['Maiele', 'For Maie'], thanks: ['Annan edasi. Kohe, kui olen ise proovinud.', 'I shall pass it on. As soon as I have tried it myself.'] },
   oja: { to: ['Tiiule', 'For Tiiu'], thanks: ['Mis? Kingitus? Oota, ma panen hambad suhu!', 'What? A present? Wait, let me put my teeth in!'], swaps: { bowl: 'alarm' }, loves: { bowl: ['Kauss! Hammastele, ööseks! Vastu saad kella. Ma ei kuule seda nagunii.', 'A bowl! For my teeth, at night! Take the clock. I cannot hear it anyway.'] } },

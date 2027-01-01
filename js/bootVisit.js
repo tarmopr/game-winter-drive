@@ -78,14 +78,15 @@ export class BootVisit extends Browsing {
     if (FITTINGS[id]) return { ...FITTINGS[id], note: '', deeds: [] };
     const count = purse.count(id);
     const uses = THINGS[id].uses.map((use) => ({ says: use.says, does: () => this.use(id, use) }));
-    return { ...THINGS[id], note: count > 1 ? `×${count}` : '', deeds: [...this.presents(id), ...uses] };
+    return { ...THINGS[id], ...THINGS[id].insideNow?.(this.village.stories), note: count > 1 ? `×${count}` : '', deeds: [...this.presents(id), ...uses] };
   }
 
   // Whoever stands nearby would not mind one either. The tankard is not for giving away.
   presents(id) {
     const { gifts } = this.village.stories;
     const { taker } = gifts;
-    if (!taker || !THINGS[id].uses.length) return [];
+    const { uses, onlyFor } = THINGS[id];
+    if (!taker || !uses.length || onlyFor?.includes(taker.id) === false) return [];
     return [{ says: taker.to, does: () => this.goOut(() => gifts.give(id, taker)) }];
   }
 

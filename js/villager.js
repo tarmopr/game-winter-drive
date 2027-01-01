@@ -37,7 +37,7 @@ function onSurface(shape, turn, y) {
   return ray.multiplyScalar(out).setY(y);
 }
 
-function coat({ cloth, trim, belly = 0, length = 0.34, isStriped = false, isFurTrimmed = false, isShaggy = false, collar = null, buttons = null }) {
+export function coat({ cloth, trim, belly = 0, length = 0.34, isStriped = false, isFurTrimmed = false, isShaggy = false, collar = null, buttons = null }) {
   const flat = 1.28;
   const body = blend(0.09,
     ellipsoid(0, 0.40, 0, 0.205, 0.180, 0.170),
@@ -219,11 +219,12 @@ HATS.felt = (figure, { hat, hatBand }) => {
 
 export function longBeard(figure, colour) {
   const flow = blend(0.05, ellipsoid(0, -0.080, 0.046, 0.088, 0.062, 0.054), ellipsoid(0, -0.160, 0.078, 0.112, 0.086, 0.050), taperedCapsule(v3(0, -0.18, 0.092), v3(0, -0.305, 0.122), 0.084, 0.024));
-  const strands = (p) => valueNoise(p.x * 95 + 40, p.y * 22 + p.z * 40 + 40) * 0.016;
+  // Any deeper between the strands, and the beard gets dark pits.
+  const strands = (p) => Math.max(-0.3, valueNoise(p.x * 95 + 40, p.y * 22 + p.z * 40 + 40)) * 0.016;
   return figure.sculpt(v3(0, -0.145, 0.072), (p) => flow(p) - strands(p), colour, { across: 64, down: 44 });
 }
 
-const sleeve = (length, from, to, colour) => new Figure().sculpt(v3(0, -length / 2, 0), taperedCapsule(v3(0, 0, 0), v3(0, -length, 0), from, to), colour, { across: 20, down: 28, reach: 0.4 });
+export const sleeve = (length, from, to, colour) => new Figure().sculpt(v3(0, -length / 2, 0), taperedCapsule(v3(0, 0, 0), v3(0, -length, 0), from, to), colour, { across: 20, down: 28, reach: 0.4 });
 
 function mittenOf(figure, side, colour) {
   const shape = blend(0.015, ellipsoid(0, -FOREARM - 0.045, 0, 0.036, 0.058, 0.044), ellipsoid(-side * 0.026, -FOREARM - 0.028, 0.026, 0.015, 0.028, 0.016));

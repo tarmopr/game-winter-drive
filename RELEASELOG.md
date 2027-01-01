@@ -2,6 +2,14 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.72.0 (2027-01-01)
+
+- **The threshing barn.** Out in the field in the south somebody is threshing at night. It sounds like three men. Both gates stand open: drive in at one end and out at the other.
+- **Rehepapp buys bad moods.** He pays in gold, and then the whole village wants to swap with you. Coffee grounds boiled five times, the thumb of a mitten, the opinion of a hen. Just do not be cross.
+- **He threshes alone, he says.** Do not look up. That is only grain drying.
+- **It may be wiser not to honk in there.** Or not.
+- Two new pictures for the album and one more line on Muri's list.
+
 ## 1.71.0 (2027-01-01)
 
 - **The shop by the bend lies on its side, and it is open.** Kusta travels with bowls and rags and takes no money. He only swaps. Three pushes, and his van stands on its wheels again, all three of them.

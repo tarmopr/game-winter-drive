@@ -1,10 +1,10 @@
-import { LAKE, houses, iceRoad, lakeDistance, roadEdge, roads } from './layout.js';
+import { LAKE, THRESHING_BARN, houses, iceRoad, lakeDistance, roadEdge, roads } from './layout.js';
 import { PICTURES } from './albumPages.js';
 import { TODO_TASKS } from './todoPages.js';
 import { placesIn } from './villagePlaces.js';
 import { makeRandom } from './util.js';
 
-const PAPER = { left: -264, top: -200, width: 504, height: 428 };
+const PAPER = { left: -264, top: -196, width: 504, height: 452 };
 const TREES = 340;
 const TREE_KEEPS = { road: 9, lake: 9, house: 24 };
 const PAW = 'M16 17c-3.6 0-5.2 1.7-4.6 3.9s2.3 3.5 4.6 3.5 4-1.3 4.6-3.5-1-3.9-4.6-3.9zM9.6 11.5a1.7 2.2 0 1 0 .1 0M13.6 8a1.7 2.3 0 1 0 .1 0M18.4 8a1.7 2.3 0 1 0 .1 0M22.4 11.5a1.7 2.2 0 1 0 .1 0';
@@ -21,6 +21,7 @@ const GLYPHS = {
   pub: { walls: 'M2 28V17l6-7h16l6 7v11z', lights: 'M5 19h5v4H5zM22 19h5v4h-5z', ink: 'M1 18 8 10h16l7 8M13 28v-8h6v8M13 14h6v4h-5zM19 15h2v2h-2' },
   hall: { walls: 'M2 28V16h28v12z', lights: 'M5 19h4v5H5zM23 19h4v5h-4z', ink: 'M1 16 7 9h18l6 7zM11 28V17l5-4 5 4v11M14 28v-6h4v6M28 9V1l-5 2 5 2' },
   smithy: { walls: 'M3 28V17l8-8h11l7 8v11z', lights: 'M11 18h10v10H11z', ink: 'M1 18 10 8h13l8 10M11 28V18h10v10M22 8V2h4v9M13 24h6M14.5 24l-.5 4h4l-.5-4' },
+  threshing: { walls: 'M1 20 7 6h18l6 14h-3v8H4v-8z', lights: 'M12 20h8v8h-8z', ink: 'M0 20 7 6h18l7 14M4 20v8M28 20v8M12 28v-8h8v8M10 9l-2 6M15 9l-1 6M20 9l1 6' },
   stop: { walls: 'M5 28V11h17v17z', lights: 'M8 14h11v6H8z', ink: 'M3 11h21M7 24h13M27 28V8M24 4h6v5h-6z' },
   lake: { walls: 'M4 17c6-8 16-8 22 0-6 8-16 8-22 0zM26 17l5-5v10z', lights: 'M8 14h3v3H8z', ink: 'M16 12c2 3 2 7 0 10' },
   well: { walls: 'M7 28V18h18v10z', lights: 'M10 18h12v3H10z', ink: 'M7 22h18M9 18V9M23 18V9M5 10l11-6 11 6M16 6v7M14 13h4v3h-4z' },
@@ -34,7 +35,7 @@ const BADGES = { unseen: '', open: '?', finished: `<svg viewBox="5 5 22 21"><pat
 const BUS = 'M2 24V9h24l4 7v8zM5 12h5v5H5zM12 12h5v5h-5zM19 12h5l2 5h-7z';
 
 // Turns up on the way to another find, which is the one Muri's list knows.
-const ON_THE_WAY_TO = { kirik: 'pastor', 'koera karv': 'beer', round: 'beer', 'must notsu': 'turakas', 'usun ei usu': 'turakas', tractor: 'garage', 'own present': 'raffle', rooster: 'raffle', 'prompter did it': 'play', 'every ending': 'play', sepikoda: 'raudi shod', 'white heat': 'raudi shod' };
+const ON_THE_WAY_TO = { kirik: 'pastor', 'koera karv': 'beer', round: 'beer', 'must notsu': 'turakas', 'usun ei usu': 'turakas', tractor: 'garage', 'own present': 'raffle', rooster: 'raffle', 'prompter did it': 'play', 'every ending': 'play', sepikoda: 'raudi shod', 'white heat': 'raudi shod', 'both legs': 'hat of gold' };
 
 const FINGER = 26;
 const LOOK_IN = 'Nobody has looked in here yet.';
@@ -63,7 +64,7 @@ function forest() {
   for (let i = 0; i < TREES; i++) {
     const x = PAPER.left + 8 + random() * (PAPER.width - 16);
     const z = PAPER.top + 12 + random() * (PAPER.height - 18);
-    const stands = roadEdge(x, z) > TREE_KEEPS.road && lakeDistance(x, z) > TREE_KEEPS.lake && houses.every((house) => Math.hypot(house.x - x, house.z - z) > TREE_KEEPS.house);
+    const stands = roadEdge(x, z) > TREE_KEEPS.road && lakeDistance(x, z) > TREE_KEEPS.lake && [...houses, THRESHING_BARN].every((house) => Math.hypot(house.x - x, house.z - z) > TREE_KEEPS.house);
     if (stands) trees += `M${x.toFixed(1)} ${z.toFixed(1)}v-1.6m-3 0h6l-2.2-3h1.4L${x.toFixed(1)} ${(z - 8.5).toFixed(1)}l-2.2 3.9h1.4z`;
   }
   return trees;

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { THRESHING_BARN } from './layout.js';
 import { shared, lightingPars } from './lighting.js';
 import { makeRandom, damp } from './util.js';
 
@@ -22,6 +23,16 @@ vec3 airLight(vec3 p, float phase) {
 }
 `;
 
+const { x, z, yaw, floor, headroom, walls } = THRESHING_BARN;
+const glsl = (number) => number.toFixed(3);
+const underRoof = /* glsl */ `
+bool isUnderRoof(vec3 p) {
+  vec2 d = p.xz - vec2(${glsl(x)}, ${glsl(z)});
+  float across = d.x * ${glsl(Math.cos(yaw))} - d.y * ${glsl(Math.sin(yaw))};
+  float along = d.x * ${glsl(Math.sin(yaw))} + d.y * ${glsl(Math.cos(yaw))};
+  return p.y < ${glsl(floor + headroom + 1)} && across > ${glsl(walls.left)} && across < ${glsl(walls.right)} && abs(along) < ${glsl(walls.half)};
+}`;
+
 export class Snowfall {
   constructor(scene, count) {
     this.count = count;
@@ -43,6 +54,7 @@ export class Snowfall {
         varying vec2 vQuad; varying vec3 vLight; varying float vAlpha;
         ${lightingPars}
         ${litPoint}
+        ${underRoof}
         void main() {
           vec3 box = vec3(34.0, 17.0, 34.0);
           vec3 anchor = seed.xyz * box;
@@ -66,7 +78,7 @@ export class Snowfall {
           a.xy += offset / (uViewport * 0.5) * a.w;
           vec3 local = (uCarInverse * vec4(p, 1.0)).xyz;
           bool isInCar = all(lessThan(abs(local - uCarVolumeCentre), uCarVolumeHalf)) && carDistance(local) < 0.0;
-          gl_Position = distance < 0.35 || b.w < 0.05 || isInCar ? vec4(2.0, 2.0, 2.0, 1.0) : a;
+          gl_Position = distance < 0.35 || b.w < 0.05 || isInCar || isUnderRoof(p) ? vec4(2.0, 2.0, 2.0, 1.0) : a;
           vQuad = position.xy * 2.0;
           vLight = airLight(p, 1.0) * (0.45 + 0.55 * uFlakes.y);
           float edge = 1.0 - smoothstep(12.0, 17.0, max(abs(p.x - cameraPosition.x), abs(p.z - cameraPosition.z)));

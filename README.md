@@ -49,7 +49,7 @@ For everybody, and worth a look when a phone gets warm or slow:
 
 The village reacts to where you stop, what you light up and when you honk, and the sky has its moments too. The end card counts how many surprises you found.
 
-The pause menu holds Muri's list: 95 things to do in the village, on nine pages. Tap one for a gentle hint. Crossing them off earns things for the car to wear: colours, ornaments and a trailer with something on it. **Dress the car** in the pause menu puts them on. When the last delivery is made, you see how many are done and what is still open.
+The pause menu holds Muri's list: 96 things to do in the village, on nine pages. Tap one for a gentle hint. Crossing them off earns things for the car to wear: colours, ornaments and a trailer with something on it. **Dress the car** in the pause menu puts them on. When the last delivery is made, you see how many are done and what is still open.
 
 Everything you find leaves a photo in Muri's album, which opens from the pause menu. Finished rounds leave lasting marks on the village.
 
@@ -83,6 +83,8 @@ You are not the only one on the road. Stop, and whoever comes along stops beside
 The yellow house by the main road, south-east of the village, is the village hall. There is a raffle on. Everybody wins, there is no way round it. There is also a play. Their prompter is ill, so you whisper the lines, and whatever you whisper they will say.
 
 Along the same road, a little to the west, somebody is hammering. That is the smithy, and its gate stands open. Hilja lets you work the bellows and swing the big hammer. Listen to Kalju's horse when he trots past: she could do something about that. And Kalju has never in his life sat at the wheel of a car. If you lend him yours, he lends you the reins.
+
+East of the hall, past the last farm in the south, an old barn stands alone in a field under a roof of thatch. Somebody is threshing in there at night, and it sounds like three. Both gates are open, so drive in. He would like to buy your bad mood.
 
 Some neighbours send you on with something odd for the next house. Brake gently, keep the horn quiet, and if the hen leaves, stop and wait for her.
 

@@ -201,6 +201,37 @@ export function makeLogSurface() {
   }, { strength: 4 });
 }
 
+// Reeds and straw, one bundle beside the other, combed downhill and grey with age.
+export function makeThatchSurface() {
+  const size = 512;
+  const fine = tileFbm(size, 8, 6, 73);
+  const wide = tileFbm(size, 4, 4, 74);
+  const stalks = (u, v, times, stretch, strays) => fine[Math.floor(((v * stretch + times * 0.13) % 1) * size) * size + Math.floor((((u * times + strays) % 1 + 1) % 1) * size)];
+  return surfaceFromFields(size, (u, v, i) => {
+    const strays = (wide[i] - 0.5) * 0.35;
+    const stalk = stalks(u, v, 6, 0.25, strays) * 0.55 + stalks(u, v, 11, 0.5, strays) * 0.45;
+    const tuft = smoothstep(0.52, 0.70, stalks(u, v, 2, 1, strays));
+    const tone = (0.30 + 1.05 * stalk) * (0.72 + 0.56 * wide[i]) * (1 - 0.28 * tuft);
+    return { c: [tone, tone * 0.93, tone * 0.80], h: stalk * 1.6 - tuft * 0.7 };
+  }, { strength: 4 });
+}
+
+// Trodden clay under chaff: short pieces of straw that lie whichever way they fell.
+export function makeChaffSurface() {
+  const size = 512;
+  const clay = tileFbm(size, 6, 5, 81);
+  const straws = new Float32Array(size * size);
+  const random = makeRandom(82);
+  for (let i = 0; i < 2600; i++) {
+    const [x, y, turn, long, tone] = [random() * size, random() * size, random() * Math.PI, random.range(8, 34), random.range(0.35, 1)];
+    for (let step = 0; step < long; step += 0.7) {
+      const at = (Math.floor(y + Math.sin(turn) * step) % size + size) % size * size + (Math.floor(x + Math.cos(turn) * step) % size + size) % size;
+      straws[at] = Math.max(straws[at], tone);
+    }
+  }
+  return surfaceFromFields(size, (u, v, i) => ({ c: mix3(grey(0.55 + 0.40 * clay[i]), [1.0, 0.90, 0.66], straws[i]), h: clay[i] * 0.7 + straws[i] * 0.5 }), { strength: 2 });
+}
+
 export function makeBrickSurface() {
   const size = 512;
   const rows = 14;

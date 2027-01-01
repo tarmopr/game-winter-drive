@@ -3,7 +3,7 @@ const eaten = (says, line, more = {}) => ({ says, line, sound: 'wrapper', ...mor
 const forMuri = (line, more = {}) => ({ says: ['Murile', 'For Muri'], line, sound: 'bark', pleasesMuri: true, ...more });
 const inTheSnow = { says: ['Panen lumele', 'Leave it on the snow'], outside: 'supper' };
 
-// Everything that fits into a boot. guest: which animal comes for it when it lies on the snow.
+// Everything that fits into a boot. guest: which animal comes for it when it lies on the snow. onlyFor: those who would take it. insideNow: for a thing that keeps changing its name.
 export const THINGS = {
   kohuke: {
     name: ['Kohuke', 'A sweet curd bar'], about: ['Säilib seni, kuni keegi vaatab.', 'Keeps for as long as somebody watches it.'], guest: 'hare', cents: 60,
@@ -107,6 +107,29 @@ export const THINGS = {
       lines: [
         ['Terve. Kumiseb kauem kui kell.', 'Not a crack in it. It rings longer than a clock.'],
         ['Muri kuulis supiaega.', 'Muri heard that as soup time.'],
+      ],
+    }],
+  },
+  // Both are only for swapping, so nobody can be given one.
+  goldenGrain: { name: ['Kuldtera', 'A grain of gold'], about: ['Nagu muna. Terve küla tahab seda. Ära pahanda.', 'As big as an egg. The whole village will want it. Do not be cross.'], uses: [] },
+  bundle: { name: ['Kompsuke', 'Something in a cloth'], about: ['Kes selle sidus, see teab.', 'Whoever tied it knows.'], insideNow: ({ rehepapp }) => rehepapp.bundle, uses: [] },
+  rye: {
+    name: ['Kott rukist', 'A sack of rye'], about: ['Rehepapilt. Hommikul on see ikka veel rukis.', 'From Rehepapp. In the morning it is still rye.'],
+    uses: [{
+      says: ['Närin tera', 'Chew a grain'], sound: 'bite', keeps: true,
+      lines: [
+        ['Kõva nagu kivi. Leib on alles tulemas.', 'Hard as a stone. The bread is still to come.'],
+        ['Muri närib kaasa. Muril ei ole tera.', 'Muri is chewing along. Muri has no grain.'],
+      ],
+    }],
+  },
+  devilsGold: {
+    name: ['Mütsitäis kulda', 'A hatful of gold'], about: ['Läigib. Ja natuke aurab.', 'It shines. It also steams a little.'], onlyFor: ['nurme', 'raudi'],
+    uses: [{
+      says: ['Vaatan uuesti', 'Look again'], sound: 'sniff', keeps: true,
+      lines: [
+        ['Hobusepabulad. Soojad.', 'Horse droppings. Warm ones.'],
+        ['Kuld! Puhas kuld. Muri hoiab ikkagi eemale.', 'Gold! Pure gold. Muri keeps away all the same.'],
       ],
     }],
   },

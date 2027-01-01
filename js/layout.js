@@ -157,7 +157,8 @@ roads.push(iceRoad);
 
 // "out" metres from the middle of the main road, on the side that turns away from the village.
 function outsideMain(index, out) {
-  const [before, here, after] = [-1, 0, 1].map((step) => mainRoad.samples[index + step]);
+  const { samples } = mainRoad;
+  const [before, here, after] = [-1, 0, 1].map((step) => samples[(index + step) % samples.length]);
   const length = Math.hypot(after.x - before.x, after.z - before.z);
   return { x: here.x + ((after.z - before.z) / length) * out, z: here.z - ((after.x - before.x) / length) * out };
 }
@@ -204,8 +205,41 @@ export function isByBog(x, z) {
   return beyond < BOG_FOREST_REACH || (beyond < Infinity && nearestOnRoad(bogTrack, x, z).distance < BOG_FOREST_REACH);
 }
 
+// Out in the field by itself, because of the fire. One drives in at one end of its threshing floor and out at the other.
+// Local z runs the way of the main road and through both gates, local x away from the road to where the kiln is.
+const byBarn = outsideMain(1002, 17);
+export const THRESHING_BARN = {
+  ...byBarn, yaw: Math.atan2(mainRoad.samples[1004].x - mainRoad.samples[1000].x, mainRoad.samples[1004].z - mainRoad.samples[1000].z),
+  walls: { left: -4.6, right: 13.2, half: 4.2 }, headroom: 3.1,
+};
+const TREES_KEEP_OFF_BARN = 5;
+const BARN_FLOOR_ENDS = 0.5;
+const BARN_EAVES = 1;
+
+const [BARN_SIN, BARN_COS] = [Math.sin(THRESHING_BARN.yaw), Math.cos(THRESHING_BARN.yaw)];
+
+// How far it is to the walls. Less than nothing inside.
+export function barnDistance(x, z) {
+  const [dx, dz] = [x - THRESHING_BARN.x, z - THRESHING_BARN.z];
+  const across = dx * BARN_COS - dz * BARN_SIN;
+  const { left, right, half } = THRESHING_BARN.walls;
+  return Math.max(left - across, across - right, Math.abs(dx * BARN_SIN + dz * BARN_COS) - half);
+}
+
+export const isOnThreshingFloor = (x, z) => barnDistance(x, z) < 0;
+
+// How high something may be there. A camera wants to know, and a snowflake.
+export const headroomAt = (x, z) => (barnDistance(x, z) < BARN_EAVES ? THRESHING_BARN.floor + THRESHING_BARN.headroom : Infinity);
+
+const throughBarn = (along) => [THRESHING_BARN.x + Math.sin(THRESHING_BARN.yaw) * along, THRESHING_BARN.z + Math.cos(THRESHING_BARN.yaw) * along];
+const onBarnTrack = ([index, out]) => asPoint(outsideMain(index, out));
+const barnTrack = makeRoad('track', [...[[954, 0], [963, 4.5], [975, 12]].map(onBarnTrack), ...[-13, -6, 6, 13].map(throughBarn), ...[[1029, 12], [1041, 4.5], [1050, 0]].map(onBarnTrack)], DRIVE_HALF_WIDTH);
+roads.push(barnTrack);
+
+const isByBarn = (x, z) => barnDistance(x, z) < TREES_KEEP_OFF_BARN || (barnDistance(x, z) < GROVE_REACH && nearestOnRoad(barnTrack, x, z).distance < TREES_KEEP_OFF_TRACK);
+
 // Where the forest leaves room for something else.
-export const isKeptClear = (x, z) => isInGrove(x, z) || isByDen(x, z) || isByBog(x, z);
+export const isKeptClear = (x, z) => isInGrove(x, z) || isByDen(x, z) || isByBog(x, z) || isByBarn(x, z);
 
 export const deliveries = houses.filter((house) => house.deliver);
 export const sauna = houses.find((house) => house.type === 'sauna');
@@ -275,7 +309,9 @@ function hills(x, z) {
 // The level ground around each house: x, z, height, radius.
 const PAD_FIGURES = 4;
 const [PAD_LEVEL, PAD_ENDS] = [1, 13];
-const pads = Float64Array.from(houses.flatMap(({ x, z, length, depth }) => [x, z, hills(x, z), Math.hypot(length, depth) / 2]));
+const padOf = ({ x, z, length, depth }) => [x, z, hills(x, z), Math.hypot(length, depth) / 2];
+const barnPad = { x: THRESHING_BARN.x, z: THRESHING_BARN.z, length: THRESHING_BARN.walls.half * 2, depth: THRESHING_BARN.walls.right };
+const pads = Float64Array.from([...houses, barnPad].flatMap(padOf));
 
 function groundWithPads(x, z) {
   let y = hills(x, z);
@@ -323,7 +359,8 @@ for (const road of roads.filter((r) => r.kind === 'lane')) {
   const last = road.samples[road.samples.length - 1];
   if (nearestOnRoad(mainRoad, last.x, last.z).distance < 1.5) pinEnd(road, false, heightOnMain(last), 26);
 }
-for (const fromStart of [true, false]) pinEnd(groveTrack, fromStart, heightOnMain(groveTrack.samples.at(fromStart ? 0 : -1)), JOINS_SHORE_OVER);
+for (const track of [groveTrack, barnTrack]) for (const fromStart of [true, false]) pinEnd(track, fromStart, heightOnMain(track.samples.at(fromStart ? 0 : -1)), JOINS_SHORE_OVER);
+THRESHING_BARN.floor = barnTrack.samples[nearestOnRoad(barnTrack, THRESHING_BARN.x, THRESHING_BARN.z).index].y;
 for (const fromStart of [true, false]) {
   const { x, z } = bogTrack.samples.at(fromStart ? 0 : -1);
   pinEnd(bogTrack, fromStart, westernLane.samples[nearestOnRoad(westernLane, x, z).index].y, JOINS_SHORE_OVER);
@@ -434,6 +471,13 @@ function rutDepth(lateral, halfWidth) {
 }
 
 export function groundHeight(x, z) {
+  const toBarn = barnDistance(x, z);
+  if (toBarn > BARN_FLOOR_ENDS) return openGroundHeight(x, z);
+  if (toBarn < 0) return THRESHING_BARN.floor;
+  return lerp(THRESHING_BARN.floor, openGroundHeight(x, z), smoothstep(0, BARN_FLOOR_ENDS, toBarn));
+}
+
+function openGroundHeight(x, z) {
   const e = roadEdge(x, z);
   let y = groundWithPads(x, z);
   const lake = lakeDistance(x, z);

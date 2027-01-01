@@ -55,6 +55,8 @@ const DEEDS = {
   'sour cream': ['Poes on hapukoort! Üks purk. Müüki see ei tule.', 'There is sour cream at the shop! One jar. It is not for sale.'],
   'right way up': ['Maanteeäärne pood on nüüd püsti. Riiulid vajavad harjumist.', 'The shop by the main road is upright now. The shelves take some getting used to.'],
   'good swap': ['Rändkaupmees vahetas bussi kuke vastu. Kumbki ei kahetse, kukk kaasa arvatud.', 'The travelling trader has swapped his van for a rooster. Nobody has any regrets, and that includes the rooster.'],
+  'hat of gold': ['Rehe all vahetati paha tuju kulla vastu. Pank seda kurssi ei kinnita.', 'A bad mood has been exchanged for gold at the threshing barn. The bank does not confirm the rate.'],
+  'both legs': ['Rehe all kukkus keegi parrelt. Jalgu loeti kaks. Ülejäänu kohta andmed puuduvad.', 'Somebody fell off a beam at the threshing barn. Two legs were counted. There is no information about the rest.'],
   rooster: ['Mäe Evi sai äratuskella. Kukk on lähemad nädalad vaba.', 'Evi at Mäe has an alarm clock. The rooster has the next few weeks off.'],
   'raudi shod': ['Kadunud hobuseraud on jalas tagasi. Hobune kommentaare ei andnud.', 'The missing horseshoe is back on its hoof. The horse declined to comment.'],
   'white heat': ['Sepikoja kohal nähti tähesadu. Ilmateenistus seda ei lubanud.', 'A shower of stars was seen over the smithy. The weather service had not promised any.'],

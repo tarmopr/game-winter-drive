@@ -36,9 +36,9 @@ const drive = async (part) => {
 
     const spots = roads.flatMap(({ samples }) => Array.from({ length: Math.ceil(samples.length / STRETCH) }, (_, n) => ({ samples, from: n * STRETCH })));
     const yards = [...new Set(DRIVERS.flatMap(({ home, errands }) => [home, ...errands]))].map(parkedAt);
-    const { bus, stories: { tractor: { tractor } } } = harmakyla;
+    const { bus, stories: { tractor: { tractor }, kustasShop: { shop } } } = harmakyla;
     const along = ({ position, rotation }, by) => ({ x: position.x + Math.sin(rotation.y) * by, z: position.z + Math.cos(rotation.y) * by });
-    const asleep = [along(tractor.root, 0), ...[-4, 0, 4].map((by) => along(bus.model.root, by))];
+    const asleep = [along(tractor.root, 0), along(shop.root, 0), ...[-4, 0, 4].map((by) => along(bus.model.root, by))];
     const places = [...spots.map(({ samples, from }) => samples[from]), ...yards, ...asleep].map(({ x, z }) => [+x.toFixed(1), +z.toFixed(1)]);
 
     // Stand-ins for whoever may be there. They are asked for last and hide nothing, because the place may be empty.
