@@ -101,10 +101,15 @@ export class KaljusRide extends SlowTraveller {
     this.place();
   }
 
-  // With somebody at his door, or with a race on his road, he stays at home.
+  // With somebody at his door, with a race on his road or with sausages in the pot, he puts the horse away.
   get isAwaitedAtHome() {
-    const { traffic, races } = this.village.stories;
-    return Boolean(races.race) || traffic.isNeededAt(HOME) || traffic.isVisited(HOME);
+    const { traffic, races, sausages } = this.village.stories;
+    return Boolean(races.race) || traffic.isNeededAt(HOME) || traffic.isVisited(HOME) || sausages.out.includes(HOME);
+  }
+
+  // Nobody would notice if he were somewhere else.
+  get isUnseen() {
+    return !this.isLent && (!this.isOut || this.distance > LEAVES_UNSEEN_BEYOND);
   }
 
   place() {
@@ -148,9 +153,8 @@ export class KaljusRide extends SlowTraveller {
   comeAndGo() {
     const isWanted = !this.isAwaitedAtHome;
     if (isWanted === this.isOut) return;
-    const isUnseen = this.distance > LEAVES_UNSEEN_BEYOND || this.game.state === 'title';
     if (this.isOut) {
-      if (isUnseen || this.village.stories.races.race) this.isOut = false;
+      if (this.isUnseen || this.game.state === 'title' || this.village.stories.races.race) this.isOut = false;
       return;
     }
     if (Math.hypot(this.player.x - home.yard.x, this.player.z - home.yard.z) < DRAWN_WITHIN / 2) return;

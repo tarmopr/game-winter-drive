@@ -128,7 +128,7 @@ export class Wells {
 
   get isWelcomeToAsk() {
     const { stories, game, choice, isAtTheWheel } = this.village;
-    return !this.askedFrom && !stories.carPark.deed && !game.isTalking && !choice.isOpen && !game.isWrappingUp && isAtTheWheel && !stories.quietStops.isResting && !stories.busStop.ride.isOn;
+    return !this.askedFrom && !stories.carPark.deed && !stories.sausages.deed && !game.isTalking && !choice.isOpen && !game.isWrappingUp && isAtTheWheel && !stories.quietStops.isResting && !stories.busStop.ride.isOn;
   }
 
   update(dt) {

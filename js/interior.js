@@ -1,28 +1,11 @@
 import * as THREE from 'three';
+import { tongueOfFire } from './flames.js';
 import { Kit } from './kit.js';
-import { shared } from './lighting.js';
 
 const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
 
 // Rooms hang high above the village, out of reach of its fog and its headlights.
 export const ABOVE_VILLAGE = 60;
-
-const flameVertex = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';
-const flameFragment = /* glsl */ `
-uniform sampler2D uNoise; uniform float uTime, uSeed, uVigour;
-varying vec2 vUv;
-void main() {
-  vec2 q = vec2((vUv.x - 0.5) * 2.0, vUv.y);
-  float t = uTime * 0.9 + uSeed * 7.3;
-  float sway = (texture2D(uNoise, vec2(uSeed * 0.31, q.y * 0.30 - t * 0.42)).g - 0.5) * q.y * 0.9;
-  float lick = texture2D(uNoise, vec2(q.x * 0.22 + uSeed, q.y * 0.26 - t * 0.55)).g * 0.65 + texture2D(uNoise, vec2(q.x * 0.55 - uSeed, q.y * 0.6 - t * 0.95)).b * 0.35;
-  float body = 1.0 - abs(q.x + sway) * mix(1.05, 2.9, q.y) - q.y * mix(1.15, 0.75, uVigour);
-  float heat = smoothstep(0.05, 0.75, body + (lick - 0.5) * 1.25);
-  heat *= smoothstep(0.0, 0.06, vUv.y);
-  vec3 color = mix(vec3(0.9, 0.12, 0.01), vec3(1.7, 0.62, 0.10), smoothstep(0.1, 0.6, heat));
-  color = mix(color, vec3(2.6, 1.7, 0.7), smoothstep(0.55, 1.0, heat));
-  gl_FragColor = vec4(color * heat * 1.5, heat);
-}`;
 
 // A room with ordinary lamps, seen from fixed places. Everything in it stands on y = 0 of its root.
 export class Interior {
@@ -91,13 +74,11 @@ export class Interior {
 
   fire(x, y, z, width, height, yaw, tongues = 3) {
     for (let i = 0; i < tongues; i++) {
-      const uniforms = { uNoise: shared.uNoise, uTime: shared.uTime, uSeed: { value: 0.37 + i * 0.61 }, uVigour: { value: 0.5 } };
-      const material = new THREE.ShaderMaterial({ uniforms, vertexShader: flameVertex, fragmentShader: flameFragment, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
       const share = tongues === 1 ? 0 : i / (tongues - 1) - 0.5;
-      const flame = this.add(new THREE.Mesh(new THREE.PlaneGeometry(width * (0.75 - Math.abs(share) * 0.5), height * (1 - Math.abs(share) * 0.5)).translate(0, height * (0.5 - Math.abs(share) * 0.25), 0), material), x + Math.cos(yaw) * share * width * 0.55, y, z - Math.sin(yaw) * share * width * 0.55);
+      const tongue = tongueOfFire(width * (0.75 - Math.abs(share) * 0.5), height * (1 - Math.abs(share) * 0.5), 0.37 + i * 0.61);
+      const flame = this.add(tongue, x + Math.cos(yaw) * share * width * 0.55, y, z - Math.sin(yaw) * share * width * 0.55);
       flame.rotation.y = yaw + share * 0.5;
-      flame.layers.set(1);
-      this.fires.push(uniforms);
+      this.fires.push(flame.material.uniforms);
     }
   }
 

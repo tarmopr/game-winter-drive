@@ -93,7 +93,7 @@ For each new thing that can be found or earned, decide **what type it is** befor
 
 1. **Every one gets a picture** in the album (`js/albumPages.js`).
 2. **A main one also gets a line** on the list (`js/todoPages.js`). Several that belong together share one line, with `finds`.
-3. **A side one goes under** [Side accomplishments](docs/ACCOMPLISHMENTS.md#side-accomplishments-43), with the reason.
+3. **A side one goes under** [Side accomplishments](docs/ACCOMPLISHMENTS.md#side-accomplishments-44), with the reason.
 4. **Before a release, go through all new finds once more.** The check `docs` fails when a find is neither on the list nor under the side ones, or is in both. It cannot tell whether the type is right.
 
 ### Keep it light

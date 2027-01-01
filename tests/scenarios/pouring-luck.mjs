@@ -77,7 +77,7 @@ export default async (page, shot) => {
     const water = L.corner.waterAt;
     const isIn = Math.hypot(palm.x - water.x, palm.z - water.z) < 0.12 && Math.abs(palm.y - water.y) < 0.05;
     const isHidden = !L.corner.lump.visible;
-    L.stopAsking();
+    L.question.withdraw();
     L.talk.stop();
     L.startOver();
     L.corner.forget();
@@ -132,7 +132,7 @@ export default async (page, shot) => {
     say(`the shadow of the ${name} is large, in one piece and stays on the sheet`, report.asks && report.isOnePiece && left > 0.02 && right < 1.40 && bottom > 0.98 && top < 1.95 && Math.max(right - left, top - bottom) > 0.45, report.range.join(' '));
     await shot(name);
     if (i === 0) say('what one sees in it decides the year', await page.evaluate(() => { harmakyla.choice.pick(1); adv(0.2); return /Leida is waiting/.test(said()) && harmakyla.surprises.found.has('poured luck'); }));
-    await page.evaluate(() => { if (harmakyla.choice.isOpen) harmakyla.choice.pick(0); L.stopAsking(); L.talk.stop(); });
+    await page.evaluate(() => { if (harmakyla.choice.isOpen) harmakyla.choice.pick(0); L.question.withdraw(); L.talk.stop(); });
   }
 
   say('she does not take every answer', await page.evaluate(() => {
@@ -145,7 +145,7 @@ export default async (page, shot) => {
     pick(2);
     const isAskedAgain = answers().join() === 'A key,A bottle opener' && !L.served.size;
     pick(0);
-    L.stopAsking();
+    L.question.withdraw();
     return isAskedAgain && L.served.size === 1;
   }));
 

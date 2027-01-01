@@ -37,6 +37,7 @@ const VISITORS = {
   pisuhand: { needs: 'strangers', opens: 1, roams: true, finds: ['pisuhänd', 'dropped load', 'third of everything', 'only two'] },
   santa: { needs: 'strangers', opens: 0, roams: true, finds: ['santa', 'santa in the sauna', 'santa at the pub'] },
   shopVan: { needs: 'strangers', opens: 0, roams: true, finds: ['shop van', 'last kohuke'] },
+  sausages: { needs: 'strangers', opens: 1, roams: true, finds: ['vorstipaine', 'no such thing'] },
   toomas: { needs: 'strangers', opens: 1, roams: true, finds: ['tahma-toomas', 'two toomases', 'back again', 'fourteen', 'skittles'] },
   slippers: { needs: 'strangers', opens: 1, finds: ['slipper', 'elf'] },
 };

@@ -167,7 +167,7 @@ export class Bus extends RoadVehicle {
     if (!this.isHere) return;
     this.moveOnSprings(dt);
     this.model.live(dt, { isGreeting: this.clock < this.greetsUntil, car: this.model.root.worldToLocal(new THREE.Vector3(this.car.x, 0, this.car.z)) });
-    this.model.show({ lamps: this.lamps, brakes: this.brakes, openness: this.openness, isFull: this.memory.hasStopped, isDriven: this.isDriven, elsewhere: [...this.village.evenings.aboard, ...this.village.stories.traffic.out, ...this.village.stories.calendar.out] });
+    this.model.show({ lamps: this.lamps, brakes: this.brakes, openness: this.openness, isFull: this.memory.hasStopped, isDriven: this.isDriven, elsewhere: [...this.village.evenings.aboard, ...this.village.stories.traffic.out, ...this.village.stories.calendar.out, ...this.village.stories.sausages.out] });
     this.light();
     if (this.isOnTheRoad) this.sound.hearBus(this.lamps * clamp(1 - this.distance / HEARD_WITHIN, 0, 1), this.speed);
   }

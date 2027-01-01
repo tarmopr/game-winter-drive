@@ -20,6 +20,7 @@ export class TractorShape {
   nose = HOOD.front;
   tail = BOX.rear - 0.02;
   goodsAt = -1.45;
+  tailboard = { y: BOX.rim, z: BOX.rear };
   plan = { halfWidth: FENDER.outer };
   deck = { rounding: 0 };
   cabin = { front: CAB.front, rear: CAB.rear, roof: CAB.roof + 0.03, halfWidths: [CAB.eaves.half, CAB.eaves.half] };

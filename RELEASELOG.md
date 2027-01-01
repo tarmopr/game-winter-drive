@@ -2,6 +2,13 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.80.0 (2027-01-01)
+
+- **Leida is boiling blood sausages in her yard,** over an open fire. They have all come out straight. Somebody has borrowed the tool that bends them, and everybody knows who has it.
+- Five neighbours have something for you to take along. It lies on your car, and it rattles.
+- You can also say what you think.
+- One more thing for the boot, two new pictures for the album and one more line on Muri's list.
+
 ## 1.79.0 (2027-01-01)
 
 - **Rein has opened a car park.** Not for cars. Once you have passed on your first man of straw, thirteen of them stand in his yard, each with a number and a ticket.

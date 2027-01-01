@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { Figure, v3, ellipsoid, taperedCapsule, blend, mix3, step01 } from './sculpt.js';
 import { GLAZES, addBowl, placedBowl } from './bowls.js';
+import { ringOfSausage } from './sausages.js';
 import { valueNoise, makeRandom } from './util.js';
 import { villageMaterial } from './lighting.js';
 
@@ -454,6 +455,18 @@ const MODELS = {
     const colour = (p) => (p.x > 0.0515 ? mix3([0.50, 0.17, 0.12], [0.80, 0.62, 0.52], step01(0.60, 0.72, speckle(p, 420))) : mix3([0.27, 0.052, 0.022], [0.16, 0.030, 0.014], step01(0.3, 0.8, speckle(p, 130))));
     work.of('glossy').sculpt(v3(0, 0.018, -0.002), cut, colour, { across: 60, down: 90, reach: 0.12 });
     work.of('matte').add(tube([v3(-0.064, 0.018, 0.013), v3(-0.074, 0.021, 0.015), v3(-0.084, 0.010, 0.022), v3(-0.096, 0.003, 0.014)], 0.0016), STRING);
+  },
+  // In baking paper, because it goes into the oven next.
+  bloodSausage(work) {
+    const paper = new THREE.PlaneGeometry(0.235, 0.215, 18, 16).rotateX(-Math.PI / 2);
+    const { position } = paper.attributes;
+    for (let i = 0; i < position.count; i++) {
+      const [x, z] = [position.getX(i), position.getZ(i)];
+      position.setY(i, 0.0015 + 0.030 * Math.max(0, Math.hypot(x, z) - 0.098) ** 1.5 * 20 + 0.002 * Math.sin(x * 70 + z * 40));
+    }
+    paper.computeVertexNormals();
+    work.of('matte').add(paper, [0.56, 0.50, 0.39]);
+    ringOfSausage(work.of('glossy'), v3(0, 0.022, 0), 0.9, { radius: 0.076 });
   },
   mandarin(work) {
     const shape = (p) => ellipsoid(0, 0.0255, 0, 0.0335, 0.0260, 0.0335)(p) + 0.0022 * step01(0.012, 0, Math.hypot(p.x, p.z)) * step01(0.04, 0.05, p.y) + 0.0005 * speckle(p, 900);

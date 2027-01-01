@@ -667,6 +667,37 @@ async function getToomasBack() {
   await untilUndisturbed(() => isFound('back again'));
 }
 
+// Leida waits beside the pot, and wants an answer.
+async function answerLeida(index) {
+  const { sausages } = stories;
+  inYard(homeOf('kuuse'));
+  await untilUndisturbed(() => sausages.question.isOpen && choice.isOpen);
+  choice.pick(index);
+  await until(() => !sausages.talk.isGoing);
+}
+
+// Whoever has fetched the bender once is not sent for it again.
+async function lightSausageFire() {
+  village.album.found.delete('vorstipaine');
+  stories.sausages.reset();
+  game.delivered.add('kase');
+  onRoad(roads[MAIN], FACING_NORTH);
+  await untilUndisturbed(() => stories.sausages.isThere);
+}
+
+async function fetchBenders() {
+  const { sausages } = stories;
+  await lightSausageFire();
+  await answerLeida(0);
+  while (sausages.stage === 'seeking') {
+    const before = sausages.lent.length;
+    inYard(homeOf(sausages.nextLender));
+    await untilUndisturbed(() => { hush(); sausages.deed?.does(); return sausages.lent.length > before; });
+    await until(() => !sausages.talk.isGoing);
+  }
+  await answerLeida(0);
+}
+
 // The thirteen are there as soon as one has been passed on.
 function openCarPark() {
   village.album.found.add('tahma-toomas');
@@ -1414,6 +1445,8 @@ const PLAYS = {
   'back again': getToomasBack,
   fourteen: parkToomas,
   skittles: playSkittles,
+  vorstipaine: fetchBenders,
+  'no such thing': async () => { await lightSausageFire(); await answerLeida(1); },
 
   grove: hearKnock,
   hiievana: meetOldMan,

@@ -251,7 +251,8 @@ export class VillageTraffic {
   }
 
   mayLeave(neighbour) {
-    return !neighbour.isLentOut && !(neighbour.isAtHome && this.isNeededAt(neighbour.who.home));
+    const { home } = neighbour.who;
+    return !neighbour.isLentOut && !(neighbour.isAtHome && (this.isNeededAt(home) || this.village.stories.sausages.out.includes(home)));
   }
 
   isExpectingParcel(id) {

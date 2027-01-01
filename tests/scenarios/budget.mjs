@@ -13,6 +13,7 @@ const PLACES = {
   'the stone in the field': { stands: { x: 158.5, z: 196.6, yaw: 0.45 }, triangles: 420, orders: 200 },
   'the village beyond the witches\' well': { stands: { x: -143.1, z: -36.6, yaw: 2.0 }, triangles: 1400, orders: 750 },
   'where one pours into the well': { stands: { x: -141.7, z: -46.5, yaw: 0.84 }, triangles: 1640, orders: 1340 },
+  'Leida and her guests beside the pot': { stands: { x: -21.8, z: 120.8, yaw: -0.88 }, triangles: 980, orders: 440 },
   'on the threshing floor': { stands: { x: 113.9, z: 225.2, yaw: -1.477 }, triangles: 1120, orders: 660 },
 };
 const CAR = { triangles: 230 };
@@ -65,6 +66,7 @@ export default async (page, shot) => {
     mode.choose('delivery');
     // Muri leans out of the window at whoever comes by, and the dice decide when.
     const passersBy = [stories.postman, stories.kaljusRide, stories.lynx, stories.greyOne, stories.moose];
+    stories.sausages.restore({ stage: 'gathered', lent: ['nurme', 'poldu', 'metsa'], last: null, guests: ['nurme', 'poldu', 'metsa'], isLaidDown: true, knowsBetter: false });
     for (const story of passersBy) Object.defineProperty(story, 'spectacle', { value: [] });
     return Object.entries(places).map(([name, { sample, stands }]) => {
       if (stands) harmakyla.placeCar(stands.x, stands.z, stands.yaw);

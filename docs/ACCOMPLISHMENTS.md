@@ -39,7 +39,7 @@ To play one by hand on the live site, use the **How** column and these from the 
 
 A **sample** is a point along a road, roughly one per metre: `(await import('./js/layout.js')).roads[0].samples[762]` gives its `x` and `z`. Road 0 is the main road, road 1 the lane in the west.
 
-## Muri's album (252)
+## Muri's album (254)
 
 A picture is taken when something turns up for the first time. The album outlives the round.
 
@@ -459,7 +459,7 @@ The postman rides the whole evening: once round the main road, then along the we
 | `letter from 1987` | Kiri aastast 1987<br>A letter from 1987 | With a clear nose he finds a letter behind the lining of his bag and holds it up: from Uno to Õie. Stop at Vana. It may be another evening. |
 | `answer` | Vastus on jah<br>The answer is yes | Take Õie's answer to Uno at Metsa. From the next evening on both have news of it at the door, and so has the postman. |
 
-### Christmas customs (Jõulukombed, 5)
+### Christmas customs (Jõulukombed, 7)
 
 | Find | In the album | How |
 | --- | --- | --- |
@@ -468,6 +468,8 @@ The postman rides the whole evening: once round the main road, then along the we
 | `back again` | Ta tuli tagasi<br>He came back | Leave him at a door and stay more than 75 m away. He moves on by himself to two more doors, after twelve seconds at each, and after two more deliveries or two and a half minutes he is in the back again. Twice an evening is the most. |
 | `fourteen` | Neliteist, ja kõik vaatavad<br>Fourteen, and all of them staring | Once `tahma-toomas` is found, thirteen of them stand in the yard of Lõuna, and place 14 is free, on every evening to come. They come and go while you are more than 95 m away. With Tahma-Toomas in the back, his note read and no parcel due there, stop in Rein's drive or in front of the rows and choose **Pargi Toomas ära**; whoever stands on place 14 is told so. Nothing has to be held, holding hurries it. Two pancakes go onto the post. Walk away, look back: that is when it counts, or when one is called away after paying. From then on he is there every evening. |
 | `skittles` | Kurnimäng<br>Skittles | Bring down a whole row of seven in Rein's car park before the first of them is up again. Along the fence one push at the end is enough, at 3 m/s or faster: each takes the next one with him. In the row by the house six are enough while place 14 is free. They get up by themselves after seven seconds, when nobody looks and the car is more than 6.5 m away. |
+| `vorstipaine` | Kolm vorstipainet<br>Three sausage benders | From the second evening on, after the first delivery, Leida boils blood sausages over a fire in the yard of Kuuse. She is there every evening until you have brought her what she asks for, and she comes out while you are more than 125 m away. Stop in the yard, and choose **Toon ära**. Then stop in the yards of Kalju, Ants, Rein, Tiiu or Uno and choose **Küsin vorstipainet**: whoever has one lends it, and it lies on your car. Anybody else sends you on. After the second one somebody has left for the sausages already: there is a note on the door, and the third one leans beside it (**Võtan kaasa**). With three aboard go back to Leida. Not while you carry something for a neighbour. Drive off as often as you like, nobody minds. |
+| `no such thing` | Sellist asja ei ole<br>There is no such thing | Tell Leida so: before you set out, half way, or at the end. Everybody gets a ring of sausage for the boot, whatever they say. Whoever says so at the very beginning is asked again on another evening, because `vorstipaine` is still open. |
 
 ### Special days (Tähtpäevad, 7)
 
@@ -483,9 +485,9 @@ They follow the real date. **Calendar** in *What shall we do tonight?* on the st
 | `longest ride` | Pikk liug<br>A long slide | Shrovetide: stop beside Linda, tow her sledge, get up speed on a straight and let go of the rope (Enter, the button, or the horn). It takes 40 m. |
 | `flag day` | Lipp vardasse<br>Flag day | Independence Day (24 February): honk near a house with its flag out. |
 
-## Muri's list (105)
+## Muri's list (106)
 
-The list holds the **main** accomplishments, the album holds every one. What only stands in the album is under [Side accomplishments](#side-accomplishments-43).
+The list holds the **main** accomplishments, the album holds every one. What only stands in the album is under [Side accomplishments](#side-accomplishments-44).
 
 In the pause menu, on 11 pages, and in the picture of the last house. The arrows turn the pages, and the menu opens on the page of the newest line. A tap on a line shows its hint. A line with several finds is done when all of them have turned up. Muri says a hint aloud after about two minutes of driving without any discovery.
 
@@ -627,7 +629,7 @@ Once every delivery of the evening is made, the end card and the road show how m
 | Dance where there is no floor. | `bog ball` |
 | Get lost on a road you know. | `eksitaja` |
 
-### At Christmas (Jõuluajal, 7)
+### At Christmas (Jõuluajal, 8)
 
 | Line | Find |
 | --- | --- |
@@ -638,6 +640,7 @@ Once every delivery of the evening is made, the end card and the road show how m
 | Show Santa where the locals sit. | `santa at the pub` |
 | Pass on a man made of straw. | `tahma-toomas` |
 | Fill Rein's car park. | `fourteen` |
+| Help somebody bend a sausage. | `vorstipaine` |
 
 ### Wonders and feasts (Imed ja pühad, 7)
 
@@ -651,7 +654,7 @@ Once every delivery of the evening is made, the end card and the road show how m
 | Send a sledge much too far. | `longest ride` |
 | Salute the flag. | `flag day` |
 
-### Side accomplishments (43)
+### Side accomplishments (44)
 
 These are in the album only, each for a reason. The check `docs` fails when a find is neither on the list nor here.
 
@@ -702,6 +705,7 @@ These are in the album only, each for a reason. The check `docs` fails when a fi
 | `two toomases` | A mishap on the way to `tahma-toomas`, and a pretty one |
 | `back again` | What happens anyway after `tahma-toomas`, if you drive on |
 | `skittles` | A mishap with a car, or a little mischief: one push is enough |
+| `no such thing` | The other answer in the story of `vorstipaine` |
 
 ### What the car can wear (15)
 

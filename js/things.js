@@ -60,6 +60,10 @@ export const THINGS = {
     sold: [['Muri võiks siin tööl käia. Tema vähemalt naeratab.', 'Muri could work here. At least there would be a smile.']],
     uses: [forMuri(['Läinud. Kas see üldse oli olemas?', 'Gone. Was it ever there?']), inTheSnow],
   },
+  bloodSausage: {
+    name: ['Verivorsti rõngas', 'A ring of blood sausage'], about: ['Kõver, nagu peab. Kuidas, seda ei öelda.', 'Crooked, as it should be. How that is done is not for telling.'], guest: 'fox',
+    uses: [eaten(['Söön ära', 'Eat it'], ['Soe, tangune ja jõulud. Aken läks uduseks.', 'Warm, full of barley, and Christmas all over. The windows have misted up.'], { sound: 'bite' }), forMuri(['Läinud. Ring on ikka veel õhus.', 'Gone. The shape of it still hangs in the air.']), inTheSnow],
+  },
   mandarin: {
     name: ['Mandariin', 'A mandarin'], about: ['Pool hinnast on lõhn.', 'Half of the price is the smell.'], cents: 40,
     sold: [['Kolm päeva bussis ja ikka rõõmus.', 'Three days on a bus, and still cheerful.']],

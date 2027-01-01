@@ -4,6 +4,7 @@ import { FortuneCorner, POURING } from './fortuneCorner.js';
 import { FORTUNES, WISHERS } from './fortunes.js';
 import { HOSTS } from './hosts.js';
 import { groundHeight, houses } from './layout.js';
+import { Question } from './question.js';
 import { OUT_OF_SIGHT, placesByRoad, RoadsideScene } from './roadsides.js';
 import { Talk } from './talk.js';
 import { shuffled } from './util.js';
@@ -56,6 +57,7 @@ export class PouringLuck extends RoadsideScene {
     this.root.add(this.corner.root);
     scene.add(this.root);
     this.talk = new Talk(village);
+    this.question = new Question(village);
     this.voice = { name: HOSTS[HOME].name, pitch: HOSTS[HOME].pitch, person: this.corner.tiiu };
     village.surprises.notes.push((id) => (id === HOME && this.root.visible ? [`Silt uksel: „${NOTE[0]}“`, `A note on the door: “${NOTE[1]}”`] : null));
     this.startOver();
@@ -70,12 +72,12 @@ export class PouringLuck extends RoadsideScene {
   }
 
   startOver() {
-    Object.assign(this, { pouredAt: null, question: null, fortune: null, served: new Set(), fortunes: shuffled(FORTUNES), smokesAt: 0, heard: new Set() });
+    Object.assign(this, { pouredAt: null, fortune: null, served: new Set(), fortunes: shuffled(FORTUNES), smokesAt: 0, heard: new Set() });
     this.corner.hasTin = true;
   }
 
   leave(state) {
-    this.stopAsking();
+    this.question.withdraw();
     this.talk.stop();
     this.corner.darken();
     this.car.grid.remove(this.sheet);
@@ -129,28 +131,7 @@ export class PouringLuck extends RoadsideScene {
   }
 
   ask(line, answers, onPick) {
-    this.question = { line, answers, onPick };
-    this.putQuestion();
-  }
-
-  // Somebody else may be asking just now, and a look into the boot takes the answers away.
-  putQuestion() {
-    if (!this.question || this.choice.isOpen) return;
-    const { line, answers, onPick } = this.question;
-    this.game.say(...quoted(line), 60);
-    this.choice.ask(answers, (index) => {
-      this.question = null;
-      this.game.messageUntil = 0;
-      onPick(index);
-    });
-  }
-
-  stopAsking() {
-    if (this.question && this.choice.answers === this.question.answers) {
-      this.choice.close();
-      this.game.messageUntil = 0;
-    }
-    this.question = null;
+    this.question.ask(quoted(line), answers, onPick);
   }
 
   pourFor(wisher) {
@@ -178,7 +159,7 @@ export class PouringLuck extends RoadsideScene {
   // Whoever drives off in the middle of it may come back.
   isGivenUp() {
     if (!this.isLeftBehind) return false;
-    this.stopAsking();
+    this.question.withdraw();
     this.talk.stop();
     if (this.fortune) this.fortunes.unshift(this.fortune);
     this.fortune = null;
@@ -193,7 +174,7 @@ export class PouringLuck extends RoadsideScene {
 
   inviting(dt) {
     this.perform(dt);
-    if (!this.isGivenUp()) this.putQuestion();
+    if (!this.isGivenUp()) this.question.insist();
   }
 
   pouring(dt) {
@@ -222,7 +203,7 @@ export class PouringLuck extends RoadsideScene {
 
   reading(dt) {
     this.perform(dt);
-    if (!this.isGivenUp()) this.putQuestion();
+    if (!this.isGivenUp()) this.question.insist();
   }
 
   askWhatItIs(seen = this.fortune.seen) {
@@ -251,7 +232,7 @@ export class PouringLuck extends RoadsideScene {
   }
 
   perform(dt) {
-    const listener = this.talk.isGoing || this.question || this.distance < 16 ? this.listener : null;
+    const listener = this.talk.isGoing || this.question.isOpen || this.distance < 16 ? this.listener : null;
     this.corner.live(dt, { distance: this.distance, since: this.since, listener });
     if (this.clock < this.smokesAt || this.distance > 60) return;
     this.smokesAt = this.clock + SMOKES_EVERY;
