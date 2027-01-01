@@ -8,6 +8,7 @@ What each version of Härmaküla brought. The version is shown on the start scre
 - **Rehepapp buys bad moods.** He pays in gold, and then the whole village wants to swap with you. Coffee grounds boiled five times, the thumb of a mitten, the opinion of a hen. Just do not be cross.
 - **He threshes alone, he says.** Do not look up. That is only grain drying.
 - **It may be wiser not to honk in there.** Or not.
+- Mended: a car could wedge itself between Õie's lilacs and her wall.
 - Two new pictures for the album and one more line on Muri's list.
 
 ## 1.71.0 (2027-01-01)

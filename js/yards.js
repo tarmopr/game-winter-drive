@@ -128,7 +128,7 @@ function lilacs(_, { house, at, to, count, vegetation, random }) {
   for (let i = 0; i < count; i++) {
     const t = i / (count - 1);
     const spot = at.map((from, k) => from + (to[k] - from) * t + random.range(-0.25, 0.25));
-    growSmallTree(vegetation, { species: 'lilac', ...placeIn(house, spot), scale: random.range(1.0, 1.3), radius: 0.5, solidKind: 'fence', kind: 'lilac', house });
+    growSmallTree(vegetation, { species: 'lilac', ...placeIn(house, spot), scale: random.range(1.0, 1.3), radius: 0.42, solidKind: 'fence', kind: 'lilac', house });
   }
 }
 
