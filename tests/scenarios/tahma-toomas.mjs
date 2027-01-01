@@ -6,7 +6,7 @@ export default async (page, shot) => {
   await setup(page, { hud: true, drive: false });
   await page.evaluate(async () => {
     const a = harmakyla;
-    const { toomas, slippers, tractor, yesterdaysCar } = a.stories;
+    const { toomas, slippers, tractor, yesterdaysCar, sausages } = a.stories;
     const { houses } = await import('/js/layout.js');
     const { DOORSTEPS } = await import('/js/toomasWords.js');
     const { shared } = await import('/js/lighting.js');
@@ -18,6 +18,7 @@ export default async (page, shot) => {
     a.evenings.evening.aboard = [];
     slippers.places.forEach(({ house }) => slippers.filled.add(house.id));
     tractor.state = 'gone';
+    sausages.stage = 'gone';
     yesterdaysCar.takeAway();
     const tell = a.game.say.bind(a.game);
     a.game.say = (estonian, english, ...rest) => { heard.push(english); tell(estonian, english, ...rest); };

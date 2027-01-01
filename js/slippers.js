@@ -24,7 +24,7 @@ const HINT = ['Aknalaual on suss! Tuled kustu, tuututada ei tohi.', 'A slipper o
 const LIT = ['Päkapikk ei sõida täistuledega.', 'An elf does not arrive with its headlights on.'];
 const NOISY = ['Kardin liikus. Tule hiljem tagasi.', 'The curtain moved. Better come back later.'];
 const FILLED = {
-  kuuse: ['Leida: „Kass, kas see olid sina?“', 'Leida: “Cat, was that you?”'],
+  mae: ['Evi: „Kanad, kes teist selle munes?“', 'Evi: “Hens, which one of you laid this?”'],
   tamme: ['Jaan: „Naine, päkapikk käis! … Mis mõttes ma olen 58?“', 'Jaan: “The elf has been! … What do you mean, I am 58?”'],
   saare: ['Helgi: „Kass nägi kõike. Kass ei räägi.“', 'Helgi: “The cat saw everything. The cat is not talking.”'],
   nurme: ['Kalju: „Minu ajal tõi päkapikk kartuli.“', 'Kalju: “In my day the elf brought a potato.”'],
@@ -113,8 +113,9 @@ export class Slippers {
     return { out: this.out, filled: [...this.filled] };
   }
 
+  // An evening saved long ago may know a windowsill that has none any more.
   restore({ out, filled }) {
-    this.layOut(out, filled);
+    this.layOut(out.filter((id) => SLIPPER_HOUSES.includes(id)), filled.filter((id) => SLIPPER_HOUSES.includes(id)));
     this.hasHinted = true;
   }
 

@@ -120,7 +120,7 @@ export const houses = [
 ];
 
 // Where somebody has left a slipper on the windowsill for the elves, in the light of the candles.
-export const SLIPPER_HOUSES = ['kuuse', 'tamme', 'saare', 'nurme', 'poldu', 'pihla', 'soo', 'vana'];
+export const SLIPPER_HOUSES = ['mae', 'tamme', 'saare', 'nurme', 'poldu', 'pihla', 'soo', 'vana'];
 
 export function nearestRoad(x, z, kinds = ['main', 'lane']) {
   return roads

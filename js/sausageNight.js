@@ -159,7 +159,8 @@ export class SausageNight {
 
   // Kalju is out with his horse on most evenings, and comes round by the pot.
   mayLeave(id) {
-    const { traffic, kaljusRide } = this.village.stories;
+    const { traffic, kaljusRide, toomas } = this.village.stories;
+    if (toomas.standsAt?.house.id === id) return false;
     return !traffic.isNeededAt(id) && !traffic.isVisited(id) && (id === RIDER ? kaljusRide.isUnseen : this.isAtHome(id));
   }
 
