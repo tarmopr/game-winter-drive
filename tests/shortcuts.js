@@ -679,6 +679,10 @@ async function answerLeida(index) {
 // Whoever has fetched the bender once is not sent for it again.
 async function lightSausageFire() {
   village.album.found.delete('vorstipaine');
+  await waitForLeida();
+}
+
+async function waitForLeida() {
   stories.sausages.reset();
   game.delivered.add('kase');
   onRoad(roads[MAIN], FACING_NORTH);
@@ -1025,11 +1029,29 @@ const CLEAR_OF_TAPES = 60;
 async function meetPostman() {
   const { postman } = stories;
   surprises.found.delete('postman');
+  waitAheadOfPostman();
+  await until(() => isFound('postman') && !postman.talk.isGoing);
+}
+
+function waitAheadOfPostman() {
+  const { postman } = stories;
   for (const other of stories.traffic.neighbours) other.stayAt(other.who.home, Infinity);
   postman.metres = CLEAR_OF_TAPES;
   const ahead = postman.spotAt(postman.metres + 14, -PASSES_WITHIN);
   park(ahead.x, ahead.z, { x: ahead.x + Math.sin(ahead.heading), z: ahead.z + Math.cos(ahead.heading) });
-  await until(() => isFound('postman') && !postman.talk.isGoing);
+}
+
+// Whoever knows about the sausage bender is asked for it by the next one, who then takes a long look.
+async function beLookedAtByPostman() {
+  const { sausages: { errand } } = stories;
+  village.album.found.add('vorstipaine');
+  for (const find of ['straight face', 'caught it too']) village.album.found.delete(find);
+  await waitForLeida();
+  await untilUndisturbed(() => errand.isAsking);
+  waitAheadOfPostman();
+  await until(() => errand.question.isOpen && choice.isOpen);
+  choice.pick(0);
+  await until(() => errand.deed);
 }
 
 // On a straight part of his round, in the other lane, facing him.
@@ -1447,6 +1469,8 @@ const PLAYS = {
   skittles: playSkittles,
   vorstipaine: fetchBenders,
   'no such thing': async () => { await lightSausageFire(); await answerLeida(1); await answerLeida(1); },
+  'straight face': async () => { await beLookedAtByPostman(); await standStillFor('straight face'); },
+  'caught it too': async () => { await beLookedAtByPostman(); stories.sausages.errand.deed.does(); },
 
   grove: hearKnock,
   hiievana: meetOldMan,

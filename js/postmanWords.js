@@ -69,7 +69,7 @@ export const BLESS = ['Terviseks!', 'Bless you!'];
 const M_IS_B = [[/m/g, 'b'], [/M/g, 'B']];
 // In Estonian an n is only d where a vowel follows and none of its kind comes before, or nobody would follow him either.
 const BLOCKED = [
-  [...M_IS_B, [/(?<![a-zõäöü])n/g, 'd'], [/N/g, 'D'], [/(?<=[aeiouõäöü])n(?=[aeiouõäöü])/g, 'd']],
+  [...M_IS_B, [/(?<![A-ZÕÄÖÜa-zõäöü])n/g, 'd'], [/N/g, 'D'], [/(?<=[aeiouõäöü])n(?=[aeiouõäöü])/g, 'd']],
   [...M_IS_B, [/ng/g, 'gg'], [/\bkn/g, 'd'], [/n?nd?/g, 'd'], [/N/g, 'D']],
 ];
 

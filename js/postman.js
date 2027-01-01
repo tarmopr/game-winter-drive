@@ -48,6 +48,10 @@ const SEEN_FROM = [[1.05, 1.42, 1.70], [0.20, 1.42, 1.95], [-1.05, 1.45, 1.70], 
 const KEEPS_OFF_CAR = 0.45;
 const [FACE_FILLS, LETTER_FILLS] = [0.47, 0.56];
 const LETTER_BELOW_FACE = 0.13;
+// For the album: how much is in the picture, and how far under his eyes its middle is.
+const PORTRAIT = { height: 0.56, below: 0.06, flash: 15 };
+// Him with whatever he carries about, from his hat down to the carrier.
+const WITH_LOAD = { at: new THREE.Vector3(0, 1.27, -0.33), seenFrom: [[2.30, 1.50, 0.55], [-2.30, 1.50, 0.55]].map((at) => new THREE.Vector3(...at)), size: 1.02, height: 1.50, flash: 15 };
 const AT_DOORS = { letter: 'vana', reply: 'metsa' };
 const NECK_TURNS = 1.25;
 
@@ -81,7 +85,24 @@ export class Postman extends SlowTraveller {
     village.post.lamps.push(this.glow);
     village.surprises.news.push((id) => this.newsAt(id));
     scene.add(this.root);
+    Object.assign(this, { errand: null, waits: null, host: null });
     this.reset();
+  }
+
+  // Sends him for something, next to the post. errand: whether it isAsking whoever stops beside him, how it asks when they meet, whether it holds him where he is, isLooking at you or isAboutLoad, and how close the camera comes. Null calls him back.
+  send(errand) {
+    this.errand = errand;
+    this.talksAgainAt = 0;
+    this.waitAt(null);
+  }
+
+  // Off his round and beside somebody else's fire, or back on the road. place: where he stands and which way he faces. host: whoever knows where the listener is.
+  waitAt(place, host = null) {
+    const comesBack = this.waits && !place;
+    Object.assign(this, { waits: place, host, speed: 0 });
+    this.cyclist.holdUp(null);
+    this.place();
+    if (comesBack) this.rideOnUnseen();
   }
 
   reset() {
@@ -133,8 +154,12 @@ export class Postman extends SlowTraveller {
   }
 
   place() {
-    this.spot = this.spotAt(this.metres, this.aside);
+    this.spot = this.waits ?? this.spotAt(this.metres, this.aside);
     this.cyclist.appearAt(this.spot);
+  }
+
+  rideOnUnseen() {
+    if (!this.waits) super.rideOnUnseen();
   }
 
   update(dt) {
@@ -148,15 +173,17 @@ export class Postman extends SlowTraveller {
     }
     this.watchCar(dt);
     this.dive();
-    const rolled = this.ride(dt);
+    const rolled = this.waits ? 0 : this.ride(dt);
     if (this.isTelling && this.distance > GOES_ON_WITHOUT_YOU) this.breakOff();
     this.root.visible = this.distance < DRAWN_WITHIN;
     if (!this.root.visible) {
       this.glow.color.setScalar(0);
       return;
     }
-    this.converse();
-    this.catchCold();
+    if (!this.isHeld) {
+      this.converse();
+      this.catchCold();
+    }
     this.show(dt, rolled);
     if (this.isDown) return;
     Object.assign(this.body, { x: this.spot.x, z: this.spot.z, pace: this.speed });
@@ -186,6 +213,19 @@ export class Postman extends SlowTraveller {
     return rolled;
   }
 
+  // By something that is not settled yet.
+  get isHeld() {
+    return Boolean(this.waits || this.errand?.holds);
+  }
+
+  get keepsCompany() {
+    return this.isHeld || super.keepsCompany;
+  }
+
+  get fastestToCompany() {
+    return this.isHeld ? 0 : super.fastestToCompany;
+  }
+
   get slopeAhead() {
     const [here, there] = [this.spotAt(this.metres - 1, 0), this.spotAt(this.metres + TOO_STEEP.ahead, 0)];
     return (driveHeight(there.x, there.z) - driveHeight(here.x, here.z)) / (TOO_STEEP.ahead + 1);
@@ -198,6 +238,11 @@ export class Postman extends SlowTraveller {
       this.recover();
       return;
     }
+    if (this.errand?.isAsking) {
+      this.village.surprises.found.add('postman');
+      this.errand.ask(this.introduction);
+      return;
+    }
     if (this.clock < this.talksAgainAt) return;
     this.village.surprises.found.add('postman');
     if (this.clock > this.leavesAt) this.saidHere = 0;
@@ -207,6 +252,19 @@ export class Postman extends SlowTraveller {
       this.leavesAt = this.clock + (isDone ? HAS_MORE_TO_SAY : WAITS_WITH_YOU);
       this.talksAgainAt = this.clock + (isDone ? TALKS_AGAIN_AFTER : HAS_MORE_TO_SAY);
     });
+  }
+
+  // Whoever meets him for the first time hears who he is, whatever else he wants.
+  get introduction() {
+    if (this.hasMet || this.isWell) return [];
+    this.hasMet = true;
+    return HELLO.slice(0, 1);
+  }
+
+  goOn() {
+    this.leavesAt = this.clock;
+    this.talksAgainAt = this.clock + TALKS_AGAIN_AFTER;
+    this.sound.bicycleBell(1);
   }
 
   breakOff() {
@@ -224,16 +282,28 @@ export class Postman extends SlowTraveller {
     return HELLO;
   }
 
+  asSaid(line) {
+    return this.isWell ? line : throughBlockedNose(line);
+  }
+
+  quoted(line) {
+    const [estonian, english] = this.asSaid(line);
+    return [`${this.voice.name}: „${estonian}“`, `“${english}”`];
+  }
+
   tell(lines, onEnd) {
-    const asSaid = this.isWell ? (line) => line : throughBlockedNose;
-    this.talk.tell(lines.map((says) => ({ by: this.voice, says: asSaid(says), does: () => this.cyclist.holdUp(HANDS_OVER_LETTER.indexOf(says) > 0 ? this.letter : null) })), onEnd);
+    this.talk.tell(lines.map((says) => ({ by: this.voice, says: this.asSaid(says), does: () => this.startSaying(says) })), onEnd);
+  }
+
+  startSaying(line) {
+    this.saying = line;
+    this.cyclist.holdUp(HANDS_OVER_LETTER.indexOf(line) > 0 ? this.letter : null);
   }
 
   // Whether something out of the boot could be handed to him.
   get taker() {
-    if (!this.root.visible || this.isInBed || !this.isStopped || this.isDown || this.distance > TALKS_WITHIN) return null;
-    const says = this.isWell ? TAKES.thanksWhenWell : throughBlockedNose(TAKES.thanks);
-    return { to: TAKES.to, id: 'postman', pitch: PITCH, voice: ([estonian, english]) => [`Postiljon: „${estonian}“`, `“${english}”`], thanks: says, loves: this.isWell ? {} : CURES, receives: (id) => this.receive(id) };
+    if (!this.root.visible || this.isInBed || this.isHeld || !this.isStopped || this.isDown || this.distance > TALKS_WITHIN) return null;
+    return { to: TAKES.to, id: 'postman', pitch: PITCH, voice: ([estonian, english]) => [`Postiljon: „${estonian}“`, `“${english}”`], thanks: this.asSaid(this.isWell ? TAKES.thanksWhenWell : TAKES.thanks), loves: this.isWell ? {} : CURES, receives: (id) => this.receive(id) };
   }
 
   receive(id) {
@@ -307,7 +377,7 @@ export class Postman extends SlowTraveller {
 
   // He looks over his shoulder rather than waiting for a car to be polite.
   dive() {
-    if (this.isDown || !this.root.visible) return;
+    if (this.isDown || this.waits || !this.root.visible) return;
     const { x, z, vx, vz } = this.player;
     const [dx, dz] = [this.spot.x - x, this.spot.z - z];
     const [ux, uz] = [vx - Math.sin(this.spot.heading) * this.speed, vz - Math.cos(this.spot.heading) * this.speed];
@@ -332,7 +402,7 @@ export class Postman extends SlowTraveller {
 
   // The bell is the only horn he has.
   hearHorn() {
-    if (this.isInBed || this.isDown || this.distance > MANNER.hearsHornWithin) return false;
+    if (this.isInBed || this.isDown || this.isHeld || this.distance > MANNER.hearsHornWithin) return false;
     this.hailedUntil = this.clock + HAILED_FOR;
     this.talksAgainAt = Math.min(this.talksAgainAt, this.clock + 1);
     this.leavesAt = 0;
@@ -353,7 +423,7 @@ export class Postman extends SlowTraveller {
   // At whoever he talks to. Otherwise at the road.
   get looks() {
     if (this.distance > TALKS_WITHIN || this.isDown || !(this.talk.isGoing || this.isStopped)) return { turn: 0, nod: 0 };
-    return { turn: this.bearingTo(this.isShown ? this.viewpoint : this.player, NECK_TURNS), nod: this.isShown ? 0 : 0.10 };
+    return { turn: this.bearingTo(this.isShown ? this.viewpoint : this.host?.listener ?? this.player, NECK_TURNS), nod: this.isShown ? 0 : 0.10 };
   }
 
   // The faster he goes, the more he sees. Standing still he sees nothing, and snow on the tyre does not help.
@@ -371,31 +441,51 @@ export class Postman extends SlowTraveller {
     const color = PALER.clone().multiplyScalar(LANTERN.strength * flickerOf(this.clock) * (1 - this.light)).add(LAMP_COLOR.clone().multiplyScalar(this.light));
     this.glow.color.copy(color).multiplyScalar(GLOW);
     if (distance < SHADOW_WITHIN && !this.isDown) limelight.askForShadow(this, { ...CASTS, root: this.root, distance });
-    if (distance < SHINES_WITHIN) limelight.askForLamp(this, { position: this.glow.position, color, distance });
+    if (distance < SHINES_WITHIN && !this.waits) limelight.askForLamp(this, { position: this.glow.position, color, distance });
   }
 
   // While he has something to say, or is about to sneeze.
   get isShown() {
-    return (this.isTelling || this.cyclist.isSneezing) && this.isStopped && !this.isDown && this.distance < TALKS_WITHIN;
+    return (this.isTelling || this.cyclist.isSneezing || (this.isHeld && !this.waits)) && this.isStopped && !this.isDown && this.distance < TALKS_WITHIN;
   }
 
   get viewpoint() {
+    return this.firstClearOf(this.errand?.isAboutLoad ? WITH_LOAD.seenFrom : SEEN_FROM);
+  }
+
+  // Whichever of them is not inside the car.
+  firstClearOf(viewpoints) {
     const { x, z, yaw } = this.player;
     const car = { box: true, x, z, yaw, hx: 0.80, hz: 1.88 };
-    const places = SEEN_FROM.map((at) => this.root.localToWorld(at.clone()));
+    const places = viewpoints.map((at) => this.root.localToWorld(at.clone()));
     return places.find((at) => distanceToObstacle(car, at.x, at.z) > KEEPS_OFF_CAR) ?? places.at(-1);
   }
 
   get attraction() {
     if (!this.isShown) return null;
+    if (this.errand?.isAboutLoad) return this.withLoad;
     const { face, held } = this.cyclist;
     if (held) face.y -= LETTER_BELOW_FACE;
-    return Object.assign(face, { size: held ? LETTER_FILLS : FACE_FILLS, viewpoint: this.viewpoint });
+    Object.assign(face, { size: held ? LETTER_FILLS : FACE_FILLS, viewpoint: this.viewpoint });
+    this.errand?.comeCloser(face);
+    return face;
+  }
+
+  get withLoad() {
+    const { at, seenFrom, size, height, flash } = WITH_LOAD;
+    return Object.assign(this.root.localToWorld(at.clone()), { viewpoint: this.firstClearOf(seenFrom), size, height, flash });
+  }
+
+  get portrait() {
+    const { face } = this.cyclist;
+    const { height, below, flash } = PORTRAIT;
+    face.y -= below;
+    return Object.assign(face, { viewpoint: this.viewpoint, height, flash });
   }
 
   get spectacle() {
     if (!this.root.visible) return [];
     const { x, z } = this.spot;
-    return [{ x, z, distance: this.distance, seen: this.distance < 34, isHushed: this.talk.isGoing, letsPass: true, heading: this.spot.heading }];
+    return [{ x, z, distance: this.distance, seen: this.distance < 34, isHushed: this.talk.isGoing || this.isHeld, isAvoided: Boolean(this.errand?.isLooking), letsPass: true, heading: this.spot.heading }];
   }
 }

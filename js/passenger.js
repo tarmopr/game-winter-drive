@@ -196,6 +196,7 @@ export class Passenger {
     const toRight = dz * Math.sin(car.yaw) - dx * Math.cos(car.yaw);
     const ahead = dx * Math.sin(car.yaw) + dz * Math.cos(car.yaw);
     const yaw = clamp(-Math.atan2(toRight, ahead), -1.4, 1.4);
+    if (animal.isAvoided) return { yaw: yaw > 0 ? -1.2 : 1.2, pitch: -0.12, ears: -0.3 };
     if (animal.isHushed) return { yaw, pitch: -0.10, ears: 1 };
     if (this.clock > this.barkAt) {
       this.barkAt = this.clock + 0.55 + 0.5 * Math.abs(Math.sin(this.clock * 12.9));

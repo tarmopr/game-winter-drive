@@ -384,6 +384,7 @@ export class ChaseCamera {
     this.reversingFor = 0;
     this.watching = 0;
     this.attractionSize = 1;
+    this.sways = 0;
     this.seenFrom = -Infinity;
     this.risen = 0;
     this.attraction = new THREE.Vector3();
@@ -510,6 +511,7 @@ export class ChaseCamera {
       this.attractionSize = attraction.size ?? 1;
       this.seenFrom = attraction.seenFrom ?? -Infinity;
       this.viewpoint = attraction.viewpoint ?? null;
+      this.sways = attraction.sways ?? 0;
     }
     this.watching = damp(this.watching, attraction && hasTime ? 1 : 0, hasTime ? 2.2 : 7, dt);
     if (this.watching < 0.002) return;
@@ -525,6 +527,7 @@ export class ChaseCamera {
     camera.position.lerp(eye, share);
     const screen = window.innerHeight < SHORT_SCREEN.below ? SHORT_SCREEN : camera.aspect < 0.8 ? UPRIGHT_SCREEN : ROOMY_SCREEN;
     const target = this.attraction.clone().setY(this.attraction.y + screen.raisedBy * Math.min(1, this.attractionSize) * Math.min(1, distance / COMES_NO_CLOSER));
+    target.y += this.sways;
     camera.lookAt(this.look.clone().lerp(target, share));
     const closeUp = THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(2 * Math.atan((screen.height * this.attractionSize) / Math.max(distance, COMES_NO_CLOSER))), 12, this.attractionSize > 1 && camera.aspect < 0.8 ? WIDE_UPRIGHT_VIEW : 45);
     camera.fov = this.fov + (closeUp - this.fov) * share;

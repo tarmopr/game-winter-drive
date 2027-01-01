@@ -111,7 +111,7 @@ export default async (page, shot) => {
   say('on later evenings nobody is sent again, and there is a ring all the same', await page.evaluate(() => {
     newEvening();
     pot.reset();
-    a.album.found.add('vorstipaine');
+    for (const find of ['vorstipaine', 'straight face', 'caught it too']) a.album.found.add(find);
     pot.comesTonight = false;
     onTheRoad();
     const comesAnyway = until(() => pot.isThere, 5);

@@ -39,7 +39,7 @@ To play one by hand on the live site, use the **How** column and these from the 
 
 A **sample** is a point along a road, roughly one per metre: `(await import('./js/layout.js')).roads[0].samples[762]` gives its `x` and `z`. Road 0 is the main road, road 1 the lane in the west.
 
-## Muri's album (254)
+## Muri's album (256)
 
 A picture is taken when something turns up for the first time. The album outlives the round.
 
@@ -459,7 +459,7 @@ The postman rides the whole evening: once round the main road, then along the we
 | `letter from 1987` | Kiri aastast 1987<br>A letter from 1987 | With a clear nose he finds a letter behind the lining of his bag and holds it up: from Uno to Õie. Stop at Vana. It may be another evening. |
 | `answer` | Vastus on jah<br>The answer is yes | Take Õie's answer to Uno at Metsa. From the next evening on both have news of it at the door, and so has the postman. |
 
-### Christmas customs (Jõulukombed, 7)
+### Christmas customs (Jõulukombed, 9)
 
 | Find | In the album | How |
 | --- | --- | --- |
@@ -470,6 +470,8 @@ The postman rides the whole evening: once round the main road, then along the we
 | `skittles` | Kurnimäng<br>Skittles | Bring down a whole row of seven in Rein's car park before the first of them is up again. Along the fence one push at the end is enough, at 3 m/s or faster: each takes the next one with him. In the row by the house six are enough while place 14 is free. They get up by themselves after seven seconds, when nobody looks and the car is more than 6.5 m away. |
 | `vorstipaine` | Kolm vorstipainet<br>Three sausage benders | From the second evening on, after the first delivery, Leida boils blood sausages over a fire in the yard of Kuuse. She is there every evening until you have brought her what she asks for, and she comes out while you are more than 125 m away. Stop in the yard, and choose **Toon ära**. Then stop in the yards of Kalju, Ants, Rein, Tiiu or Uno and choose **Küsin vorstipainet**: whoever has one lends it, and it lies on your car. Anybody else sends you on. After the second one somebody has left for the sausages already: there is a note on the door, and the third one leans beside it (**Võtan kaasa**). With three aboard go back to Leida. Not while you carry something for a neighbour, and while you look for it nobody hands you one of the four odd things (`errands`): the rack is full of sausage benders. Drive off as often as you like, nobody minds. Once you have it, Leida boils her sausages on about one evening in three and gives you a ring without asking for anything. |
 | `no such thing` | Sellist asja ei ole<br>There is no such thing | Tell Leida so: before you set out (ask her **what** it is first), half way, or at the end. Everybody gets a ring of sausage for the boot, whatever they say. Whoever says so at the very beginning is asked again on another evening, because `vorstipaine` is still open. |
+| `straight face` | Tõsine nägu<br>A straight face | Once `vorstipaine` is found, Leida sends the postman for it: every evening until you have one of these two, and after that when she boils her sausages, until you have both. He wears Tiiu's horse collar and has Ants's wheel rim on his carrier. Wait ahead of him, as for a letter. He asks for the sausage bender; whatever you answer, he looks at you. Do nothing for about 15 seconds: first he looks at you, then he notices that the dog will not look at him, then he believes you. |
+| `caught it too` | Nüüd on see sul ka<br>Now you have it too | While he looks at you, choose **Pahvatan naerma**, or honk. Drive off instead, and it is neither of the two. Whatever you do, he stands at the pot in Kuuse once he is out of your sight and you are more than 75 m from it, and he has something to say about it. Nobody comes for four minutes: he rides on with his post. Leida gives you the ring as soon as he is there. |
 
 ### Special days (Tähtpäevad, 7)
 
@@ -487,7 +489,7 @@ They follow the real date. **Calendar** in *What shall we do tonight?* on the st
 
 ## Muri's list (106)
 
-The list holds the **main** accomplishments, the album holds every one. What only stands in the album is under [Side accomplishments](#side-accomplishments-44).
+The list holds the **main** accomplishments, the album holds every one. What only stands in the album is under [Side accomplishments](#side-accomplishments-46).
 
 In the pause menu, on 11 pages, and in the picture of the last house. The arrows turn the pages, and the menu opens on the page of the newest line. A tap on a line shows its hint. A line with several finds is done when all of them have turned up. Muri says a hint aloud after about two minutes of driving without any discovery.
 
@@ -654,7 +656,7 @@ Once every delivery of the evening is made, the end card and the road show how m
 | Send a sledge much too far. | `longest ride` |
 | Salute the flag. | `flag day` |
 
-### Side accomplishments (44)
+### Side accomplishments (46)
 
 These are in the album only, each for a reason. The check `docs` fails when a find is neither on the list nor here.
 
@@ -706,6 +708,8 @@ These are in the album only, each for a reason. The check `docs` fails when a fi
 | `back again` | What happens anyway after `tahma-toomas`, if you drive on |
 | `skittles` | A mishap with a car, or a little mischief: one push is enough |
 | `no such thing` | The other answer in the story of `vorstipaine` |
+| `straight face` | What comes after `vorstipaine`, for whoever waits for the postman. Doing nothing is enough |
+| `caught it too` | The other way out of the same look |
 
 ### What the car can wear (15)
 

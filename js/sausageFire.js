@@ -35,7 +35,7 @@ const NECK_TURNS = 1.1;
 const DRAWN_WITHIN = 110;
 const SHINES_WITHIN = 70;
 const MOVES_WITHIN = 60;
-const FIRE = { at: v3(0.10, 0.66, 0.42), light: new THREE.Color(1.0, 0.46, 0.15), strength: 10, glow: 0.24 };
+const FIRE = { at: v3(0.10, 0.66, 0.42), light: new THREE.Color(1.0, 0.46, 0.15), strength: 10, glow: 0.24, follows: 3 };
 
 const [IRON, SOOT, EARTH, BROTH, WOOD, PALE_WOOD, BIRCH, CHAR, ASH, STONE, LINEN, RED, ENAMEL, ENAMEL_RIM, JAM, CHECK] = [[0.050, 0.047, 0.046], [0.020, 0.018, 0.018], [0.060, 0.046, 0.036], [0.190, 0.072, 0.040], [0.26, 0.17, 0.095], [0.46, 0.33, 0.19], [0.50, 0.48, 0.44], [0.035, 0.026, 0.022], [0.17, 0.155, 0.145], [0.26, 0.255, 0.25], [0.62, 0.60, 0.55], [0.42, 0.055, 0.045], [0.56, 0.53, 0.46], [0.03, 0.07, 0.22], [0.36, 0.030, 0.035], [0.12, 0.20, 0.38]];
 const [FROTH, FAT] = [[0.50, 0.33, 0.22], [0.42, 0.20, 0.07]];
@@ -224,6 +224,8 @@ export class SausageFire {
     village.post.lamps.push(this.glow);
     this.light = { position: v3(0, 0, 0), color: new THREE.Color(), distance: 0 };
     Object.assign(this, { clock: 0, driver: v3(0, 0, 0), dips: v3(0, 0, 0), holds: v3(0, 0, 0), lower: v3(0, 0, 0), upper: v3(0, 0, 0) });
+    this.shinesFrom = FIRE.at.clone();
+    this.oneMore = new THREE.Group().add(ringOfSausage(new Figure(), v3(0, 0, 0), 2.2, { radius: 0.062 }).build(shiny).rotateX(Math.PI / 2));
     this.bend(false);
   }
 
@@ -241,8 +243,8 @@ export class SausageFire {
     this.guests.settle();
   }
 
-  // listener: where the driver is, or null while nobody is worth looking at.
-  live(dt, { distance, listener }) {
+  // listener: where the driver is, or null while nobody is worth looking at. lights: where its light is needed most, or null.
+  live(dt, { distance, listener, lights }) {
     this.root.visible = distance < DRAWN_WITHIN;
     this.clock += dt;
     if (!this.root.visible) {
@@ -255,6 +257,7 @@ export class SausageFire {
       this.stir(dt, seen);
       this.guests.live(dt, seen);
     }
+    this.shinesFrom.lerp(lights ?? FIRE.at, 1 - Math.exp(-FIRE.follows * dt));
     this.shine(distance);
   }
 
@@ -284,9 +287,9 @@ export class SausageFire {
     const flicker = 1 + 0.10 * Math.sin(clock * 11.3) + 0.07 * Math.sin(clock * 17.9 + 1) + 0.05 * Math.sin(clock * 5.1);
     light.color.copy(FIRE.light).multiplyScalar(FIRE.strength * flicker);
     light.distance = distance;
-    this.root.localToWorld(light.position.copy(FIRE.at));
+    this.root.localToWorld(light.position.copy(this.shinesFrom));
     glow.color.copy(light.color).multiplyScalar(FIRE.glow);
-    glow.position.copy(light.position);
+    this.root.localToWorld(glow.position.copy(FIRE.at));
     if (distance < SHINES_WITHIN) limelight.askForLamp(this, light);
   }
 

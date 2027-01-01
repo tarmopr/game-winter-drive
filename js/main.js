@@ -450,7 +450,8 @@ class Application {
     this.mode.listeners.push(() => this.changeEvening());
     this.eveningSheet = new EveningSheet(this.mode);
     this.stories.kartTalk = new KartTalk(this, () => this.chauffeur);
-    this.horn.listeners.push(...Object.values(this.stories).filter((story) => story.hearHorn).map((story) => () => story.hearHorn()));
+    const listeners = Object.values(this.stories).filter((story) => story.hearHorn);
+    this.horn.listeners.push(() => listeners.find(({ isLookingAtYou }) => isLookingAtYou)?.hearHorn(), ...listeners.map((story) => () => story.hearHorn()));
     this.deeds = new Deeds(this);
     this.stroll = soon(() => new Stroll(scene, this));
     this.map = new VillageMap(this);

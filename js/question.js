@@ -1,3 +1,5 @@
+const STAYS = 60;
+
 // One question with its answers. It stays until somebody answers it or drives off.
 export class Question {
   constructor({ game, choice }) {
@@ -13,11 +15,15 @@ export class Question {
     this.insist();
   }
 
-  // Somebody else may be asking just now, and a look into the boot takes the answers away.
+  // Somebody else may be asking just now, a look into the boot takes the answers away, and a honk the question.
   insist() {
-    if (!this.asked || this.choice.isOpen) return;
+    if (!this.asked) return;
     const { says, answers, onPick } = this.asked;
-    this.game.say(...says, 60);
+    if (this.choice.isOpen) {
+      if (this.choice.answers === answers && !this.game.isTalking) this.game.say(...says, STAYS);
+      return;
+    }
+    this.game.say(...says, STAYS);
     this.choice.ask(answers, (index) => {
       this.asked = null;
       this.game.messageUntil = 0;

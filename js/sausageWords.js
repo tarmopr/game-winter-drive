@@ -22,6 +22,9 @@ export const LEIDA = {
     [['Täna tulid kõik kohe kõverad. Ise.', 'Tonight they all came out crooked at once. By themselves.'], ['Võta rõngas kaasa. Ja painest ära kellelegi räägi.', 'Take a ring along. And not a word to anybody about the bender.']],
     [['Otsisin vorstipainet. Siis tuli meelde.', 'I was looking for the sausage bender. Then I remembered.'], ['Söö, söö. Sina oled selle ära teeninud.', 'Eat, eat. You have earned it.']],
   ],
+  hasSent: [['Saatsin postiljoni vorstipainet tooma. Ta käib niikuinii igas majas.', 'I have sent the postman for the sausage bender. He goes to every house anyway.'], ['Kui ta sinult küsib, siis jää tõsiseks.', 'If he asks you, keep a straight face.']],
+  everyYear: ['Igal aastal? … Ja mina mõtlesin, et ta usub.', 'Every year? … And I thought that he believed it.'],
+  ringForBoth: ['Võta rõngas kaasa. Sina ka, postiljon. Jälle.', 'Take a ring along. You too, postman. Again.'],
   honked: ['Ära tuututa! Vorst ehmub sirgeks.', 'Do not honk! It frightens the sausages straight.'],
   note: ['Silt uksel: „Olen õues paja juures. Nina juhatab.“', 'A note on the door: “I am outside by the pot. Follow your nose.”'],
 };
@@ -91,3 +94,33 @@ export const AT_LAST_DOOR = ['Silt uksel: „Läksin Leida juurde vorsti sööma
 export const AT_THE_POT = ['Silt uksel: „Läksin Leida juurde. Vorst jahtub.“', 'A note on the door: “Gone to Leida’s. The sausages are getting cold.”'];
 export const ALL_ABOARD = ['Kolm vorstipainet. Üks neist peab ju õige olema.', 'Three sausage benders. One of them has to be the right one.'];
 export const RING_ABOARD = 'A ring of blood sausage';
+
+// The next one who is sent for it. He says all of this through his nose, if it is still blocked.
+export const POSTMAN = {
+  calls: ['Oota! Üks ametlik küsimus!', 'Wait! One official question!'],
+  asks: [
+    [['Leida saatis mind vorstipainet tooma.', 'Leida has sent me for the sausage bender.'], ['Antsult sain velje ja Tiiult rangid. Kas sinul on ka midagi?', 'Ants gave me a wheel rim, and Tiiu a horse collar. Do you have anything?']],
+    [['Jälle mina. Eelmine vorstipaine oli suvevorstide jaoks.', 'Me again. The last sausage bender was for summer sausages.'], ['Nüüd on vaja talvist. Kas sul on?', 'Do you have a winter one?']],
+  ],
+  looksAtYou: ['Postiljon vaatab sulle otsa. Kaua. Su suunurk tõmbleb.', 'The postman looks you in the eye. He takes his time. The corner of your mouth twitches.'],
+  noticesDog: ['Miks su koer mulle otsa ei vaata?', 'Why will your dog not look at me?'],
+  dogLooksAway: ['Muri vaatab aknast välja.', 'Muri is looking out of the other window.'],
+  blesses: { ill: ['Terviseks! Nüüd on see sul ka.', 'Bless you! Now you have it too.'], well: ['Terviseks! Minul oli see eelmisel nädalal.', 'Bless you! I had that last week.'] },
+  atThePot: {
+    straight: ['Sa jäid ilusti tõsiseks. Mina ka.', 'You kept a very straight face. So did I.'],
+    laughed: ['Sina naersid kohe. Mina alles kuuskede taga.', 'You laughed at once. I waited until I was behind the spruces.'],
+    left: ['Sa sõitsid minema. Ka nii saab tõsiseks jääda.', 'You drove off. That is one way to keep a straight face.'],
+  },
+  everyYear: ['Mind saadetakse igal aastal. Vorst on hea ja sõit ka.', 'They send me every year. I like the sausage, and I like the ride.'],
+};
+
+// What you can give him, and what he makes of it. tool: what he carries about from then on.
+const IS_THERE_ONE = ['Vaata mulle otsa. Kas vorstipaine on päriselt olemas?', 'Look at me. Is there really such a thing as a sausage bender?'];
+const NO_LIAR = ['Hea küll. Sellise näoga ei valetata.', 'Very well. Nobody lies with a face like that.'];
+export const YOUR_ANSWERS = [
+  { says: ['Annan lumeharja', 'Lend him the snow brush'], tool: 'brush', reply: ['Harjastega! Siis ei tee see vorstile haiget.', 'Bristles! Then it will not hurt the sausage.'], wonders: IS_THERE_ONE, believes: NO_LIAR },
+  { says: ['Annan puksiirköie', 'Lend him the tow rope'], tool: 'rope', reply: ['Pikk vorst, pikk paine. Loogiline.', 'A long sausage, a long bender. Logical.'], wonders: IS_THERE_ONE, believes: NO_LIAR },
+  { says: ['Sellist asja ei ole', 'There is no such thing'], tool: null, reply: ['Leida ütles, et sa nii ütled.', 'Leida told me you would say that.'], wonders: ['Ütle seda uuesti. Ja vaata mulle otsa.', 'Say that again. And look at me.'], believes: ['Nii tõsine nägu! Siis on asi tõesti salajane.', 'Such a straight face! Then it really is a secret.'] },
+];
+export const LET_IT_OUT = ['Pahvatan naerma', 'Burst out laughing'];
+export const YOU_LAUGH = ['Sina: „Pff… Hah-hah-haa!“', '“Pff… Hah-hah-hah!”'];

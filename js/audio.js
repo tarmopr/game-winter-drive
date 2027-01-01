@@ -781,6 +781,16 @@ export class SoundScape {
     this.burst({ filter: 'bandpass', from: 1500, to: 500, q: 0.9, seconds: 0.22, attack: 0.01, gain: 0.22 * strength, delay: 0.06 });
   }
 
+  // Lips that were shut for too long, and what was behind them.
+  burstOutLaughing() {
+    this.burst({ filter: 'bandpass', from: 900, to: 2400, q: 0.8, seconds: 0.24, attack: 0.02, gain: 0.26 });
+    for (let i = 0; i < 6; i++) {
+      const [note, loud] = [226 - i * 11 + this.random() * 14, 0.34 - i * 0.04];
+      this.voice([[0, note * 0.9, 0.5], [0.03, note * 1.16, 1], [0.12, note * 0.84, 0.0001]], { filter: ['bandpass', 780, 1.3], gain: loud, delay: 0.22 + i * 0.165 });
+      this.burst({ filter: 'bandpass', from: 1700, to: 900, q: 0.7, seconds: 0.07, attack: 0.02, gain: loud * 0.22, delay: 0.18 + i * 0.165 });
+    }
+  }
+
   // A thumb on the lever: two quick turns of the little wheels under the dome.
   bicycleBell(strength = 1, delay = 0) {
     for (const start of [0, 0.34]) {

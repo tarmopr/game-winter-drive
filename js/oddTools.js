@@ -4,6 +4,7 @@ import { Figure, ellipsoid, mix3, step01, v3 } from './sculpt.js';
 import { makeRandom, valueNoise } from './util.js';
 
 const [OLD_WOOD, WORN_WOOD, PALE, STEEL, RUST, LEATHER, STRAW, BRASS, BARK, CONE, PAPER, STRING, RAG, INK] = [[0.17, 0.105, 0.060], [0.36, 0.235, 0.130], [0.44, 0.33, 0.20], [0.20, 0.205, 0.215], [0.24, 0.090, 0.038], [0.085, 0.042, 0.022], [0.56, 0.42, 0.16], [0.52, 0.36, 0.11], [0.12, 0.080, 0.055], [0.22, 0.120, 0.060], [0.66, 0.63, 0.55], [0.50, 0.42, 0.28], [0.50, 0.035, 0.030], [0.05, 0.045, 0.06]];
+const [TAPE, BRISTLES, ROPE] = [[0.030, 0.028, 0.030], [0.46, 0.42, 0.34], [0.50, 0.44, 0.32]];
 const NEEDLES = [[0.030, 0.095, 0.045], [0.045, 0.130, 0.055], [0.022, 0.075, 0.040]];
 const REACHES_ACROSS = 0.10;
 const TILT = 0.075;
@@ -136,6 +137,35 @@ function ringOfTwigs() {
   return figure;
 }
 
+// For the windscreen. Its handle has been taped up since somebody lent it to the kratt.
+function snowBrush() {
+  const figure = new Figure()
+    .add(new THREE.CylinderGeometry(0.0125, 0.0125, 0.34, 12).translate(0, 0.17, 0), [0.40, 0.045, 0.030])
+    .add(new THREE.CylinderGeometry(0.0145, 0.0145, 0.10, 12).translate(0, 0.07, 0), TAPE)
+    .add(new THREE.BoxGeometry(0.034, 0.24, 0.022).translate(0, 0.45, 0), [0.40, 0.045, 0.030])
+    .add(new THREE.BoxGeometry(0.100, 0.045, 0.006).translate(0, -0.015, 0), TAPE);
+  const random = makeRandom(3);
+  for (let row = 0; row < 17; row++) for (const x of [-0.011, 0, 0.011]) {
+    figure.add(new THREE.CylinderGeometry(0.0075, 0.0035, 0.062, 5).rotateX(Math.PI / 2 + random.range(-0.14, 0.14)).rotateY(random.range(-0.16, 0.16)).translate(x, 0.34 + row * 0.0138, 0.040), BRISTLES);
+  }
+  return figure;
+}
+
+// Coiled up as neatly as a sausage.
+function towRope() {
+  const random = makeRandom(12);
+  const turns = 4;
+  const coil = Array.from({ length: turns * 14 + 1 }, (_, i) => {
+    const turn = (i / 14) * Math.PI * 2;
+    const grows = 0.135 + random.range(-0.007, 0.007);
+    return v3(Math.cos(turn) * grows, Math.sin(turn) * grows * 1.25, (i / (turns * 14) - 0.5) * 0.075 + random.range(-0.004, 0.004));
+  });
+  const twisted = (p) => mix3(ROPE, [0.10, 0.16, 0.34], step01(0.55, 0.8, 0.5 + 0.5 * Math.sin(Math.atan2(p.y, p.x) * 46 + p.z * 160)));
+  const figure = new Figure().add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(coil), 300, 0.0105, 7, false), twisted);
+  figure.add(new THREE.TorusGeometry(0.030, 0.010, 7, 18).scale(1, 1, 1.5).translate(0, 0.168, 0), ROPE);
+  return figure.add(new THREE.TorusGeometry(0.026, 0.0065, 8, 20, 4.6).translate(0.145, -0.16, 0.03), STEEL).add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([v3(0.135, 0, 0.037), v3(0.150, -0.07, 0.035), v3(0.145, -0.135, 0.03)]), 12, 0.0105, 7, false), twisted);
+}
+
 // From the bottom of the pile to its top, and how high each of them lies. What is round below sinks into a ring. byWall: how it is put down where somebody is to find it.
 const PILE = [
   { id: 'rake', figure: ovenRake, high: 0.046, byWall: { up: 0.17, leans: 1.42 } },
@@ -144,6 +174,9 @@ const PILE = [
   { id: 'twigs', figure: ringOfTwigs, high: 0.062, turn: 0.9, isRing: true, byWall: { up: 0.15, leans: 1.25 } },
   { id: 'lump', figure: lumpOfWood, high: 0, turn: 0.5, sinks: 0.030, byWall: { up: -0.010, leans: 0 } },
 ];
+// Out of your own car.
+const YOUR_OWN = [{ id: 'brush', figure: snowBrush }, { id: 'rope', figure: towRope }];
+
 // What the neighbours lend when they are asked for something that there is no such thing as. It lies on the car or beside the pot, and one of them may wait at a door.
 export class OddTools {
   constructor(scene, car) {
@@ -152,7 +185,7 @@ export class OddTools {
     this.root = new THREE.Group();
     this.atDoor = new THREE.Group();
     scene.add(this.atDoor);
-    this.models = Object.fromEntries(PILE.map(({ id, figure }) => [id, figure().build(car.materials.figure)]));
+    this.models = Object.fromEntries([...PILE, ...YOUR_OWN].map(({ id, figure }) => [id, figure().build(car.materials.figure)]));
     car.whenChanged(({ shape }) => {
       this.shape = shape;
       if (this.isOnCar) this.carry(this.ids);
@@ -234,8 +267,17 @@ export class OddTools {
     this.atDoor.rotation.y = heading;
   }
 
+  // On somebody who has been sent for one himself.
+  hangOn(parent, id, { at, turned }) {
+    const model = this.models[id];
+    model.material = this.outdoors;
+    model.position.fromArray(at);
+    model.rotation.fromArray(turned);
+    parent.add(model);
+  }
+
   putAway() {
-    this.atDoor.clear();
+    for (const model of Object.values(this.models)) model.removeFromParent();
     this.carry([]);
   }
 

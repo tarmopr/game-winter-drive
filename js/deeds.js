@@ -3,7 +3,7 @@ const SLOW = 2;
 const button = document.getElementById('deed');
 const [estonian, english] = button.querySelectorAll('b, small');
 
-// The quiet counterpart of the horn: one friendly thing to do, whatever is at hand. A story offers it as deed: { says, does }.
+// The quiet counterpart of the horn: one friendly thing to do, whatever is at hand. A story offers it as deed: { says, does }, and whoever isLookingAtYou comes before whatever lies in the car.
 export class Deeds {
   constructor(village) {
     this.village = village;
@@ -18,7 +18,10 @@ export class Deeds {
     const { game, choice, stories, isAtTheWheel } = this.village;
     if (game.state === 'title' || choice.isOpen || game.race) return null;
     if (!isAtTheWheel) return stories.reins.isHeld ? stories.reins.deed : null;
-    for (const { deed } of Object.values(stories)) if (deed) return deed;
+    const everybody = Object.values(stories);
+    const first = everybody.find(({ isLookingAtYou }) => isLookingAtYou);
+    if (first) return first.deed;
+    for (const { deed } of everybody) if (deed) return deed;
     return null;
   }
 

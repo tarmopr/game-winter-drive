@@ -15,6 +15,7 @@ const PLACES = {
   'where one pours into the well': { stands: { x: -141.7, z: -46.5, yaw: 0.84 }, triangles: 1640, orders: 1340 },
   'Leida and her guests beside the pot': { stands: { x: -21.8, z: 120.8, yaw: -0.88 }, triangles: 980, orders: 440 },
   'on the threshing floor': { stands: { x: 113.9, z: 225.2, yaw: -1.477 }, triangles: 1120, orders: 660 },
+  'the postman beside the pot': { stands: { x: -21.8, z: 120.8, yaw: -0.88 }, sausages: { stage: 'inviting', lent: [], last: null, guests: ['oja', 'poldu'], isLaidDown: false, knowsBetter: true, errand: { stage: 'atThePot', answer: 1, outcome: 'straight' } }, triangles: 980, orders: 440 },
 };
 const CAR = { triangles: 230 };
 const LITTER = { kilobytes: 1150 };
@@ -68,12 +69,13 @@ export default async (page, shot) => {
     const passersBy = [stories.postman, stories.kaljusRide, stories.lynx, stories.greyOne, stories.moose];
     stories.sausages.restore({ stage: 'gathered', lent: ['nurme', 'poldu', 'metsa'], last: null, guests: ['nurme', 'poldu', 'metsa'], isLaidDown: true, knowsBetter: false });
     for (const story of passersBy) Object.defineProperty(story, 'spectacle', { value: [] });
-    return Object.entries(places).map(([name, { sample, stands }]) => {
+    return Object.entries(places).map(([name, { sample, stands, sausages }]) => {
+      if (sausages) stories.sausages.restore(sausages);
       if (stands) harmakyla.placeCar(stands.x, stands.z, stands.yaw);
       else at(0, sample, 1.6, 1);
       adv(1, { steer: 0, throttle: stands ? 0 : 0.3, brake: 0, look: 0 });
       // They are on the road every evening, and the dice decide where.
-      for (const { root } of [stories.postman, stories.kaljusRide, ...stories.traffic.neighbours.map(({ car }) => car)]) root.visible = false;
+      for (const { root } of [...(sausages ? [] : [stories.postman]), stories.kaljusRide, ...stories.traffic.neighbours.map(({ car }) => car)]) root.visible = false;
       return { name, ...costOfFrame() };
     });
   }, PLACES);

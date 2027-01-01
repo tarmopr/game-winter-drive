@@ -234,6 +234,8 @@ export const PAGES = [
     skittles: ['Kurnimäng', 'Skittles'],
     vorstipaine: ['Kolm vorstipainet', 'Three sausage benders'],
     'no such thing': ['Sellist asja ei ole', 'There is no such thing'],
+    'straight face': ['Tõsine nägu', 'A straight face'],
+    'caught it too': ['Nüüd on see sul ka', 'Now you have it too'],
   } },
   { title: ['Hiis', 'The grove'], outline: OAK, pictures: {
     grove: ['Keegi koputab', 'Somebody is knocking'],

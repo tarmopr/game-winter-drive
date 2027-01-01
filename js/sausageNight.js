@@ -6,6 +6,7 @@ import { groundHeight, houses } from './layout.js';
 import { OddTools } from './oddTools.js';
 import { ChimneySmoke } from './particles.js';
 import { Question } from './question.js';
+import { SausageErrand } from './sausageErrand.js';
 import { SausageFire } from './sausageFire.js';
 import { ALL_ABOARD, ALSO_THERE, ANSWERS, ASK_NEXT, AT_LAST_DOOR, AT_THE_POT, DEEDS, LEIDA, LENDERS, ONE_IS_NOT_ENOUGH, PASSED_ON, RING_ABOARD } from './sausageWords.js';
 import { nearby, soon } from './tailor.js';
@@ -42,10 +43,13 @@ const LAID_DOWN = { x: 1.26, y: 0.01, z: 0.34, turn: 2.3 };
 const BY_DOOR = { out: 0.34, aside: -1.12 };
 const LOOKS = {
   alone: { roomy: { at: [0.55, 1.24, -0.45], size: 2.45 }, upright: { at: [0.10, 1.10, -0.45], size: 2.1 } },
+  postman: { roomy: { at: [2.25, 1.22, -0.45], size: 1.9 }, upright: { at: [2.45, 1.15, -0.45], size: 2.0 } },
   inCompany: { roomy: { at: [0.95, 1.20, -0.40], size: 3.0 }, upright: { at: [0.50, 0.95, -0.40], size: 2.9 } },
 };
+const BESIDE_POSTMAN = new THREE.Vector3(2.05, 1.20, 0.75);
 const TABLE_SHOWN = { at: [1.34, 0.90, -0.34], from: [1.16, 1.86, 1.20], size: 0.30 };
 const ABOUT_SAUSAGES = [LEIDA.straight, LEIDA.eat];
+const GAVE_TO_POSTMAN = ['oja', 'poldu'];
 const KNOWN = { ...LENDERS, ...ALSO_THERE };
 // As seen from the door with the thing beside it.
 const DOOR_SEEN_FROM = { out: 3.1, aside: -2.3, up: 1.35 };
@@ -75,6 +79,7 @@ export class SausageNight {
     this.smoke = new ChimneySmoke(scene, [this.inYard(...SMOKES_FROM)]);
     this.smoke.mesh.visible = false;
     this.tools = soon(() => new OddTools(scene, village.car));
+    this.errand = new SausageErrand(village, { tools: this.tools, pot: this });
     this.talk = new Talk(village);
     this.question = new Question(village);
     this.leida = { name: HOSTS[HOME].name, pitch: HOSTS[HOME].pitch, person: this.fire.leida };
@@ -94,6 +99,11 @@ export class SausageNight {
     return this.root.localToWorld(new THREE.Vector3(x, y, z));
   }
 
+  placeBeside({ x, z, turn }) {
+    const at = this.inYard(x, 0, z);
+    return { x: at.x, z: at.z, heading: PLACE.heading + turn };
+  }
+
   looksAt(shapes) {
     return Object.fromEntries(Object.entries(shapes).map(([shape, { at, size }]) => [shape, Object.assign(this.inYard(...at), { size })]));
   }
@@ -107,6 +117,7 @@ export class SausageNight {
   leave(stage) {
     this.hush();
     Object.assign(this, { stage, promised: null, lent: [], last: null, guests: null, isLaidDown: false, hasGreeted: false, askedAt: null, steamsAt: 0, cracklesAt: 0, passedOn: 0 });
+    this.errand.end();
     this.fire.guests.gather([]);
     this.fire.darken();
     this.smoke.mesh.visible = false;
@@ -116,10 +127,10 @@ export class SausageNight {
 
   save() {
     const { stage, lent, last, guests, isLaidDown, knowsBetter } = this;
-    return { stage, lent, last, guests, isLaidDown, knowsBetter };
+    return { stage, lent, last, guests, isLaidDown, knowsBetter, errand: this.errand.save() };
   }
 
-  restore({ stage, lent, last, guests, isLaidDown, knowsBetter }) {
+  restore({ stage, lent, last, guests, isLaidDown, knowsBetter, errand }) {
     if (['away', 'gone'].includes(stage)) {
       this.stage = stage;
       return;
@@ -131,6 +142,7 @@ export class SausageNight {
     if (last && this.mayLeave(last)) this.putBy(last);
     if (isLaidDown) this.tools.layDown(this.toolsAboard, this.root, LAID_DOWN);
     else this.tools.carry(this.toolsAboard);
+    this.errand.restore(errand);
   }
 
   get toolsAboard() {
@@ -183,7 +195,7 @@ export class SausageNight {
   }
 
   get isExpected() {
-    return !this.album.found.has(BENDER) || this.comesTonight;
+    return !this.album.found.has(BENDER) || this.comesTonight || this.errand.isFirst;
   }
 
   get isDue() {
@@ -197,6 +209,7 @@ export class SausageNight {
     this.knowsBetter = knowsBetter;
     this.fire.bend(knowsBetter);
     this.fire.hidden.visible = !knowsBetter;
+    if (knowsBetter) this.errand.begin();
     for (const solid of this.solids) this.car.grid.add(solid);
   }
 
@@ -212,9 +225,11 @@ export class SausageNight {
     const { distance } = this;
     if (this.surprises.host?.id !== this.askedAt) this.askedAt = null;
     if (this.stage === 'gathered' && !this.guests && distance > GATHER_BEYOND) this.gather(this.company);
-    this.fire.live(dt, { distance, listener: distance < STEAMS.within ? this.listener : null });
+    this.fire.live(dt, { distance, listener: distance < STEAMS.within ? this.listener : null, lights: this.isShown && this.isAboutPostman ? BESIDE_POSTMAN : null });
     this.smoke.mesh.visible = distance < SMOKE_SEEN_WITHIN;
     this.smell(distance);
+    this.errand.update(dt, distance);
+    if (this.errand.isBack && !this.guests) this.gather(this.company);
     if (this.isAtLastDoor) this.village.limelight.askForLamp(this, this.porchLamp);
     this.attend(distance);
   }
@@ -264,7 +279,9 @@ export class SausageNight {
     this.hasGreeted = true;
     this.passenger.perform('perk');
     if (this.stage === 'over') return;
-    if (this.knowsBetter) this.welcomeBack();
+    if (this.errand.isOut) this.tell(LEIDA.hasSent);
+    else if (this.errand.isBack) this.welcomeBoth();
+    else if (this.knowsBetter) this.welcomeBack();
     else if (this.stage === 'gathered') this.finish();
     else if (this.stage === 'seeking') this.askAgain();
     else this.invite();
@@ -273,6 +290,10 @@ export class SausageNight {
   welcomeBack() {
     const [first, second] = pick(LEIDA.knows);
     this.promise([first], second);
+  }
+
+  welcomeBoth() {
+    this.promise([...this.errand.confession, LEIDA.everyYear], LEIDA.ringForBoth);
   }
 
   promise(lines, last, ...finds) {
@@ -286,6 +307,7 @@ export class SausageNight {
     const finds = this.promised;
     this.promised = null;
     this.stage = 'over';
+    if (this.errand.isBack) this.errand.takeRing();
     this.fire.hidden.visible = false;
     if (this.lent.length) this.layDown();
     this.sound.sweetLands();
@@ -387,7 +409,12 @@ export class SausageNight {
     return Boolean(this.deed) || (this.stage === 'seeking' && this.last !== null && this.awayFrom(this.last) < IN_THE_YARD);
   }
 
+  get isLookingAtYou() {
+    return this.errand.isStaring;
+  }
+
   get deed() {
+    if (this.isLookingAtYou) return this.errand.deed;
     const { host } = this.surprises;
     if (this.stage !== 'seeking' || !host?.person || !this.mayAct || this.talk.isGoing || this.askedAt === host.id) return null;
     if (host.id === this.last) return { says: DEEDS.take, does: () => this.takeLast() };
@@ -464,6 +491,7 @@ export class SausageNight {
   // Beside the pot: whoever has lent something and is free, and then whoever else has been sent for it once.
   get company() {
     const isComing = (id) => id === this.last || this.mayLeave(id);
+    if (this.errand.isBack) return [...GAVE_TO_POSTMAN, ...Object.keys(KNOWN).filter((id) => !GAVE_TO_POSTMAN.includes(id))].filter(isComing).slice(0, GUESTS - 1);
     return [...[...this.lent].reverse(), ...this.lenders, ...Object.keys(ALSO_THERE)].filter(isComing).slice(0, GUESTS);
   }
 
@@ -487,6 +515,7 @@ export class SausageNight {
   }
 
   hearHorn() {
+    if (this.errand.hearHorn()) return true;
     if (!this.isThere || this.distance > HEARS_WITHIN || this.isShown || this.game.isTalking) return false;
     this.tell([LEIDA.honked]);
     return true;
@@ -511,11 +540,17 @@ export class SausageNight {
     if (this.isAtLastDoor) return this.atDoor;
     if (!this.isShown) return null;
     if (this.isAtTable && this.talk.isGoing) return this.atTable;
-    const look = this.looks[this.guests ? 'inCompany' : 'alone'][this.village.camera.aspect < 1 ? 'upright' : 'roomy'];
+    const look = this.looks[this.isAboutPostman ? 'postman' : this.guests ? 'inCompany' : 'alone'][this.village.camera.aspect < 1 ? 'upright' : 'roomy'];
     return Object.assign(look, { viewpoint: this.viewpoint });
   }
 
+  get isAboutPostman() {
+    return this.errand.isSpeaking(this.talk) || (this.errand.isBack && this.stage === 'over');
+  }
+
   placeOf(find) {
+    const ofErrand = this.errand.placeOf(find);
+    if (ofErrand) return ofErrand;
     if (![BENDER, TOLD_SO].includes(find) || !this.isThere) return null;
     return Object.assign(this.inYard(...PICTURED.at), { viewpoint: this.viewpoint, height: PICTURED.height });
   }

@@ -96,6 +96,8 @@ const DEEDS = {
   skittles: ['Lõuna talus mängiti kurni. Kurnid olid pileti ostnud.', 'Skittles were played at Lõuna. The skittles had paid for parking.'],
   vorstipaine: ['Vorstipaine on leitud. Neid on kolm ja õige on igaüks neist.', 'The sausage bender has been found. There are three of them, and each is the proper one.'],
   'no such thing': ['Keegi ütles kõva häälega, et vorstipainet ei ole olemas. Tuleval aastal saadetakse teine.', 'Somebody said aloud that there is no sausage bender. Next year somebody else will be sent.'],
+  'straight face': ['Postiljon otsis vorstipainet. Vastaja nägu oli nii tõsine, et rohkem ei küsitud.', 'The postman was looking for a sausage bender. The answer came with such a straight face that no more questions were asked.'],
+  'caught it too': ['Külas levib naer. Postiljon kannab selle koju kätte.', 'Laughter is going round the village. The postman delivers it to the door.'],
   'shop van': ['Poe-Vello oli jälle ees. Tee oli jälle taga.', "Vello's shop van was in the way again. So was the road."],
   'last kohuke': ['Viimane kohuke on müüdud. Küla leinab.', 'The last kohuke has been sold. The village is in mourning.'],
   kohuke: ['Autos söödi kohuke. Muri teatas sellest kõigile.', 'A kohuke was eaten in a car. Muri has told everybody.'],

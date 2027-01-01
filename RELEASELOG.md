@@ -2,6 +2,13 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.81.0 (2027-01-01)
+
+- **The postman is looking for something.** He has a horse collar round his neck and a wheel rim on his carrier, and he has an official question for you. You will know this one.
+- It is harder than it looks to keep a straight face while somebody looks at you.
+- Whatever you tell him, you will meet him again at Leida's fire.
+- Two new pictures for the album.
+
 ## 1.80.0 (2027-01-01)
 
 - **Leida is boiling blood sausages in her yard,** over an open fire. They have all come out straight. Somebody has borrowed the tool that bends them, and everybody knows who has it.
