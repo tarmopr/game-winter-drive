@@ -165,11 +165,11 @@ export class ChimneySmoke {
         }`,
       fragmentShader: puffFragment,
     });
-    const mesh = new THREE.Mesh(geometry, material);
-    mesh.frustumCulled = false;
-    mesh.layers.set(1);
-    mesh.renderOrder = 5;
-    scene.add(mesh);
+    this.mesh = new THREE.Mesh(geometry, material);
+    this.mesh.frustumCulled = false;
+    this.mesh.layers.set(1);
+    this.mesh.renderOrder = 5;
+    scene.add(this.mesh);
   }
 
   burn(group, isLit, atOnce = false) {

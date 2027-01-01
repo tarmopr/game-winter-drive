@@ -47,6 +47,19 @@ export default async (page, shot) => {
     const isLent = borrowAt('lounatalu');
     return (isLent && pot.last !== null && pot.tools.atDoor.children.length === 1 && a.surprises.noteOnDoorOf(homeOf(pot.last))[1].includes('beside the door')) || { last: pot.last, lent: pot.lent };
   }));
+  say('from then on nobody else lends one', await page.evaluate(() => {
+    const other = pot.lenders.find((id) => id !== pot.last && pot.isAtHome(id));
+    if (!other) return true;
+    heard.length = 0;
+    stopAt(other);
+    until(() => pot.deed);
+    pot.deed?.does();
+    until(() => !pot.talk.isGoing);
+    onTheRoad();
+    adv(1);
+    return (pot.lent.length === 2 && hasHeard(pot.last === 'metsa' ? 'Uno' : homeOf(pot.last).person)) || { other, last: pot.last, heard };
+  }));
+  say('whoever stands beside the pot is not at the village hall', await page.evaluate(() => pot.out.includes('kuuse') && a.stories.hall.isElsewhere('kuuse') && a.stories.hall.isElsewhere(pot.last)));
   say('the errand can be taken up again on another day', await page.evaluate(() => {
     const before = JSON.parse(JSON.stringify(pot.save()));
     pot.reset();
@@ -71,7 +84,29 @@ export default async (page, shot) => {
   say('whoever keeps quiet gets a ring of sausage and one picture', await page.evaluate(() => { answer(0); adv(1); return (found.has('vorstipaine') && !found.has('no such thing') && a.purse.count('bloodSausage') === 1 && pot.stage === 'over') || { heard, found: [...found] }; }));
   say('the fire goes out when nobody looks', await page.evaluate(() => { onTheRoad(); return until(() => pot.stage === 'gone', 5) && !pot.out.length && !pot.guests; }));
 
-  say('whoever does not believe it gets a ring as well, and another picture', await page.evaluate(() => { newEvening(); stopAt('kuuse'); answer(1); adv(1); return (hasHeard('Who told you?') && found.has('no such thing') && !found.has('vorstipaine') && a.purse.count('bloodSausage') === 1) || { heard }; }));
+  say('whoever does not believe it gets a ring as well, and another picture', await page.evaluate(() => { newEvening(); stopAt('kuuse'); answer(1); const isExplained = hasHeard('It bends sausages'); answer(1); adv(1); return (isExplained && hasHeard('Who told you?') && found.has('no such thing') && !found.has('vorstipaine') && a.purse.count('bloodSausage') === 1) || { heard }; }));
+  say('whoever drives off in the middle of her last words has the ring and the picture all the same', await page.evaluate(() => {
+    newEvening();
+    stopAt('kuuse');
+    answer(1);
+    const isOpen = until(isAsked);
+    a.choice.pick(1);
+    adv(0.3);
+    const isStillTalking = pot.talk.isGoing && !found.has('no such thing');
+    onTheRoad();
+    adv(0.5);
+    return (isOpen && isStillTalking && found.has('no such thing') && a.purse.count('bloodSausage') === 1) || { isOpen, isStillTalking, things: a.purse.things };
+  }));
+  say('nobody goes on talking into the next evening', await page.evaluate(() => {
+    newEvening(); stopAt('kuuse'); answer(0); stopAt('poldu');
+    until(() => pot.deed);
+    pot.deed.does();
+    const wasTalking = pot.talk.isGoing;
+    pot.reset();
+    heard.length = 0;
+    for (let i = 0; i < 200; i++) { pot.talk.update(); adv(0.05); }
+    return (wasTalking && !pot.talk.isGoing && !hasHeard('ten at a time')) || { heard };
+  }));
   say('whoever sees through it half way has been fooled all the same', await page.evaluate(() => { newEvening(); stopAt('kuuse'); answer(0); borrowAt('poldu'); stopAt('kuuse'); answer(1); adv(1); return (hasHeard('Then what is that on your car?') && found.has('no such thing') && found.has('vorstipaine') && pot.isLaidDown) || { heard }; }));
   say('on later evenings nobody is sent again, and there is a ring all the same', await page.evaluate(() => {
     newEvening();

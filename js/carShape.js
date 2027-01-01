@@ -28,8 +28,8 @@ const soften = (a, b, k) => {
 
 // The sheet metal of one car. Most of them stand on the same axles, under arches of the same size; the car's clearance only decides how tall it stands on them.
 export class CarShape {
-  constructor({ nose, tail, plan, sides, deck, cabin, panes, paneHeights, windscreen, rearScreen, doors, lids, doorsUpTo = DOORS_UP_TO, goodsAt = GOODS_AT, inside = ORDINARY_INSIDE, stance = CAR_STANCE, arch = ORDINARY_ARCH }) {
-    Object.assign(this, { nose, tail, plan, sides, deck, cabin, panes, paneHeights, windscreen, rearScreen, doors, lids, doorsUpTo, goodsAt, inside, stance, arch });
+  constructor({ nose, tail, plan, sides, deck, cabin, panes, paneHeights, windscreen, rearScreen, doors, lids, doorsUpTo = DOORS_UP_TO, goodsAt = GOODS_AT, toolsAt = { z: goodsAt }, inside = ORDINARY_INSIDE, stance = CAR_STANCE, arch = ORDINARY_ARCH }) {
+    Object.assign(this, { nose, tail, plan, sides, deck, cabin, panes, paneHeights, windscreen, rearScreen, doors, lids, doorsUpTo, goodsAt, toolsAt, inside, stance, arch });
   }
 
   // Where the driver looks out, and what is seen when looking back.

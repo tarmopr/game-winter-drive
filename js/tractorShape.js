@@ -20,6 +20,8 @@ export class TractorShape {
   nose = HOOD.front;
   tail = BOX.rear - 0.02;
   goodsAt = -1.45;
+  // Beside whoever sits in the middle of the bench.
+  toolsAt = { z: BOX.benchAt, aside: 0.40, top: BOX.bench };
   tailboard = { y: BOX.rim, z: BOX.rear };
   plan = { halfWidth: FENDER.outer };
   deck = { rounding: 0 };

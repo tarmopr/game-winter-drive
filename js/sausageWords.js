@@ -1,8 +1,9 @@
 // What is said on the evening when Leida boils the blood sausages. Nobody ever says what the sausage bender looks like.
 export const LEIDA = {
   hello: ['Tule siia, tule siia! Vaata neid vorste!', 'Come here, come here! Look at these sausages!'],
-  straight: ['Kõik sirged nagu kaseoksad. Sirget verivorsti ei söö keegi.', 'Every one as straight as a stick. Nobody eats a straight blood sausage.'],
-  asks: (at) => [`Vorstipaine on külas laenata. Viimati nähti seda ${at.at}.`, `Somebody has borrowed my sausage bender. It was last seen at ${at.name}’s.`],
+  straight: ['Kõik sirged nagu küünlad. Sirget verivorsti ei söö keegi.', 'Every one as straight as a candle. Nobody eats a straight blood sausage.'],
+  asks: (at) => [`Vorstipaine on välja laenatud. Viimati nähti seda ${at.at}.`, `Somebody has borrowed my sausage bender. It was last seen at ${at.name}’s.`],
+  explains: ['Vorstipaine. Sellega painutatakse vorsti. Mis siin seletada on?', 'A sausage bender. It bends sausages. What is there to explain?'],
   isLaden: ['Vii enne see kraam ära, siis räägime edasi.', 'Deliver that first, and then we shall talk.'],
   waits: ['Ära tühja käega tagasi tule! Ma segan seni.', 'Do not come back empty-handed! I shall keep stirring.'],
   halfway: [
@@ -13,7 +14,7 @@ export const LEIDA = {
   whoTold: ['Ei ole? … Kes sulle rääkis?', 'There is not? … Who told you?'],
   whatIsThat: ['Ei ole? … Ja mis sul siis auto peal on?', 'There is not? … Then what is that on your car?'],
   oneForYou: ['Näe, rätiku all tuli üks ise kõver. Võta see endale.', 'Look, under the towel one came out crooked by itself. It is yours.'],
-  lookAtThat: ['Kõik kolm! Pane need sinna lumele. Tasa, need on vanad.', 'All three of them! Put them down there in the snow. Gently, they are old.'],
+  lookAtThat: ['Kõik kolm! Pane need sinna lumele. Tasa, need on laenatud.', 'All three of them! Put them down there in the snow. Gently, they are borrowed.'],
   eat: ['Söö nüüd, enne kui need jälle sirgeks lähevad.', 'Now eat, before they go straight again.'],
   praised: ['Jah. Ilma sinuta ei oleks neist midagi saanud.', 'Yes. They would have come to nothing without you.'],
   hush: ['Kuss! … Järgmisel aastal saadame kellegi teise.', 'Hush! … Next year we send somebody else.'],
@@ -28,6 +29,7 @@ export const LEIDA = {
 export const ANSWERS = {
   fetch: ['Toon ära', 'I will fetch it'],
   fetchMore: ['Toon veel', 'I will fetch some more'],
+  what: ['Mis asi see on?', 'A what?'],
   noSuchThing: ['Sellist asja ei ole', 'There is no such thing'],
   wellBent: ['Hästi painutatud!', 'Nicely bent!'],
 };
@@ -56,14 +58,20 @@ export const LENDERS = {
   },
   oja: {
     tool: 'collar', name: 'Tiiu', pitch: 220, at: 'Tiiu juures', from: 'Tiiult',
-    says: [['Vorstilaine? Seda ei mängi raadios enam ammu.', 'A sausage fender? That sounds like one for Ants.'], ['Aa, paine! Võta see. Hobune seda enam tagasi ei küsi.', 'Ah, a bender! Take this. The horse has stopped asking for it.']],
-    sent: ['Mind saadeti ka. Ma kuulsin valesti ja tõin singi.', 'They sent me too. I misheard, and came back with a ham.'],
+    says: [['Vorstilaine? Seda ei mängita raadios enam ammu.', 'A sausage fender? That sounds like one for Ants.'], ['Aa, paine! Võta see. Hobune seda enam tagasi ei küsi.', 'Ah, a bender! Take this. The horse has stopped asking for it.']],
+    sent: ['Mind saadeti ka. Ma kuulsin valesti ja tõin kirikuõpetaja.', 'They sent me too. I misheard, and came back with the pastor.'],
   },
   metsa: {
     tool: 'twigs', name: 'Uno', pitch: 96, at: 'Uno juures', from: 'Unolt',
-    says: [['…', '… (He goes round the corner. Something snaps.)'], ['Õrnalt.', 'Gently.']],
+    says: [['… (Läheb nurga taha. Miski praksub.)', '… (He goes round the corner. Something snaps.)'], ['Õrnalt.', 'Gently.']],
     sent: ['Kolm päeva.', 'Three days.'],
   },
+};
+
+// Nobody asks them for a bender, but they know where there is sausage.
+export const ALSO_THERE = {
+  saare: { name: 'Helgi', pitch: 196, sent: ['Mind ei saadetud. Ma nägin kõike kardina tagant.', 'Nobody sent me. I watched all of it from behind the curtain.'] },
+  pihla: { name: 'Sirje', pitch: 208, sent: ['Mina käisin kaheksas talus. Kaheksandas öeldi, et see on Leida käes.', 'I went to eight farms. At the eighth they told me that Leida had it.'] },
 };
 
 export const ASK_NEXT = [

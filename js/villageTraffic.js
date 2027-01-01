@@ -437,7 +437,7 @@ export class VillageTraffic {
 
   // Not at home. Their houses say so themselves.
   get out() {
-    return this.neighbours.filter(({ isAtHome, startsAt }) => !isAtHome || startsAt !== null).map(({ who }) => who.home);
+    return this.neighbours.filter(({ isAtHome, startsAt, goesTo }) => !isAtHome || startsAt !== null || goesTo !== null).map(({ who }) => who.home);
   }
 
   noteOnDoorOf(id) {

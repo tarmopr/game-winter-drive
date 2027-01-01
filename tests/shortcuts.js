@@ -1446,7 +1446,7 @@ const PLAYS = {
   fourteen: parkToomas,
   skittles: playSkittles,
   vorstipaine: fetchBenders,
-  'no such thing': async () => { await lightSausageFire(); await answerLeida(1); },
+  'no such thing': async () => { await lightSausageFire(); await answerLeida(1); await answerLeida(1); },
 
   grove: hearKnock,
   hiievana: meetOldMan,

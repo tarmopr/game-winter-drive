@@ -1,35 +1,55 @@
 import * as THREE from 'three';
 import { villageMaterial } from './lighting.js';
-import { Figure, blend, ellipsoid, mix3, step01, taperedCapsule, v3 } from './sculpt.js';
+import { Figure, ellipsoid, mix3, step01, v3 } from './sculpt.js';
 import { makeRandom, valueNoise } from './util.js';
 
-const [OLD_WOOD, WORN_WOOD, PALE, STEEL, RUST, LEATHER, STRAW, BRASS, BARK, CONE, PAPER, STRING, RAG] = [[0.17, 0.105, 0.060], [0.36, 0.235, 0.130], [0.44, 0.33, 0.20], [0.20, 0.205, 0.215], [0.24, 0.090, 0.038], [0.085, 0.042, 0.022], [0.56, 0.42, 0.16], [0.52, 0.36, 0.11], [0.12, 0.080, 0.055], [0.22, 0.120, 0.060], [0.66, 0.63, 0.55], [0.50, 0.42, 0.28], [0.50, 0.035, 0.030]];
+const [OLD_WOOD, WORN_WOOD, PALE, STEEL, RUST, LEATHER, STRAW, BRASS, BARK, CONE, PAPER, STRING, RAG, INK] = [[0.17, 0.105, 0.060], [0.36, 0.235, 0.130], [0.44, 0.33, 0.20], [0.20, 0.205, 0.215], [0.24, 0.090, 0.038], [0.085, 0.042, 0.022], [0.56, 0.42, 0.16], [0.52, 0.36, 0.11], [0.12, 0.080, 0.055], [0.22, 0.120, 0.060], [0.66, 0.63, 0.55], [0.50, 0.42, 0.28], [0.50, 0.035, 0.030], [0.05, 0.045, 0.06]];
 const NEEDLES = [[0.030, 0.095, 0.045], [0.045, 0.130, 0.055], [0.022, 0.075, 0.040]];
 const REACHES_ACROSS = 0.10;
 const TILT = 0.075;
 const SETTLES = 0.004;
 const CLEARS_BOARD = 0.03;
+const CLEARS_SNOW = 0.10;
 const BLADE_AT = 0.20;
 const RATTLES = { from: 1.2, fades: 3.2, tilts: 0.045, hops: 0.030 };
 const STILL = 0.02;
 
 const mottled = (from, to, size) => (p) => mix3(from, to, valueNoise(p.x * size + 40, p.y * size + p.z * size + 40)).map((c) => c * (0.8 + 0.35 * valueNoise(p.x * 90 + 9, p.z * 90 + p.y * 40 + 9)));
 
-// Kalju's father carved it, and never said what for.
+// Kalju's father sawed it off an old apple tree, and never said what for.
 function lumpOfWood() {
-  const shape = blend(0.045,
-    ellipsoid(0, 0.090, 0, 0.135, 0.088, 0.100),
-    ellipsoid(-0.095, 0.085, 0.030, 0.065, 0.070, 0.070),
-    taperedCapsule(v3(0.080, 0.100, -0.010), v3(0.175, 0.215, 0.030), 0.042, 0.026),
-    taperedCapsule(v3(-0.050, 0.120, 0), v3(-0.120, 0.205, -0.060), 0.034, 0.022));
-  const hollow = ellipsoid(0.012, 0.115, 0.095, 0.036, 0.030, 0.050);
-  const surface = (p) => Math.max(shape(p) - 0.006 * valueNoise(p.x * 32 + 40, p.y * 32 + p.z * 32 + 40), -hollow(p));
-  const rings = (p) => 0.75 + 0.30 * Math.sin(Math.hypot(p.x * 0.6, p.y - 0.09, p.z) * 190 + 3 * valueNoise(p.x * 14 + 9, p.y * 14 + p.z * 14 + 9));
-  const colour = (p) => mix3(OLD_WOOD, WORN_WOOD, step01(0.10, 0.19, p.y)).map((c) => c * rings(p) * (hollow(p) < 0.006 ? 0.35 : 1));
-  return new Figure().sculpt(v3(0, 0.095, 0), surface, colour, { across: 84, down: 62, reach: 0.34 })
-    .add(new THREE.TorusGeometry(0.034, 0.0022, 5, 18).rotateY(-0.9).rotateZ(-0.35).translate(0.140, 0.172, 0.014), STRING)
-    .add(new THREE.CylinderGeometry(0.0018, 0.0018, 0.050, 4).translate(0.148, 0.117, 0.040), STRING)
-    .add(new THREE.BoxGeometry(0.044, 0.062, 0.002).rotateX(-0.20).rotateY(0.3).translate(0.149, 0.062, 0.052), PAPER);
+  const figure = new Figure();
+  const bark = mottled(BARK, [0.20, 0.155, 0.120], 26);
+  const bare = mottled(WORN_WOOD, PALE, 15);
+  // On one side it is worn smooth by everybody who has ever held it.
+  const colour = (p) => mix3(bark(p), bare(p), step01(0.015, 0.040, p.z + 0.022 * valueNoise(p.x * 22 + 9, p.y * 22 + 9)));
+  const yearRings = (end) => (p) => mix3(PALE, WORN_WOOD, 0.5 + 0.5 * Math.sin(p.distanceTo(end) * 640)).map((c) => c * 1.25);
+  const branch = (points, radius, tapers) => {
+    const line = new THREE.CatmullRomCurve3(points);
+    const [along, around] = [30, 16];
+    const tube = new THREE.TubeGeometry(line, along, radius, around, false);
+    const { position } = tube.attributes;
+    const [p, middle] = [v3(0, 0, 0), v3(0, 0, 0)];
+    for (let i = 0; i < position.count; i++) {
+      line.getPointAt(Math.floor(i / (around + 1)) / along, middle);
+      p.fromBufferAttribute(position, i).sub(middle).multiplyScalar(1 - tapers * Math.floor(i / (around + 1)) / along + 0.16 * (valueNoise(p.x * 24 + 40, p.y * 24 + p.z * 24 + 40) - 0.5));
+      position.setXYZ(i, middle.x + p.x, middle.y + p.y, middle.z + p.z);
+    }
+    tube.computeVertexNormals();
+    figure.add(tube, colour);
+    for (const [share, way] of [[0, -1], [1, 1]]) {
+      const end = line.getPointAt(share);
+      const turned = new THREE.Quaternion().setFromUnitVectors(v3(0, 0, 1), line.getTangentAt(share).multiplyScalar(way));
+      figure.add(new THREE.RingGeometry(0, radius * (1 - tapers * share) * 0.99, 20, 9), yearRings(end), new THREE.Matrix4().makeRotationFromQuaternion(turned).setPosition(end));
+    }
+  };
+  branch([v3(-0.190, 0.060, 0.030), v3(-0.080, 0.066, -0.030), v3(0.045, 0.060, -0.020), v3(0.165, 0.054, 0.065)], 0.060, 0.22);
+  branch([v3(0.000, 0.085, -0.020), v3(-0.030, 0.130, -0.040), v3(-0.080, 0.168, -0.052)], 0.031, 0.15);
+  return figure
+    .add(new THREE.TorusGeometry(0.0600, 0.0026, 5, 22).rotateY(Math.PI / 2 - 0.35), STRING, new THREE.Matrix4().setPosition(0.075, 0.060, -0.005))
+    .add(new THREE.BoxGeometry(0.088, 0.060, 0.002).rotateX(-0.42).rotateY(0.25), PAPER, new THREE.Matrix4().setPosition(0.085, 0.066, 0.082))
+    .add(new THREE.BoxGeometry(0.060, 0.005, 0.0024).rotateX(-0.42).rotateY(0.25), INK, new THREE.Matrix4().setPosition(0.085, 0.075, 0.0795))
+    .add(new THREE.BoxGeometry(0.042, 0.005, 0.0024).rotateX(-0.42).rotateY(0.25), INK, new THREE.Matrix4().setPosition(0.080, 0.061, 0.0858));
 }
 
 // Off a car of Ants's. He has not noticed yet which one.
@@ -122,7 +142,7 @@ const PILE = [
   { id: 'rim', figure: wheelRim, high: 0.128, turn: 0.4, isRing: true, byWall: { up: 0.15, leans: 1.25 } },
   { id: 'collar', figure: horseCollar, high: 0.088, turn: 1.45, isRing: true, byWall: { up: 0.23, leans: 1.30 } },
   { id: 'twigs', figure: ringOfTwigs, high: 0.062, turn: 0.9, isRing: true, byWall: { up: 0.15, leans: 1.25 } },
-  { id: 'lump', figure: lumpOfWood, high: 0, turn: 0.5, sinks: 0.055, byWall: { up: -0.025, leans: 0 } },
+  { id: 'lump', figure: lumpOfWood, high: 0, turn: 0.5, sinks: 0.030, byWall: { up: -0.010, leans: 0 } },
 ];
 // What the neighbours lend when they are asked for something that there is no such thing as. It lies on the car or beside the pot, and one of them may wait at a door.
 export class OddTools {
@@ -142,20 +162,24 @@ export class OddTools {
   // On the one car that carries its goods in front, whatever is long sticks out over the bow.
   carry(ids) {
     const { shape, root, car } = this;
-    const { goodsAt, tailboard, aside = 0 } = shape;
-    const height = Math.max(shape.topAt(goodsAt + REACHES_ACROSS), shape.topAt(goodsAt - REACHES_ACROSS)) - SETTLES;
+    const { tailboard } = shape;
+    const { z, aside = 0, top = Math.max(shape.topAt(z + REACHES_ACROSS), shape.topAt(z - REACHES_ACROSS)) } = shape.toolsAt ?? { z: shape.goodsAt, aside: shape.aside };
+    const height = top - SETTLES;
     this.isOnCar = true;
     this.pile(ids, car.materials.figure);
     car.body.add(root);
-    root.position.set(aside, height, goodsAt);
-    root.rotation.y = goodsAt > 0 ? Math.PI : 0;
-    if (tailboard) this.leanOver(tailboard.y - height, goodsAt - tailboard.z);
+    root.position.set(aside, height, z);
+    root.rotation.y = z > 0 ? Math.PI : 0;
+    if (tailboard) this.leanOver(tailboard.y - height, z - tailboard.z);
   }
 
   // Out of a box the long handle leans over the board at the back.
   leanOver(high, behind) {
+    this.raiseHandle((high + CLEARS_BOARD) / (BLADE_AT + behind) - TILT);
+  }
+
+  raiseHandle(rises) {
     const { rake } = this.models;
-    const rises = (high + CLEARS_BOARD) / (BLADE_AT + behind) - TILT;
     Object.assign(rake.userData, { leans: Math.asin(rises), lies: BLADE_AT * rises });
     this.settle();
   }
@@ -166,6 +190,7 @@ export class OddTools {
     parent.add(this.root);
     this.root.position.set(x, y, z);
     this.root.rotation.y = turn;
+    this.raiseHandle(CLEARS_SNOW);
   }
 
   // One on top of the other.

@@ -6,13 +6,13 @@ What the owner has asked for, cut into releases, and how far each one is. The ru
 
 ## Now
 
-### Christmas customs, 3: the sausage bender
+### Christmas customs, 4: in on it
 
-- [ ] **67** Blood sausages.
+- [ ] **112** Blood sausages, the second stage (67): once you know, somebody else is sent for the sausage bender and asks you. Keep a straight face.
 
-Steps: [x] references and causes [x] rough version [x] look and improve [ ] frames, keyboard, phone [ ] critic and second pass [x] documents and checks [ ] released
+Steps: [x] references and causes [ ] rough version [ ] look and improve [ ] frames, keyboard, phone [ ] critic and second pass [ ] documents and checks [ ] released
 
-Where it stands: three stages, each a release. This is the first: Leida sends you from farm to farm for the tool that bends the sausages, which does not exist. Then **Christmas customs, 4: in on it**, and **5: the loud gift**.
+Where it stands: the folklore is read and the design is chosen, nothing is built. The postman is the one who is sent: he goes to every house anyway. He wears Tiiu's horse collar already, has Ants's wheel rim on his carrier, and asks you what is still missing. Lend him something useless from the boot, or say that there is no such thing ("Leida told me you would say that"). Then he looks at you for a while, with one button that lets the laugh out. Later he stands at Leida's pot and has known all along. Two side finds: one for a straight face, one for the laugh.
 
 <!-- The one release in work, moved here from Next:
 
@@ -38,10 +38,6 @@ Everything from here on is approved. The owner asked for small releases, "more v
 **So that nothing has to be made twice when the seasons come (92):** the snow on a new thing is a piece of its own and not part of the thing. Nothing new depends on the road over the ice. Leena's story does depend on winter: the fort of the children is made of snow, so in summer her ski needs another flagpole.
 
 **For every car:** "Study photos, sizes, weight and how the original drives before designing each one. Each must be clearly different to drive." "Each car needs an owner, a deed to earn it, a cockpit, a line in the garage and one thing it likes to do." Village names only: no brands, no copied numbers, paint schemes or logos. Which originals to study is kept outside this repository; ask the owner.
-
-### Christmas customs, 4: in on it
-
-- [ ] **112** Blood sausages, the second stage (67): once you know, somebody else is sent for the sausage bender and asks you. Keep a straight face.
 
 ### Christmas customs, 5: the loud gift
 
@@ -136,6 +132,10 @@ Suggested by an agent or left over from earlier work. **Not to be built before t
 ## Done
 
 Newest first, each with its version. Items keep their numbers.
+
+### Christmas customs, 3: the sausage bender: 1.80.0 (2027-01-01)
+
+- [x] **67** Blood sausages.
 
 ### Christmas customs, 2: fourteen in one yard: 1.79.0 (2027-01-01)
 

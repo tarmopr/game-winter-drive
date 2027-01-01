@@ -82,7 +82,7 @@ export class Hall extends Venue {
   // Not at the hall: whoever is out driving, or has been taken somewhere else tonight.
   isElsewhere(home) {
     const { stories, evenings, game } = this.village;
-    return stories.traffic.out.includes(home) || (evenings.carriesPeople && game.delivered.has(home));
+    return stories.traffic.out.includes(home) || stories.sausages.out.includes(home) || (evenings.carriesPeople && game.delivered.has(home));
   }
 
   arrive(room) {

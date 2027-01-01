@@ -100,8 +100,8 @@ export class PouringLuck extends RoadsideScene {
 
   // Not while somebody is on the way to her door, or she would have to be in two places.
   away() {
-    const { traffic } = this.village.stories;
-    if (!traffic.isNeededAt(HOME) && !traffic.isVisited(HOME)) super.away();
+    const { traffic, sausages } = this.village.stories;
+    if (!traffic.isNeededAt(HOME) && !traffic.isVisited(HOME) && !sausages.out.includes(HOME)) super.away();
   }
 
   // Who is out of the house, and so not on the bus either.

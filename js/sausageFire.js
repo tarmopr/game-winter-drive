@@ -18,24 +18,27 @@ const STANDS = v3(-0.52, 0, -0.52);
 const POT = { x: 0, z: 0, rim: 0.80, radius: 0.265, water: 0.735 };
 const POLES = { apex: v3(0, 1.86, 0), out: 0.86, turns: [0.52, 2.62, 4.55], radius: 0.026 };
 const TABLE = { x: 1.42, z: -0.38, top: 0.76, half: v3(0.66, 0.018, 0.29) };
-const BOARD = { x: TABLE.x - 0.16, z: TABLE.z + 0.02, top: TABLE.top + 0.040 };
-const BOWL = { x: TABLE.x + 0.44, z: TABLE.z + 0.03 };
-const TOWEL = { x: TABLE.x + 0.28, z: TABLE.z + 0.16 };
+const BOARD = { x: TABLE.x + 0.05, z: TABLE.z + 0.02, top: TABLE.top + 0.040 };
+const BOWL = { x: TABLE.x + 0.51, z: TABLE.z + 0.03 };
+const TOWEL = { x: TABLE.x - 0.45, z: TABLE.z + 0.14 };
 const PADDLE = { length: 0.80, grip: 0.10 };
 const STIRS = { round: 0.10, every: 2.6 };
 const STONES = 11;
 // Under the fire the snow has melted down to the ground.
 const SHADES = [{ width: 1.9, length: 1.9, x: 0, z: 0 }, { width: 0.70, length: 0.62, x: STANDS.x, z: STANDS.z }, { width: 1.7, length: 1.0, x: TABLE.x, z: TABLE.z }];
-const STRAIGHT_ONES = 7;
+const STRAIGHT_ONES = 5;
+const OVER_THE_EDGE = [0, -0.13, 0.02, 0, 0.03];
 const SIZE = 0.93;
 const EYES = 1.42;
 const OVER_POT = v3(0.05, POT.rim, 0.05);
 const NECK_TURNS = 1.1;
 const DRAWN_WITHIN = 110;
 const SHINES_WITHIN = 70;
-const FIRE = { at: v3(0, 0.34, 0.34), light: new THREE.Color(1.0, 0.46, 0.15), strength: 6.5, glow: 0.24 };
+const MOVES_WITHIN = 60;
+const FIRE = { at: v3(0.10, 0.66, 0.42), light: new THREE.Color(1.0, 0.46, 0.15), strength: 10, glow: 0.24 };
 
-const [IRON, SOOT, EARTH, BROTH, WOOD, PALE_WOOD, BIRCH, CHAR, ASH, STONE, LINEN, RED, ENAMEL, ENAMEL_RIM, JAM, CHECK] = [[0.050, 0.047, 0.046], [0.020, 0.018, 0.018], [0.060, 0.046, 0.036], [0.085, 0.040, 0.026], [0.26, 0.17, 0.095], [0.46, 0.33, 0.19], [0.50, 0.48, 0.44], [0.035, 0.026, 0.022], [0.17, 0.155, 0.145], [0.26, 0.255, 0.25], [0.62, 0.60, 0.55], [0.42, 0.055, 0.045], [0.56, 0.53, 0.46], [0.03, 0.07, 0.22], [0.36, 0.030, 0.035], [0.12, 0.20, 0.38]];
+const [IRON, SOOT, EARTH, BROTH, WOOD, PALE_WOOD, BIRCH, CHAR, ASH, STONE, LINEN, RED, ENAMEL, ENAMEL_RIM, JAM, CHECK] = [[0.050, 0.047, 0.046], [0.020, 0.018, 0.018], [0.060, 0.046, 0.036], [0.190, 0.072, 0.040], [0.26, 0.17, 0.095], [0.46, 0.33, 0.19], [0.50, 0.48, 0.44], [0.035, 0.026, 0.022], [0.17, 0.155, 0.145], [0.26, 0.255, 0.25], [0.62, 0.60, 0.55], [0.42, 0.055, 0.045], [0.56, 0.53, 0.46], [0.03, 0.07, 0.22], [0.36, 0.030, 0.035], [0.12, 0.20, 0.38]];
+const [FROTH, FAT] = [[0.50, 0.33, 0.22], [0.42, 0.20, 0.07]];
 const EMBERS = [2.4, 0.52, 0.07];
 const SHAWL = [[0.13, 0.17, 0.25], [0.46, 0.43, 0.35]];
 
@@ -71,6 +74,19 @@ function potOnPoles(figure) {
     rod(figure, foot, top, thick, birchBark(i * 7), 12, 90);
   }
   return figure.add(new THREE.TorusGeometry(0.052, 0.013, 8, 18).rotateX(Math.PI / 2 + 0.3).translate(0, apex.y, 0), [0.30, 0.23, 0.13]);
+}
+
+// Froth round the rim of the broth, and eyes of fat.
+function froth(figure, random) {
+  for (let i = 0; i < 60; i++) {
+    const [turn, out, size] = [random.range(0, 6.3), 0.236 - 0.030 * random() ** 2, random.range(0.008, 0.019)];
+    figure.add(new THREE.SphereGeometry(size, 8, 5).scale(1, 0.35, 1), FROTH.map((c) => c * random.range(0.75, 1.1)), new THREE.Matrix4().setPosition(Math.cos(turn) * out, POT.water, Math.sin(turn) * out));
+  }
+  for (let i = 0; i < 22; i++) {
+    const [turn, out] = [random.range(0, 6.3), 0.19 * Math.sqrt(random())];
+    figure.add(new THREE.CircleGeometry(random.range(0.006, 0.017), 12).rotateX(-Math.PI / 2), FAT, new THREE.Matrix4().setPosition(Math.cos(turn) * out, POT.water + 0.002, Math.sin(turn) * out));
+  }
+  return figure;
 }
 
 // Stones in a ring, and logs that have burnt through in the middle.
@@ -132,16 +148,21 @@ function tableLaid(figure) {
   towel.computeVertexNormals();
   figure.add(towel, (p) => (Math.sin((p.x - TOWEL.x) * 95) > 0.72 ? CHECK : LINEN));
   const side = [[0, 0.004], [0.062, 0.004], [0.070, 0.012], [0.112, 0.070], [0.118, 0.073], [0.110, 0.071], [0.088, 0.050], [0, 0.050]];
-  figure.add(new THREE.LatheGeometry(side.map(([r, y]) => new THREE.Vector2(r, y)), 30).translate(BOWL.x, top, BOWL.z), (p) => (Math.hypot(p.x - BOWL.x, p.z - BOWL.z) < 0.090 && p.y > top + 0.048 ? rough(JAM, 90)(p) : p.y > top + 0.066 ? ENAMEL_RIM : ENAMEL));
+  figure.add(new THREE.LatheGeometry(side.map(([r, y]) => new THREE.Vector2(r, y)), 30).translate(BOWL.x, top, BOWL.z), (p) => (Math.hypot(p.x - BOWL.x, p.z - BOWL.z) < 0.090 && p.y > top + 0.048 ? JAM : p.y > top + 0.066 ? ENAMEL_RIM : ENAMEL));
+  const random = makeRandom(8);
+  for (let i = 0; i < 26; i++) {
+    const [turn, out] = [i * 2.4, 0.070 * Math.sqrt(i / 26)];
+    figure.add(new THREE.SphereGeometry(random.range(0.007, 0.010), 8, 6), JAM.map((c) => c * random.range(0.9, 1.7)), new THREE.Matrix4().setPosition(BOWL.x + Math.cos(turn) * out, top + 0.053, BOWL.z + Math.sin(turn) * out));
+  }
   return figure;
 }
 
-const row = (i) => BOARD.z - 0.141 + i * 0.047;
+const row = (i) => BOARD.z - 0.130 + i * 0.065;
 
 // What came out of the pot so far, and what still stands in it like firewood.
 function straightOnes() {
   const figure = new Figure();
-  for (let i = 0; i < STRAIGHT_ONES; i++) straightSausage(figure, v3(BOARD.x - 0.20 + 0.006 * Math.sin(i * 5), BOARD.top + 0.010, row(i)), v3(BOARD.x + 0.17 + 0.010 * Math.sin(i * 3), BOARD.top + 0.010, row(i)));
+  for (let i = 0; i < STRAIGHT_ONES; i++) straightSausage(figure, v3(BOARD.x - 0.20 + OVER_THE_EDGE[i], BOARD.top + 0.010, row(i)), v3(BOARD.x + 0.17 + OVER_THE_EDGE[i], BOARD.top + 0.010, row(i)));
   for (const [x, z, lean] of [[0.10, 0.10, 0.06], [0.16, 0.02, 0.10], [0.05, 0.17, -0.02]]) straightSausage(figure, v3(x, POT.water - 0.16, z), v3(x + lean, POT.water + 0.17, z + 0.03));
   return figure;
 }
@@ -181,10 +202,11 @@ export class SausageFire {
     for (const { side, shoulder } of this.leida.arms) shoulder.add(shawlEnd(side, SHAWL).build(wool));
     this.leida.root.scale.setScalar(SIZE);
     this.leida.placeAt(STANDS.x, 0, STANDS.z, 0.62);
+    this.leida.wanted = { ...AT_EASE, lean: 0.10, arms: [...AT_EASE.arms] };
     this.paddle = paddle().build(hard);
     this.broth = new THREE.Mesh(new THREE.CircleGeometry(0.244, 34).rotateX(-Math.PI / 2), villageMaterial({ color: new THREE.Color(...BROTH), roughness: 0.16 }, { ambient: 1.4, isVan: true }));
     this.broth.position.y = POT.water;
-    this.things = tableLaid(hearth(potOnPoles(new Figure()), random)).build(hard);
+    this.things = tableLaid(froth(hearth(potOnPoles(new Figure()), random), random)).build(hard);
     this.straight = straightOnes().build(shiny);
     this.crooked = crookedOnes().build(shiny);
     this.hidden = hiddenRing().build(shiny);
@@ -229,8 +251,10 @@ export class SausageFire {
     }
     this.root.updateMatrixWorld(true);
     const seen = listener && this.root.worldToLocal(this.driver.copy(listener));
-    this.stir(dt, seen);
-    this.guests.live(dt, seen);
+    if (distance < MOVES_WITHIN) {
+      this.stir(dt, seen);
+      this.guests.live(dt, seen);
+    }
     this.shine(distance);
   }
 
@@ -245,9 +269,13 @@ export class SausageFire {
     root.localToWorld(lower);
     root.localToWorld(upper.copy(holds));
     const { x, y, z } = listener ?? OVER_POT;
-    const [dx, dy, dz] = [x - STANDS.x, y - EYES, z - STANDS.z];
-    const looks = clamp(wrapAngle(Math.atan2(dx, dz) - leida.root.rotation.y), -NECK_TURNS, NECK_TURNS);
-    leida.wanted = { ...AT_EASE, lean: 0.10, turn: looks, nod: clamp(-dy / Math.hypot(dx, dz), -0.3, 0.6) * 0.75, arms: [leida.reachFor(0, lower, 0.35), leida.reachFor(1, upper, 0.4)] };
+    const dx = x - STANDS.x;
+    const dz = z - STANDS.z;
+    const { wanted } = leida;
+    wanted.turn = clamp(wrapAngle(Math.atan2(dx, dz) - leida.root.rotation.y), -NECK_TURNS, NECK_TURNS);
+    wanted.nod = clamp((EYES - y) / Math.hypot(dx, dz), -0.3, 0.6) * 0.75;
+    wanted.arms[0] = leida.reachFor(0, lower, 0.35);
+    wanted.arms[1] = leida.reachFor(1, upper, 0.4);
     leida.update(dt);
   }
 

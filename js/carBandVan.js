@@ -71,6 +71,8 @@ export const SIMMAN = {
     { on: 'lid', from: 1.04, to: 1.34, share: 0.94, depth: 0.024 },
   ],
   shape: new CarShape({
+    // Behind the loudspeakers.
+    toolsAt: { z: -1.80 },
     nose: 1.76,
     tail: -1.98,
     plan: { halfWidth: 0.780, taper: 0.040, power: 3, cornersFrom: 0.89, cornerCut: 0.120 },
