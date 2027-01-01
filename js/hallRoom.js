@@ -9,6 +9,7 @@ import { RaffleTickets } from './raffleTickets.js';
 import { numbersSheet, onSheet } from './raffleNumbers.js';
 import { STAGE, STAGE_VIEWS, Stage } from './stage.js';
 import { drawPaper } from './noticePapers.js';
+import { Weaving } from './weaving.js';
 import { makeRandom } from './util.js';
 
 const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -21,6 +22,7 @@ const TABLE = { x: 1.02, z: -1.52, width: 1.94, depth: 0.76, top: 0.77 };
 const DRUM_AT = { x: -0.42, z: -1.62 };
 const MACHINE_AT = { x: -1.22, z: -2.36, width: 0.60, height: 0.85, depth: 0.55 };
 const BOARD = { x: LEFT + 0.045, y: 1.62, z: 2.35, width: 1.90, height: 1.16 };
+const BELT = { y: 0.905, width: 1.86, height: 0.094, steps: 32 };
 const SEAT = 0.46;
 const HIP_ABOVE_SEAT = 0.90 - 0.09;
 const [CREAM, OIL_GREEN, WOOD, DARK_WOOD, WHITE, GOLD, BRASS] = [0xe6d8b4, 0x6f8f7c, 0x9a6a3c, 0x5a3118, 0xe9e4d6, 0xc99a3a, 0xc9a24a].map(color);
@@ -54,10 +56,12 @@ const HALL_VIEWS = {
   door: { eye: [0.25, 1.68, 4.45], aim: [0.10, 1.52, -2.4], fov: 58, upright: { eye: [0.55, 1.68, 4.3], aim: [0.45, 1.55, -2.4], fov: 52 } },
   milvi: { eye: [0.62, 1.56, -0.42], aim: [0.62, 1.30, -2.30], fov: 46, upright: { eye: [0.62, 1.56, -0.42], aim: [0.62, 1.14, -2.30], fov: 44 } },
   rein: { eye: [1.46, 1.44, -0.56], aim: [1.78, 1.16, -2.28], fov: 42, upright: { eye: [1.46, 1.44, -0.50], aim: [1.78, 1.36, -2.28], fov: 46 } },
-  audience: { eye: [0.25, 1.46, -0.15], aim: [-1.98, 1.06, 0.44], fov: 42, upright: { eye: [0.35, 1.46, -0.40], aim: [-1.98, 0.78, 0.54], fov: 46 } },
+  audience: { eye: [0.25, 1.46, -0.15], aim: [-1.98, 1.06, 0.44], fov: 42, wide: { eye: [0.25, 1.46, -0.15], aim: [-1.98, 1.26, 0.44], fov: 46 }, upright: { eye: [0.35, 1.46, -0.40], aim: [-1.98, 0.78, 0.54], fov: 46 } },
   drum: { eye: [-0.02, 1.56, -0.16], aim: [-0.20, 1.26, -2.0], fov: 52, upright: { eye: [-0.02, 1.56, -0.10], aim: [-0.16, 1.50, -2.0], fov: 52 } },
   tickets: { eye: [0.32, 1.36, -0.72], aim: [0.24, 0.82, -1.40], fov: 40 },
   table: { eye: [1.02, 1.62, -0.55], aim: [1.04, 0.92, -1.58], fov: 57, upright: { eye: [1.16, 2.02, 0.42], aim: [1.16, 1.16, -1.55], fov: 48 } },
+  musician: { eye: [0.10, 1.60, 1.30], aim: [-0.58, 1.26, -0.86], fov: 40, upright: { eye: [0.10, 1.60, 1.30], aim: [-0.58, 1.02, -0.86], fov: 44 } },
+  'other couple': { eye: [1.50, 1.60, 1.35], aim: [1.30, 1.32, -0.55], fov: 46, wide: { eye: [1.50, 1.60, 1.45], aim: [1.30, 1.42, -0.55], fov: 50 }, upright: { eye: [1.50, 1.60, 1.45], aim: [1.30, 1.04, -0.55], fov: 52 } },
   machine: { eye: [-0.92, 1.42, -0.62], aim: [-1.20, 0.66, -2.36], fov: 44 },
   ...STAGE_VIEWS,
   ...Object.fromEntries(PAPERS.map((paper, i) => [`paper ${i}`, paperView(paper)])),
@@ -462,6 +466,20 @@ export class HallRoom extends Showroom {
       drawPaper(papers[i])(image.getContext('2d'), image.width, image.height);
       map.needsUpdate = true;
     });
+  }
+
+  // What you danced, woven over and over.
+  hangBelt(figure) {
+    if (!figure) return;
+    if (!this.belt) {
+      this.beltWeaving = new Weaving(document.createElement('canvas'), { thread: 4, threadsPerStep: 14 });
+      this.beltWeaving.repeat(figure, BELT.steps);
+      this.belt = this.picture(this.beltWeaving.canvas, BOARD.x + 0.03, BELT.y, BOARD.z, BELT.width, BELT.height, Math.PI / 2);
+      this.castShadowsOf(this.belt);
+      return;
+    }
+    this.beltWeaving.repeat(figure, BELT.steps);
+    this.belt.material.map.needsUpdate = true;
   }
 
   light() {

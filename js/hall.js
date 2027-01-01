@@ -1,7 +1,8 @@
+import { Dance } from './dance.js';
 import { FrontDoor } from './frontDoor.js';
 import { HallRoom } from './hallRoom.js';
 import { houses } from './layout.js';
-import { ALWAYS_THERE, TONIGHT, WANTED } from './notices.js';
+import { ALWAYS_THERE, WANTED, tonight } from './notices.js';
 import { inTurn } from './inTurn.js';
 import { Play } from './play.js';
 import { Raffle } from './raffle.js';
@@ -25,16 +26,21 @@ export class Hall extends Venue {
   constructor(village) {
     super(village, {
       house: hall, entrance: hall.doorstep, name: NAME, storedAs: 'hall', atDoor: AT_DOOR, viewOf: VIEW_OF, hearsWithin: HEARS_WITHIN,
-      memory: { visits: 0, lot: 0, laid: null, yours: [], given: [], tickets: 0, unseen: null, owed: 0, grandWins: 0, wasTreated: false, plays: 0, endings: [], unseenEnding: null, wasPaid: false },
+      memory: { visits: 0, lot: 0, laid: null, yours: [], given: [], tickets: 0, unseen: null, owed: 0, grandWins: 0, wasTreated: false, plays: 0, endings: [], unseenEnding: null, wasPaid: false, dances: 0, figure: null },
     });
     this.raffle = new Raffle(this);
     this.play = new Play(this);
+    this.dance = new Dance(this);
     this.reset();
   }
 
-  // What there is to do here. A phone has room for four answers, and Milvi has four: whatever comes next needs a way in of its own.
-  get programme() {
+  // A phone has room for four answers, and Milvi has four: whatever else there is to do needs a way in of its own.
+  get atMilvis() {
     return [this.raffle, this.play];
+  }
+
+  get programme() {
+    return [...this.atMilvis, this.dance];
   }
 
   reset() {
@@ -102,7 +108,7 @@ export class Hall extends Venue {
     const { found } = this.village.album;
     const wanted = WANTED.filter(({ until }) => !found.has(until));
     const always = (after) => inTurn(ALWAYS_THERE, visits + after);
-    return [TONIGHT[this.village.evenings.evening.name], inTurn(wanted, visits) ?? always(1), always(0)];
+    return [tonight(this.village.evenings.evening.name, this.memory.dances ? 4 : 3), inTurn(wanted, visits) ?? always(1), always(0)];
   }
 
   // Lines of whoever is not here tonight are left out.
@@ -125,7 +131,7 @@ export class Hall extends Venue {
   // Everything ends up here again.
   atDesk() {
     this.pose('milvi', ASKS, [
-      ...this.programme.map((item) => item.answer),
+      ...this.atMilvis.map((item) => item.answer),
       { text: ['Loen teadetetahvlit', 'Read the notice board'], does: () => this.read(0) },
       { text: ['Lähen edasi', 'Back to the road'], does: () => this.sayGoodbye() },
     ]);
@@ -137,7 +143,17 @@ export class Hall extends Venue {
     this.game.say(...this.papers[index].reads, READS_FOR);
     const next = { text: ['Järgmine teade', 'The next notice'], does: () => this.read(index + 1) };
     const back = { text: ['Tagasi Milvi juurde', 'Back to Milvi'], does: () => this.atDesk() };
-    this.ask(this.papers[index + 1] ? [next, back] : [back]);
+    const { invitesTo } = this.papers[index];
+    this.ask([...(invitesTo ? [this[invitesTo].answer] : []), ...(this.papers[index + 1] ? [next] : []), back]);
+  }
+
+  press(code) {
+    return this.programme.some((item) => item.press?.(code));
+  }
+
+  updateIndoors(dt) {
+    super.updateIndoors(dt);
+    for (const item of this.programme) item.update?.(dt);
   }
 
   sayGoodbye() {

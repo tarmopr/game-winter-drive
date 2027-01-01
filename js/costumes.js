@@ -79,6 +79,58 @@ export const apronSkirt = (materials) => sewn(materials, (kit) => {
   for (const flip of [false, true]) kit.grid('cloth', 36, 14, skirt, (p) => (isRed(p) ? RED : LINEN), { flip });
 });
 
+// Striped from the waist down, as skirts are in every parish, and in every parish differently. These are the stripes of this one.
+const striped = (threads) => threads.flatMap(([hex, many]) => Array(many).fill(color(hex)));
+// Every parish has its own, and Evi and Tiiu come from two.
+export const SKIRT_CLOTH = {
+  evi: striped([[0x8f1d22, 5], [0xd9a63c, 1], [0x1f4f37, 3], [0xe2dccb, 1], [0x22305c, 3], [0xc4562a, 1], [0x15151a, 2], [0xd9a63c, 1]]),
+  tiiu: striped([[0x22305c, 5], [0xe2dccb, 1], [0x8f1d22, 2], [0x5d83a8, 3], [0xd9a63c, 1], [0x15151a, 2], [0xe2dccb, 1], [0x1f4f37, 2]]),
+};
+const HEM = 0.055;
+
+export const folkSkirt = (materials, cloth) => sewn(materials, (kit) => {
+  const waves = 19;
+  const at = (turn, v) => {
+    const out = 0.205 + 0.155 * v ** 0.85 + 0.016 * v * Math.sin(turn * waves);
+    return v3(Math.sin(turn) * out, WAIST + 0.015 - v * 0.64, Math.cos(turn) * out * 0.94 + 0.010);
+  };
+  const stripes = cloth.length * 5;
+  for (let i = 0; i < stripes; i++) {
+    const [from, to] = [(i / stripes) * Math.PI * 2, ((i + 1) / stripes) * Math.PI * 2];
+    const tint = cloth[i % cloth.length];
+    for (const flip of [false, true]) kit.grid('cloth', 2, 9, (u, v) => at(from + (to - from) * u, v), (p) => (p.y < WAIST - 0.625 + HEM ? cloth[0] : tint), { flip });
+  }
+});
+
+// In a whirl the hem flies out, and the waist stays where it is.
+export function flare(skirt, share) {
+  skirt.traverse(({ geometry }) => {
+    if (!geometry) return;
+    const { position } = geometry.attributes;
+    const still = geometry.userData.still ??= position.array.slice();
+    for (let i = 0; i < position.count; i++) {
+      const y = still[i * 3 + 1];
+      const down = Math.max(0, WAIST - y) / 0.64;
+      const out = 1 + 0.36 * share * down;
+      position.setXYZ(i, still[i * 3] * out, y + 0.07 * share * down ** 2, still[i * 3 + 2] * out);
+    }
+    position.needsUpdate = true;
+  });
+}
+
+// For weddings, funerals and dancing.
+export const feltHat = (materials) => sewn(materials, (kit) => {
+  const [felt, ribbon] = [color(0x1a1a1d), color(0x8f1d22)];
+  const rows = [[0.158, 0.046], [0.150, 0.041], [0.104, 0.048], [0.106, 0.050], [0.105, 0.078], [0.102, 0.080], [0.098, 0.150], [0.088, 0.168], [0.040, 0.160], [0, 0.158]];
+  const at = (u, row) => {
+    const [out, up] = rows[row];
+    const turn = u * Math.PI * 2;
+    return v3(Math.sin(turn) * out, up + 0.016 + 0.010 * Math.cos(turn * 2) * (row < 2 ? 1 : 0), Math.cos(turn) * out * 1.12 - 0.006);
+  };
+  kit.grid('cloth', 40, rows.length - 1, (u, v) => at(u, Math.round(v * (rows.length - 1))), (p) => (p.y > 0.065 && p.y < 0.095 && Math.hypot(p.x, p.z) < 0.125 ? ribbon : felt));
+  kit.grid('cloth', 40, 1, (u, v) => at(u, 1 + Math.round(v)).add(v3(0, -0.004, 0)), felt, { flip: true });
+});
+
 export const shawl = (materials) => sewn(materials, (kit) => {
   const [wool, fringe] = [color(0x4a3560), color(0xc9a24a)];
   kit.grid('cloth', 40, 10, (u, v) => {

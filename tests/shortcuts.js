@@ -220,6 +220,34 @@ async function playTo(ending, whispers = [0, 0, 0], memory = {}) {
   await pickFrom(ending);
 }
 
+// From the notice board to the floor, round after round, with a clap whenever somebody feels like it, until something is found.
+async function danceUntil(find, feelsLikeClapping) {
+  const { hall } = stories;
+  await goInto(hall);
+  await until(() => choice.isOpen);
+  hall.read(0);
+  await pickFrom('Tantsin kaasa');
+  while (!isFound(find)) {
+    await until(() => hall.dance.round || choice.isOpen);
+    if (choice.isOpen) await pickFrom('Järgmine ring');
+    else await danceRound(hall.dance, feelsLikeClapping);
+  }
+}
+
+async function danceRound(dance, feelsLikeClapping) {
+  const { round } = dance;
+  dance.clap('o');
+  for (let frames = 0; dance.round === round; frames++) {
+    const sign = feelsLikeClapping(round);
+    if (sign) dance.clap(sign);
+    pass(STEP);
+    if (frames % 60 === 0) await breathe();
+  }
+}
+
+const inTheSilence = ({ bar, tally }) => bar?.kind === 'silence' && !tally.solos && 'o';
+const afterTheMusic = ({ claps, time }) => claps.find(({ kind, isMet, at }) => kind === 'over' && !isMet && Math.abs(at - time) < 0.02)?.sign;
+
 // Something out of the boot, and what is said when choosing what to do with it.
 async function fromBoot(thing, estonian) {
   const { bootVisit, purse } = village;
@@ -1174,6 +1202,9 @@ const PLAYS = {
   play: () => playTo('Kass!'),
   'prompter did it': () => playTo('Ei ütle midagi'),
   'every ending': () => playTo('Vanaema!', [0, 0, 1], { endings: ['cat', 'constable', 'nobody', 'prompter'] }),
+  'folk dance': () => danceUntil('folk dance', () => null),
+  'solo clap': () => danceUntil('solo clap', inTheSilence),
+  encore: () => danceUntil('encore', afterTheMusic),
   'sour cream': async () => { stopBeside(stories.nightShop); await until(() => stories.nightShop.canServe); hush(); await fromBoot('sourCream', 'Poe-Mairele'); },
   rooster: () => giveAtDoor('mae', 'alarm', 'Evile'),
   sepikoda: () => goInto(stories.smithy),

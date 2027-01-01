@@ -1,11 +1,15 @@
 // What hangs on the notice board: how it looks, and what it says to whoever reads it.
-const alsoTonight = (lines, estonian, english) => ({
-  style: 'poster', title: 'TÄNA', lines: ['Loterii', 'Iga loos võidab!', '', ...lines],
-  reads: [`TÄNA: loterii. Iga loos võidab! ${estonian}`, `TONIGHT: a raffle. Every ticket wins! ${english}`],
-});
+const DANCERS = { 3: ['3 inimest', 'kolm inimest', 'three people'], 4: ['4 inimest', 'neli inimest', 'four people'] };
+const alsoTonight = (lines, estonian, english) => (dancers) => {
+  const [written, counted, inEnglish] = DANCERS[dancers];
+  return {
+    style: 'poster', title: 'TÄNA', lines: ['Loterii. Rahvatants:', `2 paari, ${written}`, '', ...lines], invitesTo: 'dance',
+    reads: [`TÄNA: loterii. Rahvatants: kaks paari, ${counted}. ${estonian}`, `TONIGHT: a raffle. Folk dancing: two couples, ${inEnglish}. ${english}`],
+  };
+};
 
 export const TONIGHT = {
-  gingerbread: alsoTonight(['Rahvatants:', '2 paari, 3 inimest'], 'Rahvatants: kaks paari, kolm inimest.', 'Also folk dancing: two couples, three people.'),
+  gingerbread: alsoTonight(['Piparkoogid', 'said eile otsa'], 'Piparkoogid said eile otsa.', 'The gingerbread ran out yesterday.'),
   post: alsoTonight(['Loeng jääb ära:', 'lektor on nohus'], 'Loeng „Kuidas mitte külmetuda“ jääb ära, lektor on nohus.', 'The lecture “How not to catch a cold” is cancelled. The lecturer has a cold.'),
   firewood: alsoTonight(['Kino. Oma halg', 'palun kaasa!'], 'Kino. Oma halg palun kaasa!', 'Also a film. Please bring your own log.'),
   sauerkraut: alsoTonight(['Kokandusring:', 'aknad on lahti'], 'Kokandusringis on kapsas. Aknad on lahti.', 'The cookery club is doing cabbage. The windows will be open.'),
@@ -14,10 +18,13 @@ export const TONIGHT = {
   singers: alsoTonight(['Kooriproov.', 'Koor on kirikus'], 'Kooriproov. Koor on kirikus.', 'Choir practice. The choir is at church.'),
 };
 
+export const tonight = (evening, dancers) => TONIGHT[evening](dancers);
+
 const notice = (style, title, lines, estonian, english, more) => ({ style, title, lines, reads: [estonian, english], ...more });
 
 // Somebody in the village wants something. It hangs there until that has been found.
 export const WANTED = [
+  notice('handwritten', 'Rahvatants', ['otsib neljandat.', 'Oskus ei ole', 'tähtis. Jalad on.', 'Milvi'], 'RAHVATANTS otsib neljandat. Oskus ei ole tähtis. Jalad on. Milvi.', 'FOLK DANCERS seek a fourth. Skill does not matter. Feet do. Milvi.', { until: 'folk dance', invitesTo: 'dance' }),
   notice('handwritten', 'Näitering', ['otsib suflööri,', 'publikut ja', 'hapukoort.', 'Milvi'], 'NÄITERING otsib suflööri, publikut ja hapukoort. Milvi.', 'THE DRAMA CLUB is looking for a prompter, an audience and some sour cream. Milvi.', { until: 'play' }),
   notice('handwritten', 'Vahetan', ['kuke', 'äratuskella vastu', 'Endiselt kiire!', 'Evi'], 'VAHETAN kuke äratuskella vastu. Endiselt kiire! Evi.', 'WILL SWAP: a rooster for an alarm clock. Still urgent! Evi.', { until: 'rooster' }),
   notice('squared', 'Vahetan', ['äratuskella', 'kausi vastu.', 'Ei kuule nagunii.', 'Tiiu'], 'VAHETAN äratuskella kausi vastu. Ei kuule nagunii. Tiiu Ojalt.', 'WILL SWAP: an alarm clock for a bowl. I cannot hear it anyway. Tiiu at Oja.', { until: 'good swap' }),

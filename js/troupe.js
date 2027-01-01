@@ -33,7 +33,7 @@ const PAWS = both({ forward: 0.22, out: 0.04, bend: 1.95, inward: 0.12 });
 const IN_LAP = both({ forward: 0.42, out: 0.06, bend: 1.05, inward: 0.55 });
 const BEHIND_BACK = both({ forward: -0.45, out: 0.16, bend: 0.75, inward: 0.9 });
 const CARRIES = { forward: 0.30, out: 0.12, bend: 1.45, inward: 0.20 };
-const RESTING = { evi: AT_EASE.arms, rein: BEHIND_BACK, milvi: PAWS, tiiu: IN_LAP };
+export const RESTING = { evi: AT_EASE.arms, rein: BEHIND_BACK, milvi: PAWS, tiiu: IN_LAP };
 
 // Where a hand goes on a head, found again in every frame, because a head moves. The elbows go out, or the arms would cross.
 const ELBOWS_OUT = 0.95;

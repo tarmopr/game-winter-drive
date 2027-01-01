@@ -2,6 +2,15 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.73.0 (2027-01-01)
+
+- **Two couples, three people.** That has been hanging on the notice board of the village hall for weeks. Read it, and you are the fourth.
+- **Left, right, together.** The woven belt says which hands are next. You can keep your mittens on: then nobody hears you miss.
+- **Three partners.** Evi goes by the belt. Rein loves the pauses, in which nobody claps. Nobody. Tiiu hears no music at all, so you show her, and she does it after you.
+- **There are no mistakes, only new versions.** What you make up is woven into a belt, and it hangs in the hall on your next visit.
+- Milvi plays the red accordion. Whoever is away is danced by a mop, in a skirt.
+- Three new pictures for the album and one more line on Muri's list, where the village hall now has a page of its own.
+
 ## 1.72.0 (2027-01-01)
 
 - **The threshing barn.** Out in the field in the south somebody is threshing at night. It sounds like three men. Both gates stand open: drive in at one end and out at the other.

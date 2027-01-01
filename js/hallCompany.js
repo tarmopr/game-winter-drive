@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Company } from './company.js';
+import { DanceFloor } from './danceFloor.js';
 import { HALL_PEOPLE } from './hallPeople.js';
 import { keyRing, readingGlasses } from './hallTrinkets.js';
 import { Troupe } from './troupe.js';
@@ -47,6 +48,7 @@ export class HallCompany extends Company {
     rein.resting = [v3(x + 0.16, room.stampsAt.y + 0.03, z + 0.42), v3(x - 0.18, room.stampsAt.y + 0.03, z + 0.42)];
     this.usually = new Map(Object.values(this.guests).map((guest) => [guest, { place: guest.root.position.clone(), wantedHeading: guest.heading, pose: guest.pose, resting: guest.resting }]));
     this.troupe = new Troupe(this, room);
+    this.floor = new DanceFloor(this, room);
   }
 
   dressUp({ head, body }) {
@@ -68,6 +70,7 @@ export class HallCompany extends Company {
   }
 
   watchedBy(guest) {
+    if (this.floor.isOpen) return this.floor.watchedBy(guest);
     return this.troupe.isOnStage ? this.troupe.watchedBy(guest) : super.watchedBy(guest);
   }
 

@@ -5,12 +5,13 @@ import { smoothstep, valueNoise } from './util.js';
 import { knit } from './mittenPattern.js';
 import { textureOf } from './coachwork.js';
 
-const [UPPER, FORE] = [0.300, 0.265];
+const UPPER = 0.300;
+export const FORE = 0.265;
 const SHOULDER = { aside: 0.175, y: 0.880, z: -0.15 };
 const ELBOW_POINTS = v3(0.34, -1.00, -0.10);
-const STITCH = 0.0027;
+export const STITCH = 0.0027;
 const WOOL = { ground: '#6f1410', light: '#e8dfca', accent: '#1d1a1c', shade: '#1c0504' };
-const KNITTED = { across: 26, along: 52, pixels: 10, wool: WOOL };
+export const KNITTED = { across: 26, along: 52, pixels: 10, wool: WOOL };
 const CUFF = [0.50, 0.45, 0.36];
 
 // In the hand's own frame a rim runs along x, y points out from it, and z towards whoever holds it.
@@ -54,11 +55,14 @@ function cuff() {
   return new Figure().sculpt(v3(0, 0, FORE - 0.006), (p) => band(p) - ribs(p), (p) => CUFF.map((v, i) => v + (PATTERN[i] - v) * smoothstep(0.0055, 0.0035, Math.abs(p.z - FORE - 0.004))), { across: 110, down: 26, reach: 0.12 });
 }
 
+// Runs along z, from the elbow to the wrist.
+export const forearm = (figureMaterial) => new THREE.Group().add(hemmed(sleeve(FORE - 0.030, 0.040, 0.027), FORE - 0.030, 0.027).build(figureMaterial), cuff().build(figureMaterial));
+
 class Arm {
   constructor(side, parts, root) {
     this.side = side;
     this.upper = parts.upper.clone();
-    this.fore = new THREE.Group().add(parts.fore.clone(), parts.cuff.clone());
+    this.fore = parts.fore.clone();
     this.hand = new THREE.Group().add(parts.mitten.clone());
     this.hand.matrixAutoUpdate = false;
     root.add(this.upper, this.fore, this.hand);
@@ -90,6 +94,6 @@ class Arm {
 export function buildArms(bodywork, figureMaterial, root) {
   const wool = bodywork.inside({ map: textureOf(knit(KNITTED)), roughness: 1 }, { wrap: 0.35, ambient: 1.2 });
   wool.map.wrapS = wool.map.wrapT = THREE.RepeatWrapping;
-  const parts = { upper: sleeve(UPPER, 0.050, 0.040).build(figureMaterial), fore: hemmed(sleeve(FORE - 0.030, 0.040, 0.027), FORE - 0.030, 0.027).build(figureMaterial), mitten: mitten(wool), cuff: cuff().build(figureMaterial) };
+  const parts = { upper: sleeve(UPPER, 0.050, 0.040).build(figureMaterial), fore: forearm(figureMaterial), mitten: mitten(wool) };
   return { left: new Arm(1, parts, root), right: new Arm(-1, parts, root) };
 }

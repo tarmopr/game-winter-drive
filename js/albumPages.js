@@ -15,6 +15,7 @@ const PERSON = 'M24 14a5 5 0 1 0-.1 0M14 29c0-8 4-12 10-12s10 4 10 12M18 5c2-4 1
 const RAKE = 'M24 29V9M15 9h18M15 9v5M20 9v5M28 9v5M33 9v5';
 const PARCEL = 'M11 11h26v17H11zM24 11v17M11 17h26M24 11c-6 0-7-6-3-6 2 0 3 6 3 6s1-6 3-6c4 0 3 6-3 6';
 const MASK = 'M14 8c6-3 14-3 20 0 1 10-3 19-10 19S13 18 14 8zM19 14h3M26 14h3M20 20c3 2 5 2 8 0';
+const MITTENS = 'M9 29V14c0-7 11-7 11 0v15zM20 20c2-4 5-2 4 0l-4 5M39 29V14c0-7-11-7-11 0v15zM28 20c-2-4-5-2-4 0l4 5M9 25h11M28 25h11';
 const RADIO = 'M9 12h30v16H9zM14 12 30 4M17 20a3 3 0 1 0 .1 0M28 17h7M28 21h7';
 
 const CAR = 'M4 22v-6l7-2 5-7h14l7 7 6 2v6zM17 14h13M23 7v7M9 22a4 4 0 1 0 8 0a4 4 0 1 0-8 0M30 22a4 4 0 1 0 8 0a4 4 0 1 0-8 0M43 12l4-2M44 16h4';
@@ -160,6 +161,9 @@ export const PAGES = [
     play: { caption: ['Kadunud hapukoor', 'The missing sour cream'], outline: MASK },
     'prompter did it': { caption: ['Suflöör!', 'It was the prompter'], outline: MASK },
     'every ending': { caption: ['Viis lõppu', 'Solved five times'], outline: MASK },
+    'folk dance': { caption: ['Kaks paari, neli inimest', 'Two couples, four people'], outline: MITTENS },
+    'solo clap': { caption: ['Soolo, üks plaks', 'A solo, one clap'], outline: MITTENS },
+    encore: { caption: ['Muusika lõppes juba', 'The music had stopped'], outline: MITTENS },
     'sour cream': { caption: ['Poes on hapukoort!', 'The shop has sour cream'], outline: HOUSE },
     rooster: { caption: ['Kukk ütles ei', 'The rooster said no'], outline: HOUSE },
   } },

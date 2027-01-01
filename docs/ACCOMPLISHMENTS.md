@@ -39,7 +39,7 @@ To play one by hand on the live site, use the **How** column and these from the 
 
 A **sample** is a point along a road, roughly one per metre: `(await import('./js/layout.js')).roads[0].samples[762]` gives its `x` and `z`. Road 0 is the main road, road 1 the lane in the west.
 
-## Muri's album (230)
+## Muri's album (233)
 
 A picture is taken when something turns up for the first time. The album outlives the round.
 
@@ -196,7 +196,7 @@ Everything you are given or buy lies in the boot. It opens with **I**, with **Bo
 | `sauna hens` | Kolm kana laval<br>Three hens on the bench | Buy a drink to take along at the pub (**Kaasa** on the menu, 0.20 € more than a glass) and pass the tankard round on the bench. |
 | `last on the bench` | Viimane laval<br>Last one on the bench | Keep throwing water on the stones until everybody else has left. |
 
-### The village hall (Rahvamaja, 9)
+### The village hall (Rahvamaja, 12)
 
 The yellow house by the main road, at 51, 180. Stop at its gate and choose **Astun sisse**. It is open on every evening, but not with a passenger in the car, so on an evening of fetching people home only once all are there.
 
@@ -209,6 +209,9 @@ The yellow house by the main road, at 51, 180. Stop at its gate and choose **Ast
 | `play` | Kadunud hapukoor<br>The missing sour cream | Choose **Aitan näitemänguga**. Pull the rope three times; after the second it sticks. Three times somebody forgets a line: whisper one of three words, and they say it, or what they took it for. Each word throws suspicion on somebody. At the thunder shake the tin, tip out the snow or crank the wind; too early gets a complaint, and all three will do. At the end Rein forgets who the thief is. Call out one of those your whispers have made suspicious. The picture is taken when they bow. **Lõpetame siin** ends it at any whisper, and does not count. |
 | `prompter did it` | Suflöör!<br>It was the prompter | At the end choose **Ei ütle midagi**. |
 | `every ending` | Viis lõppu<br>Solved five times | See all five: the cat, the constable, Granny, nobody and the prompter. From one play to the next there are two sets of words, so whoever wants somebody caught may have to look for another word. |
+| `folk dance` | Kaks paari, neli inimest<br>Two couples, four people | Choose **Loen teadetetahvlit**, and then **Tantsin kaasa** under tonight's notice. The belt at the bottom says which hands are next: left, right, or your own two together. Arrow keys or A, S and D on a keyboard, three plates on a phone, each with the third of the screen above it. The first clap starts the music. Three rounds: with Evi as it is written, with Rein with pauses, and with Tiiu, who repeats whatever you make up in two bars. The picture is taken after the third round, also for somebody who has not clapped once. What you made up in Tiiu's round is woven into a belt under the notice board. **Tagasi Milvi juurde** between the rounds ends it, and does not count. |
+| `solo clap` | Soolo, üks plaks<br>A solo, one clap | Clap in a pause of Rein's round, when the music is silent too. |
+| `encore` | Muusika lõppes juba<br>The music had stopped | When the third round is over, Tiiu goes on clapping, because she has not heard that the music has stopped. Clap along at least four of her eight times. Then dance the fast round that follows to its end. |
 | `sour cream` | Poes on hapukoort!<br>The shop has sour cream | Milvi pays the prompter with a jar of sour cream after the first play, and with another one whenever there is none in the boot. Give it to Poe-Maire. |
 | `rooster` | Kukk ütles ei<br>The rooster said no | Win the alarm clock, which lies on the first table and on the fourth, and give it to Evi at Mäe. |
 
@@ -456,11 +459,11 @@ They follow the real date. **Calendar** in *What shall we do tonight?* on the st
 | `longest ride` | Pikk liug<br>A long slide | Shrovetide: stop beside Linda, tow her sledge, get up speed on a straight and let go of the rope (Enter, the button, or the horn). It takes 40 m. |
 | `flag day` | Lipp vardasse<br>Flag day | Independence Day (24 February): honk near a house with its flag out. |
 
-## Muri's list (96)
+## Muri's list (97)
 
-The list holds the **main** accomplishments, the album holds every one. What only stands in the album is under [Side accomplishments](#side-accomplishments-35).
+The list holds the **main** accomplishments, the album holds every one. What only stands in the album is under [Side accomplishments](#side-accomplishments-37).
 
-In the pause menu, on 9 pages, and in the picture of the last house. The arrows turn the pages, and the menu opens on the page of the newest line. A tap on a line shows its hint. A line with several finds is done when all of them have turned up. Muri says a hint aloud after about two minutes of driving without any discovery.
+In the pause menu, on 10 pages, and in the picture of the last house. The arrows turn the pages, and the menu opens on the page of the newest line. A tap on a line shows its hint. A line with several finds is done when all of them have turned up. Muri says a hint aloud after about two minutes of driving without any discovery.
 
 Once every delivery of the evening is made, the end card and the road show how many lines are done, and the end card names three that are still open.
 
@@ -514,7 +517,7 @@ Once every delivery of the evening is made, the end card and the road show how m
 | Drink tea in four quiet places. | `tea by the fields`, `tea by the church`, `tea by the lake`, `tea by the bog` |
 | Meet somebody who lives in a well. | `nakk` |
 
-### In the warm (Soojas, 12)
+### In the warm (Soojas, 9)
 
 | Line | Find |
 | --- | --- |
@@ -524,12 +527,18 @@ Once every delivery of the evening is made, the end card and the road show how m
 | Earn a seat on the bench. | `sauna bench` |
 | Stand a round in the heat. | `sauna hens` |
 | Be the last one sitting. | `last on the bench` |
-| Win something. It is unavoidable. | `rahvamaja`, `raffle` |
-| Win what nobody can carry. | `grand prize` |
-| Whisper, and hear it said aloud. | `play` |
 | Live through a whole week. | `gingerbread evening`, `post evening`, `firewood evening`, `sauerkraut evening`, `spruce evening`, `sauna evening`, `singers evening` |
 | Win or lose at everything there is. | `turakas`, `must notsu`, `usun ei usu` |
 | Pay for everybody. | `round` |
+
+### At the village hall (Rahvamajas, 4)
+
+| Line | Find |
+| --- | --- |
+| Win something. It is unavoidable. | `rahvamaja`, `raffle` |
+| Win what nobody can carry. | `grand prize` |
+| Whisper, and hear it said aloud. | `play` |
+| Be the fourth of two couples. | `folk dance` |
 
 ### On the road (Teel, 10)
 
@@ -605,7 +614,7 @@ Once every delivery of the evening is made, the end card and the road show how m
 | Send a sledge much too far. | `longest ride` |
 | Salute the flag. | `flag day` |
 
-### Side accomplishments (35)
+### Side accomplishments (37)
 
 These are in the album only, each for a reason. The check `docs` fails when a find is neither on the list nor here.
 
@@ -620,6 +629,8 @@ These are in the album only, each for a reason. The check `docs` fails when a fi
 | `own present` | One of the ways on from `raffle`, and only luck brings it |
 | `prompter did it` | One of the endings of `play` |
 | `every ending` | The long way on from `play` |
+| `solo clap` | A mishap in the middle of `folk dance`, and the best one there is |
+| `encore` | One of the ways on from `folk dance` |
 | `sour cream` | One of the answers to a present, and Milvi all but says whom it is for |
 | `rooster` | One of the answers to a present. A notice at the village hall gives it away. |
 | `queasy` | A mishap |

@@ -79,6 +79,13 @@ export const LONG_JOHNS_POLKA = {
   chords: 'G G C G D G D G C C D G Am G D G',
 };
 
+// For two couples with three people in them. Its bars are told apart by ear, because somebody has to dance to them.
+export const POLKA_FOR_A_PAIR_AND_A_HALF = {
+  title: ['Pooleteise paari polka', 'A polka for a pair and a half'], instrument: 'accordion', beat: 0.30, repeats: 1,
+  melody: 'g5 e5 c5 e5 | g5 a5 g5 - | f5 d5 b4 d5 | f5 g5 f5 - | e5 c5 g4 c5 | f5 a5 g5 f5 | e5 d5 c5 b4 | c5 c5 c5 - | a5 a5 f5 a5 | g5 . e5 c5 | f5 f5 d5 f5 | e5 . c5 - | c5 e5 g5 e5 | a5 f5 c6 a5 | g5 e5 d5 b4 | c5 g4 c5 -',
+  chords: 'C C G G C F G C F C G C C F G C',
+};
+
 export const TAPES = [
   { find: 'fiddle tape', tune: FIDDLE_REINLENDER, label: [0.62, 0.45, 0.12], says: ['Kassett! „Viiul. Üle mitte lindistada.“', 'A cassette! “Fiddle. Do not record over.”'] },
   { find: 'jaw harp tape', tune: JAW_HARP, label: [0.16, 0.38, 0.20], says: ['Kassett! „Parmupill, 90 minutit.“', 'A cassette! “Jaw harp, 90 minutes.”'] },

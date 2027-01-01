@@ -28,6 +28,9 @@ const STAGE_LIGHTS = [
   { position: v3(0.5, 2.72, 0.6), power: 105, aim: v3(0, 1.75, -4.7) }, { position: v3(0, 1, 0), power: 0.30 },
 ];
 
+// The lamp over the raffle table hangs so high that everybody on the floor gets a moustache. For a dance it comes from behind you.
+const FLOOR_LIGHT = { position: v3(0.25, 2.10, 3.10), power: 30, aim: v3(0.70, 1.20, -0.30) };
+
 // From the prompter's box, at the feet of everybody. A low screen looks higher up, so that the faces are below what is said. An upright phone has room for one at a time, or for all of them from the middle of the hall.
 const BOX = [0.12, 1.42, -1.72];
 const LOW_SCREEN = 400;
@@ -186,6 +189,16 @@ export class Stage {
   // The lamps of the hall become the footlights. No light is added, because each one would cost something in every frame, all evening.
   borrow({ lamps, spot, daylight }) {
     this.lights = [...lamps, spot, daylight].map((light, i) => ({ light, home: { position: light.position.clone(), power: light.intensity, aim: light.target?.position.clone() }, there: STAGE_LIGHTS[i] }));
+    this.spot = this.lights.find(({ light }) => light === spot);
+    this.overTable = this.spot.home;
+  }
+
+  lightFloor() {
+    this.spot.home = FLOOR_LIGHT;
+  }
+
+  lightTable() {
+    this.spot.home = this.overTable;
   }
 
   close() {

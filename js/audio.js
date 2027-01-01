@@ -914,6 +914,23 @@ export class SoundScape {
     for (let i = 0; i < 7; i++) for (const [from, gain, beat] of [[1300, 0.16, 0.36], [620, 0.13, 0.38]]) this.burst({ from, to: from * 0.8, q: 1.4, seconds: 0.05, gain: gain * (1 - i * 0.08), delay: 0.25 + i * beat + this.random() * 0.04 });
   }
 
+  // Two bare hands.
+  clapHands(delay, into) {
+    this.burst({ from: 1500, to: 1100, q: 1.5, seconds: 0.045, gain: 0.32, delay, into });
+    this.burst({ from: 640, to: 480, q: 1.3, seconds: 0.05, gain: 0.24, delay, into });
+  }
+
+  // Two in mittens only ever go "poff".
+  clapMittens() {
+    this.burst({ filter: 'lowpass', from: 820, to: 240, seconds: 0.09, gain: 0.55 });
+  }
+
+  // A heel on a wooden floor.
+  tapFoot(delay, into) {
+    this.burst({ filter: 'lowpass', from: 420, to: 90, seconds: 0.10, gain: 0.89, delay, into });
+    this.burst({ from: 1100, to: 700, q: 2, seconds: 0.025, gain: 0.11, delay, into });
+  }
+
   slideGlass() {
     this.burst({ filter: 'bandpass', from: 1500, to: 700, q: 1.8, seconds: 0.5, attack: 0.03, gain: 0.10 });
   }

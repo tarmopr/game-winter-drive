@@ -22,6 +22,7 @@ export default async (page, shot) => {
     globalThis.goOut = async () => { await a.indoors.leave(); await settled(); };
     globalThis.atGate = () => a.placeCar(gate.x, gate.z, Math.atan2(x - gate.x, z - gate.z));
     globalThis.pick = (index) => { until(() => a.choice.isOpen); a.choice.pick(index); };
+    globalThis.pickSaying = (words) => { until(() => a.choice.isOpen); a.choice.pick(a.choice.answers.findIndex(([estonian]) => estonian === words)); };
     globalThis.pullTicket = () => { pick(0); pick(1); until(() => a.choice.isOpen); };
     globalThis.aboard = () => purse.aboard.length;
   });
@@ -54,10 +55,10 @@ export default async (page, shot) => {
   say('three notices hang on the board, and the last one leads back', await page.evaluate(() => {
     heard.length = 0;
     pick(2);
-    pick(0);
-    pick(0);
+    pickSaying('Järgmine teade');
+    pickSaying('Järgmine teade');
     const read = heard.length;
-    pick(0);
+    pickSaying('Tagasi Milvi juurde');
     return read === 3 && hall.papers.length === 3 && a.choice.isOpen && hasHeard('What shall it be?');
   }));
 

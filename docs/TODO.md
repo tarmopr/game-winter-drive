@@ -6,16 +6,15 @@ What the owner has asked for, cut into releases, and how far each one is. The ru
 
 ## Now
 
-### The village hall, 3: dance and song
+### The village hall, 4: the song
 
-Good fun for those who go to the hall. Two rhythm games are much work. Milvi's question is full: a phone has room for four answers, and she has four. So the dance and the song need a way in of their own, such as the piano, a couple on the floor or the notice board.
+Cut off from the dance. Whoever conducts holds the choir in one thumb: that is the idea, nothing is built.
 
-- [ ] **74** Folk dance as a small rhythm game.
 - [ ] **75** Choir rehearsal as a small rhythm game.
 
-Steps: [ ] references and causes [ ] rough version [ ] look and improve [ ] frames, keyboard, phone [ ] critic and second pass [ ] documents and checks [ ] released
+Steps: [x] references and causes [ ] rough version [ ] look and improve [ ] frames, keyboard, phone [ ] critic and second pass [ ] documents and checks [ ] released
 
-Where it stands: not begun.
+Where it stands: the references are read and the game is thought out. It joins the `programme` of `js/hall.js` the way the dance does, and begins at the notice board. Nothing is built.
 
 <!-- The one release in work, moved here from Next:
 
@@ -55,7 +54,7 @@ Small. There are wells and a stone with a story already.
 - [ ] **69** The witches' well.
 - [ ] **71** The giant's stone.
 
-### The village hall, 4: the quiz
+### The village hall, 5: the quiz
 
 For those who know the village well.
 
@@ -155,6 +154,10 @@ Suggested by an agent or left over from earlier work. **Not to be built before t
 ## Done
 
 Newest first, each with its version. Items keep their numbers.
+
+### The village hall, 3: the dance: 1.73.0 (2027-01-01)
+
+- [x] **74** Folk dance as a small rhythm game.
 
 ### The threshing barn: 1.72.0 (2027-01-01)
 

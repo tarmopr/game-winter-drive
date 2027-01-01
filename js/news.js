@@ -52,6 +52,7 @@ const DEEDS = {
   'own present': ['Loteriil võideti tagasi oma kingitus. Mõlemad pooled on rahul.', 'Somebody won back their own present at the raffle. Both parties are satisfied.'],
   play: ['Rahvamajas mängiti „Kadunud hapukoort“. Hapukoort otsitakse edasi.', 'The Missing Sour Cream was performed at the village hall. The search for the sour cream goes on.'],
   'prompter did it': ['Rahvamaja varguses tunnistati süüdi suflöör. Ta ei lausunud sõnagi. Ta sosistas.', 'The prompter has been found guilty of the theft at the village hall. The prompter did not say a word. The prompter whispered.'],
+  'folk dance': ['Rahvatantsurühm on täis: kaks paari, neli inimest. Naabervald on kade.', 'The folk dancers are complete: two couples, four people. The next parish is jealous.'],
   'sour cream': ['Poes on hapukoort! Üks purk. Müüki see ei tule.', 'There is sour cream at the shop! One jar. It is not for sale.'],
   'right way up': ['Maanteeäärne pood on nüüd püsti. Riiulid vajavad harjumist.', 'The shop by the main road is upright now. The shelves take some getting used to.'],
   'good swap': ['Rändkaupmees vahetas bussi kuke vastu. Kumbki ei kahetse, kukk kaasa arvatud.', 'The travelling trader has swapped his van for a rooster. Nobody has any regrets, and that includes the rooster.'],
