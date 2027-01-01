@@ -760,6 +760,39 @@ async function openYesterdaysCar() {
   await until(() => isFound('yesterday'));
 }
 
+// A word with Asta, hot water from Kaja, and back again.
+async function wakeLorry() {
+  const { astasLorry } = stories;
+  village.album.found.delete('hot water');
+  astasLorry.reset();
+  const { x, z, yaw } = astasLorry.waiting.berth;
+  const besideLorry = () => park(x + Math.sin(yaw) * 7.6 - Math.cos(yaw) * 1.5, z + Math.cos(yaw) * 7.6 + Math.sin(yaw) * 1.5, { x, z });
+  const doAstasDeed = () => untilUndisturbed(() => { if (!astasLorry.talk.isGoing) hush(); const { deed } = astasLorry; deed?.does(); return deed; });
+  besideLorry();
+  await doAstasDeed();
+  const { yard } = homeOf('ranna');
+  park(yard.x, yard.z);
+  await doAstasDeed();
+  besideLorry();
+  await doAstasDeed();
+  await until(() => isFound('hot water'));
+}
+
+// Loads whatever lies there, and takes it to whoever waits for it.
+const deliverLoad = (find, kind, from, to) => async () => {
+  const { flatbed } = stories;
+  const doBedDeed = () => until(() => { const { deed } = flatbed; deed?.does(); return deed; });
+  unhitchTrailer();
+  drive('kolhoosnik');
+  flatbed.reset();
+  besideInYard(kind, from);
+  await doBedDeed();
+  const { yard } = homeOf(to);
+  park(yard.x, yard.z);
+  await doBedDeed();
+  await until(() => isFound(find));
+};
+
 const KUSTAS_BEND = 929;
 const atKustas = () => onRoad(roads[MAIN], KUSTAS_BEND);
 
@@ -1049,6 +1082,7 @@ const OWN_WAY_PLAYS = {
   'külgkorv': (isDone) => alongMain(19, isDone),
   eilne: (isDone) => alongMain(25, isDone, LONG_RUN_UP),
   kolmas: balance,
+  kolhoosnik: async (isDone) => { stories.flatbed.reset(); besideInYard('milkStand', 'tamme'); await until(() => { const { deed } = stories.flatbed; deed?.does(); return deed; }); await alongMain(7, isDone); },
   jonnipunn: (isDone) => { const { solid } = stories.looseThings.things.find(({ home }) => home.kind === 'bale' && home.x === 62); park(solid.x, solid.z - 5, solid); return steer(() => ({ throttle: 1 }), isDone, 12); },
 };
 
@@ -1174,6 +1208,9 @@ const PLAYS = {
   burbot: catchBurbot,
   'one ski': bringSki,
   yesterday: openYesterdaysCar,
+  'hot water': wakeLorry,
+  'milk delivered': deliverLoad('milk delivered', 'milkStand', 'tamme', 'kauplus'),
+  potatoes: deliverLoad('potatoes', 'cellar', 'lepa', 'korts'),
   'right way up': pushShopUpright,
   'good swap': swapUntilItCrows,
   'hat of gold': swapWithoutMinding,

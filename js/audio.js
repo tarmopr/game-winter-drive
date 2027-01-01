@@ -376,6 +376,13 @@ export class SoundScape {
     this.burst({ filter: 'lowpass', from: 900, to: 90, seconds: 0.3, gain: clamp(strength * 0.22, 0.05, 0.9) });
   }
 
+  // The wooden bed of a lorry after a jump: all its boards at once, and the chains a moment later.
+  bedLands(strength) {
+    this.burst({ filter: 'lowpass', from: 620, to: 130, seconds: 0.14, gain: 0.55 * strength });
+    for (const [delay, from] of [[0, 1250], [0.022, 1680], [0.05, 980]]) this.burst({ from: from * (0.9 + 0.2 * this.random()), q: 3, seconds: 0.045, gain: 0.34 * strength, delay });
+    this.voice([[0, 2300 + 500 * this.random(), 1], [0.09, 2100, 0.0001]], { type: 'triangle', filter: ['bandpass', 2300, 3], gain: 0.05 * strength, delay: 0.06 });
+  }
+
   wiperStroke(seconds) {
     this.burst({ filter: 'bandpass', from: 700, to: 1500, q: 1.1, seconds: seconds * 0.9, attack: seconds * 0.3, gain: 0.05 });
     this.burst({ filter: 'lowpass', from: 260, to: 120, seconds: 0.07, gain: 0.16, delay: seconds * 0.95 });

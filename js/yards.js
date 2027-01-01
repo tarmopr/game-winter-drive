@@ -462,7 +462,7 @@ function cellar(kit, options) {
 
 function milkCan(kit, x, y, z, paint) {
   const at = (h) => v3(x, y + h, z);
-  kit.asOneBit(() => {
+  return kit.asOneBit(() => {
     kit.cylinder('metal', at(0), at(0.42), 0.185, 0.185, 12, paint, { caps: false });
     kit.cylinder('metal', at(0.42), at(0.50), 0.185, 0.115, 12, paint, { caps: false });
     kit.cylinder('metal', at(0.50), at(0.55), 0.112, 0.112, 12, paint, { caps: false });
@@ -484,6 +484,7 @@ function milkStand(kit, options) {
   const [w, d] = [long / 2 - 0.12, deep / 2 - 0.10];
   standAt(kit, options);
   for (const x of [-w, w]) kit.mound(x, 0, 0.75, 0.16);
+  let cans;
   const piece = breakable(kit, { kind: 'milkStand', house }, () => {
     solidBox(kit, 0, 0, long / 2, deep / 2, 'house');
     for (const [x, z, top] of [[-w, -d, rail], [w, -d, rail], [w, d, rail], [-w, d, deck]]) {
@@ -506,9 +507,9 @@ function milkStand(kit, options) {
       snowLoaf(kit, { x: at.x, y: at.y + 0.065, wide: 0.21, deep: 0.70, high: 0.06 });
     }
     solidBox(kit, -w - 0.5, 0, 0.45, 0.36, 'house');
-    for (const [x, z, shade] of [[0.35, -0.12, 1], [0.80, 0.10, 0.88], [-0.55, -0.2, 0.94]]) milkCan(kit, x, deck + 0.03, z, tint(0xa9adb0, shade));
+    cans = [[0.35, -0.12, 1], [0.80, 0.10, 0.88], [-0.55, -0.2, 0.94]].map(([x, z, shade]) => milkCan(kit, x, deck + 0.03, z, tint(0xa9adb0, shade)));
   });
-  return { kind: 'milkStand', piece };
+  return { kind: 'milkStand', piece, cans };
 }
 
 const LINE = { high: 1.98, sag: 0.13 };

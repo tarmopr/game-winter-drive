@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { clamp, damp, smoothstep, wrapAngle, lerp, makeRandom } from './util.js';
 import { tyreMiddle } from './carShape.js';
+import { TailSprings } from './tailSprings.js';
 import { Tipping } from './tipping.js';
 import { driveHeight, roadEdge, nearestRoad, isOnBareIce, isOnThreshingFloor, obstacles, WORLD_HALF } from './layout.js';
 
@@ -136,6 +137,7 @@ export class CarPhysics {
     this.overhangImpact = 0;
     this.towing = null;
     this.tipping = new Tipping();
+    this.tail = new TailSprings();
     this.random = makeRandom(41);
     this.placeAt(70, 205, 0);
   }
@@ -156,6 +158,7 @@ export class CarPhysics {
     this.y = driveHeight(x, z);
     this.up.set(0, 1, 0);
     this.tipping.reset();
+    this.tail.reset();
     this.settle(1);
     this.towing?.lineUp();
     this.previous = this.snapshot();
@@ -169,6 +172,7 @@ export class CarPhysics {
     this.vx = vx * Math.cos(turn) + vz * Math.sin(turn);
     this.vz = vz * Math.cos(turn) - vx * Math.sin(turn);
     Object.assign(this, { x, z, yaw, y: driveHeight(x, z) + lift });
+    this.tail.changeRoads();
     this.towing?.lineUp();
     this.previous = this.snapshot();
   }
@@ -182,7 +186,7 @@ export class CarPhysics {
 
   snapshot() {
     const { x, y, z } = this.leansTo;
-    return { x: this.x + x, y: this.y + y, z: this.z + z, orientation: this.orientation.clone(), bodyPitch: this.bodyPitch, bodyRoll: this.bodyRoll, bodyHeave: this.bodyHeave, steer: this.steer, suspension: [...this.suspension], spin: [...this.spin], towedYaw: this.towing?.heading };
+    return { x: this.x + x, y: this.y + y, z: this.z + z, orientation: this.orientation.clone(), bodyPitch: this.bodyPitch, bodyRoll: this.bodyRoll, bodyHeave: this.bodyHeave, tailHeight: this.tail.height, steer: this.steer, suspension: [...this.suspension], spin: [...this.spin], towedYaw: this.towing?.heading };
   }
 
   surface() {
@@ -312,6 +316,7 @@ export class CarPhysics {
     this.settle(1 - Math.exp(-22 * dt));
     // A slope pulls at the body itself, so the tyres push harder than the car speeds up.
     this.sway(acceleration + uphill / mass, sideAcceleration, dt);
+    this.tail.step(this.dynamics, this.x, this.z, dt);
     stance.wheels.forEach((place, i) => {
       if (place.isBeside) return;
       const { radius } = this.dynamics.tyreOf(place);
@@ -489,7 +494,7 @@ export class CarPhysics {
     const across = clamp(this.bodyRoll / rolls, -MOST_ACROSS, MOST_ACROSS);
     const toRear = weight * along * shiftsAlong;
     const aside = Math.max(-besideLoad, weight * across * shiftsBeside);
-    return { frontLoad: frontLoad - toRear - aside * lead, rearLoad: rearLoad + toRear - aside * (1 - lead), besideLoad: besideLoad + aside, evenness: 1 - LOST_BY_LEANING * (across * shiftsAcross) ** 2 };
+    return { frontLoad: frontLoad - toRear - aside * lead, rearLoad: (rearLoad + toRear - aside * (1 - lead)) * this.tail.load, besideLoad: besideLoad + aside, evenness: 1 - LOST_BY_LEANING * (across * shiftsAcross) ** 2 };
   }
 
   // A bend towards the sidecar takes the weight off it, until it flies. The rider hangs out on that side, so it never goes over.
@@ -524,7 +529,7 @@ export function blendStates(a, b, t) {
   return {
     x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t), z: lerp(a.z, b.z, t),
     orientation: a.orientation.clone().slerp(b.orientation, t),
-    bodyPitch: lerp(a.bodyPitch, b.bodyPitch, t), bodyRoll: lerp(a.bodyRoll, b.bodyRoll, t), bodyHeave: lerp(a.bodyHeave, b.bodyHeave, t), steer: lerp(a.steer, b.steer, t),
+    bodyPitch: lerp(a.bodyPitch, b.bodyPitch, t), bodyRoll: lerp(a.bodyRoll, b.bodyRoll, t), bodyHeave: lerp(a.bodyHeave, b.bodyHeave, t), tailHeight: lerp(a.tailHeight, b.tailHeight, t), steer: lerp(a.steer, b.steer, t),
     suspension: a.suspension.map((v, i) => lerp(v, b.suspension[i], t)), spin: a.spin.map((v, i) => lerp(v, b.spin[i], t)),
     towedYaw: a.towedYaw + wrapAngle(b.towedYaw - a.towedYaw) * t,
   };

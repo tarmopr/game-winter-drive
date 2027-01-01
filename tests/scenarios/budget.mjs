@@ -9,6 +9,7 @@ const PLACES = {
   'Leena at the beach': { stands: { x: 186.6, z: 67.4, yaw: 1.7 }, triangles: 1100, orders: 330 },
   'the snow fort': { stands: { x: -110.1, z: -80.5, yaw: 2.2 }, triangles: 1130, orders: 660 },
   'Õie at the barn': { stands: { x: -69.5, z: -110.5, yaw: 1.3 }, triangles: 1120, orders: 410 },
+  'Asta and the lorry': { stands: { x: -112.4, z: 36.1, yaw: 0.46 }, triangles: 1170, orders: 810 },
   'on the threshing floor': { stands: { x: 113.9, z: 225.2, yaw: -1.477 }, triangles: 1120, orders: 660 },
 };
 const CAR = { triangles: 230 };
@@ -59,12 +60,15 @@ export default async (page, shot) => {
     };
 
     mode.choose('delivery');
+    // Muri leans out of the window at whoever comes by, and the dice decide when.
+    const passersBy = [stories.postman, stories.kaljusRide, stories.lynx, stories.greyOne, stories.moose];
+    for (const story of passersBy) Object.defineProperty(story, 'spectacle', { value: [] });
     return Object.entries(places).map(([name, { sample, stands }]) => {
       if (stands) harmakyla.placeCar(stands.x, stands.z, stands.yaw);
       else at(0, sample, 1.6, 1);
       adv(1, { steer: 0, throttle: stands ? 0 : 0.3, brake: 0, look: 0 });
       // They are on the road every evening, and the dice decide where.
-      stories.postman.root.visible = stories.kaljusRide.root.visible = false;
+      for (const { root } of [stories.postman, stories.kaljusRide, ...stories.traffic.neighbours.map(({ car }) => car)]) root.visible = false;
       return { name, ...costOfFrame() };
     });
   }, PLACES);

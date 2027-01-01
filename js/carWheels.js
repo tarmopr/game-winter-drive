@@ -119,6 +119,13 @@ export const WHEEL_PATTERNS = {
   },
   wired,
   wiredInChains: wired,
+  // The same plate the other way round, because its neighbour needs the room.
+  twin(parts) {
+    parts.of('cream').add(profile([[0.187, 0.006], [0.190, 0.078], [0.178, 0.080], [0.172, 0.060], [0.160, -0.010], [0.128, -0.034], [0.100, -0.036], [0.094, -0.020], [0.060, -0.018], [0, -0.018]]));
+    parts.of('dark').add(new THREE.CylinderGeometry(0.046, 0.058, 0.062, 24).rotateZ(-Math.PI / 2), new THREE.Matrix4().setPosition(0.014, 0, 0));
+    for (let i = 0; i < 8; i++) parts.of('chrome').add(new THREE.CylinderGeometry(0.0085, 0.0085, 0.022, 6).rotateZ(Math.PI / 2), facing((i / 8) * TAU, 0.078, -0.010));
+    for (let i = 0; i < 6; i++) parts.of('dark').add(new THREE.CylinderGeometry(0.019, 0.019, 0.012, 14).rotateZ(Math.PI / 2), facing(((i + 0.5) / 6) * TAU, 0.140, -0.024));
+  },
   lorry(parts) {
     parts.of('cream').add(profile([[0.187, -0.05], [0.190, 0.070], [0.178, 0.072], [0.170, 0.040], [0.150, 0.006], [0.112, 0.000], [0.098, 0.022], [0.062, 0.026], [0, 0.026]]));
     parts.of('dark').add(new THREE.CylinderGeometry(0.044, 0.052, 0.050, 24).rotateZ(-Math.PI / 2), new THREE.Matrix4().setPosition(0.045, 0, 0));
@@ -126,6 +133,13 @@ export const WHEEL_PATTERNS = {
     for (let i = 0; i < 6; i++) parts.of('dark').add(new THREE.CylinderGeometry(0.019, 0.019, 0.012, 14).rotateZ(Math.PI / 2), facing(((i + 0.5) / 6) * TAU, 0.131, 0.002));
   },
 };
+
+// Two narrow tyres on one hub. Between them is a gap for stones.
+const TWIN = { scale: 0.44, apart: 0.047 };
+const inTwin = (parts, side) => ({ add: (geometry, matrix = new THREE.Matrix4()) => parts.add(geometry, new THREE.Matrix4().makeScale(TWIN.scale, 1, 1).setPosition(side * TWIN.apart, 0, 0).multiply(matrix)) });
+function twinTyre(rubber, slush) {
+  for (const side of [1, -1]) tyre(inTwin(rubber, side), inTwin(slush, side));
+}
 
 const spun = (angle, radius, x, slant) => facing(angle, radius, x).multiply(new THREE.Matrix4().makeRotationY(slant));
 
@@ -229,7 +243,7 @@ function chainedTyre(rubber, slush, chain) {
   for (const side of [-1, 1]) chain.add(new THREE.TorusGeometry(0.224, 0.0046, 5, 60).rotateY(Math.PI / 2), new THREE.Matrix4().setPosition(side * 0.088, 0, 0));
 }
 
-const TREADS = { wired: motorcycleTyre, wiredInChains: chainedTyre, balloon: strappedTube, racingRear: studdedSlick, racingFront: studdedSlick, tractorRear: luggedTyre, tractorFront: ribbedTyre };
+const TREADS = { twin: twinTyre, wired: motorcycleTyre, wiredInChains: chainedTyre, balloon: strappedTube, racingRear: studdedSlick, racingFront: studdedSlick, tractorRear: luggedTyre, tractorFront: ribbedTyre };
 
 export function buildWheel(pattern, parts, materials) {
   const group = new THREE.Group();

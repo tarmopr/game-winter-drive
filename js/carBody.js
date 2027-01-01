@@ -227,7 +227,7 @@ function buildRackFeet(parts, { cabin: { roof, halfWidths } }) {
   for (const s of [-1, 1]) chrome.tube([v3(s * 0.50, roof + 0.127, -0.72), v3(s * 0.50, roof + 0.127, -0.24), v3(s * 0.50, roof + 0.127, 0.24)], 0.011, 7);
 }
 
-export const rackLift = ({ cabin }) => cabin.roof - RACK_AT;
+export const rackLift = ({ cabin, carriesAt = cabin.roof }) => carriesAt - RACK_AT;
 
 // The slats, the crate and the parcels, measured from a roof of ordinary height.
 export function buildRack(materials, rack) {

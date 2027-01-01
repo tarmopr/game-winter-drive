@@ -2,6 +2,15 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.75.0 (2027-01-01)
+
+- **Somebody is asleep under a quilt at Lepa.** It is rather large, and it has not had anything warm for thirty years. Asta knows what it needs, and Kaja has it at the sauna.
+- **Kolhoosnik**, a lorry with a long nose and a flat bed. Empty, its tail jumps on every ridge in the snow. With a load on it lies still and thinks.
+- **Jaan gives up his milk.** Three cans have waited on his stand since 1992 for the real milk lorry. Drive gently, or Maire gets butter.
+- **Thirty sacks for Urmo.** Heino promised to carry them. That was in autumn.
+- Seven people fit on the benches in the open air. Muri rides in front.
+- Five new pictures for the album and two more lines on Muri's list, which makes a hundred.
+
 ## 1.74.0 (2027-01-01)
 
 - **Eleven voices, and nobody to lead them.** The choir at the village hall wants to go to the song festival, and for that it needs twelve. Read the notice board and lend them a hand. The baton is lost, so take the wooden spoon.

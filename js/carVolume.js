@@ -32,7 +32,7 @@ function cabin([x, y, z], { front, rear, frontRun, rearRun, foot, roof, crown, h
 }
 
 const toWheels = (p, dynamics) => Math.min(...dynamics.stance.wheels.map((place) => wheel(p, place, dynamics)));
-const toParcels = (p, { cabin: { roof }, luggageBack = 0, aside = 0 }) => roundedBox(p, [aside, roof + 0.22, luggageBack - 0.24], [0.43, 0.10, 0.41], 0.02);
+const toParcels = (p, { cabin: { roof }, carriesAt = roof, luggageBack = 0, aside = 0 }) => roundedBox(p, [aside, carriesAt + 0.22, luggageBack - 0.24], [0.43, 0.10, 0.41], 0.02);
 
 function carDistance(p, { nose, tail, deck, plan: { halfWidth }, cabin: upper }) {
   const [middle, length] = [(nose + tail) / 2, (nose - tail) / 2];
@@ -77,6 +77,21 @@ const SIDECAR_BOXES = [
   { at: [-0.72, 0.52, 0.42], half: [0.14, 0.14, 0.22] },
   { at: [-0.46, 0.26, -0.18], half: [0.40, 0.03, 0.40] },
 ];
+const LORRY_BOXES = [
+  { at: [0, 0.98, 2.02], half: [0.38, 0.34, 0.60] },
+  { at: [0, 1.28, 0.85], half: [0.72, 0.72, 0.55] },
+  { at: [0, 0.66, 0.0], half: [0.44, 0.09, 2.60] },
+  { at: [0, 0.52, 2.80], half: [0.94, 0.07, 0.04] },
+  { at: [0, 1.07, -1.34], half: [1.05, 0.06, 1.50] },
+  { at: [0, 1.50, 0.15], half: [1.05, 0.38, 0.03] },
+  { at: [0, 1.40, -2.84], half: [1.05, 0.27, 0.02] },
+  ...[-1, 1].flatMap((side) => [
+    { at: [side * 0.72, 0.99, 2.12], half: [0.27, 0.06, 0.42] },
+    { at: [side * 0.72, 0.72, 2.62], half: [0.27, 0.24, 0.05] },
+    { at: [side * 0.84, 0.54, 0.80], half: [0.16, 0.03, 0.66] },
+    { at: [side * 1.04, 1.40, -1.34], half: [0.02, 0.27, 1.50] },
+  ]),
+];
 const toBoxes = (boxes) => (p) => Math.min(...boxes.map(({ at, half }) => roundedBox(p, at, half, 0.02)));
 
 // An egg, a suitcase behind it and two ears.
@@ -94,6 +109,7 @@ export const BUS_SOLID = { centre: [0, 1.55, 0], half: [1.70, 1.70, 4.0], distan
 
 export const BUBBLE_SOLID = { centre: [0, 0.95, -0.15], half: [1.15, 1.05, 1.95], distance: bubbleDistance };
 export const TRACTOR_SOLID = { centre: [0, 1.05, -0.40], half: [1.30, 1.20, 2.40], distance: toBoxes(TRACTOR_BOXES) };
+export const LORRY_SOLID = { centre: [0, 1.12, 0], half: [1.45, 1.35, 3.25], distance: toBoxes(LORRY_BOXES) };
 export const WADER_SOLID = { centre: [0, 0.85, 0.05], half: [1.50, 1.20, 2.40], distance: toBoxes(WADER_BOXES) };
 export const RACER_SOLID = { centre: [0, 0.80, 0], half: [1.20, 0.95, 2.35], distance: toBoxes(RACER_BOXES) };
 

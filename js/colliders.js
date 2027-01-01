@@ -39,6 +39,15 @@ export function distanceToObstacle(o, x, z) {
   return Math.hypot(Math.max(outX, 0), Math.max(outZ, 0)) + Math.min(Math.max(outX, outZ), 0);
 }
 
+// Room for whoever holds the camera, and nothing in the first half of the way to what it looks at.
+export function isClearView(grid, from, to, { room, inTheWay }) {
+  const roomAt = (share) => {
+    const [atX, atZ] = [from.x + (to.x - from.x) * share, from.z + (to.z - from.z) * share];
+    return Math.min(...grid.near(atX, atZ).map((one) => distanceToObstacle(one, atX, atZ)));
+  };
+  return roomAt(0) > room && [0.2, 0.35, 0.5].every((share) => roomAt(share) > inTheWay);
+}
+
 const reachOf = (o) => (o.box ? o.hx + o.hz : o.r);
 
 // Most things are too far away to be worth measuring.

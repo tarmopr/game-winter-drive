@@ -46,6 +46,7 @@ const BOOTS = {
   viuh: { ...LID, width: 0.92, depth: 0.62, rug: 0 },
   jonnipunn: BED,
   kahlaja: BED,
+  kolhoosnik: { ...BED, width: 1.40, depth: 0.88 },
   'külgkorv': { ...LID, width: 0.84, depth: 0.60, rug: 1 },
   eilne: { ...LID, width: 0.98, depth: 0.52, rug: 0 },
   kolmas: { ...DOORS, width: 1.12, depth: 0.84, rug: 2 },

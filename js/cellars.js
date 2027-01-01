@@ -1,11 +1,12 @@
 import * as THREE from 'three';
+import { ASTA } from './astasWords.js';
 import { GlowSpots } from './glowSpots.js';
 import { groundHeight } from './layout.js';
 import { CELLARS, FROM, MARRIED } from './yardWords.js';
 
 const FIND = 'one more jar';
 const OF_THE_WIFE = 'lepa';
-const PITCHES = { tasting: 108, wife: 212, husband: 104 };
+const PITCHES = { tasting: 108, husband: 104 };
 const GLOWS = 0.34;
 const GAP = 0.022;
 const BEFORE_DOOR = 0.012;
@@ -48,7 +49,7 @@ export class Cellars {
   callHusband({ honks }) {
     if (honks > 1) return false;
     const { kennel } = this.yards.answerers;
-    const wife = { name: FROM.cellar[0], pitch: PITCHES.wife };
+    const wife = this.village.stories.astasLorry.isThere ? ASTA : { ...ASTA, name: FROM.cellar[0] };
     const reply = kennel.isTenantIn
       ? { by: { name: FROM.kennel[0], pitch: PITCHES.husband }, says: MARRIED.answers, does: () => kennel.answerWife() }
       : { by: wife, says: MARRIED.silence };

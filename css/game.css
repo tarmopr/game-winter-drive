@@ -116,6 +116,7 @@ body:not(.finished) #again, body:not(.inside) #wipers, .at-reins :is(#wipers, #m
 .muted .silent { display: inline; }
 #flag { position: absolute; left: 0; top: 0; padding: 7px 13px 4px; border-radius: 6px; background: var(--plate); font-size: 15px; font-weight: 700; white-space: nowrap; opacity: 0; transition: opacity .3s; will-change: transform; }
 #flag.on { opacity: 1; }
+.staged #flag { opacity: 0; }
 #flag::after { content: ""; position: absolute; left: 50%; top: 100%; width: 0; height: 0; margin-left: -6px; border: 6px solid transparent; border-top-color: var(--plate); }
 
 #say { position: fixed; left: 50%; top: max(12%, 84px); transform: translate(-50%, -12px); width: max-content; max-width: min(560px, calc(100% - 40px)); text-align: center; opacity: 0; transition: opacity .5s, transform .5s; pointer-events: none; text-shadow: 0 1px 3px rgb(4 10 20 / .9), 0 2px 22px rgb(4 10 20 / .95); }
@@ -894,9 +895,11 @@ h2 { margin: 0 0 10px; font-size: 32px; line-height: 1.1; }
   #tools { display: grid; grid-template-columns: 44px 44px; }
   #chart { top: 176px; width: 124px; }
   #chart-button { transition: opacity .5s; }
+  #chart p { right: 126px; text-align: left; }
   .staged:not(.indoors) #chart-button { opacity: 0; pointer-events: none; }
   #say { top: 316px; }
   .staged:not(.indoors) #say { top: 150px; }
+  .staged:not(.indoors):has(#purse.news) #say { top: 176px; }
   .lining-up #say { top: 47%; }
   #tipsy { top: 308px; padding-block: 4px 3px; }
   .tipsy #say { top: 364px; }

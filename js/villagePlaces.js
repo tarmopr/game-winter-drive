@@ -9,11 +9,11 @@ const memories = PAGES.find(({ title: [, english] }) => english === 'The village
 
 // What turns up at a house besides the person who lives there.
 const ALSO_AT = {
-  tamme: ['tractor', 'milk lorry'],
+  tamme: ['tractor', 'milk lorry', 'milk delivered'],
   nurme: ['one more jar'],
   kase: ['hive choir'],
   poldu: ['third of everything', 'only two', 'vacant'],
-  lepa: ['man in the kennel'],
+  lepa: ['man in the kennel', 'hot water', 'potatoes'],
   oja: ['long johns'],
   soo: ['long johns'],
   kivi: ['long johns'],

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { distanceToObstacle } from './colliders.js';
+import { isClearView } from './colliders.js';
 import { GARAGE_PICTURES, OWN_WAYS } from './ownWayPictures.js';
 import { groundHeight, lakeDistance, nearestOnRoad, nearestRoad, rinkDistance, roads } from './layout.js';
 import { busStop } from './props.js';
@@ -134,6 +134,13 @@ const restsOneWheel = () => {
   };
 };
 
+// Whatever it carries, its tail stays down all the way.
+const CALM_FOR = 200;
+const ridesCalmly = unbroken(CALM_FOR, ({ physics, village, metres }) => {
+  const isLoaded = physics.dynamics.mass > village.car.car.dynamics.mass;
+  return isLoaded && !physics.tail.isUp ? metres : null;
+});
+
 const isPushedAlong = ({ input }) => input.throttle > 0 || input.brake > 0 || input.handbrake;
 
 // How each car shows what it is good at. Every one of them gives a function that is asked in each frame how much of it is done, from 0 to 1.
@@ -152,6 +159,7 @@ const MEASURES = {
   kahlaja: unbroken(150, (now) => (now.physics.offroad > 0.9 && now.physics.speed > 2 ? now.metres : null), { forgives: 0.8 }),
   paasik: runsLine94,
   jonnipunn: pushesBale,
+  kolhoosnik: ridesCalmly,
   eilne: () => ({ village }) => (village.stories.backIn1987.isPlaying ? 1 : 0),
   kolmas: restsOneWheel,
   'külgkorv': unbroken(2.2, ({ physics, dt }) => (physics.lift > FLIES_FROM && physics.speed > 2 ? dt : null), { forgives: 0.5 }),
@@ -235,26 +243,16 @@ export class OwnWays {
     const { physics } = this.village;
     const [sin, cos] = [Math.sin(physics.yaw), Math.cos(physics.yaw)];
     const reach = Math.max(1, physics.dynamics.wheelbase / 2.4);
-    const { seenFrom = 'front', ahead = 0, height = PICTURE.height * reach } = OWN_WAYS[find] ?? {};
+    const { seenFrom = 'front', ahead = 0, up = PICTURE.up, height = PICTURE.height * reach } = OWN_WAYS[find] ?? {};
     const beside = (left, forward) => ({ x: physics.x + cos * left + sin * forward, z: physics.z + cos * forward - sin * left });
     const corners = [...CORNERS[seenFrom], ...CORNERS.front, ...CORNERS.behind].map(([left, forward]) => {
       const { x, z } = beside(left * reach, forward * reach);
-      return new THREE.Vector3(x, Math.max(groundHeight(x, z), physics.y) + PICTURE.up, z);
+      return new THREE.Vector3(x, Math.max(groundHeight(x, z), physics.y) + up, z);
     });
-    const viewpoint = corners.find((corner) => this.isClear(corner));
+    const viewpoint = corners.find((corner) => isClearView(physics.grid, corner, physics, PICTURE));
     if (!viewpoint) return null;
     const { x, z } = beside(0, ahead);
     const flash = PICTURE.flash * reach ** 2 * (FLASH_FOR_DARK_PAINT[this.car.id] ?? 1);
     return Object.assign(new THREE.Vector3(x, physics.y + PICTURE.aims * reach, z), { viewpoint, height, flash });
-  }
-
-  // Room for whoever holds the camera, and nothing in the first half of the way to the car.
-  isClear({ x, z }) {
-    const { physics } = this.village;
-    const roomAt = (share) => {
-      const [atX, atZ] = [x + (physics.x - x) * share, z + (physics.z - z) * share];
-      return Math.min(...physics.grid.near(atX, atZ).map((one) => distanceToObstacle(one, atX, atZ)));
-    };
-    return roomAt(0) > PICTURE.room && [0.2, 0.35, 0.5].every((share) => roomAt(share) > PICTURE.inTheWay);
   }
 }

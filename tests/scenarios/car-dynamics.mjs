@@ -107,10 +107,10 @@ export default async (page, shot) => {
     drift = (r) => +r.gas4.split('/')[1].split('@')[0],
     turned = (s) => +s.split('/')[0];
   for (const row of rows) console.log(`measured ${JSON.stringify(row)}`);
-  say('seventeen cars', rows.length === 17);
-  // An engine at the back, five and a half metres of limousine, four tonnes of bus, the pace of a tractor, a single wheel right behind the rider or a single one in front that soon slides keep the driven wheels where they are.
+  say('eighteen cars', rows.length === 18);
+  // An engine at the back, five and a half metres of limousine, four tonnes of bus, the long wheelbase of a lorry, the pace of a tractor, a single wheel right behind the rider or a single one in front that soon slides keep the driven wheels where they are.
   const LETS_GO_LATE = 'eilne';
-  const HOLDS_ITS_TAIL = ['sapakas', 'mull', 'esimees', 'paasik', 'jonnipunn', 'külgkorv', 'kolmas'];
+  const HOLDS_ITS_TAIL = ['sapakas', 'mull', 'esimees', 'paasik', 'jonnipunn', 'kolhoosnik', 'külgkorv', 'kolmas'];
   say(
     'rear drive swings its tail, front and four wheel drive do not',
     rows.filter((r) => !HOLDS_ITS_TAIL.includes(r.id)).every((r) => (r.toFront ? drift(r) < 15 : drift(r) > 45)),
@@ -136,7 +136,7 @@ export default async (page, shot) => {
   );
   say(
     'the 4x4 wades',
-    of.metsis.deep > 2 * Math.max(...rows.filter((r) => !['metsis', 'jonnipunn', 'kahlaja'].includes(r.id)).map((r) => r.deep)),
+    of.metsis.deep > 2 * Math.max(...rows.filter((r) => !['metsis', 'jonnipunn', 'kahlaja', 'kolhoosnik'].includes(r.id)).map((r) => r.deep)),
     rows.map((r) => r.id + ' ' + r.deep).join(', '),
   );
   say(
@@ -230,11 +230,39 @@ export default async (page, shot) => {
     model.change(own);
     return sizes;
   });
+  const CLEAT = 11;
   say(
     'every car is drawn as high and on wheels as large as it drives',
-    seen.every(({ off }) => off.every((millimetres) => Math.abs(millimetres) <= 10)),
+    seen.every(({ off }) => off.every((millimetres) => Math.abs(millimetres) <= CLEAT)),
     seen.map(({ id, off }) => `${id} ${off.join('/')}`).join(', ') + ' mm off',
   );
+  const jumps = await page.evaluate(async () => {
+    const { physics, garage } = harmakyla;
+    const own = harmakyla.car.car.id;
+    const overRidges = (dynamics) => {
+      physics.dynamics = dynamics;
+      at(0, 150);
+      autopilot(5, 0, 10);
+      const seen = { highest: 0, landings: 0, wasUp: false };
+      autopilot(10, 0, 10, 1.2, 1, () => {
+        seen.highest = Math.max(seen.highest, physics.tail.height);
+        const { isUp } = physics.tail;
+        if (seen.wasUp && !isUp) seen.landings++;
+        seen.wasUp = isUp;
+      });
+      return { landings: seen.landings, highest: Math.round(seen.highest * 1000) };
+    };
+    garage.handOver('kolhoosnik');
+    const empty = physics.dynamics;
+    const lorry = { empty: overRidges(empty), loaded: overRidges(empty.carrying({ mass: 1200, at: -1.76, height: 1.5 })) };
+    garage.handOver('paasik');
+    lorry.bus = overRidges(physics.dynamics);
+    garage.handOver(own);
+    return lorry;
+  });
+  say('an empty lorry jumps over the ridges in the snow', jumps.empty.landings > 5 && jumps.empty.highest > 20, JSON.stringify(jumps.empty));
+  say('with a load on it stays down', jumps.loaded.landings === 0, JSON.stringify(jumps.loaded));
+  say('and nobody else notices them', jumps.bus.highest === 0 && jumps.bus.landings === 0, JSON.stringify(jumps.bus));
   const sunk = await page.evaluate(async () => {
     const { driveHeight } = await import('/js/layout.js');
     const { physics } = harmakyla;

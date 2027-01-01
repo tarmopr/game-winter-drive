@@ -6,11 +6,12 @@ What the owner has asked for, cut into releases, and how far each one is. The ru
 
 ## Now
 
-### Kolhoosnik
+### Two small sights
 
-Loads on a flat bed are new, a heavy car is not.
+Small. There are wells and a stone with a story already.
 
-- [ ] **84** Kolhoosnik, a lorry with a flat bed to load things on. Empty it jumps, loaded it is calm.
+- [ ] **69** The witches' well.
+- [ ] **71** The giant's stone.
 
 Steps: [ ] references and causes [ ] rough version [ ] look and improve [ ] frames, keyboard, phone [ ] critic and second pass [ ] documents and checks [ ] released
 
@@ -33,20 +34,13 @@ In this order. The first one is the next release.
 
 ### New things, the most valuable first
 
-Everything from here on is approved. The owner asked for small releases, "more valuable items before less valuable", and the small screen before the new cars. The order is a judgement, not measured: how many players meet it and how often, whether it is something new to do, what it costs, and the season. In short: the village before most cars, because everybody meets it, while a car has to be earned and there are seventeen already. Only cars that drive like nothing else stand higher up.
+Everything from here on is approved. The owner asked for small releases, "more valuable items before less valuable", and the small screen before the new cars. The order is a judgement, not measured: how many players meet it and how often, whether it is something new to do, what it costs, and the season. In short: the village before most cars, because everybody meets it, while a car has to be earned and there are eighteen already. Only cars that drive like nothing else stand higher up.
 
 **For everything in the village:** "Research the folklore first, give each its accomplishments, and measure the frame rate on phone settings."
 
 **So that nothing has to be made twice when the seasons come (92):** the snow on a new thing is a piece of its own and not part of the thing. Nothing new depends on the road over the ice. Leena's story does depend on winter: the fort of the children is made of snow, so in summer her ski needs another flagpole.
 
 **For every car:** "Study photos, sizes, weight and how the original drives before designing each one. Each must be clearly different to drive." "Each car needs an owner, a deed to earn it, a cockpit, a line in the garage and one thing it likes to do." Village names only: no brands, no copied numbers, paint schemes or logos. Which originals to study is kept outside this repository; ask the owner.
-
-### Two small sights
-
-Small. There are wells and a stone with a story already.
-
-- [ ] **69** The witches' well.
-- [ ] **71** The giant's stone.
 
 ### The village hall, 5: the quiz
 
@@ -144,11 +138,16 @@ Suggested by an agent or left over from earlier work. **Not to be built before t
 
 - The way to the next stop drawn on the small map, as a satnav does. Now the map shows the roads and where the stop is, and the driver picks the way.
 - Once Muri is in the choir, he sits in the front row at later practices, next to Tiiu, with a folder.
+- Silage bales from the fields on the bed of Kolhoosnik, for the cows. Left out of 1.75.0: the two loads it has were enough to show what a load does.
 - Direktor, a car like a soft, wide sofa. The owner: "probably not", too close to Esimees.
 
 ## Done
 
 Newest first, each with its version. Items keep their numbers.
+
+### Kolhoosnik: 1.75.0 (2027-01-01)
+
+- [x] **84** Kolhoosnik, a lorry with a flat bed to load things on. Empty it jumps, loaded it is calm.
 
 ### The village hall, 4: the song: 1.74.0 (2027-01-01)
 

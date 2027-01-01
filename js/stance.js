@@ -144,6 +144,8 @@ export const TRACTOR_STANCE = new Stance({ halfTrack: 0.70, front: 1.05, rear: -
 // A boat two metres wide, counted over its wheels.
 export const WADER_STANCE = new Stance({ halfTrack: 0.957, rearHalfTrack: 0.937, front: 1.02, rear: -0.92, hull: [{ z: 1.56, r: 0.46 }, { z: 0.98, r: 0.98 }, { z: 0.02, r: 1.00 }, { z: -0.90, r: 0.98 }, { z: -1.32, r: 0.54 }], doors: [{ x: 1.40, z: 0.05 }, { x: -1.40, z: 0.05 }] });
 export const BUS_STANCE = new Stance({ halfTrack: 0.90, front: 1.90, rear: -1.55, hull: [{ z: 2.36, r: 1.04 }, { z: 1.18, r: 1.08 }, { z: 0, r: 1.08 }, { z: -1.18, r: 1.08 }, { z: -2.36, r: 1.04 }], doors: [{ x: 1.5, z: 2.3 }, { x: -1.5, z: 0.89 }] });
+// A long nose over the front wheels, and the other two under the middle of the load.
+export const LORRY_STANCE = new Stance({ halfTrack: 0.80, front: 1.98, rear: -1.32, hull: [{ z: 2.10, r: 0.88 }, { z: 1.10, r: 0.98 }, { z: 0.10, r: 1.05 }, { z: -0.90, r: 1.07 }, { z: -1.88, r: 1.07 }], doors: [{ x: 1.45, z: 0.85 }, { x: -1.45, z: 0.85 }] });
 // The motorcycle stands on the middle line, and the basket hangs out to the right of it.
 export const SIDECAR_STANCE = new SidecarStance({ front: 0.72, rear: -0.73, beside: { x: -1.13, z: -0.50, raised: 0.032 }, hull: [{ x: 0, z: 0.80, r: 0.34 }, { x: -0.10, z: 0.25, r: 0.46 }, { x: -0.72, z: 0.22, r: 0.42 }, { x: -0.76, z: -0.52, r: 0.50 }, { x: 0, z: -0.62, r: 0.44 }], doors: [{ x: 0.85, z: -0.30 }, { x: -1.55, z: -0.10 }] });
 // As wide as any small car, on a triangle that is only wide at the back.

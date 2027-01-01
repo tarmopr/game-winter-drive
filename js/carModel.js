@@ -15,6 +15,8 @@ const REVERSING_LIGHT = new THREE.Color(7, 6.2, 4.8);
 const MOST_WHEELS = 4;
 const DOME = { underRoof: 0.09, z: 0.22, color: new THREE.Color(0.30, 0.21, 0.12) };
 export const UPRIGHT = new THREE.Vector3(0, 1, 0);
+// How far a tail can jump before it takes its wheels along, in metres.
+const AXLE_HANGS = 0.012;
 export const PAINTED = ['paint', 'cabin', 'paintedTrim'];
 export const PLATE = { width: 0.50, height: 0.108 };
 
@@ -283,11 +285,14 @@ export class CarModel {
     root.position.set(state.x, state.y, state.z);
     root.rotation.set(0, 0, 0);
     root.quaternion.copy(state.orientation);
-    body.rotation.set(state.bodyPitch, 0, state.bodyRoll);
-    body.position.y = state.bodyHeave + clearance - DRAWN.clearance;
+    const { tailHeight = 0 } = state;
+    const nods = tailHeight / stance.wheelbase;
+    const rearLeavesRoad = Math.max(0, tailHeight - AXLE_HANGS);
+    body.rotation.set(state.bodyPitch + nods, 0, state.bodyRoll);
+    body.position.y = state.bodyHeave + nods * stance.axles[0] + clearance - DRAWN.clearance;
     stance.wheels.forEach((place, i) => {
       const { steer, spin, looks, rideHeight } = this.wheels[i];
-      steer.position.y = rideHeight + state.suspension[i];
+      steer.position.y = rideHeight + state.suspension[i] + (place.front ? 0 : rearLeavesRoad);
       steer.quaternion.setFromAxisAngle(shape.steersAbout ?? UPRIGHT, place.front ? state.steer : 0);
       spin.rotation.x = state.spin[i] * looks;
     });

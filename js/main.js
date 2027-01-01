@@ -33,6 +33,8 @@ import { NightSky } from './nightSky.js';
 import { Weather } from './weather.js';
 import { Tour } from './tour.js';
 import { News } from './news.js';
+import { AstasLorry } from './astasLorry.js';
+import { Flatbed } from './flatbed.js';
 import { KustasShop } from './kustasShop.js';
 import { Rehepapp } from './rehepapp.js';
 import { OnItsSide } from './onItsSide.js';
@@ -384,11 +386,14 @@ class Application {
     this.stories.looseThings = new LooseThings(looseThings, this);
     this.stories.nightShop = new NightShop(scene, this);
     this.stories.pastor = soon(() => new Pastor(scene, this));
+    // Whoever is to get a load stands at a door that asks something else all evening.
+    this.stories.flatbed = new Flatbed(this);
     this.stories.pub = new Pub(this);
     this.stories.hall = new Hall(this);
     this.stories.smithy = new Smithy(this);
     // Swapping is done once at every door, so it goes before whatever else waits there all evening.
     this.stories.rehepapp = new Rehepapp(scene, this);
+    this.stories.astasLorry = new AstasLorry(scene, this);
     this.stories.saunaVisit = new SaunaVisit(this);
     this.stories.queasy = soon(() => new Queasy(scene, this));
     this.stories.gifts = new Gifts(this);
@@ -415,7 +420,7 @@ class Application {
     this.stories.oneSki = new OneSki(scene, this);
     this.stories.yesterdaysCar = new YesterdaysCar(scene, this);
     this.stories.kustasShop = new KustasShop(scene, this);
-    for (const { root } of [this.stories.kustasShop.shop, this.stories.rehepapp.company]) this.sightlines.follow(root, 6);
+    for (const { root } of [this.stories.kustasShop.shop, this.stories.rehepapp.company, this.stories.astasLorry.waiting]) this.sightlines.follow(root, 6);
     this.stories.onItsSide = new OnItsSide(this);
     this.stories.grove = new GroveStory(this);
     this.stories.ball = new BogBall(scene, this);
@@ -448,7 +453,7 @@ class Application {
     await progress(0.93, 'Almost there');
     await this.post.compile(scene, this.camera);
     this.advance(1 / 60);
-    this.compileHidden([this.bus.model.root, this.bus.model.driver.root, ...this.wildlife.herd.map((animal) => animal.root), this.horn.boots[0].mesh, this.sauna.guest.root, this.iceRoad.pike.root, this.errands.hen.root, this.stories.wells.nakk.root, this.kratt.model.root, this.stories.moose.animal.root, this.stories.lynx.animal.root, this.stories.slippers.parcel, this.stories.santa.person.root, this.stories.santa.sack, this.stories.eksitaja.sign.root, this.stories.eksitaja.wisp, this.stories.shopVan.model.root, this.stories.shopVan.customer.root, ...this.stories.calendar.roots, this.stories.quietStops.things, this.stories.pastor.root, this.stories.pastor.seated.root, this.stories.queasy.spill, ...this.stroll.roots, this.stories.tractor.tractor.root, this.trailer.root, ...this.stories.traffic.everything, this.stories.postman.root, this.stories.kaljusRide.root, this.stories.kaljusRide.devil.mesh, this.stories.iceFishing.camp.root, this.stories.oneSki.leena.root, this.stories.oneSki.fort.root, this.stories.yesterdaysCar.waiting.root, this.stories.kustasShop.shop.root, this.stories.kustasShop.flying.root, this.stories.kustasShop.onRack.root, this.stories.rehepapp.company.root, this.stories.grove.old.root, ...this.stories.ball.roots, this.stories.greyOne.animal.root, this.den.arm, this.den.board, this.stories.races.line.root, ...this.outfit.extras.everything]);
+    this.compileHidden([this.bus.model.root, this.bus.model.driver.root, ...this.wildlife.herd.map((animal) => animal.root), this.horn.boots[0].mesh, this.sauna.guest.root, this.iceRoad.pike.root, this.errands.hen.root, this.stories.wells.nakk.root, this.kratt.model.root, this.stories.moose.animal.root, this.stories.lynx.animal.root, this.stories.slippers.parcel, this.stories.santa.person.root, this.stories.santa.sack, this.stories.eksitaja.sign.root, this.stories.eksitaja.wisp, this.stories.shopVan.model.root, this.stories.shopVan.customer.root, ...this.stories.calendar.roots, this.stories.quietStops.things, this.stories.pastor.root, this.stories.pastor.seated.root, this.stories.queasy.spill, ...this.stroll.roots, this.stories.tractor.tractor.root, this.trailer.root, ...this.stories.traffic.everything, this.stories.postman.root, this.stories.kaljusRide.root, this.stories.kaljusRide.devil.mesh, this.stories.iceFishing.camp.root, this.stories.oneSki.leena.root, this.stories.oneSki.fort.root, this.stories.yesterdaysCar.waiting.root, this.stories.astasLorry.waiting.root, this.stories.astasLorry.can, this.stories.kustasShop.shop.root, this.stories.kustasShop.flying.root, this.stories.kustasShop.onRack.root, this.stories.rehepapp.company.root, this.stories.grove.old.root, ...this.stories.ball.roots, this.stories.greyOne.animal.root, this.den.arm, this.den.board, this.stories.races.line.root, ...this.outfit.extras.everything]);
     openTailor();
     this.renderStill();
     await progress(1, 'Ready');
