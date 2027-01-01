@@ -8,14 +8,14 @@ export default async (page, shot) => {
       adv(1);
       a.game.messageUntil = 0;
       const c = a.stories.cassettes;
-      return c.lost.map((t) => t.find + ' ' + [t.spot.x, t.spot.z].map((v) => v.toFixed(0))).join(' | ');
+      return [...c.lost].map(([find, t]) => find + ' ' + [t.spot.x, t.spot.z].map((v) => v.toFixed(0))).join(' | ');
     }),
   );
   for (let i = 0; i < 5; i++) {
     await page.evaluate((i) => {
       const a = harmakyla;
       const c = a.stories.cassettes;
-      globalThis.t = c.lost.find((t) => !t.pickedUpAt);
+      [globalThis.tapeName, globalThis.t] = [...c.lost].find(([, tape]) => !tape.takesOffAt);
       const s = t.spot;
       const f = { x: Math.sin(s.yaw), z: Math.cos(s.yaw) };
       a.game.messageUntil = 0;
@@ -57,7 +57,7 @@ export default async (page, shot) => {
         a.freeCamera = false;
         near(3);
         a.game.messageUntil = 0;
-        const f = t.find;
+        const f = tapeName;
         let out = '';
         for (let k = 0; k < 260; k++) {
           a.advance(1 / 60);
@@ -76,7 +76,7 @@ export default async (page, shot) => {
           ' songs ' +
           a.radio.stations.find((s) => s.id === 'harmakyla').songs.length +
           ' left ' +
-          a.stories.cassettes.lost.length;
+          a.stories.cassettes.lost.size;
         a.render();
         return out;
       }),

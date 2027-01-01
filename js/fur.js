@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { distanceTo, heightOfPicture, levelFor, pixelsPerMetre } from './detail.js';
-import { villageMaterial } from './lighting.js';
+import { shared, villageMaterial } from './lighting.js';
 import { keepUpWith } from './tailor.js';
 
 const SHELLS = 22;
@@ -74,15 +74,19 @@ const frostFinish = /* glsl */ `
 }
 `;
 
-const strandPars = 'attribute float shell; attribute float pile; attribute vec3 lie; varying vec3 vRoot; varying vec3 vLie; varying float vShell; varying float vPile; varying float vNearness;';
+const coatPars = 'attribute float pile; attribute vec3 lie; varying vec3 vRoot; varying vec3 vLie; varying float vShell; varying float vPile; varying float vNearness;';
+const strandPars = `attribute float shell; ${coatPars}`;
+const liesFlat = 'vRoot = position; vLie = lie; vShell = 0.0; vPile = pile; vNearness = coatNearness(position);';
+const standsUp = `vRoot = position; vLie = lie; vShell = shell; vPile = pile; vNearness = coatNearness(position);
+      transformed += (normalize(objectNormal) * pile * shell + lie * shell * shell) * vNearness;`;
 
 let materials;
 export function furMaterials() {
   materials ??= {
     undercoat: villageMaterial({ vertexColors: true, roughness: 0.96 }, {
       wrap: 0.3, ambient: 1.25,
-      vertexPars: `attribute float pile; attribute vec3 lie; varying vec3 vRoot; varying vec3 vLie; varying float vShell; varying float vPile; varying float vNearness; ${coatVisibility}`,
-      vertexPosition: 'vRoot = position; vLie = lie; vShell = 0.0; vPile = pile; vNearness = coatNearness(position);',
+      vertexPars: `${coatPars} ${coatVisibility}`,
+      vertexPosition: liesFlat,
       fragmentPars: strandsGlsl, fragmentColor: undercoatColor, fragmentFinish: frostFinish,
     }),
     strands: makeStrands(),
@@ -94,11 +98,33 @@ export function makeStrands({ fragmentPars = '', ...options } = {}) {
   return Object.assign(villageMaterial({ vertexColors: true, roughness: 0.82 }, {
     wrap: 0.42, headWrap: 0.36, ambient: 1.3, ...options,
     vertexPars: strandPars + coatVisibility,
-    vertexPosition: `vRoot = position; vLie = lie; vShell = shell; vPile = pile; vNearness = coatNearness(position);
-      transformed += (normalize(objectNormal) * pile * shell + lie * shell * shell) * vNearness;`,
+    vertexPosition: standsUp,
     fragmentPars: strandsGlsl + fragmentPars, fragmentColor: strandColor, fragmentSurface: strandSurface, fragmentFinish: frostFinish,
   }), { alphaToCoverage: true });
 }
+
+// The same coat for a room, whose lamps are ordinary ones.
+function lampLit(roughness, { vertexPars, vertexPosition, fragmentColor, fragmentSurface = '' }) {
+  const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness });
+  material.customProgramCacheKey = () => vertexPosition + fragmentColor;
+  material.onBeforeCompile = (shader) => {
+    const { uNoise, uBlueNoise, uCoverageSamples } = shared;
+    Object.assign(shader.uniforms, { uNoise, uBlueNoise, uCoverageSamples });
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', `#include <common>\n${vertexPars}${coatVisibility}`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\n${vertexPosition}`);
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', `#include <common>\nuniform sampler2D uNoise, uBlueNoise; uniform float uCoverageSamples;\n${strandsGlsl}`)
+      .replace('#include <alphatest_fragment>', `${fragmentColor}\n#include <alphatest_fragment>`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${fragmentSurface}`);
+  };
+  return material;
+}
+
+export const lampLitFur = () => ({
+  undercoat: lampLit(0.96, { vertexPars: coatPars, vertexPosition: liesFlat, fragmentColor: undercoatColor }),
+  strands: Object.assign(lampLit(0.82, { vertexPars: strandPars, vertexPosition: standsUp, fragmentColor: strandColor, fragmentSurface: strandSurface }), { alphaToCoverage: true }),
+});
 
 const layerHeights = new Float32Array(LAYERS);
 

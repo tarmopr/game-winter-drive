@@ -8,9 +8,8 @@ What the owner has asked for, cut into releases, and how far each one is. The ru
 
 ### The horse, 2: at the reins
 
-The smithy is the way to earn it.
+What has to be there is there since the smithy: a horse on four shoes. To settle first: where the car and Muri stay meanwhile, how one stops and hands the reins back, and how a horse fits into the table of the cars without a special case. Kalju has to hint at it, as nobody does yet.
 
-- [ ] **64** The village smithy.
 - [ ] **63** Later the player drives it.
 
 Steps: [ ] references and causes [ ] rough version [ ] look and improve [ ] frames, keyboard, phone [ ] critic and second pass [ ] documents and checks [ ] released
@@ -174,6 +173,10 @@ Suggested by an agent or left over from earlier work. **Not to be built before t
 ## Done
 
 Newest first, each with its version. Items keep their numbers.
+
+### The smithy: 1.69.0 (2027-01-01)
+
+- [x] **64** The village smithy.
 
 ### Yards, 2: they answer: 1.68.0 (2027-01-01)
 

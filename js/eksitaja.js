@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { roads, groundHeight, nearestRoad } from './layout.js';
 import { shared, villageMaterial } from './lighting.js';
-import { signTexture } from './buildings.js';
+import { signTexture } from './houseParts.js';
 import { makeSignMaterial } from './kit.js';
 import { makeFlare } from './flare.js';
 import { clamp, damp, wrapAngle, valueNoise } from './util.js';

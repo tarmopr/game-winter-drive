@@ -2,6 +2,15 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.69.0 (2027-01-01)
+
+- **The smithy.** Somebody is hammering by the main road in the south, and the gate stands open. Hilja has the fire, and you have two free hands.
+- **Listen to Kalju's horse.** Clink and thud, clink and thud. One shoe is missing. It must be lying about somewhere.
+- **Work the bellows and read the iron.** Black, red, orange, yellow: she tells you when it is ready to talk. Then she taps with the small hammer, and you strike with the big one.
+- **Everything is allowed in there, white iron too.** What is left of it is called art and hangs on the wall.
+- Forge a hook, a poker or a candlestick, or let her ask you riddles. They have no wrong answer.
+- Four new pictures for the album and one more line on Muri's list.
+
 ## 1.68.0 (2027-01-01)
 
 - **The yards answer.** Honk at an outhouse, a washing line, a kennel, a cellar or the milk stand, or flash your lamps, and see who is in. Everybody has an opinion of their own.

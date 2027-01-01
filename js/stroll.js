@@ -40,7 +40,7 @@ export class Stroll {
     return [this.hero.root, this.muri.root];
   }
 
-  // The doorstep knows its own way in: middle, outward, wayFrom(place), heightAt(place), isNear(place), open() and close(). It may have a filmedFrom of its own.
+  // The doorstep knows its own way in: middle, outward, wayFrom(place), heightAt(place), isNear(place), open() and close(). It may have a filmedFrom of its own, and one that standsOpen is never opened.
   to(doorstep, then) {
     this.doorstep = doorstep;
     this.then = then;
@@ -50,7 +50,7 @@ export class Stroll {
     this.travelled = Math.max(0, this.way.length - FARTHEST);
     this.goal = this.way.length;
     this.clock = 0;
-    this.isOpen = false;
+    this.isOpen = doorstep.standsOpen ?? false;
     this.settleCamera();
     const { guardedFrom } = doorstep;
     const muriWay = guardedFrom ? new Way([...fromCar, ...steps.slice(0, -2), guardedFrom]) : this.way;

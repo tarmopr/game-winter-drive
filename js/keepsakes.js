@@ -4,7 +4,7 @@ import { roads, groundHeight, obstacles, clearings } from './layout.js';
 import { shared, KEEPSAKE_GROUP } from './lighting.js';
 import { solidBox, solidPost } from './colliders.js';
 import { addSignFactory, roadSign } from './props.js';
-import { signTexture, SNOW, color, v3 } from './buildings.js';
+import { signTexture, SNOW, color, v3 } from './houseParts.js';
 import { iceLantern } from './iceHole.js';
 import { snowballLantern } from './snowLanterns.js';
 import { recall, remember } from './storage.js';

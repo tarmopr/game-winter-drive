@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { signTexture } from './buildings.js';
+import { signTexture } from './houseParts.js';
 import { solidBox, solidPost } from './colliders.js';
 import { furMaterials, growCoat } from './fur.js';
 import { Kit, makeSignMaterial } from './kit.js';

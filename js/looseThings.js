@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { Kit } from './kit.js';
-import { SNOW, color, v3 } from './buildings.js';
+import { SNOW, color, v3 } from './houseParts.js';
 import { groundHeight, roadEdge, obstacles, LAKE, RINK } from './layout.js';
 import { contact } from './carPhysics.js';
 import { makeRandom, wrapAngle } from './util.js';

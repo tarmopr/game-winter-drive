@@ -54,6 +54,8 @@ const DEEDS = {
   'prompter did it': ['Rahvamaja varguses tunnistati süüdi suflöör. Ta ei lausunud sõnagi. Ta sosistas.', 'The prompter has been found guilty of the theft at the village hall. The prompter did not say a word. The prompter whispered.'],
   'sour cream': ['Poes on hapukoort! Üks purk. Müüki see ei tule.', 'There is sour cream at the shop! One jar. It is not for sale.'],
   rooster: ['Mäe Evi sai äratuskella. Kukk on lähemad nädalad vaba.', 'Evi at Mäe has an alarm clock. The rooster has the next few weeks off.'],
+  'raudi shod': ['Kadunud hobuseraud on jalas tagasi. Hobune kommentaare ei andnud.', 'The missing horseshoe is back on its hoof. The horse declined to comment.'],
+  'white heat': ['Sepikoja kohal nähti tähesadu. Ilmateenistus seda ei lubanud.', 'A shower of stars was seen over the smithy. The weather service had not promised any.'],
   'sauna bench': ['Rannasaunas istuti laval. Räägiti tõtt ja natuke juurde.', 'People sat on the bench in the beach sauna. They told the truth, and a little more.'],
   'sauna hens': ['Rannasaunas olla laval istunud kolm kana. Kõik eitavad, ühel on suled suus.', 'Three hens are said to have sat on the bench of the beach sauna. Everybody denies it, one of them with feathers in the mouth.'],
   'last on the bench': ['Rannasaunas peeti kõige kauem vastu autoga. Soomlane läks enne.', 'Whoever came by car lasted longest in the beach sauna. The Finn left first.'],

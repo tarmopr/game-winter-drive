@@ -20,6 +20,7 @@ const GLYPHS = {
   sauna: { walls: 'M6 28V18l10-7 10 7v10z', lights: 'M9 20h4v4H9z', ink: 'M4 19l12-8 12 8M18 28v-8h4v8M22 14V8M21 6c-2-2 2-3 0-6M25 7c-2-2 2-3 0-6' },
   pub: { walls: 'M2 28V17l6-7h16l6 7v11z', lights: 'M5 19h5v4H5zM22 19h5v4h-5z', ink: 'M1 18 8 10h16l7 8M13 28v-8h6v8M13 14h6v4h-5zM19 15h2v2h-2' },
   hall: { walls: 'M2 28V16h28v12z', lights: 'M5 19h4v5H5zM23 19h4v5h-4z', ink: 'M1 16 7 9h18l6 7zM11 28V17l5-4 5 4v11M14 28v-6h4v6M28 9V1l-5 2 5 2' },
+  smithy: { walls: 'M3 28V17l8-8h11l7 8v11z', lights: 'M11 18h10v10H11z', ink: 'M1 18 10 8h13l8 10M11 28V18h10v10M22 8V2h4v9M13 24h6M14.5 24l-.5 4h4l-.5-4' },
   stop: { walls: 'M5 28V11h17v17z', lights: 'M8 14h11v6H8z', ink: 'M3 11h21M7 24h13M27 28V8M24 4h6v5h-6z' },
   lake: { walls: 'M4 17c6-8 16-8 22 0-6 8-16 8-22 0zM26 17l5-5v10z', lights: 'M8 14h3v3H8z', ink: 'M16 12c2 3 2 7 0 10' },
   well: { walls: 'M7 28V18h18v10z', lights: 'M10 18h12v3H10z', ink: 'M7 22h18M9 18V9M23 18V9M5 10l11-6 11 6M16 6v7M14 13h4v3h-4z' },
@@ -33,7 +34,7 @@ const BADGES = { unseen: '', open: '?', finished: `<svg viewBox="5 5 22 21"><pat
 const BUS = 'M2 24V9h24l4 7v8zM5 12h5v5H5zM12 12h5v5h-5zM19 12h5l2 5h-7z';
 
 // Turns up on the way to another find, which is the one Muri's list knows.
-const ON_THE_WAY_TO = { kirik: 'pastor', 'koera karv': 'beer', round: 'beer', 'must notsu': 'turakas', 'usun ei usu': 'turakas', tractor: 'garage', 'own present': 'raffle', rooster: 'raffle', 'prompter did it': 'play', 'every ending': 'play' };
+const ON_THE_WAY_TO = { kirik: 'pastor', 'koera karv': 'beer', round: 'beer', 'must notsu': 'turakas', 'usun ei usu': 'turakas', tractor: 'garage', 'own present': 'raffle', rooster: 'raffle', 'prompter did it': 'play', 'every ending': 'play', sepikoda: 'raudi shod', 'white heat': 'raudi shod' };
 
 const FINGER = 26;
 const LOOK_IN = 'Nobody has looked in here yet.';

@@ -156,6 +156,22 @@ export const HATS = {
     for (const s of [-1, 1]) figure.sculpt(knot.clone().add(v3(s * 0.016, -0.018, 0.006)), taperedCapsule(knot, knot.clone().add(v3(s * 0.034, -0.046, 0.014)), 0.007, 0.014), hat, { across: 10, down: 10, reach: 0.12 });
     return figure.sculpt(knot, ellipsoid(knot.x, knot.y, knot.z, 0.017, 0.013, 0.013), hat, { across: 12, down: 8, reach: 0.08 });
   },
+  // Knotted at the nape, out of the way of whatever the hands are doing.
+  headscarf: (figure, { hat, hatBand, hair }) => {
+    const nape = v3(0, -0.062, -0.094);
+    const skull = blend(0.03, ellipsoid(0, 0.022, -0.014, 0.085, 0.096, 0.099), ellipsoid(0, -0.040, -0.062, 0.058, 0.046, 0.048));
+    const edge = (p) => p.y - 0.052 - 0.62 * p.z;
+    const pulled = (p) => 0.0030 * Math.sin(Math.atan2(p.x, p.y - nape.y) * 13) * step01(0.15, 0.03, Math.hypot(p.x, p.y - nape.y)) * step01(0.0, -0.05, p.z);
+    const fringe = blend(0.012, ellipsoid(0, 0.046, 0.016, 0.071, 0.040, 0.072), ...[-1, 1].map((s) => ellipsoid(s * 0.071, -0.006, 0.004, 0.011, 0.040, 0.022)));
+    figure.sculpt(v3(0, 0.030, 0.014), (p) => fringe(p) + 0.0018 * Math.sin(p.x * 400), hair, { across: 64, down: 40 });
+    const dotted = (p) => {
+      const [u, w] = [Math.atan2(p.x, p.z) * 5.2, (p.y + 0.4) * 44].map((at) => at - Math.floor(at) - 0.5);
+      return Math.hypot(u, w) < 0.17 ? 0.85 : 0;
+    };
+    figure.sculpt(v3(0, 0.01, -0.02), (p) => Math.max(skull(p) - pulled(p), -edge(p) - 0.028), (p) => mix3(hat, hatBand, Math.max(dotted(p), 0.9 * step01(-0.016, -0.022, edge(p)))), { across: 90, down: 70 });
+    for (const s of [-1, 1]) figure.sculpt(nape.clone().add(v3(s * 0.020, -0.020, -0.010)), taperedCapsule(nape, nape.clone().add(v3(s * 0.036, -0.060, -0.012)), 0.007, 0.015), hat, { across: 10, down: 12, reach: 0.12 });
+    return figure.sculpt(nape, ellipsoid(nape.x, nape.y, nape.z, 0.018, 0.014, 0.014), hat, { across: 12, down: 8, reach: 0.08 });
+  },
   santa: (figure, { hat, hatBand }) => {
     const cone = blend(0.05, taperedCapsule(v3(0, 0.045, -0.006), v3(0, 0.140, -0.030), 0.088, 0.055), taperedCapsule(v3(0, 0.140, -0.030), v3(0.045, 0.190, -0.105), 0.052, 0.030), taperedCapsule(v3(0.045, 0.190, -0.105), v3(0.105, 0.110, -0.165), 0.029, 0.017));
     const fluff = (p) => valueNoise(p.x * 160 + 40, p.y * 160 + p.z * 140 + 40) * 0.009;
@@ -219,10 +235,11 @@ function wellington() {
   return new Figure().sculpt(v3(0, -0.30, 0.012), (p) => Math.max(boot(p), -SHIN - 0.052 - p.y), RUBBER, { across: 24, down: 28, reach: 0.5 });
 }
 
+const palmOf = (figure, colour) => figure.sculpt(v3(0, -FOREARM - 0.040, 0), blend(0.012, taperedCapsule(v3(0, -FOREARM + 0.01, 0), v3(0, -FOREARM - 0.02, 0), 0.027, 0.026), ellipsoid(0, -FOREARM - 0.052, 0.002, 0.017, 0.040, 0.036)), colour, { across: 28, down: 24 });
+
 // Fingers curl towards the front, ready to hold cards or a glass.
 export function bareHand(figure, side, colour) {
-  const palm = blend(0.012, taperedCapsule(v3(0, -FOREARM + 0.01, 0), v3(0, -FOREARM - 0.02, 0), 0.027, 0.026), ellipsoid(0, -FOREARM - 0.052, 0.002, 0.017, 0.040, 0.036));
-  figure.sculpt(v3(0, -FOREARM - 0.040, 0), palm, colour, { across: 28, down: 24 });
+  palmOf(figure, colour);
   for (const [i, along] of [-0.027, -0.009, 0.009, 0.026].entries()) {
     const reach = [0.030, 0.038, 0.040, 0.034][i];
     const knuckle = v3(0, -FOREARM - 0.084, along);
@@ -233,6 +250,21 @@ export function bareHand(figure, side, colour) {
   }
   const thumb = taperedCapsule(v3(-side * 0.012, -FOREARM - 0.030, 0.028), v3(-side * 0.026, -FOREARM - 0.082, 0.050), 0.0115, 0.0088);
   return figure.sculpt(v3(-side * 0.019, -FOREARM - 0.056, 0.039), thumb, colour, { across: 14, down: 16, reach: 0.12 });
+}
+
+// Closed round a handle that runs from back to front, just inside the palm.
+export const GRIPS_AT = { aside: 0.027, up: 0.030 };
+
+export function grippingHand(figure, side, colour) {
+  palmOf(figure, colour);
+  for (const along of [-0.027, -0.009, 0.009, 0.026]) {
+    const knuckle = v3(-side * 0.004, -FOREARM - 0.084, along);
+    const bend = v3(-side * 0.036, -FOREARM - 0.094, along * 0.95);
+    const tip = v3(-side * 0.050, -FOREARM - 0.066, along * 0.9);
+    figure.sculpt(bend, blend(0.004, taperedCapsule(knuckle, bend, 0.0100, 0.0092), taperedCapsule(bend, tip, 0.0092, 0.0080)), colour, { across: 14, down: 16, reach: 0.12 });
+  }
+  const thumb = blend(0.004, taperedCapsule(v3(-side * 0.008, -FOREARM - 0.030, 0.026), v3(-side * 0.036, -FOREARM - 0.040, 0.040), 0.0115, 0.0100), taperedCapsule(v3(-side * 0.036, -FOREARM - 0.040, 0.040), v3(-side * 0.050, -FOREARM - 0.062, 0.030), 0.0100, 0.0084));
+  return figure.sculpt(v3(-side * 0.030, -FOREARM - 0.042, 0.036), thumb, colour, { across: 16, down: 16, reach: 0.12 });
 }
 
 export class Villager {

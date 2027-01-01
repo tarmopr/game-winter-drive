@@ -2,20 +2,23 @@ import * as THREE from 'three';
 import { distanceToObstacle } from './colliders.js';
 import { HorseAndSleigh, APART } from './horseAndSleigh.js';
 import { driveHeight, houses } from './layout.js';
-import { ANSWERS_HORN, BUMPED, CHATS, GOES_ON, HELLO, NOTE, REFUSES, STILL_REFUSES, TIPS_HAT, TOO_FAST, TREATS } from './kaljuWords.js';
+import { ANSWERS_HORN, BUMPED, CHATS, GOES_ON, HELLO, KALJU, NOTE, OF_THE_SHOE, REFUSES, STILL_REFUSES, TIPS_HAT, TOO_FAST, TREATS } from './kaljuWords.js';
 import { closedRound } from './roadNet.js';
 import { SlowTraveller } from './slowTraveller.js';
 import { SnowDevil } from './snowDevil.js';
 import { flickerOf } from './stormLantern.js';
+import { recall, remember } from './storage.js';
 import { Talk } from './talk.js';
 import { clamp } from './util.js';
 
 // Round the main road against the postman, so that the two meet and never catch up with each other.
 const ROUND = closedRound(['oja', 'kuuse', 'lounatalu', 'metsa'], { main: 1.95, lane: 1.2 });
 const HOME = 'nurme';
-const PITCH = 86;
 const MANNER = { waysRound: [0, -1.2, -2.2, -3.2, -4.0], sees: [-4, 15], needsRoom: 0.95, veers: 0.28, minds: 4, stopsBeyond: 0.9, sitsBehind: 2.9, stopsGently: 0.8, noticesWithin: 26, hearsHornWithin: 34 };
 const [TROTS, WALKS, GAINS, BRAKES] = [3.4, 1.5, 0.8, 1.5];
+const SETS_OFF_AHEAD = 22;
+const NEWS_TOLD = 'news-of-the-shoe';
+const THUDS = ['frontRight', 'hindLeft'];
 const WALKS_UP = { from: 0.055, until: 0.040, ahead: 4 };
 
 const DRAWN_WITHIN = 130;
@@ -55,7 +58,7 @@ export class KaljusRide extends SlowTraveller {
     this.rig = new HorseAndSleigh();
     this.root = this.rig.root;
     this.talk = new Talk(village);
-    this.voice = { name: 'Kalju', pitch: PITCH, person: this.rig.driver };
+    this.voice = { ...KALJU, person: this.rig.driver };
     this.bodies.push(...[HORSE_BODY, SLEIGH_BODY].map((size) => ({ box: true, x: 0, z: 0, yaw: 0, ...size, kind: 'soft', pace: 0, isOvertaken: true })));
     this.glow = { position: new THREE.Vector3(0, -99, 0), color: new THREE.Color(0, 0, 0) };
     village.post.lamps.push(this.glow);
@@ -202,12 +205,24 @@ export class KaljusRide extends SlowTraveller {
     this.saidHere++;
     const isFirst = !this.told.hello;
     if (isFirst) this.told.hello = 1;
-    this.tell(isFirst ? HELLO : [this.another(CHATS, 'chats')], () => {
+    this.tell(isFirst ? HELLO : [this.ofTheShoe() ?? this.another(CHATS, 'chats')], () => {
       const isDone = this.saidHere >= SAYS_AT_MOST;
       this.leavesAt = this.clock + (isDone ? 1 : WAITS_WITH_YOU);
       this.talksAgainAt = this.clock + (isDone ? TALKS_AGAIN_AFTER : HAS_MORE_TO_SAY);
       if (isDone && this.mayRefuse) this.refuse();
     });
+  }
+
+  get shoe() {
+    return this.village.stories.lostShoe.whereabouts;
+  }
+
+  // News first, and only once: tomorrow it is no news either.
+  ofTheShoe() {
+    const { shoe } = this;
+    if (recall(NEWS_TOLD) === shoe) return null;
+    remember(NEWS_TOLD, shoe);
+    return OF_THE_SHOE[shoe];
   }
 
   // Until there has been a cross. In later evenings now and then.
@@ -324,7 +339,7 @@ export class KaljusRide extends SlowTraveller {
   // What Raudi would take out of the boot.
   get taker() {
     if (!this.isOut || !this.root.visible || !this.isStopped || this.distance > TALKS_WITHIN) return null;
-    return { ...TREATS, id: 'raudi', pitch: PITCH, takesOnly: Object.keys(TREATS.loves), voice: ([estonian, english]) => [`Kalju: „${estonian}“`, `“${english}”`], receives: (id) => this.receive(id) };
+    return { ...TREATS, id: 'raudi', pitch: KALJU.pitch, takesOnly: Object.keys(TREATS.loves), voice: ([estonian, english]) => [`Kalju: „${estonian}“`, `“${english}”`], receives: (id) => this.receive(id) };
   }
 
   receive(id) {
@@ -369,12 +384,33 @@ export class KaljusRide extends SlowTraveller {
     }
   }
 
-  // The bell under the bow goes with every other hoof, and the hooves themselves are heard from near by.
+  // From the smithy he goes on with his round, a little ahead of whoever comes out after him.
+  leaveFrom(gate) {
+    if (!this.isOut) return;
+    this.metres = (this.metresNearest(gate) + SETS_OFF_AHEAD) % ROUND.length;
+    this.speed = WALKS;
+    this.aside = 0;
+    this.forgetSpirit();
+    this.place();
+  }
+
+  metresNearest({ x, z }) {
+    let nearest = { metres: 0, distance: Infinity };
+    for (let metres = 0; metres < ROUND.length; metres += 1) {
+      const at = this.spotAt(metres, 0);
+      const distance = Math.hypot(at.x - x, at.z - z);
+      if (distance < nearest.distance) nearest = { metres, distance };
+    }
+    return nearest.metres;
+  }
+
+  // The bell under the bow goes with every other hoof, and the hooves themselves are heard from near by. A hoof without its shoe has no ring to it, and drowns the one that lands with it.
   sing(landed) {
     const nearness = clamp(1 - this.distance / HEARD_WITHIN, 0, 1) ** 1.5;
     if (nearness < 0.01) return;
     for (const { name } of landed) {
       this.sound.hoofInSnow(nearness);
+      if (this.shoe === 'shod' || !THUDS.includes(name)) this.sound.hoofRings(nearness);
       if (name.startsWith('hind')) this.sound.bowBell(nearness);
     }
   }

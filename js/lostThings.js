@@ -80,3 +80,66 @@ export class LostThing {
     return true;
   }
 }
+
+const SEEN_WITHIN = 120;
+const NOTICED_WITHIN = 24;
+const MURI_POINTS_FOR = 3;
+const PICKED_UP_WITHIN = 7.5;
+const STANDING_STILL = 0.8;
+const PICTURE_TAKES = 1.1;
+
+// A lost thing that lies in the same snowbank every evening, until somebody stops for it.
+export class SnowbankFind {
+  // stand: how it lies there, as LostThing takes it. onNoticed, onPickedUp and onLanded are told when that happens.
+  constructor(scene, { physics, game }, { road, index, shape, stand, onNoticed, onPickedUp, onLanded }) {
+    Object.assign(this, { car: physics, game, onNoticed, onPickedUp, onLanded, clock: 0, distance: Infinity, pointedAt: 0, takesOffAt: null });
+    this.spot = snowbankAt(road, index);
+    this.thing = new LostThing(scene, shape, stand);
+    this.thing.lieAt(this.spot);
+    this.thing.root.visible = true;
+  }
+
+  get isGone() {
+    return !this.thing.root.visible;
+  }
+
+  get place() {
+    const { x, z } = this.spot;
+    return new THREE.Vector3(x, groundHeight(x, z) + 0.4, z);
+  }
+
+  get isWorthPointing() {
+    return !this.takesOffAt && this.distance < NOTICED_WITHIN && this.pointedAt < MURI_POINTS_FOR;
+  }
+
+  get spectacle() {
+    return { ...this.spot, distance: this.distance, seen: true };
+  }
+
+  update(dt, headlights) {
+    const { thing, spot, car, game } = this;
+    this.clock += dt;
+    if (thing.flight) {
+      if (thing.fly(dt, car)) this.onLanded();
+      return;
+    }
+    if (this.takesOffAt) {
+      if (this.clock > this.takesOffAt) thing.takeOff();
+      return;
+    }
+    this.distance = Math.hypot(spot.x - car.x, spot.z - car.z);
+    if (this.distance > SEEN_WITHIN) return;
+    thing.twinkle(car, headlights, this.clock);
+    if (this.distance > NOTICED_WITHIN) return;
+    this.pointedAt += dt;
+    if (!game.isTalking) this.onNoticed();
+    const isParked = Math.hypot(car.vx, car.vz) < STANDING_STILL;
+    if (this.distance < PICKED_UP_WITHIN && isParked && !game.isTalking) this.pickUp();
+  }
+
+  // It stays put for a moment, so that Muri's picture still has it in the snow.
+  pickUp() {
+    this.takesOffAt = this.clock + PICTURE_TAKES;
+    this.onPickedUp();
+  }
+}

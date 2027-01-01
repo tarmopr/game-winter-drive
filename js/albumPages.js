@@ -18,6 +18,7 @@ const MASK = 'M14 8c6-3 14-3 20 0 1 10-3 19-10 19S13 18 14 8zM19 14h3M26 14h3M20
 const RADIO = 'M9 12h30v16H9zM14 12 30 4M17 20a3 3 0 1 0 .1 0M28 17h7M28 21h7';
 
 const CAR = 'M4 22v-6l7-2 5-7h14l7 7 6 2v6zM17 14h13M23 7v7M9 22a4 4 0 1 0 8 0a4 4 0 1 0-8 0M30 22a4 4 0 1 0 8 0a4 4 0 1 0-8 0M43 12l4-2M44 16h4';
+const ANVIL = 'M6 9h34v3c-8 0-11 3-12 7h3l3 7H15l3-7h3c0-4-5-8-15-7z';
 const HORSESHOE = 'M16 5c-7 11-4 23 8 23s15-12 8-23l-5 1c5 9 3 16-3 16s-8-7-3-16zM15.500 13v.1M15.500 19v.1M20 24.500v.1M28 24.500v.1M32.500 19v.1M32.500 13v.1';
 const LANTERN = 'M14 26h20l-3-15H17zM24 20c-3 0-3-4 0-7 3 3 3 7 0 7M24 7V3M31 8l3-3M17 8l-3-3';
 const CASSETTE = 'M8 7h32v19H8zM12 10h24v9H12zM18 14.5a2 2 0 1 0 .1 0M30 14.5a2 2 0 1 0 .1 0M16 26l2-4h12l2 4';
@@ -254,6 +255,10 @@ export const PAGES = [
     'tipped hat': ['Müts maha', 'Hats off'],
     'cross on the road': ['Rist tee peal', 'A cross on the road'],
     'treat for raudi': ['Krõmps!', 'Crunch!'],
+    horseshoe: ['Raud ilma hobuseta', 'A shoe without a horse'],
+    sepikoda: { caption: ['Kuum või raske', 'Hot or heavy'], outline: ANVIL },
+    'raudi shod': ['Neli ühesugust', 'Four of the same'],
+    'white heat': { caption: ['Küsijale: kunst', 'If anybody asks, it is art'], outline: ANVIL },
   } },
   { title: ['Post', 'The post'], outline: LETTER, pictures: {
     postman: ['Postiljon nohus', 'The postman has a cold'],

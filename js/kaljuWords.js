@@ -1,3 +1,5 @@
+export const KALJU = { name: 'Kalju', pitch: 86 };
+
 export const HELLO = [
   ['Tere! Mina ja Raudi käime ringi. Raudi teab teed, mina tean juttu.', 'Good evening! Raudi and I are going round. Raudi knows the way, I know the stories.'],
   ['Üks hobujõud. Käivitub ka miinus kolmekümnega.', 'One horsepower. It starts at minus thirty too.'],
@@ -9,6 +11,13 @@ export const CHATS = [
   ['Ülevaatusel vaadati talle suhu. Hambad olid kõik alles.', 'At the inspection they looked into his mouth. The teeth were all there.'],
   ['Tanklaks on tal heinamaa. Lahtiolekuajad on juunist augustini.', 'His filling station is a meadow. It is open from June to August.'],
 ];
+
+// What he tells of the shoe, once for each turn the story takes.
+export const OF_THE_SHOE = {
+  lost: ['Kuuled? Kõlks ja mütsti. Üks raud on hanges, ei tea, millises.', 'Hear that? Clink and thud. One shoe is in a snowbank, and nobody knows which.'],
+  found: ['Sinu autos kõliseb Raudi raud! Vii see Hiljale sepikotta. Tema helistab mulle.', 'That is Raudi’s shoe rattling in your car! Take it to Hilja at the smithy. She will ring me.'],
+  shod: ['Kõlks ja kõlks! Hilja töö. Naabrid arvavad, et tulen kahe hobusega.', 'Clink and clink! Hilja’s work. The neighbours think I am coming with two horses.'],
+};
 
 export const REFUSES = [
   ['Noh, Raudi! Lähme! … Ei lähe.', 'Come on, Raudi! Off we go! … Off we do not go.'],

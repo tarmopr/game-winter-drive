@@ -44,6 +44,7 @@ const FIRST_HONK = {
   ait: ['Huu?!', 'Hoo?!', 'hoot'],
   korts: ['Kõrtsis ei tuututata. Kõrtsis koputatakse klaasiga.', 'No honking at the pub. Here we knock with a glass.'],
   rahvamaja: ['Tasem! Klaver on just häälde pandud. Peaaegu.', 'Quiet, please! The piano has only just been tuned. Nearly.'],
+  sepikoda: ['Õige noot! Hoia, ma otsin haamri.', 'That is the right note! Hold it, I am looking for my hammer.'],
   vana: ['Jaa, jaa, tulen! … Oota, kes sa oled?', 'Yes, yes, coming! … Wait, who are you?'],
 };
 const COMING = [

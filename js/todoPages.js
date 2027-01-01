@@ -9,6 +9,7 @@ const RACES = Object.values(RIVALS).map(({ find }) => find);
 const racesWon = ({ found }) => RACES.filter((find) => found.has(find)).length;
 const church = houses.find((house) => house.type === 'church');
 const hall = houses.find((house) => house.type === 'hall');
+const smithy = houses.find((house) => house.type === 'smithy');
 const [tamme, poldu] = ['tamme', 'poldu'].map((name) => houses.find(({ id }) => id === name));
 const isWithin = (reach, ...places) => ({ physics }) => places.some(({ x, z }) => Math.hypot(physics.x - x, physics.z - z) < reach);
 const isByIceRoad = ({ physics }) => nearestOnRoad(iceRoad, physics.x, physics.z).distance < 30;
@@ -87,6 +88,7 @@ export const TODO_PAGES = [
     { id: 'cassettes', finds: ['fiddle tape', 'jaw harp tape', 'choir tape', 'disco tape', 'bagpipe tape'], clue: 'Find five lost songs.', hint: ['Hangedes läigib midagi kahe ümmarguse auguga. Raadio teab, mis sellega teha.', 'Something with two round holes glints in the snowbanks. The radio knows what to do with it.'] },
     { id: 'garage', finds: Object.values(GARAGE_PICTURES).map(({ find }) => find), clue: 'Fill the garage.', hint: ['Iga lina all on auto ja iga sildi peal vihje.', 'There is a car under every sheet, and a hint on every label.'] },
     { id: 'cross on the road', clue: 'See what only a horse can see.', hint: ['Kalju sõidab hobusega ringi. Peatu ja oota teda. Hobune näeb rohkem kui juht.', 'Kalju is out with his horse. Stop, and wait for him. A horse sees more than a driver does.'], isUseful: ({ stories }) => stories.kaljusRide.isOut },
+    { id: 'raudi shod', finds: ['horseshoe', 'raudi shod'], clue: 'Put the clink back into a horse.', hint: ['Raudi jookseb: kõlks ja mütsti. Üks raud on tee ääres hanges, ja sepal on tuli üleval.', 'Raudi trots: clink and thud. One shoe is in a snowbank by the road, and the smith has a fire going.'], suits: isWithin(70, smithy) },
   ] },
   { title: ['Hoovis', 'In the yards'], tasks: [
     { id: 'vacant', clue: 'Find the one that is free.', hint: ['Põllu Antsul on kolm ust reas ja igaühes süda. Ühes on pime.', 'Ants at Põllu has three doors in a row, and a heart in every one. One of them is dark.'], suits: isWithin(70, poldu) },

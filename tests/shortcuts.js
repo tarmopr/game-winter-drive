@@ -175,6 +175,28 @@ async function pullTicket(table) {
   await answer(1);
 }
 
+// Raudi's shoe, from the fire to the hoof, with as many blows on the bellows as it needs.
+async function shoeRaudi() {
+  const { smithy } = stories;
+  surprises.found.add('horseshoe');
+  for (const finds of [surprises.found, village.album.found]) finds.delete('raudi shod');
+  await goInto(smithy);
+  await pickFrom('Raudi hobuseraud');
+  for (let i = 0; i < 3; i++) await pickFrom('Puhun!');
+  await pickFrom('Alasile!');
+  for (let i = 0; i < 3; i++) {
+    await until(() => choice.isOpen);
+    choice.pick(smithy.forge.taps - 1);
+  }
+  await until(() => isFound('raudi shod'));
+}
+
+async function burnIron() {
+  await goInto(stories.smithy);
+  await pickFrom('Sepistame midagi');
+  for (let i = 0; i < 5; i++) await pickFrom('Puhun!');
+}
+
 // The play from the first pull of the rope to the bow. Whispers by their number, and who did it by what is called out.
 async function playTo(ending, whispers = [0, 0, 0], memory = {}) {
   stories.hall.keepInMind({ plays: 0, ...memory });
@@ -446,7 +468,7 @@ const spend = (evening) => async () => {
 };
 
 const pickUpTape = (find) => async () => {
-  const tape = stories.cassettes.lost.find((lost) => lost.find === find);
+  const tape = stories.cassettes.lost.get(find);
   if (!tape) throw new Error(`The ${find} is in the car already. localStorage.removeItem('harmakyla-tapes') and a reload put it back.`);
   stopBeside(tape.spot);
   await standStillFor(find);
@@ -1007,6 +1029,10 @@ const PLAYS = {
   'every ending': () => playTo('Vanaema!', [0, 0, 1], { endings: ['cat', 'constable', 'nobody', 'prompter'] }),
   'sour cream': async () => { stopBeside(stories.nightShop); await until(() => stories.nightShop.canServe); hush(); await fromBoot('sourCream', 'Poe-Mairele'); },
   rooster: () => giveAtDoor('mae', 'alarm', 'Evile'),
+  sepikoda: () => goInto(stories.smithy),
+  horseshoe: async () => { stopBeside(stories.lostShoe.shoe.spot); await standStillFor('horseshoe'); },
+  'raudi shod': shoeRaudi,
+  'white heat': burnIron,
   urmo: () => goInto(stories.pub),
   beer: async () => { village.purse.earn(120, ''); await goInto(stories.pub); await answer(1); drinkFromMenu('Pilku'); },
   'koera karv': async () => { stories.pub.keepInMind({ age: 'grown', tasted: DRINKS.map(({ id }) => id) }); village.purse.earn(30, ''); await goInto(stories.pub); await answer(1); drinkFromMenu('Koera karv'); },

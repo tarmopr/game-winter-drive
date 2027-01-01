@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { SNOW, v3 } from './buildings.js';
+import { SNOW, v3 } from './houseParts.js';
 import { solidPost } from './colliders.js';
 import { Kit } from './kit.js';
 import { GROVE, groundHeight } from './layout.js';

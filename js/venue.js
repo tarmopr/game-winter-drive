@@ -120,8 +120,13 @@ export class Venue {
     return false;
   }
 
+  // { name, pitch, person } of whoever is talking.
+  voiceOf(by) {
+    return this.company.guests[by];
+  }
+
   tell(lines, onEnd) {
-    this.talk.tell(lines.map(({ by, says, does }) => ({ by: this.company.guests[by], says, does: () => this.lookAt(by, does) })), () => {
+    this.talk.tell(lines.map(({ by, says, does }) => ({ by: this.voiceOf(by), says, does: () => this.lookAt(by, does) })), () => {
       this.company.listenTo(null);
       onEnd();
     });
@@ -139,7 +144,7 @@ export class Venue {
 
   // Stays in sight until something happens.
   remark(by, [estonian, english]) {
-    const { name, pitch } = this.company.guests[by];
+    const { name, pitch } = this.voiceOf(by);
     this.lookAt(by);
     this.sound.mumble(6, pitch);
     this.game.say(`${name}: „${estonian}“`, `“${english}”`, QUESTION_STAYS);

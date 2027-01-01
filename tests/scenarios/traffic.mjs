@@ -18,8 +18,8 @@ export default async (page, shot) => {
     globalThis.homeOf = (id) => houses.find((house) => house.id === id);
     globalThis.takeCar = (id) => a.car.change(CARS.find((car) => car.id === id));
     globalThis.everybodyHome = () => { a.stories.races.stopAsking(); T.talking = null; for (const neighbour of T.neighbours) { neighbour.reset(); neighbour.rests = Infinity; } a.game.messageUntil = 0; };
-    // Lets only the traffic run, which is much faster than the whole game.
-    globalThis.runTraffic = (seconds, each = () => {}) => { for (let passed = 0; passed < seconds; passed += 0.05) { a.time += 0.05; T.update(0.05); a.limelight.settle(0.05); a.game.messageUntil = 0; if (each(passed) === false) return passed; } return seconds; };
+    // Lets only the traffic run, which is much faster than the whole game. The postman and Kalju would stand in the road all the while.
+    globalThis.runTraffic = (seconds, each = () => {}) => { for (const { bodies } of [a.stories.postman, a.stories.kaljusRide]) bodies.forEach((body) => a.physics.grid.remove(body)); for (let passed = 0; passed < seconds; passed += 0.05) { a.time += 0.05; T.update(0.05); a.limelight.settle(0.05); a.game.messageUntil = 0; if (each(passed) === false) return passed; } return seconds; };
     globalThis.untilAhead = (neighbour, metres) => runTraffic(60, () => !(neighbour.traveller.leg === 'ahead' && neighbour.traveller.metres > metres));
     globalThis.standAhead = ({ traveller }, metres, aside) => { const { x, z, tx, tz } = traveller.track.pose(traveller.metres + metres); a.placeCar(x + tz * aside, z - tx * aside, Math.atan2(-tx, -tz)); };
     globalThis.raceSomeOtherTime = () => { for (let i = 0; i < 60 && !a.choice.isOpen; i++) adv(0.25, STOP); a.choice.pick(1); };

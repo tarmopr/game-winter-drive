@@ -15,6 +15,7 @@ const BLAZE = [0.62, 0.58, 0.52];
 const MUZZLE = [0.075, 0.042, 0.032];
 const NOSTRIL = [0.012, 0.008, 0.007];
 const HOOF = [0.055, 0.043, 0.034];
+const [HORN_SOLE, FROG] = [[0.42, 0.33, 0.23], [0.16, 0.125, 0.095]];
 const EYE = [0.020, 0.009, 0.005];
 const GLINT = [0.85, 0.88, 0.95];
 const LEATHER = [0.045, 0.022, 0.012];
@@ -169,14 +170,21 @@ function bridle(leather) {
 const cannonShape = (l) => blend(0.025, ellipsoid(0, 0, 0.004, 0.050, 0.060, 0.050), taperedCapsule(v3(0, -0.02, 0), v3(0, -l, 0), 0.040, 0.038), ellipsoid(0, -l, -0.006, 0.041, 0.043, 0.047));
 const sockAt = (l) => (p) => mix3(COAT, SOCKS, step01(-l * 0.02, -l * 0.85, p.y));
 
-function hoofOf(coat) {
+// What only the smith gets to see: a pale sole, and the frog in it.
+const soleShape = new THREE.Shape().absarc(0, 0, 0.066, 0, Math.PI * 2);
+const frogShape = new THREE.Shape([[-0.024, -0.060], [0.024, -0.060], [0.006, 0.014], [-0.006, 0.014]].map(([x, z]) => new THREE.Vector2(x, z)));
+const flatShape = (shape, below) => new THREE.ShapeGeometry(shape, 8).rotateX(Math.PI / 2).translate(0, -PASTERN - 0.012 - below, 0.010);
+
+function hoofOf({ undercoat, strands }) {
   const pastern = taperedCapsule(v3(0, 0, 0), v3(0, -PASTERN + 0.075, 0), 0.040, 0.044);
   const hoof = (p) => Math.max(Math.hypot(p.x, p.z - 0.010) - (0.054 - 0.30 * (p.y + PASTERN - 0.078)), p.y + PASTERN - 0.078, -PASTERN - 0.012 - p.y);
   const feather = (p) => 0.050 * step01(0.03, -0.02, p.y) * step01(0.030, -0.035, p.z);
   return growCoat(new Figure()
     .sculpt(v3(0, -0.045, 0), pastern, SOCKS, { across: 14, down: 12, pile: (p) => 0.006 + feather(p), comb: DOWNWARD })
     .sculpt(v3(0, -PASTERN + 0.030, 0.008), hoof, HOOF, { across: 22, down: 18 })
-    .build(coat));
+    .add(flatShape(soleShape, 0.0008), HORN_SOLE)
+    .add(flatShape(frogShape, 0.003), FROG)
+    .build(undercoat), strands);
 }
 
 // One stride. Where every hoof is, as a share of it, and for how much of it a hoof is on the ground.
@@ -185,21 +193,27 @@ const TROT = { stride: 2.45, onGround: 0.43, lift: 0.19, bob: 0.030, nods: 0.012
 const GAITS = ['stride', 'onGround', 'lift', 'bob', 'nods'];
 const TROTS_FROM = 2.1;
 
+// A forefoot in the hand of a smith: how far behind the shoulder and how high the fetlock is, and how the sole looks up.
+const RAISED = { back: -0.24, up: 0.60, out: 0.30, sole: 2.45 };
+
 const HOOF_SHADE = { width: 0.30, length: 0.36, fadesOver: 0.16 };
 const BODY_SHADE = { width: 1.05, length: 2.30, x: 0, z: 0 };
 
 const share = (value) => value - Math.floor(value);
 
-// Raudi, an Estonian horse of 145 centimetres, in harness.
+// The sole of a hoof, seen from the fetlock. What the smith nails on goes here.
+export const SOLE = v3(0, -PASTERN - 0.012, 0.010);
+const moist = () => villageMaterial({ vertexColors: true, roughness: 0.16 }, { isVan: true });
+
+// Raudi, an Estonian horse of 145 centimetres.
 export class Horse {
-  constructor(leather) {
-    const coat = furMaterials().undercoat;
+  constructor({ leather, fur = furMaterials(), eyes: gloss = moist() }) {
+    const { undercoat: coat, strands } = fur;
     this.root = new THREE.Group();
     this.trunk = new THREE.Group();
     this.root.add(this.trunk);
-    const furry = (parent, figure) => parent.add(growCoat(figure.build(coat)));
+    const furry = (parent, figure) => parent.add(growCoat(figure.build(coat), strands));
     furry(this.trunk, new Figure().sculpt(v3(0, 1.10, -0.04), torso, torsoColor, { across: 40, down: 32, reach: 1.1, pile: 0.017, comb: TAILWARD }));
-    this.trunk.add(harness(leather));
 
     this.neck = new THREE.Group();
     this.neck.position.copy(NECK.at);
@@ -213,7 +227,7 @@ export class Horse {
     const eyes = new Figure();
     for (const side of [1, -1]) eyes.sculpt(v3(side * EYES.x, EYES.y, EYES.z), ellipsoid(side * EYES.x, EYES.y, EYES.z, EYES.radius, EYES.radius, EYES.radius), EYE, { across: 18, down: 12 });
     for (const side of [1, -1]) eyes.add(new THREE.SphereGeometry(0.0042, 8, 6).translate(side * (EYES.x + 0.0205), EYES.y + 0.0115, EYES.z + 0.0100), GLINT);
-    this.head.add(eyes.build(villageMaterial({ vertexColors: true, roughness: 0.16 }, { isVan: true })));
+    this.head.add(eyes.build(gloss));
     this.ears = new THREE.Group();
     this.ears.position.set(0, EARS.y, EARS.z);
     furry(this.ears, this.sculptEars());
@@ -227,11 +241,15 @@ export class Horse {
     furry(this.tail, new Figure().sculpt(v3(0, -0.38, -0.090), (p) => hair(p) - 0.014 * valueNoise(p.x * 70 + 40, p.z * 70 + p.y * 9 + 40), maneColor, { across: 26, down: 30, reach: 0.7, pile: 0.028, comb: HANGING }));
     this.trunk.add(this.tail);
 
-    this.legs = Object.entries(LEGS).flatMap(([end, spec]) => [1, -1].map((side) => this.leg(end, spec, side, furry, coat)));
+    this.legs = Object.entries(LEGS).flatMap(([end, spec]) => [1, -1].map((side) => this.leg(end, spec, side, furry, fur)));
     Object.assign(this, { phase: 0, effort: 0, trots: 0, clock: 0, gaze: { turn: 0, drop: 0 }, alarm: 0, landed: [] });
-    this.wanted = { turn: 0, drop: 0, alarm: 0 };
+    this.wanted = { turn: 0, drop: 0, alarm: 0, raises: null };
     this.shade = new ContactShadows([...this.legs.map(({ x, z, side }) => ({ ...HOOF_SHADE, x: side * x, z })), BODY_SHADE]);
     this.root.add(this.shade.mesh);
+  }
+
+  harnessUp(leather) {
+    this.trunk.add(harness(leather));
   }
 
   sculptHead() {
@@ -261,7 +279,7 @@ export class Horse {
     return figure;
   }
 
-  leg(end, spec, side, furry, coat) {
+  leg(end, spec, side, furry, fur) {
     const upper = new THREE.Group();
     const cannon = new THREE.Group();
     const foot = new THREE.Group();
@@ -269,10 +287,11 @@ export class Horse {
     const upperShape = shape(spec.upper);
     furry(upper, new Figure().sculpt(v3(0, -spec.upper * 0.45, 0.02), upperShape, (p) => mix3(COAT, BACK, 0.4 * step01(-0.35, -0.5, p.y)), { across: 20, down: 22, reach, pile: (p) => 0.003 + 0.010 * step01(-spec.upper, -spec.upper * 0.65, p.y), comb: DOWNWARD }));
     const below = cannonShape(spec.cannon);
-    cannon.add(new Figure().sculpt(v3(0, -spec.cannon / 2, 0), below, sockAt(spec.cannon), { across: 18, down: 26, reach: 0.4 }).build(coat));
-    foot.add(hoofOf(coat));
+    cannon.add(new Figure().sculpt(v3(0, -spec.cannon / 2, 0), below, sockAt(spec.cannon), { across: 18, down: 26, reach: 0.4 }).build(fur.undercoat));
+    foot.add(hoofOf(fur));
+    upper.rotation.order = 'ZXY';
     this.trunk.add(upper, cannon, foot);
-    return { ...spec, side, name: `${end}${side > 0 ? 'Left' : 'Right'}`, upper, cannon, foot, upperLength: spec.upper, cannonLength: spec.cannon };
+    return { ...spec, side, name: `${end}${side > 0 ? 'Left' : 'Right'}`, upper, cannon, foot, upperLength: spec.upper, cannonLength: spec.cannon, raised: 0 };
   }
 
   // rolled: how far the ground has gone by since the last frame, in metres. Returns the hooves that have just come down.
@@ -292,6 +311,7 @@ export class Horse {
     for (const [i, leg] of this.legs.entries()) {
       const start = lerp(WALK.starts[leg.name], TROT.starts[leg.name], this.trots);
       if (Math.floor(this.phase - start) > Math.floor(before - start) && this.effort > 0.3) landed.push(leg);
+      leg.raised = damp(leg.raised, this.wanted.raises === leg.name ? 1 : 0, 3.2, dt);
       this.move(leg, share(this.phase - start), stride, onGround, lift);
       const nearness = clamp(1 - (leg.foot.position.y + this.trunk.position.y - FETLOCK.sunk) / HOOF_SHADE.fadesOver, 0.05, 1);
       this.shade.lay(i, HOOF_SHADE.width * nearness, HOOF_SHADE.length * nearness, leg.side * leg.x, leg.foot.position.z);
@@ -309,9 +329,10 @@ export class Horse {
     const ahead = isDown ? 0.5 - over : smoothstep(0, 1, over) - 0.5;
     const folded = isDown ? 0 : Math.sin(Math.PI * over ** leg.folds.late) * this.effort;
     const standing = leg.bends > 0 ? 0.015 : -0.125;
-    const z = leg.z + standing + ahead * sweep;
+    const z = lerp(leg.z + standing + ahead * sweep, leg.z + RAISED.back, leg.raised);
     const pivotZ = leg.z + ahead * leg.slides * this.effort;
-    const fetlock = lerp(FETLOCK.sunk, FETLOCK.risen, clamp(4 * ahead * ahead, 0, 1) * this.effort + (1 - this.effort) * 0.35) + folded * lift * leg.folds.high - this.trunk.position.y;
+    const walks = lerp(FETLOCK.sunk, FETLOCK.risen, clamp(4 * ahead * ahead, 0, 1) * this.effort + (1 - this.effort) * 0.35) + folded * lift * leg.folds.high - this.trunk.position.y;
+    const fetlock = lerp(walks, RAISED.up, leg.raised);
 
     const [dy, dz] = [fetlock - leg.y, z - pivotZ];
     const far = clamp(Math.hypot(dy, dz), 0.3, leg.upperLength + leg.cannonLength - 0.002);
@@ -322,12 +343,15 @@ export class Horse {
     leg.upper.rotation.x = thigh;
     const knee = { y: leg.y - Math.cos(thigh) * leg.upperLength, z: pivotZ - Math.sin(thigh) * leg.upperLength };
     const end = { y: leg.y - Math.cos(straight) * far, z: pivotZ - Math.sin(straight) * far };
-    leg.cannon.position.set(leg.side * leg.x, knee.y, knee.z);
+    const aside = RAISED.out * leg.raised;
+    leg.upper.rotation.z = leg.side * aside;
+    const outwards = (y) => leg.side * (leg.x + Math.sin(aside) * (leg.y - y));
+    leg.cannon.position.set(outwards(knee.y), lerp(leg.y, knee.y, Math.cos(aside)), knee.z);
     leg.cannon.rotation.x = Math.atan2(knee.z - end.z, knee.y - end.y);
-    leg.foot.position.set(leg.side * leg.x, end.y, end.z);
+    leg.foot.position.set(outwards(end.y), end.y, end.z);
     const height = end.y + this.trunk.position.y;
     const planted = -Math.acos(clamp(height / PASTERN, -1, 1));
-    leg.foot.rotation.x = isDown ? planted : lerp(planted, leg.cannon.rotation.x + 0.55, folded);
+    leg.foot.rotation.x = lerp(isDown ? planted : lerp(planted, leg.cannon.rotation.x + 0.55, folded), RAISED.sole, leg.raised);
   }
 
   // wanted.drop: 1 has the nose at the snow. wanted.alarm: ears back and head up.

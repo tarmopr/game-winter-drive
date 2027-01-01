@@ -3,7 +3,7 @@ import { rearDoor, seatInCar, steppingOut } from './backSeat.js';
 import { mayGoIndoors } from './hallway.js';
 import { groundHeight, houses, sauna } from './layout.js';
 import { villageMaterial } from './lighting.js';
-import { smokeSources } from './buildings.js';
+import { smokeSources } from './houseParts.js';
 import { Villager, AT_EASE, longBeard } from './villager.js';
 import { Figure, v3, ellipsoid, taperedCapsule, blend } from './sculpt.js';
 import { clamp, damp, valueNoise, wrapAngle } from './util.js';

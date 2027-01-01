@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { villageMaterial, shared } from './lighting.js';
-import { signTexture } from './buildings.js';
+import { signTexture } from './houseParts.js';
 import { Occupants } from './occupants.js';
 import { DRAWN, tyreMiddle } from './carShape.js';
 import { Bodywork, commonMaterials } from './carMaterials.js';

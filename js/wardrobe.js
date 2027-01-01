@@ -6,6 +6,7 @@ export const FLESH = [0.52, 0.29, 0.20];
 const FLAT = 1.28;
 const LINEN = [0.56, 0.54, 0.49];
 const HOME_HEM = 0.44;
+const APRON_HEM = 0.36;
 const SOFT_EDGE = 0.011;
 const WAISTCOAT_BLUE = [0.030, 0.085, 0.235];
 const BELT = { red: [0.42, 0.025, 0.028], white: [0.62, 0.58, 0.48], yellow: [0.60, 0.36, 0.04], green: [0.035, 0.16, 0.06], brass: [0.60, 0.40, 0.11], silver: [0.60, 0.61, 0.63] };
@@ -164,14 +165,19 @@ export function shopApron(look) {
   return figure;
 }
 
+// Checks run round whatever it is, which is this thick.
+const checks = (cloth, trim, thick) => (p) => {
+  const [a, b] = [Math.atan2(p.x, p.z) * thick, p.y].map((v) => (((v / 0.045) % 1) + 1) % 1 < 0.42);
+  return mix3(cloth, trim, a && b ? 0.95 : a || b ? 0.45 : 0);
+};
+
+export const checkedSleeve = (cloth, trim) => (length, from, to) => new Figure().sculpt(v3(0, -length / 2, 0), taperedCapsule(v3(0, 0, 0), v3(0, -length, 0), from, to), checks(cloth, trim, 0.057), { across: 44, down: 64, reach: 0.4 });
+
 // A checked shirt with braces.
 export function workShirt({ cloth, trim, belly, skin = FLESH }) {
   const linen = torso({ belly });
   const withCollar = blend(0.012, linen, taperedCapsule(v3(0, 0.50, 0.002), v3(0, 0.585, 0.008), 0.078, 0.070));
-  const checked = (p) => {
-    const [a, b] = [Math.atan2(p.x, p.z) * 0.17, p.y].map((v) => (((v / 0.045) % 1) + 1) % 1 < 0.42);
-    return mix3(cloth, trim, a && b ? 0.95 : a || b ? 0.45 : 0);
-  };
+  const checked = checks(cloth, trim, 0.17);
   const figure = neck(new Figure(), skin).sculpt(v3(0, 0.26, 0), withCollar, checked, { across: 150, down: 110, reach: 0.6 });
   const brace = [[[0.070, 0.520], [0.100, 0.520]], [[0.074, 0.300], [0.104, 0.300]], [[0.066, 0.020], [0.096, 0.020]]];
   const wing = [[[0.006, 0.585], [0.050, 0.600]], [[0.016, 0.560], [0.064, 0.580]], [[0.040, 0.528], [0.052, 0.534]]];
@@ -180,6 +186,32 @@ export function workShirt({ cloth, trim, belly, skin = FLESH }) {
     figure.drape(withCollar, row(shape(wing)), 0.009, cloth, { across: 8, down: 12 });
   }
   return figure;
+}
+
+const HIDE = [0.125, 0.058, 0.026];
+const burnt = (p) => mix3(HIDE, [0.055, 0.026, 0.014], 0.8 * step01(0.35, 0.85, valueNoise(p.x * 11 + 40, p.y * 9 + 40)) * step01(0.25, -0.05, p.y));
+const aproned = (look) => blend(0.07, torso({ belly: look.belly }), skirt(APRON_HEM));
+// Where the apron is tied, and where its lower half hangs from.
+export const APRON_TIED = { y: 0.085, z: 0.135 };
+
+// The same shirt with an apron of hide tied over it, from the chest to the waist. The rest hangs by itself: see apronFall.
+export function leatherApron(look) {
+  const over = torso({ belly: look.belly });
+  const { y: waist } = APRON_TIED;
+  const bib = [[[-0.098, 0.412], [0.098, 0.412]], [[-0.106, 0.330], [0.106, 0.330]], [[-0.110, 0.250], [0.110, 0.250]], [[-0.158, 0.170], [0.158, 0.170]], [[-0.172, waist - 0.02], [0.172, waist - 0.02]]];
+  const strap = [[[0.058, 0.540], [0.084, 0.540]], [[0.062, 0.470], [0.088, 0.470]], [[0.066, 0.395], [0.092, 0.395]]];
+  const string = (p) => Math.max(over(p) - 0.017, Math.abs(p.y - waist) - 0.011);
+  const figure = workShirt(look).drape(aproned(look), row(bib), 0.015, burnt, { across: 24, down: 34 });
+  for (const shape of [(points) => points, mirrored]) figure.drape(over, row(shape(strap)), 0.013, HIDE, { across: 5, down: 20 });
+  return figure.sculpt(v3(0, waist, 0), string, [0.060, 0.028, 0.014], { across: 60, down: 40, reach: 0.5 });
+}
+
+// From the waist to the knees. A piece of its own, because it hangs straight down whatever the back does.
+export function apronFall(look) {
+  const { y: waist } = APRON_TIED;
+  const hem = (x) => -APRON_HEM + 0.012 + 0.010 * Math.sin(x * 23 + 1);
+  const edges = (v) => [-1, 1].map((s) => [s * (0.168 + 0.030 * v), waist + (hem(s * 0.19) - waist) * v]);
+  return new Figure().drape(aproned(look), edges, 0.016, burnt, { across: 26, down: 40 });
 }
 
 // A linen sheet wound round, up to a line that may run higher over one shoulder.

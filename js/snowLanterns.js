@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { groundHeight, houses } from './layout.js';
 import { Kit } from './kit.js';
 import { solidPost } from './colliders.js';
-import { SNOW, v3 } from './buildings.js';
+import { SNOW, v3 } from './houseParts.js';
 import { snowySpot } from './snowySpot.js';
 import { recall, remember } from './storage.js';
 import { clamp, smoothstep, valueNoise } from './util.js';

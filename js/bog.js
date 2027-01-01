@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { BOG, POOLS, bogDistance, nearestPool, onPool } from './bogLand.js';
-import { SNOW, color, signTexture, v3 } from './buildings.js';
+import { SNOW, color, signTexture, v3 } from './houseParts.js';
 import { solidPost } from './colliders.js';
 import { Kit, makeSignMaterial } from './kit.js';
 import { bogTrack, groundHeight, obstacles, roadEdge } from './layout.js';

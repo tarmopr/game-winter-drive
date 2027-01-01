@@ -567,6 +567,49 @@ export class SoundScape {
     this.burst({ filter: 'highpass', from: 2600, to: 1800, seconds: 0.05, gain: 0.35 });
   }
 
+  // An anvil sings long and high, and not quite in tune with itself.
+  anvilRings(strength = 1) {
+    const pitch = 0.985 + this.random() * 0.03;
+    for (const [note, gain, seconds] of [[1480, 0.17, 1.5], [2590, 0.12, 1.1], [4120, 0.08, 0.7], [5980, 0.05, 0.4]]) this.voice([[0, note * pitch, 1], [0.05, note * pitch, 0.45], [seconds, note * pitch, 0.0001]], { type: 'sine', filter: ['lowpass', 9000, 0.5], gain: gain * strength, wet: seconds > 1 });
+    this.burst({ filter: 'highpass', from: 5200, to: 3200, seconds: 0.03, gain: 0.30 * strength });
+  }
+
+  // The big hammer on hot iron: more of a thud, and the ringing underneath.
+  anvilStruck() {
+    this.burst({ filter: 'lowpass', from: 320, to: 90, seconds: 0.16, gain: 0.85 });
+    this.burst({ from: 1900, to: 900, q: 1.2, seconds: 0.06, gain: 0.35 });
+    this.anvilRings(0.55);
+  }
+
+  bellowsBreathe() {
+    this.burst({ from: 260, to: 420, q: 0.9, seconds: 0.55, attack: 0.22, gain: 0.22 });
+    this.burst({ from: 520, to: 210, q: 0.8, seconds: 0.95, attack: 0.16, gain: 0.55, delay: 0.52 });
+    this.voice([[0, 190, 0.5], [0.16, 260, 1], [0.34, 170, 0.0001]], { filter: ['bandpass', 700, 6], gain: 0.05, delay: 0.06 });
+    for (let i = 0; i < 8; i++) this.burst({ from: this.random.range(1400, 4200), q: 5, seconds: 0.05, gain: 0.06 + this.random() * 0.10, delay: 0.6 + this.random() * 0.7 });
+  }
+
+  ironHisses(seconds) {
+    this.burst({ filter: 'highpass', from: 2400, to: 4800, seconds, attack: 0.02, gain: 0.26 });
+    this.burst({ from: 900, to: 2600, q: 0.7, seconds: seconds * 0.7, attack: 0.01, gain: 0.18 });
+  }
+
+  // White iron burns.
+  ironBurns() {
+    this.ironHisses(1.1);
+    for (let i = 0; i < 26; i++) this.burst({ filter: 'highpass', from: this.random.range(3000, 7000), seconds: 0.02 + this.random() * 0.04, gain: 0.08 + this.random() * 0.16, delay: this.random() * 1.1 });
+  }
+
+  nailGoesIn() {
+    this.voice([[0, 1900, 1], [0.09, 2050, 0.0001]], { type: 'triangle', filter: ['bandpass', 2000, 3], gain: 0.20 });
+    this.burst({ filter: 'lowpass', from: 700, to: 260, seconds: 0.06, gain: 0.40 });
+  }
+
+  // A hoof with iron under it, on a road as hard as this one.
+  hoofRings(strength = 1) {
+    const pitch = 0.97 + this.random() * 0.06;
+    for (const [note, gain] of [[1320, 0.11], [2210, 0.08], [3480, 0.04]]) this.voice([[0, note * pitch, 1], [0.13, note * pitch * 0.985, 0.0001]], { type: 'triangle', filter: ['bandpass', note, 2.5], gain: gain * strength });
+  }
+
   drip() {
     this.voice([[0, 520, 0.8], [0.05, 1250, 1], [0.16, 1500, 0.0001]], { type: 'sine', filter: ['lowpass', 3000, 0.7], gain: 0.3, wet: true });
   }

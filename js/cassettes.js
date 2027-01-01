@@ -1,7 +1,6 @@
 import * as THREE from 'three';
-import { groundHeight } from './layout.js';
 import { villageMaterial } from './lighting.js';
-import { LostThing, snowbankAt } from './lostThings.js';
+import { SnowbankFind } from './lostThings.js';
 import { Figure } from './sculpt.js';
 import { TAPES } from './tunes.js';
 import { recall, remember } from './storage.js';
@@ -12,11 +11,6 @@ const PAPER = [0.60, 0.57, 0.48];
 const REEL = [0.50, 0.49, 0.46];
 const BROWN_TAPE = [0.085, 0.040, 0.020];
 const STAND = { rotation: [-0.30, 0.45, 0.32], y: 0.055, tag: [0.0215, 0.004, 0.0082], size: 3.4, shine: new THREE.Color(15, 10, 6), sparkle: 0.16 };
-const NOTICED_WITHIN = 24;
-const MURI_POINTS_FOR = 3;
-const PICKED_UP_WITHIN = 7.5;
-const STANDING_STILL = 0.8;
-const PICTURE_TAKES = 1.1;
 const TWINKLES = ['Hanges vilgub midagi väikest.', 'Something small is twinkling in the snowbank.'];
 const ALL_FOUND = ['Kõik viis kassetti! Raadio on nüüd autost rohkem väärt.', 'All five cassettes! The radio is now worth more than the car.'];
 
@@ -38,20 +32,18 @@ function cassette(label) {
 
 // Tapes somebody lost on the way home. Each one found adds a song to the car radio for good.
 export class Cassettes {
-  constructor(scene, { physics, game, sound, surprises, passenger, radio }) {
-    Object.assign(this, { car: physics, game, sound, surprises, passenger, radio });
+  constructor(scene, village) {
+    const { game, sound, surprises, passenger, radio } = village;
+    Object.assign(this, { game, sound, surprises, passenger, radio });
     const material = villageMaterial({ vertexColors: true, roughness: 0.4 }, { wrap: 0.2, ambient: 1.35 });
     const owned = recall('tapes');
     this.owned = new Set(Array.isArray(owned) ? owned : []);
-    this.clock = 0;
-    this.lost = TAPES.filter(({ find }) => !this.owned.has(find)).map((tape) => {
+    this.lost = new Map(TAPES.filter(({ find }) => !this.owned.has(find)).map((tape) => {
       const [road, index] = LYING[TAPES.indexOf(tape)];
-      const spot = snowbankAt(road, index);
-      const thing = new LostThing(scene, cassette(tape.label).build(material), STAND);
-      thing.lieAt(spot);
-      thing.root.visible = true;
-      return { ...tape, spot, thing, distance: Infinity, pointedAt: 0 };
-    });
+      return [tape.find, new SnowbankFind(scene, village, {
+        road, index, shape: cassette(tape.label).build(material), stand: STAND, onNoticed: () => this.remark(), onPickedUp: () => this.pickUp(tape), onLanded: () => this.insert(tape),
+      })];
+    }));
     for (const { find } of TAPES) if (this.owned.has(find)) radio.addTape(find);
   }
 
@@ -64,51 +56,32 @@ export class Cassettes {
   reset() {}
 
   placeOf(find) {
-    const spot = this.lost.find((tape) => tape.find === find)?.spot;
-    return spot ? new THREE.Vector3(spot.x, groundHeight(spot.x, spot.z) + 0.4, spot.z) : null;
+    return this.lost.get(find)?.place ?? null;
   }
 
   get spectacle() {
-    return this.lost.filter(({ pickedUpAt, distance, pointedAt }) => !pickedUpAt && distance < NOTICED_WITHIN && pointedAt < MURI_POINTS_FOR).map(({ spot, distance }) => ({ ...spot, distance, seen: true }));
+    return [...this.lost.values()].filter(({ isWorthPointing }) => isWorthPointing).map(({ spectacle }) => spectacle);
   }
 
   update(dt, headlights) {
-    this.clock += dt;
-    for (const tape of this.lost) this.watch(dt, tape, headlights);
-    this.lost = this.lost.filter(({ thing }) => thing.root.visible);
+    for (const [find, tape] of this.lost) {
+      tape.update(dt, headlights);
+      if (tape.isGone) this.lost.delete(find);
+    }
   }
 
-  watch(dt, tape, headlights) {
-    const { spot, thing } = tape;
-    if (thing.flight) {
-      if (thing.fly(dt, this.car)) this.insert(tape);
-      return;
-    }
-    if (tape.pickedUpAt) {
-      if (this.clock > tape.pickedUpAt) thing.takeOff();
-      return;
-    }
-    tape.distance = Math.hypot(spot.x - this.car.x, spot.z - this.car.z);
-    if (tape.distance > 120) return;
-    thing.twinkle(this.car, headlights, this.clock);
-    if (tape.distance > NOTICED_WITHIN) return;
-    tape.pointedAt += dt;
-    if (!this.hasRemarked && !this.game.isTalking) {
-      this.hasRemarked = true;
-      this.game.say(...TWINKLES, 3.5);
-    }
-    const isParked = Math.hypot(this.car.vx, this.car.vz) < STANDING_STILL;
-    if (tape.distance < PICKED_UP_WITHIN && isParked && !this.game.isTalking) this.pickUp(tape);
+  remark() {
+    if (this.hasRemarked) return;
+    this.hasRemarked = true;
+    this.game.say(...TWINKLES, 3.5);
   }
 
-  // It stays put for a moment, so that Muri's picture still has it in the snow.
-  pickUp(tape) {
-    tape.pickedUpAt = this.clock + PICTURE_TAKES;
-    this.owned.add(tape.find);
+  pickUp({ find, says }) {
+    this.owned.add(find);
     remember('tapes', [...this.owned]);
-    this.surprises.found.add(tape.find);
+    this.surprises.found.add(find);
     this.passenger.perform('joy');
-    this.game.say(...tape.says, 4.5);
+    this.game.say(...says, 4.5);
   }
 
   insert({ find }) {

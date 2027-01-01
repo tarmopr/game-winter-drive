@@ -114,7 +114,8 @@ export class HorseAndSleigh {
     const wool = villageMaterial({ vertexColors: true, roughness: 0.92 }, { wrap: 0.32, ambient: 1.5, isVan: true });
     const metal = villageMaterial({ color: 0x3a3f42, roughness: 0.5, metalness: 0.6 }, { snowCover: 0, isVan: true });
     this.root = new THREE.Group();
-    this.horse = new Horse(leather);
+    this.horse = new Horse({ leather });
+    this.horse.harnessUp(leather);
     this.sleigh = new Sleigh({ paint, metal, painted: (map) => villageMaterial({ map, roughness: 0.7 }, { snowCover: 0, isVan: true }) });
     this.driver = new Villager(wool, OUTFIT);
     this.driver.root.scale.setScalar(SIZE);

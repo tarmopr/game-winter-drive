@@ -3,7 +3,7 @@ import { makeRandom, clamp, valueNoise } from './util.js';
 import { roads, houses, deliveries, groundHeight, roadEdge, nearestRoad, obstacles, isClearOfHouses, lakeDistance, iceRoad, LAKE, RINK, ICE_ROAD_HALF_WIDTH, WELLS } from './layout.js';
 import { solidBox, solidPost, distanceToObstacle, breakable, addBreakable } from './colliders.js';
 import { shared } from './lighting.js';
-import { addWindow, signTexture, SNOW, color, v3 } from './buildings.js';
+import { addWindow, signTexture, SNOW, color, v3 } from './houseParts.js';
 import { makeSignMaterial } from './kit.js';
 import { buildIceHole } from './iceHole.js';
 import { restPlaces } from './restPlaces.js';

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { groundHeight } from './layout.js';
-import { SNOW } from './buildings.js';
+import { SNOW } from './houseParts.js';
 import { Kit } from './kit.js';
 import { DRIFT } from './lostBus.js';
 import { v3 } from './sculpt.js';

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { LAKE, ICE_HOLE, besideIceHole, saunaPath, groundHeight } from './layout.js';
 import { villageMaterial } from './lighting.js';
 import { solidBox, solidPost } from './colliders.js';
-import { SNOW, signTexture, color, v3 } from './buildings.js';
+import { SNOW, signTexture, color, v3 } from './houseParts.js';
 import { valueNoise } from './util.js';
 
 const { halfWidth, halfLength, jettyStart, jettyHalfWidth } = ICE_HOLE;
