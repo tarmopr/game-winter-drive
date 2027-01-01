@@ -110,6 +110,9 @@ const YARDS = {
   ],
 };
 
+// What has an answer for whoever stops beside it: its kind, whose it is, where it stands, and the parts of it that may move.
+export const yardThings = [];
+
 const placeIn = (house, [right, out]) => ({ x: house.x + house.right.x * right + house.front.x * out, z: house.z + house.right.z * right + house.front.z * out });
 
 function standAt(kit, { house, at, turn = 0 }) {
@@ -141,7 +144,8 @@ function snowLoaf(kit, { x = 0, y, z = 0, wide, deep, high, slope = 0 }) {
 }
 
 // Boards on four sides, higher in front than at the back. Each side is in a few pieces, because they fly apart.
-function boardedWalls(kit, { wide, deep, front, back, foot = 0, paint }) {
+// doorway: what the front leaves open, if anybody is to go in.
+function boardedWalls(kit, { wide, deep, front, back, foot = 0, paint, doorway = null }) {
   const [w, d] = [wide / 2, deep / 2];
   const side = (a, b, topA, topB) => {
     const count = Math.max(2, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.33));
@@ -152,7 +156,17 @@ function boardedWalls(kit, { wide, deep, front, back, foot = 0, paint }) {
       kit.quad('boardV', at(s, foot), at(t, foot), at(t, topA + (topB - topA) * t), at(s, topA + (topB - topA) * s), paint.clone().multiplyScalar(0.9 + 0.2 * ((i * 7 + 3) % 5) / 5));
     }
   };
-  side([-w, d], [w, d], front, front);
+  const board = (left, right, from, to, shade) => {
+    kit.startBit();
+    kit.quad('boardV', v3(left, from, d), v3(right, from, d), v3(right, to, d), v3(left, to, d), paint.clone().multiplyScalar(shade));
+  };
+  if (doorway) {
+    const half = doorway.wide / 2;
+    board(-w, -half, foot, front, 0.94);
+    board(half, w, foot, front, 1.02);
+    board(-half, half, doorway.foot + doorway.high, front, 0.98);
+    board(-half, half, foot, doorway.foot, 0.9);
+  } else side([-w, d], [w, d], front, front);
   side([w, -d], [-w, -d], back, back);
   side([w, d], [w, -d], front, back);
   side([-w, -d], [-w, d], back, front);
@@ -172,10 +186,12 @@ function plate(kit, material, outline, z, paint) {
   }
 }
 
-const HEART = Array.from({ length: 14 }, (_, i) => {
+export const HEART = Array.from({ length: 14 }, (_, i) => {
   const t = Math.PI - (i / 14) * Math.PI * 2;
   return [0.0042 * 16 * Math.sin(t) ** 3, 0.0042 * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t))];
 }).reverse();
+
+export const HEART_UP = 1.58;
 
 const OUTHOUSES = {
   grey: { paint: GREY_BOARDS, door: tint(0x6a6258), trim: OLD_WOOD },
@@ -186,13 +202,19 @@ const OUTHOUSES = {
 };
 const OUTHOUSE = { wide: 1.02, deep: 1.28, front: 2.02, back: 1.74 };
 
-function doorWithHeart(kit, { door, trim }, z) {
-  const [wide, high, foot] = [0.68, 1.62, 0.14];
-  kit.box('boardV', 0, foot + high / 2, z, wide, high, 0.04, door);
-  for (const y of [0.45, 1.36]) kit.box('paint', 0, y, z + 0.026, wide - 0.06, 0.08, 0.018, trim);
+const DOORWAY = { wide: 0.68, high: 1.62, foot: 0.14 };
+
+function doorFrame(kit, { trim }, z) {
+  const { wide, high, foot } = DOORWAY;
   for (const s of [-1, 1]) kit.box('paint', s * (wide / 2 + 0.03), foot + high / 2, z, 0.05, high + 0.06, 0.05, trim);
   kit.box('paint', 0, foot + high + 0.03, z, wide + 0.11, 0.06, 0.05, trim);
-  plate(kit, 'paint', HEART.map(([x, y]) => [x, y + 1.58]), z + 0.0215, DARKNESS);
+}
+
+function doorWithHeart(kit, { door, trim }, z) {
+  const { wide, high, foot } = DOORWAY;
+  kit.box('boardV', 0, foot + high / 2, z, wide, high, 0.04, door);
+  for (const y of [0.45, 1.36]) kit.box('paint', 0, y, z + 0.026, wide - 0.06, 0.08, 0.018, trim);
+  plate(kit, 'paint', HEART.map(([x, y]) => [x, y + HEART_UP]), z + 0.0215, DARKNESS);
   kit.box('metal', wide / 2 - 0.07, 0.95, z + 0.03, 0.03, 0.10, 0.03, tint(0x4a4c50));
 }
 
@@ -201,12 +223,15 @@ function outhouse(kit, options) {
   const { wide, deep, front, back } = OUTHOUSE;
   standAt(kit, options);
   kit.mound(0, -0.1, 1.05, 0.14);
-  breakable(kit, { kind: 'outhouse', house }, () => {
+  let door;
+  const piece = breakable(kit, { kind: 'outhouse', house }, () => {
     solidBox(kit, 0, 0, wide / 2 + 0.04, deep / 2 + 0.04, 'house');
-    boardedWalls(kit, { ...OUTHOUSE, paint: OUTHOUSES[look].paint });
-    kit.asOneBit(() => doorWithHeart(kit, OUTHOUSES[look], deep / 2 + 0.02));
+    boardedWalls(kit, { ...OUTHOUSE, paint: OUTHOUSES[look].paint, doorway: DOORWAY });
+    kit.asOneBit(() => doorFrame(kit, OUTHOUSES[look], deep / 2 + 0.02));
+    door = kit.asOneBit(() => doorWithHeart(kit, OUTHOUSES[look], deep / 2 + 0.02));
     kit.asOneBit(() => leanToRoof(kit, { wide, deep, front, back }));
   });
+  return { kind: 'outhouse', piece, door: { bit: door, out: deep / 2 + 0.02 }, room: { wide, deep, high: back } };
 }
 
 function oar(kit, blade, grip) {
@@ -224,7 +249,7 @@ function boatOuthouse(kit, options) {
   const tar = tint(0x3a3430);
   standAt(kit, options);
   kit.mound(0, -0.3, 1.15, 0.16);
-  breakable(kit, { kind: 'outhouse', house }, () => {
+  const piece = breakable(kit, { kind: 'outhouse', house }, () => {
     solidBox(kit, 0, -0.35, half + 0.04, 0.55, 'house');
     const strakes = 7;
     for (let k = 0; k < strakes; k++) {
@@ -245,13 +270,17 @@ function boatOuthouse(kit, options) {
         kit.cylinder('paint', from, to, 0.032, 0.032, 5, tint(0xc9c5ba), { caps: false });
       }
     });
-    kit.asOneBit(() => doorWithHeart(kit, OUTHOUSES.boat, 0.02));
+    kit.asOneBit(() => {
+      doorFrame(kit, OUTHOUSES.boat, 0.02);
+      doorWithHeart(kit, OUTHOUSES.boat, 0.02);
+    });
     kit.asOneBit(() => oar(kit, v3(half + 0.42, 0, 0.16), v3(half * 0.62 + 0.06, 2.35, 0.02)));
     kit.asOneBit(() => {
       kit.cylinder('paint', v3(0, 0, -keel - 0.02), v3(0, 0.6, -keel - 0.05), 0.03, 0.03, 5, tar);
       kit.blob('snow', 0, tall + 0.02, -0.12, 0.13, 0.10, 0.17, SNOW, 9);
     });
   });
+  return { kind: 'outhouse', piece, door: { out: 0.02 } };
 }
 
 // One gable roof, two boards long, on a painted box with short legs.
@@ -261,7 +290,7 @@ function hive(kit, options) {
   const body = tint(paint);
   standAt(kit, options);
   kit.mound(0, 0, 0.8, 0.16);
-  breakable(kit, { kind: 'hive', house }, () => {
+  const piece = breakable(kit, { kind: 'hive', house }, () => {
     solidBox(kit, 0, 0, wide / 2 + 0.05, deep / 2 + 0.08, 'house');
     for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) kit.box('paint', x * (wide / 2 - 0.07), foot / 2, z * (deep / 2 - 0.07), 0.09, foot + 0.1, 0.09, OLD_WOOD);
     kit.box('boardH', 0, (foot + eaves) / 2, 0, wide, eaves - foot, deep, body, { skipBottom: false });
@@ -282,6 +311,7 @@ function hive(kit, options) {
       return v3(across, eaves + 0.035 - 0.05 * Math.abs(t) ** 6 + (ridge - eaves) * (1 - Math.abs(t) ** 1.6) + 0.24 * crown * (0.94 + 0.08 * Math.sin(across * 6 + paint)), t * (deep / 2 + 0.13) * (1 - 0.10 * end ** 6));
     }, SNOW);
   });
+  return { kind: 'hive', piece };
 }
 
 // Hollowed out of a trunk, a hundred years old, with a hat of boards.
@@ -291,7 +321,7 @@ function logHive(kit, options) {
   const bark = tint(0x6b5a48);
   standAt(kit, options);
   kit.mound(0, 0, 0.7, 0.16);
-  breakable(kit, { kind: 'hive', house }, () => {
+  const piece = breakable(kit, { kind: 'hive', house }, () => {
     solidPost(kit, 0, 0, radius + 0.06, 'house');
     for (let i = 0; i < 4; i++) {
       const turn = i * Math.PI / 2 + 0.78;
@@ -314,6 +344,7 @@ function logHive(kit, options) {
       return v3(Math.cos(turn) * r, brim + (tall - brim) * v ** 0.8 + 0.12 * Math.sin(Math.min(1, v * 2.4) * Math.PI / 2) * (0.9 + 0.12 * Math.sin(turn * 3 + tall * 9)), Math.sin(turn) * r);
     }, SNOW);
   });
+  return { kind: 'hive', piece };
 }
 
 // The way in is at one side, so that whoever lives there can lie out of the wind.
@@ -324,7 +355,7 @@ function kennel(kit, options) {
   const [left, right, top] = [-0.40, -0.04, 0.56];
   standAt(kit, options);
   kit.mound(0, -0.05, 0.95, 0.13);
-  breakable(kit, { kind: 'kennel', house }, () => {
+  const piece = breakable(kit, { kind: 'kennel', house }, () => {
     solidBox(kit, 0, 0, wide / 2 + 0.04, deep / 2 + 0.04, 'fence');
     kit.asOneBit(() => boardedWalls(kit, { wide, deep, front, back, foot, paint }));
     const z = deep / 2;
@@ -341,6 +372,7 @@ function kennel(kit, options) {
       }
     });
   });
+  return { kind: 'kennel', piece, wayIn: { x: (left + right) / 2, z: deep / 2 } };
 }
 
 const CELLAR = { wide: 5.4, high: 1.95, long: 4.7, thick: 0.62, door: { wide: 0.86, foot: 0.12, high: 1.12 } };
@@ -425,6 +457,7 @@ function cellar(kit, options) {
 
   solidBox(kit, 0, -thick, wide / 2, thick);
   solidBox(kit, 0, -long * 0.55, wide * 0.36, long * 0.32);
+  return { kind: 'cellar', door: { ...door, z: recess + 0.05 } };
 }
 
 function milkCan(kit, x, y, z, paint) {
@@ -451,7 +484,7 @@ function milkStand(kit, options) {
   const [w, d] = [long / 2 - 0.12, deep / 2 - 0.10];
   standAt(kit, options);
   for (const x of [-w, w]) kit.mound(x, 0, 0.75, 0.16);
-  breakable(kit, { kind: 'milkStand', house }, () => {
+  const piece = breakable(kit, { kind: 'milkStand', house }, () => {
     solidBox(kit, 0, 0, long / 2, deep / 2, 'house');
     for (const [x, z, top] of [[-w, -d, rail], [w, -d, rail], [w, d, rail], [-w, d, deck]]) {
       kit.cylinder('paint', v3(x, -0.4, z), v3(x, top, z), 0.088, 0.078, 8, OLD_WOOD);
@@ -475,6 +508,7 @@ function milkStand(kit, options) {
     solidBox(kit, -w - 0.5, 0, 0.45, 0.36, 'house');
     for (const [x, z, shade] of [[0.35, -0.12, 1], [0.80, 0.10, 0.88], [-0.55, -0.2, 0.94]]) milkCan(kit, x, deck + 0.03, z, tint(0xa9adb0, shade));
   });
+  return { kind: 'milkStand', piece };
 }
 
 const LINE = { high: 1.98, sag: 0.13 };
@@ -482,22 +516,33 @@ const ITEM_GAP = 0.16;
 const SHEET = { wide: 1.45, drop: 0.98 };
 const widthOf = ([shape, , size = 1]) => (shape === 'sheet' ? SHEET.wide : (Math.max(...SHAPES[shape].outline.map(([x]) => x)) - Math.min(...SHAPES[shape].outline.map(([x]) => x)))) * size;
 
+// Long johns bend where a leg begins, for as long as somebody gives them a reason to.
+const HIPS = -0.42;
+const LEG = [[0.03, HIPS + 0.07], [0.012, HIPS], [0.055, -0.98], [0.17, -0.98], [0.214, HIPS], [0.19, HIPS + 0.07]];
+const LEG_HANGS_AT = 0.113;
+const CUT_IN_PARTS = {
+  longJohns: [[[-0.20, 0], [0.20, 0], [0.214, HIPS], [0.012, HIPS + 0.02], [-0.012, HIPS + 0.02], [-0.214, HIPS]], LEG, LEG.map(([x, y]) => [-x, y])],
+};
+
 // Stiff as a board, and still leaning the way the wind left it.
+// Returns its parts: the body first, then the legs, if it has any.
 function frozenCloth(kit, [shape, paint, size = 1], hangs, lean, random) {
   const cloth = tint(paint, 0.92);
   const skew = random.range(-0.05, 0.05);
   const place = (x, y) => v3(hangs.x + x * size + skew * y, hangs.y + y * size * Math.cos(lean), hangs.z - y * size * Math.sin(lean) + 0.09 * y * Math.sin(x * 6 + hangs.x * 3));
   if (shape === 'sheet') {
-    for (const flip of [false, true]) kit.grid('paint', 8, 4, (u, v) => place((u - 0.5) * SHEET.wide, -(1 - v) * SHEET.drop * (1 + 0.02 * Math.sin(u * 9))), cloth, { flip });
-    return;
+    return [kit.rangesOf(() => {
+      for (const flip of [false, true]) kit.grid('paint', 8, 4, (u, v) => place((u - 0.5) * SHEET.wide, -(1 - v) * SHEET.drop * (1 + 0.02 * Math.sin(u * 9))), cloth, { flip });
+    })];
   }
-  const { outline } = SHAPES[shape];
-  const points = outline.map(([x, y]) => new THREE.Vector2(x, y));
-  for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(points, [])) {
-    const [from, to, over] = [a, b, c].map((i) => place(...outline[i]));
-    kit.triangle('paint', from, to, over, cloth);
-    kit.triangle('paint', from, over, to, cloth);
-  }
+  return (CUT_IN_PARTS[shape] ?? [SHAPES[shape].outline]).map((outline) => kit.rangesOf(() => {
+    const points = outline.map(([x, y]) => new THREE.Vector2(x, y));
+    for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(points, [])) {
+      const [from, to, over] = [a, b, c].map((i) => place(...outline[i]));
+      kit.triangle('paint', from, to, over, cloth);
+      kit.triangle('paint', from, over, to, cloth);
+    }
+  }));
 }
 
 function washing(kit, options) {
@@ -509,7 +554,8 @@ function washing(kit, options) {
   const lean = random.range(0.16, 0.34) * random.sign();
   standAt(kit, options);
   for (const x of [-half, half]) kit.mound(x, 0, 0.42, 0.13);
-  breakable(kit, { kind: 'washing', house }, () => {
+  const garments = [];
+  const piece = breakable(kit, { kind: 'washing', house }, () => {
     for (const s of [-1, 1]) {
       kit.cylinder('paint', v3(s * (half + 0.05), -0.4, 0), v3(s * half, LINE.high + 0.12, 0), 0.055, 0.045, 7, OLD_WOOD);
       kit.blob('snow', s * half, LINE.high + 0.14, 0, 0.065, 0.055, 0.065, SNOW, 8);
@@ -522,25 +568,33 @@ function washing(kit, options) {
       kit.cylinder('paint', v3(from, ropeAt(from), 0), v3(to, ropeAt(to), 0), 0.013, 0.013, 4, tint(0xd8d4c8), { caps: false });
     }
     let at = -half + 0.45;
+    const gaps = [];
     for (const item of items) {
       const middle = at + widthOf(item) / 2 + ITEM_GAP / 2;
       const hangs = v3(middle, ropeAt(middle) - 0.005, 0);
       kit.asOneBit(() => {
-        frozenCloth(kit, item, hangs, lean + random.range(-0.07, 0.07), random);
+        const leans = lean + random.range(-0.07, 0.07);
+        const [shape, , size = 1] = item;
+        garments.push({ shape, parts: frozenCloth(kit, item, hangs, leans, random), at: hangs, hips: [1, -1].map((side) => v3(side * LEG_HANGS_AT, HIPS * Math.cos(leans), -HIPS * Math.sin(leans)).multiplyScalar(size)) });
         for (const s of [-1, 1]) kit.box('paint', middle + s * widthOf(item) * 0.3, hangs.y + 0.012, 0, 0.018, 0.085, 0.03, tint(0xb08a52), { skipBottom: false });
       });
       at += widthOf(item) + ITEM_GAP;
+      gaps.push(at);
     }
-    const prop = half * 0.16;
-    kit.cylinder('paint', v3(prop - 0.28, 0, 0.42), v3(prop, ropeAt(prop) - 0.02, 0.015), 0.026, 0.02, 6, GREY_BOARDS);
-    for (const s of [-1, 1]) kit.cylinder('paint', v3(prop, ropeAt(prop) - 0.03, 0.015), v3(prop + s * 0.05, ropeAt(prop) + 0.09, 0), 0.015, 0.011, 5, GREY_BOARDS);
+    const prop = gaps.reduce((best, gap) => (Math.abs(gap) < Math.abs(best) ? gap : best));
+    kit.cylinder('paint', v3(prop - 0.28, 0, -0.42), v3(prop, ropeAt(prop) - 0.02, -0.015), 0.026, 0.02, 6, GREY_BOARDS);
+    for (const s of [-1, 1]) kit.cylinder('paint', v3(prop, ropeAt(prop) - 0.03, -0.015), v3(prop + s * 0.05, ropeAt(prop) + 0.09, 0), 0.015, 0.011, 5, GREY_BOARDS);
   });
+  return { kind: 'washing', piece, garments };
 }
 
 export function buildYards(kit, vegetation) {
   const random = makeRandom(6059);
   for (const [id, things] of Object.entries(YARDS)) {
     const house = houses.find((one) => one.id === id);
-    for (const { build, ...thing } of things) build(kit, { house, vegetation, random, ...thing });
+    for (const { build, at, turn = 0, ...thing } of things) {
+      const made = build(kit, { house, vegetation, random, at, turn, ...thing });
+      if (made) yardThings.push({ ...made, house, ...placeIn(house, at), yaw: house.yaw + turn });
+    }
   }
 }

@@ -72,6 +72,13 @@ export const BOG_POLKA = {
   chords: 'Am Am G Am Am C G Am Am C G Am C G E Am',
 };
 
+// For two legs without anybody in them.
+export const LONG_JOHNS_POLKA = {
+  title: ['Aluspükste polka', 'The long johns polka'], instrument: 'accordion', beat: 0.19, repeats: 1,
+  melody: 'd5 d5 b4 d5 | g5 - f#5 - | e5 e5 c5 e5 | d5 - - - | c5 c5 a4 c5 | b4 - d5 - | a4 b4 c5 f#4 | g4 - d4 - | g5 f#5 e5 d5 | e5 - c5 - | f#5 e5 d5 c5 | d5 - b4 - | c5 e5 a4 c5 | b4 d5 g4 b4 | a4 d5 f#4 a4 | g4 - g5 -',
+  chords: 'G G C G D G D G C C D G Am G D G',
+};
+
 export const TAPES = [
   { find: 'fiddle tape', tune: FIDDLE_REINLENDER, label: [0.62, 0.45, 0.12], says: ['Kassett! „Viiul. Üle mitte lindistada.“', 'A cassette! “Fiddle. Do not record over.”'] },
   { find: 'jaw harp tape', tune: JAW_HARP, label: [0.16, 0.38, 0.20], says: ['Kassett! „Parmupill, 90 minutit.“', 'A cassette! “Jaw harp, 90 minutes.”'] },

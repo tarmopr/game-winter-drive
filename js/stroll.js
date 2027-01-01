@@ -15,6 +15,8 @@ const IN_FILE_WITHIN = 1.8;
 const FILMED_FROM = { out: 5.4, side: 2.9, up: 1.5 };
 const FOV = { wide: 40, upright: 60 };
 const EYES_SEEN_FROM = 5;
+const MURI_LEAVES_POST = 2.2;
+const CLEAR_OF_CAR = 0.4;
 
 // The last few steps from the car to a door, on foot: the driver, and Muri a little ahead.
 export class Stroll {
@@ -23,8 +25,10 @@ export class Stroll {
     this.hero = new Villager(villageMaterial({ vertexColors: true, roughness: 0.9 }, { wrap: 0.32, ambient: 1.6 }), DRIVER);
     this.muri = new Animal('hound');
     this.eye = new THREE.Vector3();
+    this.besideWay = new THREE.Vector3();
     this.aim = new THREE.Vector3();
     this.isGoing = false;
+    this.whileInside = null;
     for (const { root } of [this.hero, this.muri]) {
       root.visible = false;
       scene.add(root);
@@ -38,17 +42,74 @@ export class Stroll {
 
   // The doorstep knows its own way in: middle, outward, wayFrom(place), heightAt(place), isNear(place), open() and close(). It may have a filmedFrom of its own.
   to(doorstep, then) {
-    const { physics } = this.village;
     this.doorstep = doorstep;
     this.then = then;
-    this.way = new Way([{ x: physics.x, z: physics.z }, ...doorstep.wayFrom(physics)]);
+    const steps = doorstep.wayFrom(this.village.physics);
+    const fromCar = this.pastCar(steps[0]);
+    this.way = new Way([...fromCar, ...steps]);
     this.travelled = Math.max(0, this.way.length - FARTHEST);
+    this.goal = this.way.length;
     this.clock = 0;
     this.isOpen = false;
     this.settleCamera();
-    this.walkers = [this.stand(this.hero, 0), this.stand(this.muri, MURI_AHEAD)];
+    const { guardedFrom } = doorstep;
+    const muriWay = guardedFrom ? new Way([...fromCar, ...steps.slice(0, -2), guardedFrom]) : this.way;
+    this.walkers = [this.stand(this.hero, this.way, 0), this.stand(this.muri, muriWay, MURI_AHEAD)];
     this.show(true);
-    this.aim.copy(this.hero.root.position).setY(this.hero.root.position.y + 1);
+    this.aimAtHero();
+  }
+
+  // Along the side of the car that the door is on, and round its corner if the door is straight ahead.
+  pastCar(goal) {
+    const { x, z, yaw, dynamics: { stance: { reach } } } = this.village.physics;
+    const [sin, cos] = [Math.sin(yaw), Math.cos(yaw)];
+    const [dx, dz] = [goal.x - x, goal.z - z];
+    const [ahead, left] = [dx * sin + dz * cos, dx * cos - dz * sin];
+    const beside = Math.sign(left || 1) * (reach.aside + CLEAR_OF_CAR);
+    const at = (along) => ({ x: x + sin * along + cos * beside, z: z + cos * along - sin * beside });
+    this.murisSide = Math.sign(beside) * (ahead < 0 ? -1 : 1);
+    if (Math.abs(left) > Math.abs(beside)) return [at(0)];
+    return [at(0), at(ahead > 0 ? reach.front + CLEAR_OF_CAR : -reach.back - CLEAR_OF_CAR)];
+  }
+
+  aimAtHero() {
+    const { x, y, z } = this.hero.root.position;
+    this.aim.set(x, y + 1, z);
+  }
+
+  // Gone in for a moment: the camera waits outside, and Muri where the doorstep says, in guardedFrom and watched. hurry: what a tap does meanwhile. calledAway: what to do when the walk ends before anybody has come out.
+  stay(meanwhile) {
+    const { guardedFrom: { x, z, heading } } = this.doorstep;
+    this.show(true);
+    this.whileInside = meanwhile;
+    this.eye.copy(this.doorstep.watched.from);
+    this.aim.copy(this.doorstep.watched.at);
+    this.hero.root.visible = false;
+    this.muri.root.position.set(x, groundHeight(x, z), z);
+    this.muri.root.rotation.y = heading;
+    this.muri.seated = 1;
+  }
+
+  // The same way to the car again.
+  back(then) {
+    const [hero, muri] = this.walkers;
+    const { x, z } = this.muri.root.position;
+    this.whileInside = null;
+    this.muri.seated = 0;
+    this.then = then;
+    const steps = this.doorstep.wayFrom(this.village.physics);
+    this.way = hero.way = muri.way = new Way([...steps.toReversed(), ...this.pastCar(steps[0]).reverse()]);
+    this.murisSide *= -1;
+    this.travelled = 0;
+    this.goal = Math.min(this.way.length, FARTHEST);
+    hero.heading = this.way.at(0).heading;
+    this.place(muri, 0);
+    muri.strays = { x: x - this.muri.root.position.x, z: z - this.muri.root.position.z };
+    this.show(true);
+    this.isOpen = true;
+    this.place(hero, 1);
+    this.eye.copy(this.besideWay);
+    this.aimAtHero();
   }
 
   show(isGoing) {
@@ -69,46 +130,61 @@ export class Stroll {
     const aside = -side * from.side;
     this.eye.set(middle.x + outward.x * out + across.x * aside, 0, middle.z + outward.z * out + across.z * aside);
     this.eye.y = groundHeight(this.eye.x, this.eye.z) + up;
+    this.besideWay.copy(this.eye);
   }
 
-  stand(walker, ahead) {
-    const placed = { walker, ahead, heading: this.way.at(this.travelled + ahead).heading, y: null };
+  stand(walker, way, ahead) {
+    const placed = { walker, way, ahead, heading: way.at(this.travelled + ahead).heading, y: null, strays: { x: 0, z: 0 } };
     this.place(placed, 1);
     return placed;
   }
 
   place(placed, dt) {
-    const { walker: { root }, ahead } = placed;
-    const travelled = Math.min(this.way.length, this.travelled + ahead);
-    const { x, z, heading } = this.way.at(travelled);
-    const beside = ahead ? MURI_BESIDE * clamp((this.way.length - travelled) / IN_FILE_WITHIN, 0, 1) : 0;
+    const { walker: { root }, way, ahead, strays } = placed;
+    const travelled = Math.min(way.length, this.travelled + ahead);
+    const hasArrived = travelled >= way.length;
+    const { x, z, heading: along } = way.at(travelled);
+    const heading = hasArrived ? way.points.at(-1).heading ?? along : along;
+    const beside = ahead ? this.murisSide * MURI_BESIDE * clamp((way.length - travelled) / IN_FILE_WITHIN, 0, 1) : 0;
     placed.heading += wrapAngle(heading - placed.heading) * (1 - Math.exp(-7 * dt));
-    const at = { x: x + Math.cos(heading) * beside, z: z - Math.sin(heading) * beside };
+    for (const axis of ['x', 'z']) strays[axis] = damp(strays[axis], 0, MURI_LEAVES_POST, dt);
+    const at = { x: x + Math.cos(along) * beside + strays.x, z: z - Math.sin(along) * beside + strays.z };
     const height = this.doorstep.heightAt(at);
     placed.y = placed.y === null ? height : damp(placed.y, height, 14, dt);
     root.position.set(at.x, placed.y, at.z);
     root.rotation.y = placed.heading;
-    return { ...at, hasArrived: travelled >= this.way.length };
+    return { ...at, hasArrived };
   }
 
   update(dt) {
     if (!this.isGoing) return;
     this.clock += dt;
+    if (this.whileInside) {
+      this.guard(dt);
+      return;
+    }
     this.travelled += PACE * dt;
     const [hero, muri] = this.walkers;
     const { x, z } = this.place(hero, dt);
     this.hero.wanted = { ...AT_EASE, nod: 0.06 };
     if (this.hero.update(dt, PACE)) this.step(x, z, hero.heading);
     const dog = this.place(muri, dt);
-    this.muri.animate(dt, PACE, 0.5 * Math.sin(this.clock * 1.7), EYES_SEEN_FROM);
+    const isOnGuard = dog.hasArrived && muri.way !== this.way;
+    this.muri.seated = isOnGuard ? 1 : 0;
+    this.muri.animate(dt, isOnGuard ? 0 : PACE, 0.5 * Math.sin(this.clock * 1.7), EYES_SEEN_FROM);
     this.muri.tail.rotation.y = 0.55 * Math.sin(this.clock * 13);
-    this.muri.root.visible = !dog.hasArrived;
+    this.muri.root.visible = isOnGuard || !dog.hasArrived;
     if (!this.isOpen && [dog, { x, z }].some((place) => this.doorstep.isNear(place))) {
       this.isOpen = true;
       this.doorstep.open();
       this.village.sound.creak();
     }
-    if (this.travelled >= this.way.length) this.arrive();
+    if (this.travelled >= this.goal) this.arrive();
+  }
+
+  guard(dt) {
+    this.muri.animate(dt, 0, 0.7 * Math.sin(this.clock * 0.6), EYES_SEEN_FROM);
+    this.muri.tail.rotation.y = 0.3 * Math.sin(this.clock * 6);
   }
 
   step(x, z, heading) {
@@ -119,13 +195,18 @@ export class Stroll {
 
   stop() {
     if (!this.isGoing) return;
+    const { whileInside } = this;
+    this.whileInside = null;
+    this.muri.seated = 0;
     this.show(false);
     this.doorstep.close();
+    whileInside?.calledAway();
   }
 
   // Whoever is cold may skip the walk.
   hurry() {
-    if (this.isGoing) this.arrive();
+    if (this.whileInside) this.whileInside.hurry();
+    else if (this.isGoing) this.arrive();
   }
 
   arrive() {
@@ -136,7 +217,7 @@ export class Stroll {
   film(dt, camera, viewport) {
     const { position } = this.hero.root;
     const { middle } = this.doorstep;
-    for (const [axis, wanted] of [['x', lerp(position.x, middle.x, 0.35)], ['y', position.y + 1.05], ['z', lerp(position.z, middle.z, 0.35)]]) this.aim[axis] = damp(this.aim[axis], wanted, 3, dt);
+    if (!this.whileInside) for (const [axis, wanted] of [['x', lerp(position.x, middle.x, 0.35)], ['y', position.y + 1.05], ['z', lerp(position.z, middle.z, 0.35)]]) this.aim[axis] = damp(this.aim[axis], wanted, 3, dt);
     camera.up.set(0, 1, 0);
     camera.position.copy(this.eye);
     camera.lookAt(this.aim);

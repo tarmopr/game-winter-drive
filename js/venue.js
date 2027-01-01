@@ -48,7 +48,7 @@ export class Venue {
 
   get hasOtherPlans() {
     const { chauffeur, stories } = this.village;
-    return chauffeur.isDriving || stories.quietStops.isResting || stories.oneSki.hasTheFloor;
+    return chauffeur.isDriving || stories.quietStops.isResting || stories.oneSki.hasTheFloor || stories.yards.isNearerThan(this.distance);
   }
 
   update(dt) {

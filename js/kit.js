@@ -289,11 +289,20 @@ export class Kit {
 
   // Everything the callback builds stays together when the piece comes apart.
   asOneBit(build) {
+    const { piece } = this;
     this.startBit();
-    this.piece.isWhole = true;
+    piece.isWhole = true;
     build();
-    this.piece.isWhole = false;
+    piece.isWhole = false;
     this.closeBit();
+    return piece.bits.at(-1);
+  }
+
+  // Which corners the callback builds.
+  rangesOf(build) {
+    const before = new Map([...this.chunks.values()].map((bucket) => [bucket, bucket.index.length]));
+    build();
+    return [...this.chunks.values()].map((bucket) => ({ bucket, start: before.get(bucket) ?? 0, end: bucket.index.length })).filter(({ start, end }) => end > start);
   }
 
   startBit(isLeftStanding = false) {

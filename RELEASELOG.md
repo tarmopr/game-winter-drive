@@ -2,6 +2,14 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.68.0 (2027-01-01)
+
+- **The yards answer.** Honk at an outhouse, a washing line, a kennel, a cellar or the milk stand, or flash your lamps, and see who is in. Everybody has an opinion of their own.
+- **Ants at Põllu has three outhouses, and one of them is free.** You may go in. The two next door like to talk.
+- **Be polite to the bees.** They do not sleep in winter, they hum. Talk to them quietly and they hum together. Do not honk. They remember.
+- **Washing freezes stiff, but long johns keep their sense of rhythm.**
+- Six new pictures for the album on a page of their own. Muri's list has a page for the yards, with four new lines.
+
 ## 1.67.0 (2027-01-01)
 
 - **Eilne, Yesterday's.** The sixteenth car is a wedge of bare steel. A man left it in Õie's yard in 1987 and said he would be back yesterday. She has swept it every evening since.

@@ -37,6 +37,7 @@ const LID = 'M7 15l5-9h24l5 9M7 15h34v11H7zM11 20h5M32 20h5M20 21h8v5h-8z';
 const SPARKS = 'M12 30 26 14M31 4v5M31 15v5M23 12h-4M43 12h-4M25 6l2.5 2.5M37 6l-2.5 2.5M37 18l-2.5-2.5M31 12v.1';
 const GATE = 'M9 8l4 6h-2l4 6h-3l4 7H2l4-7H3l4-6H5zM39 8l4 6h-2l4 6h-3l4 7H32l4-7h-3l4-6h-2zM9 8c8 7 22 7 30 0M16 15v.1M21 16v.1M27 16v.1M32 15v.1';
 const WASHING = 'M3 6c12 4 30 4 42 0M7 8v9h6V9M18 9h12v9H18zM21 12h6M21 15h4M35 9l-3 4 3 2v8h8v-8l2-3-4-4zM5 3v27M44 3v3';
+const HEART_DOOR = 'M12 30V7l24-4v27zM17 30V10h14v20M24 19c-5-3-4-6-2-6 1 0 2 1 2 2 0-1 1-2 2-2 2 0 3 3-2 6zM28 22v2';
 const TEA = 'M12 14h18v9c0 4-3 6-7 6h-4c-4 0-7-2-7-6zM30 16c6-1 7 8 0 8M17 10c-3-3 3-4 0-8M24 10c-3-3 3-4 0-8';
 
 const WHEEL = 'M24 4a12 12 0 1 0 .1 0M24 13a3 3 0 1 0 .1 0M12.5 14.5l8.6 1M35.5 14.5l-8.6 1M24 19v9';
@@ -115,6 +116,14 @@ export const PAGES = [
     'shared kohuke': ['Pool Murile', 'Half for Muri'],
     errands: { caption: ['Neli kummalist asja', 'Four odd things'], outline: PARCEL },
     'weather report': { caption: ['Ilm on lõppenud', 'The weather has ended'], outline: RADIO },
+  } },
+  { title: ['Hoovid', 'The yards'], outline: HEART_DOOR, pictures: {
+    vacant: ['Üks oli vaba', 'One was free'],
+    'hive choir': ['Mesilaste kooriproov', 'The bees at choir practice'],
+    'long johns': ['Pikad aluspüksid tantsisid', 'The long johns danced'],
+    'man in the kennel': ['Kuri koer', 'Beware of the dog'],
+    'one more jar': ['Veel üks purk', 'Just one more jar'],
+    'milk lorry': ['Piimaauto ei tulnud', 'It was not the milk lorry'],
   } },
   { title: ['Pagasnik', 'The boot of the car'], outline: LID, pictures: {
     present: { caption: ['Kingitus', 'A present'], outline: PARCEL },

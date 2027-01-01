@@ -7,7 +7,7 @@ import { recall, remember } from './storage.js';
 const WIDTH = 330;
 const HEIGHT = 220;
 const JPEG_QUALITY = 0.74;
-const WAITS = 0.7;
+export const PICTURED_AFTER = 0.7;
 const SLIP_STAYS = 4;
 const FARTHEST_SUBJECT = 70;
 const VIEW = { near: 26, wide: 46, subjectHeight: 7 };
@@ -95,7 +95,7 @@ export class Album {
     if (!isNew && recall(pictureName(find))) return;
     this.found.add(find);
     remember('album', [...this.found]);
-    this.waiting.push({ find, isNew, at: this.game.clock + WAITS });
+    this.waiting.push({ find, isNew, at: this.game.clock + PICTURED_AFTER });
     this.fill(find);
     this.count();
   }
@@ -120,7 +120,7 @@ export class Album {
     const { village } = this;
     const { camera, attraction, spectacle, pose } = village;
     const nearest = spectacle.filter(({ distance = 0 }) => distance < FARTHEST_SUBJECT)[0];
-    return homes.get(find) ?? village.keepsakes.placeOf(find) ?? village.evenings.placeOf(find) ?? village.stories.cassettes.placeOf(find) ?? village.stories.ownWays.placeOf(find) ?? village.stories.grove.placeOf(find) ?? village.stories.greyOne.placeOf(find) ?? village.stories.sleeper.placeOf(find) ?? village.stories.walkingTrees.placeOf(find) ?? village.stories.ball.placeOf(find) ?? village.stories.pisuhand.placeOf(find) ?? attraction ?? (nearest ? new THREE.Vector3(nearest.x, groundHeight(nearest.x, nearest.z) + 0.8, nearest.z) : new THREE.Vector3(pose.x, pose.y + 0.9, pose.z).lerp(camera.position, -0.4));
+    return homes.get(find) ?? village.keepsakes.placeOf(find) ?? village.evenings.placeOf(find) ?? village.stories.cassettes.placeOf(find) ?? village.stories.ownWays.placeOf(find) ?? village.stories.grove.placeOf(find) ?? village.stories.greyOne.placeOf(find) ?? village.stories.sleeper.placeOf(find) ?? village.stories.walkingTrees.placeOf(find) ?? village.stories.ball.placeOf(find) ?? village.stories.pisuhand.placeOf(find) ?? village.stories.yards.placeOf(find) ?? attraction ?? (nearest ? new THREE.Vector3(nearest.x, groundHeight(nearest.x, nearest.z) + 0.8, nearest.z) : new THREE.Vector3(pose.x, pose.y + 0.9, pose.z).lerp(camera.position, -0.4));
   }
 
   // Turns the camera to the subject for one hidden frame and puts everything back before anyone sees it.

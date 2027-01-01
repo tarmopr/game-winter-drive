@@ -128,6 +128,7 @@ const SPECIES = {
     tail: { at: v3(0, 0.505, -0.315), centre: v3(0, 0.055, -0.10), shape: blend(0.03, taperedCapsule(v3(0, 0, 0), v3(0, 0.040, -0.125), 0.027, 0.024), taperedCapsule(v3(0, 0.040, -0.125), v3(0, 0.150, -0.205), 0.024, 0.009)), color: (p) => mix3(BLACK_FUR, WHITE_FUR, step01(0.090, 0.115, p.y)), pile: 0.014, rest: -0.25 },
     legs: { front: { x: 0.060, y: 0.42, z: 0.205, upper: 0.20, lower: 0.22, radii: [0.050, 0.027, 0.020] }, hind: { x: 0.062, y: 0.45, z: -0.215, upper: 0.22, lower: 0.23, radii: [0.078, 0.032, 0.020] }, thigh: (p) => mix3(BLACK_FUR, HOUND_LEG, step01(-0.05, -0.15, p.y)), color: HOUND_LEG, sock: HOUND_LEG, foot: WHITE_FUR, pile: [0.012, 0.004] },
     gait: { style: 'trot', stride: 0.95, swing: 0.52, flex: 0.95, hop: 0.02, pitch: 0.025 },
+    sitting: { hips: 0.15, footAhead: 0.12, splay: 0.30 },
     print: [0.08, 0.07],
   },
   // High on the leg, narrow in the chest, and the head no higher than the back.

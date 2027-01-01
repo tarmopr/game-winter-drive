@@ -39,7 +39,7 @@ To play one by hand on the live site, use the **How** column and these from the 
 
 A **sample** is a point along a road, roughly one per metre: `(await import('./js/layout.js')).roads[0].samples[762]` gives its `x` and `z`. Road 0 is the main road, road 1 the lane in the west.
 
-## Muri's album (209)
+## Muri's album (215)
 
 A picture is taken when something turns up for the first time. The album outlives the round.
 
@@ -136,6 +136,19 @@ Each place has a sign and a bench.
 | `weather report` | Ilm on lõppenud<br>The weather has ended | Tune the radio (T) to Raadio Härmaküla and listen to the weather to the end. |
 | `one ski` | Üheks õhtuks, neljakümneks aastaks<br>For one evening, for forty years | Leena sits on her machine beside the beach sauna (192, 66) until she has her ski. Stop within 13 m of her: she tells what is missing. The ski is the flagpole of the snow fort in front of Kivi (-114, -88). Stop within 17 m of it, let Muri say the password (Enter, or the button), and it flies onto the car. Back at the sauna give it to her. She offers the machine at once: climb into the saddle, or let Kaja bring it to the garage. Whoever comes to the fort without having met Leena may pass, but the mast stays, and the children say who is looking for it. After that they ask again only when the ski is wanted. A new evening forgets both the meeting and the ski on the car. While Leena has something to say or to get, Kaja does not call from the sauna. If you drive off without answering, she stays until you are 60 m away, and the machine stands in the garage. |
 | `yesterday` | Ta lubas eile tagasi tulla<br>He said he would be back yesterday | Õie sweeps the snow off a steel car beside her house (-62, -109). Stop within 9.5 m of it. Until she has answered Uno (`answer`) she only keeps you off it and waits: for him, for spring and for a letter. After that she has stopped waiting, and the car is yours if it can be opened. Pull the door (Enter, or the button) three times. At the third both fly up, and her missing hen sits behind the wheel. She offers the car at once: duck under the door, or let Uno bring it to the garage. If you drive off before she has offered it, it is in the garage anyway. While a neighbour is visiting her she is at the door and not at the car. |
+
+### The yards (Hoovid, 6)
+
+What stands in a yard answers when the car is within 10 m of it and nearer to it than to the door or the middle of the yard. Otherwise the people inside answer. Muri, who honks when he is bored, keeps quiet there. Where: [In the yard](VILLAGE.md#homes).
+
+| Find | In the album | How |
+| --- | --- | --- |
+| `vacant` | Üks oli vaba<br>One was free | Stop in front of the three outhouses at Põllu (-7, 88). Hearts glow in two of them, and the third is dark: another one each evening. **Pop in for a moment** (Enter, or the button). Two voices talk through the boards, and the first time they ask two things. The picture comes with the last line. Flashing the lamps makes the hearts wink, and a honk is a roll call. Nobody is asked in once one of the doors has been driven down. |
+| `hive choir` | Mesilaste kooriproov<br>The bees at choir practice | Stand still beside the four hives at Kase or the three at Metsa. Say good evening to them (Enter, or the button), once for each hive. A honk offends them: they fall silent until somebody says sorry, and then it starts again. |
+| `long johns` | Pikad aluspüksid tantsisid<br>The long johns danced | Honk three times at the washing of Oja, Soo or Kivi, never more than 2.6 s apart. The picture comes 4 s into the dance, which ends when the car is more than 40 m away. The washing of the other houses only rattles. |
+| `man in the kennel` | Kuri koer<br>Beware of the dog | Honk three times at the kennel of Lepa, where a pair of felt boots sticks out. After that he takes a sausage, if there is one in the boot. Not while Heino is out for a drive or sings with the choir. |
+| `one more jar` | Veel üks purk<br>Just one more jar | Honk three times at the cellar of Nurme. |
+| `milk lorry` | Piimaauto ei tulnud<br>It was not the milk lorry | Honk once at the milk stand of Tamme, by the main road. Not while Jaan is out. |
 
 ### The boot of the car (Pagasnik, 8)
 
@@ -422,11 +435,11 @@ They follow the real date. **Calendar** in *What shall we do tonight?* on the st
 | `longest ride` | Pikk liug<br>A long slide | Shrovetide: stop beside Linda, tow her sledge, get up speed on a straight and let go of the rope (Enter, the button, or the horn). It takes 40 m. |
 | `flag day` | Lipp vardasse<br>Flag day | Independence Day (24 February): honk near a house with its flag out. |
 
-## Muri's list (88)
+## Muri's list (92)
 
 The list holds the **main** accomplishments, the album holds every one. What only stands in the album is under [Side accomplishments](#side-accomplishments-28).
 
-In the pause menu, on 8 pages, and in the picture of the last house. The arrows turn the pages, and the menu opens on the page of the newest line. A tap on a line shows its hint. A line with several finds is done when all of them have turned up. Muri says a hint aloud after about two minutes of driving without any discovery.
+In the pause menu, on 9 pages, and in the picture of the last house. The arrows turn the pages, and the menu opens on the page of the newest line. A tap on a line shows its hint. A line with several finds is done when all of them have turned up. Muri says a hint aloud after about two minutes of driving without any discovery.
 
 Once every delivery of the evening is made, the end card and the road show how many lines are done, and the end card names three that are still open.
 
@@ -510,19 +523,28 @@ Once every delivery of the evening is made, the end card and the road show how m
 | Fill the garage. | `new mossu`, `new sapakas`, `new taatsun`, `new sirje`, `new simman`, `new metsis`, `new kärt`, `new mull`, `new esimees`, `new viuh`, `new kahlaja`, `new paasik`, `new jonnipunn` |
 | See what only a horse can see. | `cross on the road` |
 
-### Every little helps (Abiks ikka, 9)
+### In the yards (Hoovis, 8)
+
+| Line | Find |
+| --- | --- |
+| Find the one that is free. | `vacant` |
+| Be polite to a hive. | `hive choir` |
+| Make the washing dance. | `long johns` |
+| Disturb three people who are busy. | `man in the kennel`, `one more jar`, `milk lorry` |
+| Pull somebody out of a long argument. | `tractor` |
+| Bring a grandmother her ski. | `one ski` |
+| Open a door that opens upwards. | `yesterday` |
+| Hang lights over a dark gate. | `gate lights` |
+
+### Every little helps (Abiks ikka, 5)
 
 | Line | Find |
 | --- | --- |
 | Give the village a memory. | `lanterns by the sign`, `snow hound`, `street lights`, `bird table`, `muri road`, `snow castle`, `lanterns by the lake`, `village swing` |
-| Pull somebody out of a long argument. | `tractor` |
 | Help an answer on its way. | `postman`, `cure`, `letter from 1987`, `answer` |
 | Give something away. | `present` |
 | Get a cat the supper it ordered. | `burbot` |
-| Bring a grandmother her ski. | `one ski` |
-| Open a door that opens upwards. | `yesterday` |
 | Leave a light on for somebody. | `own lantern` |
-| Hang lights over a dark gate. | `gate lights` |
 
 ### Deep in the woods (Sügaval metsas, 12)
 

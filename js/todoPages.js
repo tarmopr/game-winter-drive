@@ -9,7 +9,7 @@ const RACES = Object.values(RIVALS).map(({ find }) => find);
 const racesWon = ({ found }) => RACES.filter((find) => found.has(find)).length;
 const church = houses.find((house) => house.type === 'church');
 const hall = houses.find((house) => house.type === 'hall');
-const tamme = houses.find(({ id }) => id === 'tamme');
+const [tamme, poldu] = ['tamme', 'poldu'].map((name) => houses.find(({ id }) => id === name));
 const isWithin = (reach, ...places) => ({ physics }) => places.some(({ x, z }) => Math.hypot(physics.x - x, physics.z - z) < reach);
 const isByIceRoad = ({ physics }) => nearestOnRoad(iceRoad, physics.x, physics.z).distance < 30;
 const isByLake = ({ physics }) => rinkDistance(physics.x, physics.z) < 60;
@@ -88,16 +88,22 @@ export const TODO_PAGES = [
     { id: 'garage', finds: Object.values(GARAGE_PICTURES).map(({ find }) => find), clue: 'Fill the garage.', hint: ['Iga lina all on auto ja iga sildi peal vihje.', 'There is a car under every sheet, and a hint on every label.'] },
     { id: 'cross on the road', clue: 'See what only a horse can see.', hint: ['Kalju sõidab hobusega ringi. Peatu ja oota teda. Hobune näeb rohkem kui juht.', 'Kalju is out with his horse. Stop, and wait for him. A horse sees more than a driver does.'], isUseful: ({ stories }) => stories.kaljusRide.isOut },
   ] },
+  { title: ['Hoovis', 'In the yards'], tasks: [
+    { id: 'vacant', clue: 'Find the one that is free.', hint: ['Põllu Antsul on kolm ust reas ja igaühes süda. Ühes on pime.', 'Ants at Põllu has three doors in a row, and a heart in every one. One of them is dark.'], suits: isWithin(70, poldu) },
+    { id: 'hive choir', clue: 'Be polite to a hive.', hint: ['Mesilasi on Kasel ja Metsal. Jää nende juurde seisma ja räägi vaikselt. Mitte mingil juhul ära tuututa.', 'There are bees at Kase and at Metsa. Stop beside them and talk quietly. Whatever you do, do not honk.'] },
+    { id: 'long johns', clue: 'Make the washing dance.', hint: ['Pikad aluspüksid külmuvad nööril kangeks, aga rütm jääb jalgadesse. Anna takti.', 'Long johns freeze stiff on the line, but the rhythm stays in the legs. Give them the beat.'] },
+    { id: 'behind closed doors', finds: ['man in the kennel', 'one more jar', 'milk lorry'], clue: 'Disturb three people who are busy.', hint: ['Kuut, kelder ja piimapukk. Kõigis kolmes on keegi, kes sind ei oota ja esimese korraga välja ei tule.', 'A kennel, a cellar and a milk stand. At each of them is somebody who is not expecting you, and not coming out the first time either.'] },
+    { id: 'tractor', clue: 'Pull somebody out of a long argument.', hint: ['Tamme Jaan ja tema traktor ei räägi omavahel juba aastaid. Keegi peaks sikutama.', 'Jaan at Tamme and his tractor have not been on speaking terms for years. Somebody ought to give a pull.'], suits: isWithin(70, tamme) },
+    { id: 'one ski', clue: 'Bring a grandmother her ski.', hint: ['Ranna sauna juures istub keegi mootorrattal ja ootab jääd. Tema suusk hoiab Kivi õues lippu.', 'By the beach sauna somebody sits on a motorcycle, waiting for the ice. Her ski is holding up a flag in the yard of Kivi.'], isUseful: ({ stories }) => stories.oneSki.isAtBeach },
+    { id: 'yesterday', clue: 'Open a door that opens upwards.', hint: ['Vana talu õues ootab keegi üht meest ja üht kirja. Mehe auto on seal juba.', 'In the yard at Vana somebody is waiting for a man and for a letter. The car of the man is there already.'], isUseful: ({ stories }) => stories.yesterdaysCar.isThere },
+    { id: 'gate lights', clue: 'Hang lights over a dark gate.', hint: ['Poe-Mairel on letil terve pesa tulukesi. Pimedaid väravaid on külas küll.', 'Maire has a whole nest of little lights on her counter. There is no shortage of dark gates.'] },
+  ] },
   { title: ['Abiks ikka', 'Every little helps'], tasks: [
     { id: 'memories', finds: ['lanterns by the sign', 'snow hound', 'street lights', 'bird table', 'muri road', 'snow castle', 'lanterns by the lake', 'village swing'], clue: 'Give the village a memory.', hint: ['Iga lõpetatud ring jätab külla midagi uut. Sõida mööda ja vaata.', 'Every finished round leaves something new in the village. Drive past and look.'] },
-    { id: 'tractor', clue: 'Pull somebody out of a long argument.', hint: ['Tamme Jaan ja tema traktor ei räägi omavahel juba aastaid. Keegi peaks sikutama.', 'Jaan at Tamme and his tractor have not been on speaking terms for years. Somebody ought to give a pull.'], suits: isWithin(70, tamme) },
     { id: 'letter from 1987', finds: ['postman', 'cure', 'letter from 1987', 'answer'], clue: 'Help an answer on its way.', hint: ['Postiljon sõidab rattaga ja nina on tal kinni. Kohv, muna või villased sokid on ennegi imet teinud.', 'The postman is out on his bicycle with his nose shut. Coffee, an egg or wool socks have worked wonders before.'] },
     { id: 'present', clue: 'Give something away.', hint: ['Peatu kellegi juures ja tee pagasnik lahti. Edasi teab käsi ise.', 'Stop beside somebody and open the boot. Your hand will know the rest.'] },
     { id: 'burbot', clue: 'Get a cat the supper it ordered.', hint: ['Järvel istub keegi augu ääres, kass kõrval. Luts võtab öösel, aga mitte leiba.', 'Somebody sits by a hole in the lake, with a cat. The burbot bite at night, but not on bread.'], suits: isByLake, isUseful: ({ stories }) => stories.iceFishing.isOut },
-    { id: 'one ski', clue: 'Bring a grandmother her ski.', hint: ['Ranna sauna juures istub keegi mootorrattal ja ootab jääd. Tema suusk hoiab Kivi õues lippu.', 'By the beach sauna somebody sits on a motorcycle, waiting for the ice. Her ski is holding up a flag in the yard of Kivi.'], isUseful: ({ stories }) => stories.oneSki.isAtBeach },
-    { id: 'yesterday', clue: 'Open a door that opens upwards.', hint: ['Vana talu õues ootab keegi üht meest ja üht kirja. Mehe auto on seal juba.', 'In the yard at Vana somebody is waiting for a man and for a letter. The car of the man is there already.'], isUseful: ({ stories }) => stories.yesterdaysCar.isThere },
     { id: 'own lantern', clue: 'Leave a light on for somebody.', hint: ['Küünal ja sületäis lumepalle. Rohkem üks latern ei vajagi.', 'A candle and an armful of snowballs. A lantern needs nothing more.'] },
-    { id: 'gate lights', clue: 'Hang lights over a dark gate.', hint: ['Poe-Mairel on letil terve pesa tulukesi. Pimedaid väravaid on külas küll.', 'Maire has a whole nest of little lights on her counter. There is no shortage of dark gates.'] },
   ] },
   { title: ['Sügaval metsas', 'Deep in the woods'], tasks: [
     { id: 'hiievana', clue: 'Wake somebody who looks like a tree.', hint: ['Metsas on kivi, mis ei ole kunagi tühi. Jäta sinna midagi ja oota, kes köhatab.', 'There is a stone in the woods that is never empty. Leave something on it, and wait for a cough.'], suits: isWithin(90, GROVE) },

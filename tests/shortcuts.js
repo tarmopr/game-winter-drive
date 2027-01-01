@@ -21,6 +21,7 @@ const MAIN = 0;
 const VILLAGE_ROAD = 1;
 const FACING_NORTH = 300;
 const FAR_FROM_LAKE = 500;
+const IN_FRONT_OF_THING = 4.5;
 
 const village = globalThis.harmakyla;
 const { game, stories, surprises, physics: car, choice, wildlife, indoors } = village;
@@ -634,6 +635,33 @@ async function bringSki() {
   await until(() => isFound('one ski'));
 }
 
+// Right in front of what answers in somebody's yard, nearer to it than to the door.
+function besideInYard(kind, id) {
+  const { things } = stories.yards.spots.find((spot) => spot.kind === kind && spot.house.id === id);
+  const { x, z, yaw } = things[Math.floor(things.length / 2)];
+  park(x + Math.sin(yaw) * IN_FRONT_OF_THING, z + Math.cos(yaw) * IN_FRONT_OF_THING, { x, z });
+  pass(1);
+}
+
+const honkInYard = (kind, id, times, gap) => async () => {
+  besideInYard(kind, id);
+  await honk(times, gap);
+};
+
+const doYardDeed = () => until(() => { const { deed } = stories.yards; deed?.does(); return deed; });
+
+async function visitOuthouse() {
+  besideInYard('outhouse', 'poldu');
+  await doYardDeed();
+  await until(() => { if (choice.isOpen) choice.pick(0); return isFound('vacant'); });
+}
+
+// One polite word for each hive at Metsa.
+async function greetBees() {
+  besideInYard('hive', 'metsa');
+  for (let hives = 0; hives < 3; hives++) await doYardDeed();
+}
+
 // Õie lets go of it once her letter has been answered. Then it takes three pulls.
 async function openYesterdaysCar() {
   const { yesterdaysCar } = stories;
@@ -936,6 +964,12 @@ const PLAYS = {
   burbot: catchBurbot,
   'one ski': bringSki,
   yesterday: openYesterdaysCar,
+  vacant: visitOuthouse,
+  'hive choir': greetBees,
+  'long johns': honkInYard('washing', 'oja', 3, 1),
+  'man in the kennel': honkInYard('kennel', 'lepa', 3),
+  'one more jar': honkInYard('cellar', 'nurme', 3),
+  'milk lorry': honkInYard('milkStand', 'tamme', 1),
   ...each(['three sigulis', 'namesake', 'sleepwalker', 'night patrol', 'moose hunt', 'not a pram', 'two places', 'one seat'], stopInFrontOf),
   'at the door': listenAtDoor,
   ...each(['ants', 'sirje', 'heino', 'helgi', 'ranger', 'maie', 'rein', 'linda'], winAgainst, (id) => `beat ${id}`),

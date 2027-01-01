@@ -816,6 +816,7 @@ h2 { margin: 0 0 10px; font-size: 32px; line-height: 1.1; }
   .lining-up #say { top: 47%; }
   #tipsy { top: 308px; padding-block: 4px 3px; }
   .tipsy #say { top: 364px; }
+  .strolling #say { top: 110px; }
   :is(#deed, #choice) { bottom: calc(var(--pad) + 110px); }
   #cards { --card: 64px; grid-template: "say say" auto "answers answers" auto "offer offer" auto "hand hand" auto "chip tools" auto / auto minmax(0, 1fr); gap: 8px 10px; }
   #cards-chip { grid-template-columns: auto auto; align-items: center; gap: 7px; min-height: 46px; padding: 4px 12px 2px 9px; }

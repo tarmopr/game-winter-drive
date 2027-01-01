@@ -33,7 +33,7 @@ export default async (page, shot) => {
   say('escape folds it, back on the road', !/mapping|halted/.test(await body()));
 
   await ev(() => {
-    for (const find of ['tamme', 'tractor', 'urmo', 'tea by the lake']) harmakyla.surprises.found.add(find);
+    for (const find of ['tamme', 'tractor', 'milk lorry', 'urmo', 'tea by the lake']) harmakyla.surprises.found.add(find);
     adv(0.2);
   });
   say('the small map of a computer shows the whole village', await ev(() => harmakyla.game.chart.metres === 500 && !harmakyla.game.chart.isOffTheMap({ x: 245, z: 0 })));

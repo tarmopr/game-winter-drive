@@ -129,6 +129,7 @@ import { OneSki } from './oneSki.js';
 import { BackIn1987 } from './backIn1987.js';
 import { ChurchClock } from './churchClock.js';
 import { VillageTime } from './villageTime.js';
+import { YardAnswers } from './yardAnswers.js';
 import { YesterdaysCar } from './yesterdaysCar.js';
 import { Limelight } from './limelight.js';
 import { recall, remember } from './storage.js';
@@ -372,7 +373,6 @@ class Application {
     this.stories.pub = new Pub(this);
     this.stories.hall = new Hall(this);
     this.stories.saunaVisit = new SaunaVisit(this);
-    this.stories.wells = soon(() => new Wells(scene, this));
     this.stories.queasy = soon(() => new Queasy(scene, this));
     this.stories.gifts = new Gifts(this);
     this.stories.supper = new SnowSupper(scene, this);
@@ -403,6 +403,8 @@ class Application {
     this.churchClock = new ChurchClock(scene, this.stories.villageTime);
     this.stories.backIn1987 = new BackIn1987(this);
     this.stories.ownWays = new OwnWays(this);
+    this.stories.yards = new YardAnswers(scene, this);
+    this.stories.wells = soon(() => new Wells(scene, this));
     this.mode.listeners.push(() => this.changeEvening());
     this.eveningSheet = new EveningSheet(this.mode);
     this.stories.kartTalk = new KartTalk(this, () => this.chauffeur);
@@ -579,7 +581,7 @@ class Application {
         return;
       }
       if (this.stroll.isGoing && event.code !== 'Escape') {
-        if (['Enter', 'Space'].includes(event.code)) this.stroll.hurry();
+        if (!this.choice.press(event.code) && ['Enter', 'Space'].includes(event.code)) this.stroll.hurry();
         return;
       }
       this.shortcuts[event.code]?.();
@@ -867,6 +869,7 @@ class Application {
     this.headlights = !wasHigh;
     this.highBeam = wasOn && !wasHigh;
     if (this.surprises.beamSwitched(this.physics)) this.passenger.perform('choir');
+    for (const story of Object.values(this.stories)) story.seeLamps?.();
   }
 
   openGarage() {
@@ -971,6 +974,7 @@ class Application {
       this.tour.update(dt);
       this.offlineCopy.lookForNewVersion();
     }
+    if (this.stroll.isGoing) this.answerWithPad();
     const input = idle ? this.tour.input : this.stroll.isGoing ? PARKED : this.stories.races.hold(this.chauffeur.overrule(this.readInput(), dt));
     const physics = this.physics;
     this.input = input;

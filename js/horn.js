@@ -94,7 +94,7 @@ const answering = houses.filter((house) => FIRST_HONK[house.id] || house.type ==
 const doorstep = ({ x, z, groundY, front, depth }) => v3(x + front.x * (depth / 2 + 0.8), groundY + 1.7, z + front.z * (depth / 2 + 0.8));
 const quote = (speaker, line) => (speaker ? `${speaker}: „${line}“` : line);
 
-function feltBoot(material) {
+export function feltBoot(material) {
   const leg = taperedCapsule(v3(0, 0.05, -0.01), v3(0, 0.50, -0.02), 0.078, 0.098);
   const foot = blend(0.05, ellipsoid(0, 0.07, 0.12, 0.078, 0.075, 0.15), ellipsoid(0, 0.07, -0.01, 0.075, 0.07, 0.09));
   const shaft = (p) => Math.max(leg(p), p.y - 0.42);

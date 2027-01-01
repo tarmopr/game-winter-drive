@@ -614,6 +614,13 @@ export class SoundScape {
     this.burst({ from: 1500, to: 700, q: 2.5, seconds: 0.9, attack: 0.2, gain: 0.05, delay: 1.5 });
   }
 
+  // A whole hive, heard through a wall of straw.
+  beeHum(pitch, seconds, strength = 1) {
+    for (const detuned of [0.994, 1, 1.007]) {
+      this.voice([[0, pitch * detuned, 0.1], [seconds * 0.22, pitch * detuned, 1], [seconds * 0.7, pitch * detuned, 0.8], [seconds, pitch * detuned, 0.0001]], { filter: ['lowpass', 260 + pitch * 1.6, 0.9], gain: 0.07 * strength, vibrato: pitch * 0.012, wet: true });
+    }
+  }
+
   mumble(syllables = 7, pitch = 130) {
     for (let i = 0; i < syllables; i++) {
       const note = pitch * (0.85 + this.random() * 0.4);
