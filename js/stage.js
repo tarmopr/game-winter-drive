@@ -21,6 +21,8 @@ const CLOTH_EASES = 3.2;
 const DIMS_IN = 1.6;
 // The moment in which nobody sees who comes and goes.
 export const DARK_AFTER = DIMS_IN / 2;
+export const CURTAIN_OPENS = 1.6;
+export const CURTAIN_FALLS = 1.4;
 // Four footlights, one lamp from the front, and what is left of the light in the hall.
 const STAGE_LIGHTS = [
   { position: v3(-1.7, 1.12, -3.34), power: 2.3 }, { position: v3(1.7, 1.12, -3.34), power: 2.3 },

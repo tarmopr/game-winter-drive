@@ -54,7 +54,7 @@ npm test budget
 2. **Whoever drives or parks is followed:** `sightlines.follow(root, reach)`.
 3. **What is heavy and appears in the middle of the evening** goes into the list of `compileHidden([...])` in `js/main.js`. Otherwise the game stands still for a moment when it comes.
 4. **Its shape is ordered, not made,** before the evening begins: `soon(() => new Postman(...))` or `nearby(GROVE, () => new Hiievana())`. See [the tailor](#shapes-that-wait). Anything new that costs more than a few milliseconds at the start belongs there.
-5. **What few players look at is built when they do,** as the cockpits are. So are the seven singers who only come to the hall for the choir: ordered when somebody reads tonight's notice, a little in every frame, and ready by the time the lights go down. With all eleven on the stage the hall is the heaviest room there is: 6.6 to 7.4 ms on Low against 5.5 to 6.4 ms at the raffle desk.
+5. **What few players look at is built when they do,** as the cockpits are. So are the seven singers who only come to the hall for the choir: ordered when somebody reads tonight's notice, a little in every frame, and ready by the time the lights go down. With all eleven on the stage the hall is the heaviest room there is: 6.6 to 7.4 ms on Low against 5.5 to 6.4 ms at the raffle desk. The quiz lies between the two. Its tables and papers are built in the dark before the curtain opens, in about 6 ms, and the sleeve, which takes twice as long, is ordered when somebody reads the notice.
 6. **No new lamp with a shadow, and no second look at the scene.** Each is a whole picture more. The moon, the headlights and the mirrors are what there is room for.
 
 ### Code that runs in every frame

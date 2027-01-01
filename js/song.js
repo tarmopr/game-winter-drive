@@ -5,13 +5,11 @@ import { SongScore } from './songScore.js';
 import { SongVoices, vowelOf } from './songVoices.js';
 import { AFTER_AGAIN, AINO_BEGINS, ALONE, BEFORE, ENOUGH, HOW_IT_WAS, LEAD, LEAD_AGAIN, MOPS, ONE_MORE, ONLY_LOOKING, ONE_MORE_QUESTION, SNEAKS_A_BREATH, SOMETHING_OUTSIDE, TIIU_IS_LAST, TWELVE, TWELVE_ARE_NEEDED, WAITING, WARM, WARM_UP } from './songWords.js';
 import { SONGS, SYLLABLES, partsAt } from './songs.js';
-import { DARK_AFTER } from './stage.js';
+import { CURTAIN_OPENS, DARK_AFTER } from './stage.js';
 import { WarmUp } from './warmUp.js';
 
 const PARTS = ['soprano', 'alto', 'tenor', 'bass'];
 const LEADS_WITH = ['ArrowUp', 'KeyW', 'ArrowDown', 'KeyS', 'Space'];
-const CURTAIN_OPENS = 1.6;
-const CURTAIN_FALLS = 1.4;
 const SAYS_FOR = 3;
 const MUMBLES = 4;
 // Where each part begins its way up, and how far it goes.
@@ -306,21 +304,8 @@ export class Song {
   }
 
   goBack() {
-    const { hall, stage, stand } = this;
     this.stop();
-    hall.game.messageUntil = 0;
-    hall.show('stage');
-    stage.drawTo(0);
-    hall.sound.curtainRings(1);
-    hall.after(CURTAIN_FALLS, () => {
-      stage.brighten();
-      hall.after(DARK_AFTER, () => {
-        stand.disperse();
-        hall.company.settleDown();
-        hall.cutTo('milvi');
-        hall.atDesk();
-      });
-    });
+    this.hall.leaveStage(this.stage, this.stand);
   }
 
   get isLeading() {

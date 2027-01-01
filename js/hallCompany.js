@@ -3,6 +3,7 @@ import { Company } from './company.js';
 import { DanceFloor } from './danceFloor.js';
 import { HALL_PEOPLE } from './hallPeople.js';
 import { keyRing, readingGlasses } from './hallTrinkets.js';
+import { QuizStand } from './quizStand.js';
 import { SongStand } from './songStand.js';
 import { Troupe } from './troupe.js';
 
@@ -51,6 +52,8 @@ export class HallCompany extends Company {
     this.troupe = new Troupe(this, room);
     this.floor = new DanceFloor(this, room);
     this.songStand = new SongStand(this, room);
+    this.quizStand = new QuizStand(this, room);
+    this.stands = [this.floor, this.songStand, this.quizStand];
   }
 
   dressUp({ head, body }) {
@@ -72,8 +75,7 @@ export class HallCompany extends Company {
   }
 
   watchedBy(guest) {
-    if (this.floor.isOpen) return this.floor.watchedBy(guest);
-    if (this.songStand.isOpen) return this.songStand.watchedBy(guest);
+    for (const stand of this.stands) if (stand.isOpen) return stand.watchedBy(guest);
     return this.troupe.isOnStage ? this.troupe.watchedBy(guest) : super.watchedBy(guest);
   }
 

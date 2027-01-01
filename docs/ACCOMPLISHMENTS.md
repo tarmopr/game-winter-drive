@@ -39,7 +39,7 @@ To play one by hand on the live site, use the **How** column and these from the 
 
 A **sample** is a point along a road, roughly one per metre: `(await import('./js/layout.js')).roads[0].samples[762]` gives its `x` and `z`. Road 0 is the main road, road 1 the lane in the west.
 
-## Muri's album (244)
+## Muri's album (247)
 
 A picture is taken when something turns up for the first time. The album outlives the round.
 
@@ -199,7 +199,7 @@ Everything you are given or buy lies in the boot. It opens with **I**, with **Bo
 | `sauna hens` | Kolm kana laval<br>Three hens on the bench | Buy a drink to take along at the pub (**Kaasa** on the menu, 0.20 € more than a glass) and pass the tankard round on the bench. |
 | `last on the bench` | Viimane laval<br>Last one on the bench | Keep throwing water on the stones until everybody else has left. |
 
-### The village hall (Rahvamaja, 14)
+### The village hall (Rahvamaja, 17)
 
 The yellow house by the main road, at 51, 180. Stop at its gate and choose **Astun sisse**. It is open on every evening, but not with a passenger in the car, so on an evening of fetching people home only once all are there.
 
@@ -217,6 +217,9 @@ The yellow house by the main road, at 51, 180. Stop at its gate and choose **Ast
 | `encore` | Muusika lõppes juba<br>The music had stopped | When the third round is over, Tiiu goes on clapping, because she has not heard that the music has stopped. Clap along at least four of her eight times. Then dance the fast round that follows to its end. |
 | `twelfth voice` | Üks laulis väljas<br>One of them sang outside | Choose **Loen teadetetahvlit**, and then **Juhatan koori** under tonight's poster or under the notice of the mixed choir. Not on the evening of the singers, when the choir is at church. One gesture leads it: the choir sings while you hold, falls silent when you let go, and gets louder the higher you go. Arrow keys up and down or W and S, space to hold; on a phone a thumb anywhere on the lower part of the screen. First everybody warms up. Then Aino sings each of four lines alone, turns to you, and the choir waits for your hand. After the last line you hear who the twelfth is. There is no way to do it wrong: if your hand falls in the middle of a line, Heino sings on alone, and the line goes on where it stopped. Whoever does not lead for seven seconds is offered a way out: **Ma ainult vaatasin** before the first lift of the hand, **Tänaseks aitab** later. Three songs take turns, and what they say of it depends on how loud you had it. |
 | `held note` | Tiiu hingab hiljem<br>Tiiu will breathe later | Do not let go on the last note of a line. Faces redden, after five and a half seconds Jaan sneaks a breath, and the others run out of air one by one. It is found as soon as only Tiiu still sings. Whoever never lets go gets through the song as well. |
+| `quiz` | Esikoht: kõik<br>First place: everybody | Choose **Loen teadetetahvlit**, and then **Lähen mälumängule** under the third notice, on every evening. Four questions, three answers each, and all of them are accepted. Every team gets a kringel for every question, and first place goes to everybody. The picture is taken at the result. Evi has an egg for you, once an evening. Of the first three questions one stays true, one is about tonight (the car at the door, the day of the week, what is in the boot, who is missing), and one has the wrong answer in Rein's envelope; they change places from quiz to quiz. What has not been asked for the longest time comes next. Ants's cars are only asked about after `three sigulis`, and Aino's hives after `hive choir`, because the question would give them away; what the shop is out of, only until `sour cream`. The last one is the prize, and from the second quiz on how many peas there are in the jar. **Mul jäi auto käima** ends it at any question, and does not count. |
+| `protest` | Protest rahuldati<br>The protest was upheld | Know better than the envelope, which was sealed in 1987: how many cars Ants has, what the shop is out of, where there is beer, or what a kohuke costs. Rein holds it against the light and reads out what it says. Choose **Esitan protesti**. The jury withdraws under the table and comes back with a pencil. What you correct stays on the envelope in your handwriting, and then belongs to the questions that stay true. Whoever says **Olgu pealegi** is asked the same thing again two quizzes later at the earliest. |
+| `know-all` | Mitte ühtegi viga<br>Not one mistake | Know the first three answers of one quiz. The last one cannot be wrong. Nobody counts aloud: Rein only asks who tells you these things. |
 | `sour cream` | Poes on hapukoort!<br>The shop has sour cream | Milvi pays the prompter with a jar of sour cream after the first play, and with another one whenever there is none in the boot. Give it to Poe-Maire. |
 | `rooster` | Kukk ütles ei<br>The rooster said no | Win the alarm clock, which lies on the first table and on the fourth, and give it to Evi at Mäe. |
 
@@ -470,7 +473,7 @@ They follow the real date. **Calendar** in *What shall we do tonight?* on the st
 | `longest ride` | Pikk liug<br>A long slide | Shrovetide: stop beside Linda, tow her sledge, get up speed on a straight and let go of the rope (Enter, the button, or the horn). It takes 40 m. |
 | `flag day` | Lipp vardasse<br>Flag day | Independence Day (24 February): honk near a house with its flag out. |
 
-## Muri's list (102)
+## Muri's list (103)
 
 The list holds the **main** accomplishments, the album holds every one. What only stands in the album is under [Side accomplishments](#side-accomplishments-40).
 
@@ -543,7 +546,7 @@ Once every delivery of the evening is made, the end card and the road show how m
 | Pay for everybody. | `round` |
 | Overheat somebody else's sauna. | `boiling well` |
 
-### At the village hall (Rahvamajas, 5)
+### At the village hall (Rahvamajas, 6)
 
 | Line | Find |
 | --- | --- |
@@ -552,6 +555,7 @@ Once every delivery of the evening is made, the end card and the road show how m
 | Whisper, and hear it said aloud. | `play` |
 | Be the fourth of two couples. | `folk dance` |
 | Hold eleven voices in one hand. | `twelfth voice` |
+| Come first, like everybody else. | `quiz` |
 
 ### On the road (Teel, 11)
 
@@ -648,6 +652,8 @@ These are in the album only, each for a reason. The check `docs` fails when a fi
 | `solo clap` | A mishap in the middle of `folk dance`, and the best one there is |
 | `encore` | One of the ways on from `folk dance` |
 | `held note` | What happens on the way to `twelfth voice` to whoever does not let go |
+| `protest` | One of the ways on from `quiz`, and Rein all but asks for it |
+| `know-all` | A quiz that went well. A line on the list would make it a test. |
 | `sour cream` | One of the answers to a present, and Milvi all but says whom it is for |
 | `rooster` | One of the answers to a present. A notice at the village hall gives it away. |
 | `queasy` | A mishap |

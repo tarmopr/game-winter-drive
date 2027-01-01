@@ -128,7 +128,7 @@ export default async (page, shot) => {
 
   say('an alarm clock for Evi takes its notice off the board', await page.evaluate(async () => {
     const { WANTED } = await import('/js/notices.js');
-    const isWanted = () => Array.from({ length: WANTED.length }, (_, visits) => hall.papersTonight(visits)).some((papers) => papers.some(({ until }) => until === 'rooster'));
+    const isWanted = () => Array.from({ length: WANTED.length * 2 }, (_, visits) => hall.papersTonight(visits)).some((papers) => papers.some(({ until }) => until === 'rooster'));
     const before = isWanted();
     found.add('rooster');
     return before && !isWanted();

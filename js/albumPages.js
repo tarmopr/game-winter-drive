@@ -42,6 +42,7 @@ const WASHING = 'M3 6c12 4 30 4 42 0M7 8v9h6V9M18 9h12v9H18zM21 12h6M21 15h4M35 
 const HEART_DOOR = 'M12 30V7l24-4v27zM17 30V10h14v20M24 19c-5-3-4-6-2-6 1 0 2 1 2 2 0-1 1-2 2-2 2 0 3 3-2 6zM28 22v2';
 const TEA = 'M12 14h18v9c0 4-3 6-7 6h-4c-4 0-7-2-7-6zM30 16c6-1 7 8 0 8M17 10c-3-3 3-4 0-8M24 10c-3-3 3-4 0-8';
 
+const KRINGEL = 'M9 30C15 27 29 20 30 13c1-7-5-7-6-1-1-6-7-6-6 1 1 7 15 14 21 17M6 18a18 12 0 1 0 36 0a18 12 0 1 0-36 0';
 const SPOON = 'M24 30V15M24 15c-5 0-7-4-7-7 0-3 3-6 7-6s7 3 7 6c0 3-2 7-7 7M20 8c0-2 2-3 3-3M10 13l-4-2M9 19H5M38 13l4-2M39 19h4';
 const WHEEL = 'M24 4a12 12 0 1 0 .1 0M24 13a3 3 0 1 0 .1 0M12.5 14.5l8.6 1M35.5 14.5l-8.6 1M24 19v9';
 
@@ -170,6 +171,9 @@ export const PAGES = [
     encore: { caption: ['Muusika lõppes juba', 'The music had stopped'], outline: MITTENS },
     'twelfth voice': { caption: ['Üks laulis väljas', 'One of them sang outside'], outline: SPOON },
     'held note': { caption: ['Tiiu hingab hiljem', 'Tiiu will breathe later'], outline: SPOON },
+    quiz: { caption: ['Esikoht: kõik', 'First place: everybody'], outline: KRINGEL },
+    protest: { caption: ['Protest rahuldati', 'The protest was upheld'], outline: KRINGEL },
+    'know-all': { caption: ['Mitte ühtegi viga', 'Not one mistake'], outline: KRINGEL },
     'sour cream': { caption: ['Poes on hapukoort!', 'The shop has sour cream'], outline: HOUSE },
     rooster: { caption: ['Kukk ütles ei', 'The rooster said no'], outline: HOUSE },
   } },

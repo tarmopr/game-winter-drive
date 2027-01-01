@@ -51,3 +51,9 @@ export const ALWAYS_THERE = [
   notice('handwritten', 'Leitud', ['teine kinnas.', 'Ootan esimest.'], 'LEITUD teine kinnas. Ootan esimest.', 'FOUND: the other mitten. Waiting for the first one.'),
   notice('typed', 'Tähelepanu', ['Sellele tahvlile', 'ei tohi midagi', 'kinnitada!'], 'TÄHELEPANU! Sellele tahvlile ei tohi midagi kinnitada!', 'ATTENTION! Nothing may be pinned to this board!'),
 ];
+
+// It looks for teams first, and then it is its own result.
+const LOOKS_FOR_TEAMS = notice('handwritten', 'Mälumäng', ['Võistkonnas 1–5', 'inimest. Koer läheb', 'kirja poolena.', 'Milvi'], 'MÄLUMÄNG. Võistkonnas üks kuni viis inimest. Koer läheb kirja poolena. Milvi.', 'QUIZ NIGHT. Teams of one to five. A dog counts as half. Milvi.', { invitesTo: ['quiz'] });
+const RESULTS = notice('typed', 'Mälumäng', ['I koht: kõik', 'II koht: –', 'Uus voor:', 'täna'], 'MÄLUMÄNG. Esimene koht: kõik. Teine koht: ei antud välja. Uus voor: täna.', 'QUIZ NIGHT. First place: everybody. Second place: not awarded. Next round: tonight.', { invitesTo: ['quiz'] });
+
+export const aboutQuiz = (quizzes) => (quizzes ? RESULTS : LOOKS_FOR_TEAMS);

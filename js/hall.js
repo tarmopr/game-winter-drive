@@ -2,11 +2,13 @@ import { Dance } from './dance.js';
 import { FrontDoor } from './frontDoor.js';
 import { HallRoom } from './hallRoom.js';
 import { houses } from './layout.js';
-import { ALWAYS_THERE, WANTED, tonight } from './notices.js';
+import { ALWAYS_THERE, WANTED, aboutQuiz, tonight } from './notices.js';
 import { inTurn } from './inTurn.js';
 import { Play } from './play.js';
+import { Quiz } from './quiz.js';
 import { Raffle } from './raffle.js';
 import { Song } from './song.js';
+import { CURTAIN_FALLS, DARK_AFTER } from './stage.js';
 import { Venue } from './venue.js';
 import { ASKS, FOR_THE_RAFFLE, GOODBYE, WELCOMES } from './hallWords.js';
 
@@ -27,12 +29,13 @@ export class Hall extends Venue {
   constructor(village) {
     super(village, {
       house: hall, entrance: hall.doorstep, name: NAME, storedAs: 'hall', atDoor: AT_DOOR, viewOf: VIEW_OF, hearsWithin: HEARS_WITHIN,
-      memory: { visits: 0, lot: 0, laid: null, yours: [], given: [], tickets: 0, unseen: null, owed: 0, grandWins: 0, wasTreated: false, plays: 0, endings: [], unseenEnding: null, wasPaid: false, dances: 0, figure: null, songs: 0 },
+      memory: { visits: 0, lot: 0, laid: null, yours: [], given: [], tickets: 0, unseen: null, owed: 0, grandWins: 0, wasTreated: false, plays: 0, endings: [], unseenEnding: null, wasPaid: false, dances: 0, figure: null, songs: 0, quizzes: 0, asked: [], corrected: [] },
     });
     this.raffle = new Raffle(this);
     this.play = new Play(this);
     this.dance = new Dance(this);
     this.song = new Song(this);
+    this.quiz = new Quiz(this);
     this.reset();
   }
 
@@ -42,7 +45,7 @@ export class Hall extends Venue {
   }
 
   get programme() {
-    return [...this.atMilvis, this.dance, this.song];
+    return [...this.atMilvis, this.dance, this.song, this.quiz];
   }
 
   reset() {
@@ -105,13 +108,14 @@ export class Hall extends Venue {
     return lines;
   }
 
-  // Tonight's programme, something that somebody still wants, and something that will hang there for ever.
+  // Tonight's programme, by turns something that somebody still wants and something that will hang there for ever, and the quiz.
   papersTonight(visits) {
     const { found } = this.village.album;
     const evening = this.village.evenings.evening.name;
     const wanted = WANTED.filter(({ until, notOn }) => !found.has(until) && notOn !== evening);
-    const always = (after) => inTurn(ALWAYS_THERE, visits + after);
-    return [tonight(evening, this.memory.dances ? 4 : 3), inTurn(wanted, visits) ?? always(1), always(0)];
+    const lists = [wanted, ALWAYS_THERE].filter(({ length }) => length);
+    const { dances, quizzes } = this.memory;
+    return [tonight(evening, dances ? 4 : 3), inTurn(lists[visits % lists.length], Math.floor(visits / lists.length)), aboutQuiz(quizzes)];
   }
 
   // Lines of whoever is not here tonight are left out.
@@ -129,6 +133,23 @@ export class Hall extends Venue {
   // Without the walk in between.
   cutTo(view) {
     this.village.indoors.showView(view);
+  }
+
+  // The curtain falls, and when it is light again everybody sits where they always do.
+  leaveStage(stage, stand) {
+    this.game.messageUntil = 0;
+    this.show('stage');
+    stage.drawTo(0);
+    this.sound.curtainRings(1);
+    this.after(CURTAIN_FALLS, () => {
+      stage.brighten();
+      this.after(DARK_AFTER, () => {
+        stand.disperse();
+        this.company.settleDown();
+        this.cutTo('milvi');
+        this.atDesk();
+      });
+    });
   }
 
   // Everything ends up here again.

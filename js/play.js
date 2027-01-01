@@ -1,11 +1,10 @@
 import { firstThenOthers, inTurn } from './inTurn.js';
-import { DARK_AFTER } from './stage.js';
+import { CURTAIN_FALLS, DARK_AFTER } from './stage.js';
 import { ANOTHER_JAR, APPLAUSE, APPLAUSE_ALONE, BEFORE, CLOSE, CUT_SHORT, ENDINGS, ENOUGH, EVERY_ENDING, evidenceOf, HELP, HELP_AGAIN, MOPS, NEW_ENDING, PULL, SAY_NOTHING, SCENES, SOUR_CREAM, STUCK, SUSPECTS } from './playWords.js';
 
 // How far the curtain comes with each pull. After the second one it sticks.
 const PULLS = [0.10, 0.27, 1];
 const STICKS_AFTER = 2;
-const CURTAIN_FALLS = 1.4;
 const DEEPEST_BOW = 0.9;
 const STANDS_UP_AGAIN = 1.3;
 const LOOKS_INTO_WINGS = 2;

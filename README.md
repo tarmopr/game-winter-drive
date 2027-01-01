@@ -49,7 +49,7 @@ For everybody, and worth a look when a phone gets warm or slow:
 
 The village reacts to where you stop, what you light up and when you honk, and the sky has its moments too. The end card counts how many surprises you found.
 
-The pause menu holds Muri's list: 102 things to do in the village, on ten pages. Tap one for a gentle hint. Crossing them off earns things for the car to wear: colours, ornaments and a trailer with something on it. **Dress the car** in the pause menu puts them on. When the last delivery is made, you see how many are done and what is still open.
+The pause menu holds Muri's list: 103 things to do in the village, on ten pages. Tap one for a gentle hint. Crossing them off earns things for the car to wear: colours, ornaments and a trailer with something on it. **Dress the car** in the pause menu puts them on. When the last delivery is made, you see how many are done and what is still open.
 
 Everything you find leaves a photo in Muri's album, which opens from the pause menu. Finished rounds leave lasting marks on the village.
 
@@ -80,7 +80,7 @@ An ice road crosses the lake in winter. Read the sign before you drive onto it.
 
 You are not the only one on the road. Stop, and whoever comes along stops beside you, window to window. So does the postman on his bicycle, and he could do with something for his nose. So does Kalju with his horse, who sees things on the road that you do not. After a chat some of the neighbours offer a race: once round the village, from washing line to washing line. Muri gives the start.
 
-The yellow house by the main road, south-east of the village, is the village hall. There is a raffle on. Everybody wins, there is no way round it. There is also a play. Their prompter is ill, so you whisper the lines, and whatever you whisper they will say. And the folk dancers are two couples and three people, and the choir has eleven voices and nobody to lead it. Read the notice board.
+The yellow house by the main road, south-east of the village, is the village hall. There is a raffle on. Everybody wins, there is no way round it. There is also a play. Their prompter is ill, so you whisper the lines, and whatever you whisper they will say. And the folk dancers are two couples and three people, and the choir has eleven voices and nobody to lead it. And there is a quiz about the village, which everybody wins. Read the notice board.
 
 Along the same road, a little to the west, somebody is hammering. That is the smithy, and its gate stands open. Hilja lets you work the bellows and swing the big hammer. Listen to Kalju's horse when he trots past: she could do something about that. And Kalju has never in his life sat at the wheel of a car. If you lend him yours, he lends you the reins.
 

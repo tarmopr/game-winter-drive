@@ -2,6 +2,14 @@
 
 What each version of Härmaküla brought. The version is shown on the start screen and in the pause menu.
 
+## 1.77.0 (2027-01-01)
+
+- **Quiz night at the village hall.** Three teams: The Hens, What?, and yours, which is called after your car. Look for the third notice on the board.
+- All answers are in Rein's envelope. It was sealed in 1987, so that nobody could peek. The village may have moved on since.
+- Everybody comes first, however much they know. Evi has a prize.
+- The questions change from evening to evening. Some of them are about tonight.
+- Three new pictures for the album and one more line on Muri's list.
+
 ## 1.76.0 (2027-01-01)
 
 - **A stone in a field, and a polite sign beside it.** Nobody knows who put the sign there. Somebody may come and show you how it is done.

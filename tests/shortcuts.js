@@ -270,6 +270,23 @@ function isHandWanted({ warmUp, leading }, holdsFor) {
   return leading.phase === 'waits' || leading.isSinging && !(leading.isHolding && leading.held > holdsFor);
 }
 
+// From the notice board to the three tables, every question known or none of them, and every envelope protested against, until something is found.
+async function quizUntil(find, isWanted) {
+  const { hall } = stories;
+  await goInto(hall);
+  await until(() => choice.isOpen);
+  hall.read(hall.papers.findIndex(({ invitesTo }) => invitesTo?.includes('quiz')));
+  await pickFrom('Lähen mälumängule');
+  while (!isFound(find)) {
+    await until(() => choice.isOpen || isFound(find));
+    if (isFound(find)) return;
+    const protest = choice.answers.findIndex(([estonian]) => estonian === 'Esitan protesti');
+    const { answers } = hall.quiz.questions[hall.quiz.asking];
+    choice.pick(protest >= 0 ? protest : Math.max(0, answers.findIndex(isWanted)));
+    pass(STEP);
+  }
+}
+
 // Something out of the boot, and what is said when choosing what to do with it.
 async function fromBoot(thing, estonian) {
   const { bootVisit, purse } = village;
@@ -1289,6 +1306,9 @@ const PLAYS = {
   encore: () => danceUntil('encore', afterTheMusic),
   'twelfth voice': () => singUntil('twelfth voice', 1),
   'held note': () => singUntil('held note', 15),
+  quiz: () => quizUntil('quiz', ({ isRight }) => !isRight),
+  protest: () => quizUntil('protest', ({ isRight }) => isRight),
+  'know-all': () => quizUntil('know-all', ({ isRight }) => isRight),
   'sour cream': async () => { stopBeside(stories.nightShop); await until(() => stories.nightShop.canServe); hush(); await fromBoot('sourCream', 'Poe-Mairele'); },
   rooster: () => giveAtDoor('mae', 'alarm', 'Evile'),
   sepikoda: () => goInto(stories.smithy),

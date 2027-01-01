@@ -1,5 +1,5 @@
 const FONT = '"Overpass", Arial, sans-serif';
-const HAND = '"Bradley Hand", "Segoe Print", "Comic Sans MS", cursive';
+export const HAND = '"Bradley Hand", "Segoe Print", "Comic Sans MS", cursive';
 
 // What a notice is written on, and with what.
 const STYLES = {

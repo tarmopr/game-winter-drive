@@ -6,11 +6,12 @@ What the owner has asked for, cut into releases, and how far each one is. The ru
 
 ## Now
 
-### The village hall, 5: the quiz
+### Christmas customs
 
-For those who know the village well.
+Best shortly before next Christmas.
 
-- [ ] **76** A quiz about the village.
+- [ ] **65** Tahma-Toomas.
+- [ ] **67** Blood sausages.
 
 Steps: [ ] references and causes [ ] rough version [ ] look and improve [ ] frames, keyboard, phone [ ] critic and second pass [ ] documents and checks [ ] released
 
@@ -40,13 +41,6 @@ Everything from here on is approved. The owner asked for small releases, "more v
 **So that nothing has to be made twice when the seasons come (92):** the snow on a new thing is a piece of its own and not part of the thing. Nothing new depends on the road over the ice. Leena's story does depend on winter: the fort of the children is made of snow, so in summer her ski needs another flagpole.
 
 **For every car:** "Study photos, sizes, weight and how the original drives before designing each one. Each must be clearly different to drive." "Each car needs an owner, a deed to earn it, a cockpit, a line in the garage and one thing it likes to do." Village names only: no brands, no copied numbers, paint schemes or logos. Which originals to study is kept outside this repository; ask the owner.
-
-### Christmas customs
-
-Best shortly before next Christmas.
-
-- [ ] **65** Tahma-Toomas.
-- [ ] **67** Blood sausages.
 
 ### The libahunt
 
@@ -137,6 +131,10 @@ Suggested by an agent or left over from earlier work. **Not to be built before t
 ## Done
 
 Newest first, each with its version. Items keep their numbers.
+
+### The village hall, 5: the quiz: 1.77.0 (2027-01-01)
+
+- [x] **76** A quiz about the village.
 
 ### Two small sights: 1.76.0 (2027-01-01)
 
