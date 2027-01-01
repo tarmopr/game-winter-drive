@@ -26,7 +26,7 @@ export default async (page, shot) => {
   say('she stays at home as long as she is waiting for a delivery', await page.evaluate(() => { goFar(); return !I.isOut && !I.camp.root.visible; }));
   say('then she goes, once nobody is near', await page.evaluate(() => {
     harmakyla.game.delivered.add('jarve');
-    at(26, 30);
+    at(roadOf('ice'), 30);
     adv(1);
     const waited = !I.isOut;
     goFar();

@@ -12,6 +12,8 @@ export const setup = async (page, { hud = false, drive = true, traffic = false, 
       a.stories.traffic.reset();
     }
     a.game_roads = (await import('/js/layout.js')).roads;
+    // The first road of its kind: a new house brings a driveway, and all the roads after it move up.
+    globalThis.roadOf = (kind) => a.game_roads.findIndex((road) => road.kind === kind);
     globalThis.adv = (s, input) => {
       a.override = input ?? { steer: 0, throttle: 0, brake: 0, handbrake: false, look: 0 };
       for (let i = 0; i < Math.round(s * 60); i++) {
